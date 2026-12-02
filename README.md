@@ -11,6 +11,8 @@ docker compose up -d
 
 ### Plugins
 
+Plugins are listed in `PLUGINS` in `docker-compose.yml` and downloaded on container start.
+
 | Plugin | Version | Source |
 |---|---|---|
 | LuckPerms (Bukkit) | 5.5.93 | https://luckperms.net/download |

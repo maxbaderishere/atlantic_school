@@ -10,6 +10,9 @@ services:
       VERSION: "1.21.4"
       ONLINE_MODE: "FALSE"
       MEMORY: "4G"
+      # Plugins downloaded into /data/plugins on startup (one URL per line)
+      PLUGINS: |
+        https://download.luckperms.net/1680/bukkit/loader/LuckPerms-Bukkit-5.5.93.jar
     volumes:
       - ./mc:/data
     tty: true
