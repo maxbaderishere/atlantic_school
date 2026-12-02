@@ -1,0 +1,17 @@
+services:
+  mc:
+    image: itzg/minecraft-server
+    container_name: mc
+    ports:
+      - "25565:25565"
+    environment:
+      EULA: "TRUE"
+      TYPE: "PAPER"
+      VERSION: "1.21.4"
+      ONLINE_MODE: "FALSE"
+      MEMORY: "4G"
+    volumes:
+      - ./mc:/data
+    tty: true
+    stdin_open: true
+    restart: unless-stopped
