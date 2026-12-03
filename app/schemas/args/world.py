@@ -1,3 +1,4 @@
+"""Arguments of the world commands."""
 
 from typing import Literal
 
@@ -5,10 +6,20 @@ from app.schemas.args.base import BaseArg
 
 
 class BaseWorldArg(BaseArg):
-    pass
+    """Base class for the arguments of world commands."""
 
 
 class PlaceArgs(BaseWorldArg):
+    """Arguments for placing a single block (``setblock``).
+
+    Attributes:
+        x: X coordinate of the block.
+        y: Y coordinate of the block.
+        z: Z coordinate of the block.
+        block: Block id, for example ``minecraft:stone``.
+        mode: How to treat the block already there; the server default if None.
+    """
+
     x: int
     y: int
     z: int
@@ -17,6 +28,19 @@ class PlaceArgs(BaseWorldArg):
 
 
 class FillArgs(BaseWorldArg):
+    """Arguments for filling a cuboid with blocks (``fill``).
+
+    Attributes:
+        x1: X coordinate of the first corner.
+        y1: Y coordinate of the first corner.
+        z1: Z coordinate of the first corner.
+        x2: X coordinate of the opposite corner.
+        y2: Y coordinate of the opposite corner.
+        z2: Z coordinate of the opposite corner.
+        block: Block id, for example ``minecraft:stone``.
+        mode: How to fill the region; the server default if None.
+    """
+
     x1: int
     y1: int
     z1: int

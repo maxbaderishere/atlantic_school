@@ -1,3 +1,5 @@
+"""FastAPI application that controls a Minecraft server over RCON."""
+
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
@@ -12,6 +14,11 @@ from app.services.world import WorldService
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    """Create the RCON client and dispatcher on startup, close the client on shutdown.
+
+    Args:
+        app: The FastAPI application; the dispatcher is stored in its state.
+    """
     settings = Settings()
     mc = RconClient(
         host=settings.rcon_host,

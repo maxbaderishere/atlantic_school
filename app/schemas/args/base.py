@@ -1,5 +1,7 @@
+"""Base class for command arguments."""
+
 from pydantic import BaseModel
 
 
 class BaseArg(BaseModel):
-    pass 
+    """Base class for the arguments of every command."""
