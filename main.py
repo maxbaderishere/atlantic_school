@@ -3,6 +3,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 
 from app.config import Settings
+from app.exception_handlers import register_exception_handlers
 from app.infrastructure.rcon import RconClient
 from app.routers.commands_router import commands_router
 from app.services.dispatcher import CommandDispatcher
@@ -26,6 +27,7 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(lifespan=lifespan)
+register_exception_handlers(app)
 
 
 app.include_router(router=commands_router)
