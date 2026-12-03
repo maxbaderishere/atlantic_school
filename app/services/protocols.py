@@ -5,22 +5,7 @@ from typing import Any, Protocol
 from app.schemas.commands.base import CommandResult
 
 
-class Rcon(Protocol):
-    """Client that sends console commands to a Minecraft server."""
-
-    async def send(self, raw: str) -> str:
-        """Send a console command and return the server's text response.
-
-        Args:
-            raw: The console command, without the leading slash.
-
-        Returns:
-            The server's response.
-        """
-        ...
-
-
-class PluginClient(Protocol):
+class Mc(Protocol):
     """Client that runs actions through the Minecraft server plugin."""
 
     async def request(self, action: str, args: dict[str, Any] | None = None) -> dict[str, Any]:

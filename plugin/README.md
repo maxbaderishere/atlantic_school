@@ -1,0 +1,219 @@
+# CodingSchoolBridge — плагин-мост для coding_school_api
+
+Плагин для Paper 1.21.4. Он поднимает WebSocket-сервер, принимает от API команды в JSON,
+выполняет их в мире через Bukkit API и возвращает результат тоже в JSON.
+
+```
+клиент ученика ──HTTP──▶ coding_school_api ──WebSocket──▶ CodingSchoolBridge ──Bukkit API──▶ мир
+```
+
+## Сборка и установка
+
+Нужна только Docker, Java и Gradle ставить не надо:
+
+```sh
+cd plugin
+docker run --rm -v "$PWD:/home/gradle/project" -w /home/gradle/project gradle:jdk21 gradle build --no-daemon
+```
+
+Если на машине есть JDK 21, можно собрать и без Docker: `./gradlew build`.
+
+Готовый файл — `build/libs/coding-school-bridge-<версия>.jar`. Папка `build/libs` подключена в
+`docker-compose.yml`, и при старте контейнер `mc` сам копирует jar в `/data/plugins`. Поэтому после
+сборки достаточно перезапустить сервер: `docker compose restart mc`.
+
+Токен задаётся в `.env` рядом с `docker-compose.yml`, например `PLUGIN_TOKEN=длинная-случайная-строка`.
+API должно использовать этот же токен.
+
+Настройки лежат в `mc/plugins/CodingSchoolBridge/config.yml`, файл создаётся при первом запуске:
+
+| Ключ | По умолчанию | Что делает |
+|---|---|---|
+| `host` | `0.0.0.0` | адрес, на котором слушает WebSocket |
+| `port` | `8765` | порт |
+| `token` | `""` | токен, который API должен прислать в `auth`. Переменная окружения `PLUGIN_TOKEN` важнее этого ключа |
+| `max-fill-blocks` | `32768` | сколько блоков `world.fill` может изменить за один запрос |
+
+Без токена мост не запускается, и в логе сервера будет ошибка.
+
+## Протокол
+
+У API одно постоянное соединение. Каждый запрос несёт `id`, ответ возвращает тот же `id`,
+поэтому запросы можно отправлять параллельно.
+
+```jsonc
+// запрос
+{"id": 1, "action": "world.get_block", "args": {"x": 0, "y": -61, "z": 0}}
+
+// успех
+{"id": 1, "ok": true, "data": {...}, "error": null}
+
+// ошибка
+{"id": 1, "ok": false, "data": null, "error": {"code": "out_of_world", "message": "y must be from -64 to 319 in world 'world'"}}
+```
+
+Первым сообщением в соединении должен идти `auth`:
+
+```json
+{"id": 1, "action": "auth", "args": {"token": "..."}}
+```
+
+Пока токен не принят, на любой другой запрос плагин отвечает `unauthorized`. После неверного
+токена он закрывает соединение.
+
+**Имя действия совпадает с командой API**: `action = "<type>.<name>"`. Запрос к API
+`{"type": "world", "name": "place", "args": {...}}` превращается в действие `world.place`, и аргументы
+передаются без изменений. Поэтому `args` в Pydantic-схеме должны точно совпадать с аргументами из
+таблиц ниже.
+
+## Действия, которые уже есть
+
+У всех действий в мире есть необязательный аргумент `world` — имя мира, например `world`,
+`world_nether` или `world_the_end`. Если его не передать, используется основной мир.
+
+### `world.place` — поставить блок (как `/setblock`)
+
+| Аргумент | Тип | Обязательный | Описание |
+|---|---|---|---|
+| `x`, `y`, `z` | int | да | координаты |
+| `block` | str | да | id блока, можно с состояниями: `stone`, `minecraft:oak_log[axis=x]` |
+| `mode` | `replace` \| `destroy` \| `keep` | нет, `replace` | `destroy` ломает старый блок так, что из него выпадают предметы, `keep` ставит блок только на место воздуха |
+| `world` | str | нет | мир |
+
+Ответ: `{"changed": true}`. Если блок уже был таким же или сработал `keep`, придёт
+`{"changed": false}`, и это **не ошибка**.
+
+### `world.fill` — заполнить область (как `/fill`)
+
+| Аргумент | Тип | Обязательный | Описание |
+|---|---|---|---|
+| `x1`, `y1`, `z1`, `x2`, `y2`, `z2` | int | да | противоположные углы области |
+| `block` | str | да | id блока, как у `place` |
+| `mode` | `replace` \| `destroy` \| `keep` \| `hollow` \| `outline` | нет, `replace` | `hollow` строит оболочку и заполняет её внутри воздухом, `outline` строит только оболочку |
+| `world` | str | нет | мир |
+
+Ответ: `{"changed": 26, "volume": 27}`. Больше `max-fill-blocks` блоков за раз нельзя, иначе
+придёт ошибка `too_many_blocks`.
+
+### `world.get_block` — какой блок стоит в координатах
+
+| Аргумент | Тип | Обязательный |
+|---|---|---|
+| `x`, `y`, `z` | int | да |
+| `world` | str | нет |
+
+Ответ:
+```json
+{"world": "world", "x": 0, "y": -61, "z": 0,
+ "block": "minecraft:oak_log", "states": {"axis": "y"}, "data": "minecraft:oak_log[axis=y]"}
+```
+
+### `player.position` — где стоит игрок
+
+| Аргумент | Тип | Обязательный | Описание |
+|---|---|---|---|
+| `player` | str | да | точный ник игрока, который сейчас на сервере |
+
+Ответ:
+```json
+{"player": "Steve", "world": "world", "x": 12.53, "y": -60.0, "z": -3.2,
+ "yaw": 90.0, "pitch": 0.0, "block_x": 12, "block_y": -60, "block_z": -4}
+```
+`x`, `y`, `z` — точная позиция в виде дробных чисел. `block_*` — блок, в котором стоит игрок;
+эти координаты удобно передавать в `place` и `get_block`. `yaw` — поворот по горизонтали
+(0 — юг, 90 — запад), `pitch` — наклон головы (−90 — вверх, 90 — вниз).
+
+## Коды ошибок
+
+| Код | Когда возникает | HTTP-статус в API (предложение) |
+|---|---|---|
+| `bad_request` | не JSON, нет аргумента или у него неверный тип | 422 |
+| `unauthorized` | не было `auth` или токен неверный | 502 (ошибка конфигурации API) |
+| `unknown_action` | такого действия нет | 400 |
+| `unknown_block` | id блока не распознан | 400 |
+| `world_not_found` | нет мира с таким именем | 404 |
+| `out_of_world` | `y` за пределами высоты мира | 400 |
+| `player_not_found` | игрока нет на сервере | 404 |
+| `too_many_blocks` | область больше `max-fill-blocks` | 400 |
+| `internal_error` | ошибка в самом плагине, подробности в логе сервера | 500 |
+
+## Как добавить действие
+
+1. **Плагин.** Создайте класс, реализующий `Action`, в `actions/<тип>/`. Аргументы читаются через
+   `Args`: `getInt`, `getString`, `optString`, `optChoice`, `world()`. Чтобы вернуть ошибку,
+   бросьте `ActionException(ErrorCode.X, "...")`. Метод `run` всегда выполняется в главном потоке
+   сервера, поэтому Bukkit API в нём можно вызывать без опасений.
+2. Зарегистрируйте действие в `ActionRegistry.defaults()` под именем `"<type>.<name>"`.
+3. **API.** Добавьте `<Name>Args` в `app/schemas/args/<type>.py` и команду в
+   `app/schemas/commands/<type>.py`, у которой `name: Literal["<name>"]`. Если это новый `type`,
+   нужен ещё сервис.
+
+## Что ещё умеет Bukkit API — кандидаты в действия
+
+Ниже возможности Bukkit/Paper API, из которых получаются новые команды. **Ничего из этого ещё не
+реализовано.** Имена и аргументы — предложение, по ним можно сразу писать схемы.
+
+### Мир (`world.*`)
+
+| Действие | Аргументы | Bukkit API | Ответ |
+|---|---|---|---|
+| `world.get_highest_block` | `x`, `z` | `World.getHighestBlockAt(x, z)` | блок, как в `get_block`; удобно, чтобы строить на поверхности |
+| `world.get_region` | `x1..z2` | цикл по `getBlockAt` | список блоков; нужен лимит по объёму |
+| `world.get_time` / `world.set_time` | `time`: int (0–24000) или `day`/`night` | `World.getTime()`, `setTime()` | `{"time": 6000}` |
+| `world.set_weather` | `weather`: `clear` \| `rain` \| `thunder`, `duration`: секунды | `setStorm()`, `setThundering()`, `setWeatherDuration()` | — |
+| `world.spawn_entity` | `x`, `y`, `z`, `entity`: `pig`, `zombie`, … | `World.spawnEntity(loc, EntityType)` | `{"uuid": "..."}` |
+| `world.explode` | `x`, `y`, `z`, `power`: float, `fire`: bool, `break_blocks`: bool | `World.createExplosion(...)` | — |
+| `world.lightning` | `x`, `y`, `z`, `effect_only`: bool | `strikeLightning()` / `strikeLightningEffect()` | — |
+| `world.particle` | `x`, `y`, `z`, `particle`: `flame`, `heart`, …, `count`: int | `World.spawnParticle(...)` | — |
+| `world.sound` | `x`, `y`, `z`, `sound`: `entity.experience_orb.pickup`, …, `volume`, `pitch` | `World.playSound(...)` | — |
+| `world.drop_item` | `x`, `y`, `z`, `item`: `diamond`, `amount`: int | `World.dropItemNaturally(...)` | — |
+| `world.get_biome` | `x`, `y`, `z` | `World.getBiome(x, y, z)` | `{"biome": "minecraft:plains"}` |
+
+### Игроки (`player.*`)
+
+| Действие | Аргументы | Bukkit API | Ответ |
+|---|---|---|---|
+| `player.list` | — | `Bukkit.getOnlinePlayers()` | `{"players": ["Steve", "Alex"]}` |
+| `player.teleport` | `player`, `x`, `y`, `z`, `yaw`?, `pitch`?, `world`? | `Player.teleport(Location)` | — |
+| `player.message` | `player`, `text` | `Player.sendMessage(Component)` | — |
+| `player.title` | `player`, `title`, `subtitle`? | `Player.showTitle(Title)` | — |
+| `player.actionbar` | `player`, `text` | `Player.sendActionBar(Component)` | — |
+| `player.give` | `player`, `item`, `amount` | `Player.getInventory().addItem(ItemStack)` | `{"given": 64}` (то, что не влезло, не выдаётся) |
+| `player.get_inventory` | `player` | `PlayerInventory.getContents()` | список `{slot, item, amount}` |
+| `player.clear_inventory` | `player` | `PlayerInventory.clear()` | — |
+| `player.get_health` / `player.set_health` | `player`, `health`: 0–20 | `getHealth()` / `setHealth()` | `{"health": 20.0}` |
+| `player.set_food` | `player`, `food`: 0–20 | `setFoodLevel()` | — |
+| `player.set_gamemode` | `player`, `gamemode`: `survival` \| `creative` \| `adventure` \| `spectator` | `setGameMode(GameMode)` | — |
+| `player.effect` | `player`, `effect`: `speed`, `jump_boost`, …, `seconds`, `level` | `addPotionEffect(PotionEffect)` | — |
+| `player.target_block` | `player`, `distance`: int | `Player.getTargetBlockExact(distance)` | блок, на который смотрит игрок, или `null` |
+| `player.get_xp` / `player.give_xp` | `player`, `amount` | `getLevel()`, `giveExp()` | — |
+
+### Сервер (`server.*`)
+
+| Действие | Аргументы | Bukkit API |
+|---|---|---|
+| `server.broadcast` | `text` | `Bukkit.broadcast(Component)` |
+| `server.worlds` | — | `Bukkit.getWorlds()` → имена миров и их пределы высоты |
+
+### События: плагин сам сообщает API
+
+Протокол к этому готов: плагин отправляет `{"event": "...", "data": {...}}` без `id`, а `McClient` в
+API уже принимает такие сообщения (сейчас только пишет их в лог). Кандидаты:
+
+| Событие | Bukkit event | `data` |
+|---|---|---|
+| `player.join` / `player.quit` | `PlayerJoinEvent`, `PlayerQuitEvent` | `player` |
+| `player.chat` | `AsyncChatEvent` (Paper) | `player`, `text` |
+| `block.break` / `block.place` | `BlockBreakEvent`, `BlockPlaceEvent` | `player`, `x`, `y`, `z`, `block` |
+| `player.interact` | `PlayerInteractEvent` | `player`, `action`, блок |
+| `player.death` | `PlayerDeathEvent` | `player`, `killer`? |
+
+Для событий плагину нужен `Listener`, который отправляет JSON всем авторизованным соединениям.
+В API понадобится место, куда эти события доставлять: WebSocket к ученику, очередь или хранилище.
+Это стоит решить до того, как писать код.
+
+### Чего Bukkit API не даёт
+
+- Блоки, предметы и сущности — только ванильные и только из этой версии (1.21.4). Модов нет.
+- Всё, что делается через Bukkit API, должно выполняться в главном потоке. Тяжёлые операции
+  (огромный `fill`, чтение большой области) подвешивают сервер, поэтому у них должны быть лимиты.

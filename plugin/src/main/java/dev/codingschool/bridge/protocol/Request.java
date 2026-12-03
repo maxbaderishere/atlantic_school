@@ -1,0 +1,62 @@
+package dev.codingschool.bridge.protocol;
+
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParseException;
+import com.google.gson.JsonParser;
+
+/**
+ * A request from the API: {@code {"id": 1, "action": "world.get_block", "args": {...}}}.
+ *
+ * @param id     number the response must echo
+ * @param action action name
+ * @param args   action arguments; empty if the request has none
+ */
+public record Request(long id, String action, JsonObject args) {
+
+    /** A message that cannot be read as a request; {@code id} is null if it was not found either. */
+    public static final class Malformed extends Exception {
+        private final Long id;
+
+        Malformed(Long id, String message) {
+            super(message);
+            this.id = id;
+        }
+
+        public Long id() {
+            return id;
+        }
+    }
+
+    public static Request parse(String raw) throws Malformed {
+        JsonObject json;
+        try {
+            JsonElement element = JsonParser.parseString(raw);
+            if (!element.isJsonObject()) {
+                throw new Malformed(null, "Request must be a JSON object");
+            }
+            json = element.getAsJsonObject();
+        } catch (JsonParseException e) {
+            throw new Malformed(null, "Request is not valid JSON");
+        }
+
+        JsonElement id = json.get("id");
+        if (id == null || !id.isJsonPrimitive() || !id.getAsJsonPrimitive().isNumber()) {
+            throw new Malformed(null, "'id' must be a number");
+        }
+        long requestId = id.getAsLong();
+
+        JsonElement action = json.get("action");
+        if (action == null || !action.isJsonPrimitive() || !action.getAsJsonPrimitive().isString()) {
+            throw new Malformed(requestId, "'action' must be a string");
+        }
+
+        JsonElement args = json.get("args");
+        if (args == null || args.isJsonNull()) {
+            args = new JsonObject();
+        } else if (!args.isJsonObject()) {
+            throw new Malformed(requestId, "'args' must be an object");
+        }
+        return new Request(requestId, action.getAsString(), args.getAsJsonObject());
+    }
+}

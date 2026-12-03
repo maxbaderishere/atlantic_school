@@ -1,0 +1,30 @@
+package dev.codingschool.bridge.protocol;
+
+import java.util.Locale;
+
+/** Machine-readable error codes sent to the API in {@code error.code}. */
+public enum ErrorCode {
+    /** The message is not valid JSON or an argument is missing or has the wrong type. */
+    BAD_REQUEST,
+    /** The connection has not sent a valid token yet. */
+    UNAUTHORIZED,
+    /** No action with this name. */
+    UNKNOWN_ACTION,
+    /** The block id cannot be parsed. */
+    UNKNOWN_BLOCK,
+    /** No world with this name. */
+    WORLD_NOT_FOUND,
+    /** The y coordinate is outside the world's height limits. */
+    OUT_OF_WORLD,
+    /** No online player with this name. */
+    PLAYER_NOT_FOUND,
+    /** The region is larger than {@code max-fill-blocks}. */
+    TOO_MANY_BLOCKS,
+    /** The plugin failed; details are in the server log. */
+    INTERNAL_ERROR;
+
+    /** Returns the code as sent over the wire, for example {@code unknown_block}. */
+    public String wireName() {
+        return name().toLowerCase(Locale.ROOT);
+    }
+}

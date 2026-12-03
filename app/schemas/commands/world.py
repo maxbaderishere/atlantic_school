@@ -1,8 +1,8 @@
-"""Commands that change the Minecraft world."""
+"""Commands of the ``world`` group: reading and changing blocks."""
 
 from typing import Literal
 
-from app.schemas.args.world import FillArgs, PlaceArgs
+from app.schemas.args.world import FillArgs, GetArgs, PlaceArgs
 from app.schemas.commands.base import BaseCommand
 
 
@@ -29,3 +29,10 @@ class Fill(BaseWorldCommand):
 
     name: Literal["fill"]
     args: FillArgs
+
+
+class Get(BaseWorldCommand):
+    """Read the block at a position."""
+
+    name: Literal["get"]
+    args: GetArgs

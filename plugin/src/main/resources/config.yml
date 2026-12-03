@@ -1,0 +1,11 @@
+# Address of the WebSocket server. 0.0.0.0 lets the api container reach it.
+host: 0.0.0.0
+port: 8765
+
+# Token the API must send in the auth action.
+# The PLUGIN_TOKEN environment variable, if set, takes priority over this value.
+# With no token the bridge does not start.
+token: ""
+
+# Largest number of blocks world.fill may change in one request (the vanilla /fill limit).
+max-fill-blocks: 32768

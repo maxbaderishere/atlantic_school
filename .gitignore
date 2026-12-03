@@ -17,3 +17,7 @@ server/plugins/
 server/usercache.json
 server/server.properties
 .env
+
+# Plugin build output
+plugin/build/
+plugin/.gradle/

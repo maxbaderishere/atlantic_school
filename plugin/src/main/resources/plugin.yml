@@ -1,0 +1,5 @@
+name: CodingSchoolBridge
+version: '${version}'
+main: dev.codingschool.bridge.BridgePlugin
+api-version: '1.21'
+description: Runs actions in the world on behalf of coding_school_api over WebSocket.
