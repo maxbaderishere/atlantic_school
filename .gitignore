@@ -16,3 +16,4 @@ server/world*/
 server/plugins/
 server/usercache.json
 server/server.properties
+.env

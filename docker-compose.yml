@@ -4,8 +4,13 @@ services:
     container_name: mc
     ports:
       - "25565:25565"
+      # RCON: published on localhost only, the protocol sends the password in plain text
+      - "127.0.0.1:25575:25575"
     environment:
       EULA: "TRUE"
+      ENABLE_RCON: "TRUE"
+      # Taken from .env next to this file
+      RCON_PASSWORD: ${RCON_PASSWORD:?set RCON_PASSWORD in .env}
       TYPE: "PAPER"
       VERSION: "1.21.4"
       ONLINE_MODE: "FALSE"
@@ -17,4 +22,20 @@ services:
       - ./mc:/data
     tty: true
     stdin_open: true
+    restart: unless-stopped
+
+  api:
+    build: .
+    container_name: api
+    ports:
+      - "8000:8000"
+    environment:
+      # Inside the compose network the server is reachable by its service name
+      RCON_HOST: mc
+      RCON_PORT: 25575
+      RCON_PASSWORD: ${RCON_PASSWORD:?set RCON_PASSWORD in .env}
+    depends_on:
+      mc:
+        # The image has a built-in healthcheck: wait until the server has really started
+        condition: service_healthy
     restart: unless-stopped
