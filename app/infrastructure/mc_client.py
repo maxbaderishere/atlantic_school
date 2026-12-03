@@ -1,0 +1,178 @@
+"""WebSocket client for the Minecraft server plugin."""
+
+import asyncio
+import itertools
+import json
+import logging
+from typing import Any
+
+from websockets.asyncio.client import ClientConnection, connect
+from websockets.exceptions import ConnectionClosed, InvalidHandshake, InvalidURI
+
+from src.exceptions import (
+    PluginActionError,
+    PluginAuthError,
+    PluginConnectionError,
+)
+
+logger = logging.getLogger(__name__)
+
+_AUTH_ACTION = "auth"
+
+
+class McClient:
+    """Client for the Minecraft server plugin over one WebSocket connection.
+
+    Requests can run in parallel: each one carries an ``id``, and a background
+    task matches the plugin's responses to the waiting requests by that ``id``.
+    The client connects on the first request and reconnects on the next
+    request after the connection breaks.
+    """
+
+    def __init__(self, url: str, token: str, timeout: float = 5.0) -> None:
+        """Store the connection settings; nothing is connected yet.
+
+        Args:
+            url: Address of the plugin, for example ``ws://mc:8765``.
+            token: Token the plugin expects in the ``auth`` request.
+            timeout: Seconds to wait for the connection and for each response.
+        """
+        self._url = url
+        self._token = token
+        self._timeout = timeout
+        self._ws: ClientConnection | None = None
+        self._reader: asyncio.Task[None] | None = None
+        self._pending: dict[int, asyncio.Future[dict[str, Any]]] = {}
+        self._connect_lock = asyncio.Lock()
+        self._ids = itertools.count(1)
+
+    async def request(self, action: str, args: dict[str, Any] | None = None) -> dict[str, Any]:
+        """Run an action in the plugin and return its data.
+
+        Args:
+            action: Action name, for example ``world.get_block``.
+            args: Action arguments.
+
+        Returns:
+            The ``data`` of the plugin's response; empty if it sent none.
+
+        Raises:
+            PluginConnectionError: The plugin could not be reached, the
+                connection broke or the response did not come in time.
+            PluginAuthError: The plugin rejected the token.
+            PluginActionError: The plugin could not carry out the action.
+        """
+        ws = await self._ensure_connected()
+        return await self._call(ws, action, args or {})
+
+    async def close(self) -> None:
+        """Close the connection, if there is one."""
+        async with self._connect_lock:
+            ws, reader = self._ws, self._reader
+            self._ws = self._reader = None
+            if ws is not None:
+                await ws.close()
+            if reader is not None:
+                await reader
+
+    async def _ensure_connected(self) -> ClientConnection:
+        """Return the open connection, connecting and authenticating if needed.
+
+        The lock makes parallel requests share one new connection.
+        """
+        async with self._connect_lock:
+            if self._ws is not None:
+                return self._ws
+
+            try:
+                ws = await connect(self._url, open_timeout=self._timeout)
+            except (OSError, TimeoutError, InvalidHandshake, InvalidURI) as err:
+                raise PluginConnectionError(f"Cannot connect to plugin: {err}") from err
+
+            reader = asyncio.create_task(self._read(ws))
+            try:
+                await self._call(ws, _AUTH_ACTION, {"token": self._token})
+            except PluginActionError as err:
+                await self._discard(ws, reader)
+                raise PluginAuthError("Plugin rejected the API token") from err
+            except BaseException:
+                await self._discard(ws, reader)
+                raise
+
+            self._ws, self._reader = ws, reader
+            logger.info("Connected to plugin at %s", self._url)
+            return ws
+
+    async def _call(self, ws: ClientConnection, action: str, args: dict[str, Any]) -> dict[str, Any]:
+        """Send one request and wait for the response with the same ``id``."""
+        request_id = next(self._ids)
+        future: asyncio.Future[dict[str, Any]] = asyncio.get_running_loop().create_future()
+        self._pending[request_id] = future
+        try:
+            await ws.send(json.dumps({"id": request_id, "action": action, "args": args}))
+            response = await asyncio.wait_for(future, self._timeout)
+        except ConnectionClosed as err:
+            raise PluginConnectionError("Connection to plugin closed") from err
+        except TimeoutError as err:
+            raise PluginConnectionError(f"Plugin did not answer '{action}' in time") from err
+        finally:
+            self._pending.pop(request_id, None)
+
+        if response.get("ok"):
+            data = response.get("data")
+            return data if isinstance(data, dict) else {}
+        error = response.get("error") or {}
+        raise PluginActionError(
+            code=str(error.get("code", "unknown")),
+            detail=str(error.get("message", "Plugin returned an error")),
+        )
+
+    async def _read(self, ws: ClientConnection) -> None:
+        """Read messages until the connection closes, then fail waiting requests."""
+        try:
+            async for raw in ws:
+                self._dispatch(raw)
+        except ConnectionClosed:
+            pass
+        finally:
+            if self._ws is ws:
+                self._ws = self._reader = None
+                logger.warning("Connection to plugin lost")
+            for future in self._pending.values():
+                if not future.done():
+                    future.set_exception(PluginConnectionError("Connection to plugin lost"))
+
+    def _dispatch(self, raw: str | bytes) -> None:
+        """Hand a message to the request waiting for it, or to the event handler."""
+        try:
+            message = json.loads(raw)
+        except ValueError:
+            logger.warning("Plugin sent a message that is not JSON")
+            return
+        if not isinstance(message, dict):
+            logger.warning("Plugin sent a message that is not a JSON object")
+            return
+
+        if "id" in message:
+            future = self._pending.get(message["id"])
+            if future is None or future.done():
+                logger.warning("Plugin answered request %s, which no longer waits", message["id"])
+                return
+            future.set_result(message)
+        elif "event" in message:
+            self._on_event(message)
+        else:
+            logger.warning("Plugin sent a message with neither id nor event")
+
+    def _on_event(self, message: dict[str, Any]) -> None:
+        """Handle an event the plugin sent on its own.
+
+        Events are not used yet; this is where they will be routed.
+        """
+        logger.debug("Plugin event ignored: %s", message.get("event"))
+
+    @staticmethod
+    async def _discard(ws: ClientConnection, reader: asyncio.Task[None]) -> None:
+        """Close a connection that never became the active one."""
+        await ws.close()
+        await reader

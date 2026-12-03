@@ -2,7 +2,7 @@
 
 from typing import Annotated, Union
 
-from pydantic import Discriminator, Field
+from pydantic import Discriminator
 
 from app.schemas.commands.world import Fill, Place
 

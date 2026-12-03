@@ -3,7 +3,7 @@
 from app.schemas.commands import WorldCommand
 from app.schemas.commands.base import CommandResult
 from app.schemas.commands.world import Fill, Place
-from app.services.protocols import CommandService, McClient
+from app.services.protocols import CommandService, Rcon
 from src.exceptions import CommandRejectedError
 
 # RCON returns no status code, only text. A command succeeded only if the
@@ -15,7 +15,7 @@ _FILL_OK = "Successfully filled"
 class WorldService(CommandService):
     """Turns world commands into Minecraft console commands and runs them."""
 
-    def __init__(self, mc: McClient) -> None:
+    def __init__(self, mc: Rcon) -> None:
         """Store the client used to reach the server.
 
         Args:

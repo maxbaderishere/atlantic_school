@@ -1,8 +1,6 @@
 """Commands that change the Minecraft world."""
 
-from typing import Annotated, Literal
-
-from pydantic import Field
+from typing import Literal
 
 from app.schemas.args.world import FillArgs, PlaceArgs
 from app.schemas.commands.base import BaseCommand
