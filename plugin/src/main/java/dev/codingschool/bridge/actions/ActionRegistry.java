@@ -1,6 +1,7 @@
 package dev.codingschool.bridge.actions;
 
 import dev.codingschool.bridge.actions.player.PlayerPositionAction;
+import dev.codingschool.bridge.actions.player.PlayerTeleportAction;
 import dev.codingschool.bridge.actions.world.FillAction;
 import dev.codingschool.bridge.actions.world.GetBlockAction;
 import dev.codingschool.bridge.actions.world.PlaceAction;
@@ -24,7 +25,8 @@ public final class ActionRegistry {
                 "world.place", new PlaceAction(),
                 "world.fill", new FillAction(maxFillBlocks),
                 "world.get_block", new GetBlockAction(),
-                "player.position", new PlayerPositionAction()
+                "player.position", new PlayerPositionAction(),
+                "player.teleport", new PlayerTeleportAction()
         ));
     }
 

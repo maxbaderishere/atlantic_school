@@ -18,7 +18,16 @@ class PositionArgs(BasePlayerArg):
 
 
 class TeleportArgs(BasePlayerArg):
-    """Arguments for teleport player"""
+    """Arguments for teleporting a player (``player.teleport``).
+
+    The player stays in the world they are in.
+
+    Attributes:
+        x: X coordinate to move to.
+        y: Y coordinate to move to.
+        z: Z coordinate to move to.
+    """
+
     x: int
     y: int
     z: int

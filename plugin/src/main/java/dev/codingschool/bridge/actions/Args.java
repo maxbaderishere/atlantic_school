@@ -30,6 +30,18 @@ public final class Args {
         return (int) number;
     }
 
+    public double getDouble(String name) throws ActionException {
+        JsonPrimitive value = primitive(name);
+        if (!value.isNumber()) {
+            throw badRequest("'" + name + "' must be a number");
+        }
+        double number = value.getAsDouble();
+        if (!Double.isFinite(number)) {
+            throw badRequest("'" + name + "' must be a finite number");
+        }
+        return number;
+    }
+
     public String getString(String name) throws ActionException {
         JsonPrimitive value = primitive(name);
         if (!value.isString() || value.getAsString().isBlank()) {

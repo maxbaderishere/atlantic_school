@@ -34,5 +34,5 @@ class Fill(BaseWorldCommand):
 class Get(BaseWorldCommand):
     """Read the block at a position."""
 
-    name: Literal["get"]
+    name: Literal["get_block"]
     args: GetArgs

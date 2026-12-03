@@ -23,6 +23,9 @@ class Position(BasePlayerCommand):
     name: Literal["position"]
     args: PositionArgs
 
+
 class Teleport(BasePlayerCommand):
+    """Move a player to coordinates in the world they are in."""
+
     name: Literal["teleport"]
     args: TeleportArgs

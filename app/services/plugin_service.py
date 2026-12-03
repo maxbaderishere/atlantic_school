@@ -34,8 +34,8 @@ class PluginService:
             PluginConnectionError: The plugin could not be reached.
             PluginAuthError: The plugin rejected the API token.
         """
-        name = getattr(cmd, "name")
-        args = getattr(cmd, "args")
+        name = getattr(cmd, "name")  # noqa: B009
+        args = getattr(cmd, "args")  # noqa: B009
         # Unset optional arguments are left out, so the plugin applies its defaults
         data = await self._plugin.request(f"{cmd.type}.{name}", args.model_dump(exclude_none=True))
         return CommandResult(ok=True, data=data)

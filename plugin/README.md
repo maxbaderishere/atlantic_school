@@ -123,6 +123,20 @@ API должно использовать этот же токен.
 эти координаты удобно передавать в `place` и `get_block`. `yaw` — поворот по горизонтали
 (0 — юг, 90 — запад), `pitch` — наклон головы (−90 — вверх, 90 — вниз).
 
+### `player.teleport` — переместить игрока
+
+| Аргумент | Тип | Обязательный | Описание |
+|---|---|---|---|
+| `player` | str | да | точный ник игрока, который сейчас на сервере |
+| `x`, `y`, `z` | число | да | куда переместить |
+
+Игрок остаётся в том мире, где он сейчас, и смотрит туда же, куда смотрел.
+
+Ответ:
+```json
+{"player": "Steve", "world": "world", "x": 100.0, "y": 70.0, "z": -20.0}
+```
+
 ## Коды ошибок
 
 | Код | Когда возникает | HTTP-статус в API (предложение) |
@@ -140,7 +154,7 @@ API должно использовать этот же токен.
 ## Как добавить действие
 
 1. **Плагин.** Создайте класс, реализующий `Action`, в `actions/<тип>/`. Аргументы читаются через
-   `Args`: `getInt`, `getString`, `optString`, `optChoice`, `world()`. Чтобы вернуть ошибку,
+   `Args`: `getInt`, `getDouble`, `getString`, `optString`, `optChoice`, `world()`. Чтобы вернуть ошибку,
    бросьте `ActionException(ErrorCode.X, "...")`. Метод `run` всегда выполняется в главном потоке
    сервера, поэтому Bukkit API в нём можно вызывать без опасений.
 2. Зарегистрируйте действие в `ActionRegistry.defaults()` под именем `"<type>.<name>"`.
@@ -174,7 +188,6 @@ API должно использовать этот же токен.
 | Действие | Аргументы | Bukkit API | Ответ |
 |---|---|---|---|
 | `player.list` | — | `Bukkit.getOnlinePlayers()` | `{"players": ["Steve", "Alex"]}` |
-| `player.teleport` | `player`, `x`, `y`, `z`, `yaw`?, `pitch`?, `world`? | `Player.teleport(Location)` | — |
 | `player.message` | `player`, `text` | `Player.sendMessage(Component)` | — |
 | `player.title` | `player`, `title`, `subtitle`? | `Player.showTitle(Title)` | — |
 | `player.actionbar` | `player`, `text` | `Player.sendActionBar(Component)` | — |
