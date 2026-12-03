@@ -1,6 +1,8 @@
 """Arguments of the player commands."""
 
+from app.config import limits
 from app.schemas.args.base import BaseArg
+from app.schemas.args.text import visible_text
 
 
 class BasePlayerArg(BaseArg):
@@ -31,3 +33,15 @@ class TeleportArgs(BasePlayerArg):
     x: int
     y: int
     z: int
+
+
+class MessageArgs(BasePlayerArg):
+    """Arguments for sending a chat message to one player (``player.message``).
+
+    Only that player sees the message; it is not broadcast to the server.
+
+    Attributes:
+        text: Plain text of the message, shown as is, without formatting codes.
+    """
+
+    text: visible_text(limits.max_message_length)  # type: ignore[valid-type]

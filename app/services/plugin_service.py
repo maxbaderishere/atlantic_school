@@ -1,6 +1,6 @@
 """Base class for services that run commands through the plugin."""
 
-from app.schemas.commands.base import BaseCommand, CommandResult
+from app.schemas.commands.base import Command, CommandResult
 from app.services.protocols import Mc
 
 
@@ -20,7 +20,7 @@ class PluginService:
         """
         self._plugin = plugin
 
-    async def _run(self, cmd: BaseCommand) -> CommandResult:
+    async def _run(self, cmd: Command) -> CommandResult:
         """Run the command in the plugin and wrap its data in a result.
 
         Args:
@@ -34,8 +34,7 @@ class PluginService:
             PluginConnectionError: The plugin could not be reached.
             PluginAuthError: The plugin rejected the API token.
         """
-        name = getattr(cmd, "name")  # noqa: B009
-        args = getattr(cmd, "args")  # noqa: B009
         # Unset optional arguments are left out, so the plugin applies its defaults
-        data = await self._plugin.request(f"{cmd.type}.{name}", args.model_dump(exclude_none=True))
+        args = cmd.args.model_dump(exclude_none=True)
+        data = await self._plugin.request(f"{cmd.type}.{cmd.name}", args)
         return CommandResult(ok=True, data=data)

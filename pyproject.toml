@@ -21,3 +21,10 @@ coding-school-api = "coding_school_api:main"
 [build-system]
 requires = ["uv_build>=0.12.0,<0.13.0"]
 build-backend = "uv_build"
+
+[tool.pyright]
+# pylib/ runs in Pyodide: `mc` is imported from pylib/, `js` and `pyodide_js` exist only there
+stubPath = "pylib/typings"
+extraPaths = ["pylib"]
+# The stubs above have no source outside Pyodide by design
+reportMissingModuleSource = "none"

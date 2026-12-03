@@ -33,6 +33,15 @@ API должно использовать этот же токен.
 | `port` | `8765` | порт |
 | `token` | `""` | токен, который API должен прислать в `auth`. Переменная окружения `PLUGIN_TOKEN` важнее этого ключа |
 | `max-fill-blocks` | `32768` | сколько блоков `world.fill` может изменить за один запрос |
+| `max-message-length` | `256` | самый длинный текст `player.message` |
+| `max-entity-name-length` | `50` | самое длинное имя моба в `world.spawn_entity` |
+| `forbidden-entities` | `[wither, ender_dragon]` | какие сущности `world.spawn_entity` не спавнит |
+
+У каждого ключа есть переменная окружения, и она важнее файла: `PLUGIN_HOST`, `PLUGIN_PORT`,
+`PLUGIN_TOKEN`, `MAX_FILL_BLOCKS`, `MAX_MESSAGE_LENGTH`, `MAX_ENTITY_NAME_LENGTH`,
+`FORBIDDEN_ENTITIES` (через запятую, `none` — разрешить всех). **Лимиты удобнее менять в `.env`**:
+`docker-compose.yml` передаёт их и плагину, и API, поэтому API проверяет те же значения и отвечает
+422 раньше, чем плагин откажет. После правки: `docker compose restart mc && docker compose up -d api`.
 
 Без токена мост не запускается, и в логе сервера будет ошибка.
 
@@ -108,6 +117,27 @@ API должно использовать этот же токен.
  "block": "minecraft:oak_log", "states": {"axis": "y"}, "data": "minecraft:oak_log[axis=y]"}
 ```
 
+### `world.spawn_entity` — заспавнить моба (как `/summon`)
+
+| Аргумент | Тип | Обязательный | Описание |
+|---|---|---|---|
+| `x`, `y`, `z` | int | да | блок, в центре которого появится моб |
+| `entity` | str | да | id сущности: `pig`, `minecraft:zombie`, … |
+| `name` | str | нет | имя над мобом, как от бирки, не длиннее `MAX_ENTITY_NAME_LENGTH` (50) символов |
+| `world` | str | нет | мир |
+
+Спавнить можно только живых мобов: TNT, молнии, предметы, снаряды и игроки не подходят.
+Ещё запрещены сущности из `FORBIDDEN_ENTITIES`, по умолчанию `wither` и `ender_dragon` — они разносят всё вокруг. На всё это придёт `unknown_entity`.
+
+`name` работает как бирка: имя видно над мобом, и моб не исчезает, когда игроки уходят далеко.
+Текст выводится как есть, как в `player.message`: коды `§` удаляются, переводы строк заменяются пробелами.
+
+Ответ:
+```json
+{"uuid": "6f1c…", "entity": "minecraft:pig", "name": "Хрюша", "world": "world", "x": 0.5, "y": -60.0, "z": 0.5}
+```
+Без `name` в ответе будет `"name": null`.
+
 ### `player.position` — где стоит игрок
 
 | Аргумент | Тип | Обязательный | Описание |
@@ -137,6 +167,22 @@ API должно использовать этот же токен.
 {"player": "Steve", "world": "world", "x": 100.0, "y": 70.0, "z": -20.0}
 ```
 
+### `player.message` — отправить сообщение игроку
+
+| Аргумент | Тип | Обязательный | Описание |
+|---|---|---|---|
+| `player` | str | да | точный ник игрока, который сейчас на сервере |
+| `text` | str | да | текст сообщения, не длиннее `MAX_MESSAGE_LENGTH` (256) символов |
+
+Сообщение видит только этот игрок, остальным оно не показывается. Текст выводится как есть:
+коды форматирования `§` удаляются, а переводы строк и другие управляющие символы заменяются
+пробелами. Так сообщение нельзя раскрасить под системное или растянуть на несколько строк.
+
+Ответ:
+```json
+{"player": "Steve"}
+```
+
 ## Коды ошибок
 
 | Код | Когда возникает | HTTP-статус в API (предложение) |
@@ -145,6 +191,7 @@ API должно использовать этот же токен.
 | `unauthorized` | не было `auth` или токен неверный | 502 (ошибка конфигурации API) |
 | `unknown_action` | такого действия нет | 400 |
 | `unknown_block` | id блока не распознан | 400 |
+| `unknown_entity` | id сущности не распознан или такую сущность спавнить нельзя | 400 |
 | `world_not_found` | нет мира с таким именем | 404 |
 | `out_of_world` | `y` за пределами высоты мира | 400 |
 | `player_not_found` | игрока нет на сервере | 404 |
@@ -175,7 +222,6 @@ API должно использовать этот же токен.
 | `world.get_region` | `x1..z2` | цикл по `getBlockAt` | список блоков; нужен лимит по объёму |
 | `world.get_time` / `world.set_time` | `time`: int (0–24000) или `day`/`night` | `World.getTime()`, `setTime()` | `{"time": 6000}` |
 | `world.set_weather` | `weather`: `clear` \| `rain` \| `thunder`, `duration`: секунды | `setStorm()`, `setThundering()`, `setWeatherDuration()` | — |
-| `world.spawn_entity` | `x`, `y`, `z`, `entity`: `pig`, `zombie`, … | `World.spawnEntity(loc, EntityType)` | `{"uuid": "..."}` |
 | `world.explode` | `x`, `y`, `z`, `power`: float, `fire`: bool, `break_blocks`: bool | `World.createExplosion(...)` | — |
 | `world.lightning` | `x`, `y`, `z`, `effect_only`: bool | `strikeLightning()` / `strikeLightningEffect()` | — |
 | `world.particle` | `x`, `y`, `z`, `particle`: `flame`, `heart`, …, `count`: int | `World.spawnParticle(...)` | — |
@@ -188,7 +234,6 @@ API должно использовать этот же токен.
 | Действие | Аргументы | Bukkit API | Ответ |
 |---|---|---|---|
 | `player.list` | — | `Bukkit.getOnlinePlayers()` | `{"players": ["Steve", "Alex"]}` |
-| `player.message` | `player`, `text` | `Player.sendMessage(Component)` | — |
 | `player.title` | `player`, `title`, `subtitle`? | `Player.showTitle(Title)` | — |
 | `player.actionbar` | `player`, `text` | `Player.sendActionBar(Component)` | — |
 | `player.give` | `player`, `item`, `amount` | `Player.getInventory().addItem(ItemStack)` | `{"given": 64}` (то, что не влезло, не выдаётся) |
@@ -205,8 +250,10 @@ API должно использовать этот же токен.
 
 | Действие | Аргументы | Bukkit API |
 |---|---|---|
-| `server.broadcast` | `text` | `Bukkit.broadcast(Component)` |
 | `server.worlds` | — | `Bukkit.getWorlds()` → имена миров и их пределы высоты |
+
+`server.broadcast` (сообщение всем игрокам) ученикам давать не стоит: им легко заспамить общий
+чат и выдать себя за сервер. Сообщения отправляются только одному игроку, через `player.message`.
 
 ### События: плагин сам сообщает API
 

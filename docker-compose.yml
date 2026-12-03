@@ -1,3 +1,9 @@
+# Limits from .env, passed to both the plugin and the API so they check the same values.
+# Empty means the default (see .env.example).
+x-limits: &limits
+  MAX_MESSAGE_LENGTH: ${MAX_MESSAGE_LENGTH:-}
+  MAX_ENTITY_NAME_LENGTH: ${MAX_ENTITY_NAME_LENGTH:-}
+
 services:
   mc:
     image: itzg/minecraft-server
@@ -15,6 +21,10 @@ services:
       RCON_PASSWORD: ${RCON_PASSWORD:?set RCON_PASSWORD in .env}
       # Token the API sends to the CodingSchoolBridge plugin
       PLUGIN_TOKEN: ${PLUGIN_TOKEN:?set PLUGIN_TOKEN in .env}
+      <<: *limits
+      # Plugin-only limits
+      MAX_FILL_BLOCKS: ${MAX_FILL_BLOCKS:-}
+      FORBIDDEN_ENTITIES: ${FORBIDDEN_ENTITIES:-}
       TYPE: "PAPER"
       VERSION: "1.21.4"
       ONLINE_MODE: "FALSE"
@@ -39,6 +49,7 @@ services:
       # Inside the compose network the server is reachable by its service name
       PLUGIN_URL: ws://mc:8765
       PLUGIN_TOKEN: ${PLUGIN_TOKEN:?set PLUGIN_TOKEN in .env}
+      <<: *limits
     depends_on:
       mc:
         # The image has a built-in healthcheck: wait until the server has really started

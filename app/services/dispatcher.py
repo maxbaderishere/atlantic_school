@@ -1,6 +1,6 @@
 """Routing of commands to their services."""
 
-from app.schemas.commands.base import BaseCommand, CommandResult
+from app.schemas.commands.base import Command, CommandResult
 from app.services.protocols import CommandService
 
 
@@ -15,7 +15,7 @@ class CommandDispatcher:
         """
         self._services = services
 
-    async def dispatch(self, cmd: BaseCommand) -> CommandResult:
+    async def dispatch(self, cmd: Command) -> CommandResult:
         """Run the command with the service for its type.
 
         Args:

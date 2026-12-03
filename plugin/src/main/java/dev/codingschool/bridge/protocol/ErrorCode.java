@@ -12,6 +12,8 @@ public enum ErrorCode {
     UNKNOWN_ACTION,
     /** The block id cannot be parsed. */
     UNKNOWN_BLOCK,
+    /** The entity id cannot be parsed or the entity may not be spawned. */
+    UNKNOWN_ENTITY,
     /** No world with this name. */
     WORLD_NOT_FOUND,
     /** The y coordinate is outside the world's height limits. */

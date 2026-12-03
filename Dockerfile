@@ -16,6 +16,11 @@ COPY main.py ./
 COPY app ./app
 COPY src ./src
 
+# The IDE page and the student module it loads; mc/ sits at the root of the archive
+COPY static ./static
+COPY pylib ./pylib
+RUN python -m zipfile -c static/mc.zip pylib/mc
+
 ENV PATH="/app/.venv/bin:$PATH"
 
 EXPOSE 8000

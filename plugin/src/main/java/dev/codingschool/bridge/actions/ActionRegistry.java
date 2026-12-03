@@ -1,10 +1,13 @@
 package dev.codingschool.bridge.actions;
 
+import dev.codingschool.bridge.BridgeConfig;
+import dev.codingschool.bridge.actions.player.PlayerMessageAction;
 import dev.codingschool.bridge.actions.player.PlayerPositionAction;
 import dev.codingschool.bridge.actions.player.PlayerTeleportAction;
 import dev.codingschool.bridge.actions.world.FillAction;
 import dev.codingschool.bridge.actions.world.GetBlockAction;
 import dev.codingschool.bridge.actions.world.PlaceAction;
+import dev.codingschool.bridge.actions.world.SpawnEntityAction;
 import java.util.Map;
 import java.util.Optional;
 
@@ -20,13 +23,15 @@ public final class ActionRegistry {
     }
 
     /** The actions the plugin ships with. To add one, write an {@link Action} and register it here. */
-    public static ActionRegistry defaults(int maxFillBlocks) {
+    public static ActionRegistry defaults(BridgeConfig config) {
         return new ActionRegistry(Map.of(
                 "world.place", new PlaceAction(),
-                "world.fill", new FillAction(maxFillBlocks),
+                "world.fill", new FillAction(config.maxFillBlocks()),
                 "world.get_block", new GetBlockAction(),
+                "world.spawn_entity", new SpawnEntityAction(config.maxEntityNameLength(), config.forbiddenEntities()),
                 "player.position", new PlayerPositionAction(),
-                "player.teleport", new PlayerTeleportAction()
+                "player.teleport", new PlayerTeleportAction(),
+                "player.message", new PlayerMessageAction(config.maxMessageLength())
         ));
     }
 

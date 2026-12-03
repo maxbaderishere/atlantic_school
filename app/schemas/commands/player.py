@@ -2,19 +2,18 @@
 
 from typing import Literal
 
-from app.schemas.args.player import PositionArgs, TeleportArgs
+from app.schemas.args.player import MessageArgs, PositionArgs, TeleportArgs
 from app.schemas.commands.base import BaseCommand
 
 
 class BasePlayerCommand(BaseCommand):
-    """Base class for commands of the ``player`` group.
+    """Base class for commands of the ``player`` group; each command sets ``name`` and ``args``.
 
     Attributes:
-        name: Command name within the group.
+        type: Always ``"player"``: the outer union picks the group by it.
     """
 
     type: Literal["player"]
-    name: str
 
 
 class Position(BasePlayerCommand):
@@ -29,3 +28,10 @@ class Teleport(BasePlayerCommand):
 
     name: Literal["teleport"]
     args: TeleportArgs
+
+
+class Message(BasePlayerCommand):
+    """Send a chat message that only the given player sees."""
+
+    name: Literal["message"]
+    args: MessageArgs

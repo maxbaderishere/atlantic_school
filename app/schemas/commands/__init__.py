@@ -4,14 +4,14 @@ from typing import Annotated, Union
 
 from pydantic import Discriminator
 
-from app.schemas.commands.player import Position, Teleport
-from app.schemas.commands.world import Fill, Get, Place
+from app.schemas.commands.player import Message, Position, Teleport
+from app.schemas.commands.world import Fill, GetBlock, Place, SpawnEntity
 
-WorldCommand = Annotated[Union[Place, Fill, Get], Discriminator("name")]  # noqa: UP007
+WorldCommand = Annotated[Union[Place, Fill, GetBlock, SpawnEntity], Discriminator("name")]  # noqa: UP007
 """Any world command, told apart by its ``name``."""
 
-PlayerCommand = Annotated[Union[Position, Teleport], Discriminator("name")]  # noqa: UP007
+PlayerCommand = Annotated[Union[Position, Teleport, Message], Discriminator("name")]  # noqa: UP007
 """Any player command, told apart by its ``name``."""
 
-AnyCommand = Annotated[Union[WorldCommand, PlayerCommand], Discriminator("name")]  # noqa: UP007
-"""Any command the API accepts."""
+AnyCommand = Annotated[Union[WorldCommand, PlayerCommand], Discriminator("type")]  # noqa: UP007
+"""Any command the API accepts: the group by ``type``, then the command by ``name``."""

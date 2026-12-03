@@ -6,7 +6,11 @@ plugin's action arguments (see plugin/README.md).
 
 from typing import Literal
 
+from pydantic import Field
+
+from app.config import limits
 from app.schemas.args.base import BaseArg
+from app.schemas.args.text import visible_text
 
 
 class BaseWorldArg(BaseArg):
@@ -16,7 +20,7 @@ class BaseWorldArg(BaseArg):
         world: World name, for example ``world_nether``; the main world if None.
     """
 
-    world: str | None = None
+    world: str = "world"
 
 
 class PlaceArgs(BaseWorldArg):
@@ -61,7 +65,7 @@ class FillArgs(BaseWorldArg):
     mode: Literal["replace", "destroy", "keep", "hollow", "outline"] | None = None
 
 
-class GetArgs(BaseWorldArg):
+class GetBlockArgs(BaseWorldArg):
     """Arguments for reading the block at a position (``world.get_block``).
 
     Attributes:
@@ -73,3 +77,26 @@ class GetArgs(BaseWorldArg):
     x: int
     y: int
     z: int
+
+
+class SpawnEntityArgs(BaseWorldArg):
+    """Arguments for spawning a mob (``spawn_entity``), like ``/summon``.
+
+    The mob appears in the centre of the block. Only living mobs are allowed;
+    the plugin refuses the ones in ``FORBIDDEN_ENTITIES``.
+
+    Attributes:
+        x: X coordinate of the block.
+        y: Y coordinate of the block.
+        z: Z coordinate of the block.
+        entity: Entity id, for example ``pig`` or ``minecraft:zombie``.
+        name: Name shown above the mob, like a name tag; a named mob does
+            not despawn. Plain text: the plugin removes formatting codes.
+            No name if None.
+    """
+
+    x: int
+    y: int
+    z: int
+    entity: str = Field(min_length=1)
+    name: visible_text(limits.max_entity_name_length) | None = None  # type: ignore[valid-type]

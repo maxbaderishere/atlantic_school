@@ -3,7 +3,7 @@
 __pycache__/
 
 # Minecraft server data (Docker volume)
-mc/
+/mc/
 
 # Legacy local Paper server: binaries and runtime data
 server/*.jar
@@ -21,3 +21,6 @@ server/server.properties
 # Plugin build output
 plugin/build/
 plugin/.gradle/
+
+# Student module archive, built from pylib/mc at deploy
+static/mc.zip

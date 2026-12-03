@@ -5,3 +5,6 @@ __pycache__
 **/__pycache__
 mc
 server
+
+# Built inside the image from pylib/mc
+static/mc.zip

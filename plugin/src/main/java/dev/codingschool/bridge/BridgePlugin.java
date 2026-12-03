@@ -7,29 +7,26 @@ import org.bukkit.plugin.java.JavaPlugin;
 
 /** Starts the WebSocket bridge for coding_school_api when the server enables the plugin. */
 public final class BridgePlugin extends JavaPlugin {
-    private static final String TOKEN_ENV = "PLUGIN_TOKEN";
-
     private BridgeServer server;
 
     @Override
     public void onEnable() {
         saveDefaultConfig();
 
-        String token = System.getenv(TOKEN_ENV);
-        if (token == null || token.isBlank()) {
-            token = getConfig().getString("token", "");
+        BridgeConfig config;
+        try {
+            config = BridgeConfig.load(getConfig());
+        } catch (IllegalArgumentException e) {
+            getLogger().severe("Bad config: " + e.getMessage() + ". Bridge not started.");
+            return;
         }
-        if (token.isBlank()) {
-            getLogger().severe("No API token: set " + TOKEN_ENV + " or 'token' in config.yml. Bridge not started.");
+        if (config.token().isBlank()) {
+            getLogger().severe("No API token: set PLUGIN_TOKEN or 'token' in config.yml. Bridge not started.");
             return;
         }
 
-        String host = getConfig().getString("host", "0.0.0.0");
-        int port = getConfig().getInt("port", 8765);
-        int maxFillBlocks = getConfig().getInt("max-fill-blocks", 32768);
-
-        server = new BridgeServer(new InetSocketAddress(host, port), token,
-                ActionRegistry.defaults(maxFillBlocks), this);
+        server = new BridgeServer(new InetSocketAddress(config.host(), config.port()), config.token(),
+                ActionRegistry.defaults(config), this);
         server.start();
     }
 

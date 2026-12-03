@@ -2,19 +2,18 @@
 
 from typing import Literal
 
-from app.schemas.args.world import FillArgs, GetArgs, PlaceArgs
+from app.schemas.args.world import FillArgs, GetBlockArgs, PlaceArgs, SpawnEntityArgs
 from app.schemas.commands.base import BaseCommand
 
 
 class BaseWorldCommand(BaseCommand):
-    """Base class for commands of the ``world`` group.
+    """Base class for commands of the ``world`` group; each command sets ``name`` and ``args``.
 
     Attributes:
-        name: Command name within the group.
+        type: Always ``"world"``: the outer union picks the group by it.
     """
 
     type: Literal["world"]
-    name: str
 
 
 class Place(BaseWorldCommand):
@@ -31,8 +30,15 @@ class Fill(BaseWorldCommand):
     args: FillArgs
 
 
-class Get(BaseWorldCommand):
+class GetBlock(BaseWorldCommand):
     """Read the block at a position."""
 
     name: Literal["get_block"]
-    args: GetArgs
+    args: GetBlockArgs
+
+
+class SpawnEntity(BaseWorldCommand):
+    """Spawn a mob in the centre of a block."""
+
+    name: Literal["spawn_entity"]
+    args: SpawnEntityArgs

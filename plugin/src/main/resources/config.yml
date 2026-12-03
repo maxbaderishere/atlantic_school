@@ -7,5 +7,19 @@ port: 8765
 # With no token the bridge does not start.
 token: ""
 
-# Largest number of blocks world.fill may change in one request (the vanilla /fill limit).
+# Limits below are usually set in .env (variable in brackets): docker compose passes them to
+# both the plugin and the API, so the API checks the same values. A set variable wins over this file.
+
+# Largest number of blocks world.fill may change in one request, the vanilla /fill limit (MAX_FILL_BLOCKS).
 max-fill-blocks: 32768
+
+# Longest text player.message accepts (MAX_MESSAGE_LENGTH).
+max-message-length: 256
+
+# Longest mob name world.spawn_entity accepts, as in an anvil (MAX_ENTITY_NAME_LENGTH).
+max-entity-name-length: 50
+
+# Entities world.spawn_entity refuses (FORBIDDEN_ENTITIES, comma-separated: wither,ender_dragon; none allows all).
+forbidden-entities:
+  - wither
+  - ender_dragon
