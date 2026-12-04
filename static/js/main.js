@@ -2,11 +2,16 @@
 
 import { startPage } from "./app-shell.js";
 import { createEditor, getFiles, onFilesChange, openFiles, resetFiles } from "./editor.js";
-import { PYTHON_FORMAT, readPythonProject, toPythonProject } from "./python-project.js";
+import { PYTHON_FORMAT, loadPythonRules, readPythonProject, toPythonProject } from "./python-project.js";
+import { readLocale } from "./shared/locale.js";
+import { uiText } from "./shared/ui-text.js";
+
+const rules = loadPythonRules(); // asked at once, while the page signs in
 
 await startPage({
-  load: ({ onRun }) =>
-    createEditor(document.getElementById("editor"), document.getElementById("tabs"), { onRun }),
+  load: ({ onRun }) => createEditor(document.getElementById("editor"), document.getElementById("tabs"), {
+    onRun, text: uiText(readLocale()), rules,
+  }),
   getFiles,
   project: {
     language: PYTHON_FORMAT,

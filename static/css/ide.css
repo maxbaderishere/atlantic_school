@@ -89,19 +89,89 @@ main {
   background: var(--panel);
 }
 
+#tabs {
+  flex-wrap: wrap;
+  align-items: stretch;
+}
+
 .tab {
-  padding: 6px 14px;
-  border: 0;
+  display: flex;
+  align-items: center;
   border-right: 1px solid var(--border);
-  background: transparent;
   color: var(--muted);
-  font: inherit;
-  cursor: pointer;
 }
 
 .tab.active {
   background: var(--bg);
   color: var(--text);
+}
+
+.tab button {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.tab-name {
+  padding: 6px 14px;
+}
+
+/* main.py: always first, the file Run runs */
+.tab.entry .tab-name {
+  font-weight: 600;
+}
+
+.tab-action {
+  padding: 6px 6px;
+  opacity: 0.6;
+}
+
+.tab-action:last-child {
+  padding-right: 10px;
+}
+
+.tab-action:hover,
+.tab-action:focus-visible {
+  opacity: 1;
+}
+
+.tab-add {
+  padding: 6px 14px;
+  border: 0;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 1.1em;
+  cursor: pointer;
+}
+
+.tab-add:hover {
+  color: var(--text);
+}
+
+.tab.editing {
+  gap: 8px;
+  padding: 3px 8px;
+}
+
+.tab-input {
+  width: 14ch;
+  padding: 2px 6px;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+}
+
+.tab-error:empty {
+  display: none;
+}
+
+.tab-error {
+  color: var(--error);
+  font-size: 0.9em;
 }
 
 #editor {
