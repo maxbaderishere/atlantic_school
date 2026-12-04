@@ -122,6 +122,8 @@ test("the menu after a dot and in strings", () => {
 });
 
 const WORLD = ["fill", "get_block", "place", "spawn_entity"];
+/** Functions of mc.player, from the manifest: the list grows with every player command. */
+const PLAYER = MC_FUNCTIONS.filter((item) => item.module === "player").map((item) => item.name).sort();
 const MODULES = ["errors", "models", "player", "utils", "world"];
 
 test("the module tree: submodules after `from mc.`, a submodule's names after it", () => {
@@ -133,7 +135,8 @@ test("the module tree: submodules after `from mc.`, a submodule's names after it
   assert.deepEqual(labels(suggest("from mc.world import ", "ru")), WORLD);
   assert.deepEqual(labels(suggest("from mc.world import (place,\n    ", "ru")), WORLD);
   assert.deepEqual(labels(suggest("mc.world.", "ru")), WORLD);
-  assert.deepEqual(labels(suggest("mc.player.", "ru")), ["get_player_pos", "message", "teleport"]);
+  assert.ok(PLAYER.includes("teleport") && PLAYER.includes("get_player_pos"), PLAYER.join());
+  assert.deepEqual(labels(suggest("mc.player.", "ru")), PLAYER);
   assert.deepEqual(labels(suggest("mc.models.Pos.", "ru")), ["x", "y", "z", "yaw", "pitch", "unpack"]);
   assert.deepEqual(suggest("mc.nothing.", "ru"), []);
   assert.deepEqual(suggest("world.", "ru"), [], "world is not imported");
@@ -148,7 +151,7 @@ test("the student's names for mc modules", () => {
   assert.deepEqual(labels(suggest("from mc import world as w\nw.", "ru")), WORLD);
   assert.deepEqual(labels(suggest("from mc import place, world\nworld.", "ru")), WORLD);
   assert.deepEqual(labels(suggest("import mc.world as w\nw.", "ru")), WORLD);
-  assert.deepEqual(labels(suggest("import mc as m\nm.player.", "ru")), ["get_player_pos", "message", "teleport"]);
+  assert.deepEqual(labels(suggest("import mc as m\nm.player.", "ru")), PLAYER);
   assert.equal(signatureAt("mc.world.place(1, ", "ru").activeParam, 1);
   assert.equal(signatureAt("import mc.world as w\nw.fill(1, 2, ", "ru").activeParam, 2);
   assert.equal(signatureAt("mc.player.place(", "ru"), null, "place is not in player");

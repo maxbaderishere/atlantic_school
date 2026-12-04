@@ -148,6 +148,18 @@ describe("programs from blocks send the right commands", { skip: SKIP }, () => {
       args: { x1: 0, y1: 64, z1: 0, x2: 2, y2: 65, z2: -1, block: "amethyst_block" },
     }]);
   });
+
+  test("my time of day: a name from the list, ticks, then the world's time again", () => {
+    const { requests, error } = runBlocks([
+      { type: "mc_set_time", inputs: { TIME: { shadow: { type: "mc_time_of_day", fields: { TIME: "night" } } } } },
+      { type: "mc_set_time", inputs: { TIME: shadowNumber(30000) } },
+      { type: "mc_reset_time" },
+    ]);
+
+    assert.equal(error, null);
+    assert.deepEqual(requests.map((request) => request.args), [{ time: 13000 }, { time: 6000 }, {}]);
+    assert.ok(requests.every((request) => request.type === "player" && request.name === "set_time"));
+  });
 });
 
 describe("errors are explained and point at their block", { skip: SKIP }, () => {

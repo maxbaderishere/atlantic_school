@@ -3,6 +3,7 @@ package dev.codingschool.mcide.actions;
 import dev.codingschool.mcide.McIdeConfig;
 import dev.codingschool.mcide.actions.player.PlayerMessageAction;
 import dev.codingschool.mcide.actions.player.PlayerPositionAction;
+import dev.codingschool.mcide.actions.player.PlayerSetTimeAction;
 import dev.codingschool.mcide.actions.player.PlayerTeleportAction;
 import dev.codingschool.mcide.actions.world.FillAction;
 import dev.codingschool.mcide.actions.world.GetBlockAction;
@@ -24,14 +25,16 @@ public final class ActionRegistry {
 
     /** The actions the plugin ships with. To add one, write an {@link Action} and register it here. */
     public static ActionRegistry defaults(McIdeConfig config) {
-        return new ActionRegistry(Map.of(
-                "world.place", new PlaceAction(),
-                "world.fill", new FillAction(config.maxFillBlocks()),
-                "world.get_block", new GetBlockAction(),
-                "world.spawn_entity", new SpawnEntityAction(config.maxEntityNameLength(), config.forbiddenEntities()),
-                "player.position", new PlayerPositionAction(),
-                "player.teleport", new PlayerTeleportAction(),
-                "player.message", new PlayerMessageAction(config.maxMessageLength())
+        return new ActionRegistry(Map.ofEntries(
+                Map.entry("world.place", new PlaceAction()),
+                Map.entry("world.fill", new FillAction(config.maxFillBlocks())),
+                Map.entry("world.get_block", new GetBlockAction()),
+                Map.entry("world.spawn_entity",
+                        new SpawnEntityAction(config.maxEntityNameLength(), config.forbiddenEntities())),
+                Map.entry("player.position", new PlayerPositionAction()),
+                Map.entry("player.teleport", new PlayerTeleportAction()),
+                Map.entry("player.message", new PlayerMessageAction(config.maxMessageLength())),
+                Map.entry("player.set_time", new PlayerSetTimeAction())
         ));
     }
 

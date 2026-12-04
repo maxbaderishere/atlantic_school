@@ -6,6 +6,7 @@ uses ``code`` and ``field`` to point at the block or the argument that is wrong.
 """
 
 import math
+from collections.abc import Iterable
 
 from mc.errors import WrongTypeError, WrongValueError
 
@@ -13,6 +14,7 @@ __all__: list[str] = []
 
 NOT_A_NUMBER = "not_a_number"
 NOT_A_TEXT = "not_a_text"
+INVALID_ARGUMENT = "invalid_argument"
 
 
 def number(value: object, name: str) -> float:
@@ -70,3 +72,26 @@ def text(value: object, name: str) -> str:
         raise WrongTypeError(f"{name} must be a text, not {type(value).__name__} {value!r}",
                       code=NOT_A_TEXT, field=name)
     return value
+
+
+def choice(value: object, name: str, allowed: Iterable[str]) -> str:
+    """Return the value if it is one of the allowed texts, such as ``"rain"`` for the weather.
+
+    Args:
+        value: What the student passed.
+        name: Name of the argument, for the message.
+        allowed: The texts the argument may be.
+
+    Returns:
+        The string.
+
+    Raises:
+        WrongTypeError: Not a string (code ``"not_a_text"``).
+        WrongValueError: Not one of them (code ``"invalid_argument"``), the message lists them.
+    """
+    string = text(value, name)
+    options = list(allowed)
+    if string not in options:
+        raise WrongValueError(f"{name} must be one of {', '.join(map(repr, options))}, not {string!r}",
+                              code=INVALID_ARGUMENT, field=name)
+    return string

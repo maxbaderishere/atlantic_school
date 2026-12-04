@@ -48,5 +48,15 @@
     "summary": "player.message: сообщение моему игроку",
     "description": "Видит только сам игрок. Коды § удаляются, переводы строк становятся пробелами.",
     "value": {"type": "player", "name": "message", "args": {"text": "Привет из кода!"}}
+  },
+  "player.set_time": {
+    "summary": "player.set_time: время суток только для меня",
+    "description": "time в тиках, 0–23999: 1000 утро, 6000 полдень, 13000 ночь, 18000 полночь. Небо игрока замирает на этом времени, у мира и других игроков время не меняется.",
+    "value": {"type": "player", "name": "set_time", "args": {"time": 18000}}
+  },
+  "player.set_time.reset": {
+    "summary": "player.set_time: снова время мира",
+    "description": "Без time игрок снова видит время мира.",
+    "value": {"type": "player", "name": "set_time", "args": {}}
   }
 }

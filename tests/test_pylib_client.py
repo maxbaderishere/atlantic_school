@@ -164,6 +164,33 @@ def test_player_functions_take_no_nick(mc: types.ModuleType) -> None:
     assert json.loads(FakeXhr.sent[1]["body"])["args"] == {"text": "42"}
 
 
+def test_set_time_takes_names_and_ticks_and_reset_sends_none(mc: types.ModuleType) -> None:
+    FakeXhr.script = [("/api/execute", 200, ok({"player": "Steve"}), {})] * 4
+
+    mc.set_time("night")
+    mc.set_time(30000.7)
+    mc.set_time(-1000)
+    mc.reset_time()
+
+    assert [json.loads(sent["body"])["args"] for sent in FakeXhr.sent] == [
+        {"time": 13000}, {"time": 6000}, {"time": 23000}, {},
+    ]
+
+
+@pytest.mark.parametrize(("time", "kind", "code"), [
+    ("evening", "WrongValueError", "invalid_argument"),
+    (None, "WrongTypeError", "not_a_number"),
+])
+def test_set_time_refuses_an_unknown_time_before_sending(
+    mc: types.ModuleType, time: object, kind: str, code: str,
+) -> None:
+    with pytest.raises(getattr(mc.errors, kind)) as caught:
+        mc.set_time(time)
+
+    assert (caught.value.code, caught.value.field) == (code, "time")
+    assert FakeXhr.sent == []
+
+
 def test_get_block_returns_the_short_id(mc: types.ModuleType) -> None:
     FakeXhr.script = [
         ("/api/execute", 200, ok({"block": "minecraft:grass_block"}), {}),

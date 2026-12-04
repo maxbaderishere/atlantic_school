@@ -88,6 +88,18 @@ async def test_player_commands_act_on_the_callers_own_player(
     ]
 
 
+async def test_set_time_without_time_sends_no_time(
+    client: AsyncClient, auth: dict[str, str], plugin: FakePlugin,
+) -> None:
+    for args in ({"time": 18000}, {}):
+        await client.post("/api/execute", json={"type": "player", "name": "set_time", "args": args}, headers=auth)
+
+    assert plugin.calls == [
+        ("player.set_time", {"time": 18000, "player": "Steve"}, "7"),
+        ("player.set_time", {"player": "Steve"}, "7"),
+    ]
+
+
 async def test_a_client_cannot_choose_the_player(
     client: AsyncClient, auth: dict[str, str], plugin: FakePlugin,
 ) -> None:
@@ -108,6 +120,8 @@ async def test_a_client_cannot_choose_the_player(
     {"type": "world", "name": "place", "args": {"x": 1, "y": 2, "z": 3}},
     {"type": "player", "name": "message", "args": {"text": "§c"}},
     {"type": "world", "name": "place", "args": {**PLACE["args"], "mode": "smash"}},
+    {"type": "player", "name": "set_time", "args": {"time": 24000}},
+    {"type": "player", "name": "set_time", "args": {"time": -1}},
 ])
 async def test_refuses_invalid_commands(
     client: AsyncClient, auth: dict[str, str], plugin: FakePlugin, command: dict,

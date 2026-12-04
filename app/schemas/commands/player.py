@@ -2,7 +2,7 @@
 
 from typing import Literal
 
-from app.schemas.args.player import MessageArgs, PositionArgs, TeleportArgs
+from app.schemas.args.player import MessageArgs, PositionArgs, SetTimeArgs, TeleportArgs
 from app.schemas.commands.base import BaseCommand
 
 
@@ -35,3 +35,10 @@ class Message(BasePlayerCommand):
 
     name: Literal["message"]
     args: MessageArgs
+
+
+class SetTime(BasePlayerCommand):
+    """Set the time of day only the caller's player sees, or give back the world's time."""
+
+    name: Literal["set_time"]
+    args: SetTimeArgs

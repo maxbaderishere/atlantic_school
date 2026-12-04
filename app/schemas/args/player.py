@@ -4,6 +4,8 @@ Player commands always act on the caller's own player: the API adds the
 ``player`` argument from the access token, the client cannot send it.
 """
 
+from pydantic import Field
+
 from app.config import limits
 from app.schemas.args.base import BaseArg
 from app.schemas.args.text import visible_text
@@ -43,3 +45,21 @@ class MessageArgs(BasePlayerArg):
     """
 
     text: visible_text(limits.max_message_length)  # type: ignore[valid-type]
+
+
+TICKS_PER_DAY = 24_000
+"""Ticks in a Minecraft day: a time of day is below this."""
+
+
+class SetTimeArgs(BasePlayerArg):
+    """Arguments for the time of day only the caller sees (``player.set_time``).
+
+    The world and the other players keep their time.
+
+    Attributes:
+        time: Ticks from 0 to 23999 (1000 morning, 6000 noon, 13000 night,
+            18000 midnight); the caller's sky stays at this time. The world's
+            time again if None.
+    """
+
+    time: int | None = Field(default=None, ge=0, lt=TICKS_PER_DAY)

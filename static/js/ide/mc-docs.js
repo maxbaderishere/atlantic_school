@@ -54,6 +54,11 @@ export const MC_DOCS = Object.freeze({
       summary: "Переносит твоего игрока в точку (x, y, z).",
       params: { x: "координата x", y: "высота y", z: "координата z" },
     },
+    set_time: {
+      summary: "Меняет время суток только для тебя, у других время не меняется. Небо замирает, пока не вызовешь reset_time().",
+      params: { time: "\"day\", \"noon\", \"night\", \"midnight\" или число от 0 до 23999: 6000 — полдень, 18000 — полночь" },
+    },
+    reset_time: { summary: "Возвращает тебе обычное время мира после set_time()." },
     wait: {
       summary: "Ждёт столько секунд, сколько скажешь. «Стоп» прерывает ожидание.",
       params: { seconds: "сколько секунд ждать, можно дробное: 0.5" },
@@ -132,6 +137,11 @@ export const MC_DOCS = Object.freeze({
       summary: "Leva o seu jogador para o ponto (x, y, z).",
       params: { x: "coordenada x", y: "altura y", z: "coordenada z" },
     },
+    set_time: {
+      summary: "Muda a hora do dia só para você; para os outros a hora não muda. O céu fica parado até reset_time().",
+      params: { time: "\"day\", \"noon\", \"night\", \"midnight\" ou um número de 0 a 23999: 6000 é meio-dia, 18000 é meia-noite" },
+    },
+    reset_time: { summary: "Volta a hora normal do mundo para você depois de set_time()." },
     wait: {
       summary: "Espera quantos segundos você disser. «Parar» interrompe a espera.",
       params: { seconds: "quantos segundos esperar, pode ser com vírgula: 0.5" },
@@ -180,7 +190,7 @@ export const MC_MODULE_DOCS = Object.freeze({
     mc: "Модуль Minecraft, он уже подключён: mc.world.place(...), mc.player.message(...). Поставь точку после mc, чтобы увидеть, что в нём есть.",
     errors: "Ошибки Minecraft, которые можно поймать: except mc.errors.OutOfWorldError.",
     models: "Значения, которые возвращают функции.",
-    player: "Твой игрок: где он, телепорт, сообщения в чат.",
+    player: "Твой игрок: где он, телепорт, сообщения в чат, своё время суток.",
     utils: "Помощники, которые не обращаются к миру.",
     world: "Мир: блоки и существа.",
   },
@@ -188,7 +198,7 @@ export const MC_MODULE_DOCS = Object.freeze({
     mc: "Módulo do Minecraft, já está ligado: mc.world.place(...), mc.player.message(...). Ponha um ponto depois de mc para ver o que tem nele.",
     errors: "Erros do Minecraft que dá para pegar: except mc.errors.OutOfWorldError.",
     models: "Valores que as funções devolvem.",
-    player: "O seu jogador: onde ele está, teleporte, mensagens no chat.",
+    player: "O seu jogador: onde ele está, teleporte, mensagens no chat, a sua hora do dia.",
     utils: "Ajudantes que não mexem no mundo.",
     world: "O mundo: blocos e criaturas.",
   },

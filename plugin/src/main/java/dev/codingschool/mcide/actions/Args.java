@@ -8,6 +8,7 @@ import dev.codingschool.mcide.protocol.ErrorCode;
 import dev.codingschool.mcide.workspace.BlockPos;
 import dev.codingschool.mcide.workspace.Workspace;
 import java.util.Optional;
+import java.util.OptionalInt;
 import java.util.Set;
 import org.bukkit.Bukkit;
 import org.bukkit.World;
@@ -75,6 +76,15 @@ public final class Args {
             throw badRequest("'" + name + "' must be a non-empty string");
         }
         return value.getAsString();
+    }
+
+    /** An integer argument that may be absent or null. */
+    public OptionalInt optInt(String name) throws ActionException {
+        JsonElement value = json.get(name);
+        if (value == null || value.isJsonNull()) {
+            return OptionalInt.empty();
+        }
+        return OptionalInt.of(getInt(name));
     }
 
     public Optional<String> optString(String name) throws ActionException {

@@ -8,6 +8,9 @@ export { default as waitUntil } from "./events/wait-until.js";
 
 export { default as teleport } from "./player/teleport.js";
 export { default as whereAmI } from "./player/where-am-i.js";
+export { default as setTime } from "./player/set-time.js";
+export { default as timeOfDay } from "./player/time-of-day.js";
+export { default as resetTime } from "./player/reset-time.js";
 
 export { default as place } from "./world/place.js";
 export { default as fill } from "./world/fill.js";

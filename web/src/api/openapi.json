@@ -841,6 +841,52 @@
         "title": "RegisterRequest",
         "type": "object"
       },
+      "SetTime": {
+        "description": "Set the time of day only the caller's player sees, or give back the world's time.",
+        "properties": {
+          "args": {
+            "$ref": "#/components/schemas/SetTimeArgs"
+          },
+          "name": {
+            "const": "set_time",
+            "title": "Name",
+            "type": "string"
+          },
+          "type": {
+            "const": "player",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "name",
+          "args"
+        ],
+        "title": "SetTime",
+        "type": "object"
+      },
+      "SetTimeArgs": {
+        "additionalProperties": false,
+        "description": "Arguments for the time of day only the caller sees (``player.set_time``).\n\nThe world and the other players keep their time.\n\nAttributes:\n    time: Ticks from 0 to 23999 (1000 morning, 6000 noon, 13000 night,\n        18000 midnight); the caller's sky stays at this time. The world's\n        time again if None.",
+        "properties": {
+          "time": {
+            "anyOf": [
+              {
+                "exclusiveMaximum": 24000.0,
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Time"
+          }
+        },
+        "title": "SetTimeArgs",
+        "type": "object"
+      },
       "SpawnEntity": {
         "description": "Spawn a mob in the centre of a block.",
         "properties": {
@@ -1326,6 +1372,26 @@
                     "type": "player"
                   }
                 },
+                "player.set_time": {
+                  "description": "time в тиках, 0–23999: 1000 утро, 6000 полдень, 13000 ночь, 18000 полночь. Небо игрока замирает на этом времени, у мира и других игроков время не меняется.",
+                  "summary": "player.set_time: время суток только для меня",
+                  "value": {
+                    "args": {
+                      "time": 18000
+                    },
+                    "name": "set_time",
+                    "type": "player"
+                  }
+                },
+                "player.set_time.reset": {
+                  "description": "Без time игрок снова видит время мира.",
+                  "summary": "player.set_time: снова время мира",
+                  "value": {
+                    "args": {},
+                    "name": "set_time",
+                    "type": "player"
+                  }
+                },
                 "player.teleport": {
                   "summary": "player.teleport: переместить моего игрока",
                   "value": {
@@ -1491,6 +1557,7 @@
                       "mapping": {
                         "message": "#/components/schemas/Message",
                         "position": "#/components/schemas/Position",
+                        "set_time": "#/components/schemas/SetTime",
                         "teleport": "#/components/schemas/Teleport"
                       },
                       "propertyName": "name"
@@ -1504,6 +1571,9 @@
                       },
                       {
                         "$ref": "#/components/schemas/Message"
+                      },
+                      {
+                        "$ref": "#/components/schemas/SetTime"
                       }
                     ]
                   }

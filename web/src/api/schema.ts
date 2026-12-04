@@ -730,6 +730,38 @@ export interface components {
             username: string;
         };
         /**
+         * SetTime
+         * @description Set the time of day only the caller's player sees, or give back the world's time.
+         */
+        SetTime: {
+            args: components["schemas"]["SetTimeArgs"];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            name: "set_time";
+            /**
+             * Type
+             * @constant
+             */
+            type: "player";
+        };
+        /**
+         * SetTimeArgs
+         * @description Arguments for the time of day only the caller sees (``player.set_time``).
+         *
+         *     The world and the other players keep their time.
+         *
+         *     Attributes:
+         *         time: Ticks from 0 to 23999 (1000 morning, 6000 noon, 13000 night,
+         *             18000 midnight); the caller's sky stays at this time. The world's
+         *             time again if None.
+         */
+        SetTimeArgs: {
+            /** Time */
+            time?: number | null;
+        };
+        /**
          * SpawnEntity
          * @description Spawn a mob in the centre of a block.
          */
@@ -1092,7 +1124,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": (components["schemas"]["Place"] | components["schemas"]["Fill"] | components["schemas"]["GetBlock"] | components["schemas"]["SpawnEntity"]) | (components["schemas"]["Position"] | components["schemas"]["Teleport"] | components["schemas"]["Message"]);
+                "application/json": (components["schemas"]["Place"] | components["schemas"]["Fill"] | components["schemas"]["GetBlock"] | components["schemas"]["SpawnEntity"]) | (components["schemas"]["Position"] | components["schemas"]["Teleport"] | components["schemas"]["Message"] | components["schemas"]["SetTime"]);
             };
         };
         responses: {

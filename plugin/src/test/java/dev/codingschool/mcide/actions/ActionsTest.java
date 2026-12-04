@@ -9,6 +9,7 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import dev.codingschool.mcide.actions.player.PlayerMessageAction;
 import dev.codingschool.mcide.actions.player.PlayerPositionAction;
+import dev.codingschool.mcide.actions.player.PlayerSetTimeAction;
 import dev.codingschool.mcide.actions.player.PlayerTeleportAction;
 import dev.codingschool.mcide.actions.world.FillAction;
 import dev.codingschool.mcide.actions.world.GetBlockAction;
@@ -240,5 +241,37 @@ class ActionsTest {
                 failure(new PlayerMessageAction(3), args("{\"player\": \"Steve\", \"text\": \"long\"}")));
         assertEquals(ErrorCode.BAD_REQUEST,
                 failure(new PlayerMessageAction(256), args("{\"player\": \"Steve\", \"text\": \"§c\"}")));
+    }
+
+    @Test
+    void setTimeChangesOnlyThePlayersSkyAndResets() throws ActionException {
+        PlayerMock steve = server.addPlayer("Steve");
+        PlayerMock alex = server.addPlayer("Alex");
+
+        JsonObject result = run(new PlayerSetTimeAction(), args("{\"player\": \"Steve\", \"time\": 18000}"));
+
+        assertEquals(18000, result.get("time").getAsInt());
+        assertEquals(18000, steve.getPlayerTimeOffset());
+        assertFalse(steve.isPlayerTimeRelative());
+        assertTrue(alex.isPlayerTimeRelative());
+        assertEquals(0, alex.getPlayerTimeOffset());
+
+        result = run(new PlayerSetTimeAction(), args("{\"player\": \"Steve\"}"));
+
+        assertTrue(result.get("time").isJsonNull());
+        assertTrue(steve.isPlayerTimeRelative());
+        assertEquals(0, steve.getPlayerTimeOffset());
+    }
+
+    @Test
+    void setTimeRefusesTimeOutsideTheDay() {
+        server.addPlayer("Steve");
+
+        assertEquals(ErrorCode.BAD_REQUEST,
+                failure(new PlayerSetTimeAction(), args("{\"player\": \"Steve\", \"time\": 24000}")));
+        assertEquals(ErrorCode.BAD_REQUEST,
+                failure(new PlayerSetTimeAction(), args("{\"player\": \"Steve\", \"time\": -1}")));
+        assertEquals(ErrorCode.BAD_REQUEST,
+                failure(new PlayerSetTimeAction(), args("{\"player\": \"Steve\", \"time\": 0.5}")));
     }
 }
