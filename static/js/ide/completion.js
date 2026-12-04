@@ -430,7 +430,7 @@ function mcSuggestions(locale, module) {
 }
 
 /**
- * Members of an mc class written by name, such as "Pos." or "MCError.". A variable's type is Jedi's job.
+ * Members of an mc class written by name, such as "Pos." or "MinecraftError.". A variable's type is Jedi's job.
  * @param {string} object
  * @param {Locale} locale
  * @returns {Suggestion[]}

@@ -114,7 +114,7 @@ def test_a_signed_out_browser_gets_a_clear_error(mc: types.ModuleType) -> None:
         ("/api/auth/refresh", 401, {"ok": False, "data": None, "error": "Signed out"}, {}),
     ]
 
-    with pytest.raises(mc.MCError, match="sign in again"):
+    with pytest.raises(mc.errors.SignedOutError, match="sign in again"):
         mc.place(0, 64, 0, "stone")
 
 
@@ -126,7 +126,7 @@ def test_renews_only_once_per_call(mc: types.ModuleType) -> None:
         unauthorized,
     ]
 
-    with pytest.raises(mc.MCError, match="sign in again"):
+    with pytest.raises(mc.errors.SignedOutError, match="sign in again"):
         mc.place(0, 64, 0, "stone")
 
 
@@ -147,7 +147,7 @@ def test_a_refused_command_raises_with_the_details(mc: types.ModuleType) -> None
         "data": {"errors": [{"loc": ["body", "world", "place", "args", "x"], "msg": "Input should be a valid integer"}]},
     }, {})]
 
-    with pytest.raises(mc.MCError, match="Invalid request: x: Input should be a valid integer"):
+    with pytest.raises(mc.errors.WrongValueError, match="Invalid request: x: Input should be a valid integer"):
         mc.place(0, 64, 0, "stone")
 
 
@@ -175,24 +175,54 @@ def test_get_block_returns_the_short_id(mc: types.ModuleType) -> None:
     assert json.loads(FakeXhr.sent[0]["body"])["args"] == {"x": 0, "y": 64, "z": -1}
 
 
-@pytest.mark.parametrize(("status", "body", "code", "field"), [
-    (400, {"ok": False, "error": "Unknown block 'dirtt'", "data": {"code": "unknown_block"}}, "unknown_block", None),
+@pytest.mark.parametrize(("status", "body", "kind", "code", "field"), [
+    (400, {"ok": False, "error": "Unknown block 'dirtt'", "data": {"code": "unknown_block"}},
+     "UnknownBlockError", "unknown_block", None),
+    (400, {"ok": False, "error": "Out of the world", "data": {"code": "out_of_world"}},
+     "OutOfWorldError", "out_of_world", None),
+    (400, {"ok": False, "error": "Not your plot", "data": {"code": "out_of_workspace"}},
+     "OutOfWorldError", "out_of_workspace", None),
     (404, {"ok": False, "error": "Player 'Steve' is not online", "data": {"code": "player_not_found"}},
-     "player_not_found", None),
+     "NotFoundError", "player_not_found", None),
     (422, {"ok": False, "error": "Invalid request",
            "data": {"errors": [{"loc": ["body", "player", "message", "args", "text"], "msg": "too long"}]}},
-     "invalid_argument", "text"),
-    (503, {"ok": False, "error": "Minecraft server is unavailable", "data": None}, "unavailable", None),
+     "WrongValueError", "invalid_argument", "text"),
+    (503, {"ok": False, "error": "Minecraft server is unavailable", "data": None},
+     "ServerUnavailableError", "unavailable", None),
+    (400, {"ok": False, "error": "Something new", "data": {"code": "brand_new_code"}},
+     "MinecraftError", "brand_new_code", None),
 ])
-def test_a_refused_command_carries_its_code_and_field(
-    mc: types.ModuleType, status: int, body: dict[str, Any], code: str, field: str | None,
+def test_a_refused_command_raises_the_students_error_with_its_code_and_field(
+    mc: types.ModuleType, status: int, body: dict[str, Any], kind: str, code: str, field: str | None,
 ) -> None:
     FakeXhr.script = [("/api/execute", status, body, {})]
 
-    with pytest.raises(mc.MCError) as caught:
+    with pytest.raises(mc.errors.MinecraftError) as caught:
         mc.message("hi")
 
+    assert type(caught.value).__name__ == kind
+    assert type(caught.value).__module__ == "mc.errors"
     assert (caught.value.code, caught.value.field) == (code, field)
+    # The internal error stays out of the student's traceback
+    assert caught.value.__cause__ is None and caught.value.__suppress_context__
+
+
+def test_every_code_has_a_students_error(mc: types.ModuleType) -> None:
+    from mc._errors import STUDENT_ERRORS, MCError, to_student
+
+    for code, kind in STUDENT_ERRORS.items():
+        error = to_student(MCError("text", code=code, field="x"))
+        assert type(error) is kind and isinstance(error, mc.errors.MinecraftError)
+        assert (str(error), error.code, error.field) == ("text", code, "x")
+    assert type(to_student(MCError("text"))) is mc.errors.MinecraftError
+    assert "MCError" not in mc.__all__ and not hasattr(mc, "MCError")
+
+
+def test_wrong_types_are_also_type_errors(mc: types.ModuleType) -> None:
+    with pytest.raises(TypeError):
+        mc.place("a", 64, 0, "stone")
+    with pytest.raises(ValueError):
+        mc.place(float("inf"), 64, 0, "stone")
 
 
 def test_a_signed_out_browser_gets_the_signed_out_code(mc: types.ModuleType) -> None:
@@ -201,31 +231,33 @@ def test_a_signed_out_browser_gets_the_signed_out_code(mc: types.ModuleType) -> 
         ("/api/auth/refresh", 401, {"ok": False, "data": None, "error": "Signed out"}, {}),
     ]
 
-    with pytest.raises(mc.MCError) as caught:
+    with pytest.raises(mc.errors.SignedOutError) as caught:
         mc.teleport(0, 64, 0)
 
     assert caught.value.code == "signed_out"
 
 
-@pytest.mark.parametrize(("call", "field"), [
-    (lambda mc: mc.place("abc", 64, 0, "stone"), "x"),
-    (lambda mc: mc.fill(0, 64, 0, 1, None, 1, "stone"), "y2"),
-    (lambda mc: mc.teleport(0, True, 0), "y"),
-    (lambda mc: mc.get_block(0, 64, float("nan")), "z"),
-    (lambda mc: mc.wait("1"), "seconds"),
+@pytest.mark.parametrize(("call", "field", "kind"), [
+    (lambda mc: mc.place("abc", 64, 0, "stone"), "x", "WrongTypeError"),
+    (lambda mc: mc.fill(0, 64, 0, 1, None, 1, "stone"), "y2", "WrongTypeError"),
+    (lambda mc: mc.teleport(0, True, 0), "y", "WrongTypeError"),
+    (lambda mc: mc.get_block(0, 64, float("nan")), "z", "WrongValueError"),
+    (lambda mc: mc.wait("1"), "seconds", "WrongTypeError"),
 ])
 def test_an_argument_that_is_not_a_number_is_refused_before_sending(
-    mc: types.ModuleType, call: Any, field: str,
+    mc: types.ModuleType, call: Any, field: str, kind: str,
 ) -> None:
-    with pytest.raises(mc.MCError) as caught:
+    with pytest.raises(mc.errors.MinecraftError) as caught:
         call(mc)
+
+    assert type(caught.value).__name__ == kind
 
     assert (caught.value.code, caught.value.field) == ("not_a_number", field)
     assert FakeXhr.sent == []
 
 
 def test_a_block_that_is_not_a_text_is_refused_before_sending(mc: types.ModuleType) -> None:
-    with pytest.raises(mc.MCError) as caught:
+    with pytest.raises(mc.errors.WrongTypeError) as caught:
         mc.place(0, 64, 0, 5)
 
     assert (caught.value.code, caught.value.field) == ("not_a_text", "block")
@@ -238,11 +270,11 @@ def test_describe_reports_the_last_line_of_the_program(mc: types.ModuleType) -> 
     source = "def build():\n    place(0, 64, 0, 7)\n\nbuild()\n"
     scope: dict[str, Any] = {}
     exec("from mc import *", scope)
-    with pytest.raises(mc.MCError) as caught:
+    with pytest.raises(mc.errors.WrongTypeError) as caught:
         exec(compile(source, "main.py", "exec"), scope)
 
     assert describe(caught.value, "main.py") == {
-        "type": "MCError",
+        "type": "WrongTypeError",
         "message": "block must be a text, not int 7",
         "code": "not_a_text",
         "field": "block",
@@ -262,3 +294,13 @@ def test_describe_names_a_variable_that_has_no_value(mc: types.ModuleType) -> No
     assert describe(caught.value, "main.py") | {"message": ""} == {
         "type": "NameError", "message": "", "code": None, "field": None, "name": "счёт", "line": 2,
     }
+
+
+def test_every_client_error_code_of_the_api_has_a_students_error(mc: types.ModuleType) -> None:
+    from app.exception_handlers import _CLIENT_ERROR_STATUS
+    from mc import _checks
+    from mc._errors import STUDENT_ERRORS
+
+    missing = set(_CLIENT_ERROR_STATUS) - set(STUDENT_ERRORS)
+    assert not missing, f"add to STUDENT_ERRORS in pylib/mc/_errors.py: {sorted(missing)}"
+    assert {_checks.NOT_A_NUMBER, _checks.NOT_A_TEXT} <= set(STUDENT_ERRORS)

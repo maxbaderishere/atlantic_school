@@ -9,7 +9,8 @@ student's code, so each file is read with that line on top, and line numbers are
 
 What the student does not need is left out: names starting with ``_`` (unless the typed word
 does), and names an ``mc`` module imports for itself (``execute``, ``Literal``, ``Atomics``): only
-the names in its ``__all__``, plus the submodules for the ``mc`` package, are offered.
+the names in its ``__all__``, plus the submodules for the ``mc`` package, are offered. The private
+modules of ``mc`` (``mc._errors`` with ``MCError``, ``mc._client``) offer nothing at all.
 """
 
 import ast
@@ -216,8 +217,11 @@ class Hints:
         if completion.type == "module" and name in HIDDEN_MODULES:
             return False
         parent = completion.parent()
-        allowed = self._public.get(parent.full_name) if parent is not None else None
-        return allowed is None or name in allowed
+        where = parent.full_name if parent is not None else None
+        if parent is None or parent.type != "module" or not where or where.split(".")[0] != "mc":
+            return True
+        # A module of mc: only its __all__; a private one (mc._errors, mc._client) offers nothing
+        return name in self._public.get(where, frozenset())
 
     @staticmethod
     def _signature_text(name: Any) -> str | None:

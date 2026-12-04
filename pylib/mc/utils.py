@@ -21,7 +21,7 @@ def wait(seconds: float) -> None:
         seconds: How long to wait; zero or less does not wait.
 
     Raises:
-        MCError: ``seconds`` is not a number (code ``"not_a_number"``).
+        WrongTypeError: ``seconds`` is not a number (code ``"not_a_number"``).
         KeyboardInterrupt: Stop was pressed before or during the pause.
     """
     if number(seconds, "seconds") > 0:

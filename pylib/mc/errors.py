@@ -1,21 +1,91 @@
-"""Errors the student sees."""
+"""Errors the student's program can get from ``mc``, and can catch by name.
 
-__all__ = ["MCError"]
+Every one is a ``MinecraftError``, so ``except mc.errors.MinecraftError`` catches all of them::
+
+    try:
+        mc.world.place(x, 400, z, "stone")
+    except mc.errors.OutOfWorldError:
+        mc.player.message("Too high!")
+
+They are what the student sees. How the module learns about an error from the API and the plugin
+is internal (``mc._errors.MCError``, by code) and is turned into one of these at the boundary.
+"""
+
+__all__ = [
+    "MinecraftError",
+    "NotFoundError",
+    "OutOfWorldError",
+    "ServerBusyError",
+    "ServerUnavailableError",
+    "SignedOutError",
+    "UnknownBlockError",
+    "UnknownEntityError",
+    "WrongTypeError",
+    "WrongValueError",
+]
 
 
-class MCError(Exception):
-    """The server refused a command, could not be reached, or an argument is wrong.
+class MinecraftError(Exception):
+    """Something ``mc`` could not do. The parent of every error below.
 
     Attributes:
-        code: What went wrong, for a program or the IDE to tell apart: a code of the
-            server (``"unknown_block"``, ``"out_of_world"``, ``"player_not_found"``, ...)
-            or of this module (``"not_a_number"``, ``"not_a_text"``, ``"signed_out"``,
-            ``"queue_full"``, ``"unavailable"``, ``"invalid_argument"``); None when unknown.
+        code: What exactly went wrong, such as ``"out_of_world"`` or ``"not_a_number"``;
+            the IDE explains an error by it. None when the server did not say.
         field: The argument the error is about, such as ``"x"`` or ``"block"``; None when
-            the error is not about one argument.
+            it is not about one argument.
     """
 
     def __init__(self, message: str, code: str | None = None, field: str | None = None) -> None:
         super().__init__(message)
         self.code = code
         self.field = field
+
+
+class WrongTypeError(MinecraftError, TypeError):
+    """An argument is of the wrong type: text instead of a number, a number instead of text.
+
+    Codes: ``"not_a_number"``, ``"not_a_text"``.
+    """
+
+
+class WrongValueError(MinecraftError, ValueError):
+    """An argument has the right type, but the value does not fit: a box too big, a bad mode.
+
+    Codes: ``"invalid_argument"``, ``"too_many_blocks"``.
+    """
+
+
+class UnknownBlockError(WrongValueError):
+    """There is no block with this id, such as ``"stome"``. Code: ``"unknown_block"``."""
+
+
+class UnknownEntityError(WrongValueError):
+    """There is no entity with this id, such as ``"pigg"``. Code: ``"unknown_entity"``."""
+
+
+class OutOfWorldError(MinecraftError):
+    """The coordinates are outside where code may build: above or below the world, or off the
+    student's own area. Codes: ``"out_of_world"``, ``"out_of_workspace"``.
+    """
+
+
+class NotFoundError(MinecraftError):
+    """The world or the player is not there: a world name with a typo, the player is offline.
+
+    Codes: ``"world_not_found"``, ``"player_not_found"``.
+    """
+
+
+class ServerBusyError(MinecraftError):
+    """Too many commands at once, even after waiting: add ``mc.wait()`` to the loop.
+
+    Code: ``"queue_full"``.
+    """
+
+
+class SignedOutError(MinecraftError):
+    """The IDE is not signed in any more: sign in again and run once more. Code: ``"signed_out"``."""
+
+
+class ServerUnavailableError(MinecraftError):
+    """The Minecraft server cannot be reached or did not answer. Code: ``"unavailable"``."""

@@ -32,10 +32,10 @@ export const FromWorker = Object.freeze({
 /**
  * What the worker knows about the exception that ended a run, from mc._report.describe().
  * @typedef {object} ErrorDetails
- * @property {string} type Exception class, such as "TypeError" or "MCError".
+ * @property {string} type Exception class, such as "TypeError" or "OutOfWorldError".
  * @property {string} message str() of the exception.
- * @property {string | null} code MCError.code: "not_a_number", "unknown_block", ...
- * @property {string | null} field MCError.field: the argument, such as "x" or "block".
+ * @property {string | null} code MinecraftError.code (mc.errors): "not_a_number", "unknown_block", ...
+ * @property {string | null} field MinecraftError.field: the argument, such as "x" or "block".
  * @property {string | null} name The missing name of a NameError.
  * @property {number | null} line Last line of the entry file the error passed through.
  */

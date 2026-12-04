@@ -5,6 +5,10 @@ The prelude runs ``import mc`` only, so the student goes through the module tree
 (``from mc.world import place``). Every name of the submodules' ``__all__`` is also here, so
 ``mc.place`` and ``from mc import *`` work too; McConstructor's programs use the latter.
 Every call is a synchronous request to ``/api/execute``.
+
+Errors: the student gets and catches those of ``mc.errors`` (``WrongTypeError``,
+``OutOfWorldError``, ...). How the module learns of an error from the API and the plugin
+(``mc._errors.MCError``) is internal and not offered here.
 """
 
 from mc import errors, models, player, utils, world

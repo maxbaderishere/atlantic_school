@@ -36,15 +36,20 @@ def test_jedi_version_matches_pyodide() -> None:
 def test_public_names_of_mc() -> None:
     public = public_names()
     assert public["mc.world"] == {"fill", "get_block", "place", "spawn_entity"}
-    assert {"world", "player", "place", "teleport", "MCError"} <= public["mc"]
-    assert "execute" not in public["mc"]
+    assert {"world", "player", "place", "teleport", "errors", "OutOfWorldError"} <= public["mc"]
+    assert not {"execute", "MCError", "_errors"} & public["mc"]
+    assert "mc._errors" not in public
 
 
 def test_mc_is_there_without_import(hints: Hints) -> None:
     assert names_at_end(hints, "mc.world.") == ["fill", "get_block", "place", "spawn_entity"]
     mc = names_at_end(hints, "mc.")
-    assert {"world", "player", "place", "MCError"} <= set(mc)
-    assert not {"execute", "Atomics", "interruptState", "Literal", "whole"} & set(mc)
+    assert {"world", "player", "place", "errors", "MinecraftError"} <= set(mc)
+    assert not {"execute", "Atomics", "interruptState", "Literal", "whole", "MCError"} & set(mc)
+    assert "OutOfWorldError" in names_at_end(hints, "mc.errors.")
+    # The internal error: not offered even to a student who types the private name
+    assert "_errors" not in names_at_end(hints, "mc._")
+    assert names_at_end(hints, "mc._errors.") == []
     assert names_at_end(hints, "from mc.world import ") == ["fill", "get_block", "place", "spawn_entity"]
 
 
@@ -53,7 +58,7 @@ def test_types_after_a_dot(hints: Hints) -> None:
     assert "append" in names_at_end(hints, "blocks = []\nblocks.")
     unpacked = "x, y, z, yaw, pitch = mc.player.get_player_pos()\nx."
     assert "is_integer" in names_at_end(hints, unpacked), "a float"
-    error = "try:\n    pass\nexcept mc.MCError as error:\n    error."
+    error = "try:\n    pass\nexcept mc.errors.OutOfWorldError as error:\n    error."
     assert {"code", "field"} <= set(names_at_end(hints, error))
     assert "__class__" not in names_at_end(hints, error)
     assert "__class__" in names_at_end(hints, error + "__"), "shown once the student types _"

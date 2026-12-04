@@ -11,7 +11,7 @@ import js
 from js import XMLHttpRequest
 from pyodide.ffi import JsException  # type: ignore
 
-from mc.errors import MCError
+from mc._errors import MCError, to_student
 from mc.utils import wait
 
 __all__: list[str] = []
@@ -36,6 +36,9 @@ _TOKEN_GLOBAL = "mcToken"
 def execute(type_: str, name: str, args: dict[str, Any]) -> Any:
     """Run a command on the server and return its data.
 
+    Failures travel inside as the internal ``MCError``; the student gets the matching error of
+    ``mc.errors`` (``_errors.to_student``), without the internal one in the traceback.
+
     Args:
         type_: Command group, such as ``"world"`` or ``"player"``.
         name: Command name within the group, such as ``"position"``.
@@ -45,9 +48,17 @@ def execute(type_: str, name: str, args: dict[str, Any]) -> Any:
         The ``data`` of the result: a dict, or ``None`` for commands that return nothing.
 
     Raises:
-        MCError: The server refused the command, could not be reached, the
-            IDE is not signed in, or the queue stayed full for every attempt.
+        MinecraftError: The server refused the command, could not be reached, the IDE is not
+            signed in, or the queue stayed full for every attempt; a subclass by the code.
     """
+    try:
+        return _execute(type_, name, args)
+    except MCError as error:
+        raise to_student(error) from None
+
+
+def _execute(type_: str, name: str, args: dict[str, Any]) -> Any:
+    """``execute`` without the translation: failures are ``MCError``."""
     body = json.dumps({"type": type_, "name": name, "args": args})
     renewed = False
     for _ in range(_MAX_ATTEMPTS):

@@ -40,6 +40,10 @@ def test_classes() -> None:
     pos = classes["Pos"]
     assert [p.name for p in pos.params] == ["x", "y", "z", "yaw", "pitch"]
     assert [m.name for m in pos.methods] == ["unpack"]
-    error = classes["MCError"]
-    assert [a["name"] for a in error.attributes] == ["code", "field"]
-    assert [p.name for p in error.params] == ["message", "code", "field"]
+    assert "MCError" not in classes, "internal (mc._errors): not offered to the student"
+    base = classes["MinecraftError"]
+    assert [a["name"] for a in base.attributes] == ["code", "field"]
+    assert [p.name for p in base.params] == ["message", "code", "field"]
+    assert classes["OutOfWorldError"].bases == ["MinecraftError"]
+    assert classes["WrongTypeError"].bases == ["MinecraftError", "TypeError"]
+    assert classes["UnknownBlockError"].bases == ["WrongValueError"]

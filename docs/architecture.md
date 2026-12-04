@@ -34,11 +34,12 @@ app/
     frontend_router.py           / → home.html (выбор режима); /blocks, /ide, /login
 pylib/mc/                        модуль для учеников → static/mc.zip
 pylib/mcide_hints.py             подсказки IDE от Jedi → static/mcide.zip (языковой воркер)
-  __init__.py                    MCError, Pos
-  _client.py                     execute(): sync XHR, MCError с кодом, повтор при 429
+  __init__.py                    всё из __all__ подмодулей (place, Pos, OutOfWorldError…)
+  _client.py                     execute(): sync XHR, повтор при 429; MCError → ошибка ученика
   _checks.py                     проверка аргументов до отправки: not_a_number, not_a_text
   _report.py                     describe(): подробности ошибки для страницы (тип, код, аргумент, строка)
-  errors.py                      MCError(message, code, field)
+  errors.py                      ошибки ученика: MinecraftError(message, code, field) и подклассы
+  _errors.py                     служебный MCError (код от API/плагина) и STUDENT_ERRORS: код → ошибка ученика
   models.py                      Pos
   world.py                       place, fill, get_block, spawn_entity
   player.py                      get_player_pos, teleport, message (всегда свой игрок)
@@ -198,9 +199,9 @@ Cross-Origin-Embedder-Policy: require-corp
 ## Модуль `mc`
 
 - Все функции — тонкие обёртки над `_client.execute()`: синхронный `XMLHttpRequest.open("POST", "/api/execute", False)`
-  с заголовком `Authorization: Bearer <token>`. На `401` — один refresh и повтор, потом `MCError` «войди заново».
+  с заголовком `Authorization: Bearer <token>`. На `401` — один refresh и повтор, потом `SignedOutError` «войди заново».
 - Функции `player` не принимают ник: сервер берёт его из токена, и ученик управляет только своим игроком.
-- Тело читается при любом HTTP-статусе: ошибки приходят как `CommandResult {ok, data, error}`. При `ok=false` → `MCError(error)`.
+- Тело читается при любом HTTP-статусе: ошибки приходят как `CommandResult {ok, data, error}`. При `ok=false` → служебный `MCError(error, code)`, наружу — ошибка `mc.errors` по коду (`_errors.to_student`).
 - `429` → `wait(Retry-After)` и повтор (до 10 раз): цикл ученика замедляется, а не падает.
 - Имена не перекрывают builtins, в каждом модуле есть `__all__` без `execute` и служебных имён.
 - `get_block` возвращает короткий id (`"grass_block"`, без `minecraft:`), как его принимают `place` и `fill`,

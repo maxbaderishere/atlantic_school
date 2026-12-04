@@ -7,7 +7,7 @@ and points at the block or line where it happened.
 
 from typing import Any
 
-from mc.errors import MCError
+from mc.errors import MinecraftError
 
 __all__: list[str] = []
 
@@ -21,11 +21,11 @@ def describe(exc: BaseException, entry: str) -> dict[str, Any]:
 
     Returns:
         A JSON-ready dict: ``type`` (class name), ``message`` (``str(exc)``),
-        ``code`` and ``field`` (of an ``MCError``, else None), ``name`` (the
+        ``code`` and ``field`` (of a ``MinecraftError``, else None), ``name`` (the
         missing name of a ``NameError``, else None) and ``line`` (the last line of
         ``entry`` the error passed through, None when it did not pass through it).
     """
-    is_mc_error = isinstance(exc, MCError)
+    is_mc_error = isinstance(exc, MinecraftError)
     return {
         "type": type(exc).__name__,
         "message": str(exc),

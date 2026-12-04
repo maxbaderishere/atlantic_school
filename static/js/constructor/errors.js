@@ -1,7 +1,7 @@
 // Errors explained for children, and the block they came from.
 //
 // The worker sends the details of the exception (protocol.js, ErrorDetails): its type, message,
-// the MCError code and argument, the line of main.py. locateError() finds the block of that line
+// the code and argument of an mc error (mc.errors), the line of main.py. locateError() finds the block of that line
 // (and the input of the argument); explainError() picks the first explanation that matches.
 // A new kind of error is one more entry in EXPLANATIONS, with a text in every language.
 //
@@ -189,7 +189,7 @@ export function explainError(details, locale, context = {}) {
 
 /**
  * Where in the program the error happened.
- * The argument name of an MCError is the block's input name in upper case ("x" -> "X"):
+ * The argument name of an mc error (field) is the block's input name in upper case ("x" -> "X"):
  * blocks name their inputs after the arguments of the `mc` function they call.
  * @param {import("./program.js").Program} program The program that ran.
  * @param {ErrorDetails} details

@@ -277,7 +277,7 @@ export const MC_FUNCTIONS = [
 /** @type {readonly McClass[]} */
 export const MC_CLASSES = [
   {
-    "name": "MCError",
+    "name": "MinecraftError",
     "module": "errors",
     "bases": [
       "Exception"
@@ -312,6 +312,98 @@ export const MC_CLASSES = [
         "type": "str | None"
       }
     ],
+    "methods": []
+  },
+  {
+    "name": "NotFoundError",
+    "module": "errors",
+    "bases": [
+      "MinecraftError"
+    ],
+    "params": [],
+    "attributes": [],
+    "methods": []
+  },
+  {
+    "name": "OutOfWorldError",
+    "module": "errors",
+    "bases": [
+      "MinecraftError"
+    ],
+    "params": [],
+    "attributes": [],
+    "methods": []
+  },
+  {
+    "name": "ServerBusyError",
+    "module": "errors",
+    "bases": [
+      "MinecraftError"
+    ],
+    "params": [],
+    "attributes": [],
+    "methods": []
+  },
+  {
+    "name": "ServerUnavailableError",
+    "module": "errors",
+    "bases": [
+      "MinecraftError"
+    ],
+    "params": [],
+    "attributes": [],
+    "methods": []
+  },
+  {
+    "name": "SignedOutError",
+    "module": "errors",
+    "bases": [
+      "MinecraftError"
+    ],
+    "params": [],
+    "attributes": [],
+    "methods": []
+  },
+  {
+    "name": "UnknownBlockError",
+    "module": "errors",
+    "bases": [
+      "WrongValueError"
+    ],
+    "params": [],
+    "attributes": [],
+    "methods": []
+  },
+  {
+    "name": "UnknownEntityError",
+    "module": "errors",
+    "bases": [
+      "WrongValueError"
+    ],
+    "params": [],
+    "attributes": [],
+    "methods": []
+  },
+  {
+    "name": "WrongTypeError",
+    "module": "errors",
+    "bases": [
+      "MinecraftError",
+      "TypeError"
+    ],
+    "params": [],
+    "attributes": [],
+    "methods": []
+  },
+  {
+    "name": "WrongValueError",
+    "module": "errors",
+    "bases": [
+      "MinecraftError",
+      "ValueError"
+    ],
+    "params": [],
+    "attributes": [],
     "methods": []
   },
   {

@@ -143,6 +143,18 @@ Jedi работает не в `py-worker.js`, а в своём `static/js/worker
    `mc.world.` → 4 функции, `except mc.MCError as e: e.` → `code`, `field`, `import house; house.` →
    `build`, `ROOF`. Загрузка ~2,8 с, повторные ответы 5–150 мс, первый к новому модулю ~0,4 с.
 
+### Ошибки `mc`: служебные и ученика ✅ (решение Максима, 2026-12-04)
+- `mc._errors.MCError` — служебная ошибка: через неё `mc` получает код от API и плагина. Ученику она
+  не попадает: `_client.execute` превращает её в ошибку `mc.errors` по коду (`STUDENT_ERRORS`,
+  `raise ... from None`). Её нет ни в `mc`, ни в подсказках (Jedi скрывает служебные модули `mc`
+  целиком, даже на `mc._`).
+- `mc.errors` — ошибки ученика, все с `code` и `field`: `MinecraftError` (общая) →
+  `WrongTypeError` (тоже `TypeError`), `WrongValueError` (тоже `ValueError`) → `UnknownBlockError`,
+  `UnknownEntityError`; `OutOfWorldError`, `NotFoundError`, `ServerBusyError`, `SignedOutError`,
+  `ServerUnavailableError`. Неизвестный код становится просто `MinecraftError`.
+- Проверки аргументов (`_checks.py`) сразу поднимают ошибки ученика. Тест следит, чтобы каждый код из
+  `_CLIENT_ERROR_STATUS` API был в `STUDENT_ERRORS`.
+
 ### Фаза 3. Ошибки до запуска ⬜
 1. **Синтаксис.** lang-worker делает `compile()` каждого файла после паузы в наборе. Ошибка
    ставится маркером Monaco (`setModelMarkers`) с понятным текстом. Использовать те же объяснения,

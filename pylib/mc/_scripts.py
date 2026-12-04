@@ -35,7 +35,7 @@ def pause(seconds: object) -> Generator[float, None, None]:
         The moment the pause ends, by ``time.monotonic``, until it has come.
 
     Raises:
-        MCError: ``seconds`` is not a number (code ``"not_a_number"``, field ``"seconds"``).
+        WrongTypeError: ``seconds`` is not a number (code ``"not_a_number"``, field ``"seconds"``).
     """
     deadline = _clock() + number(seconds, "seconds")
     while _clock() < deadline:

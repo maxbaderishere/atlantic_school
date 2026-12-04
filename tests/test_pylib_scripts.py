@@ -135,12 +135,12 @@ def test_a_pause_of_zero_or_less_does_not_wait(scripts: types.ModuleType) -> Non
 
 
 def test_a_pause_that_is_not_a_number_names_its_argument(scripts: types.ModuleType) -> None:
-    from mc.errors import MCError
+    from mc.errors import WrongTypeError
 
     def script() -> scripts.Script:  # type: ignore[name-defined]
         yield from scripts.pause("soon")
 
-    with pytest.raises(MCError) as error:
+    with pytest.raises(WrongTypeError) as error:
         scripts.run_scripts([script])
 
     assert (error.value.code, error.value.field) == ("not_a_number", "seconds")

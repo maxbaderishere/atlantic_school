@@ -14,14 +14,23 @@
 /** @type {Readonly<Record<Locale, Record<string, NameDoc>>>} Names of the mc module. */
 export const MC_DOCS = Object.freeze({
   ru: {
-    MCError: {
-      summary: "Ошибка Minecraft: сервер не выполнил команду или аргумент неправильный. Её можно поймать в try/except.",
+    MinecraftError: {
+      summary: "Любая ошибка Minecraft. except mc.errors.MinecraftError ловит их все.",
       params: { message: "текст ошибки", code: "код ошибки", field: "аргумент, в котором ошибка" },
       members: {
-        code: "что пошло не так, например \"unknown_block\" или \"not_a_number\"",
+        code: "что пошло не так, например \"out_of_world\" или \"not_a_number\"",
         field: "в каком аргументе ошибка, например \"x\" или \"block\"",
       },
     },
+    WrongTypeError: { summary: "Аргумент не того типа: текст вместо числа или число вместо текста." },
+    WrongValueError: { summary: "Тип правильный, но значение не подходит: слишком большая коробка, неизвестный режим." },
+    UnknownBlockError: { summary: "Такого блока нет. Проверь название, например \"stone\", а не \"stome\"." },
+    UnknownEntityError: { summary: "Такого существа нет. Проверь название, например \"pig\"." },
+    OutOfWorldError: { summary: "Координаты за границей: выше или ниже мира или не на твоём участке." },
+    NotFoundError: { summary: "Мир или игрок не найден: опечатка в названии мира или игрок вышел из игры." },
+    ServerBusyError: { summary: "Слишком много команд сразу. Добавь mc.wait() в цикл." },
+    SignedOutError: { summary: "Вход в IDE закончился: войди снова и запусти программу ещё раз." },
+    ServerUnavailableError: { summary: "Сервер Minecraft недоступен или не ответил." },
     Pos: {
       summary: "Точка в мире: координаты x, y, z и куда смотрит игрок.",
       params: {
@@ -83,14 +92,23 @@ export const MC_DOCS = Object.freeze({
     },
   },
   "pt-br": {
-    MCError: {
-      summary: "Erro do Minecraft: o servidor não fez o comando ou um argumento está errado. Dá para pegá-lo com try/except.",
+    MinecraftError: {
+      summary: "Qualquer erro do Minecraft. except mc.errors.MinecraftError pega todos.",
       params: { message: "texto do erro", code: "código do erro", field: "argumento com erro" },
       members: {
-        code: "o que deu errado, por exemplo \"unknown_block\" ou \"not_a_number\"",
+        code: "o que deu errado, por exemplo \"out_of_world\" ou \"not_a_number\"",
         field: "qual argumento tem erro, por exemplo \"x\" ou \"block\"",
       },
     },
+    WrongTypeError: { summary: "Argumento do tipo errado: texto em vez de número ou número em vez de texto." },
+    WrongValueError: { summary: "O tipo está certo, mas o valor não serve: caixa grande demais, modo desconhecido." },
+    UnknownBlockError: { summary: "Esse bloco não existe. Confira o nome, por exemplo \"stone\", e não \"stome\"." },
+    UnknownEntityError: { summary: "Essa criatura não existe. Confira o nome, por exemplo \"pig\"." },
+    OutOfWorldError: { summary: "Coordenadas fora do limite: acima ou abaixo do mundo, ou fora do seu terreno." },
+    NotFoundError: { summary: "Mundo ou jogador não encontrado: erro no nome do mundo ou o jogador saiu do jogo." },
+    ServerBusyError: { summary: "Comandos demais de uma vez. Coloque mc.wait() no laço." },
+    SignedOutError: { summary: "A sessão da IDE acabou: entre de novo e rode o programa outra vez." },
+    ServerUnavailableError: { summary: "O servidor do Minecraft não está disponível ou não respondeu." },
     Pos: {
       summary: "Um ponto do mundo: coordenadas x, y, z e para onde o jogador olha.",
       params: {
@@ -160,7 +178,7 @@ export const MC_DOCS = Object.freeze({
 export const MC_MODULE_DOCS = Object.freeze({
   ru: {
     mc: "Модуль Minecraft, он уже подключён: mc.world.place(...), mc.player.message(...). Поставь точку после mc, чтобы увидеть, что в нём есть.",
-    errors: "Ошибки Minecraft.",
+    errors: "Ошибки Minecraft, которые можно поймать: except mc.errors.OutOfWorldError.",
     models: "Значения, которые возвращают функции.",
     player: "Твой игрок: где он, телепорт, сообщения в чат.",
     utils: "Помощники, которые не обращаются к миру.",
@@ -168,7 +186,7 @@ export const MC_MODULE_DOCS = Object.freeze({
   },
   "pt-br": {
     mc: "Módulo do Minecraft, já está ligado: mc.world.place(...), mc.player.message(...). Ponha um ponto depois de mc para ver o que tem nele.",
-    errors: "Erros do Minecraft.",
+    errors: "Erros do Minecraft que dá para pegar: except mc.errors.OutOfWorldError.",
     models: "Valores que as funções devolvem.",
     player: "O seu jogador: onde ele está, teleporte, mensagens no chat.",
     utils: "Ajudantes que não mexem no mundo.",
@@ -260,7 +278,7 @@ export const SNIPPETS = Object.freeze({
   if: { prefix: "if", body: "if ${1:condition}:\n    ${0:pass}" },
   ifElse: { prefix: "if", body: "if ${1:condition}:\n    ${2:pass}\nelse:\n    ${0:pass}" },
   def: { prefix: "def", body: "def ${1:name}(${2}):\n    ${0:pass}" },
-  tryExcept: { prefix: "try", body: "try:\n    ${1:pass}\nexcept mc.MCError as error:\n    ${0:print(error)}" },
+  tryExcept: { prefix: "try", body: "try:\n    ${1:pass}\nexcept mc.errors.MinecraftError as error:\n    ${0:print(error)}" },
   wall: {
     prefix: "wall",
     body: "for ${1:x} in range(${2:10}):\n    for ${3:y} in range(${4:5}):\n        mc.world.place(${1:x}, ${3:y} + 64, 0, \"${5:stone}\")",

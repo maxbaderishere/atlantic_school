@@ -105,7 +105,7 @@ test("the menu: mc first, then the student's words, builtins, keywords, snippets
 
 test("the menu after a dot and in strings", () => {
   assert.deepEqual(labels(suggest("Pos.", "ru")), ["x", "y", "z", "yaw", "pitch", "unpack"]);
-  assert.deepEqual(labels(suggest("MCError.", "pt-br")), ["code", "field"]);
+  assert.deepEqual(labels(suggest("mc.errors.MinecraftError.", "pt-br")), ["code", "field"]);
   assert.deepEqual(suggest("wall.", "ru"), [], "a variable's type is unknown here");
   assert.deepEqual(labels(suggest('mc.world.place(1, 2, 3, "stone", "', "ru")), ["replace", "destroy", "keep"]);
   assert.deepEqual(labels(suggest('mc.fill(0, 0, 0, 1, 1, 1, "glass", mode="ho', "ru")),

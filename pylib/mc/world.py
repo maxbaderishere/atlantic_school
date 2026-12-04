@@ -2,7 +2,7 @@
 
 Thin wrappers over ``execute("world", <name>, args)``; names do not shadow builtins.
 Coordinates are rounded down to whole blocks; an argument of the wrong type raises
-``MCError`` with code ``"not_a_number"`` or ``"not_a_text"`` and the argument in ``field``.
+``mc.errors.WrongTypeError`` with code ``"not_a_number"`` or ``"not_a_text"`` and the argument in ``field``.
 """
 
 from typing import Literal
