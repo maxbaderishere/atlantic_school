@@ -127,7 +127,7 @@ main {
   font-style: italic;
 }
 
-/* Saved projects: the project's name and Save in the toolbar, "My projects" in a dialog. */
+/* Saved projects: "My projects" and Save in the toolbar, the list of projects in a dialog. */
 
 #toolbar #project {
   max-width: 220px;

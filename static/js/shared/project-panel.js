@@ -1,5 +1,5 @@
-// Saved projects on an editor page: the project's name in the toolbar (#project) opens
-// "My projects", the Save button (#save, also Ctrl+S) saves. A named project also saves by itself
+// Saved projects on an editor page: "My projects" in the toolbar (#project, the open project's
+// name in its tooltip) opens the list of projects, the Save button (#save, also Ctrl+S) saves. A named project also saves by itself
 // a moment after each change (project-session.js); work that was never saved asks for a name.
 // The dialog is built here; texts come from ui-text.js. Names go in through textContent.
 
@@ -71,8 +71,8 @@ export async function mountProjects({ adapter, api, userId, locale, text }) {
 
   /** The toolbar follows the state. */
   function render(state) {
-    projectButton.textContent = state.project?.name ?? text.newProject;
-    projectButton.title = text.myProjects;
+    projectButton.textContent = text.myProjects;
+    projectButton.title = state.project?.name ?? text.newProject;
     projectButton.disabled = false;
     const labels = { saved: text.saved, changed: text.save, saving: text.saving, error: text.save };
     saveButton.textContent = state.project ? labels[state.status] : text.save;
