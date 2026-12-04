@@ -6,12 +6,17 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import dev.codingschool.api.audit.AuditEntry;
+import dev.codingschool.mcide.McIdeAudit;
 import dev.codingschool.mcide.actions.Action;
 import dev.codingschool.mcide.actions.ActionRegistry;
 import dev.codingschool.mcide.tasks.Task;
 import dev.codingschool.mcide.tasks.TaskScheduler;
 import dev.codingschool.mcide.workspace.Area;
 import dev.codingschool.mcide.workspace.WholeWorld;
+import java.time.Clock;
+import java.time.Instant;
+import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -70,7 +75,10 @@ class RequestHandlerTest {
         });
     };
 
+    private static final Instant NOW = Instant.parse("2026-12-04T10:15:30Z");
+
     private final List<String> owners = new ArrayList<>();
+    private final List<AuditEntry> audit = new ArrayList<>();
     private TaskScheduler scheduler;
     private RequestHandler handler;
     private FakeSession session;
@@ -83,7 +91,7 @@ class RequestHandlerTest {
                     owners.add(owner);
                     return owner.equals("plot-owner") ? new Area(1000, 0, 128, 128) : WholeWorld.INSTANCE;
                 },
-                Logger.getLogger("test"));
+                audit::add, Clock.fixed(NOW, ZoneOffset.UTC), Logger.getLogger("test"));
         session = new FakeSession();
     }
 
@@ -103,6 +111,8 @@ class RequestHandlerTest {
 
         assertTrue(session.authenticated);
         assertTrue(session.last().get("ok").getAsBoolean());
+        assertEquals(List.of(new AuditEntry(NOW, McIdeAudit.SOURCE, AuditEntry.Party.API, "api.connect", null,
+                Map.of("address", "test"))), audit);
     }
 
     @Test
@@ -112,6 +122,8 @@ class RequestHandlerTest {
         assertFalse(session.authenticated);
         assertTrue(session.rejected);
         assertEquals("unauthorized", errorCode(session.last()));
+        assertEquals(List.of(new AuditEntry(NOW, McIdeAudit.SOURCE, AuditEntry.Party.API, "api.auth_failed", null,
+                Map.of("address", "test"))), audit);
     }
 
     @Test

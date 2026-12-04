@@ -63,7 +63,7 @@ tests/js/               node --test: примеры блоков, снапшот
 web/                    React-фронт: src/api (openapi.json, schema.ts — генерируются, types.ts), src/features, tests (Vitest);
                         scripts/vitest.mjs — запуск vitest (Windows: регистр буквы диска)
 plugin/                 Gradle multi-project, jar-ы в plugin/build/libs; тесты каждой части в <часть>/src/test:
-  api/                  общее для плагинов (dev.codingschool.api): сервисы, Locales; вшит в jar McIde
+  api/                  общее для плагинов (dev.codingschool.api): сервисы, журнал аудита (audit/), Locales; вшит в jar McIde
   mcide/                McIde: server/, tasks/, actions/<type>/, workspace/, protocol/
   classroom/            Classroom: правила школы в игре (/build, потом урок), depend McIde; план — docs/PLAN_classroom.md
 docs/                   PLAN.md, architecture.md, adding-a-block.md, mc-ide-summaries.md

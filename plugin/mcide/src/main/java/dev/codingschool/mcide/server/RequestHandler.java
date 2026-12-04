@@ -1,6 +1,9 @@
 package dev.codingschool.mcide.server;
 
 import com.google.gson.JsonObject;
+import dev.codingschool.api.audit.AuditEntry;
+import dev.codingschool.api.audit.AuditLog;
+import dev.codingschool.mcide.McIdeAudit;
 import dev.codingschool.mcide.actions.Action;
 import dev.codingschool.mcide.actions.ActionRegistry;
 import dev.codingschool.mcide.actions.Args;
@@ -14,6 +17,8 @@ import dev.codingschool.mcide.workspace.WholeWorld;
 import dev.codingschool.mcide.workspace.Workspaces;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
+import java.time.Clock;
+import java.util.Map;
 import java.util.Optional;
 import java.util.logging.Logger;
 
@@ -23,6 +28,9 @@ import java.util.logging.Logger;
  * <p>Runs on the socket threads. It checks the token, finds the action and puts a {@link Job} into
  * the owner's queue; the scheduler starts the action on the main thread and the job's completion
  * sends the response. No Bukkit calls here, so it is tested without a server.
+ *
+ * <p>Connections of the API go to the audit log: {@code api.connect} for a right token,
+ * {@code api.auth_failed} for a wrong one, with the address in the details.
  */
 public final class RequestHandler {
     private static final String AUTH_ACTION = "auth";
@@ -31,14 +39,18 @@ public final class RequestHandler {
     private final ActionRegistry actions;
     private final TaskScheduler scheduler;
     private final Workspaces workspaces;
+    private final AuditLog audit;
+    private final Clock clock;
     private final Logger log;
 
     public RequestHandler(String token, ActionRegistry actions, TaskScheduler scheduler,
-                          Workspaces workspaces, Logger log) {
+                          Workspaces workspaces, AuditLog audit, Clock clock, Logger log) {
         this.token = token.getBytes(StandardCharsets.UTF_8);
         this.actions = actions;
         this.scheduler = scheduler;
         this.workspaces = workspaces;
+        this.audit = audit;
+        this.clock = clock;
         this.log = log;
     }
 
@@ -97,11 +109,18 @@ public final class RequestHandler {
         // Constant-time comparison, so the token cannot be guessed from response times
         if (MessageDigest.isEqual(token, given.getBytes(StandardCharsets.UTF_8))) {
             session.authenticate();
+            recordConnection("api.connect", session);
             session.send(Responses.ok(request.id(), new JsonObject()));
         } else {
             log.warning("API connection from " + session.remote() + " sent a wrong token");
+            recordConnection("api.auth_failed", session);
             session.send(Responses.error(request.id(), ErrorCode.UNAUTHORIZED, "Wrong token"));
             session.reject("Wrong token");
         }
+    }
+
+    private void recordConnection(String action, Session session) {
+        audit.record(new AuditEntry(clock.instant(), McIdeAudit.SOURCE, AuditEntry.Party.API, action, null,
+                Map.of("address", session.remote())));
     }
 }

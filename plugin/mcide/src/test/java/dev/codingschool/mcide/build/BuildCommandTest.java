@@ -6,7 +6,9 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dev.codingschool.mcide.McIdePlugin;
-import dev.codingschool.mcide.audit.AuditEntry;
+import dev.codingschool.api.audit.AuditEntry;
+import dev.codingschool.api.audit.AuditLog;
+import dev.codingschool.mcide.McIdeAudit;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -117,8 +119,8 @@ class BuildCommandTest {
         AuditEntry.Party maksimParty = AuditEntry.Party.of(maksim);
         AuditEntry.Party steveParty = AuditEntry.Party.of(steve);
         assertEquals(List.of(
-                new AuditEntry(NOW, maksimParty, "build.allow", steveParty),
-                new AuditEntry(NOW, maksimParty, "build.reset", steveParty)), audit);
+                new AuditEntry(NOW, McIdeAudit.SOURCE, maksimParty, "build.allow", steveParty),
+                new AuditEntry(NOW, McIdeAudit.SOURCE, maksimParty, "build.reset", steveParty)), audit);
     }
 
     @Test
@@ -204,6 +206,9 @@ class BuildCommandTest {
         assertTrue(maksim.performCommand("build allow"));
 
         assertFalse(place(world, Material.STONE).isCancelled());
+        // The audit log is the plugins' shared service, and disabling McIde writes what is queued
+        assertTrue(server.getServicesManager().isProvidedFor(AuditLog.class));
+        server.getPluginManager().disablePlugin(plugin);
         Path auditFile = plugin.getDataFolder().toPath().resolve("audit.log");
         assertTrue(Files.readString(auditFile, StandardCharsets.UTF_8).contains("\"action\":\"build.allow\""));
     }

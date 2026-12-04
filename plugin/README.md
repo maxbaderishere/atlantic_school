@@ -11,7 +11,7 @@ IDE ученика ──HTTP + JWT──▶ coding_school_api ──WebSocket�
 
 | Часть | Что это |
 |---|---|
-| `api/` | общий код плагинов школы (`dev.codingschool.api`): интерфейсы сервисов, `Locales`; потом журнал аудита. Отдельным плагином не ставится: McIde вшивает его в свой jar без relocate |
+| `api/` | общий код плагинов школы (`dev.codingschool.api`): интерфейсы сервисов, общий журнал аудита, `Locales`. Отдельным плагином не ставится: McIde вшивает его в свой jar без relocate |
 | `mcide/` | McIde, о нём этот README |
 | `classroom/` | Classroom (`dev.codingschool.classroom`): правила школы в игре. Сейчас пустой, сюда переезжает `/build`, потом — урок. Зависит от McIde (`depend`), с ним общается только через сервисы `api` (`ServicesManager`). План — `docs/PLAN_classroom.md` |
 
@@ -367,16 +367,35 @@ API должно использовать этот же токен.
 
 ### Журнал аудита
 
-Каждое изменение `/build` записывается в `plugins/McIde/audit.log`: одна JSON-строка на запись, и
-та же запись строкой `[audit] ...` в лог сервера. Это задел для будущего аудитора логов (фаза
-«Аудит» в `docs/PLAN.md`): кто, кому и что сделал.
+Один журнал на все плагины школы: `plugins/McIde/audit.log`, одна JSON-строка на запись, и та же
+запись строкой `[audit] ...` в лог сервера. Это задел для будущего аудитора логов (фаза 12a в
+`docs/PLAN.md`): кто, кому и что сделал.
 
 ```json
-{"time":"2026-12-04T10:15:30Z","action":"build.deny","actor":{"id":"<uuid>","name":"Maksim"},"target":{"id":"<uuid>","name":"Steve"}}
+{"time":"2026-12-04T10:15:30Z","source":"mcide","action":"build.deny","actor":{"id":"<uuid>","name":"Maksim"},"target":{"id":"<uuid>","name":"Steve"}}
+{"time":"2026-12-04T10:16:02Z","source":"mcide","action":"api.auth_failed","actor":{"id":"api","name":"API"},"details":{"address":"/172.18.0.4:50000"}}
 ```
 
-Консоль и RCON записываются как `{"id":"console","name":"CONSOLE"}`. Писать в журнал — через
-интерфейс `audit/AuditLog`: потом записи переедут в БД школы через API, а команды не изменятся.
+- `source` — какой плагин записал (`mcide`, `classroom`). В строках, записанных до общего журнала,
+  его нет.
+- `target` нет, если у действия нет цели; `details` — плоские поля события, их нет, если пусто.
+- Консоль и RCON — `{"id":"console","name":"CONSOLE"}`, API — `{"id":"api","name":"API"}`.
+
+Что пишет McIde: `build.allow|deny|reset` (пока `/build` здесь), `api.connect` (API подключилось с
+верным токеном) и `api.auth_failed` (неверный токен) с адресом в `details`.
+
+Код журнала — в `api/` (`dev.codingschool.api.audit`). McIde создаёт журнал при включении, до
+проверки токена, и регистрирует его в `ServicesManager` как `AuditLog`. Другой плагин берёт его
+оттуда и пишет со своим `source`:
+
+```java
+AuditLog audit = Bukkit.getServicesManager().load(AuditLog.class);
+audit.record(new AuditEntry(clock.instant(), "classroom", AuditEntry.Party.of(sender), "build.deny", AuditEntry.Party.of(target)));
+```
+
+`record()` можно звать из любого потока: запись встаёт в очередь, и её дописывает в файл один
+фоновый поток. При выключении McIde очередь дописывается до конца. Потом записи будут уходить ещё и
+в БД школы через API, а код плагинов не изменится.
 
 ## Коды ошибок
 

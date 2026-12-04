@@ -1,7 +1,8 @@
 package dev.codingschool.mcide.build;
 
-import dev.codingschool.mcide.audit.AuditEntry;
-import dev.codingschool.mcide.audit.AuditLog;
+import dev.codingschool.api.audit.AuditEntry;
+import dev.codingschool.api.audit.AuditLog;
+import dev.codingschool.mcide.McIdeAudit;
 import java.time.Clock;
 import java.util.ArrayList;
 import java.util.List;
@@ -93,7 +94,7 @@ public final class BuildCommand implements TabExecutor {
         } else {
             settings.set(target, BuildMode.parse(subcommand).orElseThrow());
         }
-        audit.record(new AuditEntry(clock.instant(), AuditEntry.Party.of(sender), "build." + subcommand,
+        audit.record(new AuditEntry(clock.instant(), McIdeAudit.SOURCE, AuditEntry.Party.of(sender), "build." + subcommand,
                 AuditEntry.Party.of(target)));
 
         target.sendMessage(BuildText.changed(settings.mode(target), target.locale()));
