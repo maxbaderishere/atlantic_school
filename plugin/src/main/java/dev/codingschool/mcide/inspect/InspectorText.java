@@ -1,5 +1,7 @@
 package dev.codingschool.mcide.inspect;
 
+import static dev.codingschool.mcide.Locales.pick;
+
 import java.util.Locale;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.TextComponent;
@@ -44,13 +46,5 @@ public final class InspectorText {
 
     private static Component axis(String name, int value, TextColor color) {
         return Component.text("  " + name + " " + value, color);
-    }
-
-    private static String pick(Locale locale, String ru, String pt, String en) {
-        return switch (locale.getLanguage()) {
-            case "ru" -> ru;
-            case "pt" -> pt;
-            default -> en;
-        };
     }
 }

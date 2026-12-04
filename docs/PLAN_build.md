@@ -156,7 +156,7 @@ pt-br по `player.locale()`, как `InspectorText`). Зажатая кнопк
 
 ## Шаги (каждый — отдельный коммит после зелёного `./gradlew build`)
 
-1. ⬜ **Правило и тексты.** `build/BuildPolicy`, `build/BuildSettings` (PDC + значение по
+1. ✅ (2026-12-04) **Правило и тексты.** Сделано: `build/BuildMode`, общий `Locales.pick` (им пользуется и `InspectorText`). `build/BuildPolicy`, `build/BuildSettings` (PDC + значение по
    умолчанию), `build/BuildText` (сообщения команды и подсказка, ru / pt-br). Тесты: без флага
    действует значение по умолчанию, `allow`/`deny`/`reset`, флаг переживает перезаход
    (`PlayerMock`), тексты на обоих языках.
