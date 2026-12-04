@@ -8,6 +8,7 @@ the blocks of McConstructor, and a Python project may hold code that does not ru
 
 import json
 import re
+import sys
 from datetime import datetime
 from typing import Annotated, Any, Literal
 
@@ -33,8 +34,20 @@ MAX_PROJECT_FILES = 20
 ENTRY_FILE = "main.py"
 """The file a Python project runs; every Python project has it."""
 
+MAX_FILE_BYTES = 100 * 1024
+"""Largest text of one file of a Python project, in UTF-8."""
+
 FILE_NAME_PATTERN = re.compile(r"[A-Za-z_][A-Za-z0-9_]{0,31}\.py")
 """A module the program can import: a Python identifier with ``.py``."""
+
+RESERVED_MODULES: frozenset[str] = frozenset(sys.stdlib_module_names) | {
+    "__main__", "mc", "js", "pyodide", "pyodide_js", "micropip",
+}
+"""Modules a file must not be named after: it would hide them from ``import``.
+
+The standard library of the API's Python, the same version as Pyodide's, and the
+modules the worker itself imports.
+"""
 
 NAME_PATTERN = r"^[^\x00-\x1f\x7f]+$"
 """A project name: any printable characters."""
@@ -45,10 +58,14 @@ ProjectName = Annotated[
 ]
 
 
-def _check_file_names(files: dict[str, str]) -> dict[str, str]:
-    for name in files:
+def _check_files(files: dict[str, str]) -> dict[str, str]:
+    for name, text in files.items():
         if not FILE_NAME_PATTERN.fullmatch(name):
             raise ValueError(f"'{name}' is not a file name like main.py")
+        if name.removesuffix(".py") in RESERVED_MODULES:
+            raise ValueError(f"'{name}' would hide Python's own module {name.removesuffix('.py')}")
+        if len(text.encode()) > MAX_FILE_BYTES:
+            raise ValueError(f"'{name}' is too large: at most {MAX_FILE_BYTES} bytes")
     if ENTRY_FILE not in files:
         raise ValueError(f"a Python project needs {ENTRY_FILE}")
     return files
@@ -70,7 +87,7 @@ class PythonProjectData(BaseModel):
     files: Annotated[
         dict[str, str],
         Field(min_length=1, max_length=MAX_PROJECT_FILES),
-        AfterValidator(_check_file_names),
+        AfterValidator(_check_files),
     ]
 
 
@@ -185,3 +202,23 @@ class Project(ProjectSummary):
     """
 
     data: dict[str, Any]
+
+
+class PythonProjectRules(BaseModel):
+    """What the API accepts in the files of a Python project, for the IDE to check first.
+
+    Attributes:
+        entry_file: The file that runs; it cannot be deleted or renamed.
+        file_name_pattern: Regular expression a whole file name matches.
+        reserved_modules: Names a file cannot have without ``.py``, sorted.
+        max_files: Most files in a project.
+        max_file_bytes: Largest text of one file, in UTF-8.
+        max_project_bytes: Largest data of a project, as compact JSON in UTF-8.
+    """
+
+    entry_file: str = ENTRY_FILE
+    file_name_pattern: str = FILE_NAME_PATTERN.pattern
+    reserved_modules: list[str] = Field(default_factory=lambda: sorted(RESERVED_MODULES))
+    max_files: int = MAX_PROJECT_FILES
+    max_file_bytes: int = MAX_FILE_BYTES
+    max_project_bytes: int = MAX_PROJECT_BYTES

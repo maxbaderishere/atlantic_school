@@ -9,7 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth.tokens import TokenService, User
 from app.db.models import UserModel
-from app.schemas.projects import MAX_PROJECT_BYTES
+from app.schemas.projects import MAX_FILE_BYTES, MAX_PROJECT_BYTES
 from app.services import projects as project_service
 from app.services.users import UserService
 
@@ -174,7 +174,8 @@ async def test_a_broken_envelope_is_refused(
 
 
 async def test_a_too_large_project_is_refused(client: AsyncClient, as_maks: dict[str, str]) -> None:
-    data = {**PYTHON, "files": {"main.py": "#" * MAX_PROJECT_BYTES}}
+    count = MAX_PROJECT_BYTES // MAX_FILE_BYTES + 1
+    data = {**PYTHON, "files": {"main.py": ""} | {f"part{n}.py": "#" * MAX_FILE_BYTES for n in range(count)}}
 
     response = await client.post("/api/projects", json={"name": "Дом", "data": data}, headers=as_maks)
 
@@ -191,6 +192,44 @@ async def test_the_number_of_projects_is_limited(
 
     assert response.status_code == 409
     assert response.json()["data"] == {"code": "too_many_projects"}
+
+
+# --- Files of a Python project ---
+
+@pytest.mark.parametrize("name", ["mc.py", "random.py", "math.py", "turtle.py", "js.py", "__main__.py"])
+async def test_a_file_cannot_hide_a_module(client: AsyncClient, as_maks: dict[str, str], name: str) -> None:
+    data = {**PYTHON, "files": {"main.py": "", name: ""}}
+
+    response = await client.post("/api/projects", json={"name": "Дом", "data": data}, headers=as_maks)
+
+    assert response.status_code == 422
+    assert "hide" in response.text
+
+
+async def test_files_named_like_the_students_modules_are_fine(client: AsyncClient, as_maks: dict[str, str]) -> None:
+    data = {**PYTHON, "files": {"main.py": "", "house.py": "", "Random.py": "", "my_math.py": ""}}
+
+    assert (await client.post("/api/projects", json={"name": "Дом", "data": data}, headers=as_maks)).status_code == 201
+
+
+async def test_a_too_large_file_is_refused(client: AsyncClient, as_maks: dict[str, str]) -> None:
+    fits = {**PYTHON, "files": {"main.py": "#" * MAX_FILE_BYTES}}
+    too_large = {**PYTHON, "files": {"main.py": "я" * (MAX_FILE_BYTES // 2 + 1)}}  # 2 bytes a letter
+
+    assert (await client.post("/api/projects", json={"name": "Дом", "data": fits}, headers=as_maks)).status_code == 201
+    response = await client.post("/api/projects", json={"name": "Замок", "data": too_large}, headers=as_maks)
+    assert response.status_code == 422
+
+
+async def test_the_rules_of_python_files_are_public(client: AsyncClient) -> None:
+    response = await client.get("/api/projects/python-rules")
+
+    assert response.status_code == 200
+    rules = response.json()
+    assert rules["entry_file"] == "main.py"
+    assert {"mc", "random", "__main__"} <= set(rules["reserved_modules"])
+    assert rules["max_file_bytes"] == MAX_FILE_BYTES
+    assert rules["file_name_pattern"] == r"[A-Za-z_][A-Za-z0-9_]{0,31}\.py"
 
 
 # --- Whose projects ---

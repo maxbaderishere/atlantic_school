@@ -8,7 +8,14 @@ from typing import Annotated
 from fastapi import APIRouter, Path, Response, status
 
 from app.dependencies import ProjectServiceDep
-from app.schemas.projects import Project, ProjectCreate, ProjectLanguage, ProjectSummary, ProjectUpdate
+from app.schemas.projects import (
+    Project,
+    ProjectCreate,
+    ProjectLanguage,
+    ProjectSummary,
+    ProjectUpdate,
+    PythonProjectRules,
+)
 
 projects_router = APIRouter(tags=["projects"], prefix="/api/projects")
 
@@ -27,6 +34,15 @@ async def list_projects(projects: ProjectServiceDep, language: ProjectLanguage |
     ``language`` keeps only the projects of one language.
     """
     return [ProjectSummary.model_validate(project) for project in await projects.list(language)]
+
+
+@projects_router.get("/python-rules")
+async def python_project_rules() -> PythonProjectRules:
+    """What a Python project's files may be: names, reserved modules and limits.
+
+    Needs no sign-in: the IDE checks a new file name before it saves.
+    """
+    return PythonProjectRules()
 
 
 @projects_router.post("", status_code=status.HTTP_201_CREATED, responses=_CONFLICT)
