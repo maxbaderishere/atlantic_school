@@ -12,7 +12,9 @@
 //
 // On ToWorker.RUN (one run at a time):
 //   1. interruptBuffer[0] = 0 (a Stop left over from the last run).
-//   2. Write files into the Pyodide FS (for now only main.py).
+//   2. Empty PROJECT_DIR and write the editor's files into it (a file deleted in the editor must
+//      not stay importable); PROJECT_DIR is first on sys.path, and the modules of this and the last
+//      run are dropped from sys.modules, so an edited file is imported anew.
 //   3. globals = a fresh dict: runs do not leak variables into each other.
 //   4. runPython(PRELUDE, { globals }).
 //   5. runPythonAsync(code, { globals, filename: ENTRY_FILE }): line numbers match the editor.
@@ -22,22 +24,12 @@
 
 import { ToWorker, FromWorker, ENTRY_FILE } from "../protocol.js";
 import { PYODIDE_URL, MC_ZIP_URL } from "../config.js";
+import { createProjectFiles } from "./project-files.js";
 
 /** Auto-imports: the student writes no import lines; mc.__all__ decides what they see. */
 const PRELUDE = `
 import mc
 from mc import *
-`;
-
-/**
- * Forgets the student's own modules imported by the last run, so an edited tab is imported anew.
- * Receives the module names as the global `_modules`.
- */
-const FORGET_MODULES = `
-import importlib, sys
-for _name in _modules:
-    sys.modules.pop(_name, None)
-importlib.invalidate_caches()
 `;
 
 /** Pushes out a last line printed without "\n": batched output waits for a newline. */
@@ -63,6 +55,8 @@ const FRAME_RE = /^ {2}File "([^"]+)"/;
 let pyodide = null;
 let interruptView = null;
 let running = false;
+/** @type {ReturnType<typeof createProjectFiles> | null} */
+let projectFiles = null;
 
 self.onmessage = async ({ data }) => {
   switch (data.type) {
@@ -100,6 +94,7 @@ async function init(interruptBuffer, token) {
       throw new Error(`Could not load ${MC_ZIP_URL}: HTTP ${response.status}`);
     }
     pyodide.unpackArchive(await response.arrayBuffer(), "zip");
+    projectFiles = createProjectFiles(pyodide);
 
     post(FromWorker.READY);
   } catch (error) {
@@ -121,7 +116,7 @@ async function run(files, entry) {
 
   const globals = pyodide.globals.get("dict")();
   try {
-    writeFiles(files);
+    projectFiles.write(files);
     globals.set("__name__", "__main__");
     pyodide.runPython(PRELUDE, { globals });
     await pyodide.runPythonAsync(files[entry], { globals, filename: entry });
@@ -132,29 +127,6 @@ async function run(files, entry) {
     globals.destroy();
     running = false;
     post(FromWorker.DONE);
-  }
-}
-
-/**
- * Writes the editor's files into the cwd and drops their old modules from sys.modules.
- * @param {Record<string, string>} files File name -> source code.
- */
-function writeFiles(files) {
-  const modules = Object.keys(files)
-    .filter((name) => name.endsWith(".py"))
-    .map((name) => name.slice(0, -".py".length));
-  for (const [name, code] of Object.entries(files)) {
-    pyodide.FS.writeFile(name, code);
-  }
-
-  const scope = pyodide.globals.get("dict")();
-  const names = pyodide.toPy(modules);
-  try {
-    scope.set("_modules", names);
-    pyodide.runPython(FORGET_MODULES, { globals: scope });
-  } finally {
-    names.destroy();
-    scope.destroy();
   }
 }
 
