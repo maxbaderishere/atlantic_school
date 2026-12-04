@@ -54,7 +54,7 @@ async def url(fake: FakePluginServer) -> AsyncIterator[str]:
 async def test_authenticates_then_sends_the_owner(url: str, fake: FakePluginServer) -> None:
     client = McClient(url, TOKEN, timeout=2)
     try:
-        data = await client.request("world.place", {"x": 1}, owner="7")
+        data = await client.request("world.place", {"x": 1}, owner="7", player="Steve")
     finally:
         await client.close()
 
@@ -62,6 +62,7 @@ async def test_authenticates_then_sends_the_owner(url: str, fake: FakePluginServ
     assert data["echo"]["action"] == "world.place"
     assert data["echo"]["args"] == {"x": 1}
     assert data["echo"]["owner"] == "7"
+    assert data["echo"]["player"] == "Steve"
 
 
 async def test_leaves_the_owner_out_when_there_is_none(url: str) -> None:
@@ -72,6 +73,7 @@ async def test_leaves_the_owner_out_when_there_is_none(url: str) -> None:
         await client.close()
 
     assert "owner" not in data["echo"]
+    assert "player" not in data["echo"]
 
 
 async def test_raises_the_plugins_error_code(url: str) -> None:

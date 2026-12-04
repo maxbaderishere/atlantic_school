@@ -12,20 +12,30 @@ class RequestTest {
     @Test
     void parsesAFullRequest() throws Request.Malformed {
         Request request = Request.parse(
-                "{\"id\": 4, \"action\": \"world.place\", \"args\": {\"x\": 1}, \"owner\": \"42\"}");
+                "{\"id\": 4, \"action\": \"world.place\", \"args\": {\"x\": 1}, \"owner\": \"42\", \"player\": \"Steve\"}");
 
         assertEquals(4, request.id());
         assertEquals("world.place", request.action());
         assertEquals(1, request.args().get("x").getAsInt());
         assertEquals("42", request.owner());
+        assertEquals("Steve", request.player());
     }
 
     @Test
-    void missingArgsAndOwnerHaveDefaults() throws Request.Malformed {
+    void missingArgsOwnerAndPlayerHaveDefaults() throws Request.Malformed {
         Request request = Request.parse("{\"id\": 1, \"action\": \"auth\"}");
 
         assertTrue(request.args().isEmpty());
         assertEquals(Request.API_OWNER, request.owner());
+        assertNull(request.player());
+    }
+
+    @Test
+    void refusesABadPlayerAndKeepsTheId() {
+        Request.Malformed error = assertThrows(Request.Malformed.class,
+                () -> Request.parse("{\"id\": 6, \"action\": \"world.place\", \"player\": \" \"}"));
+
+        assertEquals(6L, error.id());
     }
 
     @Test

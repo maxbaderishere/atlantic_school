@@ -51,6 +51,7 @@ class McClient:
         action: str,
         args: dict[str, Any] | None = None,
         owner: str | None = None,
+        player: str | None = None,
     ) -> dict[str, Any]:
         """Run an action in the plugin and return its data.
 
@@ -59,6 +60,8 @@ class McClient:
             args: Action arguments.
             owner: Id of the user the action runs for: the plugin keeps a
                 queue per owner and serves the queues round robin.
+            player: Minecraft nick of that user: the plugin marks the blocks
+                their code places as theirs.
 
         Returns:
             The ``data`` of the plugin's response; empty if it sent none.
@@ -70,7 +73,7 @@ class McClient:
             PluginActionError: The plugin could not carry out the action.
         """
         ws = await self._ensure_connected()
-        return await self._call(ws, action, args or {}, owner)
+        return await self._call(ws, action, args or {}, owner, player)
 
     async def close(self) -> None:
         """Close the connection, if there is one."""
@@ -116,12 +119,15 @@ class McClient:
         action: str,
         args: dict[str, Any],
         owner: str | None = None,
+        player: str | None = None,
     ) -> dict[str, Any]:
         """Send one request and wait for the response with the same ``id``."""
         request_id = next(self._ids)
         message: dict[str, Any] = {"id": request_id, "action": action, "args": args}
         if owner is not None:
             message["owner"] = owner
+        if player is not None:
+            message["player"] = player
         future: asyncio.Future[dict[str, Any]] = asyncio.get_running_loop().create_future()
         self._pending[request_id] = future
         try:

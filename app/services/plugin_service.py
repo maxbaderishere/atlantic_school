@@ -12,7 +12,9 @@ class PluginService:
 
     The command's ``args`` are sent as they are, so the schema field names
     must match the plugin's action arguments. The action is queued in the
-    plugin under the caller's id. Subclasses decide which commands they accept.
+    plugin under the caller's id and names the caller's nick, so the plugin
+    knows whose code placed a block. Subclasses decide which commands they
+    accept.
     """
 
     def __init__(self, plugin: Mc) -> None:
@@ -42,5 +44,5 @@ class PluginService:
         """
         # Unset optional arguments are left out, so the plugin applies its defaults
         args = cmd.args.model_dump(exclude_none=True) | extra
-        data = await self._plugin.request(f"{cmd.type}.{cmd.name}", args, owner=caller.id)
+        data = await self._plugin.request(f"{cmd.type}.{cmd.name}", args, owner=caller.id, player=caller.nick)
         return CommandResult(ok=True, data=data)

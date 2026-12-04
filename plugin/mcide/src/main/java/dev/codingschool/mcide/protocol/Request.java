@@ -6,15 +6,18 @@ import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
 
 /**
- * A request from the API: {@code {"id": 1, "action": "world.get_block", "args": {...}, "owner": "42"}}.
+ * A request from the API:
+ * {@code {"id": 1, "action": "world.get_block", "args": {...}, "owner": "42", "player": "Steve"}}.
  *
  * @param id     number the response must echo
  * @param action action name
  * @param args   action arguments; empty if the request has none
  * @param owner  id of the user the request runs for, which picks its queue;
  *               {@link #API_OWNER} if the request has none
+ * @param player Minecraft nick of that user, whose code the blocks it places belong to;
+ *               {@code null} if the request has none (requests of the API itself)
  */
-public record Request(long id, String action, JsonObject args, String owner) {
+public record Request(long id, String action, JsonObject args, String owner, String player) {
 
     /** Owner of requests sent by the API on its own behalf, without a user. */
     public static final String API_OWNER = "api";
@@ -72,6 +75,16 @@ public record Request(long id, String action, JsonObject args, String owner) {
         } else {
             throw new Malformed(requestId, "'owner' must be a non-empty string");
         }
-        return new Request(requestId, action.getAsString(), args.getAsJsonObject(), requestOwner);
+        JsonElement player = json.get("player");
+        String requestPlayer;
+        if (player == null || player.isJsonNull()) {
+            requestPlayer = null;
+        } else if (player.isJsonPrimitive() && player.getAsJsonPrimitive().isString()
+                && !player.getAsString().isBlank()) {
+            requestPlayer = player.getAsString();
+        } else {
+            throw new Malformed(requestId, "'player' must be a non-empty string");
+        }
+        return new Request(requestId, action.getAsString(), args.getAsJsonObject(), requestOwner, requestPlayer);
     }
 }

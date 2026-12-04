@@ -38,12 +38,14 @@ class FakePlugin:
 
     Attributes:
         calls: ``(action, args, owner)`` of every request, in order.
+        players: The ``player`` (nick) of every request, in the same order.
         data: What a request returns.
         error: Raised by a request instead of returning, if set.
     """
 
     def __init__(self) -> None:
         self.calls: list[tuple[str, dict[str, Any], str | None]] = []
+        self.players: list[str | None] = []
         self.data: dict[str, Any] = {}
         self.error: Exception | None = None
 
@@ -52,8 +54,10 @@ class FakePlugin:
         action: str,
         args: dict[str, Any] | None = None,
         owner: str | None = None,
+        player: str | None = None,
     ) -> dict[str, Any]:
         self.calls.append((action, args or {}, owner))
+        self.players.append(player)
         if self.error is not None:
             raise self.error
         return self.data

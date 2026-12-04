@@ -14,6 +14,7 @@ class Mc(Protocol):
         action: str,
         args: dict[str, Any] | None = None,
         owner: str | None = None,
+        player: str | None = None,
     ) -> dict[str, Any]:
         """Run an action and return its data.
 
@@ -22,6 +23,8 @@ class Mc(Protocol):
             args: Action arguments.
             owner: Id of the user the action runs for; the plugin queues the
                 action under it. None for actions of the API itself.
+            player: Minecraft nick of that user, whose blocks the plugin
+                marks; None for actions of the API itself.
 
         Returns:
             The data the plugin sent back.

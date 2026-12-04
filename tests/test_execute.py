@@ -70,6 +70,8 @@ async def test_runs_a_world_command_for_the_caller(
     assert response.json() == {"ok": True, "data": {"changed": True}, "error": None}
     # Unset optional arguments are left out; world has a default
     assert plugin.calls == [("world.place", {"world": "world", "x": 1, "y": 64, "z": -2, "block": "stone"}, "7")]
+    # The plugin marks the blocks the caller's code places as the caller's
+    assert plugin.players == ["Steve"]
 
 
 async def test_player_commands_act_on_the_callers_own_player(
