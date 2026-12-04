@@ -1,0 +1,52 @@
+{
+  "world.place": {
+    "summary": "world.place: поставить блок",
+    "description": "Ставит один блок, как /setblock. mode: replace (по умолчанию), destroy (старый блок выпадает предметом), keep (только на место воздуха).",
+    "value": {"type": "world", "name": "place", "args": {"x": 0, "y": -60, "z": 0, "block": "stone"}}
+  },
+  "world.place.states": {
+    "summary": "world.place: блок с состояниями, только в воздух",
+    "value": {"type": "world", "name": "place", "args": {"x": 1, "y": -60, "z": 0, "block": "minecraft:oak_log[axis=x]", "mode": "keep"}}
+  },
+  "world.fill": {
+    "summary": "world.fill: заполнить область",
+    "description": "Заполняет куб между двумя углами, как /fill. Большая область заполняется за несколько тиков.",
+    "value": {"type": "world", "name": "fill", "args": {"x1": 0, "y1": -60, "z1": 0, "x2": 4, "y2": -56, "z2": 4, "block": "glass"}}
+  },
+  "world.fill.hollow": {
+    "summary": "world.fill: пустая коробка",
+    "description": "hollow: стенки из блока, внутри воздух. outline: только стенки, внутри не трогает.",
+    "value": {"type": "world", "name": "fill", "args": {"x1": 10, "y1": -60, "z1": 10, "x2": 16, "y2": -55, "z2": 16, "block": "oak_planks", "mode": "hollow"}}
+  },
+  "world.get_block": {
+    "summary": "world.get_block: какой блок стоит",
+    "value": {"type": "world", "name": "get_block", "args": {"x": 0, "y": -61, "z": 0}}
+  },
+  "world.spawn_entity": {
+    "summary": "world.spawn_entity: заспавнить моба",
+    "value": {"type": "world", "name": "spawn_entity", "args": {"x": 2, "y": -60, "z": 2, "entity": "pig"}}
+  },
+  "world.spawn_entity.named": {
+    "summary": "world.spawn_entity: моб с именем",
+    "description": "Имя видно над мобом, как от бирки; такой моб не исчезает.",
+    "value": {"type": "world", "name": "spawn_entity", "args": {"x": 2, "y": -60, "z": 4, "entity": "minecraft:cat", "name": "Мурка"}}
+  },
+  "world.place.nether": {
+    "summary": "world.place: в другом мире",
+    "value": {"type": "world", "name": "place", "args": {"x": 0, "y": 70, "z": 0, "block": "netherrack", "world": "world_nether"}}
+  },
+  "player.position": {
+    "summary": "player.position: где мой игрок",
+    "description": "Игрок — тот, чей ник в токене; args пустые.",
+    "value": {"type": "player", "name": "position", "args": {}}
+  },
+  "player.teleport": {
+    "summary": "player.teleport: переместить моего игрока",
+    "value": {"type": "player", "name": "teleport", "args": {"x": 0, "y": -59, "z": 0}}
+  },
+  "player.message": {
+    "summary": "player.message: сообщение моему игроку",
+    "description": "Видит только сам игрок. Коды § удаляются, переводы строк становятся пробелами.",
+    "value": {"type": "player", "name": "message", "args": {"text": "Привет из кода!"}}
+  }
+}

@@ -1,17 +1,20 @@
 """HTTP endpoint that runs game commands."""
 
-from fastapi import APIRouter
+from typing import Annotated
+
+from fastapi import APIRouter, Body
 
 from app.dependencies import CurrentUserDep, DispatcherDep, QueueLimiterDep
 from app.schemas.commands import AnyCommand
 from app.schemas.commands.base import CommandResult
+from app.schemas.examples import load_command_examples
 
 commands_router = APIRouter(tags=["commands"], prefix="/api")
 
 
 @commands_router.post("/execute")
 async def execute(
-    cmd: AnyCommand,
+    cmd: Annotated[AnyCommand, Body(openapi_examples=load_command_examples())],
     user: CurrentUserDep,
     dispatcher: DispatcherDep,
     queue: QueueLimiterDep,
