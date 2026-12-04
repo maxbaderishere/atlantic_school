@@ -297,7 +297,7 @@
 - ✅ `Cache-Control: no-cache` на страницы и `/static` (2026-12-04): браузер перепроверяет файлы по ETag и не смешивает старые модули с новыми
 
 **Расширение**
-- ⬜ Категории по смыслу (События / Игрок / Мир / Прочее), «ждать пока», новые команды `world.set_time|set_weather|drop_item|particle`, `player.give|clear_inventory|get_inventory|get_xp|add_xp|effect` с блоками — план `docs/PLAN_constructor_blocks.md` (2026-12-04)
+- ⬜ Категории по смыслу (События / Игрок / Мир / Прочее), «ждать пока», новые команды `world.drop_item|particle`, `player.set_time|set_weather|give|clear_inventory|get_inventory|get_xp|add_xp|effect|clear_effects` (время и погода — только для самого ученика) с блоками — план `docs/PLAN_constructor_blocks.md` (2026-12-04)
 - ⬜ Функции (procedures)
 - ✅ Ошибка Python на блоке (`setWarningText`): по строке `main.py` через карту строк, а не через подсветку (2026-12-04)
 

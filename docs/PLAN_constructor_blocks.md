@@ -3,6 +3,15 @@
 Задача Максима (2026-12-04): разложить блоки по категориям по смыслу, добавить «ждать пока» и
 новые команды мира и игрока, каждую с блоком. Статусы: ✅ сделано · 🟡 частично · ⬜ не начато.
 
+**Решения Максима (2026-12-04):**
+- Время и погода меняются только для самого ученика (`player.set_time`, `player.set_weather`).
+  Мировых версий нет, и для учителя тоже: не плодим команды, которые доступны только одной роли.
+- `add_xp` добавляет **уровни**.
+- `get_inventory` в Python возвращает словарь `{предмет: сколько}`.
+- Запрещённый предмет — своя ошибка `ForbiddenItemError`.
+- Запрещены командные и служебные блоки, порталы Ада и Энда и всё подобное (список в 3.0).
+- Эффекты снимает отдельная функция `clear_effects()`.
+
 Правило: **каждый пункт — отдельный коммит** после зелёных тестов (`uv run pytest`, `npm test`,
 `cd plugin && ./gradlew build`).
 
@@ -19,8 +28,8 @@
 | Категория | id | Блоки |
 |---|---|---|
 | События | `events` | когда нажали, **ждать N сек.** (из «Мира»), **ждать пока ⟨условие⟩** (новый) |
-| Игрок | `player` (новая) | **телепортироваться**, **где я** (из «Мира»), потом блоки команд игрока из части 3 |
-| Мир | `world` | поставить, заполнить, блок в x y z, материал, блок по id, потом блоки команд мира из части 3 |
+| Игрок | `player` (новая) | **телепортироваться**, **где я** (из «Мира»), потом блоки команд игрока из части 3 (в том числе время и погода) |
+| Мир | `world` | поставить, заполнить, блок в x y z, материал, блок по id, потом «выбросить предмет», «частицы», «создать существо» |
 | Прочее | `other` (новая) | **написать в чат** (из «Мира») |
 | Логика, Циклы, Математика, Переменные | без изменений | |
 
@@ -84,29 +93,38 @@
 ### 3.0 Запрещённые предметы — `FORBIDDEN_ITEMS`
 - ⬜ `McIdeConfig.forbiddenItems` по образцу `FORBIDDEN_ENTITIES` (переменная через запятую, `none`
   — пусто, иначе список из `config.yml`). Проверяет только плагин.
-- По умолчанию: `command_block`, `chain_command_block`, `repeating_command_block`,
-  `command_block_minecart`, `structure_block`, `structure_void`, `jigsaw`, `barrier`, `light`,
-  `debug_stick`, `knowledge_book`, `spawner`, `trial_spawner`, `vault`, `bedrock`,
-  `end_portal_frame`, `reinforced_deepslate`, `petrified_oak_slab`. Яйца призыва — отдельным правилом
-  (все `*_spawn_egg`): мобов спавнит код (`docs/PLAN_build.md`).
+- По умолчанию (решение Максима: командные и служебные блоки, порталы и всё такое):
+  - командные: `command_block`, `chain_command_block`, `repeating_command_block`, `command_block_minecart`;
+  - служебные: `structure_block`, `structure_void`, `jigsaw`, `barrier`, `light`, `debug_stick`,
+    `knowledge_book`, `petrified_oak_slab`;
+  - порталы Ада и Энда: `nether_portal`, `end_portal`, `end_gateway`, `end_portal_frame`, `ender_eye`
+    (активирует рамку портала Энда);
+  - неразрушимые и генерации мира: `bedrock`, `reinforced_deepslate`, `spawner`, `trial_spawner`, `vault`;
+  - яйца призыва — отдельным правилом (все `*_spawn_egg`): мобов спавнит код (`docs/PLAN_build.md`).
+
+  `nether_portal`, `end_portal`, `end_gateway` в 1.21.4 и так не предметы (их отсечёт
+  `Material.isItem()` с `unknown_item`), но в списке они явно: на случай, если ваниль это поменяет.
 - Общий помощник `actions/Items.java`: разбор id (`diamond` / `minecraft:diamond`) через
   `Registry.MATERIAL`, `Material.isItem()`, проверка запретов. Ошибки: `unknown_item` (нет такого
-  предмета или это не предмет, например `water`) и `forbidden_item` (запрещён) → `UnknownItemError`,
-  `ForbiddenItemError` (или общий `WrongValueError`, см. вопросы).
+  предмета или это не предмет, например `water`) → `UnknownItemError`; `forbidden_item` (запрещён) →
+  своя `ForbiddenItemError` («этот предмет нельзя получить кодом»), обе — `MinecraftError`.
 - ⬜ `MAX_ITEM_COUNT` (по умолчанию 64): сколько предметов за один вызов, в API и плагине.
 
-### 3.1 `world.set_time` — время суток
-- Args: `time: int` (0–23999, тики). pylib `set_time(time)`, ещё принимает `"day"`, `"noon"`,
-  `"night"`, `"midnight"` (1000 / 6000 / 13000 / 18000), как `/time set`.
-- Плагин: `World.setTime(time)`. Ответ: `{world, time}`.
-- Блок «Мир»: «установить время ⟨утро ▼⟩»; выпадающий список + вариант с числом.
-- Ещё: `get_time()` (чтение) — дёшево и полезно для «ждать пока ночь». Добавить сразу?
+### 3.1 `player.set_time` — время суток, только для себя
+- Args: `time: int | None` (0–23999, тики); `None` — вернуть обычное время сервера.
+  pylib `set_time(time)` ещё принимает `"day"`, `"noon"`, `"night"`, `"midnight"`
+  (1000 / 6000 / 13000 / 18000), как `/time set`, и `reset_time()` → `time=None`.
+- Плагин: `Player.setPlayerTime(time, false)` — время у ученика замирает на этом значении
+  (у остальных идёт как шло); `None` → `resetPlayerTime()`. Ответ: `{player, time}`.
+- Время ученика сбрасывается при перезаходе (Bukkit его не хранит) — это нормально, записать в docstring.
+- Блоки «Игрок»: «моё время ⟨утро ▼⟩», «обычное время».
 
-### 3.2 `world.set_weather` — погода
-- Args: `weather: Literal["clear", "rain", "thunder"]`, `duration: int | None` (секунды, до
-  `MAX_WEATHER_SECONDS`, по умолчанию как у `/weather` — случайная).
-- Плагин: `setStorm` / `setThundering` / `setClearWeatherDuration` / `setWeatherDuration`.
-- Блок «Мир»: «погода ⟨ясно ▼⟩».
+### 3.2 `player.set_weather` — погода, только для себя
+- Args: `weather: Literal["clear", "rain"] | None`; `None` — снова погода сервера.
+  У игрока бывает только ясно или осадки (`WeatherType.CLEAR` / `DOWNFALL`): **грозы для одного
+  игрока в Bukkit нет**, поэтому `thunder` не предлагаем.
+- Плагин: `Player.setPlayerWeather(...)` / `resetPlayerWeather()`. Ответ: `{player, weather}`.
+- pylib `set_weather(weather)`, `reset_weather()`. Блоки «Игрок»: «моя погода ⟨ясно ▼⟩», «обычная погода».
 
 ### 3.3 `world.drop_item` — выбросить предмет
 - Args: `x, y, z`, `item: str`, `count: int = 1` (1–`MAX_ITEM_COUNT`).
@@ -141,26 +159,29 @@
 - pylib `clear_inventory(item=None)`. Блок «Игрок»: «очистить инвентарь» и «убрать из инвентаря ⟨предмет⟩».
 
 ### 3.7 `player.get_inventory` — что в инвентаре
-- Args: нет. Плагин отдаёт слоты: `[{slot, item, count}]` (пустые пропускает).
-- pylib `get_inventory()` → `dict[str, int]`: короткий id → сколько всего (как `get_block`,
-  без `minecraft:`). Для блоков удобнее `count_item(item)` → число.
-- Блоки «Игрок»: «сколько у меня ⟨предмет⟩» (значение-число). Целый словарь в блоках не нужен.
+- Args: нет. Плагин отдаёт слоты: `[{slot, item, count}]` (пустые пропускает) — подробно, на будущее.
+- pylib `get_inventory()` → `dict[str, int]` (решение Максима): короткий id → сколько всего
+  (как `get_block`, без `minecraft:`), например `{"diamond": 3, "torch": 64}`.
+- Блок «Игрок»: «сколько у меня ⟨предмет⟩» → `get_inventory().get(предмет, 0)`; целый словарь
+  в блоках не нужен. Если тест `python` не пропустит `.get`, — `count_item(item)` в pylib.
 
-### 3.8 `player.get_xp` и `player.add_xp` — опыт
+### 3.8 `player.get_xp` и `player.add_xp` — опыт в уровнях
 - `get_xp`: ответ `{level, progress, total}`. pylib `get_xp()` → уровень (`int`, зелёная цифра).
-- `add_xp`: Args `levels: int` (может быть отрицательным, ниже 0 не опускается; по модулю до
-  `MAX_XP_LEVELS`, например 100). Плагин `giveExpLevels`.
+- `add_xp`: Args `levels: int` — **уровни** (решение Максима); может быть отрицательным, ниже 0 не
+  опускается; по модулю до `MAX_XP_LEVELS`, например 100. Плагин `giveExpLevels`.
 - Блоки «Игрок»: «мой уровень опыта» (значение) и «добавить ⟨N⟩ уровней опыта».
 
 ### 3.9 `player.effect` — эффект зелья
-- Args: `effect: str`, `seconds: int` (1–`MAX_EFFECT_SECONDS`, например 300; 0 — снять эффект),
+- Args: `effect: str`, `seconds: int` (1–`MAX_EFFECT_SECONDS`, например 300),
   `level: int = 1` (1–`MAX_EFFECT_LEVEL`, например 5).
 - Плагин: `Registry.MOB_EFFECT`, `addPotionEffect(new PotionEffect(type, seconds * 20, level - 1))`.
   Новый код `unknown_effect`. `FORBIDDEN_EFFECTS` по умолчанию: `bad_omen`, `raid_omen`,
   `trial_omen` (запускают рейды и испытания для всех вокруг).
-- pylib `effect(effect, seconds, level=1)`, `clear_effects()` — отдельной командой или `seconds=0`
-  для одного эффекта (см. вопросы).
-- Блок «Игрок»: «эффект ⟨скорость ▼⟩ на N сек. уровень M». Список `static/js/shared/effects.js`
+- pylib `effect(effect, seconds, level=1)`.
+- **`player.clear_effects`** — отдельная команда (решение Максима): Args `effect: str | None`,
+  снимает один эффект или все. pylib `clear_effects(effect=None)`. Ответ: `{player, removed}`.
+- Блоки «Игрок»: «эффект ⟨скорость ▼⟩ на N сек. уровень M», «снять все эффекты».
+  Список `static/js/shared/effects.js`
   (speed, jump_boost, night_vision, invisibility, levitation, slow_falling, water_breathing,
   glowing, regeneration…).
 
@@ -170,9 +191,9 @@
 
 1. ⬜ Категории: `player`, `other`, перенос четырёх блоков (часть 1, п. 1–4).
 2. ⬜ Блок «ждать пока».
-3. ⬜ `world.set_time` — сквозь все слои по чек-листу (часть 2) + блок. Самая простая команда:
+3. ⬜ `player.set_time` — сквозь все слои по чек-листу (часть 2) + блоки. Самая простая команда:
    на ней проверяется чек-лист.
-4. ⬜ `world.set_weather` + блок.
+4. ⬜ `player.set_weather` + блоки.
 5. ⬜ `Items.java`, `FORBIDDEN_ITEMS`, `MAX_ITEM_COUNT`, коды `unknown_item` / `forbidden_item`,
    `shared/items.js` и блок «предмет ▼».
 6. ⬜ `player.give` + блок.
@@ -180,7 +201,7 @@
 8. ⬜ `player.clear_inventory` + блоки.
 9. ⬜ `player.get_inventory` + блок «сколько у меня».
 10. ⬜ `player.get_xp`, `player.add_xp` + блоки.
-11. ⬜ `player.effect` (+ снятие) + блок.
+11. ⬜ `player.effect`, `player.clear_effects` + блоки.
 12. ⬜ `world.particle` + блок.
 13. ⬜ Заодно: блок «создать существо» для уже готового `spawn_entity` (в `adding-a-block.md` он
     уже разобран как пример, но в `blocks/` его нет).
@@ -189,16 +210,6 @@
 
 ---
 
-## Часть 5. Вопросы к Максиму
+## Часть 5. Вопросы
 
-1. **Время и погода — на весь мир или только для ученика?** `world.setTime` меняет время всем на
-   сервере: на уроке ученики будут перебивать друг друга, а с плотами это станет хуже. В Bukkit
-   есть `Player.setPlayerTime` / `setPlayerWeather` — меняется только то, что видит сам ученик.
-   **Предлагаю:** команды `player.set_time` / `player.set_weather` (только для себя), а мировые
-   оставить учителю. Если нужны именно мировые — сделаю `world.*`, как в задаче.
-2. Опыт: `add_xp` добавляет **уровни** (понятно ребёнку) или очки опыта?
-3. `get_inventory` в Python: словарь `{предмет: сколько}` или список слотов?
-4. Запрещённый предмет: своя ошибка `ForbiddenItemError` («этот предмет нельзя») или общий
-   `WrongValueError`?
-5. Дополнить ли запреты (`bedrock`, `spawner`, яйца призыва, `elytra`, `tnt`?) — список выше.
-6. Снятие эффектов: отдельный `clear_effects()` или `effect(..., seconds=0)`?
+Все вопросы закрыты решениями Максима (2026-12-04), см. начало файла. Новые — сюда.
