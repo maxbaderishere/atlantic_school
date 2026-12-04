@@ -183,7 +183,7 @@ test("hover texts and the student's words", () => {
   assert.deepEqual(documentWords(["place(1, 2, 3, 'a')\nprint(x)"]), [], "known names and one letter are left out");
 });
 
-test("Monaco providers: snippets, markdown without HTML, signatures, hover only on names", () => {
+test("Monaco providers: snippets, markdown without HTML, signatures, hover only on names", async () => {
   const providers = {};
   const register = (kind) => (language, provider) => {
     assert.equal(language, "python");
@@ -204,7 +204,7 @@ test("Monaco providers: snippets, markdown without HTML, signatures, hover only 
   const text = "from mc import *\nwall.place(1)\npla";
   const model = fakeModel(text);
   const position = { lineNumber: 3, column: 4 };
-  const { suggestions } = providers.completion.provideCompletionItems(model, position);
+  const { suggestions } = await providers.completion.provideCompletionItems(model, position);
   const place = suggestions.find((item) => item.label === "place");
   assert.equal(place.kind, 1);
   assert.deepEqual(place.range, { startLineNumber: 3, endLineNumber: 3, startColumn: 1, endColumn: 4 });
@@ -214,15 +214,15 @@ test("Monaco providers: snippets, markdown without HTML, signatures, hover only 
   assert.equal(snippet.insertTextRules, 4);
   assert.ok(suggestions.some((item) => item.label === "tower"));
 
-  const help = providers.signature.provideSignatureHelp(fakeModel("mc.place(1, "), { lineNumber: 1, column: 13 });
+  const help = await providers.signature.provideSignatureHelp(fakeModel("mc.place(1, "), { lineNumber: 1, column: 13 });
   assert.equal(help.value.activeParameter, 1);
   assert.deepEqual(help.value.signatures[0].parameters[0].label, [6, 7], "x in place(x, ...");
-  assert.equal(providers.signature.provideSignatureHelp(fakeModel("x = 1"), { lineNumber: 1, column: 6 }), null);
+  assert.equal(await providers.signature.provideSignatureHelp(fakeModel("x = 1"), { lineNumber: 1, column: 6 }), null);
 
-  assert.equal(providers.hover.provideHover(model, { lineNumber: 3, column: 2 }), null, "pla is not a known name");
-  const hover = providers.hover.provideHover(fakeModel("mc.world.place(1)"), { lineNumber: 1, column: 11 });
+  assert.equal(await providers.hover.provideHover(model, { lineNumber: 3, column: 2 }), null, "pla is not a known name");
+  const hover = await providers.hover.provideHover(fakeModel("mc.world.place(1)"), { lineNumber: 1, column: 11 });
   assert.match(hover.contents[0].value, /Ставит блок/);
-  assert.equal(providers.hover.provideHover(model, { lineNumber: 2, column: 7 }), null, "wall.place is not mc's");
+  assert.equal(await providers.hover.provideHover(model, { lineNumber: 2, column: 7 }), null, "wall.place is not mc's");
 });
 
 /**

@@ -42,12 +42,14 @@ app/
   exception_handlers.py ошибки → HTTP-статусы, тело CommandResult
 src/exceptions.py       иерархия AppError (AuthenticationError, QueueFullError, Plugin*Error)
 pylib/mc/               модуль ученика (в Pyodide), собирается в static/mc.zip
+pylib/mcide_hints.py    подсказки IDE от Jedi (языковой воркер, свой Pyodide), собирается в static/mcide.zip
 migrations/             Alembic (async, render_as_batch); в Docker api запускает alembic upgrade head
 static/                 home.html, blocks.html, ide.html, login.html, css, js/ (app-shell, main, login, auth, editor, console,
                         runner, protocol, python-project, worker/py-worker, home, shared/ (materials, locale, ui-text,
                         locale-switcher, projects-api, project-session, project-panel))
   js/ide/               подсказки Python-IDE: mc-api.js (генерируется tools/mc_api.py), mc-docs.js (тексты ru/pt-br),
-                        completion.js (логика без Monaco), hints.js (провайдеры Monaco); план — docs/PLAN_ide_hints.md
+                        completion.js (логика без Monaco), jedi-hints.js (ответы Jedi), lang-client.js (воркер Jedi),
+                        hints.js (провайдеры Monaco, выбор слоя); план — docs/PLAN_ide_hints.md
   js/constructor/       McConstructor: registry, toolbox, categories, program (генерация + строка → блок), define,
                         generator-helpers, errors (объяснения), error-marker (стрелка), project (шов под сохранение);
                         ученик видит только блоки, Python генерируется при запуске;
@@ -78,6 +80,7 @@ docker compose restart mc                   # подхватить новый ja
 
 # API локально (mc и redis в Docker)
 python -m zipfile -c static/mc.zip pylib/mc # пересобирать после правок pylib/mc
+python -m zipfile -c static/mcide.zip pylib/mcide_hints.py   # и после правок подсказок Jedi
 uv run python -m tools.mc_api                # и манифест подсказок IDE (static/js/ide/mc-api.js)
 uv run uvicorn main:app --reload            # IDE на http://localhost:8000/
 uv run alembic upgrade head                 # миграции на локальной БД (db в Docker)

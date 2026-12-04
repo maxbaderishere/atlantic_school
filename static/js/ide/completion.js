@@ -81,7 +81,7 @@ const FROM_MC_IMPORT = /^[ \t]*from[ \t]+mc[ \t]+import[ \t]+\(?([^)\n#]*)/gmu;
 const FROM_MC_ANY_IMPORT = /^[ \t]*from[ \t]+(mc(?:\.[\p{L}_][\p{L}\p{N}_]*)?)[ \t]+import[ \t]+\(?([^)\n#]*)/gmu;
 
 /** Menu order: lower sorts first. */
-const ORDER = Object.freeze({ mc: "0", word: "1", snippet: "2", builtin: "3", keyword: "4" });
+export const ORDER = Object.freeze({ mc: "0", word: "1", snippet: "2", builtin: "3", keyword: "4", rest: "5" });
 
 const FUNCTIONS = new Map(MC_FUNCTIONS.map((fn) => [fn.name, fn]));
 const CLASSES = new Map(MC_CLASSES.map((cls) => [cls.name, cls]));
@@ -222,9 +222,11 @@ function closeOfString(text, from, quote) {
  * @param {string} before Text of the open file up to the cursor.
  * @param {Locale} locale
  * @param {string[]} [sources] Texts of all files of the project, for their words.
+ * @param {object} [options]
+ * @param {boolean} [options.words] Offer the words of the files; off when Jedi gives the names.
  * @returns {Suggestion[]}
  */
-export function suggest(before, locale, sources = []) {
+export function suggest(before, locale, sources = [], { words = true } = {}) {
   const context = analyze(before);
   if (context.kind === "comment") {
     return [];
@@ -271,7 +273,7 @@ export function suggest(before, locale, sources = []) {
       detail: BUILTIN_SIGNATURES[name], documentation: BUILTIN_DOCS[locale][name],
     });
   }
-  for (const word of documentWords(sources, before)) {
+  for (const word of words ? documentWords(sources, before) : []) {
     add({ label: word, kind: "variable", sortText: ORDER.word });
   }
   for (const keyword of KEYWORDS) {
@@ -602,6 +604,54 @@ export function hoverFor(name, locale) {
     return "```python\n" + BUILTIN_SIGNATURES[name] + "\n```\n\n" + BUILTIN_DOCS[locale][name];
   }
   return null;
+}
+
+/**
+ * Whether the static layer knows what may come at the cursor better than Jedi: the mc tree
+ * (mc., mc.world., from mc.world import, import mc.), with texts in the student's language.
+ * @param {string} before Text of the file up to the cursor.
+ * @returns {boolean}
+ */
+export function staticKnows(before) {
+  const context = analyze(before);
+  if (context.kind === "member") {
+    return context.object !== null && resolve(context.object, before) !== null;
+  }
+  if (context.kind === "import") {
+    return resolve(context.object, "") !== null;
+  }
+  return context.kind === "module" && context.object === PACKAGE;
+}
+
+/**
+ * Texts of a name Jedi found, when the static layer has them in the student's language:
+ * an mc function, class or submodule, or a common builtin.
+ * @param {string | null} fullName Where Jedi says it is defined: "mc.world.place", "builtins.print".
+ * @param {Locale} locale
+ * @returns {{ detail: string, documentation: string } | null}
+ */
+export function knownDoc(fullName, locale) {
+  const [root, first, second, ...more] = (fullName ?? "").split(".");
+  if (more.length) {
+    return null;
+  }
+  if (root === "builtins" && second === undefined && Object.hasOwn(BUILTIN_SIGNATURES, first)) {
+    return { detail: BUILTIN_SIGNATURES[first], documentation: BUILTIN_DOCS[locale][first] };
+  }
+  if (root !== PACKAGE) {
+    return null;
+  }
+  if (first === undefined) {
+    return { detail: PACKAGE, documentation: MC_MODULE_DOCS[locale].mc };
+  }
+  if (second === undefined) {
+    return MODULES.includes(first) ? { detail: `${PACKAGE}.${first}`, documentation: moduleDoc(first, locale) } : null;
+  }
+  const item = FUNCTIONS.get(second) ?? CLASSES.get(second);
+  if (!item || item.module !== first) {
+    return null;
+  }
+  return { detail: signatureLabel(item.name, item.params, item.returns), documentation: describe(item.name, item.params, locale) };
 }
 
 /**

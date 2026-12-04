@@ -45,3 +45,31 @@ export const SIGINT = 2;
 
 /** File the worker runs. Other tabs are written next to it, so `import` works later. */
 export const ENTRY_FILE = "main.py";
+
+// ---------------------------------------------------------------------------------------------
+// Main thread <-> language worker (worker/lang-worker.js): IDE hints from Jedi. A worker of its own,
+// so hints work while a program runs and Stop never touches them.
+
+/** Main thread -> language worker. */
+export const ToLangWorker = Object.freeze({
+  // { type }  Sent once: load Pyodide, Jedi, mc.zip and mcide.zip, then READY or FAILED.
+  INIT: "init",
+  // { type, files: { "main.py": "...", ... } }  The project's files, so `import house` is known.
+  FILES: "files",
+  // { type, id, method, args }  A question; answered by ANSWER with the same id.
+  //   method: "complete" | "describe" | "signatures" | "hover" (pylib/mcide_hints.py Hints).
+  //   args: { source, path, line, column } (+ name for "describe"); lines and columns from 1.
+  //   Of several questions with the same method waiting, only the newest is asked: the others are
+  //   answered with null at once, as the student has typed on.
+  ASK: "ask",
+});
+
+/** Language worker -> main thread. */
+export const FromLangWorker = Object.freeze({
+  // { type }  Jedi is loaded and warmed up.
+  READY: "ready",
+  // { type, error }  Jedi could not be loaded: the IDE keeps its static hints.
+  FAILED: "failed",
+  // { type, id, result }  result: what the Hints method returned, or null (stale, or it failed).
+  ANSWER: "answer",
+});

@@ -21,6 +21,8 @@ COPY migrations ./migrations
 COPY static ./static
 COPY pylib ./pylib
 RUN python -m zipfile -c static/mc.zip pylib/mc
+# Jedi's side of the IDE hints, for the language worker
+RUN python -m zipfile -c static/mcide.zip pylib/mcide_hints.py
 
 ENV PATH="/app/.venv/bin:$PATH"
 

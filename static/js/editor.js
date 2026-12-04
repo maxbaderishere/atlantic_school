@@ -19,6 +19,7 @@ import { MONACO_URL } from "./config.js";
 import { ENTRY_FILE } from "./protocol.js";
 import { FALLBACK_RULES, checkFileName } from "./python-project.js";
 import { registerHints } from "./ide/hints.js";
+import { startLangClient } from "./ide/lang-client.js";
 import { fillIn } from "./shared/ui-text.js";
 
 const STARTER_CODE = `# Напиши программу и нажми «Запустить» (Ctrl+Enter)
@@ -33,6 +34,8 @@ let editor = null;
 const models = new Map();
 /** @type {HTMLElement | null} */
 let tabsBar = null;
+/** @type {import("./ide/lang-client.js").LangClient | null} Jedi for the hints, in its own worker. */
+let jedi = null;
 /** @type {(() => void)[]} Called on every edit of any file and when files are added, renamed or deleted. */
 const changeListeners = [];
 /** @type {Record<string, string>} Interface texts (shared/ui-text.js). */
@@ -57,7 +60,10 @@ export async function createEditor(container, tabs, { onRun, text: texts, locale
   text = texts;
   [monaco, rules] = await Promise.all([loadMonaco(), rulesLoaded ?? FALLBACK_RULES]);
   tabsBar = tabs;
-  registerHints(monaco, { locale, sources: () => [...models.values()].map((model) => model.getValue()) });
+  // Jedi loads in its own worker in the background; until then the hints are the static ones
+  jedi = startLangClient();
+  onFilesChange(() => jedi.setFiles(getFiles()));
+  registerHints(monaco, { locale, jedi, sources: () => [...models.values()].map((model) => model.getValue()) });
 
   addFile(ENTRY_FILE, STARTER_CODE);
   editor = monaco.editor.create(container, {
@@ -77,6 +83,7 @@ export async function createEditor(container, tabs, { onRun, text: texts, locale
     editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, onRun);
   }
   renderTabs();
+  jedi.setFiles(getFiles());
 }
 
 /** @returns {Record<string, string>} File name -> current text, for the runner. */
@@ -114,6 +121,7 @@ export function openFiles(files) {
     addFile(name, files[name]);
   }
   openFile(ENTRY_FILE);
+  jedi?.setFiles(getFiles());
 }
 
 /** Starts a new program: only main.py with the starter code. */

@@ -33,6 +33,7 @@ app/
   services/projects.py           проекты одного пользователя, лимит числа проектов
     frontend_router.py           / → home.html (выбор режима); /blocks, /ide, /login
 pylib/mc/                        модуль для учеников → static/mc.zip
+pylib/mcide_hints.py             подсказки IDE от Jedi → static/mcide.zip (языковой воркер)
   __init__.py                    MCError, Pos
   _client.py                     execute(): sync XHR, MCError с кодом, повтор при 429
   _checks.py                     проверка аргументов до отправки: not_a_number, not_a_text
@@ -58,6 +59,7 @@ static/
     console.js                   вывод программы и ошибок
     runner.js                    воркер, interrupt buffer, run / stop
     worker/py-worker.js          Pyodide, mc.zip, PRELUDE, запуск открытого файла
+    worker/lang-worker.js        подсказки: свой Pyodide + Jedi, код ученика не выполняет
     shared/materials.js          популярные блоки Minecraft (id + названия) для выпадающих списков
     shared/locale.js             языки (ru, pt-br) и выбор ученика (localStorage mcide:locale)
     shared/ui-text.js            тексты интерфейса по языкам, data-text в HTML
@@ -125,6 +127,23 @@ docs/architecture.md, docs/adding-a-block.md
    (`constructor/program.js`), потому что генераторы блоков вызывают имена `mc` без префикса.
 5. `runPythonAsync(code, { globals, filename: entry })` (открытый файл): номера строк в ошибках совпадают с редактором.
 6. `KeyboardInterrupt` → `stopped`, другая ошибка → `err` (traceback без кадров Pyodide), в конце всегда `done`.
+
+### Подсказки в редакторе (`ide/`, `worker/lang-worker.js`)
+
+Подсказки работают в два слоя (план и решения — `docs/PLAN_ide_hints.md`):
+
+- **Статический** (`ide/completion.js`) знает `mc` (сигнатуры из `ide/mc-api.js`, сгенерированного
+  `tools/mc_api.py`), частые builtins, ключевые слова и шаблоны. Тексты на языке ученика
+  (`ide/mc-docs.js`). Работает сразу после загрузки Monaco.
+- **Jedi** работает в отдельном модульном воркере `worker/lang-worker.js` со своим Pyodide. Он
+  загружает `jedi`, `mc.zip` и `mcide.zip` (`pylib/mcide_hints.py`). Код ученика воркер не
+  выполняет, Jedi его только читает. Поэтому подсказки работают и во время запуска программы, а «Стоп»
+  их не задевает. Файлы проекта пишутся в `/home/hints-project`, так что `import house` известен.
+  К открытому файлу Jedi мысленно добавляет `import mc` сверху (как прелюдия), номера строк сдвигаются.
+- **Выбор слоя** (`ide/hints.js`). Где знает статика (дерево `mc`, сигнатуры `mc`, строки,
+  комментарии), отвечает она. Остальное (тип после точки, имена в области видимости, модули ученика,
+  docstring-и) берётся у Jedi через `ide/lang-client.js`. Если Jedi не загрузился, не ответил за
+  1,5 с или ответ устарел, показывается статический ответ.
 
 ### Протокол (`protocol.js`)
 
@@ -306,4 +325,5 @@ blocks/index.js ──▶ registry.js ──installBlocks──▶ Blockly: оп
 COPY static ./static
 COPY pylib ./pylib
 RUN python -m zipfile -c static/mc.zip pylib/mc   # в корне архива будет mc/
+RUN python -m zipfile -c static/mcide.zip pylib/mcide_hints.py
 ```

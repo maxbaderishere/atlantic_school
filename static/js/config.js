@@ -8,3 +8,6 @@ export const MC_ZIP_URL = "/static/mc.zip";
 // Blockly for McConstructor; package.json pins the same version for the tests (a test checks it).
 export const BLOCKLY_VERSION = "13.5.0";
 export const BLOCKLY_URL = `https://cdn.jsdelivr.net/npm/blockly@${BLOCKLY_VERSION}/`;
+
+// Jedi's side of the IDE hints (pylib/mcide_hints.py), for the language worker.
+export const HINTS_ZIP_URL = "/static/mcide.zip";
