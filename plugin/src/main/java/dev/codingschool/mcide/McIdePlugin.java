@@ -1,6 +1,12 @@
 package dev.codingschool.mcide;
 
 import dev.codingschool.mcide.actions.ActionRegistry;
+import dev.codingschool.mcide.audit.AuditLog;
+import dev.codingschool.mcide.audit.JsonLinesAuditLog;
+import dev.codingschool.mcide.build.BuildCommand;
+import dev.codingschool.mcide.build.BuildConfig;
+import dev.codingschool.mcide.build.BuildGuard;
+import dev.codingschool.mcide.build.BuildSettings;
 import dev.codingschool.mcide.inspect.InspectCommand;
 import dev.codingschool.mcide.inspect.InspectorListener;
 import dev.codingschool.mcide.inspect.InspectorSettings;
@@ -11,6 +17,7 @@ import dev.codingschool.mcide.tasks.TaskScheduler;
 import dev.codingschool.mcide.workspace.PlayerWorkspaces;
 import dev.codingschool.mcide.workspace.Workspaces;
 import java.net.InetSocketAddress;
+import java.time.Clock;
 import org.bukkit.NamespacedKey;
 import org.bukkit.command.PluginCommand;
 import org.bukkit.plugin.java.JavaPlugin;
@@ -20,7 +27,8 @@ import org.bukkit.plugin.java.JavaPlugin;
  *
  * <p>The API connects over WebSocket ({@link ApiServer}); each request becomes a task in its
  * student's queue ({@link TaskScheduler}), and the queues are served round robin every tick.
- * The block inspector shows players the ids and coordinates of blocks for their code.
+ * The block inspector shows players the ids and coordinates of blocks for their code, and the
+ * build guard keeps players building with code instead of by hand ({@code /build}).
  *
  * <p>Not final: MockBukkit loads the plugin in tests through a subclass.
  */
@@ -31,8 +39,9 @@ public class McIdePlugin extends JavaPlugin {
     @Override
     public void onEnable() {
         saveDefaultConfig();
-        // Needs neither the API nor the token, so it works even if the WebSocket server does not start
+        // Need neither the API nor the token, so they work even if the WebSocket server does not start
         startInspector();
+        startBuildGuard();
 
         McIdeConfig config;
         try {
@@ -63,6 +72,20 @@ public class McIdePlugin extends JavaPlugin {
         PluginCommand command = getCommand("inspect");
         if (command != null) {
             InspectCommand executor = new InspectCommand(settings);
+            command.setExecutor(executor);
+            command.setTabCompleter(executor);
+        }
+    }
+
+    private void startBuildGuard() {
+        BuildConfig config = BuildConfig.load(getConfig(), getLogger());
+        BuildSettings settings = new BuildSettings(new NamespacedKey(this, "build"), config.defaultMode());
+        getServer().getPluginManager().registerEvents(
+                new BuildGuard(settings, config.alwaysAllowed(), System::currentTimeMillis), this);
+        PluginCommand command = getCommand("build");
+        if (command != null) {
+            AuditLog audit = new JsonLinesAuditLog(getDataFolder().toPath().resolve("audit.log"), getLogger());
+            BuildCommand executor = new BuildCommand(settings, audit, Clock.systemUTC());
             command.setExecutor(executor);
             command.setTabCompleter(executor);
         }

@@ -52,6 +52,41 @@ public final class BuildText {
                 .build();
     }
 
+    /** {@code /build allow|deny|reset} or another player's status without {@code mcide.build.manage}. */
+    public static Component noPermission(Locale locale) {
+        return error(pick(locale, "Нет прав менять стройку руками",
+                "Sem permissão para mudar a construção com as mãos",
+                "You may not change building by hand"));
+    }
+
+    /** No online player has this name. */
+    public static Component notOnline(String name, Locale locale) {
+        return error(pick(locale, "Игрок " + name + " не в сети", "O jogador " + name + " não está online",
+                "Player " + name + " is not online"));
+    }
+
+    /** The {@code @} selector could not be read. */
+    public static Component badSelector(String selector, Locale locale) {
+        return error(pick(locale, "Не понял селектор " + selector, "Seletor inválido: " + selector,
+                "Bad selector: " + selector));
+    }
+
+    /** The selector matched no players. */
+    public static Component nobodyMatched(Locale locale) {
+        return error(pick(locale, "Ни одного игрока не нашлось", "Nenhum jogador encontrado", "No players found"));
+    }
+
+    /** The console, which has no {@code /build} of its own, ran the command without a player. */
+    public static Component needTarget(Locale locale) {
+        return error(pick(locale, "Укажи игрока: /build <allow|deny|reset|status> <ник>",
+                "Indique o jogador: /build <allow|deny|reset|status> <nick>",
+                "Name a player: /build <allow|deny|reset|status> <player>"));
+    }
+
+    private static Component error(String text) {
+        return Component.text(text, NamedTextColor.RED);
+    }
+
     private static NamedTextColor color(BuildMode mode) {
         return mode == BuildMode.ALLOW ? NamedTextColor.GREEN : NamedTextColor.YELLOW;
     }

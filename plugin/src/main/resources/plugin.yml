@@ -9,8 +9,18 @@ commands:
     description: Turns the block inspector on or off (right-click a block with an empty hand to see its id and coordinates).
     usage: /<command> [on|off]
     permission: mcide.inspect
+  build:
+    description: Shows or changes whether players may place blocks by hand (code builds either way).
+    usage: /<command> [allow|deny|reset|status] [player or @selector]
+    permission: mcide.build
 
 permissions:
   mcide.inspect:
     description: Use the block inspector and /inspect.
     default: true
+  mcide.build:
+    description: See one's own building-by-hand mode with /build.
+    default: true
+  mcide.build.manage:
+    description: Change anyone's building-by-hand mode and see others' with /build.
+    default: op
