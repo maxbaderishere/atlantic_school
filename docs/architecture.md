@@ -57,7 +57,7 @@ static/
     python-project.js            конверт проекта Python: {format: "python", version, files}
     console.js                   вывод программы и ошибок
     runner.js                    воркер, interrupt buffer, run / stop
-    worker/py-worker.js          Pyodide, mc.zip, PRELUDE, запуск main.py
+    worker/py-worker.js          Pyodide, mc.zip, PRELUDE, запуск открытого файла
     shared/materials.js          популярные блоки Minecraft (id + названия) для выпадающих списков
     shared/locale.js             языки (ru, pt-br) и выбор ученика (localStorage mcide:locale)
     shared/ui-text.js            тексты интерфейса по языкам, data-text в HTML
@@ -87,7 +87,7 @@ docs/architecture.md, docs/adding-a-block.md
   файл, у каждой вкладки, кроме `main.py`, есть «переименовать» и «удалить». Имя вводится на месте вкладки,
   `.py` дописывается само; проверка — `checkFileName()` в `python-project.js` по правилам из
   `GET /api/projects/python-rules` (без сети — запасные правила, сервер всё равно проверит при сохранении).
-  `main.py` всегда первый: его запускает «Запустить», остальные файлы подключаются через `import`.
+  `main.py` всегда первый и не удаляется. «Запустить» запускает открытый файл (`getOpenFile()` → `getEntry` в `startPage`), остальные подключаются через `import`.
 - `console.js`: выводит текст через text nodes (не `innerHTML`), ограничивает число строк.
 - `runner.js`: единственный модуль, который общается с воркером. Он создаёт `SharedArrayBuffer(4)`
   (interrupt buffer) и передаёт его воркеру в `init` вместе с токеном.
@@ -121,7 +121,7 @@ docs/architecture.md, docs/adding-a-block.md
    import mc
    from mc import *
    ```
-5. `runPythonAsync(code, { globals, filename: "main.py" })`: номера строк в ошибках совпадают с редактором.
+5. `runPythonAsync(code, { globals, filename: entry })` (открытый файл): номера строк в ошибках совпадают с редактором.
 6. `KeyboardInterrupt` → `stopped`, другая ошибка → `err` (traceback без кадров Pyodide), в конце всегда `done`.
 
 ### Протокол (`protocol.js`)

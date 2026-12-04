@@ -118,7 +118,7 @@ main {
   padding: 6px 14px;
 }
 
-/* main.py: always first, the file Run runs */
+/* main.py: always first, cannot be renamed or deleted */
 .tab.entry .tab-name {
   font-weight: 600;
 }

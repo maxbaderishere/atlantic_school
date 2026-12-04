@@ -4,7 +4,7 @@
 //
 // Files: "+" adds one, each tab but main.py can be renamed and deleted. A name is typed in place of
 // the tab and checked against the API's rules (python-project.js checkFileName) before it is used.
-// main.py comes first and stays: it is the file Run runs.
+// main.py comes first and stays. Run runs the open file (getOpenFile()), main.py by default.
 //
 // Loading under COEP require-corp:
 //   - vs/loader.js from MONACO_URL with crossorigin="anonymous" (CORS mode); the scripts it loads
@@ -80,6 +80,17 @@ export function getFiles() {
     files[name] = model.getValue();
   }
   return files;
+}
+
+/** @returns {string} Name of the file open in the editor: the one Run runs. */
+export function getOpenFile() {
+  const current = editor?.getModel();
+  for (const [name, model] of models) {
+    if (model === current) {
+      return name;
+    }
+  }
+  return ENTRY_FILE;
 }
 
 /**

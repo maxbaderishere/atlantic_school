@@ -28,6 +28,7 @@ import { applyPageTexts, fillIn, uiText } from "./shared/ui-text.js";
  * @property {(actions: { onRun: () => void }) => Promise<void>} load
  *   Opens the editor; onRun is for the editor's own shortcut. Rejects when the editor cannot load.
  * @property {() => Record<string, string>} getFiles File name -> source code of the program to run.
+ * @property {() => string} [getEntry] The file of getFiles() to run; main.py when absent.
  * @property {() => void} [onRunStart] A run starts: clear marks of the last one.
  * @property {(error: string, details: import("./protocol.js").ErrorDetails | null) => ExplainedError | null} [explainError]
  *   The program failed: what to show instead of the traceback, or null for the traceback.
@@ -118,7 +119,7 @@ export async function startPage(page) {
     }
     log.clear();
     page.onRunStart?.();
-    if (runner.run(page.getFiles())) {
+    if (runner.run(page.getFiles(), page.getEntry?.())) {
       updateButtons();
     }
   };
