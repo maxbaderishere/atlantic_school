@@ -41,3 +41,22 @@ export function createWorkspace(Blockly, container, { toolbox, onChange, state =
   new ResizeObserver(() => Blockly.svgResize(workspace)).observe(container);
   return workspace;
 }
+
+/**
+ * Replaces the program in the workspace, for example with a saved project's. When the state cannot
+ * be loaded, the workspace gets its program back and the error is thrown. Undo starts over.
+ * @param {any} Blockly
+ * @param {any} workspace
+ * @param {object} state Blockly.serialization.workspaces.save() of a workspace.
+ */
+export function replaceWorkspace(Blockly, workspace, state) {
+  const before = Blockly.serialization.workspaces.save(workspace);
+  try {
+    Blockly.serialization.workspaces.load(state, workspace);
+  } catch (err) {
+    Blockly.serialization.workspaces.load(before, workspace);
+    throw err;
+  } finally {
+    workspace.clearUndo();
+  }
+}

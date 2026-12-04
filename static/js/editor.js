@@ -8,7 +8,8 @@
 //   - Monaco's own web workers: editor.main (0.58) sets MonacoEnvironment.getWorker itself and starts
 //     them from a same-origin blob: URL that importScripts the CDN file, so nothing to do here.
 //
-// Later: save files to localStorage.
+// Projects: openFiles() replaces the files with a saved project's, resetFiles() starts over,
+// onFilesChange() tells the page about every edit (shared/project-session.js saves them).
 
 import { MONACO_URL } from "./config.js";
 import { ENTRY_FILE } from "./protocol.js";
@@ -26,6 +27,8 @@ let editor = null;
 const models = new Map();
 /** @type {HTMLElement | null} */
 let tabsBar = null;
+/** @type {(() => void)[]} Called on every edit of any file. */
+const changeListeners = [];
 
 /**
  * Loads Monaco and opens the editor with the entry file.
@@ -65,13 +68,43 @@ export function getFiles() {
 }
 
 /**
+ * Replaces all files, for example with a saved project's, and opens main.py.
+ * @param {Record<string, string>} files File name -> text; must contain the entry file.
+ */
+export function openFiles(files) {
+  for (const model of models.values()) {
+    model.dispose();
+  }
+  models.clear();
+  addFile(ENTRY_FILE, files[ENTRY_FILE]);
+  for (const name of Object.keys(files).filter((name) => name !== ENTRY_FILE).sort()) {
+    addFile(name, files[name]);
+  }
+  openFile(ENTRY_FILE);
+}
+
+/** Starts a new program: only main.py with the starter code. */
+export function resetFiles() {
+  openFiles({ [ENTRY_FILE]: STARTER_CODE });
+}
+
+/**
+ * @param {() => void} listener Called after every edit of any file.
+ */
+export function onFilesChange(listener) {
+  changeListeners.push(listener);
+}
+
+/**
  * Adds a file with its own model; the editor keeps its undo history per file.
  * @param {string} name File name, such as "main.py".
  * @param {string} text Initial text.
  */
 function addFile(name, text) {
   const uri = monaco.Uri.file(name);
-  models.set(name, monaco.editor.createModel(text, "python", uri));
+  const model = monaco.editor.createModel(text, "python", uri);
+  model.onDidChangeContent(() => changeListeners.forEach((listener) => listener()));
+  models.set(name, model);
 }
 
 /**

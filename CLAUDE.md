@@ -30,12 +30,13 @@ app/
   cli.py                python -m app.cli create-user / set-password
   auth/                 tokens.py (access JWT HS256, User = id + ник), passwords.py (Argon2id)
   db/                   Base, модели users и refresh_tokens, engine, sessionmaker, init_db (create_all на старте)
-  repositories/         запросы к users и refresh_tokens
+  repositories/         запросы к users, refresh_tokens и projects
   dependencies.py       get_db (DbDep), get_current_user, get_auth_service, get_dispatcher, get_queue_limiter
-  routers/              /api/auth (register, login, refresh, logout, me), POST /api/execute, страницы / (выбор режима), /blocks, /ide, /login
-  schemas/              args|commands: дискриминаторы type → name, extra="forbid"; auth.py;
+  routers/              /api/auth (register, login, refresh, logout, me), POST /api/execute, /api/projects,
+                        страницы / (выбор режима), /blocks, /ide, /login
+  schemas/              args|commands: дискриминаторы type → name, extra="forbid"; auth.py; projects.py (конверт данных);
                         command_examples.json: JSON-примеры всех команд (Swagger, тест покрытия)
-  services/             auth (вход, ротация refresh), users, dispatcher, PluginService, world/player
+  services/             auth (вход, ротация refresh), users, projects, dispatcher, PluginService, world/player
   infrastructure/       McClient (WebSocket к плагину), RedisQueueLimiter, LoginGuard (попытки входа)
   middleware/           isolation.py (COOP/COEP)
   exception_handlers.py ошибки → HTTP-статусы, тело CommandResult
@@ -43,7 +44,8 @@ src/exceptions.py       иерархия AppError (AuthenticationError, QueueFul
 pylib/mc/               модуль ученика (в Pyodide), собирается в static/mc.zip
 migrations/             Alembic (async, render_as_batch); в Docker api запускает alembic upgrade head
 static/                 home.html, blocks.html, ide.html, login.html, css, js/ (app-shell, main, login, auth, editor, console,
-                        runner, protocol, worker/py-worker, home, shared/ (materials, locale, ui-text, locale-switcher))
+                        runner, protocol, python-project, worker/py-worker, home, shared/ (materials, locale, ui-text,
+                        locale-switcher, projects-api, project-session, project-panel))
   js/constructor/       McConstructor: registry, toolbox, categories, program (генерация + строка → блок), define,
                         generator-helpers, errors (объяснения), error-marker (стрелка), project (шов под сохранение);
                         blocks/<категория>/<блок>.js — модуль на блок, blocks/index.js — строка на блок
@@ -100,4 +102,8 @@ uv run alembic revision --autogenerate -m "..."   # новая миграция 
 - **McConstructor.** Блок — один модуль `defineBlock({...})` и строка в `blocks/index.js`; в общем коде нет `switch` по типам блоков. Генераторы вызывают только существующие функции `mc` (поле `python`, проверяет тест). Тексты на всех языках из `shared/locale.js` (ru, pt-br), тексты интерфейса — `shared/ui-text.js` и `data-text` в HTML. Входы блоков называются как аргументы функции `mc` заглавными (`x` → `X`): по ним ошибка `MCError.field` находит вход. Новое понятное объяснение ошибки — запись в `constructor/errors.js`. Координаты не округляются в генераторах: это делает `mc`. Python, который генерируют блоки, читают дети: после правки генератора — `npm run test:update` и прочитать diff снапшотов.
 - Новая команда — ещё и пример в `app/schemas/command_examples.json` (тест проверяет, что у каждой команды он есть).
 - **Секреты** (пароли, токены, `DATABASE_URL`) только из `.env`, без значений по умолчанию в коде; в `config.py` — `SecretStr`.
+- **Проекты.** `projects.data` — конверт `{format, version, ...}`, `format` = язык проекта. Блоки хранятся как
+  `Blockly.serialization.workspaces.save()`, Python из них не хранится. Бэкенд проверяет только конверт и размер;
+  меняешь формат — подними `version` и научи `readProject()` / `readPythonProject()` читать старый.
+  Страница даёт `ProjectAdapter` (`save`, `open`, `reset`, `onChange`) в `startPage({ project })`.
 - Тесты API подменяют зависимости через `app.dependency_overrides` (`tests/conftest.py`). Lifespan в тестах не запускается, Redis подменяет `fakeredis`, БД — SQLite в памяти (`aiosqlite`). Миграции проверяет `tests/test_migrations.py`.

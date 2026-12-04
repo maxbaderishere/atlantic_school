@@ -7,6 +7,7 @@ import {
   PROJECT_FORMAT, PROJECT_VERSION, ProjectError, createDraftStore, readProject, toProject,
 } from "../../../static/js/constructor/project.js";
 import { shadowText } from "../../../static/js/constructor/define.js";
+import { replaceWorkspace } from "../../../static/js/constructor/workspace.js";
 import { Blockly, openWorkspace, toPython, underWhenRun } from "./harness.js";
 
 /** A Storage in memory. */
@@ -56,4 +57,21 @@ test("a broken draft is ignored", async () => {
   const storage = memoryStorage();
   storage.setItem("mcconstructor:draft", "{not json");
   assert.equal(await createDraftStore(storage).load(), null);
+});
+
+test("a saved project replaces the workspace; a broken one leaves it as it was", () => {
+  const { workspace, dispose } = openWorkspace(underWhenRun([]));
+  const saved = toProject(Blockly, workspace);
+  const { workspace: other, program, dispose: disposeOther } = openWorkspace(PROGRAM);
+  const project = toProject(Blockly, other);
+  disposeOther();
+
+  replaceWorkspace(Blockly, workspace, readProject(JSON.parse(JSON.stringify(project))).workspace);
+  assert.equal(toPython(toProject(Blockly, workspace).workspace), program.code);
+
+  replaceWorkspace(Blockly, workspace, saved.workspace);
+  const before = toProject(Blockly, workspace);
+  assert.throws(() => replaceWorkspace(Blockly, workspace, { blocks: { languageVersion: 0, blocks: [{ type: "no_such_block" }] } }));
+  assert.deepEqual(toProject(Blockly, workspace), before);
+  dispose();
 });

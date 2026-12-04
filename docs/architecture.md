@@ -28,6 +28,9 @@ app/
   routers/
     commands_router.py           POST /execute → под prefix="/api"
     auth_router.py               /api/auth: register, login, refresh, logout, me
+    projects_router.py           /api/projects: сохранённые программы пользователя
+  schemas/projects.py            конверт данных проекта (python | mcconstructor), лимиты размера
+  services/projects.py           проекты одного пользователя, лимит числа проектов
     frontend_router.py           / → home.html (выбор режима); /blocks, /ide, /login
 pylib/mc/                        модуль для учеников → static/mc.zip
   __init__.py                    MCError, Pos
@@ -50,7 +53,8 @@ static/
     app-shell.js                 общее для /ide и /blocks: вход, «Запустить»/«Стоп», runner, язык, консоль или кружок Python
     home.js                      тексты и переключатель языка на /
     main.js                      точка входа /ide: app-shell + Monaco
-    editor.js                    Monaco + вкладки, getFiles()
+    editor.js                    Monaco + вкладки, getFiles(), openFiles(), onFilesChange()
+    python-project.js            конверт проекта Python: {format: "python", version, files}
     console.js                   вывод программы и ошибок
     runner.js                    воркер, interrupt buffer, run / stop
     worker/py-worker.js          Pyodide, mc.zip, PRELUDE, запуск main.py
@@ -58,6 +62,9 @@ static/
     shared/locale.js             языки (ru, pt-br) и выбор ученика (localStorage mcide:locale)
     shared/ui-text.js            тексты интерфейса по языкам, data-text в HTML
     shared/locale-switcher.js    переключатель языка: сохранить выбор и перезагрузить страницу
+    shared/projects-api.js       клиент /api/projects
+    shared/project-session.js    открытый проект без DOM: изменён ли, сохранение и автосохранение, открытие
+    shared/project-panel.js      кнопки #project и #save, окно «Мои проекты», Ctrl+S
     constructor/                 McConstructor, см. раздел ниже и docs/adding-a-block.md
   mc.zip                         собирается при деплое, в .gitignore
 tests/js/                        node --test: блоки McConstructor (npm test)
@@ -215,11 +222,13 @@ blocks/index.js ──▶ registry.js ──installBlocks──▶ Blockly: оп
 - **Языки.** ru и pt-br: тексты блоков, категорий, материалов, ошибок и интерфейса; тексты Blockly — его
   `msg/<язык>.js`. Переключатель на `/` и `/blocks` сохраняет выбор и перезагружает страницу; программа
   переживает перезагрузку как черновик в `sessionStorage`. Страница входа пока только на русском.
-- **Проекты** (`project.js`). Сохранения ещё нет, но есть шов под него: проект — JSON
-  `{format: "mcconstructor", version, workspace}` (сериализация Blockly, от языка не зависит),
-  хранилище — `ProjectStore` с `load()` и `save()`. Сейчас есть только черновик для смены языка;
-  `localStorage` или сервер (например, `GET/PUT /api/projects/...`) будут ещё одной реализацией,
-  `readProject()` — место для миграций старых версий.
+- **Проекты** (`project.js`). Проект конструктора — JSON `{format: "mcconstructor", version, workspace}`,
+  где `workspace` — `Blockly.serialization.workspaces.save()`: типы блоков, значения полей (id материалов,
+  числа, тексты), имена переменных и их id, координаты верхних блоков. От языка интерфейса он не зависит.
+  Python из блоков не хранится и не разбирается обратно: его каждый раз генерируют заново, поэтому
+  сохранённый проект получает исправления генераторов. `readProject()` — место для миграций старых
+  `version` (например, если блок переименуют). Сохраняется на сервер так же, как проект Python (см. «Проекты»
+  в разделе «Бэкенд»); черновик в `sessionStorage` по-прежнему переносит работу через смену языка.
 - **Тесты** (`npm test`, `tests/js/`): все примеры всех блоков, снапшоты целых программ,
   `ast.parse` ожидаемого кода, контрактный тест реестра, строка → блок, объяснения ошибок, проекты,
   тексты интерфейса. `run.test.js` прогоняет программы из блоков через настоящий `pylib/mc`
@@ -249,6 +258,19 @@ blocks/index.js ──▶ registry.js ──installBlocks──▶ Blockly: оп
   Больше `MAX_QUEUE_SIZE` → `429`, тело `CommandResult` с `code: queue_full`, `Retry-After`.
   Записи старше двух `PLUGIN_TIMEOUT` считаются зависшими и удаляются. Если Redis недоступен, команда
   проходит: плагин ограничивает очередь тем же `MAX_QUEUE_SIZE`.
+- **Проекты.** Таблица `projects`: `user_id`, `language` (`python` | `mcconstructor`), `name`
+  (уникально у пользователя в языке), `data` (JSONB), `created_at`, `updated_at`. `data` — конверт
+  `{format, version, ...}`: `files` (имя → текст, обязателен `main.py`) для Python, `workspace` для
+  конструктора; `language` берётся из `data.format`. API проверяет только конверт, имена файлов и размер
+  (512 КиБ), содержимое читает и обновляет страница. `GET /api/projects?language=` (без `data`),
+  `POST`, `GET/PATCH/DELETE /api/projects/{id}`. Чужой проект — `404`; занятое имя — `409 name_taken`;
+  больше 200 проектов — `409 too_many_projects`; данные другого языка в `PATCH` — `422 wrong_format`.
+  На странице (`shared/project-session.js`, `project-panel.js`): «Сохранить» (и Ctrl+S) у новой работы
+  спрашивает название, названный проект сохраняется сам через 2 с после изменения. «Изменён» — это
+  сравнение JSON работы с последним сохранённым. Открытый проект запоминается в `localStorage`
+  (`mcide:project:<язык>:<id пользователя>`) и открывается после перезагрузки. Access-токен для запросов
+  обновляется на 401 (`authorizedFetch` в `auth.js`). Одновременную правку одного проекта из двух вкладок
+  не согласуем: побеждает последнее сохранение.
 - Каждый запрос уходит в плагин с `owner = id`. Плагин обходит очереди учеников по кругу и тратит не
   больше `MAX_BLOCKS_PER_TICK` блоков за тик (см. `plugin/README.md`, «Очереди и задания»).
 

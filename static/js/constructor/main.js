@@ -6,6 +6,9 @@
 // language and shown by itself on the block it came from (errors.js, error-marker.js); an error
 // that no block can be found for is shown on the "when run" block. Switching the language reloads
 // the page; the workspace survives it as a draft (project.js).
+//
+// Projects are saved as Blockly's JSON of the workspace (project.js), never as Python: the Python
+// is generated again on every run, so a project follows changes to the generators and the language.
 
 import { startPage } from "../app-shell.js";
 import { ENTRY_FILE } from "../protocol.js";
@@ -15,10 +18,10 @@ import { loadBlockly } from "./blockly-loader.js";
 import { createCodeView } from "./code-view.js";
 import { createErrorMarker } from "./error-marker.js";
 import { explainError, locateError } from "./errors.js";
-import { createDraftStore, toProject } from "./project.js";
+import { PROJECT_FORMAT, createDraftStore, readProject, toProject } from "./project.js";
 import { BLOCK_BY_TYPE, BLOCKS, ENTRY_TYPES, installBlocks, workspaceToProgram } from "./registry.js";
 import { buildToolbox } from "./toolbox.js";
-import { createWorkspace } from "./workspace.js";
+import { STARTER, createWorkspace, replaceWorkspace } from "./workspace.js";
 
 const locale = readLocale();
 const drafts = createDraftStore();
@@ -84,6 +87,26 @@ await startPage({
       marker.show(block.id, block.id === blockId ? input : null, message);
     }
     return { message, technical: `${details.type}: ${details.message}` };
+  },
+
+  project: {
+    language: PROJECT_FORMAT,
+    save: () => toProject(kit.Blockly, workspace),
+    open(data) {
+      marker.clear();
+      replaceWorkspace(kit.Blockly, workspace, readProject(data).workspace);
+    },
+    reset() {
+      marker.clear();
+      replaceWorkspace(kit.Blockly, workspace, STARTER);
+    },
+    onChange(listener) {
+      workspace.addChangeListener((event) => {
+        if (!event.isUiEvent) {
+          listener();
+        }
+      });
+    },
   },
 
   async beforeLocaleChange() {

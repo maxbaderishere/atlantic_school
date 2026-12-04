@@ -52,6 +52,32 @@ export async function requireSession() {
 }
 
 /**
+ * fetch for the API with the session's access token. The token lives 15 minutes: on 401 it is
+ * renewed with the refresh cookie (the session gets the new one) and the request is sent again.
+ * @param {Session} session
+ * @returns {(url: string, init?: RequestInit) => Promise<Response>}
+ */
+export function authorizedFetch(session) {
+  const send = (url, init) => fetch(url, {
+    ...init,
+    credentials: "same-origin",
+    headers: { ...init.headers, Authorization: `Bearer ${session.accessToken}` },
+  });
+  return async (url, init = {}) => {
+    const response = await send(url, init);
+    if (response.status !== 401) {
+      return response;
+    }
+    const renewed = await refreshSession();
+    if (!renewed) {
+      return response; // signed out meanwhile: the caller sees the 401
+    }
+    session.accessToken = renewed.accessToken;
+    return send(url, init);
+  };
+}
+
+/**
  * Signs in with login and password; on success the refresh cookie is set.
  * @param {string} username
  * @param {string} password

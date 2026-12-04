@@ -1,11 +1,10 @@
 // A McConstructor project: the workspace in Blockly's JSON serialization, in a versioned envelope.
 //
-// Saving projects is not done yet. This is the seam for it: a project is plain JSON that does not
-// depend on the language (block types, field values, variable names), and every place that keeps
-// one is a ProjectStore. Today the only store is the draft that survives a language switch
-// (the page reloads). A store in localStorage or on the server (for example GET/PUT
-// /api/projects/...) implements the same two methods; readProject() is where an older
-// `version` will be upgraded.
+// A project is plain JSON that does not depend on the interface language (block types, field
+// values, variable names). The server keeps it as the `data` of a project (shared/project-session.js,
+// /api/projects); the Python of the blocks is not kept, it is generated again. The draft store here
+// keeps the workspace across a language switch (the page reloads). readProject() is where an older
+// `version` will be upgraded: a saved project may be years older than the page.
 
 export const PROJECT_FORMAT = "mcconstructor";
 export const PROJECT_VERSION = 1;

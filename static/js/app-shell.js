@@ -1,5 +1,5 @@
 // What every editor page shares: sign-in, the Run and Stop buttons, the runner, the interface
-// language, and how the page reports: a console (#console, the Python IDE) and/or a Python status
+// language, saved projects (when the page gives a ProjectAdapter), and how the page reports: a console (#console, the Python IDE) and/or a Python status
 // dot (#python-status, McConstructor). A page brings only its editor: how to load it and how to
 // turn it into files for the worker, plus optional hooks.
 // Runs on the main thread, which never blocks: Python runs in the worker.
@@ -8,11 +8,13 @@
 // Stop is enabled while a program runs; after a press it waits for the program to end
 // (a request to the server in progress finishes first).
 
-import { requireSession, signOut } from "./auth.js";
+import { authorizedFetch, requireSession, signOut } from "./auth.js";
 import * as output from "./console.js";
 import * as runner from "./runner.js";
 import { readLocale } from "./shared/locale.js";
 import { mountLocaleSwitcher } from "./shared/locale-switcher.js";
+import { mountProjects } from "./shared/project-panel.js";
+import { createProjectsApi } from "./shared/projects-api.js";
 import { applyPageTexts, fillIn, uiText } from "./shared/ui-text.js";
 
 /**
@@ -32,6 +34,9 @@ import { applyPageTexts, fillIn, uiText } from "./shared/ui-text.js";
  *   A page without a console shows the error itself (on the block) and may return null.
  * @property {() => void | Promise<void>} [beforeLocaleChange]
  *   The page reloads in another language: keep the work in progress.
+ * @property {import("./shared/project-session.js").ProjectAdapter} [project]
+ *   How the editor's work becomes a saved project and back; used once load() has resolved.
+ *   The page then needs #project and #save in its toolbar.
  */
 
 /** Output when the page has no console. */
@@ -55,7 +60,7 @@ function statusDot(dot) {
 /**
  * Signs the page in and connects the editor and the runner to the buttons.
  * Expects the elements #run, #stop, #user and #logout on the page; #console, #python-status and a
- * #locale select (the language switcher) are used when present.
+ * #locale select (the language switcher) are used when present, #project and #save with page.project.
  * @param {EditorPage} page
  * @returns {Promise<void>} Resolves once the page is signed in and its parts are started.
  */
@@ -74,9 +79,17 @@ export async function startPage(page) {
   document.getElementById("user").textContent = `${session.user.username} · ${session.user.mc_nick}`;
   document.getElementById("logout").addEventListener("click", signOut);
 
+  /** @type {import("./shared/project-session.js").ProjectSession | null} */
+  let projects = null;
+
   const switcher = document.getElementById("locale");
   if (switcher) {
-    mountLocaleSwitcher(switcher, locale, { beforeChange: page.beforeLocaleChange });
+    mountLocaleSwitcher(switcher, locale, {
+      async beforeChange() {
+        await projects?.beforeReload();
+        await page.beforeLocaleChange?.();
+      },
+    });
   }
 
   const consolePanel = document.getElementById("console");
@@ -168,9 +181,18 @@ export async function startPage(page) {
   }
 
   page.load({ onRun: runProgram })
-    .then(() => {
+    .then(async () => {
       editorReady = true;
       updateButtons();
+      if (page.project) {
+        projects = await mountProjects({
+          adapter: page.project,
+          api: createProjectsApi(authorizedFetch(session)),
+          userId: session.user.id,
+          locale,
+          text,
+        });
+      }
     })
     .catch((err) => {
       const message = fillIn(text.editorFailed, { error: err.message ?? err });
