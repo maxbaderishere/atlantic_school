@@ -55,6 +55,18 @@ body {
   background: var(--danger);
 }
 
+#user {
+  margin-left: auto;
+  align-self: center;
+  color: var(--muted);
+}
+
+#toolbar #logout {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text);
+}
+
 #toolbar button:disabled {
   opacity: 0.4;
   cursor: default;

@@ -5,7 +5,8 @@
 //   1. loadPyodide({ indexURL: PYODIDE_URL }) with stdout/stderr batched into STDOUT / STDERR.
 //   2. pyodide.setInterruptBuffer(new Uint8Array(interruptBuffer)).
 //      self.interruptState = new Int32Array(interruptBuffer): mc.utils.wait sleeps on it.
-//      self.mcToken = token: mc._client sends it as "Authorization: Bearer".
+//      self.mcToken = token: mc._client sends it as "Authorization: Bearer" and replaces it
+//      when it expires (POST /api/auth/refresh with the cookie).
 //   3. fetch(MC_ZIP_URL) -> pyodide.unpackArchive(buf, "zip"): mc/ lands in the cwd, on sys.path.
 //   4. post FromWorker.READY.
 //

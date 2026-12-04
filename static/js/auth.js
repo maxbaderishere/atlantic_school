@@ -1,22 +1,92 @@
-// IDE sign-in: the access token the `mc` module sends with every command.
+// Sign-in on the school pages (/ide, later /blocks and the rest of the school site).
 //
-// A sign-in link looks like http://host:8000/#token=<JWT> (see `python -m app.cli token`).
-// The fragment never reaches the server; the token is kept in localStorage and removed
-// from the address bar, so it does not stay in the history or get copied with the URL.
+// /api/auth/login answers with a short-lived access token and sets the refresh token as an
+// HttpOnly cookie, which page scripts cannot read. A page keeps no token of its own: on load it
+// calls /api/auth/refresh, which turns the cookie into a fresh access token. So a page reload
+// keeps the user signed in, and the cookie stays out of reach of scripts.
 
-const STORAGE_KEY = "mc-ide-token";
-const HASH_KEY = "token";
+const LOGIN_PAGE = "/login";
+const DEFAULT_PAGE = "/ide";
+/** Another tab may have just replaced the refresh cookie: one retry picks up the new one. */
+const REFRESH_RETRY_DELAY_MS = 300;
 
 /**
- * Takes a token from the address, if there is one, and returns the token to use.
- * @returns {string | null} The token, or null when the IDE was never signed in.
+ * @typedef {object} Session
+ * @property {string} accessToken For "Authorization: Bearer".
+ * @property {{ id: string, username: string, mc_nick: string }} user
  */
-export function loadToken() {
-  const params = new URLSearchParams(location.hash.slice(1));
-  const fromLink = params.get(HASH_KEY);
-  if (fromLink) {
-    localStorage.setItem(STORAGE_KEY, fromLink);
-    history.replaceState(null, "", location.pathname + location.search);
+
+/**
+ * Gets a fresh access token with the refresh cookie.
+ * @returns {Promise<Session | null>} Null when the browser is not signed in.
+ */
+export async function refreshSession() {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const response = await fetch("/api/auth/refresh", { method: "POST", credentials: "same-origin" });
+    if (response.ok) {
+      const body = await response.json();
+      return { accessToken: body.access_token, user: body.user };
+    }
+    if (response.status !== 401) {
+      throw new Error(`Sign-in check failed: HTTP ${response.status}`);
+    }
+    if (attempt === 0) {
+      await new Promise((resolve) => setTimeout(resolve, REFRESH_RETRY_DELAY_MS));
+    }
   }
-  return localStorage.getItem(STORAGE_KEY);
+  return null;
+}
+
+/**
+ * Returns the session, or sends the browser to the login page and never resolves.
+ * @returns {Promise<Session>}
+ */
+export async function requireSession() {
+  const session = await refreshSession();
+  if (session) {
+    return session;
+  }
+  location.replace(`${LOGIN_PAGE}?next=${encodeURIComponent(location.pathname)}`);
+  return new Promise(() => {});
+}
+
+/**
+ * Signs in with login and password; on success the refresh cookie is set.
+ * @param {string} username
+ * @param {string} password
+ * @returns {Promise<{ ok: true } | { ok: false, error: string }>}
+ */
+export async function signIn(username, password) {
+  const response = await fetch("/api/auth/login", {
+    method: "POST",
+    credentials: "same-origin",
+    body: new URLSearchParams({ username, password }),
+  });
+  if (response.ok) {
+    return { ok: true };
+  }
+  if (response.status === 401) {
+    return { ok: false, error: "Неверный логин или пароль." };
+  }
+  if (response.status === 429) {
+    const minutes = Math.ceil(Number(response.headers.get("Retry-After") || 60) / 60);
+    return { ok: false, error: `Слишком много попыток. Попробуй через ${minutes} мин.` };
+  }
+  return { ok: false, error: `Не получилось войти (HTTP ${response.status}).` };
+}
+
+/** Signs out this browser and opens the login page. */
+export async function signOut() {
+  await fetch("/api/auth/logout", { method: "POST", credentials: "same-origin" });
+  location.replace(LOGIN_PAGE);
+}
+
+/**
+ * Where to go after signing in: the page that sent the user to the login, if it is ours.
+ * @returns {string}
+ */
+export function nextPage() {
+  const next = new URLSearchParams(location.search).get("next");
+  // Only paths of this site: "//evil.example" and "/\evil.example" would leave it
+  return next && /^\/(?![/\\])/.test(next) ? next : DEFAULT_PAGE;
 }

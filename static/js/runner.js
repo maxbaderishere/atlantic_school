@@ -18,7 +18,7 @@ const WORKER_URL = "/static/js/worker/py-worker.js";
 
 /**
  * @typedef {object} RunnerCallbacks
- * @property {string | null} [token]          IDE access token; the `mc` module sends it with each command.
+ * @property {string | null} [token]          Access token; the `mc` module sends it and renews it itself.
  * @property {() => void} [onReady]           Python is loaded: Run may be enabled.
  * @property {(text: string) => void} [onStdout]
  * @property {(text: string) => void} [onStderr]

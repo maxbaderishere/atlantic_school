@@ -5,7 +5,7 @@
 // Stop is enabled while a program runs; after a press it waits for the program to end
 // (a request to the server in progress finishes first).
 
-import { loadToken } from "./auth.js";
+import { requireSession, signOut } from "./auth.js";
 import { createEditor, getFiles } from "./editor.js";
 import * as output from "./console.js";
 import * as runner from "./runner.js";
@@ -13,22 +13,22 @@ import * as runner from "./runner.js";
 const runButton = document.getElementById("run");
 const stopButton = document.getElementById("stop");
 
+// Not signed in: requireSession opens the login page and never returns
+const session = await requireSession();
+document.getElementById("user").textContent = `${session.user.username} · ${session.user.mc_nick}`;
+document.getElementById("logout").addEventListener("click", signOut);
+
 let pythonReady = false;
 let editorReady = false;
 
 output.initConsole(document.getElementById("console"));
 output.system("Загрузка Python…");
 
-const token = loadToken();
-if (!token) {
-  output.system("Вход не выполнен: команды Minecraft не сработают. Открой IDE по своей ссылке для входа.");
-}
-
 runButton.addEventListener("click", runProgram);
 stopButton.addEventListener("click", stopProgram);
 
 const started = runner.start({
-  token,
+  token: session.accessToken,
   onReady() {
     pythonReady = true;
     output.system("Python готов. Нажми «Запустить» или Ctrl+Enter.");

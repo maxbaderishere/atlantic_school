@@ -17,6 +17,7 @@ from mc.utils import wait
 __all__: list[str] = []
 
 _URL = "/api/execute"
+_REFRESH_URL = "/api/auth/refresh"
 _TIMEOUT_MS = 15_000
 """Longer than the API's own wait for the plugin (connect + response), so the API answers first."""
 _MAX_ATTEMPTS = 10
@@ -44,10 +45,15 @@ def execute(type_: str, name: str, args: dict[str, Any]) -> Any:
             IDE is not signed in, or the queue stayed full for every attempt.
     """
     body = json.dumps({"type": type_, "name": name, "args": args})
+    renewed = False
     for _ in range(_MAX_ATTEMPTS):
         xhr = _send(body)
         if xhr.status == _UNAUTHORIZED:
-            raise MCError("Not signed in: open the IDE with your sign-in link again")
+            # The access token lives minutes; the refresh cookie gives a new one once per call
+            if renewed or not _renew_token():
+                raise MCError("Signed out: sign in again and run the program once more")
+            renewed = True
+            continue
         if xhr.status != _TOO_MANY_REQUESTS:
             return _result(xhr)
         wait(_retry_after(xhr))
@@ -79,6 +85,31 @@ def _send(body: str) -> Any:
         # A synchronous XHR throws on network errors and timeouts instead of returning status 0
         raise MCError("Server is unavailable") from None
     return xhr
+
+
+def _renew_token() -> bool:
+    """Get a new access token with the refresh cookie and keep it for the next requests.
+
+    The worker's requests are same-origin, so the browser sends the HttpOnly cookie itself.
+
+    Returns:
+        True when a new token was stored.
+    """
+    xhr = XMLHttpRequest.new()
+    xhr.open("POST", _REFRESH_URL, False)
+    xhr.timeout = _TIMEOUT_MS
+    try:
+        xhr.send()
+    except JsException:
+        return False
+    if xhr.status != 200:
+        return False
+    try:
+        token = json.loads(xhr.responseText)["access_token"]
+    except (ValueError, KeyError, TypeError):
+        return False
+    setattr(js, _TOKEN_GLOBAL, token)
+    return True
 
 
 def _token() -> str | None:
