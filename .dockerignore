@@ -8,3 +8,6 @@ server
 
 # Built inside the image from pylib/mc
 static/mc.zip
+
+# Front-end test dependencies
+node_modules

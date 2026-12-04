@@ -24,3 +24,6 @@ plugin/.gradle/
 
 # Student module archive, built from pylib/mc at deploy
 static/mc.zip
+
+# Front-end test dependencies (npm install)
+node_modules/

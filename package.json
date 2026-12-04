@@ -1,0 +1,13 @@
+{
+  "name": "coding-school-ide",
+  "private": true,
+  "description": "Front-end tests of the IDE: McConstructor blocks and their Python generators.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test \"tests/js/**/*.test.js\"",
+    "test:update": "node --test --test-update-snapshots \"tests/js/**/*.test.js\""
+  },
+  "devDependencies": {
+    "blockly": "13.5.0"
+  }
+}

@@ -1,0 +1,31 @@
+// Toolbox categories, in the order the student sees them. Blocks name their category by `id`
+// (see define.js); toolbox.js puts each block into its category, sorted by the block's `order`.
+//
+// `colour` is also the colour of the category's own blocks. The built-in categories use Blockly's
+// hues, so the student's blocks match Blockly's blocks of the same category.
+// `custom` makes Blockly fill the category itself (the variables flyout): its blocks are not listed.
+
+/**
+ * @typedef {object} Category
+ * @property {string} id
+ * @property {number} order
+ * @property {string} colour A CSS colour, a hue, or a "%{BKY_...}" reference.
+ * @property {Record<import("./i18n.js").Locale, string>} name
+ * @property {string} [custom] Blockly's dynamic category: "VARIABLE", later "PROCEDURE".
+ */
+
+/** @type {readonly Category[]} */
+export const CATEGORIES = Object.freeze([
+  { id: "events", order: 10, colour: "#d99a00", name: { ru: "События", "pt-br": "Eventos" } },
+  { id: "world", order: 20, colour: "#4c97ff", name: { ru: "Мир", "pt-br": "Mundo" } },
+  { id: "logic", order: 30, colour: "%{BKY_LOGIC_HUE}", name: { ru: "Логика", "pt-br": "Lógica" } },
+  { id: "loops", order: 40, colour: "%{BKY_LOOPS_HUE}", name: { ru: "Циклы", "pt-br": "Repetição" } },
+  { id: "math", order: 50, colour: "%{BKY_MATH_HUE}", name: { ru: "Математика", "pt-br": "Matemática" } },
+  {
+    id: "variables",
+    order: 60,
+    colour: "%{BKY_VARIABLES_HUE}",
+    custom: "VARIABLE",
+    name: { ru: "Переменные", "pt-br": "Variáveis" },
+  },
+]);

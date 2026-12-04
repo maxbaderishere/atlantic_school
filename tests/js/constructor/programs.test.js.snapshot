@@ -1,0 +1,40 @@
+exports[`a checkerboard floor 1`] = `
+for i in range(8):
+    for j in range(8):
+        if (i + j) % 2 == 0:
+            place(i, 63, j, "white_wool")
+        else:
+            place(i, 63, j, "black_wool")
+
+`;
+
+exports[`a random pillar, halved 1`] = `
+import random
+
+
+размер = random.randint(2, 10)
+fill(0, 64, 0, 0, 64 + размер // 2, 0, "amethyst_block")
+while True:
+    message(размер)
+
+`;
+
+exports[`a tower next to the player 1`] = `
+x, y, z, yaw, pitch = get_player_pos()
+for высота in range(10):
+    place(x + 2, y + высота, z, "stone_bricks")
+    wait(0.2)
+message("Башня готова!")
+
+`;
+
+exports[`an empty program 1`] = `
+
+`;
+
+exports[`two scripts run top to bottom; blocks lying apart are left out 1`] = `
+message("first")
+
+message("second")
+
+`;

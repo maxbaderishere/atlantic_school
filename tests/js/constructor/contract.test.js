@@ -1,0 +1,147 @@
+// The contract of the block registry: what every block module must have, so a new block that
+// forgets a text, a generator or an example fails here and not in front of a student.
+
+import assert from "node:assert/strict";
+import { readdirSync, readFileSync } from "node:fs";
+import { describe, test } from "node:test";
+import { fileURLToPath } from "node:url";
+import path from "node:path";
+
+import { CATEGORIES } from "../../../static/js/constructor/categories.js";
+import { LOCALES } from "../../../static/js/constructor/i18n.js";
+import { BLOCKS } from "../../../static/js/constructor/registry.js";
+import { buildToolbox } from "../../../static/js/constructor/toolbox.js";
+import { BLOCKLY_VERSION } from "../../../static/js/config.js";
+import { MATERIALS } from "../../../static/js/shared/materials.js";
+import { Blockly, pythonGenerator, typesIn } from "./harness.js";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
+const BLOCKS_DIR = path.join(ROOT, "static/js/constructor/blocks");
+const MESSAGE_REF = /%\{BKY_([A-Z0-9_]+)\}/g;
+
+/**
+ * The block's Blockly definition as one string, for a language.
+ * @param {import("../../../static/js/constructor/define.js").BlockDescriptor} block
+ * @param {string} locale
+ */
+function definitionText(block, locale) {
+  const definition = typeof block.definition === "function" ? block.definition({ locale }) : block.definition;
+  return JSON.stringify(definition);
+}
+
+/** Names in the `__all__` lists of the student's `mc` module. */
+function mcNames() {
+  const dir = path.join(ROOT, "pylib/mc");
+  const names = new Set();
+  for (const file of readdirSync(dir).filter((name) => name.endsWith(".py"))) {
+    const match = /__all__(?:: list\[str\])? = \[([^\]]*)\]/.exec(readFileSync(path.join(dir, file), "utf-8"));
+    for (const [, name] of match?.[1].matchAll(/"([^"]+)"/g) ?? []) {
+      names.add(name);
+    }
+  }
+  return names;
+}
+
+test("block types are unique", () => {
+  const types = BLOCKS.map((block) => block.type);
+  assert.deepEqual(types.filter((type, i) => types.indexOf(type) !== i), []);
+});
+
+for (const block of BLOCKS) {
+  describe(block.type, () => {
+    test("is in a known category, with an order", () => {
+      assert.ok(CATEGORIES.some((category) => category.id === block.category), block.category);
+      assert.equal(typeof block.order, "number");
+    });
+
+    test("is defined in Blockly and has a Python generator", () => {
+      assert.ok(Blockly.Blocks[block.type], "no Blockly definition");
+      assert.equal(typeof pythonGenerator.forBlock[block.type], "function", "no generator");
+      if (!block.builtin) {
+        assert.ok(block.definition, "a block of ours needs a definition");
+        assert.equal(typeof block.generator, "function", "a block of ours needs a generator");
+      }
+    });
+
+    test("has docs in every language", () => {
+      for (const locale of LOCALES) {
+        assert.ok(block.docs?.[locale]?.description?.trim(), `no description in ${locale}`);
+      }
+    });
+
+    test("has every text it uses in every language", () => {
+      if (block.builtin) {
+        assert.equal(block.messages, undefined, "texts of built-in blocks come with Blockly");
+        return;
+      }
+      const keys = LOCALES.map((locale) => Object.keys(block.messages?.[locale] ?? {}).sort());
+      for (const [i, locale] of LOCALES.entries()) {
+        assert.deepEqual(keys[i], keys[0], `${locale} has other texts than ${LOCALES[0]}`);
+        for (const [, key] of definitionText(block, locale).matchAll(MESSAGE_REF)) {
+          assert.ok(block.messages?.[locale]?.[key], `no text ${key} in ${locale}`);
+        }
+      }
+    });
+
+    test("has an example that uses it", () => {
+      assert.ok(block.examples?.length > 0, "no examples");
+      assert.ok(
+        block.examples.some((example) => typesIn(example.blocks ?? example.workspace).has(block.type)),
+        "no example contains the block itself",
+      );
+    });
+
+    test("calls only functions the mc module has", () => {
+      const names = mcNames();
+      for (const name of block.python ?? []) {
+        assert.ok(names.has(name), `mc has no ${name}`);
+      }
+    });
+  });
+}
+
+test("every block module is listed in blocks/index.js", () => {
+  const index = readFileSync(path.join(BLOCKS_DIR, "index.js"), "utf-8");
+  const modules = readdirSync(BLOCKS_DIR, { recursive: true })
+    .map((file) => file.split(path.sep).join("/"))
+    .filter((file) => file.endsWith(".js") && file !== "index.js");
+  assert.deepEqual(modules.filter((file) => !index.includes(`"./${file}"`)), []);
+});
+
+test("categories have names in every language and are not empty", () => {
+  for (const category of CATEGORIES) {
+    for (const locale of LOCALES) {
+      assert.ok(category.name[locale], `${category.id}: no name in ${locale}`);
+    }
+    if (!category.custom) {
+      assert.ok(BLOCKS.some((block) => block.category === category.id), `${category.id} has no blocks`);
+    }
+  }
+});
+
+test("the toolbox only lists defined blocks, in every language", () => {
+  for (const locale of LOCALES) {
+    const toolbox = buildToolbox(BLOCKS, locale);
+    for (const type of typesIn(toolbox)) {
+      assert.ok(Blockly.Blocks[type], `${locale}: ${type} is not defined`);
+    }
+  }
+});
+
+test("materials have short ids and names in every language", () => {
+  const ids = MATERIALS.map((material) => material.id);
+  assert.equal(new Set(ids).size, ids.length, "duplicate ids");
+  for (const material of MATERIALS) {
+    assert.match(material.id, /^[a-z0-9_]+$/);
+    for (const locale of LOCALES) {
+      assert.ok(material.name[locale], `${material.id}: no name in ${locale}`);
+    }
+  }
+});
+
+test("the tests use the Blockly version the page loads", () => {
+  const manifest = JSON.parse(readFileSync(path.join(ROOT, "package.json"), "utf-8"));
+  const installed = JSON.parse(readFileSync(path.join(ROOT, "node_modules/blockly/package.json"), "utf-8"));
+  assert.equal(manifest.devDependencies.blockly, BLOCKLY_VERSION);
+  assert.equal(installed.version, BLOCKLY_VERSION);
+});
