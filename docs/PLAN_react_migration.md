@@ -62,15 +62,13 @@
 - функция в `mc-api.js` без текста в `mc-docs.js` роняет подсказку (`MC_DOCS[locale][name]` → `undefined.summary`).
 Держится это сейчас только на тестах `test_mc_api.py` и `completion.test.js`.
 
-**Как будет.**
-1. Состав и сигнатуры `mc` берутся из того же `mc.zip`, который запускает ученик. Языковой воркер после распаковки `mc.zip`, ещё до загрузки Jedi, строит манифест функцией `mc_manifest()` в `pylib/mcide_hints.py`. Логика переезжает туда из `tools/mc_api.py` (тот же `ast`-разбор `__all__`, сигнатур, `Literal`). Манифест уходит на страницу новым сообщением протокола. `mc-api.js` и `tools/mc_api.py` удаляются.
-2. Статичный слой получает манифест параметром, а не импортом. Пока манифеста нет, дерево `mc` отвечает Jedi (если готов) или ничего не предлагается.
-3. Тексты на языке ученика (`mc-docs`) — необязательная накладка поверх манифеста. Если у имени нет текста, показывается docstring функции из `pylib/mc` (его отдаёт тот же манифест). Падать или прятать имя нельзя. Тест «у каждого имени есть текст на ru и pt-br» остаётся напоминанием о качестве, но рантайм от него не зависит.
-4. Если статичный слой не знает имени внутри `mc`, вопрос уходит Jedi, а не возвращается пустой список.
-5. Чтобы `mc.zip` не устаревал, его собирает сам сервер на старте из `pylib/mc` (в памяти или во временный файл). Ручная команда `python -m zipfile` и шаг в `Dockerfile` уходят. То же для `mcide.zip`.
-6. Тест-приёмка (pytest + Vitest): во временную копию `pylib/mc` добавляется функция `build_tower(x: int, y: int)`. `mc_manifest()` её видит, Jedi дополняет `mc.world.bu` и даёт подпись. Статичный слой с этим манифестом без текста в `mc-docs` предлагает её с docstring и не падает.
+**Как сделано (2026-12-04, Максим: «mc_api.py берёт функции из самого модуля»).** ✅
+1. `app/assets/mc_api.py` (бывший `tools/mc_api.py`) читает `pylib/mc` через `ast`: `__all__`, сигнатуры, `Literal`, а также docstring-и (первый абзац и `Args:`/`Attributes:`). Сервер строит манифест на старте и отдаёт его как `/static/mc-api.json`. Закоммиченного снимка больше нет.
+2. Там же на старте сервер собирает `mc.zip` и `mcide.zip` (`app/assets/bundle.py`, отдаёт `app/routers/assets_router.py` с `ETag`). Шаги `python -m zipfile` в `Dockerfile` и `CLAUDE.md` убраны. Сломанный `pylib/mc` не даёт серверу стартовать.
+3. `static/js/ide/mc-api.js` теперь только загружает манифест. `completion.js` получает его через `useMcApi()`. Если перевода в `mc-docs.js` нет, показывается docstring. Без манифеста `staticKnows()` = false, и дерево `mc` отвечает Jedi.
+4. Приёмка: `tests/test_assets.py` (в копии `pylib` появляется `build_tower`, она попадает в `mc.zip` и манифест, Jedi её дополняет и даёт подпись) и `completion.test.js` (новая функция без текстов в `mc-docs.js` есть в `mc.`, `mc.world.`, `from mc.world import`, в подписи и при наведении).
 
-Делается **в старом фронте до переезда** (фаза 1, шаг 5), чтобы паритет проверялся уже на динамических подсказках.
+Вариант «манифест строит языковой воркер» отклонён: с сервера подсказки работают сразу, не дожидаясь Pyodide, а источник тот же — файлы, из которых собран `mc.zip`.
 
 Итоговый рецепт «Новая команда» в `CLAUDE.md` после переезда: плагин → схемы → pylib (функция сразу видна в подсказках IDE) → `npm run gen` → починить то, что подсветил `tsc` (объяснения ошибок) → тексты в `mc-docs.ts` (тест напомнит) → по желанию блок.
 
@@ -89,7 +87,7 @@ web/
       projects/     project-session.ts, python-project.ts, конверт data
       worker/       py-worker.ts, lang-worker.ts, lang-queue.ts, project-files.ts
       constructor/  registry, define, program, generator-helpers, errors, blocks/<категория>/<блок>.ts
-      ide/          completion, diagnostics, jedi-hints, lang-client, mc-docs.ts (манифест `mc` приходит из языкового воркера)
+      ide/          completion, diagnostics, jedi-hints, lang-client, mc-api.ts (загрузка манифеста `mc` с сервера), mc-docs.ts
     shared/         i18n (locale, ui-text, useText), materials
     components/     Toolbar, RunStopButtons, Console, PythonStatus, ProjectPanel, LocaleSwitcher
     features/
@@ -112,13 +110,13 @@ web/
 - ✅ Таблица «Принятые решения» подтверждена Максимом.
 - ✅ Чек-лист и тег сделаны.
 
-## Фаза 1. Контракты на бэкенде (до React, полезно само по себе) ⬜
+## Фаза 1. Контракты на бэкенде (до React, полезно само по себе) ✅ (2026-12-04)
 
-1. `tools/openapi.py`: выгружает `app.openapi()` в `web/src/api/openapi.json` без запуска сервера (lifespan не нужен).
-2. `app/schemas/errors.py`: `ErrorCode` — все коды, которые видит клиент (коды плагина из `_CLIENT_ERROR_STATUS`, `queue_full`, `project_changed`, `name_taken`, коды проверок `_checks.py` вроде `not_a_number`…). Тело ошибки (`CommandResult` и ошибки проектов/входа) описано схемой с `code: ErrorCode | None`, ручки ссылаются на неё в `responses=`, чтобы код попал в OpenAPI.
-3. Тесты: ключи `_CLIENT_ERROR_STATUS` и `STUDENT_ERRORS` ⊆ `ErrorCode`; у каждой команды из union есть функция в `pylib/mc`; `openapi.json` актуален.
-4. Поведение API не меняется (проверяют существующие тесты).
-5. Подсказки `mc` без захардкоженного списка: пункты 1–6 раздела выше, в старом фронте (`mcide_hints.mc_manifest()`, сообщение протокола языкового воркера, `completion.js` с манифестом-параметром и фолбэком на docstring и Jedi, сборка `mc.zip`/`mcide.zip` на старте сервера). Обновить `CLAUDE.md` (команды и рецепт «Новая команда»).
+1. ✅ `app/openapi_spec.py` (`uv run python -m app.openapi_spec`): выгружает `app.openapi()` в `web/src/api/openapi.json` без запуска сервера.
+2. ✅ `app/schemas/errors.py`: `ErrorCode` (три списка: плагин, API, `mc`) — все коды, которые видит клиент (коды плагина из `_CLIENT_ERROR_STATUS`, `queue_full`, `project_changed`, `name_taken`, коды проверок `_checks.py` вроде `not_a_number`…). Тело ошибки (`CommandResult` и ошибки проектов/входа) описано схемой с `code: ErrorCode | None`, ручки ссылаются на неё в `responses=`, чтобы код попал в OpenAPI. Сделано через `FastAPI(responses=ERROR_RESPONSES)`: у каждой операции есть `4XX`/`5XX` с `ErrorResult`.
+3. ✅ Тесты: `test_error_codes.py` (`ErrorCode.java`, `src/exceptions.py`, `code="..."` в `app/` и `pylib/mc`, `STUDENT_ERRORS`, `_CLIENT_ERROR_STATUS`, enum в OpenAPI), `test_command_wrappers.py` (команды ⇄ обёртки в `__all__`), `test_openapi_spec.py`.
+4. ✅ Поведение API не меняется (проверяют существующие тесты). В OpenAPI вместо стандартного `422` теперь `4XX` с `ErrorResult`: это и есть фактический ответ (`_validation`).
+5. ✅ Подсказки `mc` без захардкоженного списка: раздел выше. `CLAUDE.md` обновлён (команды и рецепт «Новая команда»).
 
 ## Фаза 2. Каркас `web/` ⬜
 
@@ -137,7 +135,7 @@ web/
 2. Воркеры: `py-worker`, `lang-worker`, `lang-queue`, `project-files`. Подключение `new Worker(new URL('./py-worker.ts', import.meta.url), { type: 'module' })`; импорт Pyodide с CDN — `import(/* @vite-ignore */ url)`. Проверить вручную запуск и «Стоп» (SharedArrayBuffer).
 3. `runner`, `auth` (через сгенерированный клиент), `projects` (`projects-api` заменяется `client.ts`; `project-session`, `python-project`).
 4. McConstructor без UI: `registry`, `define`, `program`, `generator-helpers`, `errors` (теперь `Record<ErrorCode, …>`), все `blocks/**`. Blockly из npm.
-5. Подсказки IDE: `completion`, `diagnostics`, `jedi-hints`, `lang-client`, `mc-docs` — уже на манифесте из языкового воркера (фаза 1, шаг 5).
+5. Подсказки IDE: `completion`, `diagnostics`, `jedi-hints`, `lang-client`, `mc-api` (загрузка манифеста с сервера), `mc-docs`. Типы манифеста (`McApi`) описать в TS вручную: это формат `app/assets/mc_api.py`, а не список функций.
 6. Тесты `tests/js/**` → Vitest. Снапшоты программ совпадают со старыми без обновления; `run.test.js` (блоки → Python → настоящий `pylib/mc`) работает как раньше.
 
 ## Фаза 4. Каркас интерфейса ⬜

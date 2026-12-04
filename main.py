@@ -21,6 +21,7 @@ from app.routers.auth_router import auth_router
 from app.routers.commands_router import commands_router
 from app.routers.frontend_router import STATIC_DIR, frontend_router
 from app.routers.projects_router import projects_router
+from app.schemas.errors import ERROR_RESPONSES
 from app.services.dispatcher import CommandDispatcher
 from app.services.player import PlayerService
 from app.services.world import WorldService
@@ -76,7 +77,8 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 
 
 # persistAuthorization: Swagger keeps the token after a page reload
-app = FastAPI(lifespan=lifespan, swagger_ui_parameters={"persistAuthorization": True})
+# responses: every operation documents the error body and its codes (app/schemas/errors.py)
+app = FastAPI(lifespan=lifespan, swagger_ui_parameters={"persistAuthorization": True}, responses=ERROR_RESPONSES)
 app.add_middleware(IsolationMiddleware)
 register_exception_handlers(app)
 

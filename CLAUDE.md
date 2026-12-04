@@ -35,6 +35,7 @@ app/
   routers/              /api/auth (register, login, refresh, logout, me), POST /api/execute, /api/projects,
                         страницы / (выбор режима), /blocks, /ide, /login
   schemas/              args|commands: дискриминаторы type → name, extra="forbid"; auth.py; projects.py (конверт данных);
+                        errors.py: ErrorCode — все коды data.code (API, плагин, mc), тело ошибок в OpenAPI;
                         command_examples.json: JSON-примеры всех команд (Swagger, тест покрытия)
   services/             auth (вход, ротация refresh), users, projects, dispatcher, PluginService, world/player
   assets/               mc.zip, mcide.zip и манифест mc (mc_api.py) из pylib/ на старте сервера; отдаёт routers/assets_router.py
@@ -84,6 +85,7 @@ uv run uvicorn main:app --reload            # IDE на http://localhost:8000/; m
 uv run alembic upgrade head                 # миграции на локальной БД (db в Docker)
 uv run python -m app.cli create-user --username maks --nick Steve   # пароль спросит дважды
 uv run alembic revision --autogenerate -m "..."   # новая миграция после правки app/db/models.py
+uv run python -m app.openapi_spec             # web/src/api/openapi.json после правки API (тест напомнит)
 ```
 
 ## Соглашения
@@ -93,14 +95,15 @@ uv run alembic revision --autogenerate -m "..."   # новая миграция 
 - **Новая команда:**
   1. Плагин: класс `Action` в `plugin/.../actions/<type>/`. Его `start(Args)` возвращает `Task`: `Task.instant(...)` или свой многошаговый `Task`. Зарегистрировать в `ActionRegistry.defaults()` под `"<type>.<name>"`.
   2. API: `<Name>Args` в `app/schemas/args/<type>.py` и команда с `name: Literal["<name>"]` в `app/schemas/commands/<type>.py`, плюс в union в `__init__.py`.
-  3. pylib: обёртка в `pylib/mc/<type>.py` и её имя в `__all__`.
-  4. По желанию блок McConstructor: `docs/adding-a-block.md`.
+  3. pylib: обёртка в `pylib/mc/<type>.py` и её имя в `__all__` (тест `test_command_wrappers.py`). Подсказки IDE увидят её сами; первая строка docstring и `Args:` — их текст, пока нет перевода в `mc-docs.js`.
+  4. `uv run python -m app.openapi_spec`.
+  5. По желанию блок McConstructor: `docs/adding-a-block.md`.
 
   Поля `args` передаются плагину как есть, поэтому имена должны совпадать.
 - **Координаты** в плагине читаются через `Args.blockPos(...)` и пишутся в ответ через `args.workspace().toLocal(...)`: это точка расширения под плоты (`workspace/`). Сейчас у всех `WholeWorld`.
 - **Очередь.** Работа в плагине идёт только через `TaskScheduler`: `Task.step` тратит не меньше одной единицы `Budget`. Блок, который задание читает или меняет, — одна единица. Если `step` вернул false, бюджет должен быть исчерпан. Лимит очереди (`MAX_QUEUE_SIZE`) проверяют и API (Redis, 429), и плагин (`queue_full`).
 - Лимиты для учеников задаются в `.env` и проверяются с двух сторон: в API (`Limits`) и в плагине (`McIdeConfig`). Очистка видимого текста должна совпадать: `app/schemas/args/text.py` ↔ `Texts.java` (тесты `test_text.py` ↔ `TextsTest`).
-- Новый код ошибки плагина, который вызван учеником, нужно добавить в `_CLIENT_ERROR_STATUS` в `app/exception_handlers.py`, иначе он станет 502, и в `STUDENT_ERRORS` в `pylib/mc/_errors.py` (какую ошибку `mc.errors` получит ученик), иначе он станет просто `MinecraftError`.
+- Новый код ошибки (плагина, API или `mc`) — сначала в `ErrorCode` (`app/schemas/errors.py`), тест `test_error_codes.py` сверяет его с `ErrorCode.java`, `src/exceptions.py` и `pylib/mc`. Код плагина, который вызван учеником, нужно ещё добавить в `_CLIENT_ERROR_STATUS` в `app/exception_handlers.py`, иначе он станет 502, и в `STUDENT_ERRORS` в `pylib/mc/_errors.py` (какую ошибку `mc.errors` получит ученик), иначе он станет просто `MinecraftError`.
 - `pylib/mc`: функции синхронные, без `await`. Имена не перекрывают builtins. В каждом модуле есть `__all__` без служебных имён. Аргументы проверяются через `_checks.py`. **Ошибки:** ученик получает и ловит ошибки `mc.errors` (`WrongTypeError`, `OutOfWorldError`…, все — `MinecraftError` с `code` и `field`). Служебный `mc._errors.MCError` несёт код от API и плагина и не выходит наружу: `_client.execute` превращает его в ошибку ученика по `STUDENT_ERRORS` (`raise ... from None`). `mc.zip` и манифест подсказок сервер строит из `pylib/mc` на старте (`app/assets/`): новая функция в `__all__` сразу видна в подсказках IDE с текстом из docstring, ничего не генерируется руками. Ничего про `mc` не хардкодить во фронте — только читать манифест. Тексты на языке ученика — в `static/js/ide/mc-docs.js` (тест напомнит, но подсказки работают и без них), поэтому docstring-и `pylib/mc`: первая строка и `Args:` — то, что увидит ученик.
 - Главный поток IDE никогда не блокируется: Python и синхронные XHR работают только в воркере. Контракт «страница ⇄ воркер» описан только в `static/js/protocol.js`. Вывод ученика вставляется через text nodes, не через `innerHTML`.
 - Все ответы получают COOP/COEP: ресурсы с CDN грузить только в CORS-режиме, иначе пропадут `SharedArrayBuffer`, «Стоп» и `wait()`.

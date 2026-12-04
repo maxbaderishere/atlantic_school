@@ -1,0 +1,104 @@
+"""Every error code a client may see in ``data.code``: one list for the API, the plugin and ``mc``.
+
+The codes reach the front end through OpenAPI (``ErrorResult`` below is the body of every 4xx and
+5xx answer), so a new code shows up in its generated types. Tests check that the lists match what
+the code really sends: the plugin's ``ErrorCode.java``, the ``code`` of every ``AppError``,
+``STUDENT_ERRORS`` of ``pylib/mc`` (``tests/test_error_codes.py``).
+
+A new code goes into one of the three lists here, then wherever the tests point.
+"""
+
+from typing import Literal, get_args
+
+from pydantic import BaseModel
+
+PluginErrorCode = Literal[
+    "bad_request",
+    "unauthorized",
+    "unknown_action",
+    "unknown_block",
+    "unknown_entity",
+    "world_not_found",
+    "out_of_world",
+    "player_not_found",
+    "too_many_blocks",
+    "out_of_workspace",
+    "queue_full",
+    "internal_error",
+]
+"""Codes of the McIde plugin (``protocol/ErrorCode.java``, in lower case); the API passes them on."""
+
+ApiErrorCode = Literal[
+    "username_taken",
+    "nick_taken",
+    "taken",
+    "too_many_requests",
+    "too_many_attempts",
+    "project_error",
+    "project_not_found",
+    "name_taken",
+    "too_many_projects",
+    "project_changed",
+    "wrong_format",
+]
+"""Codes of the API's own errors (``src/exceptions.py``)."""
+
+ClientErrorCode = Literal[
+    "not_a_number",
+    "not_a_text",
+    "invalid_argument",
+    "signed_out",
+    "unavailable",
+]
+"""Codes the ``mc`` module gives errors itself: argument checks before a request (``_checks.py``),
+and what it derives from an answer without a code (``_client.py``)."""
+
+ErrorCode = Literal[PluginErrorCode, ApiErrorCode, ClientErrorCode]
+"""Any of them."""
+
+ERROR_CODES: frozenset[str] = frozenset(get_args(ErrorCode))
+
+
+class ValidationIssue(BaseModel):
+    """One wrong field of a request (422).
+
+    Attributes:
+        loc: Where it is, such as ``["body", "args", "x"]``.
+        msg: What is wrong with it.
+    """
+
+    loc: list[str | int]
+    msg: str
+
+
+class ErrorData(BaseModel):
+    """Details of an error, for the program rather than the person.
+
+    Attributes:
+        code: Why, when the error has a code.
+        errors: The wrong fields of a 422 answer.
+    """
+
+    code: ErrorCode | None = None
+    errors: list[ValidationIssue] | None = None
+
+
+class ErrorResult(BaseModel):
+    """The body of every error answer (``CommandResult`` with ``ok`` false), as OpenAPI shows it.
+
+    Attributes:
+        ok: Always false.
+        error: What went wrong, in English.
+        data: Its code or the wrong fields; null when there are none.
+    """
+
+    ok: Literal[False]
+    error: str
+    data: ErrorData | None = None
+
+
+ERROR_RESPONSES: dict[int | str, dict[str, object]] = {
+    "4XX": {"model": ErrorResult, "description": "The request cannot be carried out; `data.code` says why"},
+    "5XX": {"model": ErrorResult, "description": "The server or the Minecraft server failed"},
+}
+"""For ``FastAPI(responses=...)``: every operation documents its error body."""

@@ -1,0 +1,1970 @@
+{
+  "components": {
+    "schemas": {
+      "Body_login_api_auth_login_post": {
+        "properties": {
+          "client_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client Id"
+          },
+          "client_secret": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "format": "password",
+            "title": "Client Secret"
+          },
+          "grant_type": {
+            "anyOf": [
+              {
+                "pattern": "^password$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Grant Type"
+          },
+          "password": {
+            "format": "password",
+            "title": "Password",
+            "type": "string"
+          },
+          "scope": {
+            "default": "",
+            "title": "Scope",
+            "type": "string"
+          },
+          "username": {
+            "title": "Username",
+            "type": "string"
+          }
+        },
+        "required": [
+          "username",
+          "password"
+        ],
+        "title": "Body_login_api_auth_login_post",
+        "type": "object"
+      },
+      "CommandResult": {
+        "description": "Result of a command, also used as the body of error responses.\n\nAttributes:\n    ok: Whether the command succeeded.\n    data: Extra data, such as the server output or validation errors.\n    error: Error message when ``ok`` is false.",
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Data"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "ok": {
+            "title": "Ok",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok"
+        ],
+        "title": "CommandResult",
+        "type": "object"
+      },
+      "ErrorData": {
+        "description": "Details of an error, for the program rather than the person.\n\nAttributes:\n    code: Why, when the error has a code.\n    errors: The wrong fields of a 422 answer.",
+        "properties": {
+          "code": {
+            "anyOf": [
+              {
+                "enum": [
+                  "bad_request",
+                  "unauthorized",
+                  "unknown_action",
+                  "unknown_block",
+                  "unknown_entity",
+                  "world_not_found",
+                  "out_of_world",
+                  "player_not_found",
+                  "too_many_blocks",
+                  "out_of_workspace",
+                  "queue_full",
+                  "internal_error",
+                  "username_taken",
+                  "nick_taken",
+                  "taken",
+                  "too_many_requests",
+                  "too_many_attempts",
+                  "project_error",
+                  "project_not_found",
+                  "name_taken",
+                  "too_many_projects",
+                  "project_changed",
+                  "wrong_format",
+                  "not_a_number",
+                  "not_a_text",
+                  "invalid_argument",
+                  "signed_out",
+                  "unavailable"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Code"
+          },
+          "errors": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ValidationIssue"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Errors"
+          }
+        },
+        "title": "ErrorData",
+        "type": "object"
+      },
+      "ErrorResult": {
+        "description": "The body of every error answer (``CommandResult`` with ``ok`` false), as OpenAPI shows it.\n\nAttributes:\n    ok: Always false.\n    error: What went wrong, in English.\n    data: Its code or the wrong fields; null when there are none.",
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ErrorData"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "error": {
+            "title": "Error",
+            "type": "string"
+          },
+          "ok": {
+            "const": false,
+            "title": "Ok",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "ok",
+          "error"
+        ],
+        "title": "ErrorResult",
+        "type": "object"
+      },
+      "Fill": {
+        "description": "Fill a cuboid region with blocks.",
+        "properties": {
+          "args": {
+            "$ref": "#/components/schemas/FillArgs"
+          },
+          "name": {
+            "const": "fill",
+            "title": "Name",
+            "type": "string"
+          },
+          "type": {
+            "const": "world",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "name",
+          "args"
+        ],
+        "title": "Fill",
+        "type": "object"
+      },
+      "FillArgs": {
+        "additionalProperties": false,
+        "description": "Arguments for filling a cuboid with blocks (``world.fill``).\n\nAttributes:\n    x1: X coordinate of the first corner.\n    y1: Y coordinate of the first corner.\n    z1: Z coordinate of the first corner.\n    x2: X coordinate of the opposite corner.\n    y2: Y coordinate of the opposite corner.\n    z2: Z coordinate of the opposite corner.\n    block: Block id, optionally with states, for example ``minecraft:stone``.\n    mode: How to fill the region; ``replace`` if None.",
+        "properties": {
+          "block": {
+            "title": "Block",
+            "type": "string"
+          },
+          "mode": {
+            "anyOf": [
+              {
+                "enum": [
+                  "replace",
+                  "destroy",
+                  "keep",
+                  "hollow",
+                  "outline"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mode"
+          },
+          "world": {
+            "default": "world",
+            "title": "World",
+            "type": "string"
+          },
+          "x1": {
+            "title": "X1",
+            "type": "integer"
+          },
+          "x2": {
+            "title": "X2",
+            "type": "integer"
+          },
+          "y1": {
+            "title": "Y1",
+            "type": "integer"
+          },
+          "y2": {
+            "title": "Y2",
+            "type": "integer"
+          },
+          "z1": {
+            "title": "Z1",
+            "type": "integer"
+          },
+          "z2": {
+            "title": "Z2",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "x1",
+          "y1",
+          "z1",
+          "x2",
+          "y2",
+          "z2",
+          "block"
+        ],
+        "title": "FillArgs",
+        "type": "object"
+      },
+      "GetBlock": {
+        "description": "Read the block at a position.",
+        "properties": {
+          "args": {
+            "$ref": "#/components/schemas/GetBlockArgs"
+          },
+          "name": {
+            "const": "get_block",
+            "title": "Name",
+            "type": "string"
+          },
+          "type": {
+            "const": "world",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "name",
+          "args"
+        ],
+        "title": "GetBlock",
+        "type": "object"
+      },
+      "GetBlockArgs": {
+        "additionalProperties": false,
+        "description": "Arguments for reading the block at a position (``world.get_block``).\n\nAttributes:\n    x: X coordinate of the block.\n    y: Y coordinate of the block.\n    z: Z coordinate of the block.",
+        "properties": {
+          "world": {
+            "default": "world",
+            "title": "World",
+            "type": "string"
+          },
+          "x": {
+            "title": "X",
+            "type": "integer"
+          },
+          "y": {
+            "title": "Y",
+            "type": "integer"
+          },
+          "z": {
+            "title": "Z",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "x",
+          "y",
+          "z"
+        ],
+        "title": "GetBlockArgs",
+        "type": "object"
+      },
+      "McConstructorProjectData": {
+        "additionalProperties": false,
+        "description": "McConstructor blocks of a project. The Python of the blocks is not stored:\nthe page generates it again, so it follows the current generators and language.\n\nAttributes:\n    format: Always ``mcconstructor``.\n    version: Version of the format, set by the page.\n    workspace: ``Blockly.serialization.workspaces.save()`` of the workspace: block\n        types, field values and variable names, the same in every interface language.",
+        "properties": {
+          "format": {
+            "const": "mcconstructor",
+            "title": "Format",
+            "type": "string"
+          },
+          "version": {
+            "exclusiveMinimum": 0.0,
+            "title": "Version",
+            "type": "integer"
+          },
+          "workspace": {
+            "additionalProperties": true,
+            "title": "Workspace",
+            "type": "object"
+          }
+        },
+        "required": [
+          "format",
+          "version",
+          "workspace"
+        ],
+        "title": "McConstructorProjectData",
+        "type": "object"
+      },
+      "Message": {
+        "description": "Send a chat message that only the caller's player sees.",
+        "properties": {
+          "args": {
+            "$ref": "#/components/schemas/MessageArgs"
+          },
+          "name": {
+            "const": "message",
+            "title": "Name",
+            "type": "string"
+          },
+          "type": {
+            "const": "player",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "name",
+          "args"
+        ],
+        "title": "Message",
+        "type": "object"
+      },
+      "MessageArgs": {
+        "additionalProperties": false,
+        "description": "Arguments for sending a chat message to the caller (``player.message``).\n\nOnly the caller sees the message; it is not broadcast to the server.\n\nAttributes:\n    text: Plain text of the message, shown as is, without formatting codes.",
+        "properties": {
+          "text": {
+            "maxLength": 256,
+            "minLength": 1,
+            "title": "Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "title": "MessageArgs",
+        "type": "object"
+      },
+      "Place": {
+        "description": "Place a single block.",
+        "properties": {
+          "args": {
+            "$ref": "#/components/schemas/PlaceArgs"
+          },
+          "name": {
+            "const": "place",
+            "title": "Name",
+            "type": "string"
+          },
+          "type": {
+            "const": "world",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "name",
+          "args"
+        ],
+        "title": "Place",
+        "type": "object"
+      },
+      "PlaceArgs": {
+        "additionalProperties": false,
+        "description": "Arguments for placing a single block (``world.place``).\n\nAttributes:\n    x: X coordinate of the block.\n    y: Y coordinate of the block.\n    z: Z coordinate of the block.\n    block: Block id, optionally with states, for example ``minecraft:oak_log[axis=x]``.\n    mode: How to treat the block already there; ``replace`` if None.",
+        "properties": {
+          "block": {
+            "title": "Block",
+            "type": "string"
+          },
+          "mode": {
+            "anyOf": [
+              {
+                "enum": [
+                  "replace",
+                  "destroy",
+                  "keep"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mode"
+          },
+          "world": {
+            "default": "world",
+            "title": "World",
+            "type": "string"
+          },
+          "x": {
+            "title": "X",
+            "type": "integer"
+          },
+          "y": {
+            "title": "Y",
+            "type": "integer"
+          },
+          "z": {
+            "title": "Z",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "x",
+          "y",
+          "z",
+          "block"
+        ],
+        "title": "PlaceArgs",
+        "type": "object"
+      },
+      "Position": {
+        "description": "Read where the caller's player stands and looks.",
+        "properties": {
+          "args": {
+            "$ref": "#/components/schemas/PositionArgs"
+          },
+          "name": {
+            "const": "position",
+            "title": "Name",
+            "type": "string"
+          },
+          "type": {
+            "const": "player",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "name",
+          "args"
+        ],
+        "title": "Position",
+        "type": "object"
+      },
+      "PositionArgs": {
+        "additionalProperties": false,
+        "description": "Arguments for reading the caller's position (``player.position``): none.",
+        "properties": {},
+        "title": "PositionArgs",
+        "type": "object"
+      },
+      "Project": {
+        "description": "A project with its data.\n\nAttributes:\n    data: The program, as it was saved: the page upgrades an older ``version``.",
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "data": {
+            "additionalProperties": true,
+            "title": "Data",
+            "type": "object"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "language": {
+            "enum": [
+              "python",
+              "mcconstructor"
+            ],
+            "title": "Language",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "revision": {
+            "title": "Revision",
+            "type": "integer"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "language",
+          "created_at",
+          "updated_at",
+          "revision",
+          "data"
+        ],
+        "title": "Project",
+        "type": "object"
+      },
+      "ProjectCreate": {
+        "additionalProperties": false,
+        "description": "A new project; its language is the format of its data.\n\nAttributes:\n    name: Name of the project, 1-64 printable characters, spaces around removed.\n    data: The program.",
+        "examples": [
+          {
+            "data": {
+              "files": {
+                "main.py": "print('Hello')\n"
+              },
+              "format": "python",
+              "version": 1
+            },
+            "name": "Мой дом"
+          }
+        ],
+        "properties": {
+          "data": {
+            "discriminator": {
+              "mapping": {
+                "mcconstructor": "#/components/schemas/McConstructorProjectData",
+                "python": "#/components/schemas/PythonProjectData"
+              },
+              "propertyName": "format"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/PythonProjectData"
+              },
+              {
+                "$ref": "#/components/schemas/McConstructorProjectData"
+              }
+            ],
+            "title": "Data"
+          },
+          "name": {
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^[^\\x00-\\x1f\\x7f]+$",
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "data"
+        ],
+        "title": "ProjectCreate",
+        "type": "object"
+      },
+      "ProjectSummary": {
+        "description": "A project in the list, without its data.\n\nAttributes:\n    id: Project id.\n    name: Name of the project.\n    language: ``python`` or ``mcconstructor``.\n    created_at: When it was created.\n    updated_at: When it last changed.\n    revision: 1 when created, one more after each change; sent back with new data.",
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "language": {
+            "enum": [
+              "python",
+              "mcconstructor"
+            ],
+            "title": "Language",
+            "type": "string"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "revision": {
+            "title": "Revision",
+            "type": "integer"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "language",
+          "created_at",
+          "updated_at",
+          "revision"
+        ],
+        "title": "ProjectSummary",
+        "type": "object"
+      },
+      "ProjectUpdate": {
+        "additionalProperties": false,
+        "description": "Changes to a project: a new name, new data, or both.\n\nAttributes:\n    name: New name, if it changes.\n    data: New program, if it changes; of the project's language.\n    revision: The project's ``revision`` the new data was made from; needed with\n        ``data``. When the project has changed since, the data is refused with 409.",
+        "examples": [
+          {
+            "name": "Большой дом"
+          },
+          {
+            "data": {
+              "files": {
+                "main.py": "print('Hello')\n"
+              },
+              "format": "python",
+              "version": 1
+            },
+            "revision": 3
+          }
+        ],
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "discriminator": {
+                  "mapping": {
+                    "mcconstructor": "#/components/schemas/McConstructorProjectData",
+                    "python": "#/components/schemas/PythonProjectData"
+                  },
+                  "propertyName": "format"
+                },
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/PythonProjectData"
+                  },
+                  {
+                    "$ref": "#/components/schemas/McConstructorProjectData"
+                  }
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Data"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "minLength": 1,
+                "pattern": "^[^\\x00-\\x1f\\x7f]+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "revision": {
+            "anyOf": [
+              {
+                "exclusiveMinimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revision"
+          }
+        },
+        "title": "ProjectUpdate",
+        "type": "object"
+      },
+      "PythonProjectData": {
+        "additionalProperties": false,
+        "description": "Python files of a project.\n\nAttributes:\n    format: Always ``python``.\n    version: Version of the format, set by the page.\n    files: File name -> text; ``main.py`` is the one that runs.",
+        "properties": {
+          "files": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "maxProperties": 20,
+            "minProperties": 1,
+            "title": "Files",
+            "type": "object"
+          },
+          "format": {
+            "const": "python",
+            "title": "Format",
+            "type": "string"
+          },
+          "version": {
+            "exclusiveMinimum": 0.0,
+            "title": "Version",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "format",
+          "version",
+          "files"
+        ],
+        "title": "PythonProjectData",
+        "type": "object"
+      },
+      "PythonProjectRules": {
+        "description": "What the API accepts in the files of a Python project, for the IDE to check first.\n\nAttributes:\n    entry_file: The file that runs; it cannot be deleted or renamed.\n    file_name_pattern: Regular expression a whole file name matches.\n    reserved_modules: Names a file cannot have without ``.py``, sorted.\n    max_files: Most files in a project.\n    max_file_bytes: Largest text of one file, in UTF-8.\n    max_project_bytes: Largest data of a project, as compact JSON in UTF-8.",
+        "properties": {
+          "entry_file": {
+            "default": "main.py",
+            "title": "Entry File",
+            "type": "string"
+          },
+          "file_name_pattern": {
+            "default": "[A-Za-z_][A-Za-z0-9_]{0,31}\\.py",
+            "title": "File Name Pattern",
+            "type": "string"
+          },
+          "max_file_bytes": {
+            "default": 102400,
+            "title": "Max File Bytes",
+            "type": "integer"
+          },
+          "max_files": {
+            "default": 20,
+            "title": "Max Files",
+            "type": "integer"
+          },
+          "max_project_bytes": {
+            "default": 524288,
+            "title": "Max Project Bytes",
+            "type": "integer"
+          },
+          "reserved_modules": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Reserved Modules",
+            "type": "array"
+          }
+        },
+        "title": "PythonProjectRules",
+        "type": "object"
+      },
+      "RegisterRequest": {
+        "additionalProperties": false,
+        "description": "A new user; the same rules as ``python -m app.cli create-user``.\n\nAttributes:\n    username: Login, 3-32 of ``a-z 0-9 _ . -``; stored in lower case.\n    password: Password, 6-128 characters.\n    mc_nick: Minecraft nick, 3-16 letters, digits or ``_``.",
+        "examples": [
+          {
+            "mc_nick": "Steve",
+            "password": "correct-horse",
+            "username": "maks"
+          }
+        ],
+        "properties": {
+          "mc_nick": {
+            "pattern": "^[A-Za-z0-9_]{3,16}$",
+            "title": "Mc Nick",
+            "type": "string"
+          },
+          "password": {
+            "maxLength": 128,
+            "minLength": 6,
+            "title": "Password",
+            "type": "string"
+          },
+          "username": {
+            "pattern": "^[a-z0-9_.-]{3,32}$",
+            "title": "Username",
+            "type": "string"
+          }
+        },
+        "required": [
+          "username",
+          "password",
+          "mc_nick"
+        ],
+        "title": "RegisterRequest",
+        "type": "object"
+      },
+      "SpawnEntity": {
+        "description": "Spawn a mob in the centre of a block.",
+        "properties": {
+          "args": {
+            "$ref": "#/components/schemas/SpawnEntityArgs"
+          },
+          "name": {
+            "const": "spawn_entity",
+            "title": "Name",
+            "type": "string"
+          },
+          "type": {
+            "const": "world",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "name",
+          "args"
+        ],
+        "title": "SpawnEntity",
+        "type": "object"
+      },
+      "SpawnEntityArgs": {
+        "additionalProperties": false,
+        "description": "Arguments for spawning a mob (``spawn_entity``), like ``/summon``.\n\nThe mob appears in the centre of the block. Only living mobs are allowed;\nthe plugin refuses the ones in ``FORBIDDEN_ENTITIES``.\n\nAttributes:\n    x: X coordinate of the block.\n    y: Y coordinate of the block.\n    z: Z coordinate of the block.\n    entity: Entity id, for example ``pig`` or ``minecraft:zombie``.\n    name: Name shown above the mob, like a name tag; a named mob does\n        not despawn. Plain text: the plugin removes formatting codes.\n        No name if None.",
+        "properties": {
+          "entity": {
+            "minLength": 1,
+            "title": "Entity",
+            "type": "string"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 50,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "world": {
+            "default": "world",
+            "title": "World",
+            "type": "string"
+          },
+          "x": {
+            "title": "X",
+            "type": "integer"
+          },
+          "y": {
+            "title": "Y",
+            "type": "integer"
+          },
+          "z": {
+            "title": "Z",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "x",
+          "y",
+          "z",
+          "entity"
+        ],
+        "title": "SpawnEntityArgs",
+        "type": "object"
+      },
+      "Teleport": {
+        "description": "Move the caller's player to coordinates in the world they are in.",
+        "properties": {
+          "args": {
+            "$ref": "#/components/schemas/TeleportArgs"
+          },
+          "name": {
+            "const": "teleport",
+            "title": "Name",
+            "type": "string"
+          },
+          "type": {
+            "const": "player",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "name",
+          "args"
+        ],
+        "title": "Teleport",
+        "type": "object"
+      },
+      "TeleportArgs": {
+        "additionalProperties": false,
+        "description": "Arguments for teleporting the caller (``player.teleport``).\n\nThe player stays in the world they are in.\n\nAttributes:\n    x: X coordinate to move to.\n    y: Y coordinate to move to.\n    z: Z coordinate to move to.",
+        "properties": {
+          "x": {
+            "title": "X",
+            "type": "integer"
+          },
+          "y": {
+            "title": "Y",
+            "type": "integer"
+          },
+          "z": {
+            "title": "Z",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "x",
+          "y",
+          "z"
+        ],
+        "title": "TeleportArgs",
+        "type": "object"
+      },
+      "TokenResponse": {
+        "description": "An access token, in the OAuth2 shape Swagger expects.\n\nThe refresh token is not in the body: it comes in the HttpOnly cookie.\n\nAttributes:\n    access_token: JWT for ``Authorization: Bearer``.\n    token_type: Always ``bearer``.\n    expires_in: Seconds the access token is valid.\n    user: Whom the token belongs to.",
+        "properties": {
+          "access_token": {
+            "title": "Access Token",
+            "type": "string"
+          },
+          "expires_in": {
+            "title": "Expires In",
+            "type": "integer"
+          },
+          "token_type": {
+            "const": "bearer",
+            "default": "bearer",
+            "title": "Token Type",
+            "type": "string"
+          },
+          "user": {
+            "$ref": "#/components/schemas/UserInfo"
+          }
+        },
+        "required": [
+          "access_token",
+          "expires_in",
+          "user"
+        ],
+        "title": "TokenResponse",
+        "type": "object"
+      },
+      "UserInfo": {
+        "description": "The signed-in user.\n\nAttributes:\n    id: User id.\n    username: Login.\n    mc_nick: Minecraft nick; player commands act on this player.",
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "mc_nick": {
+            "title": "Mc Nick",
+            "type": "string"
+          },
+          "username": {
+            "title": "Username",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "username",
+          "mc_nick"
+        ],
+        "title": "UserInfo",
+        "type": "object"
+      },
+      "ValidationIssue": {
+        "description": "One wrong field of a request (422).\n\nAttributes:\n    loc: Where it is, such as ``[\"body\", \"args\", \"x\"]``.\n    msg: What is wrong with it.",
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Loc",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Msg",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg"
+        ],
+        "title": "ValidationIssue",
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "OAuth2PasswordBearer": {
+        "description": "Login and password of a school user",
+        "flows": {
+          "password": {
+            "scopes": {},
+            "tokenUrl": "/api/auth/login"
+          }
+        },
+        "type": "oauth2"
+      }
+    }
+  },
+  "info": {
+    "title": "FastAPI",
+    "version": "0.1.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/api/auth/login": {
+      "post": {
+        "description": "Sign in with login and password.\n\nForm fields ``username`` and ``password`` (OAuth2 password flow, as Swagger's\nAuthorize dialog sends them). Answers with an access token and sets the refresh cookie.",
+        "operationId": "login_api_auth_login_post",
+        "requestBody": {
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_login_api_auth_login_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "The request cannot be carried out; `data.code` says why"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "The server or the Minecraft server failed"
+          }
+        },
+        "summary": "Login",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/auth/logout": {
+      "post": {
+        "description": "Sign out this browser: its refresh token stops working and the cookie is dropped.",
+        "operationId": "logout_api_auth_logout_post",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "The request cannot be carried out; `data.code` says why"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "The server or the Minecraft server failed"
+          }
+        },
+        "summary": "Logout",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/auth/me": {
+      "get": {
+        "description": "Return the signed-in user.\n\nRaises:\n    AuthenticationError: The user no longer exists.",
+        "operationId": "me_api_auth_me_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserInfo"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "The request cannot be carried out; `data.code` says why"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "The server or the Minecraft server failed"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Me",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/auth/refresh": {
+      "post": {
+        "description": "Get a new access token with the refresh cookie; the cookie is replaced as well.\n\n401 when the browser is not signed in (any more).",
+        "operationId": "refresh_api_auth_refresh_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "The request cannot be carried out; `data.code` says why"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "The server or the Minecraft server failed"
+          }
+        },
+        "summary": "Refresh",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/auth/register": {
+      "post": {
+        "description": "Create an account and sign in with it.\n\nAnswers like ``/login``: an access token in the body and the refresh cookie.\n409 with ``data.code`` = ``username_taken`` or ``nick_taken`` when one is taken.",
+        "operationId": "register_api_auth_register_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "409": {
+            "description": "The login or the Minecraft nick is taken"
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "The request cannot be carried out; `data.code` says why"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "The server or the Minecraft server failed"
+          }
+        },
+        "summary": "Register",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/execute": {
+      "post": {
+        "description": "Run a command on the Minecraft server for the signed-in user.\n\nNeeds ``Authorization: Bearer <token>``. The command holds a place in the\nuser's queue until it ends; with the queue full the answer is 429.\n\nArgs:\n    cmd: The command, selected by its ``type`` and ``name`` fields.\n    user: The user named by the access token.\n    dispatcher: Routes the command to the service for its ``type``.\n    queue: Limits how many commands of the user run at once.\n\nReturns:\n    The result of the command.",
+        "operationId": "execute_api_execute_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "examples": {
+                "player.message": {
+                  "description": "Видит только сам игрок. Коды § удаляются, переводы строк становятся пробелами.",
+                  "summary": "player.message: сообщение моему игроку",
+                  "value": {
+                    "args": {
+                      "text": "Привет из кода!"
+                    },
+                    "name": "message",
+                    "type": "player"
+                  }
+                },
+                "player.position": {
+                  "description": "Игрок — тот, чей ник в токене; args пустые.",
+                  "summary": "player.position: где мой игрок",
+                  "value": {
+                    "args": {},
+                    "name": "position",
+                    "type": "player"
+                  }
+                },
+                "player.teleport": {
+                  "summary": "player.teleport: переместить моего игрока",
+                  "value": {
+                    "args": {
+                      "x": 0,
+                      "y": -59,
+                      "z": 0
+                    },
+                    "name": "teleport",
+                    "type": "player"
+                  }
+                },
+                "world.fill": {
+                  "description": "Заполняет куб между двумя углами, как /fill. Большая область заполняется за несколько тиков.",
+                  "summary": "world.fill: заполнить область",
+                  "value": {
+                    "args": {
+                      "block": "glass",
+                      "x1": 0,
+                      "x2": 4,
+                      "y1": -60,
+                      "y2": -56,
+                      "z1": 0,
+                      "z2": 4
+                    },
+                    "name": "fill",
+                    "type": "world"
+                  }
+                },
+                "world.fill.hollow": {
+                  "description": "hollow: стенки из блока, внутри воздух. outline: только стенки, внутри не трогает.",
+                  "summary": "world.fill: пустая коробка",
+                  "value": {
+                    "args": {
+                      "block": "oak_planks",
+                      "mode": "hollow",
+                      "x1": 10,
+                      "x2": 16,
+                      "y1": -60,
+                      "y2": -55,
+                      "z1": 10,
+                      "z2": 16
+                    },
+                    "name": "fill",
+                    "type": "world"
+                  }
+                },
+                "world.get_block": {
+                  "summary": "world.get_block: какой блок стоит",
+                  "value": {
+                    "args": {
+                      "x": 0,
+                      "y": -61,
+                      "z": 0
+                    },
+                    "name": "get_block",
+                    "type": "world"
+                  }
+                },
+                "world.place": {
+                  "description": "Ставит один блок, как /setblock. mode: replace (по умолчанию), destroy (старый блок выпадает предметом), keep (только на место воздуха).",
+                  "summary": "world.place: поставить блок",
+                  "value": {
+                    "args": {
+                      "block": "stone",
+                      "x": 0,
+                      "y": -60,
+                      "z": 0
+                    },
+                    "name": "place",
+                    "type": "world"
+                  }
+                },
+                "world.place.nether": {
+                  "summary": "world.place: в другом мире",
+                  "value": {
+                    "args": {
+                      "block": "netherrack",
+                      "world": "world_nether",
+                      "x": 0,
+                      "y": 70,
+                      "z": 0
+                    },
+                    "name": "place",
+                    "type": "world"
+                  }
+                },
+                "world.place.states": {
+                  "summary": "world.place: блок с состояниями, только в воздух",
+                  "value": {
+                    "args": {
+                      "block": "minecraft:oak_log[axis=x]",
+                      "mode": "keep",
+                      "x": 1,
+                      "y": -60,
+                      "z": 0
+                    },
+                    "name": "place",
+                    "type": "world"
+                  }
+                },
+                "world.spawn_entity": {
+                  "summary": "world.spawn_entity: заспавнить моба",
+                  "value": {
+                    "args": {
+                      "entity": "pig",
+                      "x": 2,
+                      "y": -60,
+                      "z": 2
+                    },
+                    "name": "spawn_entity",
+                    "type": "world"
+                  }
+                },
+                "world.spawn_entity.named": {
+                  "description": "Имя видно над мобом, как от бирки; такой моб не исчезает.",
+                  "summary": "world.spawn_entity: моб с именем",
+                  "value": {
+                    "args": {
+                      "entity": "minecraft:cat",
+                      "name": "Мурка",
+                      "x": 2,
+                      "y": -60,
+                      "z": 4
+                    },
+                    "name": "spawn_entity",
+                    "type": "world"
+                  }
+                }
+              },
+              "schema": {
+                "discriminator": {
+                  "mapping": {
+                    "player": {
+                      "discriminator": {
+                        "mapping": {
+                          "message": "#/components/schemas/Message",
+                          "position": "#/components/schemas/Position",
+                          "teleport": "#/components/schemas/Teleport"
+                        },
+                        "propertyName": "name"
+                      },
+                      "oneOf": [
+                        {
+                          "$ref": "#/components/schemas/Position"
+                        },
+                        {
+                          "$ref": "#/components/schemas/Teleport"
+                        },
+                        {
+                          "$ref": "#/components/schemas/Message"
+                        }
+                      ]
+                    },
+                    "world": {
+                      "discriminator": {
+                        "mapping": {
+                          "fill": "#/components/schemas/Fill",
+                          "get_block": "#/components/schemas/GetBlock",
+                          "place": "#/components/schemas/Place",
+                          "spawn_entity": "#/components/schemas/SpawnEntity"
+                        },
+                        "propertyName": "name"
+                      },
+                      "oneOf": [
+                        {
+                          "$ref": "#/components/schemas/Place"
+                        },
+                        {
+                          "$ref": "#/components/schemas/Fill"
+                        },
+                        {
+                          "$ref": "#/components/schemas/GetBlock"
+                        },
+                        {
+                          "$ref": "#/components/schemas/SpawnEntity"
+                        }
+                      ]
+                    }
+                  },
+                  "propertyName": "type"
+                },
+                "oneOf": [
+                  {
+                    "discriminator": {
+                      "mapping": {
+                        "fill": "#/components/schemas/Fill",
+                        "get_block": "#/components/schemas/GetBlock",
+                        "place": "#/components/schemas/Place",
+                        "spawn_entity": "#/components/schemas/SpawnEntity"
+                      },
+                      "propertyName": "name"
+                    },
+                    "oneOf": [
+                      {
+                        "$ref": "#/components/schemas/Place"
+                      },
+                      {
+                        "$ref": "#/components/schemas/Fill"
+                      },
+                      {
+                        "$ref": "#/components/schemas/GetBlock"
+                      },
+                      {
+                        "$ref": "#/components/schemas/SpawnEntity"
+                      }
+                    ]
+                  },
+                  {
+                    "discriminator": {
+                      "mapping": {
+                        "message": "#/components/schemas/Message",
+                        "position": "#/components/schemas/Position",
+                        "teleport": "#/components/schemas/Teleport"
+                      },
+                      "propertyName": "name"
+                    },
+                    "oneOf": [
+                      {
+                        "$ref": "#/components/schemas/Position"
+                      },
+                      {
+                        "$ref": "#/components/schemas/Teleport"
+                      },
+                      {
+                        "$ref": "#/components/schemas/Message"
+                      }
+                    ]
+                  }
+                ],
+                "title": "Cmd"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommandResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "The request cannot be carried out; `data.code` says why"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "The server or the Minecraft server failed"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Execute",
+        "tags": [
+          "commands"
+        ]
+      }
+    },
+    "/api/projects": {
+      "get": {
+        "description": "List the user's projects without their data, the latest changed first.\n\n``language`` keeps only the projects of one language.",
+        "operationId": "list_projects_api_projects_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "language",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "python",
+                    "mcconstructor"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Language"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ProjectSummary"
+                  },
+                  "title": "Response List Projects Api Projects Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "The request cannot be carried out; `data.code` says why"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "The server or the Minecraft server failed"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "List Projects",
+        "tags": [
+          "projects"
+        ]
+      },
+      "post": {
+        "description": "Save a new project. Its language is ``data.format``.",
+        "operationId": "create_project_api_projects_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProjectCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Project"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "409": {
+            "description": "`data.code` = `name_taken`: the name is taken; `too_many_projects`: the limit is reached; `project_changed`: the project was saved from elsewhere since `revision`"
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "The request cannot be carried out; `data.code` says why"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "The server or the Minecraft server failed"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Create Project",
+        "tags": [
+          "projects"
+        ]
+      }
+    },
+    "/api/projects/python-rules": {
+      "get": {
+        "description": "What a Python project's files may be: names, reserved modules and limits.\n\nNeeds no sign-in: the IDE checks a new file name before it saves.",
+        "operationId": "python_project_rules_api_projects_python_rules_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PythonProjectRules"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "The request cannot be carried out; `data.code` says why"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "The server or the Minecraft server failed"
+          }
+        },
+        "summary": "Python Project Rules",
+        "tags": [
+          "projects"
+        ]
+      }
+    },
+    "/api/projects/{project_id}": {
+      "delete": {
+        "description": "Delete a project.",
+        "operationId": "delete_project_api_projects__project_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "minimum": 1,
+              "title": "Project Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "The user has no project with this id"
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "The request cannot be carried out; `data.code` says why"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "The server or the Minecraft server failed"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Delete Project",
+        "tags": [
+          "projects"
+        ]
+      },
+      "get": {
+        "description": "Return a project with its data.",
+        "operationId": "get_project_api_projects__project_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "minimum": 1,
+              "title": "Project Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Project"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "The user has no project with this id"
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "The request cannot be carried out; `data.code` says why"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "The server or the Minecraft server failed"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Get Project",
+        "tags": [
+          "projects"
+        ]
+      },
+      "patch": {
+        "description": "Rename a project and/or replace its data. New data must be of the project's language.\n\nNew data comes with the ``revision`` it was made from; when the project has changed\nsince, it is refused with 409 ``project_changed``. The answer has the new revision.",
+        "operationId": "update_project_api_projects__project_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "minimum": 1,
+              "title": "Project Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProjectUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Project"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "The user has no project with this id"
+          },
+          "409": {
+            "description": "`data.code` = `name_taken`: the name is taken; `too_many_projects`: the limit is reached; `project_changed`: the project was saved from elsewhere since `revision`"
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "The request cannot be carried out; `data.code` says why"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "The server or the Minecraft server failed"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Update Project",
+        "tags": [
+          "projects"
+        ]
+      }
+    }
+  }
+}
