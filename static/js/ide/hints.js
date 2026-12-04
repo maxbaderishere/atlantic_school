@@ -2,7 +2,7 @@
 // Python and turns the answers of completion.js into Monaco's types.
 // Texts are markdown with isTrusted: false and no HTML: nothing in them runs or renders as markup.
 
-import { analyze, hoverFor, signatureAt, suggest } from "./completion.js";
+import { hoverAt, signatureAt, suggest } from "./completion.js";
 
 /** @typedef {import("../shared/locale.js").Locale} Locale */
 
@@ -27,6 +27,7 @@ export function registerHints(monaco, { locale, sources }) {
     keyword: CompletionItemKind.Keyword,
     snippet: CompletionItemKind.Snippet,
     value: CompletionItemKind.EnumMember,
+    module: CompletionItemKind.Module,
   };
 
   const completion = monaco.languages.registerCompletionItemProvider(LANGUAGE, {
@@ -83,11 +84,9 @@ export function registerHints(monaco, { locale, sources }) {
       if (!word) {
         return null;
       }
+      // What precedes the word matters: wall.place is not mc's place, mc.world.place is
       const start = { lineNumber: position.lineNumber, column: word.startColumn };
-      const context = analyze(textBefore(model, start));
-      // "x.place" is not mc's place, unless x is mc; strings and comments have no names
-      const isName = context.kind === "name" || (context.kind === "member" && context.object === "mc");
-      const text = isName ? hoverFor(word.word, locale) : null;
+      const text = hoverAt(textBefore(model, start), word.word, locale);
       if (!text) {
         return null;
       }

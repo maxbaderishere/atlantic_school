@@ -4,11 +4,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { analyze, documentWords, hoverFor, signatureAt, suggest } from "../../../static/js/ide/completion.js";
+import { analyze, documentWords, hoverAt, hoverFor, signatureAt, suggest } from "../../../static/js/ide/completion.js";
 import { registerHints } from "../../../static/js/ide/hints.js";
 import { MC_CLASSES, MC_FUNCTIONS } from "../../../static/js/ide/mc-api.js";
 import {
-  BUILTIN_DOCS, BUILTIN_SIGNATURES, MC_DOCS, SNIPPETS, SNIPPET_DOCS,
+  BUILTIN_DOCS, BUILTIN_SIGNATURES, MC_DOCS, MC_MODULE_DOCS, SNIPPETS, SNIPPET_DOCS,
 } from "../../../static/js/ide/mc-docs.js";
 import { LOCALES } from "../../../static/js/shared/locale.js";
 
@@ -32,6 +32,8 @@ test("every mc name, argument and class member has a text in every language", ()
     }
     assert.deepEqual(Object.keys(BUILTIN_DOCS[locale]).sort(), Object.keys(BUILTIN_SIGNATURES).sort(), locale);
     assert.deepEqual(Object.keys(SNIPPET_DOCS[locale]).sort(), Object.keys(SNIPPETS).sort(), locale);
+    const modules = new Set([...MC_FUNCTIONS, ...MC_CLASSES].map((item) => item.module));
+    assert.deepEqual(Object.keys(MC_MODULE_DOCS[locale]).sort(), ["mc", ...modules].sort(), `${locale}: modules`);
   }
 });
 
@@ -80,7 +82,6 @@ test("the menu: mc first, then the student's words, builtins, keywords, snippets
 });
 
 test("the menu after a dot and in strings", () => {
-  assert.deepEqual(labels(suggest("mc.", "ru")).sort(), [...MC_FUNCTIONS, ...MC_CLASSES].map((i) => i.name).sort());
   assert.deepEqual(labels(suggest("Pos.", "ru")), ["x", "y", "z", "yaw", "pitch", "unpack"]);
   assert.deepEqual(labels(suggest("MCError.", "pt-br")), ["code", "field"]);
   assert.deepEqual(suggest("wall.", "ru"), [], "a variable's type is unknown here");
@@ -89,6 +90,45 @@ test("the menu after a dot and in strings", () => {
     ["replace", "destroy", "keep", "hollow", "outline"]);
   assert.deepEqual(suggest('place(1, 2, 3, "', "ru"), [], "block ids are not listed yet");
   assert.deepEqual(suggest("# pr", "ru"), []);
+});
+
+const WORLD = ["fill", "get_block", "place", "spawn_entity"];
+const MODULES = ["errors", "models", "player", "utils", "world"];
+
+test("the module tree: submodules after `from mc.`, a submodule's names after it", () => {
+  assert.deepEqual(labels(suggest("from mc.", "ru")), MODULES);
+  assert.deepEqual(labels(suggest("from mc.wo", "ru")), MODULES);
+  assert.deepEqual(labels(suggest("import os, mc.", "ru")), MODULES);
+  assert.deepEqual(labels(suggest("from ", "ru")), ["mc"]);
+  assert.equal(suggest("from mc.", "ru")[0].kind, "module");
+  assert.deepEqual(labels(suggest("from mc.world import ", "ru")), WORLD);
+  assert.deepEqual(labels(suggest("from mc.world import (place,\n    ", "ru")), WORLD);
+  assert.deepEqual(labels(suggest("mc.world.", "ru")), WORLD);
+  assert.deepEqual(labels(suggest("mc.player.", "ru")), ["get_player_pos", "message", "teleport"]);
+  assert.deepEqual(labels(suggest("mc.models.Pos.", "ru")), ["x", "y", "z", "yaw", "pitch", "unpack"]);
+  assert.deepEqual(suggest("mc.nothing.", "ru"), []);
+  assert.deepEqual(suggest("world.", "ru"), [], "world is not imported");
+  // mc/__init__.py imports every name, so mc.fill is right too: submodules first, then names
+  const mc = labels(suggest("mc.", "ru"));
+  assert.deepEqual(mc.slice(0, MODULES.length), MODULES);
+  assert.deepEqual(mc.slice(MODULES.length).sort(), [...MC_FUNCTIONS, ...MC_CLASSES].map((i) => i.name).sort());
+  assert.deepEqual(labels(suggest("from mc import ", "ru")), mc);
+});
+
+test("the student's names for mc modules", () => {
+  assert.deepEqual(labels(suggest("from mc import world as w\nw.", "ru")), WORLD);
+  assert.deepEqual(labels(suggest("from mc import place, world\nworld.", "ru")), WORLD);
+  assert.deepEqual(labels(suggest("import mc.world as w\nw.", "ru")), WORLD);
+  assert.deepEqual(labels(suggest("import mc as m\nm.player.", "ru")), ["get_player_pos", "message", "teleport"]);
+  assert.equal(signatureAt("mc.world.place(1, ", "ru").activeParam, 1);
+  assert.equal(signatureAt("import mc.world as w\nw.fill(1, 2, ", "ru").activeParam, 2);
+  assert.equal(signatureAt("mc.player.place(", "ru"), null, "place is not in player");
+  assert.match(hoverAt("mc.", "world", "ru"), /Мир: блоки/);
+  assert.match(hoverAt("mc.world.", "place", "ru"), /Ставит блок/);
+  assert.equal(hoverAt("mc.player.", "place", "ru"), null);
+  assert.equal(hoverAt("wall.", "place", "ru"), null);
+  assert.match(hoverAt("from mc.world import ", "fill", "ru"), /^```python\nfill\(/);
+  assert.match(hoverAt("from ", "mc", "pt-br"), /Módulo do Minecraft/);
 });
 
 test("the signature in a call: the argument being typed is marked", () => {

@@ -103,6 +103,13 @@ Jedi работает не в `py-worker.js`, а в своём `static/js/worker
 5. ✅ **Варианты строк:** `place(..., "` и `mode="` → `replace`, `destroy`, `keep`.
 6. ✅ Тесты `node --test`, включая провайдеры на подменённом Monaco.
 
+7. ✅ **Дерево модулей** (замечание Максима): `from mc.` и `import mc.` → подмодули (`errors`, `models`,
+   `player`, `utils`, `world`); `mc.world.` и `from mc.world import` → только имена `world`;
+   `mc.` → подмодули, а за ними все имена (так и в Python: `mc/__init__.py` импортирует их все,
+   `mc.fill(...)` работает). Учитываются имена ученика: `from mc import world as w`,
+   `import mc.world as w`, `import mc as m`. Подсказка сигнатуры и описание при наведении тоже
+   идут по дереву: `mc.player.place(` — не `place` из `world`.
+
 Ограничение статики: после точки у переменной (`wall.`, `get_player_pos().`) меню пустое — тип
 знает только Jedi. Известны только `mc.`, `Pos.`, `MCError.`.
 

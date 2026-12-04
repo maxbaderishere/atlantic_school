@@ -4,8 +4,14 @@
 // This is the static layer (docs/PLAN_ide_hints.md, phase 1): it knows the mc module (mc-api.js),
 // common builtins, keywords, snippets and the words of the student's files. It does not know
 // types: what follows "pos." for a variable comes from Jedi (phase 2).
+//
+// The module tree is kept: "from mc." offers the submodules, "mc.world." and "from mc.world import"
+// the names of world. "mc." offers the submodules and every name, as Python does: mc/__init__.py
+// imports all of them.
 
-import { BUILTIN_DOCS, BUILTIN_SIGNATURES, KEYWORDS, MC_DOCS, SNIPPETS, SNIPPET_DOCS } from "./mc-docs.js";
+import {
+  BUILTIN_DOCS, BUILTIN_SIGNATURES, KEYWORDS, MC_DOCS, MC_MODULE_DOCS, SNIPPETS, SNIPPET_DOCS,
+} from "./mc-docs.js";
 import { MC_CLASSES, MC_FUNCTIONS } from "./mc-api.js";
 
 /** @typedef {import("../shared/locale.js").Locale} Locale */
@@ -21,17 +27,19 @@ import { MC_CLASSES, MC_FUNCTIONS } from "./mc-api.js";
 
 /**
  * @typedef {object} CodeContext What the cursor is in.
- * @property {"name" | "member" | "string" | "comment"} kind
+ * @property {"name" | "member" | "string" | "comment" | "module" | "import"} kind
+ *   "module": a module name after `import` or `from`; "import": a name after `from <module> import`.
  * @property {string} prefix Typed part of the word or, in a string, of the text.
- * @property {string | null} object For "member": the name before the dot, such as "mc"; null when
- *   a call, an index or a string is (get_player_pos().), whose type only Jedi knows.
+ * @property {string | null} object "member": the name before the dot, such as "mc" or "mc.world";
+ *   null when a call, an index or a string is (get_player_pos().), whose type only Jedi knows.
+ *   "module": the package typed so far, "" or "mc". "import": the module, such as "mc.world".
  * @property {CallFrame | null} call The innermost open call, if the cursor is in its brackets.
  */
 
 /**
  * @typedef {object} Suggestion
  * @property {string} label
- * @property {"function" | "class" | "field" | "method" | "variable" | "keyword" | "snippet" | "value"} kind
+ * @property {"function" | "class" | "field" | "method" | "variable" | "keyword" | "snippet" | "value" | "module"} kind
  * @property {string} [detail] Shown next to the label: a signature or the snippet's purpose.
  * @property {string} [documentation] Markdown.
  * @property {string} [insertText] When it differs from the label.
@@ -56,12 +64,25 @@ const MEMBER = /([\p{L}_][\p{L}\p{N}_]*(?:\.[\p{L}_][\p{L}\p{N}_]*)*)\s*\.\s*([\
 /** A dot after a call, an index or a string: "get_player_pos().", "names[0].", '"a".' */
 const AFTER_DOT = /[)\]}"'\p{L}\p{N}_]\s*\.\s*([\p{L}_][\p{L}\p{N}_]*)?$/u;
 const STRING_PREFIXES = /^[rRbBuUfF]{0,2}$/;
+/** `import a, mc.wo` and `from mc.wo`: the dotted name being typed, split at its last dot. */
+const IMPORT_MODULE = /^[ \t]*import[ \t]+(?:[\p{L}\p{N}_.]+(?:[ \t]+as[ \t]+[\p{L}\p{N}_]+)?[ \t]*,[ \t]*)*((?:[\p{L}_][\p{L}\p{N}_]*\.)*)([\p{L}_][\p{L}\p{N}_]*)?$/u;
+const FROM_MODULE = /^[ \t]*from[ \t]+((?:[\p{L}_][\p{L}\p{N}_]*\.)*)([\p{L}_][\p{L}\p{N}_]*)?$/u;
+/** `from mc.world import pl` or `from mc import (place,\n wa`: the module and the name being typed. */
+const FROM_IMPORT = /(?:^|\n)[ \t]*from[ \t]+([\p{L}\p{N}_.]+)[ \t]+import[ \t]+(?:\([^)]*|[^\n(]*)$/u;
+/** How far back a `from ... import (` may start. */
+const IMPORT_LOOKBACK = 2000;
+/** The student's own names for mc and its submodules: `import mc.world as w`, `from mc import world`. */
+const IMPORT_AS = /^[ \t]*import[ \t]+(mc(?:\.[\p{L}_][\p{L}\p{N}_]*)?)[ \t]+as[ \t]+([\p{L}_][\p{L}\p{N}_]*)/gmu;
+const FROM_MC_IMPORT = /^[ \t]*from[ \t]+mc[ \t]+import[ \t]+\(?([^)\n#]*)/gmu;
 
 /** Menu order: lower sorts first. */
 const ORDER = Object.freeze({ mc: "0", word: "1", snippet: "2", builtin: "3", keyword: "4" });
 
 const FUNCTIONS = new Map(MC_FUNCTIONS.map((fn) => [fn.name, fn]));
 const CLASSES = new Map(MC_CLASSES.map((cls) => [cls.name, cls]));
+/** Submodules of mc, such as "world", in alphabetical order. */
+const MODULES = [...new Set([...MC_FUNCTIONS, ...MC_CLASSES].map((item) => item.module))].sort();
+const PACKAGE = "mc";
 
 /**
  * Reads the code before the cursor: in a comment, in a string, after a dot, in a call's brackets.
@@ -140,6 +161,14 @@ export function analyze(before) {
   }
 
   const line = lastLine(before);
+  const fromImport = FROM_IMPORT.exec(before.slice(-IMPORT_LOOKBACK));
+  if (fromImport) {
+    return { kind: "import", prefix: TRAILING_WORD.exec(line)[0], object: fromImport[1], call: null };
+  }
+  const moduleName = IMPORT_MODULE.exec(line) ?? FROM_MODULE.exec(line);
+  if (moduleName) {
+    return { kind: "module", prefix: moduleName[2] ?? "", object: moduleName[1].slice(0, -1), call: null };
+  }
   const member = MEMBER.exec(line);
   if (member) {
     return { kind: "member", prefix: member[2] ?? "", object: member[1], call: top(stack) };
@@ -200,8 +229,18 @@ export function suggest(before, locale, sources = []) {
       label: option, kind: "value", sortText: ORDER.mc, detail: context.call.name,
     }));
   }
+  if (context.kind === "module") {
+    if (context.object === "") {
+      return [packageSuggestion(locale)];
+    }
+    return context.object === PACKAGE ? moduleSuggestions(locale) : [];
+  }
+  if (context.kind === "import") {
+    return namesOf(resolve(context.object, ""), locale);
+  }
   if (context.kind === "member") {
-    return context.object === "mc" ? mcSuggestions(locale) : membersOf(context.object, locale);
+    const target = context.object && resolve(context.object, before);
+    return target ? namesOf(target, locale) : [];
   }
   const known = new Set();
   const items = [];
@@ -212,7 +251,7 @@ export function suggest(before, locale, sources = []) {
     }
   };
   mcSuggestions(locale).forEach(add);
-  add({ label: "mc", kind: "variable", sortText: ORDER.mc, detail: "module mc" });
+  add(packageSuggestion(locale));
   for (const name of Object.keys(BUILTIN_SIGNATURES)) {
     add({
       label: name, kind: "function", sortText: ORDER.builtin,
@@ -235,16 +274,113 @@ export function suggest(before, locale, sources = []) {
 }
 
 /**
- * @param {Locale} locale
- * @returns {Suggestion[]} Every function and class of mc.
+ * @typedef {{ kind: "package" } | { kind: "module", name: string } | { kind: "class", name: string }} Target
+ *   What a dotted name in the code is: mc itself, one of its submodules or one of its classes.
  */
-function mcSuggestions(locale) {
+
+/**
+ * What a dotted name stands for, through the student's imports: "mc", "mc.world", "world" after
+ * `from mc import world`, "w" after `import mc.world as w`, "Pos".
+ * @param {string} object
+ * @param {string} code The file's text, for its imports.
+ * @returns {Target | null}
+ */
+function resolve(object, code) {
+  const aliases = moduleAliases(code);
+  const [head, ...rest] = object.split(".");
+  const start = aliases.get(head) ?? (head === PACKAGE ? PACKAGE : null);
+  if (start === null) {
+    return CLASSES.has(object) ? { kind: "class", name: object } : null;
+  }
+  const path = [start, ...rest].join(".");
+  if (path === PACKAGE) {
+    return { kind: "package" };
+  }
+  const [, module, name, more] = path.split(".");
+  if (!MODULES.includes(module) || more !== undefined) {
+    return null;
+  }
+  if (name === undefined) {
+    return { kind: "module", name: module };
+  }
+  return CLASSES.has(name) ? { kind: "class", name } : null; // mc.models.Pos.
+}
+
+/**
+ * @param {string} code
+ * @returns {Map<string, string>} Name in the code -> "mc" or "mc.<submodule>".
+ */
+function moduleAliases(code) {
+  const aliases = new Map();
+  for (const [, module, alias] of code.matchAll(IMPORT_AS)) {
+    aliases.set(alias, module);
+  }
+  for (const [, names] of code.matchAll(FROM_MC_IMPORT)) {
+    for (const part of names.split(",")) {
+      const [name, alias] = part.trim().split(/\s+as\s+/);
+      if (MODULES.includes(name)) {
+        aliases.set(alias ?? name, `${PACKAGE}.${name}`);
+      }
+    }
+  }
+  return aliases;
+}
+
+/**
+ * What can follow a dot or `import` after a target.
+ * @param {Target | null} target
+ * @param {Locale} locale
+ * @returns {Suggestion[]}
+ */
+function namesOf(target, locale) {
+  if (target?.kind === "package") {
+    return [...moduleSuggestions(locale), ...mcSuggestions(locale)];
+  }
+  if (target?.kind === "module") {
+    return mcSuggestions(locale, target.name);
+  }
+  if (target?.kind === "class") {
+    return membersOf(target.name, locale);
+  }
+  return [];
+}
+
+/** @param {Locale} locale @returns {Suggestion} The mc package itself. */
+function packageSuggestion(locale) {
+  return { label: PACKAGE, kind: "module", sortText: ORDER.mc, detail: PACKAGE, documentation: MC_MODULE_DOCS[locale].mc };
+}
+
+/** @param {Locale} locale @returns {Suggestion[]} The submodules of mc, before its names. */
+function moduleSuggestions(locale) {
+  return MODULES.map((module) => ({
+    label: module, kind: "module", sortText: `${ORDER.mc}0`, detail: `${PACKAGE}.${module}`,
+    documentation: moduleDoc(module, locale),
+  }));
+}
+
+/**
+ * @param {string} module
+ * @param {Locale} locale
+ * @returns {string} Markdown: what the submodule is for and its names.
+ */
+function moduleDoc(module, locale) {
+  const names = [...MC_FUNCTIONS, ...MC_CLASSES].filter((item) => item.module === module).map((item) => `\`${item.name}\``);
+  return `${MC_MODULE_DOCS[locale][module]}\n\n${names.join(", ")}`;
+}
+
+/**
+ * @param {Locale} locale
+ * @param {string} [module] Only the names of this submodule; every name of mc when omitted.
+ * @returns {Suggestion[]} Functions and classes of mc.
+ */
+function mcSuggestions(locale, module) {
+  const inModule = (item) => module === undefined || item.module === module;
   return [
-    ...MC_FUNCTIONS.map((fn) => ({
+    ...MC_FUNCTIONS.filter(inModule).map((fn) => ({
       label: fn.name, kind: "function", sortText: ORDER.mc,
       detail: signatureLabel(fn.name, fn.params, fn.returns), documentation: describe(fn.name, fn.params, locale),
     })),
-    ...MC_CLASSES.map((cls) => ({
+    ...MC_CLASSES.filter(inModule).map((cls) => ({
       label: cls.name, kind: "class", sortText: ORDER.mc,
       detail: signatureLabel(cls.name, cls.params), documentation: describe(cls.name, cls.params, locale),
     })),
@@ -290,11 +426,39 @@ function optionsFor(call) {
  * @returns {McParam | undefined} The mc argument being typed.
  */
 function paramOf(call) {
-  const fn = (call.object === null || call.object === "mc") ? FUNCTIONS.get(call.name) : undefined;
+  const fn = mcCallee(call, "");
   if (!fn) {
     return undefined;
   }
   return call.keyword ? fn.params.find((param) => param.name === call.keyword) : fn.params[call.argIndex];
+}
+
+/**
+ * The mc function or class a call is to: place(, mc.place(, mc.world.place(, w.place( after
+ * `import mc.world as w`. Not wall.place( and not mc.player.place(.
+ * @param {CallFrame} call
+ * @param {string} code The file's text, for its imports.
+ * @returns {import("./mc-api.js").McFunction | import("./mc-api.js").McClass | undefined}
+ */
+function mcCallee(call, code) {
+  return mcItem(call.name, call.object, code);
+}
+
+/**
+ * @param {string} name
+ * @param {string | null} object What the name follows a dot of; null for a bare name.
+ * @param {string} code
+ */
+function mcItem(name, object, code) {
+  const item = FUNCTIONS.get(name) ?? CLASSES.get(name);
+  if (!item || object === null) {
+    return item; // a bare name: the prelude ran `from mc import *`
+  }
+  const target = resolve(object, code);
+  if (target?.kind === "package" || (target?.kind === "module" && target.name === item.module)) {
+    return item;
+  }
+  return undefined;
 }
 
 /**
@@ -305,10 +469,10 @@ function paramOf(call) {
  */
 export function signatureAt(before, locale) {
   const { call } = analyze(before);
-  if (!call || (call.object !== null && call.object !== "mc")) {
+  if (!call) {
     return null;
   }
-  const fn = FUNCTIONS.get(call.name) ?? CLASSES.get(call.name);
+  const fn = mcCallee(call, before);
   if (fn) {
     const docs = MC_DOCS[locale][fn.name];
     const label = signatureLabel(fn.name, fn.params, fn.returns);
@@ -330,6 +494,46 @@ export function signatureAt(before, locale) {
     };
   }
   return null;
+}
+
+/**
+ * What hovering a word shows, with what comes before it: "place" in wall.place is not mc's.
+ * @param {string} before Text of the file up to the start of the word.
+ * @param {string} name The whole word.
+ * @param {Locale} locale
+ * @returns {string | null} Markdown, or null when there is nothing to say.
+ */
+export function hoverAt(before, name, locale) {
+  const context = analyze(before);
+  if (context.kind === "name") {
+    return hoverFor(name, locale);
+  }
+  if (context.kind === "member" && context.object !== null) {
+    const target = resolve(context.object, before);
+    if (target?.kind === "package" && MODULES.includes(name)) {
+      return moduleHover(name, locale);
+    }
+    return mcItem(name, context.object, before) ? hoverFor(name, locale) : null;
+  }
+  if (context.kind === "module") {
+    if (context.object === "" && name === PACKAGE) {
+      return MC_MODULE_DOCS[locale].mc;
+    }
+    return context.object === PACKAGE && MODULES.includes(name) ? moduleHover(name, locale) : null;
+  }
+  if (context.kind === "import") {
+    const target = resolve(context.object, "");
+    if (target?.kind === "package" && MODULES.includes(name)) {
+      return moduleHover(name, locale);
+    }
+    return mcItem(name, context.object, "") ? hoverFor(name, locale) : null;
+  }
+  return null;
+}
+
+/** @param {string} module @param {Locale} locale */
+function moduleHover(module, locale) {
+  return "```python\nmc." + module + "\n```\n\n" + moduleDoc(module, locale);
 }
 
 /**

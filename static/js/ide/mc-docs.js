@@ -153,6 +153,29 @@ export const MC_DOCS = Object.freeze({
   },
 });
 
+/**
+ * The mc package and its submodules, as `import` and the dot show them.
+ * @type {Readonly<Record<Locale, Record<string, string>>>}
+ */
+export const MC_MODULE_DOCS = Object.freeze({
+  ru: {
+    mc: "Модуль Minecraft. Его функции уже доступны без import: place, fill, teleport…",
+    errors: "Ошибки Minecraft.",
+    models: "Значения, которые возвращают функции.",
+    player: "Твой игрок: где он, телепорт, сообщения в чат.",
+    utils: "Помощники, которые не обращаются к миру.",
+    world: "Мир: блоки и существа.",
+  },
+  "pt-br": {
+    mc: "Módulo do Minecraft. As funções dele já funcionam sem import: place, fill, teleport…",
+    errors: "Erros do Minecraft.",
+    models: "Valores que as funções devolvem.",
+    player: "O seu jogador: onde ele está, teleporte, mensagens no chat.",
+    utils: "Ajudantes que não mexem no mundo.",
+    world: "O mundo: blocos e criaturas.",
+  },
+});
+
 /** Python builtins a student meets first, with a signature to show; the rest come from Jedi. */
 export const BUILTIN_SIGNATURES = Object.freeze({
   print: "print(*values, sep=' ', end='\\n')",
