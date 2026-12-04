@@ -1,0 +1,45 @@
+"""The React front end (``web/``), built into ``web/dist``, served under ``/next/`` next to the old pages.
+
+Phase 7 of ``docs/PLAN_react_migration.md`` moves it to ``/``. A file of the build is served as is;
+any other path is a page of the app, which its router draws, so it gets ``index.html``.
+Files under ``assets/`` have a hash in their names: they never change and are cached for good.
+``index.html`` gets ``Cache-Control: no-cache`` from the isolation middleware, so a new build is
+picked up on the next load.
+"""
+
+from pathlib import Path
+
+from fastapi import APIRouter, HTTPException, status
+from fastapi.responses import FileResponse, RedirectResponse
+
+WEB_DIST = Path(__file__).resolve().parents[2] / "web" / "dist"
+"""The build of ``web/`` (``npm run build``); in Docker, built in the image."""
+
+WEB_PREFIX = "/next"
+
+IMMUTABLE = "public, max-age=31536000, immutable"
+"""Cache-Control of hashed build files."""
+
+web_router = APIRouter(tags=["frontend"])
+
+
+@web_router.get(WEB_PREFIX, include_in_schema=False)
+async def web_root() -> RedirectResponse:
+    """The app's paths are below ``/next/``."""
+    return RedirectResponse(f"{WEB_PREFIX}/", status_code=status.HTTP_308_PERMANENT_REDIRECT)
+
+
+@web_router.get(WEB_PREFIX + "/{path:path}", include_in_schema=False)
+async def web_app(path: str) -> FileResponse:
+    """A file of the build, or ``index.html`` for a page of the app."""
+    dist = WEB_DIST.resolve()
+    index = dist / "index.html"
+    if not index.is_file():
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "The React front end is not built: npm run build in web/")
+    file = (dist / path).resolve()
+    if path and file.is_file() and file.is_relative_to(dist):
+        headers = {"Cache-Control": IMMUTABLE} if file.relative_to(dist).parts[0] == "assets" else None
+        return FileResponse(file, headers=headers)
+    if path.startswith("assets/"):
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "No such file in the build")
+    return FileResponse(index)

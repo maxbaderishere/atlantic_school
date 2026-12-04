@@ -16,11 +16,13 @@ from app.infrastructure.login_guard import LoginGuard
 from app.infrastructure.mc_client import McClient
 from app.infrastructure.queue_limiter import RedisQueueLimiter
 from app.middleware.isolation import IsolationMiddleware
+from app.openapi_spec import install as install_valid_openapi
 from app.routers.assets_router import assets_router
 from app.routers.auth_router import auth_router
 from app.routers.commands_router import commands_router
 from app.routers.frontend_router import STATIC_DIR, frontend_router
 from app.routers.projects_router import projects_router
+from app.routers.web_router import web_router
 from app.schemas.errors import ERROR_RESPONSES
 from app.services.dispatcher import CommandDispatcher
 from app.services.player import PlayerService
@@ -81,6 +83,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 app = FastAPI(lifespan=lifespan, swagger_ui_parameters={"persistAuthorization": True}, responses=ERROR_RESPONSES)
 app.add_middleware(IsolationMiddleware)
 register_exception_handlers(app)
+install_valid_openapi(app)
 
 
 app.include_router(router=auth_router)
@@ -88,5 +91,6 @@ app.include_router(router=commands_router)
 app.include_router(router=projects_router)
 app.include_router(router=frontend_router)
 app.include_router(router=assets_router)
+app.include_router(router=web_router)
 # After the routers: the mount must not shadow them
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")

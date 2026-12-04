@@ -1,3 +1,11 @@
+# The React front end (web/): built here, only its dist/ goes into the image
+FROM node:24-slim AS web
+WORKDIR /web
+COPY web/package.json web/package-lock.json ./
+RUN npm ci
+COPY web ./
+RUN npm run build
+
 FROM python:3.14-slim
 
 COPY --from=ghcr.io/astral-sh/uv:latest /uv /bin/uv
@@ -21,6 +29,7 @@ COPY migrations ./migrations
 # mc manifest from pylib/ when it starts (app/assets)
 COPY static ./static
 COPY pylib ./pylib
+COPY --from=web /web/dist ./web/dist
 
 ENV PATH="/app/.venv/bin:$PATH"
 

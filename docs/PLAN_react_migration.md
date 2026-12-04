@@ -118,14 +118,16 @@ web/
 4. ✅ Поведение API не меняется (проверяют существующие тесты). В OpenAPI вместо стандартного `422` теперь `4XX` с `ErrorResult`: это и есть фактический ответ (`_validation`).
 5. ✅ Подсказки `mc` без захардкоженного списка: раздел выше. `CLAUDE.md` обновлён (команды и рецепт «Новая команда»).
 
-## Фаза 2. Каркас `web/` ⬜
+## Фаза 2. Каркас `web/` ✅ (2026-12-04)
 
-1. Vite + React + TS strict, ESLint (typescript-eslint, react-hooks), Prettier, Vitest. Корневой `package.json` переезжает в `web/` (или становится workspace — решить на месте, спросить).
-2. `vite.config.ts`: `server.proxy` для `/api` и `/static` на `localhost:8000`; заголовки COOP `same-origin` / COEP `require-corp` в `server.headers` и `preview.headers`.
-3. npm-скрипты: `dev`, `build`, `test`, `test:update`, `typecheck`, `lint`, `gen` (openapi + `openapi-typescript`).
-4. FastAPI: раздаёт `web/dist` (ассеты с хэшами + `index.html` на маршруты SPA). До переключения новый фронт живёт под префиксом `/next/*`, старые страницы не трогаются. Тест в `test_pages.py`.
-5. `Dockerfile`: стадия `node:22` собирает `web/dist`, финальный образ копирует только `dist`.
-6. Пустое приложение открывается на `/next/`, `crossOriginIsolated === true` в dev и в Docker.
+1. ✅ Vite 8 + React 19 + TS 5.9 strict, react-router 8, ESLint 10 (typescript-eslint, react-hooks, запрет `dangerouslySetInnerHTML`), Prettier, Vitest 5 + Testing Library. **Свой `web/package.json`**, корневой `package.json` остаётся для старых тестов до фазы 3. TypeScript 5.9, а не 7: typescript-eslint и openapi-typescript пока не поддерживают версии новее 6.0.
+2. ✅ `vite.config.ts`: `base` `/next/`, прокси `/api`, `/static`, `/docs`, `/openapi.json` на `:8000` (или `MCIDE_API`), COOP/COEP в `server.headers` и `preview.headers`. Проверено curl-ом на dev-сервере.
+3. ✅ npm-скрипты: `dev`, `build`, `preview`, `test`, `test:update`, `typecheck`, `lint`, `format`, `format:check`, `gen` (= `gen:spec` бэкенда + `gen:types`). Vitest запускается через `scripts/vitest.mjs`: на Windows из `c:\...` он грузил себя дважды. Тест `tests/api-schema.test.ts` падает, если `schema.ts` устарел.
+4. ✅ FastAPI отдаёт `web/dist` по `/next/*` (`app/routers/web_router.py`): файлы сборки, `assets/*` с `immutable`, остальные пути — `index.html`. Тесты — `tests/test_web.py`.
+5. ✅ `Dockerfile`: стадия `node:24-slim` (`npm ci && npm run build`), в образ попадает только `dist`. Образ собран.
+6. ✅ Заглушка `StatusPage` на `/next/` показывает `crossOriginIsolated`. Заголовки COOP/COEP проверены curl-ом на uvicorn и на Vite. В браузере стоит один раз открыть `/next/` и увидеть «да».
+
+Попутно: схема OpenAPI была невалидной. Pydantic пишет вложенный union команд с объектами в `discriminator.mapping`, на этом падал генератор типов. `app/openapi_spec.install()` убирает такие `mapping` и в `/openapi.json`, и в выгрузке; тест есть.
 
 ## Фаза 3. Ядро без React → `web/src/core/` (TS) ⬜
 

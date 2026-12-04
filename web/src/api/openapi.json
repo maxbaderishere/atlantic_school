@@ -1458,54 +1458,6 @@
               },
               "schema": {
                 "discriminator": {
-                  "mapping": {
-                    "player": {
-                      "discriminator": {
-                        "mapping": {
-                          "message": "#/components/schemas/Message",
-                          "position": "#/components/schemas/Position",
-                          "teleport": "#/components/schemas/Teleport"
-                        },
-                        "propertyName": "name"
-                      },
-                      "oneOf": [
-                        {
-                          "$ref": "#/components/schemas/Position"
-                        },
-                        {
-                          "$ref": "#/components/schemas/Teleport"
-                        },
-                        {
-                          "$ref": "#/components/schemas/Message"
-                        }
-                      ]
-                    },
-                    "world": {
-                      "discriminator": {
-                        "mapping": {
-                          "fill": "#/components/schemas/Fill",
-                          "get_block": "#/components/schemas/GetBlock",
-                          "place": "#/components/schemas/Place",
-                          "spawn_entity": "#/components/schemas/SpawnEntity"
-                        },
-                        "propertyName": "name"
-                      },
-                      "oneOf": [
-                        {
-                          "$ref": "#/components/schemas/Place"
-                        },
-                        {
-                          "$ref": "#/components/schemas/Fill"
-                        },
-                        {
-                          "$ref": "#/components/schemas/GetBlock"
-                        },
-                        {
-                          "$ref": "#/components/schemas/SpawnEntity"
-                        }
-                      ]
-                    }
-                  },
                   "propertyName": "type"
                 },
                 "oneOf": [

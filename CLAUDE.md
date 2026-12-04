@@ -9,6 +9,7 @@
 - **Бэкенд:** Python 3.14, FastAPI, Pydantic v2 + pydantic-settings, PyJWT, redis-py (asyncio), `websockets`; зависимости через `uv`.
 - **Плагин McIde:** Java 21, Paper API 1.21.4, Java-WebSocket (перепакован через shadow), Gradle; тесты на JUnit 5 + MockBukkit 4.45.x (последняя линия на paper-api 1.21.4, не обновлять выше без обновления сервера).
 - **IDE:** без сборки, ES-модули в `static/js/`; Pyodide, Monaco и Blockly 13 с jsDelivr. Тесты фронтенда — `node --test` (Node 22+), Blockly из npm той же версии (`package.json` ↔ `BLOCKLY_VERSION` в `static/js/config.js`).
+- **Новый фронт** (`web/`, переезд по `docs/PLAN_react_migration.md`): Vite 8 + React 19 + TypeScript 5.9 strict, react-router 8, Vitest 5 + Testing Library, ESLint + Prettier. Типы API — `openapi-typescript` из `web/src/api/openapi.json`. Сборку `web/dist` FastAPI отдаёт по `/next/*` (`app/routers/web_router.py`), пока старые страницы не заменены.
 - **McConstructor** (`/blocks`): блочный язык на Blockly. Блоки → Python → тот же воркер и модуль `mc`, бэкенд о блоках не знает.
 - **Инфраструктура:** `docker-compose.yml`: `mc` (`itzg/minecraft-server`, Paper 1.21.4, offline-mode, LuckPerms), `api`, `redis`.
 
@@ -59,6 +60,8 @@ static/                 home.html, blocks.html, ide.html, login.html, css, js/ (
 tests/                  pytest: ручка, токены, лимитер, McClient, CLI, страницы
 tests/js/               node --test: примеры блоков, снапшоты программ, контрактный тест реестра, run.test.js
                         (блоки → Python → настоящий pylib/mc с подменённым сервером), ошибки, проекты, тексты
+web/                    React-фронт: src/api (openapi.json, schema.ts — генерируются, types.ts), src/features, tests (Vitest);
+                        scripts/vitest.mjs — запуск vitest (Windows: регистр буквы диска)
 plugin/                 McIde: server/, tasks/, actions/<type>/, workspace/, protocol/; тесты в src/test
 docs/                   PLAN.md, architecture.md, adding-a-block.md, mc-ide-summaries.md
 mc/                     данные сервера в Docker — не трогать, не в git
@@ -74,6 +77,8 @@ uv sync                                     # зависимости бэкен�
 
 uv run pytest                               # тесты API
 npm install && npm test                     # тесты блоков McConstructor; npm run test:update — обновить снапшоты
+cd web && npm install                       # новый фронт: npm run dev (http://localhost:5173/next/, API с :8000 или MCIDE_API),
+                                            # npm test, npm run typecheck, npm run lint, npm run build, npm run gen (типы API)
 cd plugin && ./gradlew build                # сборка плагина + тесты (JDK 21+); или в Docker, см. plugin/README.md
 
 docker compose up -d                        # mc + api + redis + db (api сам применяет миграции)
@@ -85,7 +90,7 @@ uv run uvicorn main:app --reload            # IDE на http://localhost:8000/; m
 uv run alembic upgrade head                 # миграции на локальной БД (db в Docker)
 uv run python -m app.cli create-user --username maks --nick Steve   # пароль спросит дважды
 uv run alembic revision --autogenerate -m "..."   # новая миграция после правки app/db/models.py
-uv run python -m app.openapi_spec             # web/src/api/openapi.json после правки API (тест напомнит)
+cd web && npm run gen                       # после правки API: openapi.json (бэкенд) + schema.ts (тесты напомнят)
 ```
 
 ## Соглашения
@@ -96,7 +101,7 @@ uv run python -m app.openapi_spec             # web/src/api/openapi.json пос�
   1. Плагин: класс `Action` в `plugin/.../actions/<type>/`. Его `start(Args)` возвращает `Task`: `Task.instant(...)` или свой многошаговый `Task`. Зарегистрировать в `ActionRegistry.defaults()` под `"<type>.<name>"`.
   2. API: `<Name>Args` в `app/schemas/args/<type>.py` и команда с `name: Literal["<name>"]` в `app/schemas/commands/<type>.py`, плюс в union в `__init__.py`.
   3. pylib: обёртка в `pylib/mc/<type>.py` и её имя в `__all__` (тест `test_command_wrappers.py`). Подсказки IDE увидят её сами; первая строка docstring и `Args:` — их текст, пока нет перевода в `mc-docs.js`.
-  4. `uv run python -m app.openapi_spec`.
+  4. `cd web && npm run gen`.
   5. По желанию блок McConstructor: `docs/adding-a-block.md`.
 
   Поля `args` передаются плагину как есть, поэтому имена должны совпадать.
