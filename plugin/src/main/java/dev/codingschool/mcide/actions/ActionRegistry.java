@@ -7,6 +7,7 @@ import dev.codingschool.mcide.actions.player.PlayerPositionAction;
 import dev.codingschool.mcide.actions.player.PlayerSetTimeAction;
 import dev.codingschool.mcide.actions.player.PlayerSetWeatherAction;
 import dev.codingschool.mcide.actions.player.PlayerTeleportAction;
+import dev.codingschool.mcide.actions.world.DropItemAction;
 import dev.codingschool.mcide.actions.world.FillAction;
 import dev.codingschool.mcide.actions.world.GetBlockAction;
 import dev.codingschool.mcide.actions.world.PlaceAction;
@@ -34,6 +35,7 @@ public final class ActionRegistry {
                 Map.entry("world.get_block", new GetBlockAction()),
                 Map.entry("world.spawn_entity",
                         new SpawnEntityAction(config.maxEntityNameLength(), config.forbiddenEntities())),
+                Map.entry("world.drop_item", new DropItemAction(items)),
                 Map.entry("player.position", new PlayerPositionAction()),
                 Map.entry("player.teleport", new PlayerTeleportAction()),
                 Map.entry("player.message", new PlayerMessageAction(config.maxMessageLength())),

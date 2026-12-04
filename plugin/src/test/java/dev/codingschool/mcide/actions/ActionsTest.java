@@ -13,6 +13,7 @@ import dev.codingschool.mcide.actions.player.PlayerPositionAction;
 import dev.codingschool.mcide.actions.player.PlayerSetTimeAction;
 import dev.codingschool.mcide.actions.player.PlayerSetWeatherAction;
 import dev.codingschool.mcide.actions.player.PlayerTeleportAction;
+import dev.codingschool.mcide.actions.world.DropItemAction;
 import dev.codingschool.mcide.actions.world.FillAction;
 import dev.codingschool.mcide.actions.world.GetBlockAction;
 import dev.codingschool.mcide.actions.world.PlaceAction;
@@ -347,5 +348,32 @@ class ActionsTest {
         assertEquals(ErrorCode.FORBIDDEN_ITEM, failure(give, args("{\"player\": \"Steve\", \"item\": \"zombie_spawn_egg\"}")));
         assertEquals(ErrorCode.BAD_REQUEST, failure(give, args("{\"player\": \"Steve\", \"item\": \"stone\", \"count\": 65}")));
         assertEquals(ErrorCode.BAD_REQUEST, failure(give, args("{\"player\": \"Steve\", \"item\": \"stone\", \"count\": 0}")));
+    }
+
+    @Test
+    void dropItemDropsStacksInTheCentreOfTheBlockInLocalCoordinates() throws ActionException {
+        JsonObject result = run(new DropItemAction(items()),
+                args("{\"x\": 3, \"y\": 10, \"z\": 4, \"item\": \"ender_pearl\", \"count\": 20}", new Area(100, 0, 128, 128)));
+
+        assertEquals(3, result.get("x").getAsInt());
+        assertEquals(20, result.get("count").getAsInt());
+        var dropped = world.getEntitiesByClass(org.bukkit.entity.Item.class);
+        assertEquals(2, dropped.size());  // 16 + 4: ender pearls stack by 16
+        for (org.bukkit.entity.Item item : dropped) {
+            assertEquals(103.5, item.getLocation().getX());
+            assertEquals(4.5, item.getLocation().getZ());
+        }
+    }
+
+    @Test
+    void dropItemRefusesForbiddenItemsAndPlacesOutsideTheWorld() {
+        DropItemAction drop = new DropItemAction(items());
+
+        assertEquals(ErrorCode.FORBIDDEN_ITEM, failure(drop, args("{\"x\": 0, \"y\": 10, \"z\": 0, \"item\": \"command_block\"}")));
+        assertEquals(ErrorCode.UNKNOWN_ITEM, failure(drop, args("{\"x\": 0, \"y\": 10, \"z\": 0, \"item\": \"lava\"}")));
+        assertEquals(ErrorCode.OUT_OF_WORLD, failure(drop, args("{\"x\": 0, \"y\": 9999, \"z\": 0, \"item\": \"diamond\"}")));
+        assertEquals(ErrorCode.OUT_OF_WORKSPACE, failure(drop,
+                args("{\"x\": -1, \"y\": 10, \"z\": 0, \"item\": \"diamond\"}", new Area(100, 0, 128, 128))));
+        assertTrue(world.getEntities().isEmpty());
     }
 }

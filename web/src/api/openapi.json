@@ -97,6 +97,74 @@
         "title": "CommandResult",
         "type": "object"
       },
+      "DropItem": {
+        "description": "Drop items in the centre of a block.",
+        "properties": {
+          "args": {
+            "$ref": "#/components/schemas/DropItemArgs"
+          },
+          "name": {
+            "const": "drop_item",
+            "title": "Name",
+            "type": "string"
+          },
+          "type": {
+            "const": "world",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "name",
+          "args"
+        ],
+        "title": "DropItem",
+        "type": "object"
+      },
+      "DropItemArgs": {
+        "additionalProperties": false,
+        "description": "Arguments for dropping items in the centre of a block (``world.drop_item``).\n\nThe items lie still, as if thrown there. The plugin refuses the items of\n``FORBIDDEN_ITEMS`` and every spawn egg, like ``player.give``.\n\nAttributes:\n    x: X coordinate of the block.\n    y: Y coordinate of the block.\n    z: Z coordinate of the block.\n    item: Item id, for example ``diamond`` or ``minecraft:apple``.\n    count: How many, from 1 to ``MAX_ITEM_COUNT``.",
+        "properties": {
+          "count": {
+            "default": 1,
+            "maximum": 64.0,
+            "minimum": 1.0,
+            "title": "Count",
+            "type": "integer"
+          },
+          "item": {
+            "minLength": 1,
+            "title": "Item",
+            "type": "string"
+          },
+          "world": {
+            "default": "world",
+            "title": "World",
+            "type": "string"
+          },
+          "x": {
+            "title": "X",
+            "type": "integer"
+          },
+          "y": {
+            "title": "Y",
+            "type": "integer"
+          },
+          "z": {
+            "title": "Z",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "x",
+          "y",
+          "z",
+          "item"
+        ],
+        "title": "DropItemArgs",
+        "type": "object"
+      },
       "ErrorData": {
         "description": "Details of an error, for the program rather than the person.\n\nAttributes:\n    code: Why, when the error has a code.\n    errors: The wrong fields of a 422 answer.",
         "properties": {
@@ -1525,6 +1593,21 @@
                     "type": "player"
                   }
                 },
+                "world.drop_item": {
+                  "description": "Предметы ложатся в центр блока и не разлетаются. count от 1 до MAX_ITEM_COUNT (64). Запрещённые предметы — как у player.give: forbidden_item.",
+                  "summary": "world.drop_item: выбросить предметы",
+                  "value": {
+                    "args": {
+                      "count": 3,
+                      "item": "apple",
+                      "x": 0,
+                      "y": -60,
+                      "z": 2
+                    },
+                    "name": "drop_item",
+                    "type": "world"
+                  }
+                },
                 "world.fill": {
                   "description": "Заполняет куб между двумя углами, как /fill. Большая область заполняется за несколько тиков.",
                   "summary": "world.fill: заполнить область",
@@ -1651,6 +1734,7 @@
                   {
                     "discriminator": {
                       "mapping": {
+                        "drop_item": "#/components/schemas/DropItem",
                         "fill": "#/components/schemas/Fill",
                         "get_block": "#/components/schemas/GetBlock",
                         "place": "#/components/schemas/Place",
@@ -1670,6 +1754,9 @@
                       },
                       {
                         "$ref": "#/components/schemas/SpawnEntity"
+                      },
+                      {
+                        "$ref": "#/components/schemas/DropItem"
                       }
                     ]
                   },

@@ -1,5 +1,6 @@
 """IDE hints from Jedi (pylib/mcide_hints.py), on the same Jedi version as Pyodide's."""
 
+import ast
 import sys
 from pathlib import Path
 
@@ -9,6 +10,13 @@ import pytest
 from mcide_hints import Hints, public_names
 
 JEDI_IN_PYODIDE = "0.19.2"  # pyodide-lock.json of PYODIDE_URL in static/js/config.js
+
+WORLD_PY = Path(__file__).resolve().parent.parent / "pylib" / "mc" / "world.py"
+WORLD = sorted(next(
+    ast.literal_eval(node.value) for node in ast.parse(WORLD_PY.read_text(encoding="utf-8")).body
+    if isinstance(node, ast.AnnAssign) and ast.unparse(node.target) == "__all__"
+))
+"""The ``__all__`` of mc.world, sorted as Jedi lists names: it grows with every world command."""
 
 
 @pytest.fixture
@@ -35,14 +43,15 @@ def test_jedi_version_matches_pyodide() -> None:
 
 def test_public_names_of_mc() -> None:
     public = public_names()
-    assert public["mc.world"] == {"fill", "get_block", "place", "spawn_entity"}
+    assert public["mc.world"] == set(WORLD)
+    assert {"place", "fill", "get_block"} <= set(WORLD)
     assert {"world", "player", "place", "teleport", "errors", "OutOfWorldError"} <= public["mc"]
     assert not {"execute", "MCError", "_errors"} & public["mc"]
     assert "mc._errors" not in public
 
 
 def test_mc_is_there_without_import(hints: Hints) -> None:
-    assert names_at_end(hints, "mc.world.") == ["fill", "get_block", "place", "spawn_entity"]
+    assert names_at_end(hints, "mc.world.") == WORLD
     mc = names_at_end(hints, "mc.")
     assert {"world", "player", "place", "errors", "MinecraftError"} <= set(mc)
     assert not {"execute", "Atomics", "interruptState", "Literal", "whole", "MCError"} & set(mc)
@@ -50,7 +59,7 @@ def test_mc_is_there_without_import(hints: Hints) -> None:
     # The internal error: not offered even to a student who types the private name
     assert "_errors" not in names_at_end(hints, "mc._")
     assert names_at_end(hints, "mc._errors.") == []
-    assert names_at_end(hints, "from mc.world import ") == ["fill", "get_block", "place", "spawn_entity"]
+    assert names_at_end(hints, "from mc.world import ") == WORLD
 
 
 def test_types_after_a_dot(hints: Hints) -> None:
@@ -120,7 +129,7 @@ def test_mc_in_the_current_folder_as_in_pyodide(
     monkeypatch.chdir(pylib)
     monkeypatch.setattr(sys, "path", ["" if Path(entry).resolve() == pylib else entry for entry in sys.path])
     in_cwd = Hints(tmp_path / "project")
-    assert names_at_end(in_cwd, "mc.world.") == ["fill", "get_block", "place", "spawn_entity"]
+    assert names_at_end(in_cwd, "mc.world.") == WORLD
 
 
 def test_line_numbers_match_the_editor(hints: Hints) -> None:

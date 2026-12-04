@@ -274,6 +274,57 @@ export interface components {
             ok: boolean;
         };
         /**
+         * DropItem
+         * @description Drop items in the centre of a block.
+         */
+        DropItem: {
+            args: components["schemas"]["DropItemArgs"];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            name: "drop_item";
+            /**
+             * Type
+             * @constant
+             */
+            type: "world";
+        };
+        /**
+         * DropItemArgs
+         * @description Arguments for dropping items in the centre of a block (``world.drop_item``).
+         *
+         *     The items lie still, as if thrown there. The plugin refuses the items of
+         *     ``FORBIDDEN_ITEMS`` and every spawn egg, like ``player.give``.
+         *
+         *     Attributes:
+         *         x: X coordinate of the block.
+         *         y: Y coordinate of the block.
+         *         z: Z coordinate of the block.
+         *         item: Item id, for example ``diamond`` or ``minecraft:apple``.
+         *         count: How many, from 1 to ``MAX_ITEM_COUNT``.
+         */
+        DropItemArgs: {
+            /**
+             * Count
+             * @default 1
+             */
+            count: number;
+            /** Item */
+            item: string;
+            /**
+             * World
+             * @default world
+             */
+            world: string;
+            /** X */
+            x: number;
+            /** Y */
+            y: number;
+            /** Z */
+            z: number;
+        };
+        /**
          * ErrorData
          * @description Details of an error, for the program rather than the person.
          *
@@ -1193,7 +1244,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": (components["schemas"]["Place"] | components["schemas"]["Fill"] | components["schemas"]["GetBlock"] | components["schemas"]["SpawnEntity"]) | (components["schemas"]["Position"] | components["schemas"]["Teleport"] | components["schemas"]["Message"] | components["schemas"]["SetTime"] | components["schemas"]["SetWeather"] | components["schemas"]["Give"]);
+                "application/json": (components["schemas"]["Place"] | components["schemas"]["Fill"] | components["schemas"]["GetBlock"] | components["schemas"]["SpawnEntity"] | components["schemas"]["DropItem"]) | (components["schemas"]["Position"] | components["schemas"]["Teleport"] | components["schemas"]["Message"] | components["schemas"]["SetTime"] | components["schemas"]["SetWeather"] | components["schemas"]["Give"]);
             };
         };
         responses: {

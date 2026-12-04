@@ -121,9 +121,10 @@ test("the menu after a dot and in strings", () => {
   assert.deepEqual(suggest("# pr", "ru"), []);
 });
 
-const WORLD = ["fill", "get_block", "place", "spawn_entity"];
-/** Functions of mc.player, from the manifest: the list grows with every player command. */
-const PLAYER = MC_FUNCTIONS.filter((item) => item.module === "player").map((item) => item.name).sort();
+/** Functions of an mc submodule, from the manifest: the lists grow with every command. */
+const functionsOf = (module) => MC_FUNCTIONS.filter((item) => item.module === module).map((item) => item.name).sort();
+const WORLD = functionsOf("world");
+const PLAYER = functionsOf("player");
 const MODULES = ["errors", "models", "player", "utils", "world"];
 
 test("the module tree: submodules after `from mc.`, a submodule's names after it", () => {
@@ -136,6 +137,7 @@ test("the module tree: submodules after `from mc.`, a submodule's names after it
   assert.deepEqual(labels(suggest("from mc.world import (place,\n    ", "ru")), WORLD);
   assert.deepEqual(labels(suggest("mc.world.", "ru")), WORLD);
   assert.ok(PLAYER.includes("teleport") && PLAYER.includes("get_player_pos"), PLAYER.join());
+  assert.ok(WORLD.includes("place") && WORLD.includes("fill"), WORLD.join());
   assert.deepEqual(labels(suggest("mc.player.", "ru")), PLAYER);
   assert.deepEqual(labels(suggest("mc.models.Pos.", "ru")), ["x", "y", "z", "yaw", "pitch", "unpack"]);
   assert.deepEqual(suggest("mc.nothing.", "ru"), []);

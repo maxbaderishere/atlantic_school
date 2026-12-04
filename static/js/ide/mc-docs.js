@@ -74,6 +74,14 @@ export const MC_DOCS = Object.freeze({
       summary: "Ждёт столько секунд, сколько скажешь. «Стоп» прерывает ожидание.",
       params: { seconds: "сколько секунд ждать, можно дробное: 0.5" },
     },
+    drop_item: {
+      summary: "Выбрасывает предметы в точку (x, y, z): они лежат посередине блока, подобрать может любой. Командные блоки, порталы и яйца призыва нельзя.",
+      params: {
+        x: "координата x", y: "высота y", z: "координата z",
+        item: "id предмета, например \"apple\" или блок \"torch\"", count: "сколько штук, от 1 до 64",
+        world: "название мира; без него — основной мир",
+      },
+    },
     fill: {
       summary: "Заполняет блоками коробку между двумя углами. Углы тоже заполняются.",
       params: {
@@ -168,6 +176,14 @@ export const MC_DOCS = Object.freeze({
       summary: "Espera quantos segundos você disser. «Parar» interrompe a espera.",
       params: { seconds: "quantos segundos esperar, pode ser com vírgula: 0.5" },
     },
+    drop_item: {
+      summary: "Joga itens no ponto (x, y, z): ficam no meio do bloco e qualquer um pode pegar. Blocos de comando, portais e ovos de geração não.",
+      params: {
+        x: "coordenada x", y: "altura y", z: "coordenada z",
+        item: "id do item, por exemplo \"apple\" ou um bloco \"torch\"", count: "quantos, de 1 a 64",
+        world: "nome do mundo; sem ele, o mundo principal",
+      },
+    },
     fill: {
       summary: "Enche de blocos a caixa entre dois cantos. Os cantos também são preenchidos.",
       params: {
@@ -214,7 +230,7 @@ export const MC_MODULE_DOCS = Object.freeze({
     models: "Значения, которые возвращают функции.",
     player: "Твой игрок: где он, телепорт, сообщения в чат, своё время суток и погода, предметы.",
     utils: "Помощники, которые не обращаются к миру.",
-    world: "Мир: блоки и существа.",
+    world: "Мир: блоки, существа и предметы.",
   },
   "pt-br": {
     mc: "Módulo do Minecraft, já está ligado: mc.world.place(...), mc.player.message(...). Ponha um ponto depois de mc para ver o que tem nele.",
@@ -222,7 +238,7 @@ export const MC_MODULE_DOCS = Object.freeze({
     models: "Valores que as funções devolvem.",
     player: "O seu jogador: onde ele está, teleporte, mensagens no chat, a sua hora do dia e o seu tempo, itens.",
     utils: "Ajudantes que não mexem no mundo.",
-    world: "O mundo: blocos e criaturas.",
+    world: "O mundo: blocos, criaturas e itens.",
   },
 });
 

@@ -39,7 +39,9 @@ def pylib_with_new_function(tmp_path: Path) -> Path:
     shutil.copytree(PYLIB_DIR, copy, ignore=shutil.ignore_patterns("__pycache__"))
     world = copy / "mc" / "world.py"
     source = world.read_text(encoding="utf-8")
-    source = source.replace('__all__: list[str] = ["fill",', '__all__: list[str] = ["build_tower", "fill",')
+    exported = '__all__: list[str] = ['
+    assert exported in source
+    source = source.replace(exported, exported + '"build_tower", ')
     world.write_text(source + NEW_FUNCTION, encoding="utf-8")
     return copy
 

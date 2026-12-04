@@ -31,6 +31,11 @@
     "description": "Имя видно над мобом, как от бирки; такой моб не исчезает.",
     "value": {"type": "world", "name": "spawn_entity", "args": {"x": 2, "y": -60, "z": 4, "entity": "minecraft:cat", "name": "Мурка"}}
   },
+  "world.drop_item": {
+    "summary": "world.drop_item: выбросить предметы",
+    "description": "Предметы ложатся в центр блока и не разлетаются. count от 1 до MAX_ITEM_COUNT (64). Запрещённые предметы — как у player.give: forbidden_item.",
+    "value": {"type": "world", "name": "drop_item", "args": {"x": 0, "y": -60, "z": 2, "item": "apple", "count": 3}}
+  },
   "world.place.nether": {
     "summary": "world.place: в другом мире",
     "value": {"type": "world", "name": "place", "args": {"x": 0, "y": 70, "z": 0, "block": "netherrack", "world": "world_nether"}}

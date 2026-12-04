@@ -233,6 +233,14 @@ def test_give_raises_the_item_errors(mc: types.ModuleType, code: str, kind: str)
     assert isinstance(caught.value, mc.errors.WrongValueError)
 
 
+def test_drop_item_sends_whole_coordinates_and_count(mc: types.ModuleType) -> None:
+    FakeXhr.script = [("/api/execute", 200, ok({}), {})]
+
+    mc.drop_item(1.5, 64, -0.5, "apple", 2.9)
+
+    assert json.loads(FakeXhr.sent[0]["body"])["args"] == {"x": 1, "y": 64, "z": -1, "item": "apple", "count": 2}
+
+
 def test_get_block_returns_the_short_id(mc: types.ModuleType) -> None:
     FakeXhr.script = [
         ("/api/execute", 200, ok({"block": "minecraft:grass_block"}), {}),

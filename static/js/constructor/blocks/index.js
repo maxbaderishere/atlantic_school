@@ -18,6 +18,7 @@ export { default as give } from "./player/give.js";
 export { default as place } from "./world/place.js";
 export { default as fill } from "./world/fill.js";
 export { default as getBlock } from "./world/get-block.js";
+export { default as dropItem } from "./world/drop-item.js";
 export { default as material } from "./world/material.js";
 export { default as materialId } from "./world/material-id.js";
 export { default as item } from "./world/item.js";

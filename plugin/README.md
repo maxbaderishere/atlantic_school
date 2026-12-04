@@ -54,7 +54,7 @@ API должно использовать этот же токен.
 | `max-message-length` | `256` | самый длинный текст `player.message` |
 | `max-entity-name-length` | `50` | самое длинное имя моба в `world.spawn_entity` |
 | `forbidden-entities` | `[wither, ender_dragon]` | какие сущности `world.spawn_entity` не спавнит |
-| `max-item-count` | `64` | сколько предметов `player.give` выдаёт за один запрос |
+| `max-item-count` | `64` | сколько предметов `player.give` и `world.drop_item` выдают за один запрос |
 | `forbidden-items` | командные и служебные блоки, порталы, бедрок… (см. `config.yml`) | какие предметы код не выдаёт; яйца призыва запрещены всегда |
 | `max-queue-size` | `8` | сколько запросов одного ученика могут ждать или выполняться одновременно |
 | `max-blocks-per-tick` | `4096` | сколько блоков все задания вместе читают или меняют за тик |
@@ -194,6 +194,24 @@ API должно использовать этот же токен.
 ```
 Без `name` в ответе будет `"name": null`.
 
+### `world.drop_item` — выбросить предметы
+
+| Аргумент | Тип | Обязательный | Описание |
+|---|---|---|---|
+| `world` | str | нет | имя мира, по умолчанию основной |
+| `x`, `y`, `z` | int | да | блок, в центр которого падают предметы |
+| `item` | str | да | id предмета: `apple`, `minecraft:torch` |
+| `count` | int | нет | сколько, от 1 до `MAX_ITEM_COUNT` (64); по умолчанию 1 |
+
+Предметы ложатся в центр блока стопками своего размера и не разлетаются (`World.dropItem`, без
+случайного броска `dropItemNaturally`). Запреты те же, что у `player.give` (`actions/Items.java`):
+`unknown_item`, `forbidden_item`. Вне высоты мира — `out_of_world`, вне рабочей области — `out_of_workspace`.
+
+Ответ:
+```json
+{"world": "world", "x": 0, "y": -60, "z": 2, "item": "minecraft:apple", "count": 3}
+```
+
 ### `player.position` — где стоит игрок
 
 | Аргумент | Тип | Обязательный | Описание |
@@ -285,7 +303,7 @@ API должно использовать этот же токен.
 что не влезло — падает под ноги игрока. Блок, который нельзя держать в руках (`water`), — это
 `unknown_item`. Предметы из `FORBIDDEN_ITEMS` и все яйца призыва — `forbidden_item`: командные и
 служебные блоки, порталы Ада и Энда и око Эндера, бедрок, спаунеры. Мобов создаёт код через
-`world.spawn_entity`. Проверку делает `actions/Items.java`, её же будет звать `world.drop_item`.
+`world.spawn_entity`. Проверку делает `actions/Items.java`, её же зовёт `world.drop_item`.
 
 Ответ:
 ```json

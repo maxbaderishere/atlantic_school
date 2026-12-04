@@ -129,7 +129,7 @@
 - Плагин: `Player.setPlayerWeather(...)` / `resetPlayerWeather()`. Ответ: `{player, weather}`.
 - pylib `set_weather(weather)`, `reset_weather()`. Блоки «Игрок»: «моя погода ⟨ясно ▼⟩», «обычная погода».
 
-### 3.3 `world.drop_item` — выбросить предмет
+### 3.3 ✅ `world.drop_item` — выбросить предмет
 - Args: `x, y, z`, `item: str`, `count: int = 1` (1–`MAX_ITEM_COUNT`).
 - Плагин: `Items.parse` + запреты, `checkHeight`, `World.dropItem(центр блока, ItemStack)` без
   разлёта (`dropItem`, не `dropItemNaturally`). Стаки больше `maxStackSize` делятся на несколько.
@@ -202,7 +202,7 @@
    `shared/items.js` и блоки «предмет ▼», «предмет по id» (в «Мире», рядом с материалами) (2026-12-04).
 6. ✅ `player.give` + блок «дать мне N шт. ⟨предмет⟩» — одним коммитом с п. 5: без команды предметы
    нечем проверить. Тест следит, чтобы список `items.js` не пересекался с `forbidden-items`.
-7. ⬜ `world.drop_item` + блок.
+7. ✅ `world.drop_item` + блок «выбросить N шт. ⟨предмет⟩ в x y z» (2026-12-04). Тесты подсказок IDE берут функции `mc.world` из манифеста.
 8. ⬜ `player.clear_inventory` + блоки.
 9. ⬜ `player.get_inventory` + блок «сколько у меня».
 10. ⬜ `player.get_xp`, `player.add_xp` + блоки.

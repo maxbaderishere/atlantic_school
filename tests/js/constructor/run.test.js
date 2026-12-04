@@ -161,6 +161,20 @@ describe("programs from blocks send the right commands", { skip: SKIP }, () => {
     assert.ok(requests.every((request) => request.type === "player" && request.name === "set_time"));
   });
 
+  test("drop items: coordinates and count rounded down by the module", () => {
+    const { requests, error } = runBlocks([{
+      type: "mc_drop_item",
+      inputs: {
+        COUNT: plug({ type: "math_arithmetic", fields: { OP: "DIVIDE" }, inputs: { A: shadowNumber(7), B: shadowNumber(2) } }),
+        ITEM: { shadow: { type: "mc_item", fields: { ITEM: "apple" } } },
+        X: shadowNumber(1.5), Y: shadowNumber(64), Z: shadowNumber(-0.5),
+      },
+    }]);
+
+    assert.equal(error, null);
+    assert.deepEqual(requests, [{ type: "world", name: "drop_item", args: { x: 1, y: 64, z: -1, item: "apple", count: 3 } }]);
+  });
+
   test("my weather, then the world's weather again", () => {
     const { requests, error } = runBlocks([
       { type: "mc_set_weather", fields: { WEATHER: "rain" } },

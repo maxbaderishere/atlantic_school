@@ -3,12 +3,12 @@
 from app.auth.tokens import User
 from app.schemas.commands import WorldCommand
 from app.schemas.commands.base import CommandResult
-from app.schemas.commands.world import Fill, GetBlock, Place, SpawnEntity
+from app.schemas.commands.world import DropItem, Fill, GetBlock, Place, SpawnEntity
 from app.services.plugin_service import PluginService
 
 
 class WorldService(PluginService):
-    """Reads and changes blocks and spawns mobs through the plugin."""
+    """Reads and changes blocks, spawns mobs and drops items through the plugin."""
 
     async def execute(self, cmd: WorldCommand, caller: User) -> CommandResult:
         """Run a world command.
@@ -20,12 +20,13 @@ class WorldService(PluginService):
         Returns:
             The result with the plugin's data: ``changed`` for ``place``,
             ``changed`` and ``volume`` for ``fill``, the block for ``get_block``, ``uuid`` and
-            the exact position of the mob for ``spawn_entity``.
+            the exact position of the mob for ``spawn_entity``, the block, item and
+            count for ``drop_item``.
 
         Raises:
             PluginError: The plugin could not be reached or could not carry
                 out the command.
         """
         match cmd:
-            case Place() | Fill() | GetBlock() | SpawnEntity():
+            case Place() | Fill() | GetBlock() | SpawnEntity() | DropItem():
                 return await self._run(cmd, caller)

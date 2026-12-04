@@ -227,7 +227,8 @@ test("providers: Jedi after a dot, the static layer for the mc tree and in strin
 
   asked.length = 0;
   const mc = await providers.completion.provideCompletionItems(...at("mc.world."));
-  assert.deepEqual(mc.suggestions.map((item) => item.label), ["fill", "get_block", "place", "spawn_entity"]);
+  assert.deepEqual(mc.suggestions.map((item) => item.label), suggest("mc.world.", "ru").map((item) => item.label));
+  assert.ok(mc.suggestions.some((item) => item.label === "place"));
   await providers.completion.provideCompletionItems(...at('mc.place(1, 2, 3, "a", "'));
   await providers.completion.provideCompletionItems(...at("# x."));
   assert.deepEqual(asked, [], "the static layer knows these");

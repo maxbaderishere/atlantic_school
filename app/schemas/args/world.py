@@ -100,3 +100,24 @@ class SpawnEntityArgs(BaseWorldArg):
     z: int
     entity: str = Field(min_length=1)
     name: visible_text(limits.max_entity_name_length) | None = None  # type: ignore[valid-type]
+
+
+class DropItemArgs(BaseWorldArg):
+    """Arguments for dropping items in the centre of a block (``world.drop_item``).
+
+    The items lie still, as if thrown there. The plugin refuses the items of
+    ``FORBIDDEN_ITEMS`` and every spawn egg, like ``player.give``.
+
+    Attributes:
+        x: X coordinate of the block.
+        y: Y coordinate of the block.
+        z: Z coordinate of the block.
+        item: Item id, for example ``diamond`` or ``minecraft:apple``.
+        count: How many, from 1 to ``MAX_ITEM_COUNT``.
+    """
+
+    x: int
+    y: int
+    z: int
+    item: str = Field(min_length=1)
+    count: int = Field(default=1, ge=1, le=limits.max_item_count)
