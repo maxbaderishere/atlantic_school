@@ -12,7 +12,7 @@ from fastapi.responses import JSONResponse
 from fastapi.security import OAuth2PasswordRequestForm
 
 from app.config import AuthSettings
-from app.dependencies import AuthServiceDep, AuthSettingsDep, CurrentUserDep, SessionDep
+from app.dependencies import AuthServiceDep, AuthSettingsDep, CurrentUserDep, DbDep
 from app.repositories.users import UserRepository
 from app.schemas.auth import RegisterRequest, TokenResponse, UserInfo
 from app.schemas.commands.base import CommandResult
@@ -123,7 +123,7 @@ async def logout(
 
 
 @auth_router.get("/me")
-async def me(user: CurrentUserDep, session: SessionDep) -> UserInfo:
+async def me(user: CurrentUserDep, session: DbDep) -> UserInfo:
     """Return the signed-in user.
 
     Raises:

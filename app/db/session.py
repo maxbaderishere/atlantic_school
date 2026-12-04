@@ -2,6 +2,9 @@
 
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker, create_async_engine
 
+from app.db import models  # noqa: F401  registers the tables in Base.metadata
+from app.db.base import Base
+
 
 def create_engine(url: str) -> AsyncEngine:
     """Create the async engine.
@@ -25,3 +28,16 @@ def create_sessionmaker(engine: AsyncEngine) -> async_sessionmaker[AsyncSession]
         The factory; objects stay usable after commit.
     """
     return async_sessionmaker(engine, expire_on_commit=False)
+
+
+async def init_db(engine: AsyncEngine) -> None:
+    """Create the tables of the models that the database does not have yet.
+
+    Existing tables are left as they are: changes to existing tables still
+    need an Alembic migration.
+
+    Args:
+        engine: The engine of the database to prepare.
+    """
+    async with engine.begin() as connection:
+        await connection.run_sync(Base.metadata.create_all)

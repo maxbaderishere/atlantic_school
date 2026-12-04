@@ -1,1 +1,1 @@
-"""School database: SQLAlchemy models and sessions; the schema is migrated with Alembic."""
+"""School database: SQLAlchemy models and sessions; init_db creates missing tables, Alembic migrates changes."""

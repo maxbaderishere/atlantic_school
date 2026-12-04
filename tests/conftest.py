@@ -13,13 +13,13 @@ from sqlalchemy.pool import StaticPool
 
 from app.auth.tokens import TokenService, User
 from app.config import AuthSettings
-from app.db.base import Base
+from app.db.session import init_db
 from app.dependencies import (
     get_auth_settings,
     get_dispatcher,
     get_login_guard,
     get_queue_limiter,
-    get_session,
+    get_db,
     get_token_service,
 )
 from app.infrastructure.login_guard import LoginGuard
@@ -98,8 +98,7 @@ def guard(redis: FakeRedis, auth_settings: AuthSettings) -> LoginGuard:
 async def engine() -> AsyncIterator[AsyncEngine]:
     """An in-memory SQLite database with the tables of the models."""
     db = create_async_engine("sqlite+aiosqlite://", poolclass=StaticPool)
-    async with db.begin() as connection:
-        await connection.run_sync(Base.metadata.create_all)
+    await init_db(db)
     yield db
     await db.dispose()
 
@@ -141,7 +140,7 @@ def app(
     application.dependency_overrides[get_queue_limiter] = lambda: limiter
     application.dependency_overrides[get_auth_settings] = lambda: auth_settings
     application.dependency_overrides[get_login_guard] = lambda: guard
-    application.dependency_overrides[get_session] = session_override
+    application.dependency_overrides[get_db] = session_override
     yield application
     application.dependency_overrides.clear()
 

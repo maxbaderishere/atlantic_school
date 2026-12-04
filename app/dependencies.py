@@ -39,7 +39,7 @@ def get_dispatcher(request: Request) -> CommandDispatcher:
     return request.app.state.dispatcher
 
 
-async def get_session(request: Request) -> AsyncIterator[AsyncSession]:
+async def get_db(request: Request) -> AsyncIterator[AsyncSession]:
     """Open a database session for the request and close it afterwards.
 
     Args:
@@ -52,7 +52,7 @@ async def get_session(request: Request) -> AsyncIterator[AsyncSession]:
         yield session
 
 
-SessionDep = Annotated[AsyncSession, Depends(get_session)]
+DbDep = Annotated[AsyncSession, Depends(get_db)]
 
 
 def get_token_service(request: Request) -> TokenService:
@@ -96,7 +96,7 @@ AuthSettingsDep = Annotated[AuthSettings, Depends(get_auth_settings)]
 
 
 def get_auth_service(
-    session: SessionDep,
+    session: DbDep,
     tokens: TokenServiceDep,
     settings: AuthSettingsDep,
     guard: Annotated[LoginGuard, Depends(get_login_guard)],

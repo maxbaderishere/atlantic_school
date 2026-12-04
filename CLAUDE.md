@@ -28,9 +28,9 @@ app/
   config.py             Settings (PLUGIN_*, REDIS_URL), DatabaseSettings, AuthSettings (JWT_SECRET, сроки токенов), Limits
   cli.py                python -m app.cli create-user / set-password
   auth/                 tokens.py (access JWT HS256, User = id + ник), passwords.py (Argon2id)
-  db/                   Base, модели users и refresh_tokens, engine и sessionmaker
+  db/                   Base, модели users и refresh_tokens, engine, sessionmaker, init_db (create_all на старте)
   repositories/         запросы к users и refresh_tokens
-  dependencies.py       get_session, get_current_user, get_auth_service, get_dispatcher, get_queue_limiter
+  dependencies.py       get_db (DbDep), get_current_user, get_auth_service, get_dispatcher, get_queue_limiter
   routers/              /api/auth (register, login, refresh, logout, me), POST /api/execute, страницы / → /ide, /ide, /login
   schemas/              args|commands: дискриминаторы type → name, extra="forbid"; auth.py;
                         command_examples.json: JSON-примеры всех команд (Swagger, тест покрытия)
