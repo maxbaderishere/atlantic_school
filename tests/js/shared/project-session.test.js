@@ -53,7 +53,7 @@ function fakeApi() {
     },
     async create(name, data) {
       calls.push(["create", name]);
-      const project = { id: nextId++, name, data };
+      const project = { id: nextId++, name, data, revision: 1 };
       projects.set(project.id, project);
       return structuredClone(project);
     },
@@ -62,8 +62,13 @@ function fakeApi() {
       if (this.fail) {
         throw this.fail;
       }
-      Object.assign(projects.get(id), changes);
-      return structuredClone(projects.get(id));
+      const project = projects.get(id);
+      if (changes.data && changes.revision !== project.revision) {
+        throw Object.assign(new Error("changed"), { status: 409, code: "project_changed" });
+      }
+      const { revision: _, ...rest } = changes;
+      Object.assign(project, rest, { revision: project.revision + 1 });
+      return structuredClone(project);
     },
     async remove(id) {
       calls.push(["remove", id]);
@@ -142,9 +147,42 @@ test("a named project saves by itself after a change, once", async () => {
   await flushPromises();
 
   assert.deepEqual(api.calls.filter(([kind]) => kind === "update"), [
-    ["update", 1, { data: { format: "python", version: 1, files: { "main.py": "ab" } } }],
+    ["update", 1, { data: { format: "python", version: 1, files: { "main.py": "ab" } }, revision: 1 }],
   ]);
   assert.equal(session.state().status, "saved");
+});
+
+test("each save and rename sends the revision the last one returned", async () => {
+  const { session, api, editor } = setup();
+  await session.start();
+  await session.saveAs("Дом");
+
+  editor.type("a");
+  await session.save();
+  await session.rename(1, "Замок");
+  editor.type("ab");
+  await session.save();
+
+  const revisions = api.calls.filter(([kind, , changes]) => kind === "update" && changes.data)
+    .map(([, , changes]) => changes.revision);
+  assert.deepEqual(revisions, [1, 3]);
+  assert.equal(session.state().status, "saved");
+  assert.equal(api.projects.get(1).revision, 4);
+});
+
+test("a save after another tab saved fails with project_changed and keeps the work", async () => {
+  const { session, api, editor } = setup();
+  await session.start();
+  await session.saveAs("Дом");
+  api.projects.get(1).revision = 2; // another tab saved in between
+
+  editor.type("mine");
+  await assert.rejects(session.save());
+
+  assert.equal(session.state().status, "error");
+  assert.equal(session.state().error.code, "project_changed");
+  assert.equal(editor.text, "mine");
+  assert.equal(session.hasUnsavedWork(), true);
 });
 
 test("going back to the saved text is not a change", async () => {

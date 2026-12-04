@@ -13,6 +13,7 @@ from src.exceptions import (
     PluginActionError,
     PluginAuthError,
     PluginConnectionError,
+    ProjectChangedError,
     ProjectError,
     ProjectFormatError,
     ProjectLimitError,
@@ -120,6 +121,7 @@ _PROJECT_ERROR_STATUS: dict[type[ProjectError], int] = {
     ProjectNotFoundError: status.HTTP_404_NOT_FOUND,
     ProjectNameTakenError: status.HTTP_409_CONFLICT,
     ProjectLimitError: status.HTTP_409_CONFLICT,
+    ProjectChangedError: status.HTTP_409_CONFLICT,
     ProjectFormatError: status.HTTP_422_UNPROCESSABLE_CONTENT,
 }
 

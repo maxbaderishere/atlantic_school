@@ -38,6 +38,7 @@ export async function mountProjects({ adapter, api, userId, locale, text }) {
     if (err?.code === "name_taken") return text.nameTaken;
     if (err?.code === "too_many_projects") return text.tooManyProjects;
     if (err?.code === "project_not_found") return text.projectNotFound;
+    if (err?.code === "project_changed") return text.projectChanged;
     if (err?.code === "network") return text.networkError;
     if (err?.status) return fillIn(text.serverError, { status: err.status });
     return fillIn(text.projectBroken, { error: err?.message ?? err });

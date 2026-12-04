@@ -5,7 +5,8 @@
 // "Changed" compares the work as JSON with the last saved JSON, so opening a project, undoing a
 // change or events that change nothing do not count. A new project has no id until the student
 // names it; only a named project saves by itself. The open project's id is remembered per user
-// and language in localStorage, so a reload opens it again.
+// and language in localStorage, so a reload opens it again. The session keeps the project's revision:
+// a save from another tab in between makes this one's save fail with "project_changed".
 
 /**
  * What a page gives: how to turn its editor into a project's data and back.
@@ -51,6 +52,8 @@ export function createProjectSession({
   const rememberKey = `mcide:project:${adapter.language}:${userId}`;
   /** @type {{ id: number, name: string } | null} */
   let project = null;
+  /** Revision of the open project the work was saved or opened at; sent with the next save. */
+  let revision = 0;
   /** @type {string | null} The work as JSON when it was last saved or opened; null: never. */
   let savedJson = null;
   let saving = false;
@@ -95,6 +98,7 @@ export function createProjectSession({
   const settle = (next) => {
     cancelAutosave();
     project = next && { id: next.id, name: next.name };
+    revision = next?.revision ?? 0;
     savedJson = currentJson();
     error = null;
     remember();
@@ -130,9 +134,10 @@ export function createProjectSession({
     report();
     inFlight = (async () => {
       try {
-        await api.update(id, { data: JSON.parse(json) });
+        const saved = await api.update(id, { data: JSON.parse(json), revision });
         if (project?.id === id) {
           savedJson = json;
+          revision = saved.revision;
         }
         error = null;
       } catch (err) {
@@ -210,9 +215,11 @@ export function createProjectSession({
      * @param {string} name
      */
     async rename(id, name) {
+      await idle(); // a save under way must not be overtaken: it carries the old revision
       const renamed = await api.update(id, { name });
       if (project?.id === id) {
         project = { id, name: renamed.name };
+        revision = renamed.revision;
         report();
       }
     },

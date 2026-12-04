@@ -149,14 +149,20 @@ class ProjectUpdate(BaseModel):
     Attributes:
         name: New name, if it changes.
         data: New program, if it changes; of the project's language.
+        revision: The project's ``revision`` the new data was made from; needed with
+            ``data``. When the project has changed since, the data is refused with 409.
     """
 
     model_config = ConfigDict(extra="forbid", json_schema_extra={
-        "examples": [{"name": "Большой дом"}],
+        "examples": [
+            {"name": "Большой дом"},
+            {"data": {"format": "python", "version": 1, "files": {"main.py": "print('Hello')\n"}}, "revision": 3},
+        ],
     })
 
     name: ProjectName | None = None
     data: ProjectData | None = None
+    revision: PositiveInt | None = None
 
     @field_validator("data")
     @classmethod
@@ -171,6 +177,8 @@ class ProjectUpdate(BaseModel):
     def _something_changes(self) -> "ProjectUpdate":
         if self.name is None and self.data is None:
             raise ValueError("give a new name, new data or both")
+        if self.data is not None and self.revision is None:
+            raise ValueError("give the revision the new data was made from")
         return self
 
 
@@ -183,6 +191,7 @@ class ProjectSummary(BaseModel):
         language: ``python`` or ``mcconstructor``.
         created_at: When it was created.
         updated_at: When it last changed.
+        revision: 1 when created, one more after each change; sent back with new data.
     """
 
     model_config = ConfigDict(from_attributes=True)
@@ -192,6 +201,7 @@ class ProjectSummary(BaseModel):
     language: ProjectLanguage
     created_at: datetime
     updated_at: datetime
+    revision: int
 
 
 class Project(ProjectSummary):

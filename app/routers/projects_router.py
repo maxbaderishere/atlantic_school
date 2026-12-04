@@ -21,7 +21,8 @@ projects_router = APIRouter(tags=["projects"], prefix="/api/projects")
 
 _NOT_FOUND = {status.HTTP_404_NOT_FOUND: {"description": "The user has no project with this id"}}
 _CONFLICT = {status.HTTP_409_CONFLICT: {
-    "description": "`data.code` = `name_taken`: the name is taken; `too_many_projects`: the limit is reached",
+    "description": "`data.code` = `name_taken`: the name is taken; `too_many_projects`: the limit is reached; "
+                   "`project_changed`: the project was saved from elsewhere since `revision`",
 }}
 
 ProjectId = Annotated[int, Path(ge=1)]
@@ -59,7 +60,11 @@ async def get_project(project_id: ProjectId, projects: ProjectServiceDep) -> Pro
 
 @projects_router.patch("/{project_id}", responses=_NOT_FOUND | _CONFLICT)
 async def update_project(project_id: ProjectId, body: ProjectUpdate, projects: ProjectServiceDep) -> Project:
-    """Rename a project and/or replace its data. New data must be of the project's language."""
+    """Rename a project and/or replace its data. New data must be of the project's language.
+
+    New data comes with the ``revision`` it was made from; when the project has changed
+    since, it is refused with 409 ``project_changed``. The answer has the new revision.
+    """
     return Project.model_validate(await projects.update(project_id, body))
 
 

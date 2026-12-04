@@ -136,6 +136,15 @@ class ProjectLimitError(ProjectError):
     code = "too_many_projects"
 
 
+class ProjectChangedError(ProjectError):
+    """The project changed since the revision the new data was made from; answered with 409.
+
+    Another tab or device saved it in between: the page offers to open the saved version.
+    """
+
+    code = "project_changed"
+
+
 class ProjectFormatError(ProjectError):
     """The project's data is of another language than the project; answered with 422."""
 

@@ -11,6 +11,8 @@
  * @property {ProjectLanguage} language
  * @property {string} created_at ISO time.
  * @property {string} updated_at ISO time.
+ * @property {number} revision One more after each change; new data is sent with the revision it
+ *   was made from, and the server refuses it with 409 "project_changed" when the project changed since.
  */
 
 /** @typedef {ProjectSummary & { data: object }} SavedProject */
@@ -63,7 +65,8 @@ export function createProjectsApi(fetchWithAuth) {
     get: (id) => call("GET", `/api/projects/${id}`),
     /** @type {(name: string, data: object) => Promise<SavedProject>} */
     create: (name, data) => call("POST", "/api/projects", { name, data }),
-    /** @type {(id: number, changes: { name?: string, data?: object }) => Promise<SavedProject>} */
+    /** @type {(id: number, changes: { name?: string, data?: object, revision?: number }) => Promise<SavedProject>}
+     *  `revision` is needed with `data`. */
     update: (id, changes) => call("PATCH", `/api/projects/${id}`, changes),
     /** @type {(id: number) => Promise<null>} */
     remove: (id) => call("DELETE", `/api/projects/${id}`),

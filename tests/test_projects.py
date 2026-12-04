@@ -78,7 +78,7 @@ async def test_the_list_has_no_data_and_filters_by_language(client: AsyncClient,
 async def test_the_latest_changed_comes_first(client: AsyncClient, as_maks: dict[str, str]) -> None:
     first = await create(client, as_maks, "Первый", PYTHON)
     await create(client, as_maks, "Второй", PYTHON)
-    await client.patch(f"/api/projects/{first['id']}", json={"data": PYTHON}, headers=as_maks)
+    await client.patch(f"/api/projects/{first['id']}", json={"data": PYTHON, "revision": 1}, headers=as_maks)
 
     names = [project["name"] for project in (await client.get("/api/projects", headers=as_maks)).json()]
 
@@ -92,7 +92,7 @@ async def test_a_project_is_renamed_and_its_data_replaced(client: AsyncClient, a
     data = {**PYTHON, "files": {"main.py": "print('bye')\n", "house.py": "SIZE = 5\n"}}
 
     response = await client.patch(
-        f"/api/projects/{created['id']}", json={"name": "Замок", "data": data}, headers=as_maks,
+        f"/api/projects/{created['id']}", json={"name": "Замок", "data": data, "revision": 1}, headers=as_maks,
     )
 
     assert response.status_code == 200
@@ -103,7 +103,9 @@ async def test_a_project_is_renamed_and_its_data_replaced(client: AsyncClient, a
 async def test_data_of_another_language_is_refused(client: AsyncClient, as_maks: dict[str, str]) -> None:
     created = await create(client, as_maks, "Дом", PYTHON)
 
-    response = await client.patch(f"/api/projects/{created['id']}", json={"data": BLOCKS}, headers=as_maks)
+    response = await client.patch(
+        f"/api/projects/{created['id']}", json={"data": BLOCKS, "revision": 1}, headers=as_maks,
+    )
 
     assert response.status_code == 422
     assert response.json()["data"] == {"code": "wrong_format"}
@@ -113,6 +115,43 @@ async def test_an_update_needs_something_to_change(client: AsyncClient, as_maks:
     created = await create(client, as_maks, "Дом", PYTHON)
 
     response = await client.patch(f"/api/projects/{created['id']}", json={}, headers=as_maks)
+
+    assert response.status_code == 422
+
+
+async def test_each_change_raises_the_revision(client: AsyncClient, as_maks: dict[str, str]) -> None:
+    created = await create(client, as_maks, "Дом", PYTHON)
+    url = f"/api/projects/{created['id']}"
+
+    saved = await client.patch(url, json={"data": PYTHON, "revision": 1}, headers=as_maks)
+    renamed = await client.patch(url, json={"name": "Замок"}, headers=as_maks)  # a rename needs no revision
+
+    assert created["revision"] == 1
+    assert saved.json()["revision"] == 2
+    assert renamed.json()["revision"] == 3
+    listed = (await client.get("/api/projects", headers=as_maks)).json()
+    assert listed[0]["revision"] == 3
+
+
+async def test_data_from_an_older_revision_is_refused(client: AsyncClient, as_maks: dict[str, str]) -> None:
+    created = await create(client, as_maks, "Дом", PYTHON)
+    url = f"/api/projects/{created['id']}"
+    other_tab = {**PYTHON, "files": {"main.py": "print('other tab')\n"}}
+    await client.patch(url, json={"data": other_tab, "revision": 1}, headers=as_maks)
+
+    response = await client.patch(url, json={"data": PYTHON, "revision": 1}, headers=as_maks)
+
+    assert response.status_code == 409
+    assert response.json()["data"] == {"code": "project_changed"}
+    opened = (await client.get(url, headers=as_maks)).json()
+    assert opened["data"] == other_tab
+    assert opened["revision"] == 2
+
+
+async def test_new_data_needs_a_revision(client: AsyncClient, as_maks: dict[str, str]) -> None:
+    created = await create(client, as_maks, "Дом", PYTHON)
+
+    response = await client.patch(f"/api/projects/{created['id']}", json={"data": PYTHON}, headers=as_maks)
 
     assert response.status_code == 422
 

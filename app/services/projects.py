@@ -3,12 +3,21 @@
 from datetime import UTC, datetime
 
 from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm.exc import StaleDataError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models import ProjectModel
 from app.repositories.projects import ProjectRepository
 from app.schemas.projects import ProjectCreate, ProjectLanguage, ProjectUpdate
-from src.exceptions import ProjectFormatError, ProjectLimitError, ProjectNameTakenError, ProjectNotFoundError
+from src.exceptions import (
+    ProjectChangedError,
+    ProjectFormatError,
+    ProjectLimitError,
+    ProjectNameTakenError,
+    ProjectNotFoundError,
+)
+
+_CHANGED = "The project was saved from another tab or device: open it again to get its latest version"
 
 MAX_PROJECTS_PER_USER = 200
 """Most projects one user may keep, in all languages together."""
@@ -69,16 +78,20 @@ class ProjectService:
         return project
 
     async def update(self, project_id: int, body: ProjectUpdate) -> ProjectModel:
-        """Rename the project and/or replace its data.
+        """Rename the project and/or replace its data; its revision goes up by one.
 
         Raises:
             ProjectNotFoundError: The user has no project with this id.
             ProjectFormatError: The new data is of another language.
+            ProjectChangedError: The new data was made from an older revision, or another
+                request changed the project at the same moment.
             ProjectNameTakenError: Another project of this language has the new name.
         """
         project = await self.get(project_id)
         if body.data is not None and body.data.format != project.language:
             raise ProjectFormatError(f"This is a {project.language} project")
+        if body.data is not None and body.revision != project.revision:
+            raise ProjectChangedError(_CHANGED)
         if body.name is not None and body.name != project.name:
             await self._check_name(project.language, body.name, except_id=project.id)
             project.name = body.name
@@ -90,6 +103,9 @@ class ProjectService:
         except IntegrityError as err:
             await self._session.rollback()
             raise ProjectNameTakenError("A project with this name already exists") from err
+        except StaleDataError as err:
+            await self._session.rollback()
+            raise ProjectChangedError(_CHANGED) from err
         return project
 
     async def delete(self, project_id: int) -> None:

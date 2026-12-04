@@ -71,6 +71,9 @@ class ProjectModel(Base):
             the page reads and upgrades the rest.
         created_at: When the project was created.
         updated_at: When its name or data last changed.
+        revision: 1 for a new project, one more after each change. A change based on
+            an older revision is refused, so two open tabs do not overwrite each other;
+            SQLAlchemy also checks it in the ``UPDATE`` (``version_id_col``).
     """
 
     __tablename__ = "projects"
@@ -83,3 +86,6 @@ class ProjectModel(Base):
     data: Mapped[dict[str, Any]] = mapped_column(JSON().with_variant(JSONB(), "postgresql"))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    revision: Mapped[int] = mapped_column(server_default="1")
+
+    __mapper_args__ = {"version_id_col": revision}
