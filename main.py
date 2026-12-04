@@ -18,6 +18,7 @@ from app.middleware.isolation import IsolationMiddleware
 from app.routers.auth_router import auth_router
 from app.routers.commands_router import commands_router
 from app.routers.frontend_router import STATIC_DIR, frontend_router
+from app.routers.projects_router import projects_router
 from app.services.dispatcher import CommandDispatcher
 from app.services.player import PlayerService
 from app.services.world import WorldService
@@ -78,6 +79,7 @@ register_exception_handlers(app)
 
 app.include_router(router=auth_router)
 app.include_router(router=commands_router)
+app.include_router(router=projects_router)
 app.include_router(router=frontend_router)
 # After the routers: the mount must not shadow them
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")

@@ -17,6 +17,7 @@ from app.infrastructure.login_guard import LoginGuard
 from app.infrastructure.queue_limiter import QueueLimiter
 from app.services.auth import AuthService
 from app.services.dispatcher import CommandDispatcher
+from app.services.projects import ProjectService
 from src.exceptions import AuthenticationError
 
 # Swagger's Authorize dialog asks for the login and password and posts them here
@@ -132,3 +133,11 @@ async def get_current_user(
 DispatcherDep = Annotated[CommandDispatcher, Depends(get_dispatcher)]
 QueueLimiterDep = Annotated[QueueLimiter, Depends(get_queue_limiter)]
 CurrentUserDep = Annotated[User, Depends(get_current_user)]
+
+
+def get_project_service(user: CurrentUserDep, session: DbDep) -> ProjectService:
+    """Return the project service of the signed-in user."""
+    return ProjectService(session, int(user.id))
+
+
+ProjectServiceDep = Annotated[ProjectService, Depends(get_project_service)]

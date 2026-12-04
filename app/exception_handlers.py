@@ -13,6 +13,11 @@ from src.exceptions import (
     PluginActionError,
     PluginAuthError,
     PluginConnectionError,
+    ProjectError,
+    ProjectFormatError,
+    ProjectLimitError,
+    ProjectNameTakenError,
+    ProjectNotFoundError,
     TooManyRequestsError,
     UserExistsError,
 )
@@ -111,6 +116,21 @@ async def _user_exists(_: Request, exc: Exception) -> JSONResponse:
     return _error(status.HTTP_409_CONFLICT, exc.detail, {"code": exc.code})
 
 
+_PROJECT_ERROR_STATUS: dict[type[ProjectError], int] = {
+    ProjectNotFoundError: status.HTTP_404_NOT_FOUND,
+    ProjectNameTakenError: status.HTTP_409_CONFLICT,
+    ProjectLimitError: status.HTTP_409_CONFLICT,
+    ProjectFormatError: status.HTTP_422_UNPROCESSABLE_CONTENT,
+}
+
+
+async def _project(_: Request, exc: Exception) -> JSONResponse:
+    """Answer 404/409/422 with ``data.code`` when a project request cannot be carried out."""
+    assert isinstance(exc, ProjectError)
+    status_code = _PROJECT_ERROR_STATUS.get(type(exc), status.HTTP_400_BAD_REQUEST)
+    return _error(status_code, exc.detail, {"code": exc.code})
+
+
 async def _too_many_requests(_: Request, exc: Exception) -> JSONResponse:
     """Answer 429 when the user's command queue is full or sign-ins are throttled."""
     assert isinstance(exc, TooManyRequestsError)
@@ -148,5 +168,6 @@ def register_exception_handlers(app: FastAPI) -> None:
     app.add_exception_handler(AuthenticationError, _authentication)
     app.add_exception_handler(UserExistsError, _user_exists)
     app.add_exception_handler(TooManyRequestsError, _too_many_requests)
+    app.add_exception_handler(ProjectError, _project)
     app.add_exception_handler(AppError, _app_error)
     app.add_exception_handler(RequestValidationError, _validation)

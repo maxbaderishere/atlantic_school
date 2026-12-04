@@ -14,6 +14,6 @@ async def test_init_db_creates_the_tables_and_is_repeatable() -> None:
         await init_db(engine)
         async with engine.connect() as connection:
             tables = await connection.run_sync(lambda sync: set(inspect(sync).get_table_names()))
-        assert tables == {"users", "refresh_tokens"}
+        assert tables == {"users", "refresh_tokens", "projects"}
     finally:
         await engine.dispose()

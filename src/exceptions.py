@@ -103,3 +103,40 @@ class PluginActionError(PluginError):
         """
         super().__init__(detail)
         self.code = code
+
+
+class ProjectError(AppError):
+    """A request about a saved project cannot be carried out.
+
+    Attributes:
+        code: Machine-readable reason, sent in ``data.code``.
+    """
+
+    code = "project_error"
+
+
+class ProjectNotFoundError(ProjectError):
+    """The user has no project with this id; answered with 404.
+
+    Another user's project is "not found" as well, so ids do not reveal whose projects exist.
+    """
+
+    code = "project_not_found"
+
+
+class ProjectNameTakenError(ProjectError):
+    """The user already has a project with this name in this language; answered with 409."""
+
+    code = "name_taken"
+
+
+class ProjectLimitError(ProjectError):
+    """The user has as many projects as allowed; answered with 409."""
+
+    code = "too_many_projects"
+
+
+class ProjectFormatError(ProjectError):
+    """The project's data is of another language than the project; answered with 422."""
+
+    code = "wrong_format"
