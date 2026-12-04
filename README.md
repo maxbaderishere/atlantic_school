@@ -28,17 +28,23 @@ Redis (`redis` service) holds the per-user command queue limit of the API.
 
 ## Configuration
 
-Copy `.env.example` to `.env` and fill in `RCON_PASSWORD`, `PLUGIN_TOKEN` and `JWT_SECRET`.
+Copy `.env.example` to `.env` and fill in `RCON_PASSWORD`, `PLUGIN_TOKEN`, `JWT_SECRET` (at least 32 characters)
+and `POSTGRES_PASSWORD`. The `db` service is PostgreSQL; the `api` container applies the migrations on start.
 
 ## Signing in to the IDE
 
-`/api/execute` needs an access token (JWT) that names the user and their Minecraft nick.
-Issue one and open the printed link:
+Users sign in with a login and password at `/login`; the IDE is at `/ide`. Create a user
+(the password is asked twice) and change a password later the same way:
 
 ```sh
-uv run python -m app.cli token --user-id 1 --nick Steve
-docker compose exec api python -m app.cli token --user-id 1 --nick Steve   # inside Docker
+docker compose exec api python -m app.cli create-user --username maks --nick Steve
+docker compose exec api python -m app.cli set-password --username maks
+uv run python -m app.cli create-user --username maks --nick Steve   # API run locally
 ```
+
+The login gives a 15-minute access token and keeps the session in an HttpOnly refresh cookie,
+so a page reload stays signed in. In Swagger (`/docs`) press Authorize and enter the login and password.
+JSON examples of every command are in `app/schemas/command_examples.json` and in Swagger.
 
 ## Tests
 

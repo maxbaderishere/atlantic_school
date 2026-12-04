@@ -13,18 +13,21 @@
 ## Структура
 
 ```
-main.py                          lifespan: McClient, Redis, TokenService, лимитер, диспетчер
+main.py                          lifespan: McClient, Redis, БД, TokenService, LoginGuard, лимитер, диспетчер
 app/
   config.py                      Settings, AuthSettings (JWT_SECRET), Limits (MAX_QUEUE_SIZE и др.)
-  cli.py                         python -m app.cli token: выдать токен и ссылку для входа в IDE
-  auth/tokens.py                 User (id + ник), TokenService: выпуск и проверка JWT
+  cli.py                         python -m app.cli create-user / set-password
+  auth/tokens.py                 User (id + ник), TokenService: выпуск и проверка access JWT
+  auth/passwords.py              Argon2id
+  services/auth.py               вход, ротация refresh-токенов, выход
   infrastructure/queue_limiter.py  лимит очереди пользователя в Redis, 429 + Retry-After
   middleware/
     __init__.py
     isolation.py                 COOP/COEP на все ответы → crossOriginIsolated
   routers/
     commands_router.py           POST /execute → под prefix="/api"
-    frontend_router.py           GET / → static/index.html
+    auth_router.py               /api/auth: login, refresh, logout, me
+    frontend_router.py           / → /ide; /ide → ide.html; /login → login.html
 pylib/mc/                        модуль для учеников → static/mc.zip
   __init__.py                    MCError, Pos
   _client.py                     execute(): sync XHR, MCError, повтор при 429
@@ -34,11 +37,12 @@ pylib/mc/                        модуль для учеников → static
   player.py                      get_player_pos, teleport, message (всегда свой игрок)
   utils.py                       wait() через Atomics.wait
 static/
-  index.html
-  css/ide.css
+  ide.html, login.html
+  css/ide.css, css/login.css
   js/
     config.js                    URL CDN (Pyodide, Monaco) и mc.zip
-    auth.js                      токен из ссылки #token=… → localStorage
+    auth.js                      сессия: refresh-кука → access-токен, вход, выход
+    login.js                     форма входа
     protocol.js                  контракт главный поток ⇄ воркер
     main.js                      точка входа: кнопки ↔ editor / console / runner
     editor.js                    Monaco + вкладки, getFiles()
@@ -59,8 +63,11 @@ docs/architecture.md
 - `console.js`: выводит текст через text nodes (не `innerHTML`), ограничивает число строк.
 - `runner.js`: единственный модуль, который общается с воркером. Он создаёт `SharedArrayBuffer(4)`
   (interrupt buffer) и передаёт его воркеру в `init` вместе с токеном.
-- `auth.js`: IDE привязана к пользователю. Ссылка для входа выглядит как `http://host:8000/#token=<JWT>`.
-  Фрагмент `#…` не уходит на сервер. Токен сохраняется в `localStorage` и убирается из адресной строки.
+- `auth.js`: IDE привязана к пользователю. При загрузке страница зовёт `POST /api/auth/refresh`: браузер
+  сам отправляет HttpOnly-куку `mcide_refresh`, ответ — новый access-токен (15 минут) и новая кука.
+  Нет сессии → `/login?next=/ide`. Скрипты страницы куку не видят, токены нигде не сохраняются,
+  поэтому обновление страницы не разлогинивает. Если access-токен истёк во время программы,
+  `pylib/mc/_client.py` на `401` один раз сам зовёт refresh из воркера и повторяет команду.
 
 ## Воркер
 
@@ -137,7 +144,7 @@ Cross-Origin-Embedder-Policy: require-corp
 ## Модуль `mc`
 
 - Все функции — тонкие обёртки над `_client.execute()`: синхронный `XMLHttpRequest.open("POST", "/api/execute", False)`
-  с заголовком `Authorization: Bearer <token>`. На `401` — `MCError` «войди заново».
+  с заголовком `Authorization: Bearer <token>`. На `401` — один refresh и повтор, потом `MCError` «войди заново».
 - Функции `player` не принимают ник: сервер берёт его из токена, и ученик управляет только своим игроком.
 - Тело читается при любом HTTP-статусе: ошибки приходят как `CommandResult {ok, data, error}`. При `ok=false` → `MCError(error)`.
 - `429` → `wait(Retry-After)` и повтор (до 10 раз): цикл ученика замедляется, а не падает.
@@ -148,7 +155,12 @@ Cross-Origin-Embedder-Policy: require-corp
 - `app.include_router(commands_router, prefix="/api")`, `frontend_router` на `/`,
   `app.mount("/static", StaticFiles(directory="static"))` после роутеров.
 - `isolation.py`: COOP/COEP на все ответы.
-- **Вход.** `/api/execute` требует `Authorization: Bearer <JWT>` (HS256, ключ `JWT_SECRET`). В токене
+- **Вход.** `POST /api/auth/login` (форма OAuth2, её же использует Swagger) проверяет пароль (Argon2id),
+  после 10 неудач подряд логин блокируется на 15 минут (`LoginGuard`, Redis, 429). Refresh-токен —
+  случайная строка в HttpOnly-куке (path `/api/auth`, SameSite=strict, 30 дней), в БД хранится её SHA-256.
+  Каждый refresh выдаёт новую пару; повтор уже заменённого токена позже 30 секунд отзывает всю цепочку.
+  Смена пароля отзывает все сессии пользователя.
+- `/api/execute` требует `Authorization: Bearer <JWT>` (HS256, ключ `JWT_SECRET`, `type=access`). В токене
   `sub` — id пользователя, `nick` — ник в Minecraft. Без токена или с плохим токеном ответ `401`.
   Player-командам API само добавляет `player = nick`. Если клиент прислал лишний аргумент, ответ `422`.
 - **Лимит очереди.** Rate limit ограничивает размер очереди пользователя, а не частоту запросов.

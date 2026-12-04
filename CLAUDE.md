@@ -23,21 +23,25 @@ IDE: Pyodide-воркер ──sync XHR + Bearer JWT──▶ POST /api/execute
 ## Структура
 
 ```
-main.py                 FastAPI-приложение: lifespan (McClient, Redis, TokenService, лимитер, диспетчер)
+main.py                 FastAPI-приложение: lifespan (McClient, Redis, БД, TokenService, LoginGuard, лимитер, диспетчер)
 app/
-  config.py             Settings (PLUGIN_*, REDIS_URL), AuthSettings (JWT_SECRET), Limits (общие с плагином)
-  cli.py                python -m app.cli token — выдать токен и ссылку для входа в IDE
-  auth/tokens.py        User (id + ник), TokenService (JWT HS256)
-  dependencies.py       get_current_user, get_dispatcher, get_queue_limiter (тесты подменяют их)
-  routers/              POST /api/execute, GET / (страница IDE)
-  schemas/args|commands Pydantic-модели; дискриминаторы type → name; extra="forbid"
-  services/             dispatcher, PluginService и сервисы групп world/player
-  infrastructure/       McClient (WebSocket к плагину), RedisQueueLimiter
+  config.py             Settings (PLUGIN_*, REDIS_URL), DatabaseSettings, AuthSettings (JWT_SECRET, сроки токенов), Limits
+  cli.py                python -m app.cli create-user / set-password
+  auth/                 tokens.py (access JWT HS256, User = id + ник), passwords.py (Argon2id)
+  db/                   Base, модели users и refresh_tokens, engine и sessionmaker
+  repositories/         запросы к users и refresh_tokens
+  dependencies.py       get_session, get_current_user, get_auth_service, get_dispatcher, get_queue_limiter
+  routers/              /api/auth (login, refresh, logout, me), POST /api/execute, страницы / → /ide, /ide, /login
+  schemas/              args|commands: дискриминаторы type → name, extra="forbid"; auth.py;
+                        command_examples.json: JSON-примеры всех команд (Swagger, тест покрытия)
+  services/             auth (вход, ротация refresh), users, dispatcher, PluginService, world/player
+  infrastructure/       McClient (WebSocket к плагину), RedisQueueLimiter, LoginGuard (попытки входа)
   middleware/           isolation.py (COOP/COEP)
   exception_handlers.py ошибки → HTTP-статусы, тело CommandResult
 src/exceptions.py       иерархия AppError (AuthenticationError, QueueFullError, Plugin*Error)
 pylib/mc/               модуль ученика (в Pyodide), собирается в static/mc.zip
-static/                 index.html, css, js/ (main, auth, editor, console, runner, protocol, worker/py-worker)
+migrations/             Alembic (async, render_as_batch); в Docker api запускает alembic upgrade head
+static/                 ide.html, login.html, css, js/ (main, login, auth, editor, console, runner, protocol, worker/py-worker)
 tests/                  pytest: ручка, токены, лимитер, McClient, CLI
 plugin/                 McIde: server/, tasks/, actions/<type>/, workspace/, protocol/; тесты в src/test
 docs/                   PLAN.md, architecture.md, mc-ide-summaries.md
@@ -48,19 +52,21 @@ server/                 старый локальный Paper — легаси, 
 ## Команды
 
 ```sh
-cp .env.example .env                        # заполнить RCON_PASSWORD, PLUGIN_TOKEN, JWT_SECRET (>= 32 символов)
+cp .env.example .env                        # заполнить RCON_PASSWORD, PLUGIN_TOKEN, JWT_SECRET (>= 32 символов), POSTGRES_PASSWORD
 uv sync                                     # зависимости бэкенда, включая dev
 
 uv run pytest                               # тесты API
 cd plugin && ./gradlew build                # сборка плагина + тесты (JDK 21+); или в Docker, см. plugin/README.md
 
-docker compose up -d                        # mc + api + redis
+docker compose up -d                        # mc + api + redis + db (api сам применяет миграции)
 docker compose restart mc                   # подхватить новый jar плагина
 
 # API локально (mc и redis в Docker)
 python -m zipfile -c static/mc.zip pylib/mc # пересобирать после правок pylib/mc
 uv run uvicorn main:app --reload            # IDE на http://localhost:8000/
-uv run python -m app.cli token --user-id 1 --nick Steve   # ссылка для входа в IDE
+uv run alembic upgrade head                 # миграции на локальной БД (db в Docker)
+uv run python -m app.cli create-user --username maks --nick Steve   # пароль спросит дважды
+uv run alembic revision --autogenerate -m "..."   # новая миграция после правки app/db/models.py
 ```
 
 ## Соглашения
@@ -80,4 +86,6 @@ uv run python -m app.cli token --user-id 1 --nick Steve   # ссылка для 
 - `pylib/mc`: функции синхронные, без `await`. Имена не перекрывают builtins. В каждом модуле есть `__all__` без служебных имён.
 - Главный поток IDE никогда не блокируется: Python и синхронные XHR работают только в воркере. Контракт «страница ⇄ воркер» описан только в `static/js/protocol.js`. Вывод ученика вставляется через text nodes, не через `innerHTML`.
 - Все ответы получают COOP/COEP: ресурсы с CDN грузить только в CORS-режиме, иначе пропадут `SharedArrayBuffer`, «Стоп» и `wait()`.
-- Тесты API подменяют зависимости через `app.dependency_overrides` (`tests/conftest.py`). Lifespan в тестах не запускается, Redis подменяет `fakeredis`.
+- **Вход.** `/api/auth/login` (форма OAuth2: логин + пароль) отдаёт access JWT на 15 минут и ставит refresh-токен в HttpOnly-куку `mcide_refresh` (path `/api/auth`). Страница не хранит токены: при загрузке она зовёт `/api/auth/refresh` (`static/js/auth.js`). Refresh вращается при каждом использовании, повтор старого после 30 с отзывает всю цепочку. В БД лежит только SHA-256 refresh-токена. Swagger: Authorize → логин и пароль.
+- Новая команда — ещё и пример в `app/schemas/command_examples.json` (тест проверяет, что у каждой команды он есть).
+- Тесты API подменяют зависимости через `app.dependency_overrides` (`tests/conftest.py`). Lifespan в тестах не запускается, Redis подменяет `fakeredis`, БД — SQLite в памяти (`aiosqlite`). Миграции проверяет `tests/test_migrations.py`.
