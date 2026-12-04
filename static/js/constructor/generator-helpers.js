@@ -19,9 +19,17 @@
  * @property {(value: string) => string} quote A Python string literal.
  * @property {(seconds: string) => string} pause A statement that waits so long while the other
  *   scripts go on (mc._scripts.pause); for the "wait" block.
+ * @property {(condition: string) => string} waitUntil A statement that waits, the other scripts
+ *   going on, until the condition is true; it checks it every WAIT_UNTIL_CHECK seconds.
  * @property {() => string | [string, number]} builtin Blockly's own generator of this block:
  *   for a built-in block that only changes some cases.
  */
+
+/**
+ * How often "wait until" checks its condition, in seconds: about one server tick. A bare `yield`
+ * would spin the worker while the condition waits on a variable another script changes.
+ */
+export const WAIT_UNTIL_CHECK = 0.05;
 
 /**
  * A Python string literal in double quotes, or in single quotes when the text has double ones
@@ -58,5 +66,7 @@ export function createHelpers(generator, Order) {
     variable: (block, name) => generator.getVariableName(block.getFieldValue(name)),
     quote: (value) => generator.quote_(value),
     pause: (seconds) => `yield from pause(${seconds})\n`,
+    waitUntil: (condition) =>
+      `while not ${condition}:\n${generator.INDENT}yield from pause(${WAIT_UNTIL_CHECK})\n`,
   });
 }

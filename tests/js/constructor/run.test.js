@@ -316,6 +316,34 @@ describe("several \"when run\" scripts run side by side", { skip: SKIP }, () => 
     assert.deepEqual(said(result), ["6"]); // the second script added 1 while the first waited
   });
 
+  test("wait until lets the other script go on and goes on once the condition is true", () => {
+    const counter = () => variable("счёт");
+    const result = runScripts(scripts(
+      [
+        setVariable("счёт", shadowNumber(0)),
+        {
+          type: "mc_wait_until",
+          inputs: {
+            CONDITION: plug({
+              type: "logic_compare", fields: { OP: "GTE" }, inputs: { A: counter(), B: shadowNumber(3) },
+            }),
+          },
+        },
+        say(shadowText("done")),
+      ],
+      [repeat(3, {
+        type: "math_change",
+        fields: { VAR: { name: "счёт" } },
+        inputs: { DELTA: shadowNumber(1) },
+        next: plug(say(counter())),
+      })],
+    ));
+
+    assert.equal(result.error, null);
+    assert.deepEqual(said(result), ["1", "2", "3", "done"]);
+    assert.deepEqual(result.slept, [0.05]); // one check after the other script ended, no spinning
+  });
+
   test("an error in one script stops them all and points at its block", () => {
     const divideByZero = plug({ type: "mc_int_divide", inputs: { A: shadowNumber(1), B: shadowNumber(0) } });
     const result = runScripts(scripts(

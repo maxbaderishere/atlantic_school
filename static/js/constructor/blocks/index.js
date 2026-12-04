@@ -4,6 +4,7 @@
 
 export { default as whenRun } from "./events/when-run.js";
 export { default as wait } from "./events/wait.js";
+export { default as waitUntil } from "./events/wait-until.js";
 
 export { default as teleport } from "./player/teleport.js";
 export { default as whereAmI } from "./player/where-am-i.js";
