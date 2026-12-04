@@ -1,4 +1,47 @@
-/* McConstructor: on top of ide.css. The workspace fills the middle; the Python panel opens on its right. */
+/* McConstructor: on top of ide.css. No console: the workspace fills the page under the toolbar,
+   the Python panel opens on its right. Python's state is a dot in the middle of the toolbar,
+   the language switcher stands on the right, next to the nickname. */
+
+body.constructor-page {
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+body.constructor-page #toolbar {
+  position: relative;
+}
+
+.python-status {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  background: #e0b000;
+  box-shadow: 0 0 6px currentColor;
+  color: #e0b000;
+}
+
+.python-status[data-state="ready"] {
+  background: var(--accent);
+  color: var(--accent);
+}
+
+.python-status[data-state="error"] {
+  background: var(--danger);
+  color: var(--danger);
+}
+
+.python-status[data-state="loading"] {
+  animation: python-loading 1.2s ease-in-out infinite;
+}
+
+@keyframes python-loading {
+  50% {
+    opacity: 0.35;
+  }
+}
 
 main#constructor {
   grid-template-rows: minmax(0, 1fr);
@@ -42,7 +85,7 @@ main#constructor {
 
 #locale {
   align-self: center;
-  margin-left: 8px;
+  margin-left: auto;
   padding: 4px 6px;
   border: 1px solid var(--border);
   border-radius: 4px;
@@ -53,4 +96,9 @@ main#constructor {
 
 #locale[hidden] {
   display: none;
+}
+
+/* The language switcher takes the free space, so the nickname stays right after it */
+body.constructor-page #user {
+  margin-left: 12px;
 }

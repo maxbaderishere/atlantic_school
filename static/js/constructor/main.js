@@ -2,9 +2,10 @@
 // The blocks become Python (registry.js), which runs in the same worker and through the same
 // `mc` module as the Python IDE: the page sends it as main.py.
 //
-// When the program fails, the error is explained in the student's language and the block it came
-// from is pointed at (errors.js, error-marker.js). Switching the language reloads the page; the
-// workspace survives it as a draft (project.js).
+// The page has no console. When the program fails, the error is explained in the student's
+// language and shown by itself on the block it came from (errors.js, error-marker.js); an error
+// that no block can be found for is shown on the "when run" block. Switching the language reloads
+// the page; the workspace survives it as a draft (project.js).
 
 import { startPage } from "../app-shell.js";
 import { ENTRY_FILE } from "../protocol.js";
@@ -15,7 +16,7 @@ import { createCodeView } from "./code-view.js";
 import { createErrorMarker } from "./error-marker.js";
 import { explainError, locateError } from "./errors.js";
 import { createDraftStore, toProject } from "./project.js";
-import { BLOCK_BY_TYPE, BLOCKS, installBlocks, workspaceToProgram } from "./registry.js";
+import { BLOCK_BY_TYPE, BLOCKS, ENTRY_TYPES, installBlocks, workspaceToProgram } from "./registry.js";
 import { buildToolbox } from "./toolbox.js";
 import { createWorkspace } from "./workspace.js";
 
@@ -29,6 +30,9 @@ let workspace = null;
 let marker = null;
 /** @type {import("./program.js").Program | null} The program of the last run: its lines map errors to blocks. */
 let lastRun = null;
+
+/** @returns {any} The top "when run" block, for errors that belong to no block. */
+const firstEntryBlock = () => workspace.getTopBlocks(true).find((block) => ENTRY_TYPES.has(block.type)) ?? null;
 
 /** @returns {import("./program.js").Program} */
 const currentProgram = () => workspaceToProgram(workspace, kit.generator);
@@ -51,7 +55,7 @@ await startPage({
       onChange: codeView.refresh,
       ...(draft ? { state: draft.workspace } : {}),
     });
-    marker = createErrorMarker(workspace);
+    marker = createErrorMarker(kit.Blockly, workspace, uiText(locale).errorTitle);
 
     document.addEventListener("keydown", (event) => {
       if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
@@ -73,11 +77,11 @@ await startPage({
       return null; // Python did not start: the message as it is
     }
     const { blockId, input } = locateError(lastRun, details);
-    const block = blockId ? workspace.getBlockById(blockId) : null;
-    const arg = input ? BLOCK_BY_TYPE.get(block?.type)?.docs[locale]?.args?.[input] : null;
+    const block = (blockId ? workspace.getBlockById(blockId) : null) ?? firstEntryBlock();
+    const arg = input && block ? BLOCK_BY_TYPE.get(block.type)?.docs[locale]?.args?.[input] : null;
     const message = explainError(details, locale, { arg });
     if (block) {
-      marker.show(block.id, input, message);
+      marker.show(block.id, block.id === blockId ? input : null, message);
     }
     return { message, technical: `${details.type}: ${details.message}` };
   },

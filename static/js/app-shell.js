@@ -1,6 +1,7 @@
-// What every editor page shares: sign-in, the console, the Run and Stop buttons, the runner and
-// the interface language. A page (the Python IDE, McConstructor) brings only its editor: how to
-// load it and how to turn it into files for the worker, plus optional hooks.
+// What every editor page shares: sign-in, the Run and Stop buttons, the runner, the interface
+// language, and how the page reports: a console (#console, the Python IDE) and/or a Python status
+// dot (#python-status, McConstructor). A page brings only its editor: how to load it and how to
+// turn it into files for the worker, plus optional hooks.
 // Runs on the main thread, which never blocks: Python runs in the worker.
 //
 // Run is enabled once both Python and the editor are loaded, and while no program runs.
@@ -28,14 +29,33 @@ import { applyPageTexts, fillIn, uiText } from "./shared/ui-text.js";
  * @property {() => void} [onRunStart] A run starts: clear marks of the last one.
  * @property {(error: string, details: import("./protocol.js").ErrorDetails | null) => ExplainedError | null} [explainError]
  *   The program failed: what to show instead of the traceback, or null for the traceback.
+ *   A page without a console shows the error itself (on the block) and may return null.
  * @property {() => void | Promise<void>} [beforeLocaleChange]
  *   The page reloads in another language: keep the work in progress.
  */
 
+/** Output when the page has no console. */
+const NO_CONSOLE = Object.freeze({ write() {}, system() {}, error() {}, clear() {} });
+
 /**
- * Signs the page in and connects the editor, the console and the runner to the buttons.
- * Expects the elements #run, #stop, #user, #logout and #console on the page; a #locale select,
- * when there is one, becomes the language switcher.
+ * The Python status dot: loading (yellow), ready (green), error (red); its tooltip says why.
+ * @param {HTMLElement | null} dot
+ * @returns {(state: "loading" | "ready" | "error", tooltip: string) => void}
+ */
+function statusDot(dot) {
+  return (state, tooltip) => {
+    if (dot) {
+      dot.dataset.state = state;
+      dot.title = tooltip;
+      dot.setAttribute("aria-label", tooltip);
+    }
+  };
+}
+
+/**
+ * Signs the page in and connects the editor and the runner to the buttons.
+ * Expects the elements #run, #stop, #user and #logout on the page; #console, #python-status and a
+ * #locale select (the language switcher) are used when present.
  * @param {EditorPage} page
  * @returns {Promise<void>} Resolves once the page is signed in and its parts are started.
  */
@@ -46,6 +66,8 @@ export async function startPage(page) {
 
   const runButton = document.getElementById("run");
   const stopButton = document.getElementById("stop");
+  const setStatus = statusDot(document.getElementById("python-status"));
+  setStatus("loading", text.loadingPython);
 
   // Not signed in: requireSession opens the login page and never returns
   const session = await requireSession();
@@ -57,11 +79,15 @@ export async function startPage(page) {
     mountLocaleSwitcher(switcher, locale, { beforeChange: page.beforeLocaleChange });
   }
 
+  const consolePanel = document.getElementById("console");
+  const log = consolePanel ? output : NO_CONSOLE;
+  if (consolePanel) {
+    output.initConsole(consolePanel);
+  }
+  log.system(text.loadingPython);
+
   let pythonReady = false;
   let editorReady = false;
-
-  output.initConsole(document.getElementById("console"));
-  output.system(text.loadingPython);
 
   /** @returns {boolean} True when everything is loaded and no program runs. */
   const canRun = () => pythonReady && editorReady && !runner.isRunning();
@@ -72,12 +98,12 @@ export async function startPage(page) {
     stopButton.disabled = !runner.isRunning();
   };
 
-  /** Clears the console and runs the page's program. */
+  /** Clears the last run's output and marks, and runs the page's program. */
   const runProgram = () => {
     if (!canRun()) {
       return;
     }
-    output.clear();
+    log.clear();
     page.onRunStart?.();
     if (runner.run(page.getFiles())) {
       updateButtons();
@@ -91,19 +117,31 @@ export async function startPage(page) {
     }
     runner.stop();
     stopButton.disabled = true;
-    output.system(text.stopping);
+    log.system(text.stopping);
+  };
+
+  /** Python could not start (or its worker died): the dot turns red and says why. */
+  const pythonFailed = (error) => {
+    pythonReady = false;
+    setStatus("error", fillIn(text.pythonFailed, { error }));
+    log.error(error);
+    updateButtons();
   };
 
   /** Shows a failed run: the page's explanation when it has one, else the traceback. */
   const showError = (error, details) => {
-    const explained = page.explainError?.(error, details) ?? null;
-    if (!explained) {
-      output.error(error);
+    if (!details) {
+      pythonFailed(error); // not the student's program: Python itself failed
       return;
     }
-    output.error(explained.message);
+    const explained = page.explainError?.(error, details) ?? null;
+    if (!explained) {
+      log.error(error);
+      return;
+    }
+    log.error(explained.message);
     if (explained.technical) {
-      output.system(fillIn(text.pythonDetails, { error: explained.technical }));
+      log.system(fillIn(text.pythonDetails, { error: explained.technical }));
     }
   };
 
@@ -114,17 +152,19 @@ export async function startPage(page) {
     token: session.accessToken,
     onReady() {
       pythonReady = true;
-      output.system(text.pythonReady);
+      setStatus("ready", text.pythonReady);
+      log.system(text.pythonReady);
       updateButtons();
     },
-    onStdout: (chunk) => output.write(chunk, "stdout"),
-    onStderr: (chunk) => output.write(chunk, "stderr"),
+    onStdout: (chunk) => log.write(chunk, "stdout"),
+    onStderr: (chunk) => log.write(chunk, "stderr"),
     onError: showError,
-    onStopped: () => output.system(text.stopped),
+    onStopped: () => log.system(text.stopped),
     onDone: updateButtons,
   });
   if (!started) {
-    output.system(text.runUnavailable);
+    // runner.start has already reported why through onError: the dot is red
+    log.system(text.runUnavailable);
   }
 
   page.load({ onRun: runProgram })
@@ -132,5 +172,9 @@ export async function startPage(page) {
       editorReady = true;
       updateButtons();
     })
-    .catch((err) => output.error(fillIn(text.editorFailed, { error: err.message ?? err })));
+    .catch((err) => {
+      const message = fillIn(text.editorFailed, { error: err.message ?? err });
+      setStatus("error", message);
+      log.error(message);
+    });
 }

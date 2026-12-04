@@ -6,12 +6,13 @@
   <link rel="stylesheet" href="/static/css/ide.css">
   <link rel="stylesheet" href="/static/css/constructor.css">
 </head>
-<body>
+<body class="constructor-page">
   <header id="toolbar">
     <button id="run" disabled data-text="run">Запустить</button>
     <button id="stop" disabled data-text="stop">Стоп</button>
     <button id="show-code" type="button" aria-pressed="false" disabled data-text="showCode">Python</button>
     <a class="mode" href="/ide">Python IDE</a>
+    <span id="python-status" class="python-status" data-state="loading" role="status" data-label="loadingPython"></span>
     <select id="locale" data-label="language" hidden></select>
     <span id="user"></span>
     <button id="logout" type="button" data-text="logout">Выйти</button>
@@ -22,7 +23,6 @@
       <pre id="code"></pre>
     </aside>
   </main>
-  <section id="console"></section>
   <script type="module" src="/static/js/constructor/main.js"></script>
 </body>
 </html>

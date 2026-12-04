@@ -1,16 +1,22 @@
-// Points at the block where the program failed: a warning icon with an open bubble, whose tail
-// points at the block, and the block scrolled into view and selected. When the error is about an
-// argument and a block of the student's is plugged into that input (a variable, a sum), the
-// arrow points at that block instead.
+// Shows the error of a run on the block it came from, by itself: a warning icon with its bubble
+// open (a title and the explanation, its tail pointing at the block), the block selected and
+// scrolled into view. McConstructor has no console: this is where the student reads the error.
+// When the error is about an argument and a block of the student's is plugged into that input
+// (a variable, a sum), the bubble points at that block instead.
 
 /** Id of our warning among the block's warnings: Blockly keeps one text per id. */
 const WARNING_ID = "mc-error";
 
+/** Characters per line in the bubble: Blockly does not wrap its text. */
+const LINE_LENGTH = 48;
+
 /**
+ * @param {any} Blockly
  * @param {any} workspace A rendered Blockly workspace.
+ * @param {string} title First line of the bubble, such as "Ошибка".
  * @returns {{ show: (blockId: string, input: string | null, text: string) => void, clear: () => void }}
  */
-export function createErrorMarker(workspace) {
+export function createErrorMarker(Blockly, workspace, title) {
   /** @type {Set<string>} */
   let marked = new Set();
 
@@ -31,7 +37,7 @@ export function createErrorMarker(workspace) {
     if (plugged && !plugged.isShadow()) {
       block = plugged;
     }
-    block.setWarningText(text, WARNING_ID);
+    block.setWarningText(`${title}\n${Blockly.utils.string.wrap(text, LINE_LENGTH)}`, WARNING_ID);
     marked.add(block.id);
     block.select();
     workspace.scrollBoundsIntoView?.(block.getBoundingRectangle());
