@@ -1,12 +1,18 @@
 package dev.codingschool.mcide;
 
 import dev.codingschool.mcide.actions.ActionRegistry;
+import dev.codingschool.mcide.inspect.InspectCommand;
+import dev.codingschool.mcide.inspect.InspectorListener;
+import dev.codingschool.mcide.inspect.InspectorSettings;
 import dev.codingschool.mcide.protocol.ErrorCode;
 import dev.codingschool.mcide.server.ApiServer;
 import dev.codingschool.mcide.server.RequestHandler;
 import dev.codingschool.mcide.tasks.TaskScheduler;
+import dev.codingschool.mcide.workspace.PlayerWorkspaces;
 import dev.codingschool.mcide.workspace.Workspaces;
 import java.net.InetSocketAddress;
+import org.bukkit.NamespacedKey;
+import org.bukkit.command.PluginCommand;
 import org.bukkit.plugin.java.JavaPlugin;
 
 /**
@@ -14,14 +20,19 @@ import org.bukkit.plugin.java.JavaPlugin;
  *
  * <p>The API connects over WebSocket ({@link ApiServer}); each request becomes a task in its
  * student's queue ({@link TaskScheduler}), and the queues are served round robin every tick.
+ * The block inspector shows players the ids and coordinates of blocks for their code.
+ *
+ * <p>Not final: MockBukkit loads the plugin in tests through a subclass.
  */
-public final class McIdePlugin extends JavaPlugin {
+public class McIdePlugin extends JavaPlugin {
     private ApiServer server;
     private TaskScheduler scheduler;
 
     @Override
     public void onEnable() {
         saveDefaultConfig();
+        // Needs neither the API nor the token, so it works even if the WebSocket server does not start
+        startInspector();
 
         McIdeConfig config;
         try {
@@ -43,6 +54,18 @@ public final class McIdePlugin extends JavaPlugin {
                 scheduler, Workspaces.wholeWorld(), getLogger());
         server = new ApiServer(new InetSocketAddress(config.host(), config.port()), handler, getLogger());
         server.start();
+    }
+
+    private void startInspector() {
+        InspectorSettings settings = new InspectorSettings(new NamespacedKey(this, "inspector_off"));
+        getServer().getPluginManager().registerEvents(
+                new InspectorListener(settings, PlayerWorkspaces.wholeWorld(), System::currentTimeMillis), this);
+        PluginCommand command = getCommand("inspect");
+        if (command != null) {
+            InspectCommand executor = new InspectCommand(settings);
+            command.setExecutor(executor);
+            command.setTabCompleter(executor);
+        }
     }
 
     @Override

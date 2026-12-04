@@ -3,3 +3,14 @@ version: '${version}'
 main: dev.codingschool.mcide.McIdePlugin
 api-version: '1.21'
 description: Runs the students' code commands from coding_school_api in the world, queued per student.
+
+commands:
+  inspect:
+    description: Turns the block inspector on or off (right-click a block with an empty hand to see its id and coordinates).
+    usage: /<command> [on|off]
+    permission: mcide.inspect
+
+permissions:
+  mcide.inspect:
+    description: Use the block inspector and /inspect.
+    default: true

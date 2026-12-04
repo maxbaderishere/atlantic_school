@@ -1,0 +1,178 @@
+package dev.codingschool.mcide.inspect;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import dev.codingschool.mcide.McIdePlugin;
+import dev.codingschool.mcide.workspace.Area;
+import dev.codingschool.mcide.workspace.PlayerWorkspaces;
+import java.util.List;
+import java.util.Locale;
+import java.util.concurrent.atomic.AtomicLong;
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
+import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
+import org.bukkit.World;
+import org.bukkit.block.Block;
+import org.bukkit.block.BlockFace;
+import org.bukkit.event.block.Action;
+import org.bukkit.event.player.PlayerInteractEvent;
+import org.bukkit.inventory.EquipmentSlot;
+import org.bukkit.inventory.ItemStack;
+import org.bukkit.permissions.Permission;
+import org.bukkit.permissions.PermissionDefault;
+import org.bukkit.plugin.Plugin;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Assumptions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockbukkit.mockbukkit.MockBukkit;
+import org.mockbukkit.mockbukkit.ServerMock;
+import org.mockbukkit.mockbukkit.entity.PlayerMock;
+
+/** The inspector's listener and {@code /inspect} against a mocked server. */
+class InspectorTest {
+    private ServerMock server;
+    private World world;
+    private PlayerMock player;
+    private InspectorSettings settings;
+    private final AtomicLong now = new AtomicLong(1_000_000);
+
+    @BeforeEach
+    void setUp() {
+        server = MockBukkit.mock();
+        world = server.addSimpleWorld("world");
+        server.getPluginManager().addPermission(new Permission(InspectorListener.PERMISSION, PermissionDefault.TRUE));
+        player = server.addPlayer();
+        player.setLocale(Locale.forLanguageTag("ru-RU"));
+        settings = new InspectorSettings(new NamespacedKey("mcide", "inspector_off"));
+    }
+
+    @AfterEach
+    void tearDown() {
+        MockBukkit.unmock();
+    }
+
+    private void listen(PlayerWorkspaces workspaces) {
+        Plugin plugin = MockBukkit.createMockPlugin();
+        server.getPluginManager().registerEvents(new InspectorListener(settings, workspaces, now::get), plugin);
+    }
+
+    private Block stoneAt(int x, int y, int z) {
+        Block block = world.getBlockAt(x, y, z);
+        block.setType(Material.STONE);
+        return block;
+    }
+
+    private void rightClick(Block block, EquipmentSlot hand) {
+        server.getPluginManager().callEvent(new PlayerInteractEvent(player, Action.RIGHT_CLICK_BLOCK,
+                player.getInventory().getItemInMainHand(), block, BlockFace.UP, hand));
+    }
+
+    private String nextActionBar() {
+        Component bar = player.nextActionBar();
+        return bar == null ? null : PlainTextComponentSerializer.plainText().serialize(bar);
+    }
+
+    @Test
+    void rightClickWithAnEmptyHandShowsTheBlock() {
+        listen(PlayerWorkspaces.wholeWorld());
+
+        rightClick(stoneAt(12, 64, -5), EquipmentSlot.HAND);
+
+        assertEquals("stone  x 12  y 64  z -5", nextActionBar());
+    }
+
+    @Test
+    void coordinatesAreLocalToThePlayersWorkspace() {
+        listen(p -> new Area(128, -128, 128, 128));
+
+        rightClick(stoneAt(130, 64, -100), EquipmentSlot.HAND);
+        assertEquals("stone  x 2  y 64  z 28", nextActionBar());
+
+        rightClick(stoneAt(5, 64, 5), EquipmentSlot.HAND);
+        assertEquals("stone  x -123  y 64  z 133  (вне твоего плота)", nextActionBar());
+    }
+
+    @Test
+    void nothingIsShownWithAnItemInHandOrForTheOffHand() {
+        listen(PlayerWorkspaces.wholeWorld());
+        Block block = stoneAt(0, 64, 0);
+
+        rightClick(block, EquipmentSlot.OFF_HAND);
+        player.getInventory().setItemInMainHand(new ItemStack(Material.DIRT));
+        rightClick(block, EquipmentSlot.HAND);
+
+        assertNull(nextActionBar());
+    }
+
+    @Test
+    void theSameBlockIsNotRepeatedWhileTheButtonIsHeld() {
+        listen(PlayerWorkspaces.wholeWorld());
+        Block block = stoneAt(0, 64, 0);
+
+        rightClick(block, EquipmentSlot.HAND);
+        rightClick(block, EquipmentSlot.HAND);
+        rightClick(stoneAt(1, 64, 0), EquipmentSlot.HAND);
+        now.addAndGet(InspectorListener.REPEAT_MILLIS);
+        rightClick(block, EquipmentSlot.HAND);
+
+        assertEquals("stone  x 0  y 64  z 0", nextActionBar());
+        assertEquals("stone  x 1  y 64  z 0", nextActionBar());
+        assertEquals("stone  x 0  y 64  z 0", nextActionBar());
+        assertNull(nextActionBar());
+    }
+
+    @Test
+    void nothingIsShownWithoutThePermission() {
+        listen(PlayerWorkspaces.wholeWorld());
+        player.addAttachment(MockBukkit.createMockPlugin(), InspectorListener.PERMISSION, false);
+
+        rightClick(stoneAt(0, 64, 0), EquipmentSlot.HAND);
+
+        assertNull(nextActionBar());
+    }
+
+    @Test
+    void inspectTogglesAndTakesOnOrOff() {
+        listen(PlayerWorkspaces.wholeWorld());
+        InspectCommand command = new InspectCommand(settings);
+        Block block = stoneAt(0, 64, 0);
+
+        assertTrue(command.onCommand(player, null, "inspect", new String[0]));
+        assertFalse(settings.isOn(player));
+        assertEquals("Инспектор блоков выключен", PlainTextComponentSerializer.plainText()
+                .serialize(player.nextComponentMessage()));
+        rightClick(block, EquipmentSlot.HAND);
+        assertNull(nextActionBar());
+
+        assertTrue(command.onCommand(player, null, "inspect", new String[] {"ON"}));
+        assertTrue(settings.isOn(player));
+        rightClick(block, EquipmentSlot.HAND);
+        assertEquals("stone  x 0  y 64  z 0", nextActionBar());
+
+        assertTrue(command.onCommand(player, null, "inspect", new String[] {"off"}));
+        assertTrue(command.onCommand(player, null, "inspect", new String[] {"off"}));
+        assertFalse(settings.isOn(player));
+
+        assertFalse(command.onCommand(player, null, "inspect", new String[] {"maybe"}));
+        assertEquals(List.of("on", "off"), command.onTabComplete(player, null, "inspect", new String[] {""}));
+        assertEquals(List.of("off"), command.onTabComplete(player, null, "inspect", new String[] {"of"}));
+    }
+
+    @Test
+    void thePluginRegistersTheInspectorEvenWithoutAToken() {
+        // With a token set, loading the plugin would open the WebSocket port
+        Assumptions.assumeTrue(System.getenv("PLUGIN_TOKEN") == null || System.getenv("PLUGIN_TOKEN").isBlank());
+        MockBukkit.load(McIdePlugin.class);
+
+        assertTrue(player.performCommand("inspect off"));
+        assertTrue(player.performCommand("inspect on"));
+        rightClick(stoneAt(3, 64, 4), EquipmentSlot.HAND);
+
+        assertEquals("stone  x 3  y 64  z 4", nextActionBar());
+    }
+}
