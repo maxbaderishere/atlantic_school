@@ -24,7 +24,7 @@
 
 import { ToWorker, FromWorker, ENTRY_FILE } from "../protocol.js";
 import { PYODIDE_URL, MC_ZIP_URL } from "../config.js";
-import { createProjectFiles } from "./project-files.js";
+import { PROJECT_DIR, createProjectFiles } from "./project-files.js";
 
 /** Auto-imports: the student writes no import lines; mc.__all__ decides what they see. */
 const PRELUDE = `
@@ -165,6 +165,7 @@ function describeError(entry) {
 
 /**
  * Keeps only the frames of the student's files; headers and the exception text stay.
+ * Paths into PROJECT_DIR become bare file names: `File "house.py"`, as on the tab.
  * A frame is its `  File "..."` line plus the indented source and caret lines after it.
  * @param {string} traceback Full traceback text from Pyodide.
  * @param {string[]} studentFiles Names of the files the student wrote.
@@ -176,7 +177,7 @@ function trimTraceback(traceback, studentFiles) {
 
   const kept = [];
   let keepFrame = true;
-  for (const line of traceback.split("\n")) {
+  for (const line of traceback.replaceAll(`File "${PROJECT_DIR}/`, 'File "').split("\n")) {
     const frame = FRAME_RE.exec(line);
     if (frame) {
       keepFrame = isStudentFile(frame[1]);
