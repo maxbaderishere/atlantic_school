@@ -19,7 +19,9 @@ import { MONACO_URL } from "./config.js";
 import { ENTRY_FILE } from "./protocol.js";
 import { FALLBACK_RULES, checkFileName } from "./python-project.js";
 import { watchMistakes } from "./ide/diagnostics.js";
+import { useMcApi } from "./ide/completion.js";
 import { registerHints } from "./ide/hints.js";
+import { loadMcApi } from "./ide/mc-api.js";
 import { startLangClient } from "./ide/lang-client.js";
 import { fillIn } from "./shared/ui-text.js";
 
@@ -59,7 +61,9 @@ let editing = null;
  */
 export async function createEditor(container, tabs, { onRun, text: texts, locale, rules: rulesLoaded }) {
   text = texts;
-  [monaco, rules] = await Promise.all([loadMonaco(), rulesLoaded ?? FALLBACK_RULES]);
+  // What mc offers comes from the server (built from pylib/mc); without it Jedi still knows mc
+  const mcApi = loadMcApi().then(useMcApi, (error) => console.warn("IDE hints without the mc manifest:", error));
+  [monaco, rules] = await Promise.all([loadMonaco(), rulesLoaded ?? FALLBACK_RULES, mcApi]);
   tabsBar = tabs;
   // Jedi loads in its own worker in the background; until then the hints are the static ones
   jedi = startLangClient();

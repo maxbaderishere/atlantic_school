@@ -32,8 +32,8 @@ app/
   schemas/projects.py            конверт данных проекта (python | mcconstructor), лимиты размера
   services/projects.py           проекты одного пользователя, лимит числа проектов
     frontend_router.py           / → home.html (выбор режима); /blocks, /ide, /login
-pylib/mc/                        модуль для учеников → static/mc.zip
-pylib/mcide_hints.py             подсказки IDE от Jedi → static/mcide.zip (языковой воркер)
+pylib/mc/                        модуль для учеников → /static/mc.zip и /static/mc-api.json (собирает сервер, app/assets)
+pylib/mcide_hints.py             подсказки IDE от Jedi → /static/mcide.zip (языковой воркер)
 pylib/mcide_check.py             ошибки до запуска (compile + ast) → туда же
   __init__.py                    всё из __all__ подмодулей (place, Pos, OutOfWorldError…)
   _client.py                     execute(): sync XHR, повтор при 429; MCError → ошибка ученика
@@ -70,7 +70,6 @@ static/
     shared/project-session.js    открытый проект без DOM: изменён ли, сохранение и автосохранение, открытие
     shared/project-panel.js      кнопки #project и #save, окно «Мои проекты», Ctrl+S
     constructor/                 McConstructor, см. раздел ниже и docs/adding-a-block.md
-  mc.zip                         собирается при деплое, в .gitignore
 tests/js/                        node --test: блоки McConstructor (npm test)
 docs/architecture.md, docs/adding-a-block.md
 ```
@@ -134,9 +133,12 @@ docs/architecture.md, docs/adding-a-block.md
 
 Подсказки работают в два слоя (план и решения — `docs/PLAN_ide_hints.md`):
 
-- **Статический** (`ide/completion.js`) знает `mc` (сигнатуры из `ide/mc-api.js`, сгенерированного
-  `tools/mc_api.py`), частые builtins, ключевые слова и шаблоны. Тексты на языке ученика
-  (`ide/mc-docs.js`). Работает сразу после загрузки Monaco.
+- **Статический** (`ide/completion.js`) знает `mc` по манифесту `/static/mc-api.json`
+  (`ide/mc-api.js` загружает его вместе с Monaco), частые builtins, ключевые слова и шаблоны.
+  Манифест сервер строит на старте из самого `pylib/mc` (`app/assets/mc_api.py`: `__all__`,
+  сигнатуры, `Literal`, docstring-и), поэтому новая функция `mc` попадает в подсказки без правок
+  фронта. Тексты на языке ученика — `ide/mc-docs.js`; если текста нет, показывается docstring.
+  Без манифеста дерево `mc` подсказывает Jedi.
 - **Jedi** работает в отдельном модульном воркере `worker/lang-worker.js` со своим Pyodide. Он
   загружает `jedi`, `mc.zip` и `mcide.zip` (`pylib/mcide_hints.py`). Код ученика воркер не
   выполняет, Jedi его только читает. Поэтому подсказки работают и во время запуска программы, а «Стоп»
@@ -330,6 +332,8 @@ blocks/index.js ──▶ registry.js ──installBlocks──▶ Blockly: оп
 ```dockerfile
 COPY static ./static
 COPY pylib ./pylib
-RUN python -m zipfile -c static/mc.zip pylib/mc   # в корне архива будет mc/
-RUN python -m zipfile -c static/mcide.zip pylib/mcide_hints.py pylib/mcide_check.py
 ```
+
+`mc.zip` (в корне архива `mc/`), `mcide.zip` и `mc-api.json` сервер собирает из `pylib/` при
+старте (`app/assets/bundle.py`) и отдаёт по `/static/...` с `ETag` (`app/routers/assets_router.py`).
+Сломанный `pylib/mc` не даёт серверу стартовать.

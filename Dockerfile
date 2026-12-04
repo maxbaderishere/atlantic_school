@@ -17,12 +17,10 @@ COPY app ./app
 COPY src ./src
 COPY migrations ./migrations
 
-# The IDE page and the student module it loads; mc/ sits at the root of the archive
+# The IDE pages, and the browser-side Python: the server builds mc.zip, mcide.zip and the
+# mc manifest from pylib/ when it starts (app/assets)
 COPY static ./static
 COPY pylib ./pylib
-RUN python -m zipfile -c static/mc.zip pylib/mc
-# Jedi's side of the IDE hints, for the language worker
-RUN python -m zipfile -c static/mcide.zip pylib/mcide_hints.py pylib/mcide_check.py
 
 ENV PATH="/app/.venv/bin:$PATH"
 

@@ -22,7 +22,7 @@ server/server.properties
 plugin/build/
 plugin/.gradle/
 
-# Student module archive, built from pylib/mc at deploy
+# Archives of pylib/ from before the server built them itself (app/assets)
 static/mc.zip
 static/mcide.zip
 

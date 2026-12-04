@@ -5,6 +5,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
+import "./mc-api-fixture.js";
 import { registerHints } from "../../../static/js/ide/hints.js";
 import {
   describedTexts, fromJedi, hoverFromJedi, mergeNames, signatureFromJedi,

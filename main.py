@@ -7,6 +7,7 @@ from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 from redis.asyncio import Redis
 
+from app.assets.bundle import pylib_assets
 from app.auth.tokens import TokenService
 from app.config import AuthSettings, DatabaseSettings, Settings, limits
 from app.db.session import create_engine, create_sessionmaker, init_db
@@ -15,6 +16,7 @@ from app.infrastructure.login_guard import LoginGuard
 from app.infrastructure.mc_client import McClient
 from app.infrastructure.queue_limiter import RedisQueueLimiter
 from app.middleware.isolation import IsolationMiddleware
+from app.routers.assets_router import assets_router
 from app.routers.auth_router import auth_router
 from app.routers.commands_router import commands_router
 from app.routers.frontend_router import STATIC_DIR, frontend_router
@@ -40,6 +42,8 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     """
     settings = Settings()
     auth = AuthSettings()
+    # mc.zip, mcide.zip and the mc manifest from pylib/: a broken module stops the start, not a page
+    pylib_assets()
 
     plugin = McClient(
         url=settings.plugin_url,
@@ -81,5 +85,6 @@ app.include_router(router=auth_router)
 app.include_router(router=commands_router)
 app.include_router(router=projects_router)
 app.include_router(router=frontend_router)
+app.include_router(router=assets_router)
 # After the routers: the mount must not shadow them
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")

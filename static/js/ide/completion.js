@@ -1,8 +1,9 @@
 // What the IDE hints offer at a place in the code: plain functions over text, no Monaco, so the
 // tests run them in Node. ide/hints.js turns their answers into Monaco's.
 //
-// This is the static layer (docs/PLAN_ide_hints.md, phase 1): it knows the mc module (mc-api.js),
-// common builtins, keywords, snippets and the words of the student's files. It does not know
+// This is the static layer (docs/PLAN_ide_hints.md, phase 1): it knows the mc module (the manifest
+// the server builds from pylib/mc, ide/mc-api.js, given to useMcApi()), common builtins, keywords,
+// snippets and the words of the student's files. It does not know
 // types: what follows "pos." for a variable comes from Jedi (phase 2).
 //
 // The worker's prelude runs `import mc` alone: a bare place is offered, hinted and described only
@@ -15,9 +16,10 @@
 import {
   BUILTIN_DOCS, BUILTIN_SIGNATURES, KEYWORDS, MC_DOCS, MC_MODULE_DOCS, SNIPPETS, SNIPPET_DOCS,
 } from "./mc-docs.js";
-import { MC_CLASSES, MC_FUNCTIONS } from "./mc-api.js";
+import { NO_MC_API } from "./mc-api.js";
 
 /** @typedef {import("../shared/locale.js").Locale} Locale */
+/** @typedef {import("./mc-api.js").McApi} McApi */
 /** @typedef {import("./mc-api.js").McParam} McParam */
 
 /**
@@ -83,11 +85,43 @@ const FROM_MC_ANY_IMPORT = /^[ \t]*from[ \t]+(mc(?:\.[\p{L}_][\p{L}\p{N}_]*)?)[ 
 /** Menu order: lower sorts first. */
 export const ORDER = Object.freeze({ mc: "0", word: "1", snippet: "2", builtin: "3", keyword: "4", rest: "5" });
 
-const FUNCTIONS = new Map(MC_FUNCTIONS.map((fn) => [fn.name, fn]));
-const CLASSES = new Map(MC_CLASSES.map((cls) => [cls.name, cls]));
-/** Submodules of mc, such as "world", in alphabetical order. */
-const MODULES = [...new Set([...MC_FUNCTIONS, ...MC_CLASSES].map((item) => item.module))].sort();
 const PACKAGE = "mc";
+
+/** @type {McApi} */
+let API = NO_MC_API;
+let FUNCTIONS = new Map();
+let CLASSES = new Map();
+/** @type {string[]} Submodules of mc, such as "world", in alphabetical order. */
+let MODULES = [];
+/** @type {Map<string, string>} Module ("mc", "world") -> its docstring. */
+let MODULE_DOCS = new Map();
+
+/**
+ * Tells the static layer what mc offers: the manifest from ide/mc-api.js. Until then it knows no
+ * mc and leaves the mc tree to Jedi.
+ * @param {McApi} api
+ */
+export function useMcApi(api) {
+  API = api;
+  FUNCTIONS = new Map(api.functions.map((fn) => [fn.name, fn]));
+  CLASSES = new Map(api.classes.map((cls) => [cls.name, cls]));
+  MODULES = [...new Set([...api.functions, ...api.classes].map((item) => item.module))].sort();
+  MODULE_DOCS = new Map(api.modules.map((module) => [module.name, module.doc]));
+}
+
+/** @returns {Array<import("./mc-api.js").McFunction | import("./mc-api.js").McClass>} */
+function mcItems() {
+  return [...API.functions, ...API.classes];
+}
+
+/**
+ * What a module of mc is for, in the student's language when mc-docs.js has it, else its docstring.
+ * @param {string} module "mc" or a submodule.
+ * @param {Locale} locale
+ */
+function moduleText(module, locale) {
+  return MC_MODULE_DOCS[locale][module] ?? MODULE_DOCS.get(module) ?? "";
+}
 
 /**
  * Reads the code before the cursor: in a comment, in a string, after a dot, in a call's brackets.
@@ -354,7 +388,7 @@ function importedNames(code) {
     if (target?.kind !== "package" && target?.kind !== "module") {
       continue;
     }
-    const available = new Set([...MC_FUNCTIONS, ...MC_CLASSES]
+    const available = new Set(mcItems()
       .filter((item) => target.kind === "package" || item.module === target.name).map((item) => item.name));
     for (const part of list.split(",")) {
       const [name, alias] = part.trim().split(/\s+as\s+/);
@@ -389,7 +423,7 @@ function namesOf(target, locale) {
 
 /** @param {Locale} locale @returns {Suggestion} The mc package itself. */
 function packageSuggestion(locale) {
-  return { label: PACKAGE, kind: "module", sortText: ORDER.mc, detail: PACKAGE, documentation: MC_MODULE_DOCS[locale].mc };
+  return { label: PACKAGE, kind: "module", sortText: ORDER.mc, detail: PACKAGE, documentation: moduleText(PACKAGE, locale) };
 }
 
 /** @param {Locale} locale @returns {Suggestion[]} The submodules of mc, before its names. */
@@ -406,8 +440,8 @@ function moduleSuggestions(locale) {
  * @returns {string} Markdown: what the submodule is for and its names.
  */
 function moduleDoc(module, locale) {
-  const names = [...MC_FUNCTIONS, ...MC_CLASSES].filter((item) => item.module === module).map((item) => `\`${item.name}\``);
-  return `${MC_MODULE_DOCS[locale][module]}\n\n${names.join(", ")}`;
+  const names = mcItems().filter((item) => item.module === module).map((item) => `\`${item.name}\``);
+  return `${moduleText(module, locale)}\n\n${names.join(", ")}`;
 }
 
 /**
@@ -418,11 +452,11 @@ function moduleDoc(module, locale) {
 function mcSuggestions(locale, module) {
   const inModule = (item) => module === undefined || item.module === module;
   return [
-    ...MC_FUNCTIONS.filter(inModule).map((fn) => ({
+    ...API.functions.filter(inModule).map((fn) => ({
       label: fn.name, kind: "function", sortText: ORDER.mc,
       detail: signatureLabel(fn.name, fn.params, fn.returns), documentation: describe(fn.name, fn.params, locale),
     })),
-    ...MC_CLASSES.filter(inModule).map((cls) => ({
+    ...API.classes.filter(inModule).map((cls) => ({
       label: cls.name, kind: "class", sortText: ORDER.mc,
       detail: signatureLabel(cls.name, cls.params), documentation: describe(cls.name, cls.params, locale),
     })),
@@ -440,15 +474,16 @@ function membersOf(object, locale) {
   if (!cls) {
     return [];
   }
-  const members = MC_DOCS[locale][cls.name].members ?? {};
+  const members = MC_DOCS[locale][cls.name]?.members ?? {};
   return [
     ...cls.attributes.map((attribute) => ({
       label: attribute.name, kind: "field", sortText: ORDER.mc,
-      detail: attribute.type, documentation: members[attribute.name],
+      detail: attribute.type, documentation: members[attribute.name] ?? (attribute.doc || undefined),
     })),
     ...cls.methods.map((method) => ({
       label: method.name, kind: "method", sortText: ORDER.mc,
-      detail: signatureLabel(method.name, method.params, method.returns), documentation: members[method.name],
+      detail: signatureLabel(method.name, method.params, method.returns),
+      documentation: members[method.name] ?? (method.doc || undefined),
     })),
   ];
 }
@@ -522,10 +557,10 @@ export function signatureAt(before, locale) {
   }
   const fn = mcCallee(call, before);
   if (fn) {
-    const docs = MC_DOCS[locale][fn.name];
+    const docs = textsOf(fn, locale);
     const label = signatureLabel(fn.name, fn.params, fn.returns);
     const params = paramRanges(fn.name, fn.params.map(paramLabel))
-      .map((range, i) => ({ label: range, documentation: docs.params?.[fn.params[i].name] }));
+      .map((range, i) => ({ label: range, documentation: docs.params[fn.params[i].name] || undefined }));
     const index = call.keyword ? fn.params.findIndex((param) => param.name === call.keyword) : call.argIndex;
     return { label, documentation: docs.summary, params, activeParam: Math.max(index, 0) };
   }
@@ -569,7 +604,7 @@ export function hoverAt(before, name, locale) {
   }
   if (context.kind === "module") {
     if (context.object === "" && name === PACKAGE) {
-      return MC_MODULE_DOCS[locale].mc;
+      return moduleText(PACKAGE, locale);
     }
     return context.object === PACKAGE && MODULES.includes(name) ? moduleHover(name, locale) : null;
   }
@@ -613,6 +648,9 @@ export function hoverFor(name, locale) {
  * @returns {boolean}
  */
 export function staticKnows(before) {
+  if (!API.modules.length) {
+    return false; // no manifest: Jedi reads mc itself
+  }
   const context = analyze(before);
   if (context.kind === "member") {
     return context.object !== null && resolve(context.object, before) !== null;
@@ -642,7 +680,7 @@ export function knownDoc(fullName, locale) {
     return null;
   }
   if (first === undefined) {
-    return { detail: PACKAGE, documentation: MC_MODULE_DOCS[locale].mc };
+    return { detail: PACKAGE, documentation: moduleText(PACKAGE, locale) };
   }
   if (second === undefined) {
     return MODULES.includes(first) ? { detail: `${PACKAGE}.${first}`, documentation: moduleDoc(first, locale) } : null;
@@ -719,11 +757,25 @@ function paramLabel(param) {
  * @returns {string} Markdown.
  */
 function describe(name, params, locale) {
-  const docs = MC_DOCS[locale][name];
+  const item = FUNCTIONS.get(name) ?? CLASSES.get(name);
+  const docs = textsOf(item ?? { name, doc: "", params }, locale);
   const lines = params
-    .filter((param) => docs.params?.[param.name])
+    .filter((param) => docs.params[param.name])
     .map((param) => `- \`${param.name}\` — ${docs.params[param.name]}`);
   return [docs.summary, lines.join("\n")].filter(Boolean).join("\n\n");
+}
+
+/**
+ * The texts of an mc name: in the student's language from mc-docs.js where it has them, else the
+ * docstrings of the manifest. A new function of mc needs no text to be offered.
+ * @param {{ name: string, doc: string, params: McParam[] }} item
+ * @param {Locale} locale
+ * @returns {{ summary: string, params: Record<string, string> }}
+ */
+function textsOf(item, locale) {
+  const docs = MC_DOCS[locale][item.name];
+  const params = Object.fromEntries(item.params.map((param) => [param.name, docs?.params?.[param.name] ?? param.doc ?? ""]));
+  return { summary: docs?.summary ?? item.doc ?? "", params };
 }
 
 /**

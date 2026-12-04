@@ -37,17 +37,18 @@ app/
   schemas/              args|commands: дискриминаторы type → name, extra="forbid"; auth.py; projects.py (конверт данных);
                         command_examples.json: JSON-примеры всех команд (Swagger, тест покрытия)
   services/             auth (вход, ротация refresh), users, projects, dispatcher, PluginService, world/player
+  assets/               mc.zip, mcide.zip и манифест mc (mc_api.py) из pylib/ на старте сервера; отдаёт routers/assets_router.py
   infrastructure/       McClient (WebSocket к плагину), RedisQueueLimiter, LoginGuard (попытки входа)
   middleware/           isolation.py (COOP/COEP)
   exception_handlers.py ошибки → HTTP-статусы, тело CommandResult
 src/exceptions.py       иерархия AppError (AuthenticationError, QueueFullError, Plugin*Error)
-pylib/mc/               модуль ученика (в Pyodide), собирается в static/mc.zip
-pylib/mcide_hints.py    подсказки IDE от Jedi (языковой воркер, свой Pyodide); mcide_check.py — ошибки до запуска; оба → static/mcide.zip
+pylib/mc/               модуль ученика (в Pyodide); сервер сам собирает из него /static/mc.zip и манифест /static/mc-api.json
+pylib/mcide_hints.py    подсказки IDE от Jedi (языковой воркер, свой Pyodide); mcide_check.py — ошибки до запуска; оба → /static/mcide.zip
 migrations/             Alembic (async, render_as_batch); в Docker api запускает alembic upgrade head
 static/                 home.html, blocks.html, ide.html, login.html, css, js/ (app-shell, main, login, auth, editor, console,
                         runner, protocol, python-project, worker/py-worker, home, shared/ (materials, locale, ui-text,
                         locale-switcher, projects-api, project-session, project-panel))
-  js/ide/               подсказки Python-IDE: mc-api.js (генерируется tools/mc_api.py), mc-docs.js (тексты ru/pt-br),
+  js/ide/               подсказки Python-IDE: mc-api.js (загрузка манифеста mc с сервера), mc-docs.js (тексты ru/pt-br),
                         completion.js (логика без Monaco), jedi-hints.js (ответы Jedi), lang-client.js (воркер Jedi),
                         hints.js (провайдеры Monaco, выбор слоя); план — docs/PLAN_ide_hints.md
   js/constructor/       McConstructor: registry, toolbox, categories, program (генерация + строка → блок), define,
@@ -58,7 +59,6 @@ tests/                  pytest: ручка, токены, лимитер, McClie
 tests/js/               node --test: примеры блоков, снапшоты программ, контрактный тест реестра, run.test.js
                         (блоки → Python → настоящий pylib/mc с подменённым сервером), ошибки, проекты, тексты
 plugin/                 McIde: server/, tasks/, actions/<type>/, workspace/, protocol/; тесты в src/test
-tools/                  mc_api.py: манифест pylib/mc для подсказок IDE
 docs/                   PLAN.md, architecture.md, adding-a-block.md, mc-ide-summaries.md
 mc/                     данные сервера в Docker — не трогать, не в git
 server/                 старый локальный Paper — легаси, в работе не используется
@@ -79,10 +79,8 @@ docker compose up -d                        # mc + api + redis + db (api сам 
 docker compose restart mc                   # подхватить новый jar плагина
 
 # API локально (mc и redis в Docker)
-python -m zipfile -c static/mc.zip pylib/mc # пересобирать после правок pylib/mc
-python -m zipfile -c static/mcide.zip pylib/mcide_hints.py pylib/mcide_check.py   # после правок подсказок
-uv run python -m tools.mc_api                # и манифест подсказок IDE (static/js/ide/mc-api.js)
-uv run uvicorn main:app --reload            # IDE на http://localhost:8000/
+uv run uvicorn main:app --reload            # IDE на http://localhost:8000/; mc.zip, mcide.zip и манифест mc
+                                            # сервер собирает из pylib/ сам (--reload перезапускает после правок)
 uv run alembic upgrade head                 # миграции на локальной БД (db в Docker)
 uv run python -m app.cli create-user --username maks --nick Steve   # пароль спросит дважды
 uv run alembic revision --autogenerate -m "..."   # новая миграция после правки app/db/models.py
@@ -103,7 +101,7 @@ uv run alembic revision --autogenerate -m "..."   # новая миграция 
 - **Очередь.** Работа в плагине идёт только через `TaskScheduler`: `Task.step` тратит не меньше одной единицы `Budget`. Блок, который задание читает или меняет, — одна единица. Если `step` вернул false, бюджет должен быть исчерпан. Лимит очереди (`MAX_QUEUE_SIZE`) проверяют и API (Redis, 429), и плагин (`queue_full`).
 - Лимиты для учеников задаются в `.env` и проверяются с двух сторон: в API (`Limits`) и в плагине (`McIdeConfig`). Очистка видимого текста должна совпадать: `app/schemas/args/text.py` ↔ `Texts.java` (тесты `test_text.py` ↔ `TextsTest`).
 - Новый код ошибки плагина, который вызван учеником, нужно добавить в `_CLIENT_ERROR_STATUS` в `app/exception_handlers.py`, иначе он станет 502, и в `STUDENT_ERRORS` в `pylib/mc/_errors.py` (какую ошибку `mc.errors` получит ученик), иначе он станет просто `MinecraftError`.
-- `pylib/mc`: функции синхронные, без `await`. Имена не перекрывают builtins. В каждом модуле есть `__all__` без служебных имён. Аргументы проверяются через `_checks.py`. **Ошибки:** ученик получает и ловит ошибки `mc.errors` (`WrongTypeError`, `OutOfWorldError`…, все — `MinecraftError` с `code` и `field`). Служебный `mc._errors.MCError` несёт код от API и плагина и не выходит наружу: `_client.execute` превращает его в ошибку ученика по `STUDENT_ERRORS` (`raise ... from None`). После правок `pylib/mc` пересобрать `static/mc.zip`, иначе браузер работает со старым модулем. Новое публичное имя или аргумент `mc` — ещё `uv run python -m tools.mc_api` и тексты в `static/js/ide/mc-docs.js` (тесты проверят).
+- `pylib/mc`: функции синхронные, без `await`. Имена не перекрывают builtins. В каждом модуле есть `__all__` без служебных имён. Аргументы проверяются через `_checks.py`. **Ошибки:** ученик получает и ловит ошибки `mc.errors` (`WrongTypeError`, `OutOfWorldError`…, все — `MinecraftError` с `code` и `field`). Служебный `mc._errors.MCError` несёт код от API и плагина и не выходит наружу: `_client.execute` превращает его в ошибку ученика по `STUDENT_ERRORS` (`raise ... from None`). `mc.zip` и манифест подсказок сервер строит из `pylib/mc` на старте (`app/assets/`): новая функция в `__all__` сразу видна в подсказках IDE с текстом из docstring, ничего не генерируется руками. Ничего про `mc` не хардкодить во фронте — только читать манифест. Тексты на языке ученика — в `static/js/ide/mc-docs.js` (тест напомнит, но подсказки работают и без них), поэтому docstring-и `pylib/mc`: первая строка и `Args:` — то, что увидит ученик.
 - Главный поток IDE никогда не блокируется: Python и синхронные XHR работают только в воркере. Контракт «страница ⇄ воркер» описан только в `static/js/protocol.js`. Вывод ученика вставляется через text nodes, не через `innerHTML`.
 - Все ответы получают COOP/COEP: ресурсы с CDN грузить только в CORS-режиме, иначе пропадут `SharedArrayBuffer`, «Стоп» и `wait()`.
 - **Вход.** `/api/auth/login` (форма OAuth2: логин + пароль) отдаёт access JWT на 15 минут и ставит refresh-токен в HttpOnly-куку `mcide_refresh` (path `/api/auth`). `/api/auth/register` (JSON) создаёт пользователя и сразу входит так же; форма — `/login#register`. Страница не хранит токены: при загрузке она зовёт `/api/auth/refresh` (`static/js/auth.js`). Refresh вращается при каждом использовании, повтор старого после 30 с отзывает всю цепочку. В БД лежит только SHA-256 refresh-токена. Swagger: Authorize → логин и пароль.

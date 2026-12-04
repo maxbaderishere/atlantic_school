@@ -4,16 +4,22 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
-import { analyze, documentWords, hoverAt, hoverFor, signatureAt, suggest } from "../../../static/js/ide/completion.js";
+import { MC_API, buildMcApi } from "./mc-api-fixture.js";
+import {
+  analyze, documentWords, hoverAt, hoverFor, signatureAt, staticKnows, suggest, useMcApi,
+} from "../../../static/js/ide/completion.js";
 import { registerHints } from "../../../static/js/ide/hints.js";
-import { MC_CLASSES, MC_FUNCTIONS } from "../../../static/js/ide/mc-api.js";
+import { NO_MC_API } from "../../../static/js/ide/mc-api.js";
 import {
   BUILTIN_DOCS, BUILTIN_SIGNATURES, MC_DOCS, MC_MODULE_DOCS, SNIPPETS, SNIPPET_DOCS,
 } from "../../../static/js/ide/mc-docs.js";
 import { LOCALES } from "../../../static/js/shared/locale.js";
 
+const { functions: MC_FUNCTIONS, classes: MC_CLASSES } = MC_API;
+
 const labels = (items) => items.map((item) => item.label);
 
+// Not needed for the hints to work (the docstrings stand in), but a child should read their own language
 test("every mc name, argument and class member has a text in every language", () => {
   for (const locale of LOCALES) {
     const docs = MC_DOCS[locale];
@@ -254,3 +260,47 @@ function fakeModel(text) {
     },
   };
 }
+
+test("a new mc function is offered with its docstring, though mc-docs.js has no text for it", (t) => {
+  t.after(() => useMcApi(MC_API));
+  const api = structuredClone(MC_API);
+  api.functions.push({
+    name: "build_tower", module: "world", returns: "None", doc: "Build a stone tower.",
+    params: [
+      { name: "x", type: "float", default: null, options: null, doc: "X of the base." },
+      { name: "height", type: "int", default: "5", options: ["5", "10"], doc: "" },
+    ],
+  });
+  useMcApi(api);
+
+  const tower = suggest("mc.world.", "ru").find((item) => item.label === "build_tower");
+  assert.equal(tower.detail, "build_tower(x, height=5)");
+  assert.equal(tower.documentation, "Build a stone tower.\n\n- `x` — X of the base.");
+  assert.ok(labels(suggest("from mc.world import ", "pt-br")).includes("build_tower"));
+  assert.ok(labels(suggest("mc.", "ru")).includes("build_tower"));
+  const hint = signatureAt("mc.world.build_tower(1, ", "ru");
+  assert.equal(hint.label, "build_tower(x, height=5)");
+  assert.equal(hint.activeParam, 1);
+  assert.equal(hint.documentation, "Build a stone tower.");
+  assert.match(hoverAt("mc.world.", "build_tower", "ru"), /Build a stone tower/);
+  assert.deepEqual(labels(suggest('mc.world.build_tower(1, height="', "ru")), ["5", "10"]);
+  // Known names keep their texts in the student's language
+  assert.equal(signatureAt("mc.world.place(", "ru").documentation, MC_DOCS.ru.place.summary);
+});
+
+test("the manifest comes from pylib/mc as it is: a new submodule and function show up", (t) => {
+  t.after(() => useMcApi(MC_API));
+  const api = buildMcApi();
+  assert.deepEqual(api.functions.map((fn) => fn.name), MC_FUNCTIONS.map((fn) => fn.name));
+  assert.ok(api.modules.find((module) => module.name === "world").doc, "module docstrings for modules without a text");
+});
+
+test("without the manifest the static layer leaves the mc tree to Jedi", (t) => {
+  t.after(() => useMcApi(MC_API));
+  assert.equal(staticKnows("mc.world."), true);
+  useMcApi(NO_MC_API);
+  assert.equal(staticKnows("mc.world."), false);
+  assert.equal(staticKnows("from mc.world import "), false);
+  assert.deepEqual(suggest("mc.world.", "ru"), []);
+  assert.equal(signatureAt("mc.world.place(", "ru"), null);
+});
