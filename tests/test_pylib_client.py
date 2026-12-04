@@ -162,3 +162,14 @@ def test_player_functions_take_no_nick(mc: types.ModuleType) -> None:
 
     assert json.loads(FakeXhr.sent[0]["body"])["args"] == {"x": 1, "y": 64, "z": -1}
     assert json.loads(FakeXhr.sent[1]["body"])["args"] == {"text": "42"}
+
+
+def test_get_block_returns_the_short_id(mc: types.ModuleType) -> None:
+    FakeXhr.script = [
+        ("/api/execute", 200, ok({"block": "minecraft:grass_block"}), {}),
+        ("/api/execute", 200, ok({"block": "othermod:ruby_block"}), {}),
+    ]
+
+    assert mc.get_block(0.9, 64, -0.1) == "grass_block"
+    assert mc.get_block(0, 64, 0) == "othermod:ruby_block"
+    assert json.loads(FakeXhr.sent[0]["body"])["args"] == {"x": 0, "y": 64, "z": -1}

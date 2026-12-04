@@ -10,6 +10,9 @@ from mc._client import execute
 
 __all__: list[str] = ["fill", "get_block", "place", "spawn_entity"]
 
+_MINECRAFT_PREFIX = "minecraft:"
+"""Namespace of vanilla ids; ``get_block`` drops it, so its result matches what ``place`` takes."""
+
 
 PlaceMode = Literal["replace", "destroy", "keep"]
 FillMode = Literal["replace", "destroy", "keep", "hollow", "outline"]
@@ -94,7 +97,9 @@ def get_block(x: float, y: float, z: float, world: str | None = None) -> str:
         world: Name of the world; the default world when omitted.
 
     Returns:
-        The block id, e.g. ``"minecraft:grass_block"``.
+        The block id without the ``minecraft:`` namespace, e.g. ``"grass_block"``,
+        so it can be compared with the ids ``place`` and ``fill`` take.
+        Ids of other namespaces are returned whole.
     """
     args: dict[str, int | str] = {
         "x": math.floor(x),
@@ -103,7 +108,8 @@ def get_block(x: float, y: float, z: float, world: str | None = None) -> str:
     }
     if world is not None:
         args["world"] = world
-    return execute("world", "get_block", args)["block"]
+    block: str = execute("world", "get_block", args)["block"]
+    return block.removeprefix(_MINECRAFT_PREFIX)
 
 
 def spawn_entity(x: float, y: float, z: float, entity: str,
