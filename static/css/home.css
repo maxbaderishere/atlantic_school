@@ -61,3 +61,17 @@ p {
 .mode span {
   color: var(--muted);
 }
+
+#locale {
+  margin: 0 0 24px;
+  padding: 4px 6px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+}
+
+#locale[hidden] {
+  display: none;
+}

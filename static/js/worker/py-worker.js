@@ -16,8 +16,9 @@
 //   3. globals = a fresh dict: runs do not leak variables into each other.
 //   4. runPython(PRELUDE, { globals }).
 //   5. runPythonAsync(code, { globals, filename: ENTRY_FILE }): line numbers match the editor.
-//   6. KeyboardInterrupt -> FromWorker.STOPPED; other PythonError -> FromWorker.ERR
-//      (traceback trimmed to frames of the student's files); always FromWorker.DONE at the end.
+//   6. KeyboardInterrupt -> FromWorker.STOPPED; other PythonError -> FromWorker.ERR with the
+//      traceback trimmed to frames of the student's files and the details of the exception
+//      (mc._report.describe(sys.last_exc)); always FromWorker.DONE at the end.
 
 import { ToWorker, FromWorker, ENTRY_FILE } from "../protocol.js";
 import { PYODIDE_URL, MC_ZIP_URL } from "../config.js";
@@ -44,6 +45,16 @@ const FLUSH_OUTPUT = `
 import sys
 sys.stdout.flush()
 sys.stderr.flush()
+`;
+
+/**
+ * Details of the exception that ended the run, as JSON; Pyodide keeps it in sys.last_exc.
+ * Receives the entry file name as the global `_entry`.
+ */
+const DESCRIBE_ERROR = `
+import json, sys
+from mc._report import describe
+json.dumps(describe(sys.last_exc, _entry))
 `;
 
 /** Start of a traceback frame line: `  File "main.py", line 3, in <module>`. */
@@ -92,7 +103,7 @@ async function init(interruptBuffer, token) {
 
     post(FromWorker.READY);
   } catch (error) {
-    post(FromWorker.ERR, { error: `Python failed to start: ${error.message}` });
+    post(FromWorker.ERR, { error: `Python failed to start: ${error.message}`, details: null });
   }
 }
 
@@ -115,7 +126,7 @@ async function run(files, entry) {
     pyodide.runPython(PRELUDE, { globals });
     await pyodide.runPythonAsync(files[entry], { globals, filename: entry });
   } catch (error) {
-    report(error, Object.keys(files));
+    report(error, Object.keys(files), entry);
   } finally {
     flushOutput();
     globals.destroy();
@@ -151,14 +162,32 @@ function writeFiles(files) {
  * Sends the outcome of a failed run: STOPPED for Stop, ERR for everything else.
  * @param {Error} error What runPython threw.
  * @param {string[]} studentFiles Names of the files the student wrote.
+ * @param {string} entry The file that was run.
  */
-function report(error, studentFiles) {
+function report(error, studentFiles, entry) {
   if (error.type === "KeyboardInterrupt") {
     post(FromWorker.STOPPED);
   } else if (error instanceof pyodide.ffi.PythonError) {
-    post(FromWorker.ERR, { error: trimTraceback(error.message, studentFiles) });
+    post(FromWorker.ERR, { error: trimTraceback(error.message, studentFiles), details: describeError(entry) });
   } else {
-    post(FromWorker.ERR, { error: String(error) });
+    post(FromWorker.ERR, { error: String(error), details: null });
+  }
+}
+
+/**
+ * Asks the `mc` package what the last exception was.
+ * @param {string} entry The file that was run.
+ * @returns {import("../protocol.js").ErrorDetails | null} Null when it cannot be told.
+ */
+function describeError(entry) {
+  const scope = pyodide.globals.get("dict")();
+  try {
+    scope.set("_entry", entry);
+    return JSON.parse(pyodide.runPython(DESCRIBE_ERROR, { globals: scope }));
+  } catch {
+    return null; // the traceback is still shown
+  } finally {
+    scope.destroy();
   }
 }
 

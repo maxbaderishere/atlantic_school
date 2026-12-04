@@ -19,13 +19,26 @@ export const FromWorker = Object.freeze({
   STDOUT: "stdout",
   // { type, text }  A chunk written to sys.stderr.
   STDERR: "stderr",
-  // { type, error }  The student's code raised: traceback trimmed to the student's frames.
+  // { type, error, details }  The student's code raised, or Python could not start.
+  //   error: traceback trimmed to the student's frames (or why Python did not start).
+  //   details: ErrorDetails below, or null when there are none (Python did not start).
   ERR: "err",
   // { type }  The run ended because Stop was pressed (KeyboardInterrupt).
   STOPPED: "stopped",
   // { type }  The run is over (after ERR or STOPPED too).
   DONE: "done",
 });
+
+/**
+ * What the worker knows about the exception that ended a run, from mc._report.describe().
+ * @typedef {object} ErrorDetails
+ * @property {string} type Exception class, such as "TypeError" or "MCError".
+ * @property {string} message str() of the exception.
+ * @property {string | null} code MCError.code: "not_a_number", "unknown_block", ...
+ * @property {string | null} field MCError.field: the argument, such as "x" or "block".
+ * @property {string | null} name The missing name of a NameError.
+ * @property {number | null} line Last line of the entry file the error passed through.
+ */
 
 /** Value written to the interrupt buffer on Stop: SIGINT, Python raises KeyboardInterrupt. */
 export const SIGINT = 2;

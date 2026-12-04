@@ -1,0 +1,247 @@
+// McConstructor end to end, without a browser: blocks -> generated Python -> the real `mc` module
+// (pylib/mc) with a fake server -> the commands it would send, or the error it would show and the
+// block the arrow would point at.
+
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import path from "node:path";
+import { describe, test } from "node:test";
+import { fileURLToPath } from "node:url";
+
+import { plug, shadowMaterial, shadowNumber, shadowText } from "../../../static/js/constructor/define.js";
+import { explainError, locateError } from "../../../static/js/constructor/errors.js";
+import { BLOCK_BY_TYPE } from "../../../static/js/constructor/registry.js";
+import { openWorkspace, underWhenRun } from "./harness.js";
+
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const PYLIB = path.resolve(HERE, "../../../pylib");
+const RUNNER = path.join(HERE, "run_program.py");
+
+const probe = spawnSync("python", ["-I", "-c", "import sys; print(sys.version_info >= (3, 12))"], { encoding: "utf-8" });
+const SKIP = probe.error || probe.stdout.trim() !== "True" ? "needs python 3.12+ on PATH" : false;
+
+/**
+ * Runs a program with the real mc module.
+ * @param {string} code
+ * @param {Record<string, object>} [responses] See run_program.py.
+ * @returns {{ requests: { type: string, name: string, args: object }[], output: string, error: any }}
+ */
+function runPython(code, responses = {}) {
+  const run = spawnSync("python", ["-I", RUNNER, PYLIB], {
+    input: JSON.stringify({ code, responses }),
+    encoding: "utf-8",
+  });
+  assert.equal(run.status, 0, run.stderr);
+  return JSON.parse(run.stdout);
+}
+
+/**
+ * Blocks -> Python -> run; also where the error points and what the student reads.
+ * @param {object[]} blocks Stacked under "when run".
+ * @param {Record<string, object>} [responses]
+ */
+function runBlocks(blocks, responses) {
+  const { workspace, program, dispose } = openWorkspace(underWhenRun(blocks));
+  try {
+    const result = runPython(program.code, responses);
+    if (!result.error) {
+      return { ...result, code: program.code };
+    }
+    const { blockId, input } = locateError(program, result.error);
+    const block = blockId ? workspace.getBlockById(blockId) : null;
+    const arg = input ? BLOCK_BY_TYPE.get(block?.type)?.docs.ru.args?.[input] : null;
+    const plugged = input && block?.getInput(input) ? block.getInputTargetBlock(input) : null;
+    return {
+      ...result,
+      code: program.code,
+      blockId,
+      input,
+      pluggedId: plugged && !plugged.isShadow() ? plugged.id : null,
+      message: explainError(result.error, "ru", { arg }),
+    };
+  } finally {
+    dispose();
+  }
+}
+
+const variable = (name, id) => plug({ type: "variables_get", id, fields: { VAR: { name } } });
+const setVariable = (name, value, id) => ({ type: "variables_set", id, fields: { VAR: { name } }, inputs: { VALUE: value } });
+const add = (a, b) => plug({ type: "math_arithmetic", fields: { OP: "ADD" }, inputs: { A: a, B: b } });
+const placeAt = (id, x, y, z, block = shadowMaterial("stone")) => ({
+  type: "mc_place", id, inputs: { BLOCK: block, X: x, Y: y, Z: z },
+});
+const POSITION = { data: { x: 10.7, y: 64, z: -3.2, yaw: 90, pitch: 0 } };
+
+describe("programs from blocks send the right commands", { skip: SKIP }, () => {
+  test("a tower next to the player: position, rounded coordinates, a chat message", () => {
+    const { requests, error } = runBlocks([
+      { type: "mc_where_am_i" },
+      {
+        type: "controls_repeat_ext",
+        inputs: {
+          TIMES: shadowNumber(2),
+          DO: plug({
+            type: "mc_place",
+            inputs: { BLOCK: shadowMaterial("bricks"), X: add(variable("x"), shadowNumber(2)), Y: variable("y"), Z: variable("z") },
+            next: { block: { type: "math_change", fields: { VAR: { name: "y" } }, inputs: { DELTA: shadowNumber(1) } } },
+          }),
+        },
+      },
+      { type: "mc_message", inputs: { TEXT: shadowText("Готово!") } },
+    ], { "player.position": POSITION });
+
+    assert.equal(error, null);
+    assert.deepEqual(requests, [
+      { type: "player", name: "position", args: {} },
+      { type: "world", name: "place", args: { x: 12, y: 64, z: -4, block: "bricks" } },
+      { type: "world", name: "place", args: { x: 12, y: 65, z: -4, block: "bricks" } },
+      { type: "player", name: "message", args: { text: "Готово!" } },
+    ]);
+  });
+
+  test("a fraction from ÷ is rounded down by the module, and // gives a whole number", () => {
+    const divide = (op, a, b) => plug({ type: op === "//" ? "mc_int_divide" : "math_arithmetic",
+      ...(op === "//" ? {} : { fields: { OP: "DIVIDE" } }), inputs: { A: shadowNumber(a), B: shadowNumber(b) } });
+    const { requests, error } = runBlocks([
+      placeAt("p", divide("/", 7, 2), shadowNumber(64), divide("//", -7, 2)),
+      { type: "mc_wait", inputs: { SECONDS: divide("/", 1, 4) } },
+    ]);
+
+    assert.equal(error, null);
+    assert.deepEqual(requests, [{ type: "world", name: "place", args: { x: 3, y: 64, z: -4, block: "stone" } }]);
+  });
+
+  test("get_block gives a short id that equals the block from the list", () => {
+    const { requests } = runBlocks([{
+      type: "controls_if",
+      inputs: {
+        IF0: plug({
+          type: "logic_compare",
+          fields: { OP: "EQ" },
+          inputs: {
+            A: plug({ type: "mc_get_block", inputs: { X: shadowNumber(0), Y: shadowNumber(63), Z: shadowNumber(0) } }),
+            B: shadowMaterial("grass_block"),
+          },
+        }),
+        DO0: plug(placeAt("p", shadowNumber(0), shadowNumber(64), shadowNumber(0), shadowMaterial("torch"))),
+      },
+    }], { "world.get_block": { data: { block: "minecraft:grass_block" } } });
+
+    assert.deepEqual(requests.map((r) => r.name), ["get_block", "place"]);
+    assert.equal(requests[1].args.block, "torch");
+  });
+
+  test("fill sends both corners and the block by id", () => {
+    const { requests } = runBlocks([{
+      type: "mc_fill",
+      inputs: {
+        BLOCK: plug({ type: "mc_material_id", fields: { ID: "amethyst_block" } }),
+        X1: shadowNumber(0), Y1: shadowNumber(64), Z1: shadowNumber(0),
+        X2: shadowNumber(2.9), Y2: shadowNumber(65), Z2: shadowNumber(-0.5),
+      },
+    }]);
+
+    assert.deepEqual(requests, [{
+      type: "world", name: "fill",
+      args: { x1: 0, y1: 64, z1: 0, x2: 2, y2: 65, z2: -1, block: "amethyst_block" },
+    }]);
+  });
+});
+
+describe("errors are explained and point at their block", { skip: SKIP }, () => {
+  test("text in a variable used as a coordinate: arrow at the variable in the x input", () => {
+    const result = runBlocks([
+      setVariable("где", shadowText("abc")),
+      placeAt("place", variable("где", "var-get"), shadowNumber(64), shadowNumber(0)),
+    ]);
+
+    assert.equal(result.error.code, "not_a_number");
+    assert.deepEqual([result.blockId, result.input, result.pluggedId], ["place", "X", "var-get"]);
+    assert.equal(result.requests.length, 0, "nothing reaches the server");
+    assert.match(result.message, /^Здесь \(координата x\) нужно число/);
+  });
+
+  test("a number as the block type (Blockly only lets it in through a variable)", () => {
+    const result = runBlocks([
+      setVariable("тип", shadowNumber(5)),
+      placeAt("place", shadowNumber(0), shadowNumber(64), shadowNumber(0), variable("тип", "var-get")),
+    ]);
+
+    assert.equal(result.error.code, "not_a_text");
+    assert.deepEqual([result.blockId, result.input, result.pluggedId], ["place", "BLOCK", "var-get"]);
+    assert.match(result.message, /какой блок поставить/);
+  });
+
+  test("a block the server does not know: its code reaches the explanation", () => {
+    const result = runBlocks(
+      [placeAt("place", shadowNumber(0), shadowNumber(64), shadowNumber(0), plug({ type: "mc_material_id", fields: { ID: "dirtt" } }))],
+      { "world.place": { status: 400, error: "Unknown block 'dirtt'", code: "unknown_block" } },
+    );
+
+    assert.equal(result.blockId, "place");
+    assert.match(result.message, /Minecraft не знает такой блок/);
+  });
+
+  test("the player is not in the game", () => {
+    const result = runBlocks(
+      [{ type: "mc_teleport", id: "tp", inputs: { X: shadowNumber(0), Y: shadowNumber(70), Z: shadowNumber(0) } }],
+      { "player.teleport": { status: 404, error: "Player 'Steve' is not online", code: "player_not_found" } },
+    );
+
+    assert.equal(result.blockId, "tp");
+    assert.match(result.message, /Зайди в игру/);
+  });
+
+  test("a variable read before it has a value, inside a loop", () => {
+    const result = runBlocks([{
+      type: "controls_repeat_ext",
+      id: "loop",
+      inputs: {
+        TIMES: shadowNumber(3),
+        DO: plug({ type: "mc_message", id: "say", inputs: { TEXT: variable("счёт") } }),
+      },
+    }]);
+
+    assert.equal(result.error.name, "счёт");
+    assert.equal(result.blockId, "say");
+    assert.equal(result.message, "В переменной «счёт» ещё ничего нет. Сначала положи в неё значение блоком из «Переменных».");
+  });
+
+  test("text plus a number, in the else branch", () => {
+    const result = runBlocks([
+      setVariable("имя", shadowText("Steve")),
+      {
+        type: "controls_if",
+        id: "if",
+        extraState: { elseIfCount: 1, hasElse: true },
+        inputs: {
+          IF0: plug({ type: "logic_boolean", fields: { BOOL: "FALSE" } }),
+          DO0: plug({ type: "mc_wait", id: "w0", inputs: { SECONDS: shadowNumber(0) } }),
+          IF1: plug({ type: "logic_boolean", fields: { BOOL: "FALSE" } }),
+          DO1: plug({ type: "mc_wait", id: "w1", inputs: { SECONDS: shadowNumber(0) } }),
+          ELSE: plug({ type: "mc_message", id: "say", inputs: { TEXT: add(variable("имя"), shadowNumber(1)) } }),
+        },
+      },
+    ]);
+
+    assert.equal(result.error.type, "TypeError");
+    assert.equal(result.blockId, "say");
+    assert.match(result.message, /смешаны число и текст/);
+  });
+
+  test("division by zero in whole-number division", () => {
+    const result = runBlocks([{
+      type: "mc_teleport",
+      id: "tp",
+      inputs: {
+        X: plug({ type: "mc_int_divide", inputs: { A: shadowNumber(1), B: shadowNumber(0) } }),
+        Y: shadowNumber(70),
+        Z: shadowNumber(0),
+      },
+    }]);
+
+    assert.equal(result.error.type, "ZeroDivisionError");
+    assert.equal(result.blockId, "tp");
+    assert.equal(result.message, "Делить на ноль нельзя. Проверь, что делитель не равен 0.");
+  });
+});

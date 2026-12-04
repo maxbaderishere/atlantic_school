@@ -3,16 +3,18 @@
 import { BLOCKLY_URL } from "../config.js";
 
 /** A new program: one "when run", for the student to stack blocks under. */
-const STARTER = { blocks: { languageVersion: 0, blocks: [{ type: "mc_when_run", x: 40, y: 40 }] } };
+export const STARTER = { blocks: { languageVersion: 0, blocks: [{ type: "mc_when_run", x: 40, y: 40 }] } };
 
 /**
  * Opens the workspace in the container.
  * @param {any} Blockly Blockly with the McConstructor blocks installed.
  * @param {HTMLElement} container Sized by CSS; the workspace follows its size.
- * @param {{ toolbox: object, onChange: () => void }} options onChange: the program may have changed.
+ * @param {{ toolbox: object, onChange: () => void, state?: object }} options
+ *   onChange: the program may have changed; state: the workspace to open (a project's
+ *   `workspace`), a new program when omitted or when it cannot be loaded.
  * @returns {any} The workspace.
  */
-export function createWorkspace(Blockly, container, { toolbox, onChange }) {
+export function createWorkspace(Blockly, container, { toolbox, onChange, state = STARTER }) {
   const workspace = Blockly.inject(container, {
     toolbox,
     // Blockly's sprites and sounds from the same CDN: under COEP they need CORP headers
@@ -24,7 +26,11 @@ export function createWorkspace(Blockly, container, { toolbox, onChange }) {
   });
   // Blocks lying apart from "when run" do not run: show them greyed out
   workspace.addChangeListener(Blockly.Events.disableOrphans);
-  Blockly.serialization.workspaces.load(STARTER, workspace);
+  try {
+    Blockly.serialization.workspaces.load(state, workspace);
+  } catch {
+    Blockly.serialization.workspaces.load(STARTER, workspace);
+  }
 
   workspace.addChangeListener((event) => {
     if (!event.isUiEvent) {

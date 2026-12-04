@@ -8,7 +8,7 @@ import { configureGenerator, generateProgram } from "./program.js";
 import * as modules from "./blocks/index.js";
 
 /** @typedef {import("./define.js").BlockDescriptor} BlockDescriptor */
-/** @typedef {import("./i18n.js").Locale} Locale */
+/** @typedef {import("../shared/locale.js").Locale} Locale */
 
 const categoryOrder = new Map(CATEGORIES.map((category) => [category.id, category.order]));
 
@@ -19,6 +19,9 @@ export const BLOCKS = Object.freeze(
     .sort((a, b) => (categoryOrder.get(a.category) ?? 0) - (categoryOrder.get(b.category) ?? 0)
       || a.order - b.order),
 );
+
+/** @type {ReadonlyMap<string, BlockDescriptor>} */
+export const BLOCK_BY_TYPE = new Map(BLOCKS.map((block) => [block.type, block]));
 
 /** @type {ReadonlySet<string>} Types of the blocks a program starts at. */
 export const ENTRY_TYPES = new Set(BLOCKS.filter((block) => block.entry).map((block) => block.type));
@@ -65,11 +68,21 @@ export function installBlocks({ Blockly, generator, Order }, locale) {
 }
 
 /**
+ * The program of the workspace, with the block of each line.
+ * @param {any} workspace
+ * @param {any} generator The `pythonGenerator` installBlocks has tuned.
+ * @returns {import("./program.js").Program}
+ */
+export function workspaceToProgram(workspace, generator) {
+  return generateProgram(workspace, generator, ENTRY_TYPES);
+}
+
+/**
  * The program of the workspace, as Python.
  * @param {any} workspace
  * @param {any} generator The `pythonGenerator` installBlocks has tuned.
  * @returns {string}
  */
 export function workspaceToPython(workspace, generator) {
-  return generateProgram(workspace, generator, ENTRY_TYPES);
+  return workspaceToProgram(workspace, generator).code;
 }

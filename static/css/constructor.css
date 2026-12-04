@@ -39,3 +39,18 @@ main#constructor {
 #toolbar #show-code[aria-pressed="true"] {
   background: var(--border);
 }
+
+#locale {
+  align-self: center;
+  margin-left: 8px;
+  padding: 4px 6px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+}
+
+#locale[hidden] {
+  display: none;
+}

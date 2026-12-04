@@ -4,7 +4,7 @@
 import { CATEGORIES } from "./categories.js";
 
 /** @typedef {import("./define.js").BlockDescriptor} BlockDescriptor */
-/** @typedef {import("./i18n.js").Locale} Locale */
+/** @typedef {import("../shared/locale.js").Locale} Locale */
 
 /**
  * Builds Blockly's JSON toolbox.

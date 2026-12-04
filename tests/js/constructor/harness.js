@@ -5,7 +5,7 @@ import * as Blockly from "blockly";
 import { Order, pythonGenerator } from "blockly/python";
 import * as ruMessages from "blockly/msg/ru";
 
-import { installBlocks, workspaceToPython } from "../../../static/js/constructor/registry.js";
+import { installBlocks, workspaceToProgram, workspaceToPython } from "../../../static/js/constructor/registry.js";
 
 Blockly.setLocale(ruMessages.default ?? ruMessages);
 installBlocks({ Blockly, generator: pythonGenerator, Order }, "ru");
@@ -39,6 +39,22 @@ export function toPython(state) {
   } finally {
     workspace.dispose();
   }
+}
+
+/**
+ * Opens a workspace state for a test that needs the blocks themselves.
+ * @param {object} state Workspace state, as Blockly serializes it.
+ * @returns {{ workspace: any, program: import("../../../static/js/constructor/program.js").Program,
+ *   dispose: () => void }}
+ */
+export function openWorkspace(state) {
+  const workspace = new Blockly.Workspace();
+  Blockly.serialization.workspaces.load(state, workspace);
+  return {
+    workspace,
+    program: workspaceToProgram(workspace, pythonGenerator),
+    dispose: () => workspace.dispose(),
+  };
 }
 
 /**

@@ -10,7 +10,7 @@
  * @property {string} id
  * @property {number} order
  * @property {string} colour A CSS colour, a hue, or a "%{BKY_...}" reference.
- * @property {Record<import("./i18n.js").Locale, string>} name
+ * @property {Record<import("../shared/locale.js").Locale, string>} name
  * @property {string} [custom] Blockly's dynamic category: "VARIABLE", later "PROCEDURE".
  */
 

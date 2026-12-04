@@ -22,7 +22,8 @@ const WORKER_URL = "/static/js/worker/py-worker.js";
  * @property {() => void} [onReady]           Python is loaded: Run may be enabled.
  * @property {(text: string) => void} [onStdout]
  * @property {(text: string) => void} [onStderr]
- * @property {(error: string) => void} [onError]  The program failed, or Python could not start.
+ * @property {(error: string, details: import("./protocol.js").ErrorDetails | null) => void} [onError]
+ *   The program failed (traceback and details), or Python could not start (details null).
  * @property {() => void} [onStopped]         The program ended because of Stop.
  * @property {() => void} [onDone]            The run is over: Run may be enabled again.
  */
@@ -49,6 +50,7 @@ export function start(handlers) {
     // Without isolation there is no SharedArrayBuffer: no Stop, no wait(), and `import mc` fails
     callbacks.onError?.(
       "The page is not cross-origin isolated (COOP/COEP headers are missing): Python cannot start.",
+      null,
     );
     return false;
   }
@@ -62,7 +64,7 @@ export function start(handlers) {
   worker.onerror = (event) => {
     event.preventDefault();
     running = false;
-    callbacks.onError?.(`Python worker crashed: ${event.message || "unknown error"}`);
+    callbacks.onError?.(`Python worker crashed: ${event.message || "unknown error"}`, null);
   };
   worker.postMessage({ type: ToWorker.INIT, interruptBuffer: sab, token: handlers.token ?? null });
   return true;
@@ -99,7 +101,7 @@ export function isRunning() {
 
 /**
  * Turns a worker message into a callback.
- * @param {{ type: string, text?: string, error?: string }} message
+ * @param {{ type: string, text?: string, error?: string, details?: object | null }} message
  */
 function route(message) {
   switch (message.type) {
@@ -114,7 +116,7 @@ function route(message) {
       callbacks.onStderr?.(message.text);
       break;
     case FromWorker.ERR:
-      callbacks.onError?.(message.error);
+      callbacks.onError?.(message.error, message.details ?? null);
       break;
     case FromWorker.STOPPED:
       callbacks.onStopped?.();

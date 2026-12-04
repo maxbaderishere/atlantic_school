@@ -47,11 +47,27 @@ export default defineBlock({
   docs: {
     ru: {
       description: "Заполняет блоками коробку между двумя углами. Оба угла входят в коробку.",
-      args: { BLOCK: "каким блоком заполнить", X1: "x первого угла", X2: "x второго угла" },
+      args: {
+        BLOCK: "каким блоком заполнить",
+        X1: "x первого угла",
+        Y1: "высота y первого угла",
+        Z1: "z первого угла",
+        X2: "x второго угла",
+        Y2: "высота y второго угла",
+        Z2: "z второго угла",
+      },
     },
     "pt-br": {
       description: "Preenche com blocos a caixa entre dois cantos. Os dois cantos fazem parte da caixa.",
-      args: { BLOCK: "com qual bloco preencher", X1: "x do primeiro canto", X2: "x do segundo canto" },
+      args: {
+        BLOCK: "com qual bloco preencher",
+        X1: "x do primeiro canto",
+        Y1: "altura y do primeiro canto",
+        Z1: "z do primeiro canto",
+        X2: "x do segundo canto",
+        Y2: "altura y do segundo canto",
+        Z2: "z do segundo canto",
+      },
     },
   },
   examples: [

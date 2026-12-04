@@ -6,7 +6,7 @@
 // registry.js turns the descriptors into Blockly blocks and generators.
 
 /**
- * @typedef {import("./i18n.js").Locale} Locale
+ * @typedef {import("../shared/locale.js").Locale} Locale
  * @typedef {import("./generator-helpers.js").Helpers} Helpers
  */
 

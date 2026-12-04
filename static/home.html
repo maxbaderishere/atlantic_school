@@ -2,23 +2,25 @@
 <html lang="ru">
 <head>
   <meta charset="utf-8">
-  <title>Coding School</title>
+  <title data-text="titleHome">Coding School</title>
   <link rel="stylesheet" href="/static/css/home.css">
 </head>
 <body>
   <main>
     <h1>Coding School</h1>
-    <p>Где будем программировать?</p>
+    <p data-text="homeQuestion">Где будем программировать?</p>
+    <select id="locale" data-label="language" hidden></select>
     <nav class="modes">
       <a class="mode" href="/blocks">
         <strong>McConstructor</strong>
-        <span>Собирай программу из блоков, как в Scratch</span>
+        <span data-text="blocksHint">Собирай программу из блоков, как в Scratch</span>
       </a>
       <a class="mode" href="/ide">
         <strong>Python IDE</strong>
-        <span>Пиши программу на Python</span>
+        <span data-text="ideHint">Пиши программу на Python</span>
       </a>
     </nav>
   </main>
+  <script type="module" src="/static/js/home.js"></script>
 </body>
 </html>

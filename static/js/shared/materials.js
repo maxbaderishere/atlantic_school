@@ -7,7 +7,7 @@
 /**
  * @typedef {object} Material
  * @property {string} id Short Minecraft id, such as "oak_planks".
- * @property {Record<import("../constructor/i18n.js").Locale, string>} name What the student reads.
+ * @property {Record<import("./locale.js").Locale, string>} name What the student reads.
  */
 
 /** @type {readonly Material[]} Most used first: the dropdown keeps this order. */

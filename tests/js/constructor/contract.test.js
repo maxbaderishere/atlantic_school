@@ -8,7 +8,7 @@ import { fileURLToPath } from "node:url";
 import path from "node:path";
 
 import { CATEGORIES } from "../../../static/js/constructor/categories.js";
-import { LOCALES } from "../../../static/js/constructor/i18n.js";
+import { LOCALES } from "../../../static/js/shared/locale.js";
 import { BLOCKS } from "../../../static/js/constructor/registry.js";
 import { buildToolbox } from "../../../static/js/constructor/toolbox.js";
 import { BLOCKLY_VERSION } from "../../../static/js/config.js";
@@ -79,6 +79,17 @@ for (const block of BLOCKS) {
         assert.deepEqual(keys[i], keys[0], `${locale} has other texts than ${LOCALES[0]}`);
         for (const [, key] of definitionText(block, locale).matchAll(MESSAGE_REF)) {
           assert.ok(block.messages?.[locale]?.[key], `no text ${key} in ${locale}`);
+        }
+      }
+    });
+
+    test("describes every input in every language: errors name the argument that way", () => {
+      if (block.builtin) {
+        return;
+      }
+      for (const locale of LOCALES) {
+        for (const [, name] of definitionText(block, locale).matchAll(/"type":"input_value","name":"([A-Z0-9_]+)"/g)) {
+          assert.ok(block.docs[locale].args?.[name]?.trim(), `no docs.${locale}.args.${name}`);
         }
       }
     });

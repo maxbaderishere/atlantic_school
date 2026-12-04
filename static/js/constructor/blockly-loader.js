@@ -10,7 +10,7 @@ import { BLOCKLY_URL } from "../config.js";
 const CORE_SCRIPTS = ["blockly_compressed.js", "blocks_compressed.js", "python_compressed.js"];
 
 /**
- * @param {import("./i18n.js").Locale} locale Blockly's texts to load ("ru", "pt-br").
+ * @param {import("../shared/locale.js").Locale} locale Blockly's texts to load ("ru", "pt-br").
  * @returns {Promise<import("./registry.js").BlocklyKit>}
  */
 export async function loadBlockly(locale) {
