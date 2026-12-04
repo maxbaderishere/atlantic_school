@@ -19,7 +19,7 @@ import { pickLatest } from "./lang-queue.js";
 /** Where the student's files are written for Jedi; py-worker's PROJECT_DIR is another worker's. */
 const HINTS_PROJECT_DIR = "/home/hints-project";
 
-const METHODS = new Set(["complete", "describe", "signatures", "hover"]);
+const METHODS = new Set(["complete", "describe", "signatures", "hover", "check"]);
 
 /** @type {any} Pyodide once loaded. */
 let pyodide = null;
@@ -103,8 +103,10 @@ function turn() {
 function call(method, { source, path, line, column, name }) {
   let result = null;
   try {
-    const extra = method === "describe" ? [name] : [];
-    result = hints[method](source, path, line, column, ...extra);
+    const args = method === "check" ? [source, path]
+      : method === "describe" ? [source, path, line, column, name]
+      : [source, path, line, column];
+    result = hints[method](...args);
     return result?.toJs ? result.toJs({ dict_converter: Object.fromEntries }) : (result ?? null);
   } catch (error) {
     console.warn(`IDE hints: ${method} failed`, error);

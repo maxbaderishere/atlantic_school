@@ -34,6 +34,7 @@ app/
     frontend_router.py           / → home.html (выбор режима); /blocks, /ide, /login
 pylib/mc/                        модуль для учеников → static/mc.zip
 pylib/mcide_hints.py             подсказки IDE от Jedi → static/mcide.zip (языковой воркер)
+pylib/mcide_check.py             ошибки до запуска (compile + ast) → туда же
   __init__.py                    всё из __all__ подмодулей (place, Pos, OutOfWorldError…)
   _client.py                     execute(): sync XHR, повтор при 429; MCError → ошибка ученика
   _checks.py                     проверка аргументов до отправки: not_a_number, not_a_text
@@ -145,6 +146,10 @@ docs/architecture.md, docs/adding-a-block.md
   комментарии), отвечает она. Остальное (тип после точки, имена в области видимости, модули ученика,
   docstring-и) берётся у Jedi через `ide/lang-client.js`. Если Jedi не загрузился, не ответил за
   1,5 с или ответ устарел, показывается статический ответ.
+- **Ошибки до запуска** (`ide/diagnostics.js`). Через 0,6 с после паузы в наборе и при смене вкладки
+  открытый файл отправляется на `check` (`pylib/mcide_check.py`). Ответ ставится маркерами Monaco:
+  красный — Python не может прочитать файл, жёлтый — неизвестное имя или `mc.world.plase`. Текст
+  объясняется на языке ученика. Ответ на устаревший текст отбрасывается.
 
 ### Протокол (`protocol.js`)
 
@@ -326,5 +331,5 @@ blocks/index.js ──▶ registry.js ──installBlocks──▶ Blockly: оп
 COPY static ./static
 COPY pylib ./pylib
 RUN python -m zipfile -c static/mc.zip pylib/mc   # в корне архива будет mc/
-RUN python -m zipfile -c static/mcide.zip pylib/mcide_hints.py
+RUN python -m zipfile -c static/mcide.zip pylib/mcide_hints.py pylib/mcide_check.py
 ```

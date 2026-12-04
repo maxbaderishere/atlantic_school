@@ -42,7 +42,7 @@ app/
   exception_handlers.py ошибки → HTTP-статусы, тело CommandResult
 src/exceptions.py       иерархия AppError (AuthenticationError, QueueFullError, Plugin*Error)
 pylib/mc/               модуль ученика (в Pyodide), собирается в static/mc.zip
-pylib/mcide_hints.py    подсказки IDE от Jedi (языковой воркер, свой Pyodide), собирается в static/mcide.zip
+pylib/mcide_hints.py    подсказки IDE от Jedi (языковой воркер, свой Pyodide); mcide_check.py — ошибки до запуска; оба → static/mcide.zip
 migrations/             Alembic (async, render_as_batch); в Docker api запускает alembic upgrade head
 static/                 home.html, blocks.html, ide.html, login.html, css, js/ (app-shell, main, login, auth, editor, console,
                         runner, protocol, python-project, worker/py-worker, home, shared/ (materials, locale, ui-text,
@@ -80,7 +80,7 @@ docker compose restart mc                   # подхватить новый ja
 
 # API локально (mc и redis в Docker)
 python -m zipfile -c static/mc.zip pylib/mc # пересобирать после правок pylib/mc
-python -m zipfile -c static/mcide.zip pylib/mcide_hints.py   # и после правок подсказок Jedi
+python -m zipfile -c static/mcide.zip pylib/mcide_hints.py pylib/mcide_check.py   # после правок подсказок
 uv run python -m tools.mc_api                # и манифест подсказок IDE (static/js/ide/mc-api.js)
 uv run uvicorn main:app --reload            # IDE на http://localhost:8000/
 uv run alembic upgrade head                 # миграции на локальной БД (db в Docker)

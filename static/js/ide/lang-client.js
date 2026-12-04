@@ -16,6 +16,7 @@ const FILES_DELAY_MS = 300;
 /**
  * @typedef {object} LangClient
  * @property {() => boolean} isReady Jedi answers.
+ * @property {() => Promise<boolean>} whenReady Settles once: true on READY, false on FAILED.
  * @property {(files: Record<string, string>) => void} setFiles The project's files changed.
  * @property {(method: string, args: object) => Promise<any>} ask An answer, or null.
  * @property {() => void} dispose Stops the worker.
@@ -35,6 +36,11 @@ export function startLangClient({
   filesDelay = FILES_DELAY_MS,
 } = {}) {
   let ready = false;
+  /** @type {(value: boolean) => void} */
+  let settle = () => {};
+  const readiness = new Promise((resolve) => {
+    settle = resolve;
+  });
   let failed = false;
   let nextId = 1;
   /** @type {Map<number, (result: any) => void>} */
@@ -47,9 +53,11 @@ export function startLangClient({
   worker.onmessage = ({ data }) => {
     if (data.type === FromLangWorker.READY) {
       ready = true;
+      settle(true);
       sendFiles();
     } else if (data.type === FromLangWorker.FAILED) {
       failed = true;
+      settle(false);
       console.warn(`IDE hints: Jedi did not start, static hints only: ${data.error}`);
     } else if (data.type === FromLangWorker.ANSWER) {
       waiting.get(data.id)?.(data.result);
@@ -57,6 +65,7 @@ export function startLangClient({
   };
   worker.onerror = (event) => {
     failed = true;
+    settle(false);
     console.warn("IDE hints: the language worker failed", event.message ?? event);
     for (const resolve of waiting.values()) {
       resolve(null);
@@ -75,6 +84,8 @@ export function startLangClient({
 
   return {
     isReady: () => ready && !failed,
+
+    whenReady: () => readiness,
 
     setFiles(next) {
       files = next;
@@ -103,6 +114,7 @@ export function startLangClient({
     },
 
     dispose() {
+      settle(false);
       clearTimeout(filesTimer);
       worker.terminate();
       for (const resolve of waiting.values()) {

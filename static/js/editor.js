@@ -18,6 +18,7 @@
 import { MONACO_URL } from "./config.js";
 import { ENTRY_FILE } from "./protocol.js";
 import { FALLBACK_RULES, checkFileName } from "./python-project.js";
+import { watchMistakes } from "./ide/diagnostics.js";
 import { registerHints } from "./ide/hints.js";
 import { startLangClient } from "./ide/lang-client.js";
 import { fillIn } from "./shared/ui-text.js";
@@ -84,6 +85,7 @@ export async function createEditor(container, tabs, { onRun, text: texts, locale
   }
   renderTabs();
   jedi.setFiles(getFiles());
+  watchMistakes(monaco, editor, { jedi, locale }); // underlines before a run (ide/diagnostics.js)
 }
 
 /** @returns {Record<string, string>} File name -> current text, for the runner. */

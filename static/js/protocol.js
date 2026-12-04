@@ -57,8 +57,9 @@ export const ToLangWorker = Object.freeze({
   // { type, files: { "main.py": "...", ... } }  The project's files, so `import house` is known.
   FILES: "files",
   // { type, id, method, args }  A question; answered by ANSWER with the same id.
-  //   method: "complete" | "describe" | "signatures" | "hover" (pylib/mcide_hints.py Hints).
-  //   args: { source, path, line, column } (+ name for "describe"); lines and columns from 1.
+  //   method: "complete" | "describe" | "signatures" | "hover" | "check" (pylib/mcide_hints.py Hints).
+  //   args: { source, path, line, column } (+ name for "describe"; "check" reads only source
+  //   and path); lines and columns from 1.
   //   Of several questions with the same method waiting, only the newest is asked: the others are
   //   answered with null at once, as the student has typed on.
   ASK: "ask",

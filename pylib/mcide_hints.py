@@ -13,15 +13,15 @@ the names in its ``__all__``, plus the submodules for the ``mc`` package, are of
 modules of ``mc`` (``mc._errors`` with ``MCError``, ``mc._client``) offer nothing at all.
 """
 
-import ast
 import importlib.util
 from pathlib import Path
 from typing import Any
 
 import jedi
 from jedi.api.environment import InterpreterEnvironment
+from mcide_check import check, public_names
 
-__all__ = ["Hints"]
+__all__ = ["Hints", "public_names"]
 
 PRELUDE = "import mc\n"
 """What the run worker executes before the student's code (py-worker.js PRELUDE)."""
@@ -31,34 +31,10 @@ PRELUDE_LINES = PRELUDE.count("\n")
 MAX_COMPLETIONS = 300
 """More than this is never read; Monaco filters what it gets as the student types on."""
 
-HIDDEN_MODULES = frozenset({"mcide_hints"})
+HIDDEN_MODULES = frozenset({"mcide_hints", "mcide_check"})
 """Modules on the worker's path that are not the student's business."""
 
 Json = dict[str, Any]
-
-
-def public_names() -> dict[str, frozenset[str]]:
-    """Names each ``mc`` module offers: its ``__all__``; for ``mc``, all of them and the submodules.
-
-    Read with ``ast``: importing ``mc.utils`` needs the ``js`` module of the run worker.
-    """
-    spec = importlib.util.find_spec("mc")
-    if spec is None or not spec.submodule_search_locations:
-        return {}
-    package = Path(next(iter(spec.submodule_search_locations)))
-    names: dict[str, frozenset[str]] = {}
-    for path in sorted(package.glob("*.py")):
-        if path.stem.startswith("_"):
-            continue
-        tree = ast.parse(path.read_text(encoding="utf-8"))
-        for node in tree.body:
-            target = (node.targets[0] if isinstance(node, ast.Assign)
-                      else node.target if isinstance(node, ast.AnnAssign) else None)
-            if isinstance(target, ast.Name) and target.id == "__all__" and node.value is not None:
-                names[f"mc.{path.stem}"] = frozenset(ast.literal_eval(node.value))
-    submodules = {name.removeprefix("mc.") for name in names}
-    names["mc"] = frozenset(submodules).union(*names.values())
-    return names
 
 
 class Hints:
@@ -194,6 +170,16 @@ class Hints:
             "signature": self._signature_text(name),
             "doc": first_paragraph(name),
         }
+
+    def check(self, source: str, path: str) -> list[Json]:
+        """Mistakes of the file found before a run (``mcide_check.check``); no Jedi needed.
+
+        Args:
+            source: Text of the file, as typed.
+            path: Its name; not used, there for the same arguments as the other questions.
+        """
+        del path
+        return check(source, self._public)
 
     def _script(self, source: str, path: str) -> jedi.Script:
         return jedi.Script(PRELUDE + source, path=str(self._dir / path),

@@ -22,7 +22,7 @@ COPY static ./static
 COPY pylib ./pylib
 RUN python -m zipfile -c static/mc.zip pylib/mc
 # Jedi's side of the IDE hints, for the language worker
-RUN python -m zipfile -c static/mcide.zip pylib/mcide_hints.py
+RUN python -m zipfile -c static/mcide.zip pylib/mcide_hints.py pylib/mcide_check.py
 
 ENV PATH="/app/.venv/bin:$PATH"
 
