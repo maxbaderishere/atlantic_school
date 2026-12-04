@@ -10,6 +10,7 @@ from app.auth.passwords import verify_password
 from app.cli import main
 from app.db.base import Base
 from app.services.users import UserService
+from src.exceptions import UserExistsError
 
 
 async def test_creates_a_user_with_a_hashed_password(session: AsyncSession) -> None:
@@ -25,6 +26,7 @@ async def test_creates_a_user_with_a_hashed_password(session: AsyncSession) -> N
     ("maks!", "secret1", "Steve", "valid login"),
     ("maks", "short", "Steve", "at least"),
     ("maks", "secret1", "bad nick", "Minecraft nick"),
+    ("maks", "x" * 129, "Steve", "at most"),
 ])
 async def test_refuses_invalid_users(
     session: AsyncSession, username: str, password: str, nick: str, message: str,
@@ -33,12 +35,12 @@ async def test_refuses_invalid_users(
         await UserService(session).create_user(username, password, nick)
 
 
-@pytest.mark.parametrize(("username", "nick"), [("MAKS", "Alex"), ("other", "Steve")])
+@pytest.mark.parametrize(("username", "nick"), [("MAKS", "Alex"), ("other", "Steve"), ("other", "STEVE")])
 async def test_login_and_nick_are_unique(session: AsyncSession, username: str, nick: str) -> None:
     users = UserService(session)
     await users.create_user("maks", "secret1", "Steve")
 
-    with pytest.raises(ValueError, match="already taken"):
+    with pytest.raises(UserExistsError, match="already taken"):
         await users.create_user(username, "secret1", nick)
 
 

@@ -27,6 +27,7 @@ from app.db.models import UserModel
 from app.infrastructure.login_guard import LoginGuard
 from app.repositories.refresh_tokens import RefreshTokenRepository
 from app.repositories.users import UserRepository
+from app.services.users import UserService, normalize_username
 from src.exceptions import AuthenticationError
 
 logger = logging.getLogger(__name__)
@@ -54,11 +55,6 @@ class TokenPair:
     refresh_expires_in: int
     user: User
     username: str
-
-
-def normalize_username(username: str) -> str:
-    """Return the login as stored: stripped and in lower case."""
-    return username.strip().lower()
 
 
 def hash_token(token: str) -> str:
@@ -113,6 +109,19 @@ class AuthService:
         pair = await self._issue(user, family=uuid.uuid4().hex)
         await self._session.commit()
         logger.info("User %s signed in", user.username)
+        return pair
+
+    async def register(self, username: str, password: str, mc_nick: str) -> TokenPair:
+        """Create a user and sign them in at once.
+
+        Raises:
+            ValueError: The login, password or nick is not valid.
+            UserExistsError: The login or the nick is taken.
+        """
+        user = await UserService(self._session).create_user(username, password, mc_nick)
+        pair = await self._issue(user, family=uuid.uuid4().hex)
+        await self._session.commit()
+        logger.info("User %s registered with nick %s", user.username, user.mc_nick)
         return pair
 
     async def refresh(self, refresh_token: str | None) -> TokenPair:

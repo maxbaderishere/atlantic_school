@@ -1,6 +1,6 @@
 """Users table."""
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.db.models import UserModel
@@ -26,10 +26,15 @@ class UserRepository:
         result = await self._session.execute(select(UserModel).where(UserModel.username == username))
         return result.scalar_one_or_none()
 
-    async def exists(self, username: str, mc_nick: str) -> bool:
-        """Whether the login or the Minecraft nick is already taken."""
+    async def username_taken(self, username: str) -> bool:
+        """Whether a user has this login (already in lower case)."""
+        result = await self._session.execute(select(UserModel.id).where(UserModel.username == username))
+        return result.first() is not None
+
+    async def nick_taken(self, mc_nick: str) -> bool:
+        """Whether a user has this Minecraft nick, in any letter case: the game ignores it."""
         result = await self._session.execute(
-            select(UserModel.id).where((UserModel.username == username) | (UserModel.mc_nick == mc_nick)),
+            select(UserModel.id).where(func.lower(UserModel.mc_nick) == mc_nick.lower()),
         )
         return result.first() is not None
 

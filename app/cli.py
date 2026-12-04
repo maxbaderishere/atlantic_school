@@ -21,6 +21,7 @@ from collections.abc import Awaitable, Callable
 from app.config import DatabaseSettings
 from app.db.session import create_engine, create_sessionmaker
 from app.services.users import UserService
+from src.exceptions import AppError
 
 
 def _ask_password(given: str | None) -> str:
@@ -87,7 +88,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     try:
         return args.run(args)
-    except ValueError as err:
+    except (ValueError, AppError) as err:
         print(f"error: {err}", file=sys.stderr)
         return 2
 

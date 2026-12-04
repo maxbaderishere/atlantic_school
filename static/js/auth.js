@@ -75,6 +75,46 @@ export async function signIn(username, password) {
   return { ok: false, error: `Не получилось войти (HTTP ${response.status}).` };
 }
 
+/** Messages for a refused field of the registration form. */
+const REGISTER_FIELD_ERRORS = {
+  username: "Логин: 3–32 символа из латинских букв, цифр, _ . -",
+  password: "Пароль: от 6 до 128 символов.",
+  mc_nick: "Ник: 3–16 латинских букв, цифр или _, как в Minecraft.",
+};
+
+const REGISTER_CONFLICTS = {
+  username_taken: "Такой логин уже занят.",
+  nick_taken: "Этот ник уже привязан к другому аккаунту.",
+};
+
+/**
+ * Creates an account and signs in with it; on success the refresh cookie is set.
+ * @param {{ username: string, password: string, mc_nick: string }} account
+ * @returns {Promise<{ ok: true } | { ok: false, error: string, field?: string }>}
+ */
+export async function register(account) {
+  const response = await fetch("/api/auth/register", {
+    method: "POST",
+    credentials: "same-origin",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(account),
+  });
+  if (response.ok) {
+    return { ok: true };
+  }
+  const body = await response.json().catch(() => null);
+  if (response.status === 409) {
+    const code = body?.data?.code;
+    const field = code === "nick_taken" ? "mc_nick" : "username";
+    return { ok: false, field, error: REGISTER_CONFLICTS[code] ?? "Логин или ник уже заняты." };
+  }
+  if (response.status === 422) {
+    const field = body?.data?.errors?.[0]?.loc?.[1];
+    return { ok: false, field, error: REGISTER_FIELD_ERRORS[field] ?? "Проверь поля формы." };
+  }
+  return { ok: false, error: `Не получилось зарегистрироваться (HTTP ${response.status}).` };
+}
+
 /** Signs out this browser and opens the login page. */
 export async function signOut() {
   await fetch("/api/auth/logout", { method: "POST", credentials: "same-origin" });

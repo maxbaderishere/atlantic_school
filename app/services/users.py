@@ -3,22 +3,30 @@
 import re
 from datetime import UTC, datetime
 
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.auth.passwords import MIN_PASSWORD_LENGTH, hash_password
+from app.auth.passwords import MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH, hash_password
 from app.auth.tokens import NICK_PATTERN
 from app.db.models import UserModel
 from app.repositories.refresh_tokens import RefreshTokenRepository
 from app.repositories.users import UserRepository
-from app.services.auth import normalize_username
+from src.exceptions import UserExistsError
 
 USERNAME_PATTERN = re.compile(r"[a-z0-9_.-]{3,32}")
 """A login: 3 to 32 lower-case letters, digits, ``_``, ``.`` or ``-``."""
 
 
+def normalize_username(username: str) -> str:
+    """Return the login as stored: stripped and in lower case."""
+    return username.strip().lower()
+
+
 def _check_password(password: str) -> None:
     if len(password) < MIN_PASSWORD_LENGTH:
         raise ValueError(f"password must have at least {MIN_PASSWORD_LENGTH} characters")
+    if len(password) > MAX_PASSWORD_LENGTH:
+        raise ValueError(f"password must have at most {MAX_PASSWORD_LENGTH} characters")
 
 
 class UserService:
@@ -38,7 +46,8 @@ class UserService:
         """Add a user who can sign in.
 
         Raises:
-            ValueError: The login, password or nick is not valid, or the login or nick is taken.
+            ValueError: The login, password or nick is not valid.
+            UserExistsError: The login or the nick is taken.
         """
         username = normalize_username(username)
         if not USERNAME_PATTERN.fullmatch(username):
@@ -46,10 +55,17 @@ class UserService:
         _check_password(password)
         if not NICK_PATTERN.fullmatch(mc_nick):
             raise ValueError(f"'{mc_nick}' is not a Minecraft nick (3-16 letters, digits or _)")
-        if await self._users.exists(username, mc_nick):
-            raise ValueError("this login or Minecraft nick is already taken")
+        if await self._users.username_taken(username):
+            raise UserExistsError("This login is already taken", code="username_taken")
+        if await self._users.nick_taken(mc_nick):
+            raise UserExistsError("This Minecraft nick is already taken", code="nick_taken")
 
-        user = await self._users.add(username, hash_password(password), mc_nick)
+        try:
+            user = await self._users.add(username, hash_password(password), mc_nick)
+        except IntegrityError as err:
+            # Someone took the login or nick between the check and the insert
+            await self._session.rollback()
+            raise UserExistsError("This login or Minecraft nick is already taken", code="taken") from err
         await self._session.commit()
         return user
 

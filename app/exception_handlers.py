@@ -14,6 +14,7 @@ from src.exceptions import (
     PluginAuthError,
     PluginConnectionError,
     TooManyRequestsError,
+    UserExistsError,
 )
 
 logger = logging.getLogger(__name__)
@@ -104,6 +105,12 @@ async def _authentication(_: Request, exc: Exception) -> JSONResponse:
     )
 
 
+async def _user_exists(_: Request, exc: Exception) -> JSONResponse:
+    """Answer 409 when a new user's login or nick is taken."""
+    assert isinstance(exc, UserExistsError)
+    return _error(status.HTTP_409_CONFLICT, exc.detail, {"code": exc.code})
+
+
 async def _too_many_requests(_: Request, exc: Exception) -> JSONResponse:
     """Answer 429 when the user's command queue is full or sign-ins are throttled."""
     assert isinstance(exc, TooManyRequestsError)
@@ -139,6 +146,7 @@ def register_exception_handlers(app: FastAPI) -> None:
     app.add_exception_handler(PluginConnectionError, _plugin_connection)
     app.add_exception_handler(PluginAuthError, _plugin_auth)
     app.add_exception_handler(AuthenticationError, _authentication)
+    app.add_exception_handler(UserExistsError, _user_exists)
     app.add_exception_handler(TooManyRequestsError, _too_many_requests)
     app.add_exception_handler(AppError, _app_error)
     app.add_exception_handler(RequestValidationError, _validation)

@@ -1,8 +1,40 @@
 """Bodies of the sign-in endpoints."""
 
-from typing import Literal
+from typing import Annotated, Literal
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict, Field, field_validator
+
+from app.auth.passwords import MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH
+from app.auth.tokens import NICK_PATTERN
+from app.services.users import USERNAME_PATTERN, normalize_username
+
+
+class RegisterRequest(BaseModel):
+    """A new user; the same rules as ``python -m app.cli create-user``.
+
+    Attributes:
+        username: Login, 3-32 of ``a-z 0-9 _ . -``; stored in lower case.
+        password: Password, 6-128 characters.
+        mc_nick: Minecraft nick, 3-16 letters, digits or ``_``.
+    """
+
+    model_config = ConfigDict(extra="forbid", json_schema_extra={
+        "examples": [{"username": "maks", "password": "correct-horse", "mc_nick": "Steve"}],
+    })
+
+    username: Annotated[str, Field(pattern=f"^{USERNAME_PATTERN.pattern}$")]
+    password: Annotated[str, Field(min_length=MIN_PASSWORD_LENGTH, max_length=MAX_PASSWORD_LENGTH)]
+    mc_nick: Annotated[str, Field(pattern=f"^{NICK_PATTERN.pattern}$")]
+
+    @field_validator("username", mode="before")
+    @classmethod
+    def _normalize(cls, value: object) -> object:
+        return normalize_username(value) if isinstance(value, str) else value
+
+    @field_validator("mc_nick", mode="before")
+    @classmethod
+    def _strip(cls, value: object) -> object:
+        return value.strip() if isinstance(value, str) else value
 
 
 class UserInfo(BaseModel):

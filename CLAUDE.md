@@ -31,7 +31,7 @@ app/
   db/                   Base, модели users и refresh_tokens, engine и sessionmaker
   repositories/         запросы к users и refresh_tokens
   dependencies.py       get_session, get_current_user, get_auth_service, get_dispatcher, get_queue_limiter
-  routers/              /api/auth (login, refresh, logout, me), POST /api/execute, страницы / → /ide, /ide, /login
+  routers/              /api/auth (register, login, refresh, logout, me), POST /api/execute, страницы / → /ide, /ide, /login
   schemas/              args|commands: дискриминаторы type → name, extra="forbid"; auth.py;
                         command_examples.json: JSON-примеры всех команд (Swagger, тест покрытия)
   services/             auth (вход, ротация refresh), users, dispatcher, PluginService, world/player
@@ -87,7 +87,7 @@ uv run alembic revision --autogenerate -m "..."   # новая миграция 
 - `pylib/mc`: функции синхронные, без `await`. Имена не перекрывают builtins. В каждом модуле есть `__all__` без служебных имён.
 - Главный поток IDE никогда не блокируется: Python и синхронные XHR работают только в воркере. Контракт «страница ⇄ воркер» описан только в `static/js/protocol.js`. Вывод ученика вставляется через text nodes, не через `innerHTML`.
 - Все ответы получают COOP/COEP: ресурсы с CDN грузить только в CORS-режиме, иначе пропадут `SharedArrayBuffer`, «Стоп» и `wait()`.
-- **Вход.** `/api/auth/login` (форма OAuth2: логин + пароль) отдаёт access JWT на 15 минут и ставит refresh-токен в HttpOnly-куку `mcide_refresh` (path `/api/auth`). Страница не хранит токены: при загрузке она зовёт `/api/auth/refresh` (`static/js/auth.js`). Refresh вращается при каждом использовании, повтор старого после 30 с отзывает всю цепочку. В БД лежит только SHA-256 refresh-токена. Swagger: Authorize → логин и пароль.
+- **Вход.** `/api/auth/login` (форма OAuth2: логин + пароль) отдаёт access JWT на 15 минут и ставит refresh-токен в HttpOnly-куку `mcide_refresh` (path `/api/auth`). `/api/auth/register` (JSON) создаёт пользователя и сразу входит так же; форма — `/login#register`. Страница не хранит токены: при загрузке она зовёт `/api/auth/refresh` (`static/js/auth.js`). Refresh вращается при каждом использовании, повтор старого после 30 с отзывает всю цепочку. В БД лежит только SHA-256 refresh-токена. Swagger: Authorize → логин и пароль.
 - Новая команда — ещё и пример в `app/schemas/command_examples.json` (тест проверяет, что у каждой команды он есть).
 - **Секреты** (пароли, токены, `DATABASE_URL`) только из `.env`, без значений по умолчанию в коде; в `config.py` — `SecretStr`.
 - Тесты API подменяют зависимости через `app.dependency_overrides` (`tests/conftest.py`). Lifespan в тестах не запускается, Redis подменяет `fakeredis`, БД — SQLite в памяти (`aiosqlite`). Миграции проверяет `tests/test_migrations.py`.

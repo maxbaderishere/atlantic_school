@@ -6,6 +6,9 @@ from argon2.exceptions import InvalidHashError, VerificationError
 MIN_PASSWORD_LENGTH = 6
 """Shortest password accepted; the users are children, the lock on failures guards the rest."""
 
+MAX_PASSWORD_LENGTH = 128
+"""Longest password accepted, so nobody makes the server hash megabytes."""
+
 _hasher = PasswordHasher()
 
 _DUMMY_HASH = _hasher.hash("password used only to spend the time of a real check")

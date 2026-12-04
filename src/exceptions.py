@@ -22,6 +22,25 @@ class AuthenticationError(AppError):
     """The request has no access token, or the token is invalid or expired."""
 
 
+class UserExistsError(AppError):
+    """The login or the Minecraft nick of a new user is already taken; answered with 409.
+
+    Attributes:
+        code: ``username_taken`` or ``nick_taken``, sent in ``data.code``,
+            so the page can point at the field.
+    """
+
+    def __init__(self, detail: str, code: str) -> None:
+        """Store the description and which field is taken.
+
+        Args:
+            detail: Description of the error.
+            code: ``username_taken`` or ``nick_taken``.
+        """
+        super().__init__(detail)
+        self.code = code
+
+
 class TooManyRequestsError(AppError):
     """The client must wait before trying again; answered with 429 and ``Retry-After``.
 

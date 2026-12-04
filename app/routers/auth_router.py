@@ -1,4 +1,4 @@
-"""Sign-in endpoints: login and password, token refresh, sign-out.
+"""Sign-in endpoints: registration, login and password, token refresh, sign-out.
 
 The access token comes in the body; the refresh token in an HttpOnly cookie
 limited to ``/api/auth``, so page scripts cannot read it and it is not sent with
@@ -14,7 +14,7 @@ from fastapi.security import OAuth2PasswordRequestForm
 from app.config import AuthSettings
 from app.dependencies import AuthServiceDep, AuthSettingsDep, CurrentUserDep, SessionDep
 from app.repositories.users import UserRepository
-from app.schemas.auth import TokenResponse, UserInfo
+from app.schemas.auth import RegisterRequest, TokenResponse, UserInfo
 from app.schemas.commands.base import CommandResult
 from app.services.auth import TokenPair
 from src.exceptions import AuthenticationError
@@ -27,14 +27,15 @@ auth_router = APIRouter(tags=["auth"], prefix="/api/auth")
 RefreshCookie = Annotated[str | None, Cookie(alias=REFRESH_COOKIE, include_in_schema=False)]
 
 
-def _token_response(pair: TokenPair, settings: AuthSettings) -> JSONResponse:
+def _token_response(pair: TokenPair, settings: AuthSettings,
+                    status_code: int = status.HTTP_200_OK) -> JSONResponse:
     """Answer with the access token and set the refresh cookie."""
     body = TokenResponse(
         access_token=pair.access_token,
         expires_in=pair.access_expires_in,
         user=UserInfo(id=pair.user.id, username=pair.username, mc_nick=pair.user.nick),
     )
-    response = JSONResponse(body.model_dump(), headers={"Cache-Control": "no-store"})
+    response = JSONResponse(body.model_dump(), status_code=status_code, headers={"Cache-Control": "no-store"})
     response.set_cookie(
         REFRESH_COOKIE,
         pair.refresh_token,
@@ -68,6 +69,26 @@ async def login(
     Authorize dialog sends them). Answers with an access token and sets the refresh cookie.
     """
     return _token_response(await auth.login(form.username, form.password), settings)
+
+
+@auth_router.post(
+    "/register",
+    response_model=TokenResponse,
+    status_code=status.HTTP_201_CREATED,
+    responses={status.HTTP_409_CONFLICT: {"description": "The login or the Minecraft nick is taken"}},
+)
+async def register(
+    body: RegisterRequest,
+    auth: AuthServiceDep,
+    settings: AuthSettingsDep,
+) -> JSONResponse:
+    """Create an account and sign in with it.
+
+    Answers like ``/login``: an access token in the body and the refresh cookie.
+    409 with ``data.code`` = ``username_taken`` or ``nick_taken`` when one is taken.
+    """
+    pair = await auth.register(body.username, body.password, body.mc_nick)
+    return _token_response(pair, settings, status_code=status.HTTP_201_CREATED)
 
 
 @auth_router.post("/refresh", response_model=TokenResponse)

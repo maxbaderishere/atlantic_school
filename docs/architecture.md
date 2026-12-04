@@ -26,7 +26,7 @@ app/
     isolation.py                 COOP/COEP на все ответы → crossOriginIsolated
   routers/
     commands_router.py           POST /execute → под prefix="/api"
-    auth_router.py               /api/auth: login, refresh, logout, me
+    auth_router.py               /api/auth: register, login, refresh, logout, me
     frontend_router.py           / → /ide; /ide → ide.html; /login → login.html
 pylib/mc/                        модуль для учеников → static/mc.zip
   __init__.py                    MCError, Pos
@@ -42,7 +42,7 @@ static/
   js/
     config.js                    URL CDN (Pyodide, Monaco) и mc.zip
     auth.js                      сессия: refresh-кука → access-токен, вход, выход
-    login.js                     форма входа
+    login.js                     формы входа и регистрации (#register)
     protocol.js                  контракт главный поток ⇄ воркер
     main.js                      точка входа: кнопки ↔ editor / console / runner
     editor.js                    Monaco + вкладки, getFiles()
@@ -159,7 +159,12 @@ Cross-Origin-Embedder-Policy: require-corp
   после 10 неудач подряд логин блокируется на 15 минут (`LoginGuard`, Redis, 429). Refresh-токен —
   случайная строка в HttpOnly-куке (path `/api/auth`, SameSite=strict, 30 дней), в БД хранится её SHA-256.
   Каждый refresh выдаёт новую пару; повтор уже заменённого токена позже 30 секунд отзывает всю цепочку.
-  Смена пароля отзывает все сессии пользователя.
+  Смена пароля отзывает все сессии пользователя. Соль Argon2 случайная для каждого хеша и хранится
+  в самой строке хеша (`$argon2id$v=19$m=…,t=…,p=…$<соль>$<хеш>`), поэтому отдельной колонки нет.
+- **Регистрация.** `POST /api/auth/register` (JSON: `username`, `password`, `mc_nick`) создаёт
+  пользователя по тем же правилам, что `app.cli create-user`, и сразу входит: ответ как у `/login`, `201`.
+  Занятый логин или ник (ник без учёта регистра) — `409` с `data.code` = `username_taken` | `nick_taken`;
+  неверное поле — `422`. Форма — на `/login#register`.
 - `/api/execute` требует `Authorization: Bearer <JWT>` (HS256, ключ `JWT_SECRET`, `type=access`). В токене
   `sub` — id пользователя, `nick` — ник в Minecraft. Без токена или с плохим токеном ответ `401`.
   Player-командам API само добавляет `player = nick`. Если клиент прислал лишний аргумент, ответ `422`.

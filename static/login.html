@@ -16,8 +16,35 @@
       Пароль
       <input name="password" type="password" autocomplete="current-password" required>
     </label>
-    <p id="error" role="alert"></p>
+    <p class="error" role="alert"></p>
     <button type="submit">Войти</button>
+    <p class="switch">Нет аккаунта? <a href="#register">Регистрация</a></p>
+  </form>
+
+  <form id="register" class="card" novalidate hidden>
+    <h1>Регистрация</h1>
+    <label>
+      Логин
+      <input name="username" autocomplete="username" required minlength="3" maxlength="32">
+      <small>3–32 символа: латинские буквы, цифры, _ . -</small>
+    </label>
+    <label>
+      Ник в Minecraft
+      <input name="mc_nick" autocomplete="nickname" required minlength="3" maxlength="16">
+      <small>Точно как в игре: 3–16 букв, цифр или _</small>
+    </label>
+    <label>
+      Пароль
+      <input name="password" type="password" autocomplete="new-password" required minlength="6" maxlength="128">
+      <small>Не меньше 6 символов</small>
+    </label>
+    <label>
+      Пароль ещё раз
+      <input name="password2" type="password" autocomplete="new-password" required>
+    </label>
+    <p class="error" role="alert"></p>
+    <button type="submit">Зарегистрироваться</button>
+    <p class="switch">Уже есть аккаунт? <a href="#login">Войти</a></p>
   </form>
   <script type="module" src="/static/js/login.js"></script>
 </body>

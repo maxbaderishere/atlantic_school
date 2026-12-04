@@ -228,3 +228,68 @@ async def test_a_new_password_signs_out_everywhere(
     assert (await client.post("/api/auth/refresh")).status_code == 401
     assert (await login(client)).status_code == 401
     assert (await login(client, password="brand-new-password")).status_code == 200
+
+
+# --- Registration ---
+
+NEW_USER = {"username": "Alex", "password": "correct-horse", "mc_nick": "Alex_2"}
+
+
+async def register(client: AsyncClient, **changes: str) -> Response:
+    return await client.post("/api/auth/register", json=NEW_USER | changes)
+
+
+async def test_registration_creates_the_user_and_signs_in(client: AsyncClient, session: AsyncSession) -> None:
+    response = await register(client)
+
+    assert response.status_code == 201
+    body = response.json()
+    assert body["user"]["username"] == "alex"
+    assert body["user"]["mc_nick"] == "Alex_2"
+    assert "HttpOnly" in response.headers["set-cookie"]
+
+    stored = (await session.execute(select(UserModel).where(UserModel.username == "alex"))).scalar_one()
+    assert stored.password_hash.startswith("$argon2id$")
+    assert (await client.post("/api/auth/refresh")).status_code == 200
+    assert (await login(client, "alex", NEW_USER["password"])).status_code == 200
+
+
+async def test_the_registered_token_runs_commands_for_the_new_nick(
+    client: AsyncClient, plugin: FakePlugin,
+) -> None:
+    response = await client.post("/api/execute", json=POSITION, headers=bearer(await register(client)))
+
+    assert response.status_code == 200
+    assert plugin.calls[0][1] == {"player": "Alex_2"}
+
+
+@pytest.mark.parametrize(("changes", "code"), [
+    ({"username": "MAKS"}, "username_taken"),
+    ({"mc_nick": "steve"}, "nick_taken"),
+])
+async def test_registration_refuses_a_taken_login_or_nick(
+    client: AsyncClient, maks: UserModel, changes: dict[str, str], code: str,
+) -> None:
+    response = await register(client, **changes)
+
+    assert response.status_code == 409
+    assert response.json()["data"] == {"code": code}
+    assert REFRESH_COOKIE not in response.cookies
+
+
+@pytest.mark.parametrize(("changes", "field"), [
+    ({"username": "ab"}, "username"),
+    ({"username": "maks!"}, "username"),
+    ({"password": "short"}, "password"),
+    ({"password": "x" * 129}, "password"),
+    ({"mc_nick": "bad nick"}, "mc_nick"),
+    ({"mc_nick": "a_very_long_minecraft_nick"}, "mc_nick"),
+])
+async def test_registration_validates_the_fields(
+    client: AsyncClient, session: AsyncSession, changes: dict[str, str], field: str,
+) -> None:
+    response = await register(client, **changes)
+
+    assert response.status_code == 422
+    assert [error["loc"] for error in response.json()["data"]["errors"]] == [["body", field]]
+    assert (await session.execute(select(UserModel))).first() is None
