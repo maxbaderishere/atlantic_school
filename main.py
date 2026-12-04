@@ -45,7 +45,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         timeout=settings.plugin_timeout,
     )
     redis = Redis.from_url(settings.redis_url)
-    engine = create_engine(DatabaseSettings().database_url)
+    engine = create_engine(DatabaseSettings().database_url.get_secret_value())
     app.state.sessionmaker = create_sessionmaker(engine)
 
     app.state.auth_settings = auth

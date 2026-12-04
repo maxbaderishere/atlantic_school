@@ -34,12 +34,13 @@ class DatabaseSettings(BaseSettings):
     without the plugin settings.
 
     Attributes:
-        database_url: SQLAlchemy URL with an async driver.
+        database_url: SQLAlchemy URL with an async driver. Required, from
+            ``DATABASE_URL``: it holds the database password, so it has no default.
     """
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
-    database_url: str
+    database_url: SecretStr
 
 
 class AuthSettings(BaseSettings):

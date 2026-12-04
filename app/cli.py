@@ -39,7 +39,7 @@ def _ask_password(given: str | None) -> str:
 
 async def _with_users[T](action: Callable[[UserService], Awaitable[T]]) -> T:
     """Run ``action(UserService)`` in a session of the configured database."""
-    engine = create_engine(DatabaseSettings().database_url)
+    engine = create_engine(DatabaseSettings().database_url.get_secret_value())
     try:
         async with create_sessionmaker(engine)() as session:
             return await action(UserService(session))

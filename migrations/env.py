@@ -29,7 +29,7 @@ target_metadata = Base.metadata
 
 # The URL comes from DATABASE_URL unless the caller (a test) set sqlalchemy.url
 if not config.get_main_option("sqlalchemy.url"):
-    config.set_main_option("sqlalchemy.url", DatabaseSettings().database_url)
+    config.set_main_option("sqlalchemy.url", DatabaseSettings().database_url.get_secret_value())
 
 # other values from the config, defined by the needs of env.py,
 # can be acquired:

@@ -29,7 +29,8 @@ Redis (`redis` service) holds the per-user command queue limit of the API.
 ## Configuration
 
 Copy `.env.example` to `.env` and fill in `RCON_PASSWORD`, `PLUGIN_TOKEN`, `JWT_SECRET` (at least 32 characters)
-and `POSTGRES_PASSWORD`. The `db` service is PostgreSQL; the `api` container applies the migrations on start.
+and `POSTGRES_PASSWORD`; for running the API, Alembic or `app.cli` outside Docker also `DATABASE_URL`
+(no default: it holds the database password). The `db` service is PostgreSQL; the `api` container applies the migrations on start.
 
 ## Signing in to the IDE
 

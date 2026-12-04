@@ -52,7 +52,8 @@ server/                 старый локальный Paper — легаси, 
 ## Команды
 
 ```sh
-cp .env.example .env                        # заполнить RCON_PASSWORD, PLUGIN_TOKEN, JWT_SECRET (>= 32 символов), POSTGRES_PASSWORD
+cp .env.example .env                        # заполнить RCON_PASSWORD, PLUGIN_TOKEN, JWT_SECRET (>= 32 символов), POSTGRES_PASSWORD;
+                                            # DATABASE_URL — для API/Alembic/CLI вне Docker, без значения по умолчанию
 uv sync                                     # зависимости бэкенда, включая dev
 
 uv run pytest                               # тесты API
@@ -88,4 +89,5 @@ uv run alembic revision --autogenerate -m "..."   # новая миграция 
 - Все ответы получают COOP/COEP: ресурсы с CDN грузить только в CORS-режиме, иначе пропадут `SharedArrayBuffer`, «Стоп» и `wait()`.
 - **Вход.** `/api/auth/login` (форма OAuth2: логин + пароль) отдаёт access JWT на 15 минут и ставит refresh-токен в HttpOnly-куку `mcide_refresh` (path `/api/auth`). Страница не хранит токены: при загрузке она зовёт `/api/auth/refresh` (`static/js/auth.js`). Refresh вращается при каждом использовании, повтор старого после 30 с отзывает всю цепочку. В БД лежит только SHA-256 refresh-токена. Swagger: Authorize → логин и пароль.
 - Новая команда — ещё и пример в `app/schemas/command_examples.json` (тест проверяет, что у каждой команды он есть).
+- **Секреты** (пароли, токены, `DATABASE_URL`) только из `.env`, без значений по умолчанию в коде; в `config.py` — `SecretStr`.
 - Тесты API подменяют зависимости через `app.dependency_overrides` (`tests/conftest.py`). Lifespan в тестах не запускается, Redis подменяет `fakeredis`, БД — SQLite в памяти (`aiosqlite`). Миграции проверяет `tests/test_migrations.py`.
