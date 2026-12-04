@@ -7,7 +7,7 @@
 ## Зачем
 
 1. **Один фреймворк на весь фронт.** Сейчас это ~7,5 тыс. строк ванильного JS в `static/js/`: четыре HTML-страницы, общий `app-shell.js`, типы в JSDoc, тексты через `data-text`. Новый фронт — одно приложение на **Vite + React + TypeScript (strict)**.
-2. **Бэкенд — источник правды, фронт идёт за ним.** Добавил на бэке поле, команду, код ошибки или аргумент `mc` → запустил `npm run gen` → TypeScript показывает **ошибками компиляции** все места фронта, которые нужно дописать. Сейчас то же держится на ручной дисциплине и отдельных тестах (`test_mc_api.py`, контрактный тест реестра блоков, совпадение `BLOCKLY_VERSION`).
+2. **Бэкенд — источник правды, фронт идёт за ним.** Добавил на бэке поле, команду или код ошибки → запустил `npm run gen` → TypeScript показывает **ошибками компиляции** все места фронта, которые нужно дописать. Сейчас то же держится на ручной дисциплине и отдельных тестах (`test_mc_api.py`, контрактный тест реестра блоков, совпадение `BLOCKLY_VERSION`).
 
 ## Правила работы
 
@@ -17,7 +17,7 @@
 4. API бэкенда меняется только в фазе 1 (контракты) и только так, как там описано. Всё остальное — сначала спросить.
 5. Старый фронт (`static/*.html`, `static/js/`, `static/css/`) не удалять, пока Максим не подтвердит паритет по чек-листу (фаза 7).
 6. Шаг сделан, только когда зелёные `uv run pytest`, `npm test`, `npm run typecheck`, `npm run lint`, `npm run build`.
-7. Неизменные инварианты (из `CLAUDE.md`): главный поток не блокируется, Python и sync XHR только в воркере; COOP/COEP на всех ответах, CDN только в CORS-режиме; вывод ученика — только текстом (в React — обычный `{text}`, никакого `dangerouslySetInnerHTML`); токены не хранятся, страница зовёт `/api/auth/refresh`; Python ученику в McConstructor не показывается (кроме кнопки «Python» только для чтения).
+7. Неизменные инварианты (из `CLAUDE.md`): главный поток не блокируется, Python и sync XHR только в воркере; COOP/COEP на всех ответах, CDN только в CORS-режиме; вывод ученика — только текстом (в React — обычный `{text}`, никакого `dangerouslySetInnerHTML`); токены не хранятся, страница зовёт `/api/auth/refresh`; Python ученику в McConstructor не показывается (кнопки «Python» в коде пока нет, хотя `docs/PLAN.md` её упоминает: переезд её не добавляет).
 8. Если код расходится с планом — остановиться и спросить, не подгонять.
 
 ## Что остаётся как есть
@@ -26,7 +26,7 @@
 - Протокол «страница ⇄ воркер», планировщик скриптов блоков (`pylib/mc/_scripts.py`), генерация Python из блоков. Python, который генерируют блоки, должен остаться **байт-в-байт** тем же: снапшоты `programs.test.js.snapshot` переносятся без `--update`.
 - Pyodide грузится с jsDelivr внутри воркера (он большой, в бандл не кладём).
 
-## Принятые решения (подтвердить в фазе 0)
+## Принятые решения (подтверждены Максимом 2026-12-04)
 
 | Вопрос | Решение | Почему |
 |---|---|---|
@@ -48,12 +48,31 @@
 |---|---|---|---|
 | Pydantic-схемы и ручки FastAPI (`auth`, `projects`, `execute`, `python-rules`) | `uv run python -m tools.openapi` → `web/src/api/openapi.json` → `openapi-typescript` | `web/src/api/schema.ts` | новое/переименованное поле, новый `ProjectLanguage`, новая ручка |
 | Коды ошибок (новый `app/schemas/errors.py`: `ErrorCode = Literal[...]`) | через OpenAPI (поле `data.code` в теле ошибки) | тип `ErrorCode` | `EXPLANATIONS` и тексты ошибок — `Record<ErrorCode, …>`: новый код без объяснения не соберётся |
-| `pylib/mc` (`__all__`, сигнатуры) | `tools/mc_api.py`, вывод в TS | `web/src/core/ide/mc-api.ts` (`as const`) | `mc-docs.ts` типизирован `Record<McName, Docs>`: новая функция без текстов не соберётся |
+| `pylib/mc` (`__all__`, сигнатуры) | не генерируется: читается из самого модуля в браузере, см. раздел ниже | — | — (тексты на ru/pt-br проверяет тест, работа подсказок от них не зависит) |
 | Команды (`app/schemas/commands`) | pytest | — | тест: у каждой команды есть обёртка в `pylib/mc` и пример (`command_examples.json` уже есть) |
 
-Одна команда `npm run gen` запускает всё; тест `tests/test_generated.py` (по образцу `test_mc_api.py`) падает, если сгенерированные файлы устарели.
+Одна команда `npm run gen` запускает генерацию из OpenAPI; тест `tests/test_generated.py` (по образцу `test_mc_api.py`) падает, если сгенерированные файлы устарели.
 
-Итоговый рецепт «Новая команда» в `CLAUDE.md` после переезда: плагин → схемы → pylib → `npm run gen` → починить то, что подсветил `tsc` (тексты в `mc-docs.ts`, объяснения ошибок, по желанию блок).
+## Подсказки `mc` без захардкоженного списка (требование Максима, 2026-12-04)
+
+**Требование.** Новая функция в `pylib/mc` должна сама появиться в подсказках IDE: в автодополнении, подсказке аргументов и описании при наведении. Без генерации файлов и правок фронта.
+
+**Как сейчас (проверено 2026-12-04).** Jedi в языковом воркере читает настоящий `mc.zip`, то есть сам по себе он динамический. Подчёркивание ошибок (`mcide_check.public_names`) тоже читает `__all__` из `mc.zip`. Но всё дерево `mc` (`mc.`, `mc.world.`, `from mc.world import`, `mc.world.place(`, наведение) отвечает только статичный слой. Он берёт список из `static/js/ide/mc-api.js`, а это закоммиченный снимок `pylib/mc`. Jedi для дерева `mc` не спрашивают вообще (`staticKnows()` в `completion.js`, проба: `staticKnows("mc.world.") === true`, список — ровно 4 имени из `mc-api.js`). Отсюда:
+- новая функция без `uv run python -m tools.mc_api` в подсказках не появится, хотя запустится;
+- функция в `mc-api.js` без текста в `mc-docs.js` роняет подсказку (`MC_DOCS[locale][name]` → `undefined.summary`).
+Держится это сейчас только на тестах `test_mc_api.py` и `completion.test.js`.
+
+**Как будет.**
+1. Состав и сигнатуры `mc` берутся из того же `mc.zip`, который запускает ученик. Языковой воркер после распаковки `mc.zip`, ещё до загрузки Jedi, строит манифест функцией `mc_manifest()` в `pylib/mcide_hints.py`. Логика переезжает туда из `tools/mc_api.py` (тот же `ast`-разбор `__all__`, сигнатур, `Literal`). Манифест уходит на страницу новым сообщением протокола. `mc-api.js` и `tools/mc_api.py` удаляются.
+2. Статичный слой получает манифест параметром, а не импортом. Пока манифеста нет, дерево `mc` отвечает Jedi (если готов) или ничего не предлагается.
+3. Тексты на языке ученика (`mc-docs`) — необязательная накладка поверх манифеста. Если у имени нет текста, показывается docstring функции из `pylib/mc` (его отдаёт тот же манифест). Падать или прятать имя нельзя. Тест «у каждого имени есть текст на ru и pt-br» остаётся напоминанием о качестве, но рантайм от него не зависит.
+4. Если статичный слой не знает имени внутри `mc`, вопрос уходит Jedi, а не возвращается пустой список.
+5. Чтобы `mc.zip` не устаревал, его собирает сам сервер на старте из `pylib/mc` (в памяти или во временный файл). Ручная команда `python -m zipfile` и шаг в `Dockerfile` уходят. То же для `mcide.zip`.
+6. Тест-приёмка (pytest + Vitest): во временную копию `pylib/mc` добавляется функция `build_tower(x: int, y: int)`. `mc_manifest()` её видит, Jedi дополняет `mc.world.bu` и даёт подпись. Статичный слой с этим манифестом без текста в `mc-docs` предлагает её с docstring и не падает.
+
+Делается **в старом фронте до переезда** (фаза 1, шаг 5), чтобы паритет проверялся уже на динамических подсказках.
+
+Итоговый рецепт «Новая команда» в `CLAUDE.md` после переезда: плагин → схемы → pylib (функция сразу видна в подсказках IDE) → `npm run gen` → починить то, что подсветил `tsc` (объяснения ошибок) → тексты в `mc-docs.ts` (тест напомнит) → по желанию блок.
 
 ## Целевая структура
 
@@ -70,7 +89,7 @@ web/
       projects/     project-session.ts, python-project.ts, конверт data
       worker/       py-worker.ts, lang-worker.ts, lang-queue.ts, project-files.ts
       constructor/  registry, define, program, generator-helpers, errors, blocks/<категория>/<блок>.ts
-      ide/          completion, diagnostics, jedi-hints, lang-client, mc-api.ts (ген.), mc-docs.ts
+      ide/          completion, diagnostics, jedi-hints, lang-client, mc-docs.ts (манифест `mc` приходит из языкового воркера)
     shared/         i18n (locale, ui-text, useText), materials
     components/     Toolbar, RunStopButtons, Console, PythonStatus, ProjectPanel, LocaleSwitcher
     features/
@@ -86,11 +105,12 @@ web/
 
 ---
 
-## Фаза 0. Отправная точка (код не меняется) ⬜
+## Фаза 0. Отправная точка (код не меняется) ✅ (2026-12-04)
 
 - `docs/manual-test-checklist.md`: ручной чек-лист всего, что работает сейчас. Минимум: вход, регистрация, выход, refresh после перезагрузки; главная → оба режима; IDE: запуск, `print`, ошибка с объяснением, «Стоп» во время `wait()`, вкладки файлов и `import`, подсказки Jedi, подчёркивание ошибок до запуска, 429 при переполненной очереди; блоки: два стека «когда нажали» одновременно, «ждать», ошибка со стрелкой на блоке, кнопка «Python»; проекты: создать, открыть, автосохранение, 409 при правке в двух вкладках, переименование; переключение ru ↔ pt-br с сохранением работы.
 - Git-тег `frontend-vanilla-baseline`.
-- Показать Максиму таблицу «Принятые решения», получить «ок».
+- ✅ Таблица «Принятые решения» подтверждена Максимом.
+- ✅ Чек-лист и тег сделаны.
 
 ## Фаза 1. Контракты на бэкенде (до React, полезно само по себе) ⬜
 
@@ -98,12 +118,13 @@ web/
 2. `app/schemas/errors.py`: `ErrorCode` — все коды, которые видит клиент (коды плагина из `_CLIENT_ERROR_STATUS`, `queue_full`, `project_changed`, `name_taken`, коды проверок `_checks.py` вроде `not_a_number`…). Тело ошибки (`CommandResult` и ошибки проектов/входа) описано схемой с `code: ErrorCode | None`, ручки ссылаются на неё в `responses=`, чтобы код попал в OpenAPI.
 3. Тесты: ключи `_CLIENT_ERROR_STATUS` и `STUDENT_ERRORS` ⊆ `ErrorCode`; у каждой команды из union есть функция в `pylib/mc`; `openapi.json` актуален.
 4. Поведение API не меняется (проверяют существующие тесты).
+5. Подсказки `mc` без захардкоженного списка: пункты 1–6 раздела выше, в старом фронте (`mcide_hints.mc_manifest()`, сообщение протокола языкового воркера, `completion.js` с манифестом-параметром и фолбэком на docstring и Jedi, сборка `mc.zip`/`mcide.zip` на старте сервера). Обновить `CLAUDE.md` (команды и рецепт «Новая команда»).
 
 ## Фаза 2. Каркас `web/` ⬜
 
 1. Vite + React + TS strict, ESLint (typescript-eslint, react-hooks), Prettier, Vitest. Корневой `package.json` переезжает в `web/` (или становится workspace — решить на месте, спросить).
 2. `vite.config.ts`: `server.proxy` для `/api` и `/static` на `localhost:8000`; заголовки COOP `same-origin` / COEP `require-corp` в `server.headers` и `preview.headers`.
-3. npm-скрипты: `dev`, `build`, `test`, `test:update`, `typecheck`, `lint`, `gen` (openapi + `openapi-typescript` + `tools.mc_api`).
+3. npm-скрипты: `dev`, `build`, `test`, `test:update`, `typecheck`, `lint`, `gen` (openapi + `openapi-typescript`).
 4. FastAPI: раздаёт `web/dist` (ассеты с хэшами + `index.html` на маршруты SPA). До переключения новый фронт живёт под префиксом `/next/*`, старые страницы не трогаются. Тест в `test_pages.py`.
 5. `Dockerfile`: стадия `node:22` собирает `web/dist`, финальный образ копирует только `dist`.
 6. Пустое приложение открывается на `/next/`, `crossOriginIsolated === true` в dev и в Docker.
@@ -116,7 +137,7 @@ web/
 2. Воркеры: `py-worker`, `lang-worker`, `lang-queue`, `project-files`. Подключение `new Worker(new URL('./py-worker.ts', import.meta.url), { type: 'module' })`; импорт Pyodide с CDN — `import(/* @vite-ignore */ url)`. Проверить вручную запуск и «Стоп» (SharedArrayBuffer).
 3. `runner`, `auth` (через сгенерированный клиент), `projects` (`projects-api` заменяется `client.ts`; `project-session`, `python-project`).
 4. McConstructor без UI: `registry`, `define`, `program`, `generator-helpers`, `errors` (теперь `Record<ErrorCode, …>`), все `blocks/**`. Blockly из npm.
-5. Подсказки IDE: `completion`, `diagnostics`, `jedi-hints`, `lang-client`; `tools/mc_api.py` пишет `mc-api.ts`, `mc-docs.ts` типизирован по нему.
+5. Подсказки IDE: `completion`, `diagnostics`, `jedi-hints`, `lang-client`, `mc-docs` — уже на манифесте из языкового воркера (фаза 1, шаг 5).
 6. Тесты `tests/js/**` → Vitest. Снапшоты программ совпадают со старыми без обновления; `run.test.js` (блоки → Python → настоящий `pylib/mc`) работает как раньше.
 
 ## Фаза 4. Каркас интерфейса ⬜
@@ -139,9 +160,8 @@ web/
 
 1. `BlocklyWorkspace`: `inject` в `useEffect`, `dispose` при размонтировании; toolbox и категории из `registry`; медиа Blockly из npm-пакета (копировать в сборку, не CDN).
 2. Запуск блоков, `PythonStatus`, `ErrorMarker` (стрелка на блоке и вход по `field`).
-3. Кнопка «Python» — сгенерированный код только для чтения.
-4. `ProjectAdapter` блоков (`Blockly.serialization.workspaces.save()`, `readProject()` читает старые версии).
-5. `docs/adding-a-block.md` переписать под TS (блок — `defineBlock` в `.ts` + строка в `blocks/index.ts`).
+3. `ProjectAdapter` блоков (`Blockly.serialization.workspaces.save()`, `readProject()` читает старые версии).
+4. `docs/adding-a-block.md` переписать под TS (блок — `defineBlock` в `.ts` + строка в `blocks/index.ts`).
 
 ## Фаза 7. Паритет и переключение ⬜
 
