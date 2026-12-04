@@ -53,7 +53,7 @@
   - **Таски:** `Action.start(Args)` возвращает `tasks/Task`, а `Task.step(Budget)` делает работу частями.
   - **Очереди:** `tasks/TaskScheduler` каждый тик обходит очереди учеников по кругу (round robin). Бюджеты: `max-blocks-per-tick` (4096) на тик и `blocks-per-turn` (512) на ход. Лимит `max-queue-size` (8) → `queue_full`. Большой `world.fill` растягивается на несколько тиков.
   - Геттеры называются `world.get_block` и `player.position` (по решению Максима имена остаются нашими).
-  - Действия: `world.place`, `world.fill`, `world.get_block`, `world.spawn_entity`, `player.position`, `player.teleport`, `player.message`, `player.set_time`, `player.set_weather`, `player.give` (`actions/ActionRegistry.java`).
+  - Действия: `world.place`, `world.fill`, `world.get_block`, `world.spawn_entity`, `world.drop_item`, `player.position`, `player.teleport`, `player.message`, `player.set_time`, `player.set_weather`, `player.give` (`actions/ActionRegistry.java`).
 - ✅ **Бэкенд на FastAPI.** Путь «диспетчер → сервис → плагин» и асинхронность совпадают с планом. Имена отличаются от плана, и по решению Максима они остаются нашими:
   - Ручка называется `POST /api/execute` (`app/routers/commands_router.py`), тело `{"type", "name", "args"}`. Pydantic выбирает модель по дискриминаторам `type`, затем `name` (`app/schemas/commands/__init__.py`).
   - Команды называются как действия плагина: `world.place|fill|get_block|spawn_entity`, `player.position|teleport|message`. `setCuboid` и `placeBlock` нигде нет.
@@ -132,7 +132,7 @@
 ### 2.4 Архитектура плагинов
 - 🟡 2–3 плагина: **MC-IDE**, **Classroom** и при необходимости **Core**, с модулями внутри. Никакого «объекта бога». Плагин **McIde** есть: модули `server`, `tasks`, `actions`, `workspace`, `protocol`. Classroom и Core нет.
 - ⬜ Плагины общаются через события Bukkit и `ServicesManager`.
-- ⬜ `[2026-12-04]` Решение Максима: `/build` уезжает из McIde во второй плагин **Classroom**, главная сущность которого — урок. При `allow` ставить и ломать руками можно на своём плоту и плотах `/union` (пока — везде), при `deny` ставить только кодом, а ломать только своё и участников `/union`. `/build` — команда администрации, учитель управляет стройкой через `/lesson build`; урок стартует с изоляцией и `deny`. План — `docs/PLAN_classroom.md`.
+- ⬜ `[2026-12-04]` Решение Максима: `/build` уезжает из McIde во второй плагин **Classroom**, главная сущность которого — урок. При `allow` ставить и ломать руками можно на своём плоту и плотах `/union` (пока — везде), при `deny` ставить только кодом, а ломать только своё и участников `/union`. `/build` — команда администрации, учитель управляет стройкой через `/lesson build`; урок стартует с изоляцией и `deny`. Журнал аудита — общий для всех плагинов (в `api`). План — `docs/PLAN_classroom.md`.
 - ⬜ Почти всё привязано к сущности **«урок»**. Муты, задания, разрешения на стройку и изоляция действуют только во время урока. `/lesson end` снимает их все, а модули узнают о конце урока через `LessonEndEvent`.
 - ⬜ Активные уроки плагин держит **в памяти**, без Redis.
 - `[из кода]` На сервере стоит LuckPerms. Права ролей (учитель, методист) в игре можно опереть на него, а не писать свои.
@@ -298,7 +298,7 @@
 - ✅ `Cache-Control: no-cache` на страницы и `/static` (2026-12-04): браузер перепроверяет файлы по ETag и не смешивает старые модули с новыми
 
 **Расширение**
-- 🟡 ✅ Категории по смыслу (События / Игрок / Мир / Прочее), ✅ «ждать пока», ✅ `player.set_time`, ✅ `player.set_weather`, ✅ `player.give` с запретом предметов (2026-12-04); ⬜ новые команды `world.drop_item|particle`, `player.set_time|set_weather|give|clear_inventory|get_inventory|get_xp|add_xp|effect|clear_effects` (время и погода — только для самого ученика) с блоками — план `docs/PLAN_constructor_blocks.md` (2026-12-04)
+- 🟡 ✅ Категории по смыслу (События / Игрок / Мир / Прочее), ✅ «ждать пока», ✅ `player.set_time`, ✅ `player.set_weather`, ✅ `player.give` с запретом предметов, ✅ `world.drop_item` (2026-12-04); ⬜ новые команды `world.drop_item|particle`, `player.set_time|set_weather|give|clear_inventory|get_inventory|get_xp|add_xp|effect|clear_effects` (время и погода — только для самого ученика) с блоками — план `docs/PLAN_constructor_blocks.md` (2026-12-04)
 - ⬜ Функции (procedures)
 - ✅ Ошибка Python на блоке (`setWarningText`): по строке `main.py` через карту строк, а не через подсветку (2026-12-04)
 
