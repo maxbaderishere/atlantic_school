@@ -1,0 +1,41 @@
+/* McConstructor: on top of ide.css. The workspace fills the middle; the Python panel opens on its right. */
+
+main#constructor {
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+
+#blockly {
+  min-width: 0;
+  min-height: 0;
+  /* Blockly's toolbox labels inherit the colour: the IDE's light text is unreadable on its grey */
+  color: #2b2b2b;
+}
+
+#code-panel {
+  width: min(42vw, 520px);
+  overflow: auto;
+  border-left: 1px solid var(--border);
+  background: var(--bg);
+}
+
+#code-panel[hidden] {
+  display: none;
+}
+
+#code {
+  margin: 0;
+  padding: 12px 16px;
+  font: 15px/1.5 var(--mono);
+  white-space: pre;
+}
+
+#toolbar #show-code {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text);
+}
+
+#toolbar #show-code[aria-pressed="true"] {
+  background: var(--border);
+}

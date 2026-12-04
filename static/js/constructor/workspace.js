@@ -1,0 +1,37 @@
+// The Blockly workspace of the page: where the student builds the program.
+
+import { BLOCKLY_URL } from "../config.js";
+
+/** A new program: one "when run", for the student to stack blocks under. */
+const STARTER = { blocks: { languageVersion: 0, blocks: [{ type: "mc_when_run", x: 40, y: 40 }] } };
+
+/**
+ * Opens the workspace in the container.
+ * @param {any} Blockly Blockly with the McConstructor blocks installed.
+ * @param {HTMLElement} container Sized by CSS; the workspace follows its size.
+ * @param {{ toolbox: object, onChange: () => void }} options onChange: the program may have changed.
+ * @returns {any} The workspace.
+ */
+export function createWorkspace(Blockly, container, { toolbox, onChange }) {
+  const workspace = Blockly.inject(container, {
+    toolbox,
+    // Blockly's sprites and sounds from the same CDN: under COEP they need CORP headers
+    media: `${BLOCKLY_URL}media/`,
+    renderer: "zelos",
+    trashcan: true,
+    zoom: { controls: true, wheel: true, startScale: 0.9 },
+    grid: { spacing: 24, length: 3, colour: "#d8d8d8", snap: true },
+  });
+  // Blocks lying apart from "when run" do not run: show them greyed out
+  workspace.addChangeListener(Blockly.Events.disableOrphans);
+  Blockly.serialization.workspaces.load(STARTER, workspace);
+
+  workspace.addChangeListener((event) => {
+    if (!event.isUiEvent) {
+      onChange();
+    }
+  });
+  // The container changes size with the window and when the Python panel opens
+  new ResizeObserver(() => Blockly.svgResize(workspace)).observe(container);
+  return workspace;
+}

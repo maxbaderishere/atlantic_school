@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <title>McConstructor — Coding School</title>
+  <link rel="stylesheet" href="/static/css/ide.css">
+  <link rel="stylesheet" href="/static/css/constructor.css">
+</head>
+<body>
+  <header id="toolbar">
+    <button id="run" disabled>Запустить</button>
+    <button id="stop" disabled>Стоп</button>
+    <button id="show-code" type="button" aria-pressed="false" disabled>Python</button>
+    <a class="mode" href="/ide">Python IDE</a>
+    <span id="user"></span>
+    <button id="logout" type="button">Выйти</button>
+  </header>
+  <main id="constructor">
+    <div id="blockly"></div>
+    <aside id="code-panel" hidden>
+      <pre id="code"></pre>
+    </aside>
+  </main>
+  <section id="console"></section>
+  <script type="module" src="/static/js/constructor/main.js"></script>
+</body>
+</html>

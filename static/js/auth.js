@@ -1,4 +1,4 @@
-// Sign-in on the school pages (/ide, later /blocks and the rest of the school site).
+// Sign-in on the school pages (/ide, /blocks, later the rest of the school site).
 //
 // /api/auth/login answers with a short-lived access token and sets the refresh token as an
 // HttpOnly cookie, which page scripts cannot read. A page keeps no token of its own: on load it
@@ -6,7 +6,8 @@
 // keeps the user signed in, and the cookie stays out of reach of scripts.
 
 const LOGIN_PAGE = "/login";
-const DEFAULT_PAGE = "/ide";
+/** After signing in without a `next` page: the choice between McConstructor and the Python IDE. */
+const DEFAULT_PAGE = "/";
 /** Another tab may have just replaced the refresh cookie: one retry picks up the new one. */
 const REFRESH_RETRY_DELAY_MS = 300;
 

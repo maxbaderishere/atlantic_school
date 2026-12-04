@@ -1,0 +1,63 @@
+/* The choice between McConstructor and the Python IDE: two cards in the middle, colours of the IDE. */
+
+:root {
+  --bg: #1e1e1e;
+  --panel: #252526;
+  --border: #3c3c3c;
+  --text: #d4d4d4;
+  --muted: #9d9d9d;
+  --accent: #3fa34d;
+}
+
+body {
+  display: grid;
+  place-items: center;
+  min-height: 100vh;
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, sans-serif;
+  text-align: center;
+}
+
+h1 {
+  margin: 0 0 8px;
+}
+
+p {
+  margin: 0 0 24px;
+  color: var(--muted);
+}
+
+.modes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 20px;
+}
+
+.mode {
+  display: grid;
+  gap: 10px;
+  width: min(260px, 90vw);
+  padding: 28px 24px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  text-decoration: none;
+}
+
+.mode:hover,
+.mode:focus-visible {
+  border-color: var(--accent);
+}
+
+.mode strong {
+  color: var(--accent);
+  font-size: 22px;
+}
+
+.mode span {
+  color: var(--muted);
+}

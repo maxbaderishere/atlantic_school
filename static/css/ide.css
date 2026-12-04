@@ -55,6 +55,12 @@ body {
   background: var(--danger);
 }
 
+#toolbar .mode {
+  align-self: center;
+  margin-left: 8px;
+  color: var(--accent);
+}
+
 #user {
   margin-left: auto;
   align-self: center;
