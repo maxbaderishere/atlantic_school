@@ -1,0 +1,244 @@
+package dev.codingschool.mcide.actions;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import dev.codingschool.mcide.actions.player.PlayerMessageAction;
+import dev.codingschool.mcide.actions.player.PlayerPositionAction;
+import dev.codingschool.mcide.actions.player.PlayerTeleportAction;
+import dev.codingschool.mcide.actions.world.FillAction;
+import dev.codingschool.mcide.actions.world.GetBlockAction;
+import dev.codingschool.mcide.actions.world.PlaceAction;
+import dev.codingschool.mcide.actions.world.SpawnEntityAction;
+import dev.codingschool.mcide.protocol.ActionException;
+import dev.codingschool.mcide.protocol.ErrorCode;
+import dev.codingschool.mcide.tasks.Budget;
+import dev.codingschool.mcide.tasks.Task;
+import dev.codingschool.mcide.workspace.Area;
+import dev.codingschool.mcide.workspace.WholeWorld;
+import dev.codingschool.mcide.workspace.Workspace;
+import java.util.Set;
+import org.bukkit.Location;
+import org.bukkit.Material;
+import org.bukkit.NamespacedKey;
+import org.bukkit.World;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockbukkit.mockbukkit.MockBukkit;
+import org.mockbukkit.mockbukkit.ServerMock;
+import org.mockbukkit.mockbukkit.entity.PlayerMock;
+
+/** The actions against a mocked server: what they change in the world and what they answer. */
+class ActionsTest {
+    private ServerMock server;
+    private World world;
+
+    @BeforeEach
+    void setUp() {
+        server = MockBukkit.mock();
+        world = server.addSimpleWorld("world");
+    }
+
+    @AfterEach
+    void tearDown() {
+        MockBukkit.unmock();
+    }
+
+    private static Args args(String json) {
+        return args(json, WholeWorld.INSTANCE);
+    }
+
+    private static Args args(String json, Workspace workspace) {
+        return new Args(JsonParser.parseString(json).getAsJsonObject(), workspace);
+    }
+
+    /** Starts the action and steps its task until it finishes, as the scheduler would. */
+    private static JsonObject run(Action action, Args args) throws ActionException {
+        Task task = action.start(args);
+        while (!task.step(new Budget(1_000_000))) {
+            // a big budget finishes any task in one step; the loop is only a guard
+        }
+        return task.result();
+    }
+
+    private static ErrorCode failure(Action action, Args args) {
+        return assertThrows(ActionException.class, () -> run(action, args)).code();
+    }
+
+    @Test
+    void placeSetsTheBlock() throws ActionException {
+        JsonObject result = run(new PlaceAction(), args("{\"x\": 1, \"y\": 10, \"z\": 2, \"block\": \"stone\"}"));
+
+        assertTrue(result.get("changed").getAsBoolean());
+        assertEquals(Material.STONE, world.getBlockAt(1, 10, 2).getType());
+    }
+
+    @Test
+    void placeAnswersUnchangedForTheSameBlock() throws ActionException {
+        run(new PlaceAction(), args("{\"x\": 0, \"y\": 10, \"z\": 0, \"block\": \"stone\"}"));
+        JsonObject again = run(new PlaceAction(), args("{\"x\": 0, \"y\": 10, \"z\": 0, \"block\": \"stone\"}"));
+
+        assertFalse(again.get("changed").getAsBoolean());
+    }
+
+    @Test
+    void placeRefusesBadInput() {
+        assertEquals(ErrorCode.UNKNOWN_BLOCK,
+                failure(new PlaceAction(), args("{\"x\": 0, \"y\": 10, \"z\": 0, \"block\": \"not_a_block\"}")));
+        assertEquals(ErrorCode.OUT_OF_WORLD,
+                failure(new PlaceAction(), args("{\"x\": 0, \"y\": 100000, \"z\": 0, \"block\": \"stone\"}")));
+        assertEquals(ErrorCode.BAD_REQUEST,
+                failure(new PlaceAction(), args("{\"x\": 0.5, \"y\": 10, \"z\": 0, \"block\": \"stone\"}")));
+        assertEquals(ErrorCode.WORLD_NOT_FOUND, failure(new PlaceAction(),
+                args("{\"x\": 0, \"y\": 10, \"z\": 0, \"block\": \"stone\", \"world\": \"nowhere\"}")));
+    }
+
+    @Test
+    void placeUsesTheWorkspaceCoordinates() throws ActionException {
+        Area plot = new Area(256, 128, 128, 128);
+        run(new PlaceAction(), args("{\"x\": 1, \"y\": 10, \"z\": 2, \"block\": \"stone\"}", plot));
+
+        assertEquals(Material.STONE, world.getBlockAt(257, 10, 130).getType());
+        assertEquals(ErrorCode.OUT_OF_WORKSPACE,
+                failure(new PlaceAction(), args("{\"x\": 128, \"y\": 10, \"z\": 0, \"block\": \"stone\"}", plot)));
+    }
+
+    @Test
+    void getBlockDescribesTheBlockInLocalCoordinates() throws ActionException {
+        world.getBlockAt(130, 10, 5).setType(Material.GLASS);
+
+        JsonObject result = run(new GetBlockAction(), args("{\"x\": 2, \"y\": 10, \"z\": 5}", new Area(128, 0, 128, 128)));
+
+        assertEquals("minecraft:glass", result.get("block").getAsString());
+        assertEquals(2, result.get("x").getAsInt());
+        assertEquals(5, result.get("z").getAsInt());
+    }
+
+    @Test
+    void fillFillsTheBox() throws ActionException {
+        JsonObject result = run(new FillAction(1000),
+                args("{\"x1\": 0, \"y1\": 10, \"z1\": 0, \"x2\": 2, \"y2\": 12, \"z2\": 2, \"block\": \"stone\"}"));
+
+        assertEquals(27, result.get("volume").getAsInt());
+        assertEquals(27, result.get("changed").getAsInt());
+        assertEquals(Material.STONE, world.getBlockAt(1, 11, 1).getType());
+    }
+
+    @Test
+    void fillHollowClearsTheInside() throws ActionException {
+        run(new FillAction(1000),
+                args("{\"x1\": 0, \"y1\": 10, \"z1\": 0, \"x2\": 2, \"y2\": 12, \"z2\": 2, \"block\": \"stone\", \"mode\": \"hollow\"}"));
+
+        assertEquals(Material.STONE, world.getBlockAt(0, 10, 0).getType());
+        assertTrue(world.getBlockAt(1, 11, 1).getType().isAir());
+    }
+
+    @Test
+    void fillWorksOverSeveralStepsWithinTheBudget() throws ActionException {
+        Task task = new FillAction(1000).start(
+                args("{\"x1\": 0, \"y1\": 10, \"z1\": 0, \"x2\": 2, \"y2\": 12, \"z2\": 2, \"block\": \"stone\"}"));
+
+        int steps = 0;
+        boolean done = false;
+        while (!done) {
+            Budget budget = new Budget(10);
+            done = task.step(budget);
+            assertTrue(budget.used() <= 10, "a step stays within its budget");
+            steps++;
+        }
+
+        assertEquals(3, steps);  // 27 blocks, 10 per step
+        assertEquals(27, task.result().get("changed").getAsInt());
+    }
+
+    @Test
+    void fillRefusesTooLargeRegions() {
+        assertEquals(ErrorCode.TOO_MANY_BLOCKS, failure(new FillAction(8),
+                args("{\"x1\": 0, \"y1\": 10, \"z1\": 0, \"x2\": 2, \"y2\": 12, \"z2\": 2, \"block\": \"stone\"}")));
+    }
+
+    // A named mob is not tested here: MockBukkit 4.45 does not implement setRemoveWhenFarAway.
+    // The name is cleaned by Texts.plain, see TextsTest.
+    @Test
+    void spawnEntitySpawnsAMobInTheCentreOfTheBlock() throws ActionException {
+        JsonObject result = run(new SpawnEntityAction(50, Set.of()),
+                args("{\"x\": 3, \"y\": 10, \"z\": 4, \"entity\": \"pig\"}"));
+
+        assertEquals("minecraft:pig", result.get("entity").getAsString());
+        assertTrue(result.get("name").isJsonNull());
+        assertEquals(3.5, result.get("x").getAsDouble());
+        assertEquals(4.5, result.get("z").getAsDouble());
+        assertEquals(1, world.getEntities().size());
+    }
+
+    @Test
+    void spawnEntityRefusesAnInvisibleName() {
+        assertEquals(ErrorCode.BAD_REQUEST, failure(new SpawnEntityAction(50, Set.of()),
+                args("{\"x\": 3, \"y\": 10, \"z\": 4, \"entity\": \"pig\", \"name\": \"§c\"}")));
+    }
+
+    @Test
+    void spawnEntityRefusesForbiddenAndNonLivingEntities() {
+        SpawnEntityAction action = new SpawnEntityAction(50, Set.of(NamespacedKey.minecraft("wither")));
+
+        assertEquals(ErrorCode.UNKNOWN_ENTITY, failure(action, args("{\"x\": 0, \"y\": 10, \"z\": 0, \"entity\": \"wither\"}")));
+        assertEquals(ErrorCode.UNKNOWN_ENTITY, failure(action, args("{\"x\": 0, \"y\": 10, \"z\": 0, \"entity\": \"tnt\"}")));
+        assertEquals(ErrorCode.UNKNOWN_ENTITY, failure(action, args("{\"x\": 0, \"y\": 10, \"z\": 0, \"entity\": \"no_such\"}")));
+    }
+
+    @Test
+    void positionReportsWhereThePlayerIs() throws ActionException {
+        PlayerMock steve = server.addPlayer("Steve");
+        steve.teleport(new Location(world, 140.5, 20.0, -3.25, 90f, 0f));
+
+        JsonObject result = run(new PlayerPositionAction(), args("{\"player\": \"Steve\"}", new Area(128, -128, 128, 128)));
+
+        assertEquals(12.5, result.get("x").getAsDouble());
+        assertEquals(124.75, result.get("z").getAsDouble());
+        assertEquals(12, result.get("block_x").getAsInt());
+        assertEquals(124, result.get("block_z").getAsInt());
+        assertEquals(90.0, result.get("yaw").getAsDouble());
+    }
+
+    @Test
+    void playerActionsNeedAnOnlinePlayer() {
+        assertEquals(ErrorCode.PLAYER_NOT_FOUND, failure(new PlayerPositionAction(), args("{\"player\": \"Ghost\"}")));
+    }
+
+    @Test
+    void teleportMovesThePlayerInsideTheWorkspace() throws ActionException {
+        PlayerMock steve = server.addPlayer("Steve");
+        steve.teleport(new Location(world, 0, 10, 0));
+
+        run(new PlayerTeleportAction(), args("{\"player\": \"Steve\", \"x\": 5, \"y\": 20, \"z\": 6}", new Area(100, 0, 128, 128)));
+
+        assertEquals(105.0, steve.getLocation().getX());
+        assertEquals(20.0, steve.getLocation().getY());
+        assertEquals(ErrorCode.OUT_OF_WORKSPACE, failure(new PlayerTeleportAction(),
+                args("{\"player\": \"Steve\", \"x\": -5, \"y\": 20, \"z\": 6}", new Area(100, 0, 128, 128))));
+    }
+
+    @Test
+    void messageReachesOnlyThePlayerAsPlainText() throws ActionException {
+        PlayerMock steve = server.addPlayer("Steve");
+
+        run(new PlayerMessageAction(256), args("{\"player\": \"Steve\", \"text\": \"§4Hi\\nthere\"}"));
+
+        assertEquals("Hi there", steve.nextMessage());
+    }
+
+    @Test
+    void messageRefusesTooLongOrInvisibleText() {
+        server.addPlayer("Steve");
+
+        assertEquals(ErrorCode.BAD_REQUEST,
+                failure(new PlayerMessageAction(3), args("{\"player\": \"Steve\", \"text\": \"long\"}")));
+        assertEquals(ErrorCode.BAD_REQUEST,
+                failure(new PlayerMessageAction(256), args("{\"player\": \"Steve\", \"text\": \"§c\"}")));
+    }
+}

@@ -1,0 +1,107 @@
+package dev.codingschool.mcide.server;
+
+import com.google.gson.JsonObject;
+import dev.codingschool.mcide.actions.Action;
+import dev.codingschool.mcide.actions.ActionRegistry;
+import dev.codingschool.mcide.actions.Args;
+import dev.codingschool.mcide.protocol.ActionException;
+import dev.codingschool.mcide.protocol.ErrorCode;
+import dev.codingschool.mcide.protocol.Request;
+import dev.codingschool.mcide.protocol.Responses;
+import dev.codingschool.mcide.tasks.Job;
+import dev.codingschool.mcide.tasks.TaskScheduler;
+import dev.codingschool.mcide.workspace.WholeWorld;
+import dev.codingschool.mcide.workspace.Workspaces;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.util.Optional;
+import java.util.logging.Logger;
+
+/**
+ * Turns messages from the API into jobs: the interpreter of the protocol.
+ *
+ * <p>Runs on the socket threads. It checks the token, finds the action and puts a {@link Job} into
+ * the owner's queue; the scheduler starts the action on the main thread and the job's completion
+ * sends the response. No Bukkit calls here, so it is tested without a server.
+ */
+public final class RequestHandler {
+    private static final String AUTH_ACTION = "auth";
+
+    private final byte[] token;
+    private final ActionRegistry actions;
+    private final TaskScheduler scheduler;
+    private final Workspaces workspaces;
+    private final Logger log;
+
+    public RequestHandler(String token, ActionRegistry actions, TaskScheduler scheduler,
+                          Workspaces workspaces, Logger log) {
+        this.token = token.getBytes(StandardCharsets.UTF_8);
+        this.actions = actions;
+        this.scheduler = scheduler;
+        this.workspaces = workspaces;
+        this.log = log;
+    }
+
+    public void handle(Session session, String raw) {
+        Request request;
+        try {
+            request = Request.parse(raw);
+        } catch (Request.Malformed e) {
+            session.send(Responses.error(e.id(), ErrorCode.BAD_REQUEST, e.getMessage()));
+            return;
+        }
+
+        if (request.action().equals(AUTH_ACTION)) {
+            authenticate(session, request);
+            return;
+        }
+        if (!session.authenticated()) {
+            session.send(Responses.error(request.id(), ErrorCode.UNAUTHORIZED, "Send the auth action first"));
+            return;
+        }
+
+        Optional<Action> action = actions.find(request.action());
+        if (action.isEmpty()) {
+            session.send(Responses.error(request.id(), ErrorCode.UNKNOWN_ACTION,
+                    "Unknown action '" + request.action() + "'"));
+            return;
+        }
+
+        Job job = new Job(
+                request.owner(),
+                () -> action.get().start(new Args(request.args(), workspaces.forOwner(request.owner()))),
+                new Job.Completion() {
+                    @Override
+                    public void succeeded(JsonObject data) {
+                        session.send(Responses.ok(request.id(), data));
+                    }
+
+                    @Override
+                    public void failed(ErrorCode code, String message) {
+                        session.send(Responses.error(request.id(), code, message));
+                    }
+                });
+        if (!scheduler.submit(job)) {
+            session.send(Responses.error(request.id(), ErrorCode.QUEUE_FULL,
+                    "Too many commands at once: wait for the previous ones"));
+        }
+    }
+
+    private void authenticate(Session session, Request request) {
+        String given;
+        try {
+            given = new Args(request.args(), WholeWorld.INSTANCE).getString("token");
+        } catch (ActionException e) {
+            given = "";
+        }
+        // Constant-time comparison, so the token cannot be guessed from response times
+        if (MessageDigest.isEqual(token, given.getBytes(StandardCharsets.UTF_8))) {
+            session.authenticate();
+            session.send(Responses.ok(request.id(), new JsonObject()));
+        } else {
+            log.warning("API connection from " + session.remote() + " sent a wrong token");
+            session.send(Responses.error(request.id(), ErrorCode.UNAUTHORIZED, "Wrong token"));
+            session.reject("Wrong token");
+        }
+    }
+}

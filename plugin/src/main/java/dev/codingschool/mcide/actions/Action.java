@@ -1,0 +1,22 @@
+package dev.codingschool.mcide.actions;
+
+import dev.codingschool.mcide.protocol.ActionException;
+import dev.codingschool.mcide.tasks.Task;
+
+/**
+ * One thing the API can ask the plugin to do, such as {@code world.get_block}: it turns a request
+ * into a {@link Task}, which the scheduler runs in the user's turn.
+ */
+@FunctionalInterface
+public interface Action {
+
+    /**
+     * Reads and checks the arguments and creates the task. Called on the server main thread when
+     * the request reaches the head of its owner's queue, so the Bukkit API is safe to use.
+     *
+     * @param args the request arguments, with the owner's workspace
+     * @return the task that does the work; {@link Task#instant} for work done in one go
+     * @throws ActionException if the request cannot be carried out
+     */
+    Task start(Args args) throws ActionException;
+}

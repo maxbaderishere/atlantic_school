@@ -15,6 +15,13 @@ dependencies {
     // Provided by the server at runtime, so not packed into the jar
     compileOnly("io.papermc.paper:paper-api:1.21.4-R0.1-SNAPSHOT")
     implementation("org.java-websocket:Java-WebSocket:1.6.0")
+
+    // MockBukkit 4.45.x is the last line built on paper-api 1.21.4, the server's version
+    testImplementation("io.papermc.paper:paper-api:1.21.4-R0.1-SNAPSHOT")
+    testImplementation("org.mockbukkit.mockbukkit:mockbukkit-v1.21:4.45.1")
+    testImplementation(platform("org.junit:junit-bom:5.13.4"))
+    testImplementation("org.junit.jupiter:junit-jupiter")
+    testRuntimeOnly("org.junit.platform:junit-platform-launcher")
 }
 
 java {
@@ -35,7 +42,7 @@ tasks {
     shadowJar {
         archiveClassifier.set("")
         // Own copy of the library, so it cannot clash with another plugin's
-        relocate("org.java_websocket", "dev.codingschool.bridge.libs.websocket")
+        relocate("org.java_websocket", "dev.codingschool.mcide.libs.websocket")
         // Paper already ships SLF4J
         dependencies { exclude(dependency("org.slf4j:.*")) }
     }
@@ -44,4 +51,9 @@ tasks {
     jar { enabled = false }
 
     build { dependsOn(shadowJar) }
+
+    test {
+        useJUnitPlatform()
+        testLogging { events("failed"); exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL }
+    }
 }

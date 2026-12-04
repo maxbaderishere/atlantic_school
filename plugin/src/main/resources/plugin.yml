@@ -1,5 +1,5 @@
-name: CodingSchoolBridge
+name: McIde
 version: '${version}'
-main: dev.codingschool.bridge.BridgePlugin
+main: dev.codingschool.mcide.McIdePlugin
 api-version: '1.21'
-description: Runs actions in the world on behalf of coding_school_api over WebSocket.
+description: Runs the students' code commands from coding_school_api in the world, queued per student.

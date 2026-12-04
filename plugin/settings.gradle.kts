@@ -1,1 +1,1 @@
-rootProject.name = "coding-school-bridge"
+rootProject.name = "mc-ide"

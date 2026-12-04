@@ -1,0 +1,193 @@
+package dev.codingschool.mcide.server;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
+
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import dev.codingschool.mcide.actions.Action;
+import dev.codingschool.mcide.actions.ActionRegistry;
+import dev.codingschool.mcide.tasks.Task;
+import dev.codingschool.mcide.tasks.TaskScheduler;
+import dev.codingschool.mcide.workspace.Area;
+import dev.codingschool.mcide.workspace.WholeWorld;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.logging.Logger;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+class RequestHandlerTest {
+    private static final String TOKEN = "secret-token";
+
+    /** Records what the handler sends and whether it closed the connection. */
+    private static final class FakeSession implements Session {
+        final List<JsonObject> sent = new ArrayList<>();
+        boolean authenticated;
+        boolean rejected;
+
+        @Override
+        public boolean authenticated() {
+            return authenticated;
+        }
+
+        @Override
+        public void authenticate() {
+            authenticated = true;
+        }
+
+        @Override
+        public void send(String message) {
+            sent.add(JsonParser.parseString(message).getAsJsonObject());
+        }
+
+        @Override
+        public void reject(String reason) {
+            rejected = true;
+        }
+
+        @Override
+        public String remote() {
+            return "test";
+        }
+
+        JsonObject last() {
+            return sent.get(sent.size() - 1);
+        }
+    }
+
+    /** test.echo: answers with its "value" argument and the x it read through the workspace. */
+    private static final Action ECHO = args -> {
+        String value = args.getString("value");
+        int worldX = args.blockPos("x", "y", "z").x();
+        return Task.instant(() -> {
+            JsonObject data = new JsonObject();
+            data.addProperty("value", value);
+            data.addProperty("world_x", worldX);
+            return data;
+        });
+    };
+
+    private final List<String> owners = new ArrayList<>();
+    private TaskScheduler scheduler;
+    private RequestHandler handler;
+    private FakeSession session;
+
+    @BeforeEach
+    void setUp() {
+        scheduler = new TaskScheduler(2, 100, 100, Logger.getLogger("test"));
+        handler = new RequestHandler(TOKEN, new ActionRegistry(Map.of("test.echo", ECHO)), scheduler,
+                owner -> {
+                    owners.add(owner);
+                    return owner.equals("plot-owner") ? new Area(1000, 0, 128, 128) : WholeWorld.INSTANCE;
+                },
+                Logger.getLogger("test"));
+        session = new FakeSession();
+    }
+
+    private void signIn() {
+        handler.handle(session, "{\"id\": 1, \"action\": \"auth\", \"args\": {\"token\": \"" + TOKEN + "\"}}");
+        session.sent.clear();
+    }
+
+    private static String echo(long id, String owner) {
+        return "{\"id\": " + id + ", \"action\": \"test.echo\", \"owner\": \"" + owner + "\","
+                + " \"args\": {\"value\": \"hi\", \"x\": 5, \"y\": 64, \"z\": 0}}";
+    }
+
+    @Test
+    void acceptsTheRightToken() {
+        handler.handle(session, "{\"id\": 1, \"action\": \"auth\", \"args\": {\"token\": \"" + TOKEN + "\"}}");
+
+        assertTrue(session.authenticated);
+        assertTrue(session.last().get("ok").getAsBoolean());
+    }
+
+    @Test
+    void closesTheConnectionOnAWrongToken() {
+        handler.handle(session, "{\"id\": 1, \"action\": \"auth\", \"args\": {\"token\": \"wrong\"}}");
+
+        assertFalse(session.authenticated);
+        assertTrue(session.rejected);
+        assertEquals("unauthorized", errorCode(session.last()));
+    }
+
+    @Test
+    void refusesActionsBeforeAuth() {
+        handler.handle(session, echo(2, "42"));
+
+        assertEquals("unauthorized", errorCode(session.last()));
+        assertEquals(0, scheduler.size("42"));
+    }
+
+    @Test
+    void answersMalformedRequests() {
+        signIn();
+        handler.handle(session, "not json");
+
+        assertEquals("bad_request", errorCode(session.last()));
+    }
+
+    @Test
+    void answersUnknownActions() {
+        signIn();
+        handler.handle(session, "{\"id\": 3, \"action\": \"world.nuke\", \"args\": {}}");
+
+        assertEquals("unknown_action", errorCode(session.last()));
+        assertEquals(3, session.last().get("id").getAsLong());
+    }
+
+    @Test
+    void queuesTheActionAndAnswersAfterTheTick() {
+        signIn();
+        handler.handle(session, echo(7, "42"));
+
+        assertTrue(session.sent.isEmpty(), "nothing runs before the tick");
+        assertEquals(1, scheduler.size("42"));
+
+        scheduler.tick();
+
+        JsonObject response = session.last();
+        assertEquals(7, response.get("id").getAsLong());
+        assertTrue(response.get("ok").getAsBoolean());
+        assertEquals("hi", response.getAsJsonObject("data").get("value").getAsString());
+        assertEquals(List.of("42"), owners);
+    }
+
+    @Test
+    void readsCoordinatesThroughTheOwnersWorkspace() {
+        signIn();
+        handler.handle(session, echo(8, "plot-owner"));
+        scheduler.tick();
+
+        assertEquals(1005, session.last().getAsJsonObject("data").get("world_x").getAsInt());
+    }
+
+    @Test
+    void requestsWithoutOwnerGoToTheApiQueue() {
+        signIn();
+        handler.handle(session, "{\"id\": 9, \"action\": \"test.echo\","
+                + " \"args\": {\"value\": \"hi\", \"x\": 0, \"y\": 0, \"z\": 0}}");
+
+        assertEquals(1, scheduler.size("api"));
+    }
+
+    @Test
+    void answersQueueFullPastTheLimit() {
+        signIn();
+        handler.handle(session, echo(10, "42"));
+        handler.handle(session, echo(11, "42"));
+        handler.handle(session, echo(12, "42"));
+
+        assertEquals(1, session.sent.size());
+        assertEquals(12, session.last().get("id").getAsLong());
+        assertEquals("queue_full", errorCode(session.last()));
+    }
+
+    private static String errorCode(JsonObject response) {
+        assertFalse(response.get("ok").getAsBoolean());
+        return response.getAsJsonObject("error").get("code").getAsString();
+    }
+}

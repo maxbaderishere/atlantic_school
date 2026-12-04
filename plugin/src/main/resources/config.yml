@@ -4,7 +4,7 @@ port: 8765
 
 # Token the API must send in the auth action.
 # The PLUGIN_TOKEN environment variable, if set, takes priority over this value.
-# With no token the bridge does not start.
+# With no token the plugin does not start.
 token: ""
 
 # Limits below are usually set in .env (variable in brackets): docker compose passes them to
@@ -23,3 +23,14 @@ max-entity-name-length: 50
 forbidden-entities:
   - wither
   - ender_dragon
+
+# Most requests of one user waiting or running at once; the next one gets queue_full (MAX_QUEUE_SIZE).
+# The API checks the same limit first and answers 429.
+max-queue-size: 8
+
+# Users' queues are served round robin, one turn each. Blocks all users' tasks together may read or
+# change in one server tick (MAX_BLOCKS_PER_TICK); a bigger world.fill continues in the next ticks.
+max-blocks-per-tick: 4096
+
+# Blocks one user's task may use in a turn before the next user's turn (BLOCKS_PER_TURN).
+blocks-per-turn: 512
