@@ -173,3 +173,92 @@ def test_get_block_returns_the_short_id(mc: types.ModuleType) -> None:
     assert mc.get_block(0.9, 64, -0.1) == "grass_block"
     assert mc.get_block(0, 64, 0) == "othermod:ruby_block"
     assert json.loads(FakeXhr.sent[0]["body"])["args"] == {"x": 0, "y": 64, "z": -1}
+
+
+@pytest.mark.parametrize(("status", "body", "code", "field"), [
+    (400, {"ok": False, "error": "Unknown block 'dirtt'", "data": {"code": "unknown_block"}}, "unknown_block", None),
+    (404, {"ok": False, "error": "Player 'Steve' is not online", "data": {"code": "player_not_found"}},
+     "player_not_found", None),
+    (422, {"ok": False, "error": "Invalid request",
+           "data": {"errors": [{"loc": ["body", "player", "message", "args", "text"], "msg": "too long"}]}},
+     "invalid_argument", "text"),
+    (503, {"ok": False, "error": "Minecraft server is unavailable", "data": None}, "unavailable", None),
+])
+def test_a_refused_command_carries_its_code_and_field(
+    mc: types.ModuleType, status: int, body: dict[str, Any], code: str, field: str | None,
+) -> None:
+    FakeXhr.script = [("/api/execute", status, body, {})]
+
+    with pytest.raises(mc.MCError) as caught:
+        mc.message("hi")
+
+    assert (caught.value.code, caught.value.field) == (code, field)
+
+
+def test_a_signed_out_browser_gets_the_signed_out_code(mc: types.ModuleType) -> None:
+    FakeXhr.script = [
+        ("/api/execute", 401, {"ok": False, "data": None, "error": "Access token has expired"}, {}),
+        ("/api/auth/refresh", 401, {"ok": False, "data": None, "error": "Signed out"}, {}),
+    ]
+
+    with pytest.raises(mc.MCError) as caught:
+        mc.teleport(0, 64, 0)
+
+    assert caught.value.code == "signed_out"
+
+
+@pytest.mark.parametrize(("call", "field"), [
+    (lambda mc: mc.place("abc", 64, 0, "stone"), "x"),
+    (lambda mc: mc.fill(0, 64, 0, 1, None, 1, "stone"), "y2"),
+    (lambda mc: mc.teleport(0, True, 0), "y"),
+    (lambda mc: mc.get_block(0, 64, float("nan")), "z"),
+    (lambda mc: mc.wait("1"), "seconds"),
+])
+def test_an_argument_that_is_not_a_number_is_refused_before_sending(
+    mc: types.ModuleType, call: Any, field: str,
+) -> None:
+    with pytest.raises(mc.MCError) as caught:
+        call(mc)
+
+    assert (caught.value.code, caught.value.field) == ("not_a_number", field)
+    assert FakeXhr.sent == []
+
+
+def test_a_block_that_is_not_a_text_is_refused_before_sending(mc: types.ModuleType) -> None:
+    with pytest.raises(mc.MCError) as caught:
+        mc.place(0, 64, 0, 5)
+
+    assert (caught.value.code, caught.value.field) == ("not_a_text", "block")
+    assert FakeXhr.sent == []
+
+
+def test_describe_reports_the_last_line_of_the_program(mc: types.ModuleType) -> None:
+    from mc._report import describe
+
+    source = "def build():\n    place(0, 64, 0, 7)\n\nbuild()\n"
+    scope: dict[str, Any] = {}
+    exec("from mc import *", scope)
+    with pytest.raises(mc.MCError) as caught:
+        exec(compile(source, "main.py", "exec"), scope)
+
+    assert describe(caught.value, "main.py") == {
+        "type": "MCError",
+        "message": "block must be a text, not int 7",
+        "code": "not_a_text",
+        "field": "block",
+        "name": None,
+        "line": 2,
+    }
+
+
+def test_describe_names_a_variable_that_has_no_value(mc: types.ModuleType) -> None:
+    from mc._report import describe
+
+    scope: dict[str, Any] = {}
+    exec("from mc import *", scope)
+    with pytest.raises(NameError) as caught:
+        exec(compile("x = 1\nmessage(счёт)\n", "main.py", "exec"), scope)
+
+    assert describe(caught.value, "main.py") | {"message": ""} == {
+        "type": "NameError", "message": "", "code": None, "field": None, "name": "счёт", "line": 2,
+    }

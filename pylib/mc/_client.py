@@ -25,6 +25,10 @@ _MAX_ATTEMPTS = 10
 _DEFAULT_RETRY_AFTER = 1.0
 _TOO_MANY_REQUESTS = 429
 _UNAUTHORIZED = 401
+_UNPROCESSABLE = 422
+_SERVICE_UNAVAILABLE = 503
+_STATUS_CODES = {_UNPROCESSABLE: "invalid_argument", _SERVICE_UNAVAILABLE: "unavailable"}
+"""Error code for a failed result whose body names none, by HTTP status."""
 _TOKEN_GLOBAL = "mcToken"
 """Name of the worker global with the access token; py-worker.js sets it from the page."""
 
@@ -51,13 +55,13 @@ def execute(type_: str, name: str, args: dict[str, Any]) -> Any:
         if xhr.status == _UNAUTHORIZED:
             # The access token lives minutes; the refresh cookie gives a new one once per call
             if renewed or not _renew_token():
-                raise MCError("Signed out: sign in again and run the program once more")
+                raise MCError("Signed out: sign in again and run the program once more", code="signed_out")
             renewed = True
             continue
         if xhr.status != _TOO_MANY_REQUESTS:
             return _result(xhr)
         wait(_retry_after(xhr))
-    raise MCError("Too many commands at once: add wait() to your loop")
+    raise MCError("Too many commands at once: add wait() to your loop", code="queue_full")
 
 
 def _send(body: str) -> Any:
@@ -83,7 +87,7 @@ def _send(body: str) -> Any:
         xhr.send(body)
     except JsException:
         # A synchronous XHR throws on network errors and timeouts instead of returning status 0
-        raise MCError("Server is unavailable") from None
+        raise MCError("Server is unavailable", code="unavailable") from None
     return xhr
 
 
@@ -138,32 +142,34 @@ def _result(xhr: Any) -> Any:
     except ValueError:
         result = None
     if not isinstance(result, dict) or "ok" not in result:
-        raise MCError(f"Unexpected server response (HTTP {xhr.status})")
+        raise MCError(f"Unexpected server response (HTTP {xhr.status})", code="unavailable")
     if result["ok"]:
         return result.get("data")
-    raise MCError(_error_message(result))
+    raise _error(result, xhr.status)
 
 
-def _error_message(result: dict[str, Any]) -> str:
-    """Build the message of a failed result.
+def _error(result: dict[str, Any], status: int) -> MCError:
+    """Build the error of a failed result.
 
     For a validation error (422) the API puts the details in ``data.errors``;
     they are added to the message, because "Invalid request" alone does not
-    tell the student what to fix.
+    tell the student what to fix, and the first one names ``field``.
 
     Args:
         result: The failed ``CommandResult``.
+        status: HTTP status of the response.
 
     Returns:
-        The message for ``MCError``.
+        The ``MCError``, with the server's ``data.code`` or one derived from the status.
     """
     message = str(result.get("error") or "Command failed")
-    data = result.get("data")
-    errors = data.get("errors") if isinstance(data, dict) else None
+    data = result.get("data") if isinstance(result.get("data"), dict) else {}
+    code = data.get("code") or _STATUS_CODES.get(status)
+    errors = data.get("errors")
     if not errors:
-        return message
+        return MCError(message, code=code)
     details = "; ".join(f"{_field(e.get('loc', []))}: {e.get('msg', '')}" for e in errors)
-    return f"{message}: {details}"
+    return MCError(f"{message}: {details}", code=code, field=_field(errors[0].get("loc", [])))
 
 
 def _field(loc: list[Any]) -> str:

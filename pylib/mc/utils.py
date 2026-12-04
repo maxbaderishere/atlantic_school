@@ -3,6 +3,8 @@
 import pyodide_js
 from js import Atomics, interruptState
 
+from mc._checks import number
+
 __all__ = ["wait"]
 
 _MS_PER_SECOND = 1000
@@ -19,9 +21,10 @@ def wait(seconds: float) -> None:
         seconds: How long to wait; zero or less does not wait.
 
     Raises:
+        MCError: ``seconds`` is not a number (code ``"not_a_number"``).
         KeyboardInterrupt: Stop was pressed before or during the pause.
     """
-    if seconds > 0:
+    if number(seconds, "seconds") > 0:
         # Sleeps while the buffer holds 0; returns at once if Stop already wrote SIGINT
         Atomics.wait(interruptState, 0, 0, seconds * _MS_PER_SECOND)
     pyodide_js.checkInterrupt()

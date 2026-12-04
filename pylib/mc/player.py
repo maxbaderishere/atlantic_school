@@ -4,8 +4,7 @@ Thin wrappers over ``execute("player", <name>, args)``; names do not shadow buil
 Which player is yours the server knows from the IDE sign-in, so no function takes a nick.
 """
 
-import math
-
+from mc._checks import whole
 from mc._client import execute
 from mc.models import Pos, PosUnpacked
 
@@ -32,9 +31,9 @@ def teleport(x: float, y: float, z: float) -> None:
         z: Z coordinate; rounded down to a whole block.
     """
     args: dict[str, int] = {
-        "x": math.floor(x),
-        "y": math.floor(y),
-        "z": math.floor(z),
+        "x": whole(x, "x"),
+        "y": whole(y, "y"),
+        "z": whole(z, "z"),
     }
     execute("player", "teleport", args)
 

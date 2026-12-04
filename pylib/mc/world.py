@@ -1,11 +1,13 @@
 """Functions of the ``world`` group: blocks and entities.
 
 Thin wrappers over ``execute("world", <name>, args)``; names do not shadow builtins.
+Coordinates are rounded down to whole blocks; an argument of the wrong type raises
+``MCError`` with code ``"not_a_number"`` or ``"not_a_text"`` and the argument in ``field``.
 """
 
-import math
 from typing import Literal
 
+from mc._checks import text, whole
 from mc._client import execute
 
 __all__: list[str] = ["fill", "get_block", "place", "spawn_entity"]
@@ -33,10 +35,10 @@ def place(x: float, y: float, z: float, block: str,
         world: Name of the world; the default world when omitted.
     """
     args: dict[str, int | str] = {
-        "x": math.floor(x),
-        "y": math.floor(y),
-        "z": math.floor(z),
-        "block": block,
+        "x": whole(x, "x"),
+        "y": whole(y, "y"),
+        "z": whole(z, "z"),
+        "block": text(block, "block"),
     }
     if mode is not None:
         args["mode"] = mode
@@ -72,13 +74,13 @@ def fill(x1: float,
         world: Name of the world; the default world when omitted.
     """
     args: dict[str, int | str] = {
-        "x1": math.floor(x1),
-        "y1": math.floor(y1),
-        "z1": math.floor(z1),
-        "x2": math.floor(x2),
-        "y2": math.floor(y2),
-        "z2": math.floor(z2),
-        "block": block,
+        "x1": whole(x1, "x1"),
+        "y1": whole(y1, "y1"),
+        "z1": whole(z1, "z1"),
+        "x2": whole(x2, "x2"),
+        "y2": whole(y2, "y2"),
+        "z2": whole(z2, "z2"),
+        "block": text(block, "block"),
     }
     if mode is not None:
         args["mode"] = mode
@@ -102,9 +104,9 @@ def get_block(x: float, y: float, z: float, world: str | None = None) -> str:
         Ids of other namespaces are returned whole.
     """
     args: dict[str, int | str] = {
-        "x": math.floor(x),
-        "y": math.floor(y),
-        "z": math.floor(z),
+        "x": whole(x, "x"),
+        "y": whole(y, "y"),
+        "z": whole(z, "z"),
     }
     if world is not None:
         args["world"] = world
@@ -125,10 +127,10 @@ def spawn_entity(x: float, y: float, z: float, entity: str,
         world: Name of the world; the default world when omitted.
     """
     args: dict[str, int | str] = {
-        "x": math.floor(x),
-        "y": math.floor(y),
-        "z": math.floor(z),
-        "entity": entity,
+        "x": whole(x, "x"),
+        "y": whole(y, "y"),
+        "z": whole(z, "z"),
+        "entity": text(entity, "entity"),
     }
     if name is not None:
         args["name"] = name
