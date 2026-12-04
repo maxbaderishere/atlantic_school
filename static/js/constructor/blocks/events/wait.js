@@ -5,8 +5,8 @@ import { defineBlock, shadowNumber } from "../../define.js";
 
 export default defineBlock({
   type: "mc_wait",
-  category: "world",
-  order: 70,
+  category: "events",
+  order: 20,
   definition: {
     message0: "%{BKY_MC_WAIT}",
     args0: [{ type: "input_value", name: "SECONDS", check: "Number" }],

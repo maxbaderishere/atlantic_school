@@ -3,16 +3,18 @@
 // The contract test fails when a module under blocks/ is missing from this list.
 
 export { default as whenRun } from "./events/when-run.js";
+export { default as wait } from "./events/wait.js";
+
+export { default as teleport } from "./player/teleport.js";
+export { default as whereAmI } from "./player/where-am-i.js";
 
 export { default as place } from "./world/place.js";
 export { default as fill } from "./world/fill.js";
 export { default as getBlock } from "./world/get-block.js";
-export { default as teleport } from "./world/teleport.js";
-export { default as whereAmI } from "./world/where-am-i.js";
-export { default as message } from "./world/message.js";
-export { default as wait } from "./world/wait.js";
 export { default as material } from "./world/material.js";
 export { default as materialId } from "./world/material-id.js";
+
+export { default as message } from "./other/message.js";
 
 export { default as logicBuiltins } from "./logic/builtins.js";
 export { default as loopBuiltins } from "./loops/builtins.js";

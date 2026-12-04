@@ -4,8 +4,8 @@ import { defineBlock, shadowNumber } from "../../define.js";
 
 export default defineBlock({
   type: "mc_teleport",
-  category: "world",
-  order: 40,
+  category: "player",
+  order: 10,
   python: ["teleport"],
   definition: {
     message0: "%{BKY_MC_TELEPORT}",

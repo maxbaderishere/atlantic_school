@@ -5,7 +5,7 @@ import { defineBlock, plug, shadowNumber } from "../../define.js";
 export default defineBlock({
   type: "mc_material_id",
   category: "world",
-  order: 90,
+  order: 50,
   definition: {
     message0: "%{BKY_MC_MATERIAL_ID}",
     args0: [{ type: "field_input", name: "ID", text: "crafting_table", spellcheck: false }],

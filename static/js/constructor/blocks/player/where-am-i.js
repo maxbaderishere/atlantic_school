@@ -8,8 +8,8 @@ const VARIABLES = { X: "x", Y: "y", Z: "z", YAW: "yaw", PITCH: "pitch" };
 
 export default defineBlock({
   type: "mc_where_am_i",
-  category: "world",
-  order: 50,
+  category: "player",
+  order: 20,
   python: ["get_player_pos"],
   definition: {
     message0: "%{BKY_MC_WHERE_AM_I}",

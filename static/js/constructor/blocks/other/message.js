@@ -9,8 +9,8 @@ const MESSAGES = {
 
 export default defineBlock({
   type: "mc_message",
-  category: "world",
-  order: 60,
+  category: "other",
+  order: 10,
   python: ["message"],
   definition: {
     message0: "%{BKY_MC_MESSAGE}",

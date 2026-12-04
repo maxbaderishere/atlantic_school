@@ -6,7 +6,7 @@ import { MATERIALS } from "../../../shared/materials.js";
 export default defineBlock({
   type: "mc_material",
   category: "world",
-  order: 80,
+  order: 40,
   definition: ({ locale }) => ({
     message0: "%1",
     args0: [{
