@@ -43,19 +43,35 @@ class DatabaseSettings(BaseSettings):
 
 
 class AuthSettings(BaseSettings):
-    """Settings of the IDE access tokens.
+    """Settings of sign-in and tokens.
 
-    Separate from ``Settings``, so the token tool runs without the plugin settings.
+    Separate from ``Settings``, so the command line tools run without the plugin settings.
 
     Attributes:
-        jwt_secret: Key that signs the tokens (HS256).
-        token_days: Lifetime of a new token, in days.
+        jwt_secret: Key that signs the access tokens (HS256).
+        access_token_minutes: Lifetime of an access token; the IDE gets a new one
+            with its refresh token, so short is fine.
+        refresh_token_days: Lifetime of a refresh token: how long a browser stays
+            signed in without use.
+        refresh_reuse_grace_seconds: A refresh token used again within this time
+            after it was replaced is only refused (two tabs refreshing at once);
+            later it counts as stolen and its whole sign-in is revoked.
+        cookie_secure: Send the refresh cookie over HTTPS only; turn on once the
+            site is served over HTTPS.
+        login_max_failures: Failed sign-ins of one username before it is locked
+            for ``login_lock_seconds``.
+        login_lock_seconds: How long the failures are counted and the lock lasts.
     """
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
     jwt_secret: SecretStr = Field(min_length=MIN_SECRET_LENGTH)
-    token_days: PositiveInt = 30
+    access_token_minutes: PositiveInt = 15
+    refresh_token_days: PositiveInt = 30
+    refresh_reuse_grace_seconds: PositiveInt = 30
+    cookie_secure: bool = False
+    login_max_failures: PositiveInt = 10
+    login_lock_seconds: PositiveInt = 900
 
 
 class Limits(BaseSettings):

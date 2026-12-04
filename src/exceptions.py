@@ -22,12 +22,15 @@ class AuthenticationError(AppError):
     """The request has no access token, or the token is invalid or expired."""
 
 
-class QueueFullError(AppError):
-    """The user already has as many commands in flight as the limit allows.
+class TooManyRequestsError(AppError):
+    """The client must wait before trying again; answered with 429 and ``Retry-After``.
 
     Attributes:
+        code: Machine-readable reason, sent in ``data.code``.
         retry_after: Whole seconds the client should wait before trying again.
     """
+
+    code = "too_many_requests"
 
     def __init__(self, detail: str, retry_after: int) -> None:
         """Store the description and the suggested pause.
@@ -38,6 +41,18 @@ class QueueFullError(AppError):
         """
         super().__init__(detail)
         self.retry_after = retry_after
+
+
+class QueueFullError(TooManyRequestsError):
+    """The user already has as many commands in flight as the limit allows."""
+
+    code = "queue_full"
+
+
+class LoginThrottledError(TooManyRequestsError):
+    """Too many failed sign-ins for this username; wait before the next attempt."""
+
+    code = "too_many_attempts"
 
 
 class PluginError(AppError):

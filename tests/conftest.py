@@ -8,9 +8,21 @@ import pytest
 from fakeredis.aioredis import FakeRedis
 from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
+from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker, create_async_engine
+from sqlalchemy.pool import StaticPool
 
 from app.auth.tokens import TokenService, User
-from app.dependencies import get_dispatcher, get_queue_limiter, get_token_service
+from app.config import AuthSettings
+from app.db.base import Base
+from app.dependencies import (
+    get_auth_settings,
+    get_dispatcher,
+    get_login_guard,
+    get_queue_limiter,
+    get_session,
+    get_token_service,
+)
+from app.infrastructure.login_guard import LoginGuard
 from app.infrastructure.queue_limiter import RedisQueueLimiter
 from app.services.dispatcher import CommandDispatcher
 from app.services.player import PlayerService
@@ -18,6 +30,7 @@ from app.services.world import WorldService
 
 SECRET = "test-secret-that-is-long-enough-for-hs256"
 QUEUE_SIZE = 2
+LOGIN_MAX_FAILURES = 3
 
 
 class FakePlugin:
@@ -67,9 +80,57 @@ def limiter(redis: FakeRedis) -> RedisQueueLimiter:
 
 
 @pytest.fixture
-def app(tokens: TokenService, plugin: FakePlugin, limiter: RedisQueueLimiter) -> Iterator[FastAPI]:
+def auth_settings() -> AuthSettings:
+    return AuthSettings(
+        jwt_secret=SECRET,
+        login_max_failures=LOGIN_MAX_FAILURES,
+        login_lock_seconds=60,
+        refresh_reuse_grace_seconds=30,
+    )
+
+
+@pytest.fixture
+def guard(redis: FakeRedis, auth_settings: AuthSettings) -> LoginGuard:
+    return LoginGuard(redis, auth_settings.login_max_failures, auth_settings.login_lock_seconds)
+
+
+@pytest.fixture
+async def engine() -> AsyncIterator[AsyncEngine]:
+    """An in-memory SQLite database with the tables of the models."""
+    db = create_async_engine("sqlite+aiosqlite://", poolclass=StaticPool)
+    async with db.begin() as connection:
+        await connection.run_sync(Base.metadata.create_all)
+    yield db
+    await db.dispose()
+
+
+@pytest.fixture
+def sessions(engine: AsyncEngine) -> async_sessionmaker[AsyncSession]:
+    return async_sessionmaker(engine, expire_on_commit=False)
+
+
+@pytest.fixture
+async def session(sessions: async_sessionmaker[AsyncSession]) -> AsyncIterator[AsyncSession]:
+    """A session for a test to prepare or inspect data."""
+    async with sessions() as db:
+        yield db
+
+
+@pytest.fixture
+def app(
+    tokens: TokenService,
+    plugin: FakePlugin,
+    limiter: RedisQueueLimiter,
+    auth_settings: AuthSettings,
+    guard: LoginGuard,
+    sessions: async_sessionmaker[AsyncSession],
+) -> Iterator[FastAPI]:
     """The real application with its dependencies replaced; the lifespan does not run."""
     from main import app as application
+
+    async def session_override() -> AsyncIterator[AsyncSession]:
+        async with sessions() as db:
+            yield db
 
     dispatcher = CommandDispatcher(services={
         "world": WorldService(plugin),
@@ -78,6 +139,9 @@ def app(tokens: TokenService, plugin: FakePlugin, limiter: RedisQueueLimiter) ->
     application.dependency_overrides[get_dispatcher] = lambda: dispatcher
     application.dependency_overrides[get_token_service] = lambda: tokens
     application.dependency_overrides[get_queue_limiter] = lambda: limiter
+    application.dependency_overrides[get_auth_settings] = lambda: auth_settings
+    application.dependency_overrides[get_login_guard] = lambda: guard
+    application.dependency_overrides[get_session] = session_override
     yield application
     application.dependency_overrides.clear()
 

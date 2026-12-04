@@ -49,6 +49,17 @@ def test_an_unsigned_token_is_refused(tokens: TokenService) -> None:
     {"sub": "", "nick": "Steve", "exp": 9999999999},                  # empty user id
 ])
 def test_a_token_must_name_a_valid_user(tokens: TokenService, claims: dict) -> None:
+    token = jwt.encode({"type": "access", **claims}, SECRET, algorithm=ALGORITHM)
+
+    with pytest.raises(AuthenticationError):
+        tokens.verify(token)
+
+
+@pytest.mark.parametrize("token_type", [None, "refresh", "ACCESS"])
+def test_only_access_tokens_are_accepted(tokens: TokenService, token_type: str | None) -> None:
+    claims = {"sub": "1", "nick": "Steve", "exp": 9999999999}
+    if token_type is not None:
+        claims["type"] = token_type
     token = jwt.encode(claims, SECRET, algorithm=ALGORITHM)
 
     with pytest.raises(AuthenticationError):

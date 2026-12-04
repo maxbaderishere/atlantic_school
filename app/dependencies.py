@@ -8,15 +8,23 @@ from collections.abc import AsyncIterator
 from typing import Annotated
 
 from fastapi import Depends, Request
-from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth.tokens import TokenService, User
+from app.config import AuthSettings
+from app.infrastructure.login_guard import LoginGuard
 from app.infrastructure.queue_limiter import QueueLimiter
+from app.services.auth import AuthService
 from app.services.dispatcher import CommandDispatcher
 from src.exceptions import AuthenticationError
 
-_bearer = HTTPBearer(auto_error=False, description="IDE access token")
+# Swagger's Authorize dialog asks for the login and password and posts them here
+_oauth2 = OAuth2PasswordBearer(
+    tokenUrl="/api/auth/login",
+    auto_error=False,
+    description="Login and password of a school user",
+)
 
 
 def get_dispatcher(request: Request) -> CommandDispatcher:
@@ -74,14 +82,40 @@ def get_queue_limiter(request: Request) -> QueueLimiter:
 TokenServiceDep = Annotated[TokenService, Depends(get_token_service)]
 
 
+def get_auth_settings(request: Request) -> AuthSettings:
+    """Return the sign-in settings loaded at application startup."""
+    return request.app.state.auth_settings
+
+
+def get_login_guard(request: Request) -> LoginGuard:
+    """Return the failed sign-in lock created at application startup."""
+    return request.app.state.login_guard
+
+
+AuthSettingsDep = Annotated[AuthSettings, Depends(get_auth_settings)]
+
+
+def get_auth_service(
+    session: SessionDep,
+    tokens: TokenServiceDep,
+    settings: AuthSettingsDep,
+    guard: Annotated[LoginGuard, Depends(get_login_guard)],
+) -> AuthService:
+    """Return the sign-in service for the request's session."""
+    return AuthService(session, tokens, settings, guard)
+
+
+AuthServiceDep = Annotated[AuthService, Depends(get_auth_service)]
+
+
 async def get_current_user(
-    credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(_bearer)],
+    token: Annotated[str | None, Depends(_oauth2)],
     tokens: TokenServiceDep,
 ) -> User:
     """Return the user named by the bearer token of the request.
 
     Args:
-        credentials: The ``Authorization: Bearer`` header, if any.
+        token: The access token from ``Authorization: Bearer``, if any.
         tokens: Checks the token.
 
     Returns:
@@ -90,9 +124,9 @@ async def get_current_user(
     Raises:
         AuthenticationError: There is no bearer token, or it is invalid or expired.
     """
-    if credentials is None:
+    if not token:
         raise AuthenticationError("Missing access token")
-    return tokens.verify(credentials.credentials)
+    return tokens.verify(token)
 
 
 DispatcherDep = Annotated[CommandDispatcher, Depends(get_dispatcher)]

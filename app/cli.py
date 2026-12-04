@@ -1,44 +1,63 @@
-"""Command line tools of the API.
+"""Command line tools of the API: managing users until the school has an admin page.
 
-Issue an IDE access token for a user and print the link that signs the IDE in::
+Create a user who can sign in to the IDE and to Swagger::
 
-    uv run python -m app.cli token --user-id 1 --nick Steve
-    uv run python -m app.cli token --user-id 1 --nick Steve --days 7 --base-url http://192.168.1.5:8000
+    uv run python -m app.cli create-user --username maks --nick Steve
+    docker compose exec api python -m app.cli create-user --username maks --nick Steve
 
-Until the school database exists, this is how a user gets into the IDE.
+Change a password (signs the user out everywhere)::
+
+    uv run python -m app.cli set-password --username maks
+
+The password is asked without echo; ``--password`` gives it on the command line instead.
 """
 
 import argparse
+import asyncio
+import getpass
 import sys
-from datetime import timedelta
+from collections.abc import Awaitable, Callable
 
-from app.auth.tokens import TokenService, User
-from app.config import AuthSettings
+from app.config import DatabaseSettings
+from app.db.session import create_engine, create_sessionmaker
+from app.services.users import UserService
 
 
-def _token(args: argparse.Namespace) -> int:
-    """Print a token and the IDE link for it.
+def _ask_password(given: str | None) -> str:
+    """Return the password from the option, or ask for it twice without echo.
 
-    Args:
-        args: Parsed arguments of the ``token`` command.
-
-    Returns:
-        The exit code.
+    Raises:
+        ValueError: The two typed passwords differ.
     """
-    try:
-        user = User(id=args.user_id, nick=args.nick)
-    except ValueError as err:
-        print(f"error: {err}", file=sys.stderr)
-        return 2
+    if given is not None:
+        return given
+    password = getpass.getpass("Password: ")
+    if getpass.getpass("Repeat password: ") != password:
+        raise ValueError("passwords do not match")
+    return password
 
-    settings = AuthSettings()
-    days = args.days or settings.token_days
-    token = TokenService(settings.jwt_secret.get_secret_value()).issue(user, timedelta(days=days))
-    print(f"Token for {user.nick} (user {user.id}), valid {days} days:")
-    print(token)
-    print()
-    print("IDE link (the IDE keeps the token and removes it from the address):")
-    print(f"{args.base_url.rstrip('/')}/#token={token}")
+
+async def _with_users[T](action: Callable[[UserService], Awaitable[T]]) -> T:
+    """Run ``action(UserService)`` in a session of the configured database."""
+    engine = create_engine(DatabaseSettings().database_url)
+    try:
+        async with create_sessionmaker(engine)() as session:
+            return await action(UserService(session))
+    finally:
+        await engine.dispose()
+
+
+def _create_user(args: argparse.Namespace) -> int:
+    password = _ask_password(args.password)
+    user = asyncio.run(_with_users(lambda users: users.create_user(args.username, password, args.nick)))
+    print(f"Created user {user.username} (id {user.id}), Minecraft nick {user.mc_nick}")
+    return 0
+
+
+def _set_password(args: argparse.Namespace) -> int:
+    password = _ask_password(args.password)
+    asyncio.run(_with_users(lambda users: users.set_password(args.username, password)))
+    print(f"Password of {args.username} changed; the user is signed out everywhere")
     return 0
 
 
@@ -49,20 +68,28 @@ def main(argv: list[str] | None = None) -> int:
         argv: Arguments without the program name; ``sys.argv`` if None.
 
     Returns:
-        The exit code.
+        The exit code: 0 on success, 2 for invalid input.
     """
     parser = argparse.ArgumentParser(prog="python -m app.cli")
     commands = parser.add_subparsers(dest="command", required=True)
 
-    token = commands.add_parser("token", help="issue an IDE access token")
-    token.add_argument("--user-id", required=True, help="stable id of the user")
-    token.add_argument("--nick", required=True, help="the user's Minecraft nick")
-    token.add_argument("--days", type=int, help="lifetime in days (default: TOKEN_DAYS, 30)")
-    token.add_argument("--base-url", default="http://localhost:8000", help="address of the IDE")
-    token.set_defaults(run=_token)
+    create = commands.add_parser("create-user", help="add a user who can sign in")
+    create.add_argument("--username", required=True, help="login, 3-32 of a-z, 0-9, _ . -")
+    create.add_argument("--nick", required=True, help="the user's Minecraft nick")
+    create.add_argument("--password", help="password; asked without echo if omitted")
+    create.set_defaults(run=_create_user)
+
+    reset = commands.add_parser("set-password", help="change a user's password")
+    reset.add_argument("--username", required=True)
+    reset.add_argument("--password", help="new password; asked without echo if omitted")
+    reset.set_defaults(run=_set_password)
 
     args = parser.parse_args(argv)
-    return args.run(args)
+    try:
+        return args.run(args)
+    except ValueError as err:
+        print(f"error: {err}", file=sys.stderr)
+        return 2
 
 
 if __name__ == "__main__":

@@ -13,7 +13,7 @@ from src.exceptions import (
     PluginActionError,
     PluginAuthError,
     PluginConnectionError,
-    QueueFullError,
+    TooManyRequestsError,
 )
 
 logger = logging.getLogger(__name__)
@@ -59,12 +59,12 @@ def _error(
     return JSONResponse(status_code=status_code, content=body.model_dump(), headers=headers)
 
 
-def _too_many(error: str, retry_after: int) -> JSONResponse:
+def _too_many(error: str, retry_after: int, code: str) -> JSONResponse:
     """Answer 429 with ``Retry-After``: the ``mc`` module waits and repeats the command."""
     return _error(
         status.HTTP_429_TOO_MANY_REQUESTS,
         error,
-        {"code": _PLUGIN_QUEUE_FULL},
+        {"code": code},
         headers={"Retry-After": str(retry_after)},
     )
 
@@ -73,7 +73,7 @@ async def _plugin_action(_: Request, exc: Exception) -> JSONResponse:
     """Answer 400/404 for errors in the command, 502 for errors between API and plugin."""
     assert isinstance(exc, PluginActionError)
     if exc.code == _PLUGIN_QUEUE_FULL:
-        return _too_many(exc.detail, _PLUGIN_QUEUE_RETRY_AFTER)
+        return _too_many(exc.detail, _PLUGIN_QUEUE_RETRY_AFTER, _PLUGIN_QUEUE_FULL)
     status_code = _CLIENT_ERROR_STATUS.get(exc.code)
     if status_code is not None:
         return _error(status_code, exc.detail, {"code": exc.code})
@@ -104,10 +104,10 @@ async def _authentication(_: Request, exc: Exception) -> JSONResponse:
     )
 
 
-async def _queue_full(_: Request, exc: Exception) -> JSONResponse:
-    """Answer 429 when the user's command queue is full."""
-    assert isinstance(exc, QueueFullError)
-    return _too_many(exc.detail, exc.retry_after)
+async def _too_many_requests(_: Request, exc: Exception) -> JSONResponse:
+    """Answer 429 when the user's command queue is full or sign-ins are throttled."""
+    assert isinstance(exc, TooManyRequestsError)
+    return _too_many(exc.detail, exc.retry_after, exc.code)
 
 
 async def _app_error(_: Request, exc: Exception) -> JSONResponse:
@@ -139,6 +139,6 @@ def register_exception_handlers(app: FastAPI) -> None:
     app.add_exception_handler(PluginConnectionError, _plugin_connection)
     app.add_exception_handler(PluginAuthError, _plugin_auth)
     app.add_exception_handler(AuthenticationError, _authentication)
-    app.add_exception_handler(QueueFullError, _queue_full)
+    app.add_exception_handler(TooManyRequestsError, _too_many_requests)
     app.add_exception_handler(AppError, _app_error)
     app.add_exception_handler(RequestValidationError, _validation)

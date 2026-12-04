@@ -1,6 +1,7 @@
-"""IDE access tokens: a signed JWT names the user and their Minecraft nick.
+"""Access tokens: a short-lived signed JWT names the user and their Minecraft nick.
 
-The IDE is bound to one user. Every command runs on behalf of that user: player
+The user gets one by signing in (``app/services/auth.py``) and a new one with the
+refresh token. The IDE is bound to one user. Every command runs on behalf of that user: player
 commands act on the user's own player, and the plugin queues the command under
 the user's id.
 """
@@ -20,6 +21,8 @@ NICK_PATTERN = re.compile(r"[A-Za-z0-9_]{3,16}")
 """A Minecraft nick: 3 to 16 letters, digits or underscores."""
 
 _NICK_CLAIM = "nick"
+_TYPE_CLAIM = "type"
+_ACCESS = "access"
 
 
 @dataclass(frozen=True, slots=True)
@@ -72,6 +75,7 @@ class TokenService:
         claims = {
             "sub": user.id,
             _NICK_CLAIM: user.nick,
+            _TYPE_CLAIM: _ACCESS,
             "iat": issued,
             "exp": issued + lifetime,
         }
@@ -95,13 +99,15 @@ class TokenService:
                 token,
                 self._secret,
                 algorithms=[ALGORITHM],
-                options={"require": ["sub", "exp", _NICK_CLAIM]},
+                options={"require": ["sub", "exp", _NICK_CLAIM, _TYPE_CLAIM]},
             )
         except jwt.ExpiredSignatureError as err:
             raise AuthenticationError("Access token has expired") from err
         except jwt.InvalidTokenError as err:
             raise AuthenticationError("Invalid access token") from err
 
+        if claims[_TYPE_CLAIM] != _ACCESS:
+            raise AuthenticationError("Invalid access token")
         try:
             return User(id=str(claims["sub"]), nick=str(claims[_NICK_CLAIM]))
         except ValueError as err:

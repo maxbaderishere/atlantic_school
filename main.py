@@ -11,9 +11,11 @@ from app.auth.tokens import TokenService
 from app.config import AuthSettings, DatabaseSettings, Settings, limits
 from app.db.session import create_engine, create_sessionmaker
 from app.exception_handlers import register_exception_handlers
+from app.infrastructure.login_guard import LoginGuard
 from app.infrastructure.mc_client import McClient
 from app.infrastructure.queue_limiter import RedisQueueLimiter
 from app.middleware.isolation import IsolationMiddleware
+from app.routers.auth_router import auth_router
 from app.routers.commands_router import commands_router
 from app.routers.frontend_router import STATIC_DIR, frontend_router
 from app.services.dispatcher import CommandDispatcher
@@ -46,7 +48,9 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     engine = create_engine(DatabaseSettings().database_url)
     app.state.sessionmaker = create_sessionmaker(engine)
 
+    app.state.auth_settings = auth
     app.state.tokens = TokenService(auth.jwt_secret.get_secret_value())
+    app.state.login_guard = LoginGuard(redis, auth.login_max_failures, auth.login_lock_seconds)
     app.state.queue_limiter = RedisQueueLimiter(
         redis,
         max_size=limits.max_queue_size,
@@ -64,11 +68,13 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     await engine.dispose()
 
 
-app = FastAPI(lifespan=lifespan)
+# persistAuthorization: Swagger keeps the token after a page reload
+app = FastAPI(lifespan=lifespan, swagger_ui_parameters={"persistAuthorization": True})
 app.add_middleware(IsolationMiddleware)
 register_exception_handlers(app)
 
 
+app.include_router(router=auth_router)
 app.include_router(router=commands_router)
 app.include_router(router=frontend_router)
 # After the routers: the mount must not shadow them

@@ -1,0 +1,114 @@
+"""Sign-in endpoints: login and password, token refresh, sign-out.
+
+The access token comes in the body; the refresh token in an HttpOnly cookie
+limited to ``/api/auth``, so page scripts cannot read it and it is not sent with
+other requests. After a page reload the IDE calls ``/refresh`` and is signed in again.
+"""
+
+from typing import Annotated
+
+from fastapi import APIRouter, Cookie, Depends, Response, status
+from fastapi.responses import JSONResponse
+from fastapi.security import OAuth2PasswordRequestForm
+
+from app.config import AuthSettings
+from app.dependencies import AuthServiceDep, AuthSettingsDep, CurrentUserDep, SessionDep
+from app.repositories.users import UserRepository
+from app.schemas.auth import TokenResponse, UserInfo
+from app.schemas.commands.base import CommandResult
+from app.services.auth import TokenPair
+from src.exceptions import AuthenticationError
+
+REFRESH_COOKIE = "mcide_refresh"
+COOKIE_PATH = "/api/auth"
+
+auth_router = APIRouter(tags=["auth"], prefix="/api/auth")
+
+RefreshCookie = Annotated[str | None, Cookie(alias=REFRESH_COOKIE, include_in_schema=False)]
+
+
+def _token_response(pair: TokenPair, settings: AuthSettings) -> JSONResponse:
+    """Answer with the access token and set the refresh cookie."""
+    body = TokenResponse(
+        access_token=pair.access_token,
+        expires_in=pair.access_expires_in,
+        user=UserInfo(id=pair.user.id, username=pair.username, mc_nick=pair.user.nick),
+    )
+    response = JSONResponse(body.model_dump(), headers={"Cache-Control": "no-store"})
+    response.set_cookie(
+        REFRESH_COOKIE,
+        pair.refresh_token,
+        max_age=pair.refresh_expires_in,
+        path=COOKIE_PATH,
+        httponly=True,
+        secure=settings.cookie_secure,
+        samesite="strict",
+    )
+    return response
+
+
+def _signed_out(error: AuthenticationError, settings: AuthSettings) -> JSONResponse:
+    """Answer 401 and drop the refresh cookie."""
+    body = CommandResult(ok=False, error=error.detail)
+    response = JSONResponse(body.model_dump(), status_code=status.HTTP_401_UNAUTHORIZED)
+    response.delete_cookie(REFRESH_COOKIE, path=COOKIE_PATH, httponly=True,
+                           secure=settings.cookie_secure, samesite="strict")
+    return response
+
+
+@auth_router.post("/login", response_model=TokenResponse)
+async def login(
+    form: Annotated[OAuth2PasswordRequestForm, Depends()],
+    auth: AuthServiceDep,
+    settings: AuthSettingsDep,
+) -> JSONResponse:
+    """Sign in with login and password.
+
+    Form fields ``username`` and ``password`` (OAuth2 password flow, as Swagger's
+    Authorize dialog sends them). Answers with an access token and sets the refresh cookie.
+    """
+    return _token_response(await auth.login(form.username, form.password), settings)
+
+
+@auth_router.post("/refresh", response_model=TokenResponse)
+async def refresh(
+    auth: AuthServiceDep,
+    settings: AuthSettingsDep,
+    refresh_token: RefreshCookie = None,
+) -> JSONResponse:
+    """Get a new access token with the refresh cookie; the cookie is replaced as well.
+
+    401 when the browser is not signed in (any more).
+    """
+    try:
+        pair = await auth.refresh(refresh_token)
+    except AuthenticationError as error:
+        return _signed_out(error, settings)
+    return _token_response(pair, settings)
+
+
+@auth_router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)
+async def logout(
+    auth: AuthServiceDep,
+    settings: AuthSettingsDep,
+    refresh_token: RefreshCookie = None,
+) -> Response:
+    """Sign out this browser: its refresh token stops working and the cookie is dropped."""
+    await auth.logout(refresh_token)
+    response = Response(status_code=status.HTTP_204_NO_CONTENT)
+    response.delete_cookie(REFRESH_COOKIE, path=COOKIE_PATH, httponly=True,
+                           secure=settings.cookie_secure, samesite="strict")
+    return response
+
+
+@auth_router.get("/me")
+async def me(user: CurrentUserDep, session: SessionDep) -> UserInfo:
+    """Return the signed-in user.
+
+    Raises:
+        AuthenticationError: The user no longer exists.
+    """
+    stored = await UserRepository(session).get(int(user.id))
+    if stored is None or not stored.is_active:
+        raise AuthenticationError("User is disabled")
+    return UserInfo(id=str(stored.id), username=stored.username, mc_nick=stored.mc_nick)
