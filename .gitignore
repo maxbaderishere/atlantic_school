@@ -20,6 +20,7 @@ server/server.properties
 
 # Plugin build output
 plugin/build/
+plugin/*/build/
 plugin/.gradle/
 
 # Archives of pylib/ from before the server built them itself (app/assets)

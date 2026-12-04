@@ -10,7 +10,7 @@ from app.schemas.errors import ERROR_CODES, ApiErrorCode, ClientErrorCode, Plugi
 from src import exceptions
 
 ROOT = Path(__file__).resolve().parent.parent
-PLUGIN_ERROR_CODES = ROOT / "plugin/src/main/java/dev/codingschool/mcide/protocol/ErrorCode.java"
+PLUGIN_ERROR_CODES = ROOT / "plugin/mcide/src/main/java/dev/codingschool/mcide/protocol/ErrorCode.java"
 CODE_ARGUMENT = re.compile(r"""\bcode\s*=\s*["']([a-z_]+)["']""")
 
 

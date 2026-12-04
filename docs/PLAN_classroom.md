@@ -152,7 +152,7 @@ plugin/                     Gradle multi-project
 
 ## Шаги (каждый — отдельный коммит после зелёного `./gradlew build` и `uv run pytest`)
 
-1. ⬜ **Multi-project Gradle.** `plugin/` → `api`, `mcide`, `classroom` (`git mv`, история
+1. ✅ (2026-12-04) **Multi-project Gradle.** `plugin/` → `api`, `mcide`, `classroom` (`git mv`, история
    сохраняется). Classroom — пустой плагин с `depend: [McIde]`, который загружается. `Locales`
    уезжает в `api`. Оба jar в `plugin/build/libs`. Тесты McIde без изменений зелёные;
    `plugin/README.md` и `CLAUDE.md` (структура, сборка).

@@ -62,7 +62,10 @@ tests/js/               node --test: примеры блоков, снапшот
                         (блоки → Python → настоящий pylib/mc с подменённым сервером), ошибки, проекты, тексты
 web/                    React-фронт: src/api (openapi.json, schema.ts — генерируются, types.ts), src/features, tests (Vitest);
                         scripts/vitest.mjs — запуск vitest (Windows: регистр буквы диска)
-plugin/                 McIde: server/, tasks/, actions/<type>/, workspace/, protocol/; тесты в src/test
+plugin/                 Gradle multi-project, jar-ы в plugin/build/libs; тесты каждой части в <часть>/src/test:
+  api/                  общее для плагинов (dev.codingschool.api): сервисы, Locales; вшит в jar McIde
+  mcide/                McIde: server/, tasks/, actions/<type>/, workspace/, protocol/
+  classroom/            Classroom: правила школы в игре (/build, потом урок), depend McIde; план — docs/PLAN_classroom.md
 docs/                   PLAN.md, architecture.md, adding-a-block.md, mc-ide-summaries.md
 mc/                     данные сервера в Docker — не трогать, не в git
 server/                 старый локальный Paper — легаси, в работе не используется
@@ -79,7 +82,7 @@ uv run pytest                               # тесты API
 npm install && npm test                     # тесты блоков McConstructor; npm run test:update — обновить снапшоты
 cd web && npm install                       # новый фронт: npm run dev (http://localhost:5173/next/, API с :8000 или MCIDE_API),
                                             # npm test, npm run typecheck, npm run lint, npm run build, npm run gen (типы API)
-cd plugin && ./gradlew build                # сборка плагина + тесты (JDK 21+); или в Docker, см. plugin/README.md
+cd plugin && ./gradlew build                # сборка плагинов (McIde, Classroom) + тесты (JDK 21+); или в Docker, см. plugin/README.md
 
 docker compose up -d                        # mc + api + redis + db (api сам применяет миграции)
 docker compose restart mc                   # подхватить новый jar плагина
@@ -96,9 +99,10 @@ cd web && npm run gen                       # после правки API: opena
 ## Соглашения
 
 - Код, комментарии, docstring-и (Google style) и сообщения коммитов — на английском. Документация в `docs/` и `plugin/README.md` — на русском.
+- **Плагины.** McIde — код учеников в мире, Classroom — правила школы. Classroom зависит от McIde и общается с ним только через интерфейсы `plugin/api` в `ServicesManager`, не через классы McIde; McIde о Classroom не знает.
 - **Кто вызывает.** Каждая команда выполняется от имени пользователя из JWT. Player-команды не принимают `player` от клиента: `PlayerService` подставляет ник из токена. В плагин запрос уходит с `owner` = id пользователя.
 - **Новая команда:**
-  1. Плагин: класс `Action` в `plugin/.../actions/<type>/`. Его `start(Args)` возвращает `Task`: `Task.instant(...)` или свой многошаговый `Task`. Зарегистрировать в `ActionRegistry.defaults()` под `"<type>.<name>"`.
+  1. Плагин: класс `Action` в `plugin/mcide/.../actions/<type>/`. Его `start(Args)` возвращает `Task`: `Task.instant(...)` или свой многошаговый `Task`. Зарегистрировать в `ActionRegistry.defaults()` под `"<type>.<name>"`.
   2. API: `<Name>Args` в `app/schemas/args/<type>.py` и команда с `name: Literal["<name>"]` в `app/schemas/commands/<type>.py`, плюс в union в `__init__.py`.
   3. pylib: обёртка в `pylib/mc/<type>.py` и её имя в `__all__` (тест `test_command_wrappers.py`). Подсказки IDE увидят её сами; первая строка docstring и `Args:` — их текст, пока нет перевода в `mc-docs.js`.
   4. `cd web && npm run gen`.

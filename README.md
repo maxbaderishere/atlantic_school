@@ -22,7 +22,8 @@ Plugins are listed in `PLUGINS` in `docker-compose.yml` and downloaded on contai
 Our own plugin (formerly CodingSchoolBridge): the API talks to the world through it over WebSocket,
 and it runs each student's commands from their own queue, round robin.
 Build it and see its actions, arguments and error codes in [plugin/README.md](plugin/README.md).
-`docker-compose.yml` mounts `plugin/build/libs`, so the `mc` container installs the built jar on start.
+`docker-compose.yml` mounts `plugin/build/libs`, so the `mc` container installs the built jars (McIde and
+Classroom, a second plugin for the school's rules in the game) on start.
 
 Redis (`redis` service) holds the per-user command queue limit of the API.
 

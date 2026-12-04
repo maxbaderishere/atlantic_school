@@ -1,4 +1,4 @@
-package dev.codingschool.mcide;
+package dev.codingschool.api;
 
 import java.util.Locale;
 

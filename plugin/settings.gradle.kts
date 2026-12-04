@@ -1,1 +1,3 @@
-rootProject.name = "mc-ide"
+rootProject.name = "codingschool-plugins"
+
+include("api", "mcide", "classroom")

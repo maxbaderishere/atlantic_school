@@ -154,7 +154,7 @@ for (const [name, list] of [["materials", MATERIALS], ["items", ITEMS]]) {
 }
 
 test("no item of the list is forbidden by the plugin's default FORBIDDEN_ITEMS", () => {
-  const config = readFileSync(path.join(ROOT, "plugin/src/main/resources/config.yml"), "utf-8");
+  const config = readFileSync(path.join(ROOT, "plugin/mcide/src/main/resources/config.yml"), "utf-8");
   const forbidden = /^forbidden-items:\r?\n((?:  - .+\r?\n)+)/m.exec(config)[1].match(/[a-z0-9_]+/g);
   assert.ok(forbidden.includes("command_block"), "the list was read");
   const refused = ITEMS.filter((item) => forbidden.includes(item.id) || item.id.endsWith("_spawn_egg"));

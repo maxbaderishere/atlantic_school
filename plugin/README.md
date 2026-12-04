@@ -7,7 +7,15 @@
 IDE ученика ──HTTP + JWT──▶ coding_school_api ──WebSocket──▶ McIde ──очереди, round robin──▶ мир
 ```
 
-Пакеты (`dev.codingschool.mcide`):
+Проект `plugin/` — Gradle multi-project из трёх частей:
+
+| Часть | Что это |
+|---|---|
+| `api/` | общий код плагинов школы (`dev.codingschool.api`): интерфейсы сервисов, `Locales`; потом журнал аудита. Отдельным плагином не ставится: McIde вшивает его в свой jar без relocate |
+| `mcide/` | McIde, о нём этот README |
+| `classroom/` | Classroom (`dev.codingschool.classroom`): правила школы в игре. Сейчас пустой, сюда переезжает `/build`, потом — урок. Зависит от McIde (`depend`), с ним общается только через сервисы `api` (`ServicesManager`). План — `docs/PLAN_classroom.md` |
+
+Пакеты McIde (`dev.codingschool.mcide`, `mcide/src`):
 
 | Пакет | Что внутри |
 |---|---|
@@ -30,11 +38,12 @@ docker run --rm -v "$PWD:/home/gradle/project" -w /home/gradle/project gradle:jd
 Если на машине есть JDK 21, можно собрать и без Docker: `./gradlew build`.
 
 Тесты (JUnit 5 + MockBukkit 4.45, последняя линия на paper-api 1.21.4) запускаются при сборке, отдельно —
-`./gradlew test`.
+`./gradlew test` (все части) или `./gradlew :mcide:test`.
 
-Готовый файл — `build/libs/mc-ide-<версия>.jar`. Папка `build/libs` подключена в
-`docker-compose.yml`, и при старте контейнер `mc` сам копирует jar в `/data/plugins`. Поэтому после
-сборки достаточно перезапустить сервер: `docker compose restart mc`.
+Готовые файлы — `build/libs/mc-ide-<версия>.jar` и `build/libs/classroom-<версия>.jar`. Папка
+`build/libs` подключена в `docker-compose.yml`, и при старте контейнер `mc` сам копирует jar-ы в
+`/data/plugins`. Поэтому после сборки достаточно перезапустить сервер: `docker compose restart mc`.
+Classroom без McIde не загрузится.
 
 Токен задаётся в `.env` рядом с `docker-compose.yml`, например `PLUGIN_TOKEN=длинная-случайная-строка`.
 API должно использовать этот же токен.

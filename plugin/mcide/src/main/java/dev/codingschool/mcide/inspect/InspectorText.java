@@ -1,6 +1,6 @@
 package dev.codingschool.mcide.inspect;
 
-import static dev.codingschool.mcide.Locales.pick;
+import static dev.codingschool.api.Locales.pick;
 
 import java.util.Locale;
 import net.kyori.adventure.text.Component;

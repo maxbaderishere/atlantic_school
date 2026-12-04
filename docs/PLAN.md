@@ -102,7 +102,7 @@
   - Плагин: `./gradlew test`, 52 теста: `TaskScheduler`, `Workspace`, `RequestHandler`, `Request`, `Texts` на чистом JUnit, действия на MockBukkit 4.45.1.
   - Линтеров (ruff, mypy) в dev-зависимостях по-прежнему нет.
 - `sqlalchemy` есть в зависимостях, но нигде не используется. `src/coding_school_api/__init__.py` — заглушка из шаблона `uv`, а `src/exceptions.py` лежит вне пакета.
-- Сборка плагина: Gradle + shadow, Java 21, Java-WebSocket перепакован (`plugin/build.gradle.kts`). Jar из `plugin/build/libs` монтируется в контейнер `mc`.
+- Сборка плагина: Gradle + shadow, Java 21, Java-WebSocket перепакован (`plugin/mcide/build.gradle.kts`). Проект `plugin/` делится на `api`, `mcide`, `classroom`; jar-ы плагинов собираются в `plugin/build/libs`, она монтируется в контейнер `mc`.
 
 ---
 
