@@ -1,8 +1,28 @@
-// From the workspace to the Python program the worker runs and the student reads.
+// From the workspace to the Python program the worker runs. The student never sees it: McConstructor
+// shows blocks only; the tests and the error arrow read it.
 //
 // Only blocks stacked under an entry block ("when run") become code; blocks lying apart are
-// left out (the page also greys them out). The Python is meant for children to read, so the
-// generator is tuned once (configureGenerator):
+// left out (the page also greys them out). The scripts run side by side, as in Scratch:
+//
+//     from mc._scripts import pause, run_scripts
+//
+//     def script():
+//         global счёт
+//         place(0, 64, 0, "stone")
+//         yield                      # after each block that calls `mc` (registry.js)
+//         while True:
+//             yield                  # at the start of each pass of a loop (INFINITE_LOOP_TRAP)
+//             yield from pause(0.5)  # the "wait" block: the other scripts go on meanwhile
+//
+//     def script2():
+//         message("hi")
+//         yield
+//
+//     run_scripts([script, script2])
+//
+// Each script is a generator function; mc._scripts steps them in turn, one yield at a time.
+// Variables are global, shared by all scripts like Scratch's variables "for all sprites".
+// The generator is tuned once (configureGenerator):
 //   - 4-space indents and double-quoted strings, as in the Python IDE;
 //   - variable names keep their letters: Blockly would turn "счёт" into "_D1_81_D1_87...";
 //   - no "x = None" line per variable at the top.
@@ -14,6 +34,16 @@ const VARIABLE_DEFINITIONS = "variables";
 
 const INDENT = "    ";
 
+/** Names the program uses besides `mc`'s functions: students' variables never take them. */
+const RUNTIME_NAMES = ["pause", "run_scripts", "mc"];
+const RUNTIME_IMPORT = "from mc._scripts import pause, run_scripts";
+const SCRIPT_NAME = "script";
+/** Blockly's Names.NameType.PROCEDURE: script names do not clash with variables. */
+const PROCEDURE = "PROCEDURE";
+
+/** A step of a script: the scheduler may run the other scripts here. */
+export const STEP = "yield\n";
+
 /**
  * Tunes Blockly's Python generator for McConstructor; call once, before generating.
  * @param {any} Blockly
@@ -23,9 +53,8 @@ const INDENT = "    ";
 export function configureGenerator(Blockly, generator, reservedNames) {
   generator.INDENT = INDENT;
   generator.quote_ = pythonQuote;
-  if (reservedNames.length > 0) {
-    generator.addReservedWords(reservedNames.join(","));
-  }
+  generator.INFINITE_LOOP_TRAP = STEP; // every pass of every loop lets the other scripts run
+  generator.addReservedWords([...reservedNames, ...RUNTIME_NAMES].join(","));
   // init() resets an existing name database instead of creating Blockly's own
   generator.nameDB_ = new (unicodeNames(Blockly))(generator.RESERVED_WORDS_);
 }
@@ -39,7 +68,7 @@ export function configureGenerator(Blockly, generator, reservedNames) {
  */
 
 /**
- * Generates the program: the code under each entry block, top to bottom.
+ * Generates the program: a script function for each entry block, top to bottom, run side by side.
  *
  * Each statement is generated with a marker line before it (Blockly's STATEMENT_PREFIX), so the
  * lines can be traced back to their blocks; the markers are then cut out, and the code is the
@@ -54,20 +83,50 @@ export function generateProgram(workspace, generator, entryTypes) {
   generator.STATEMENT_PREFIX = MARKER_TEMPLATE;
   try {
     generator.init(workspace);
+    const globals = workspace.getVariableMap().getAllVariables()
+      .map((variable) => generator.getVariableName(variable.getId()));
+    const names = [];
     const scripts = [];
     for (const block of workspace.getTopBlocks(true)) {
       if (entryTypes.has(block.type) && block.isEnabled()) {
-        const code = generator.blockToCode(block);
-        if (typeof code === "string" && code.trim()) {
-          scripts.push(code);
+        const body = generator.blockToCode(block);
+        if (typeof body === "string" && body.split("\n").some((line) => line.trim() && !MARKER.test(line))) {
+          const name = generator.nameDB_.getDistinctName(SCRIPT_NAME, PROCEDURE);
+          names.push(name);
+          scripts.push(scriptFunction(name, body, globals));
         }
       }
     }
     delete generator.definitions_[VARIABLE_DEFINITIONS];
-    return traceLines(generator.finish(scripts.join("\n")));
+    if (scripts.length === 0) {
+      return traceLines(generator.finish(""));
+    }
+    generator.definitions_.import_mc_scripts = RUNTIME_IMPORT;
+    const code = `${scripts.join("\n")}\nrun_scripts([${names.join(", ")}])\n`;
+    return traceLines(generator.finish(code));
   } finally {
     generator.STATEMENT_PREFIX = prefix;
   }
+}
+
+/**
+ * A script as a generator function. A body with no step yet gets one at the end: a function
+ * without `yield` is not a generator.
+ * @param {string} name
+ * @param {string} body Code of the blocks under the entry block, with markers.
+ * @param {string[]} globals Python names of the workspace's variables.
+ * @returns {string}
+ */
+function scriptFunction(name, body, globals) {
+  const lines = [`def ${name}():\n`];
+  if (globals.length > 0) {
+    lines.push(`${INDENT}global ${globals.join(", ")}\n`);
+  }
+  lines.push(body.replace(/^(?=.)/gm, INDENT));
+  if (!/^\s*yield\b/m.test(body)) {
+    lines.push(`${INDENT}${STEP}`);
+  }
+  return lines.join("");
 }
 
 /** Blockly puts this before each statement, with %1 replaced by the block id in single quotes. */

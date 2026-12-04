@@ -18,7 +18,7 @@ export default [
     },
     examples: [{
       blocks: [{ type: "controls_repeat_ext", inputs: { TIMES: shadowNumber(3), DO: say("hi") } }],
-      python: 'for count in range(3):\n    message("hi")\n',
+      python: 'for count in range(3):\n    yield\n    message("hi")\n    yield\n',
     }],
   }),
 
@@ -51,7 +51,7 @@ export default [
           }),
         },
       }],
-      python: 'for i in range(5):\n    place(i, 64, 0, "stone")\n',
+      python: 'for i in range(5):\n    yield\n    place(i, 64, 0, "stone")\n    yield\n',
     }],
   }),
 
@@ -81,7 +81,7 @@ export default [
           DO: plug({ type: "mc_wait", inputs: { SECONDS: shadowNumber(1) } }),
         },
       }],
-      python: 'while not get_block(0, 64, 0) == "air":\n    wait(1)\n',
+      python: 'while not get_block(0, 64, 0) == "air":\n    yield\n    yield from pause(1)\n',
     }],
   }),
 ];

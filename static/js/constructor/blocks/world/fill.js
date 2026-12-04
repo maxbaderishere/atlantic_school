@@ -84,7 +84,7 @@ export default defineBlock({
           Z2: shadowNumber(5),
         },
       }],
-      python: 'fill(0, 64, 0, 5, 64, 5, "stone")\n',
+      python: 'fill(0, 64, 0, 5, 64, 5, "stone")\nyield\n',
     },
   ],
 });

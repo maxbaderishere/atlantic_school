@@ -86,3 +86,27 @@ export function typesIn(json) {
   walk(json);
   return types;
 }
+
+/**
+ * The bodies of the script functions of a program, dedented, without their `global` line:
+ * what the blocks under each "when run" gave. Examples of blocks are written this way.
+ * @param {string} code A generated program.
+ * @returns {string} The bodies one after another, a blank line between two.
+ */
+export function scriptBodies(code) {
+  const bodies = [];
+  let body = null;
+  for (const line of code.split("\n")) {
+    if (/^def \w+\(\):$/.test(line)) {
+      body = [];
+      bodies.push(body);
+    } else if (body && line.startsWith("    ")) {
+      if (body.length > 0 || !line.startsWith("    global ")) {
+        body.push(line.slice(4));
+      }
+    } else {
+      body = null;
+    }
+  }
+  return bodies.map((lines) => `${lines.join("\n")}\n`).join("\n");
+}

@@ -17,6 +17,8 @@
  *   Indented code of a statement input; `pass` when it is empty.
  * @property {(block: any, name: string) => string} variable Python name of a variable field.
  * @property {(value: string) => string} quote A Python string literal.
+ * @property {(seconds: string) => string} pause A statement that waits so long while the other
+ *   scripts go on (mc._scripts.pause); for the "wait" block.
  * @property {() => string | [string, number]} builtin Blockly's own generator of this block:
  *   for a built-in block that only changes some cases.
  */
@@ -55,5 +57,6 @@ export function createHelpers(generator, Order) {
     statements: (block, name) => generator.statementToCode(block, name) || generator.PASS,
     variable: (block, name) => generator.getVariableName(block.getFieldValue(name)),
     quote: (value) => generator.quote_(value),
+    pause: (seconds) => `yield from pause(${seconds})\n`,
   });
 }

@@ -52,7 +52,7 @@ export default defineBlock({
           }),
         },
       }],
-      python: "message((10 + 5) // 2)\n",
+      python: "message((10 + 5) // 2)\nyield\n",
     },
   ],
 });

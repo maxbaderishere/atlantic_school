@@ -17,7 +17,7 @@ export default [
     },
     examples: [{
       blocks: [{ type: "variables_set", fields: { VAR: { name: "счёт" } }, inputs: { VALUE: shadowNumber(0) } }],
-      python: "счёт = 0\n",
+      python: "счёт = 0\nyield\n",
     }],
   }),
 
@@ -35,7 +35,7 @@ export default [
         { type: "variables_set", fields: { VAR: { name: "pontuação" } }, inputs: { VALUE: shadowNumber(5) } },
         { type: "mc_message", inputs: { TEXT: get("pontuação") } },
       ],
-      python: "pontuação = 5\nmessage(pontuação)\n",
+      python: "pontuação = 5\nmessage(pontuação)\nyield\n",
     }],
   }),
 
@@ -57,7 +57,7 @@ export default [
         // A variable named like an mc function gets another name
         { type: "variables_set", fields: { VAR: { name: "place" } }, inputs: { VALUE: get("x") } },
       ],
-      python: "x = 0\nx += 2\nplace2 = x\n",
+      python: "x = 0\nx += 2\nplace2 = x\nyield\n",
     }],
   }),
 ];

@@ -42,7 +42,7 @@ export default defineBlock({
   examples: [
     {
       blocks: [{ type: "mc_teleport", inputs: { X: shadowNumber(5), Y: shadowNumber(80), Z: shadowNumber(-5) } }],
-      python: "teleport(5, 80, -5)\n",
+      python: "teleport(5, 80, -5)\nyield\n",
     },
   ],
 });

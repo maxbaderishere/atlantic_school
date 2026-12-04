@@ -1,4 +1,5 @@
-// "When run": the hat block a script starts at. Only blocks stacked under it become code.
+// "When run": the hat block a script starts at. Only blocks stacked under it become code; the
+// scripts of several "when run" blocks run side by side (program.js).
 
 import { defineBlock, shadowText } from "../../define.js";
 
@@ -19,8 +20,14 @@ export default defineBlock({
     "pt-br": { MC_WHEN_RUN: "quando clicar em «Executar»" },
   },
   docs: {
-    ru: { description: "Программа начинается здесь. Работают только блоки, прицепленные снизу." },
-    "pt-br": { description: "O programa começa aqui. Só funcionam os blocos encaixados embaixo." },
+    ru: {
+      description: "Скрипт начинается здесь. Работают только блоки, прицепленные снизу. "
+        + "Если таких блоков несколько, их скрипты работают одновременно.",
+    },
+    "pt-br": {
+      description: "O script começa aqui. Só funcionam os blocos encaixados embaixo. "
+        + "Com vários desses blocos, os scripts deles rodam ao mesmo tempo.",
+    },
   },
   examples: [
     {
@@ -38,7 +45,7 @@ export default defineBlock({
           ],
         },
       },
-      python: 'message("in")\n',
+      python: 'message("in")\nyield\n',
     },
   ],
 });

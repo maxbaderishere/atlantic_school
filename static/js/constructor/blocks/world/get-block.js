@@ -59,7 +59,7 @@ export default defineBlock({
           } }),
         },
       }],
-      python: 'if get_block(0, 63, 0) == "grass_block":\n    place(0, 63, 0, "stone")\n',
+      python: 'if get_block(0, 63, 0) == "grass_block":\n    place(0, 63, 0, "stone")\n    yield\n',
     },
   ],
 });

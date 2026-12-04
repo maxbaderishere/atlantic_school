@@ -31,7 +31,7 @@ export default defineBlock({
           Z: shadowNumber(0),
         },
       }],
-      python: 'place(0, 64, 0, "red_bed")\n',
+      python: 'place(0, 64, 0, "red_bed")\nyield\n',
     },
   ],
 });

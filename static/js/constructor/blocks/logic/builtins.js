@@ -36,7 +36,7 @@ export default [
           ELSE: say("c"),
         },
       }],
-      python: 'if 1 < 2:\n    message("a")\nelif 1 >= 2:\n    message("b")\nelse:\n    message("c")\n',
+      python: 'if 1 < 2:\n    message("a")\n    yield\nelif 1 >= 2:\n    message("b")\n    yield\nelse:\n    message("c")\n    yield\n',
     }],
   }),
 
@@ -52,7 +52,7 @@ export default [
     },
     examples: [{
       blocks: [{ type: "controls_if", inputs: { IF0: compare("NEQ", 3, 4), DO0: say("yes") } }],
-      python: 'if 3 != 4:\n    message("yes")\n',
+      python: 'if 3 != 4:\n    message("yes")\n    yield\n',
     }],
   }),
 
@@ -74,7 +74,7 @@ export default [
           DO0: say("ok"),
         },
       }],
-      python: 'if 1 > 0 or 2 <= 0:\n    message("ok")\n',
+      python: 'if 1 > 0 or 2 <= 0:\n    message("ok")\n    yield\n',
     }],
   }),
 
@@ -92,7 +92,7 @@ export default [
         type: "controls_if",
         inputs: { IF0: plug({ type: "logic_negate", inputs: { BOOL: compare("EQ", 1, 2) } }), DO0: say("ok") },
       }],
-      python: 'if not 1 == 2:\n    message("ok")\n',
+      python: 'if not 1 == 2:\n    message("ok")\n    yield\n',
     }],
   }),
 
@@ -108,7 +108,7 @@ export default [
     },
     examples: [{
       blocks: [{ type: "mc_message", inputs: { TEXT: plug({ type: "logic_boolean", fields: { BOOL: "FALSE" } }) } }],
-      python: "message(False)\n",
+      python: "message(False)\nyield\n",
     }],
   }),
 ];

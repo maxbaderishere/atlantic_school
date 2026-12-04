@@ -20,7 +20,7 @@ export default [
       ru: { description: "Число. Можно дробное: 2.5." },
       "pt-br": { description: "Um número. Pode ser fracionado: 2.5." },
     },
-    examples: [{ blocks: show({ type: "math_number", fields: { NUM: -2.5 } }), python: "message(-2.5)\n" }],
+    examples: [{ blocks: show({ type: "math_number", fields: { NUM: -2.5 } }), python: "message(-2.5)\nyield\n" }],
   }),
 
   defineBlock({
@@ -43,7 +43,7 @@ export default [
             B: plug({ type: "math_arithmetic", fields: { OP: "POWER" }, inputs: { A: shadowNumber(2), B: shadowNumber(3) } }),
           },
         }),
-        python: "message((5 - 1) * 2 ** 3)\n",
+        python: "message((5 - 1) * 2 ** 3)\nyield\n",
       },
     ],
   }),
@@ -60,7 +60,7 @@ export default [
     },
     examples: [{
       blocks: show({ type: "math_modulo", inputs: { DIVIDEND: shadowNumber(7), DIVISOR: shadowNumber(2) } }),
-      python: "message(7 % 2)\n",
+      python: "message(7 % 2)\nyield\n",
     }],
   }),
 
@@ -81,11 +81,11 @@ export default [
     examples: [
       {
         blocks: show({ type: "math_single", fields: { OP: "ABS" }, inputs: { NUM: shadowNumber(-5) } }),
-        python: "message(abs(-5))\n",
+        python: "message(abs(-5))\nyield\n",
       },
       {
         blocks: show({ type: "math_single", fields: { OP: "ROOT" }, inputs: { NUM: shadowNumber(9) } }),
-        python: "import math\n\n\nmessage(math.sqrt(9))\n",
+        python: "message(math.sqrt(9))\nyield\n",
       },
     ],
   }),
@@ -102,7 +102,7 @@ export default [
     },
     examples: [{
       blocks: show({ type: "math_random_int", inputs: { FROM: shadowNumber(1), TO: shadowNumber(6) } }),
-      python: "import random\n\n\nmessage(random.randint(1, 6))\n",
+      python: "message(random.randint(1, 6))\nyield\n",
     }],
   }),
 ];

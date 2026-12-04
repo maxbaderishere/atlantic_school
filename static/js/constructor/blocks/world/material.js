@@ -32,7 +32,7 @@ export default defineBlock({
           Z: shadowNumber(3),
         },
       }],
-      python: 'place(1, 2, 3, "diamond_block")\n',
+      python: 'place(1, 2, 3, "diamond_block")\nyield\n',
     },
   ],
 });

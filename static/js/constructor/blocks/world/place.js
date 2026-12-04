@@ -48,7 +48,7 @@ export default defineBlock({
         type: "mc_place",
         inputs: { BLOCK: shadowMaterial("oak_planks"), X: shadowNumber(10), Y: shadowNumber(64), Z: shadowNumber(-3) },
       }],
-      python: 'place(10, 64, -3, "oak_planks")\n',
+      python: 'place(10, 64, -3, "oak_planks")\nyield\n',
     },
     {
       // Division gives a fraction: place() rounds it down itself
@@ -65,7 +65,7 @@ export default defineBlock({
           Z: shadowNumber(0),
         },
       }],
-      python: 'place(7 / 2, 64, 0, "glass")\n',
+      python: 'place(7 / 2, 64, 0, "glass")\nyield\n',
     },
   ],
 });

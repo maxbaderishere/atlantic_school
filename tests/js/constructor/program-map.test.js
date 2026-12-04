@@ -1,5 +1,5 @@
 // Each line of the generated program knows its block: that is how an error on a line of main.py
-// becomes an arrow on a block.
+// becomes an arrow on a block. The steps (`yield`) belong to the block before them or to the loop.
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
@@ -8,13 +8,24 @@ import { plug, shadowNumber, shadowText } from "../../../static/js/constructor/d
 import { openWorkspace, underWhenRun } from "./harness.js";
 
 /**
- * @param {object[]} blocks Stacked under "when run".
+ * @param {object} state Workspace state.
  * @returns {[string, string | null][]} Each line with the id of its block.
  */
-function traced(blocks) {
-  const { program, dispose } = openWorkspace(underWhenRun(blocks));
+function tracedState(state) {
+  const { program, dispose } = openWorkspace(state);
   dispose();
   return program.code.trimEnd().split("\n").map((line, i) => [line, program.blockIds[i]]);
+}
+
+/**
+ * @param {object[]} blocks Stacked under "when run".
+ * @returns {[string, string | null][]} The lines of the script's body, each with its block.
+ */
+function traced(blocks) {
+  const lines = tracedState(underWhenRun(blocks));
+  const start = lines.findIndex(([line]) => line.startsWith("def "));
+  const end = lines.findIndex(([line], i) => i > start && !line.startsWith("    "));
+  return lines.slice(start + 1, end).map(([line, id]) => [line.slice(4), id]);
 }
 
 const say = (id, text) => ({ type: "mc_message", id, inputs: { TEXT: shadowText(text) } });
@@ -36,13 +47,17 @@ test("statements, if / elif / else and their branches", () => {
     say("last", "d"),
   ]), [
     ['message("a")', "first"],
+    ["yield", "first"],
     ["if True:", "if"],
     ['    message("b")', "then"],
+    ["    yield", "then"],
     ["elif False:", "if"],
     ["    pass", "if"],
     ["else:", "if"],
     ['    message("c")', "else"],
+    ["    yield", "else"],
     ['message("d")', "last"],
+    ["yield", "last"],
   ]);
 });
 
@@ -59,24 +74,52 @@ test("a loop body, and the line after the loop is not the loop's", () => {
     say("after", "c"),
   ]), [
     ["for count in range(2):", "loop"],
+    ["    yield", "loop"],
     ['    message("a")', "inside"],
+    ["    yield", "inside"],
     ['    message("b")', "inside2"],
+    ["    yield", "inside2"],
     ['message("c")', "after"],
+    ["yield", "after"],
   ]);
 });
 
-test("imports belong to no block", () => {
-  const lines = traced([{
+test("imports, the function lines and the start of the scripts belong to no block", () => {
+  const lines = tracedState(underWhenRun([{
     type: "mc_message",
     id: "dice",
     inputs: { TEXT: plug({ type: "math_random_int", inputs: { FROM: shadowNumber(1), TO: shadowNumber(6) } }) },
-  }]);
+  }]));
 
   assert.deepEqual(lines, [
     ["import random", null],
+    ["from mc._scripts import pause, run_scripts", null],
     ["", null],
     ["", null],
-    ["message(random.randint(1, 6))", "dice"],
+    ["def script():", null],
+    ["    message(random.randint(1, 6))", "dice"],
+    ["    yield", "dice"],
+    ["", null],
+    ["run_scripts([script])", null],
+  ]);
+});
+
+test("each script is a function of its own, and all run together", () => {
+  const hat = (id, y, block) => ({ type: "mc_when_run", id, x: 0, y, next: { block } });
+  const lines = tracedState({
+    blocks: { languageVersion: 0, blocks: [hat("one", 0, say("first", "a")), hat("two", 200, say("second", "b"))] },
+  });
+
+  assert.deepEqual(lines.slice(3), [
+    ["def script():", null],
+    ['    message("a")', "first"],
+    ["    yield", "first"],
+    ["", null],
+    ["def script2():", null],
+    ['    message("b")', "second"],
+    ["    yield", "second"],
+    ["", null],
+    ["run_scripts([script, script2])", null],
   ]);
 });
 

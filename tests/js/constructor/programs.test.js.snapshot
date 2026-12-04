@@ -1,30 +1,60 @@
 exports[`a checkerboard floor 1`] = `
-for i in range(8):
-    for j in range(8):
-        if (i + j) % 2 == 0:
-            place(i, 63, j, "white_wool")
-        else:
-            place(i, 63, j, "black_wool")
+from mc._scripts import pause, run_scripts
+
+
+def script():
+    global i, j
+    for i in range(8):
+        yield
+        for j in range(8):
+            yield
+            if (i + j) % 2 == 0:
+                place(i, 63, j, "white_wool")
+                yield
+            else:
+                place(i, 63, j, "black_wool")
+                yield
+
+run_scripts([script])
 
 `;
 
 exports[`a random pillar, halved 1`] = `
 import random
+from mc._scripts import pause, run_scripts
 
 
-размер = random.randint(2, 10)
-fill(0, 64, 0, 0, 64 + размер // 2, 0, "amethyst_block")
-while True:
-    message(размер)
+def script():
+    global размер
+    размер = random.randint(2, 10)
+    fill(0, 64, 0, 0, 64 + размер // 2, 0, "amethyst_block")
+    yield
+    while True:
+        yield
+        message(размер)
+        yield
+
+run_scripts([script])
 
 `;
 
 exports[`a tower next to the player 1`] = `
-x, y, z, yaw, pitch = get_player_pos()
-for высота in range(10):
-    place(x + 2, y + высота, z, "stone_bricks")
-    wait(0.2)
-message("Башня готова!")
+from mc._scripts import pause, run_scripts
+
+
+def script():
+    global высота, x, y, z, yaw, pitch
+    x, y, z, yaw, pitch = get_player_pos()
+    yield
+    for высота in range(10):
+        yield
+        place(x + 2, y + высота, z, "stone_bricks")
+        yield
+        yield from pause(0.2)
+    message("Башня готова!")
+    yield
+
+run_scripts([script])
 
 `;
 
@@ -32,9 +62,18 @@ exports[`an empty program 1`] = `
 
 `;
 
-exports[`two scripts run top to bottom; blocks lying apart are left out 1`] = `
-message("first")
+exports[`two scripts, each a function, run side by side; blocks lying apart are left out 1`] = `
+from mc._scripts import pause, run_scripts
 
-message("second")
+
+def script():
+    message("first")
+    yield
+
+def script2():
+    message("second")
+    yield
+
+run_scripts([script, script2])
 
 `;

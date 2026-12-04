@@ -4,7 +4,7 @@
 
 import { CATEGORIES } from "./categories.js";
 import { createHelpers } from "./generator-helpers.js";
-import { configureGenerator, generateProgram } from "./program.js";
+import { STEP, configureGenerator, generateProgram } from "./program.js";
 import * as modules from "./blocks/index.js";
 
 /** @typedef {import("./define.js").BlockDescriptor} BlockDescriptor */
@@ -45,10 +45,10 @@ export function installBlocks({ Blockly, generator, Order }, locale) {
 
   for (const block of BLOCKS) {
     Object.assign(Blockly.Msg, block.messages?.[locale]);
-    if (block.definition) {
-      const definition = typeof block.definition === "function"
-        ? block.definition({ locale })
-        : block.definition;
+    const definition = typeof block.definition === "function"
+      ? block.definition({ locale })
+      : block.definition;
+    if (definition) {
       Blockly.common.defineBlocksWithJsonArray([{
         colour: colours.get(block.category),
         tooltip: block.docs[locale]?.description,
@@ -58,13 +58,25 @@ export function installBlocks({ Blockly, generator, Order }, locale) {
     }
     if (block.generator) {
       const builtin = generator.forBlock[block.type];
-      generator.forBlock[block.type] = (b) => block.generator(b, {
-        ...helpers,
-        builtin: () => builtin.call(generator, b, generator),
-      });
+      const steps = isCommand(block, definition);
+      generator.forBlock[block.type] = (b) => {
+        const code = block.generator(b, { ...helpers, builtin: () => builtin.call(generator, b, generator) });
+        return steps ? `${code}${STEP}` : code;
+      };
     }
   }
   configureGenerator(Blockly, generator, BLOCKS.flatMap((block) => block.python ?? []));
+}
+
+/**
+ * A statement block that calls `mc`: after it the scheduler lets the other scripts run, so two
+ * scripts build together, a command each in turn (program.js).
+ * @param {BlockDescriptor} block
+ * @param {object | undefined} definition Its Blockly definition.
+ * @returns {boolean}
+ */
+function isCommand(block, definition) {
+  return Boolean(definition && "previousStatement" in definition && block.python?.length);
 }
 
 /**

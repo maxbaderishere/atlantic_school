@@ -58,7 +58,7 @@ export default defineBlock({
           },
         },
       ],
-      python: "x, y, z, yaw, pitch = get_player_pos()\nteleport(x, y + 10, z)\n",
+      python: "x, y, z, yaw, pitch = get_player_pos()\nyield\nteleport(x, y + 10, z)\nyield\n",
     },
   ],
 });

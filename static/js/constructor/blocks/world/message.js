@@ -34,7 +34,7 @@ export default defineBlock({
   examples: [
     {
       blocks: [{ type: "mc_message", inputs: { TEXT: shadowText('Say "hi"') } }],
-      python: "message('Say \"hi\"')\n",
+      python: "message('Say \"hi\"')\nyield\n",
     },
     {
       blocks: [{
@@ -47,7 +47,7 @@ export default defineBlock({
           }),
         },
       }],
-      python: "message(2 + 3)\n",
+      python: "message(2 + 3)\nyield\n",
     },
   ],
 });

@@ -24,11 +24,13 @@ const SKIP = probe.error || probe.stdout.trim() !== "True" ? "needs python 3.12+
  * Runs a program with the real mc module.
  * @param {string} code
  * @param {Record<string, object>} [responses] See run_program.py.
- * @returns {{ requests: { type: string, name: string, args: object }[], output: string, error: any }}
+ * @param {{ maxRequests?: number }} [options] maxRequests: stop the program after so many commands.
+ * @returns {{ requests: { type: string, name: string, args: object }[], output: string, error: any,
+ *   stopped: boolean, slept: number[] }}
  */
-function runPython(code, responses = {}) {
+function runPython(code, responses = {}, { maxRequests } = {}) {
   const run = spawnSync("python", ["-I", RUNNER, PYLIB], {
-    input: JSON.stringify({ code, responses }),
+    input: JSON.stringify({ code, responses, max_requests: maxRequests }),
     encoding: "utf-8",
   });
   assert.equal(run.status, 0, run.stderr);
@@ -243,5 +245,97 @@ describe("errors are explained and point at their block", { skip: SKIP }, () => 
     assert.equal(result.error.type, "ZeroDivisionError");
     assert.equal(result.blockId, "tp");
     assert.equal(result.message, "Делить на ноль нельзя. Проверь, что делитель не равен 0.");
+  });
+});
+
+
+describe("several \"when run\" scripts run side by side", { skip: SKIP }, () => {
+  /** A workspace of scripts: each list of blocks under its own "when run", left to right. */
+  const scripts = (...stacks) => ({
+    blocks: {
+      languageVersion: 0,
+      blocks: stacks.map((blocks, n) => ({ ...underWhenRun(blocks).blocks.blocks[0], x: n * 300 })),
+    },
+  });
+  /** Runs the scripts; also the block an error points at. */
+  const runScripts = (state, options) => {
+    const { program, dispose } = openWorkspace(state);
+    try {
+      const result = runPython(program.code, {}, options);
+      return { ...result, blockId: result.error ? locateError(program, result.error).blockId : null };
+    } finally {
+      dispose();
+    }
+  };
+  const say = (text) => ({ type: "mc_message", inputs: { TEXT: text } });
+  const repeat = (times, body) => ({ type: "controls_repeat_ext", inputs: { TIMES: shadowNumber(times), DO: plug(body) } });
+  const forever = (body) => ({
+    type: "controls_whileUntil",
+    fields: { MODE: "WHILE" },
+    inputs: { BOOL: plug({ type: "logic_boolean", fields: { BOOL: "TRUE" } }), DO: plug(body) },
+  });
+  const pause = (seconds) => ({ type: "mc_wait", inputs: { SECONDS: shadowNumber(seconds) } });
+  const said = (result) => result.requests.map((request) => request.args.text);
+
+  test("two scripts take turns, a command each", () => {
+    const result = runScripts(scripts([repeat(3, say(shadowText("a")))], [repeat(2, say(shadowText("b")))]));
+
+    assert.equal(result.error, null);
+    assert.deepEqual(said(result), ["a", "b", "a", "b", "a"]);
+  });
+
+  test("a forever loop does not hold up the other script", () => {
+    const result = runScripts(
+      scripts([forever(say(shadowText("loop")))], [say(shadowText("one")), say(shadowText("two"))]),
+      { maxRequests: 6 },
+    );
+
+    assert.equal(result.stopped, true);
+    // a loop lets the others go first at the start of each pass
+    assert.deepEqual(said(result), ["one", "loop", "two", "loop", "loop", "loop"]);
+  });
+
+  test("a wait pauses only its own script; when all wait, the program sleeps", () => {
+    const result = runScripts(scripts(
+      [say(shadowText("slow starts")), pause(1), say(shadowText("slow ends"))],
+      [say(shadowText("fast 1")), say(shadowText("fast 2")), pause(0.25), say(shadowText("fast ends"))],
+    ));
+
+    assert.equal(result.error, null);
+    assert.deepEqual(said(result), ["slow starts", "fast 1", "fast 2", "fast ends", "slow ends"]);
+    assert.deepEqual(result.slept, [0.25, 0.75]);
+  });
+
+  test("variables are shared by the scripts", () => {
+    const result = runScripts(scripts(
+      [setVariable("счёт", shadowNumber(5)), pause(1), say(variable("счёт"))],
+      [pause(0.5), { type: "math_change", fields: { VAR: { name: "счёт" } }, inputs: { DELTA: shadowNumber(1) } }],
+    ));
+
+    assert.equal(result.error, null);
+    assert.deepEqual(said(result), ["6"]); // the second script added 1 while the first waited
+  });
+
+  test("an error in one script stops them all and points at its block", () => {
+    const divideByZero = plug({ type: "mc_int_divide", inputs: { A: shadowNumber(1), B: shadowNumber(0) } });
+    const result = runScripts(scripts(
+      [say(shadowText("before")), { type: "mc_teleport", id: "tp", inputs: { X: divideByZero, Y: shadowNumber(70), Z: shadowNumber(0) } }],
+      [repeat(5, say(shadowText("other")))],
+    ));
+
+    assert.equal(result.error.type, "ZeroDivisionError");
+    assert.equal(result.blockId, "tp");
+    assert.deepEqual(said(result), ["before"]);
+  });
+
+  test("a wait that is not a number points at the wait block's input", () => {
+    const result = runScripts(scripts([
+      setVariable("сколько", shadowText("долго")),
+      { type: "mc_wait", id: "w", inputs: { SECONDS: variable("сколько") } },
+    ]));
+
+    assert.equal(result.error.code, "not_a_number");
+    assert.equal(result.error.field, "seconds");
+    assert.equal(result.blockId, "w");
   });
 });

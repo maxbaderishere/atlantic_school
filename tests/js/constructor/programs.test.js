@@ -110,7 +110,7 @@ test("a random pillar, halved", (t) => {
   t.assert.snapshot(toPython(program), AS_TEXT);
 });
 
-test("two scripts run top to bottom; blocks lying apart are left out", (t) => {
+test("two scripts, each a function, run side by side; blocks lying apart are left out", (t) => {
   const program = {
     blocks: {
       blocks: [

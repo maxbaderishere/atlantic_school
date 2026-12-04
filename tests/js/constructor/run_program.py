@@ -7,11 +7,16 @@ Input:
     responses: command ("world.get_block") -> {"data": {...}} for a success, or
         {"status": 400, "error": "...", "code": "unknown_block"} for a refusal.
         Commands without a response succeed with empty data.
+    max_requests: optional; the program is stopped, as by the Stop button, when it
+        sends one more command than this. For programs that run forever.
 
 Output:
     requests: the commands the program sent, in order: {"type", "name", "args"}.
     output: what it printed.
     error: mc._report.describe() of the exception that ended it, or null.
+    stopped: whether max_requests stopped it.
+    slept: how long the scheduler slept each time all scripts were pausing, in
+        seconds; the clock is fake and moves only then, so pauses take no time.
 
 Run as ``python -I run_program.py <path to pylib>``: the browser modules (``js``,
 ``pyodide``) are faked the way the worker provides them.
@@ -28,11 +33,31 @@ ENTRY = "main.py"
 PRELUDE = "import mc\nfrom mc import *\n"
 
 
+class Stopped(BaseException):
+    """The program sent more commands than allowed: like Stop, not an error of the program."""
+
+
+class FakeClock:
+    """The scheduler's clock: moves only when the scheduler sleeps."""
+
+    def __init__(self) -> None:
+        self.now = 0.0
+        self.slept: list[float] = []
+
+    def __call__(self) -> float:
+        return self.now
+
+    def sleep(self, seconds: float) -> None:
+        self.slept.append(round(seconds, 6))
+        self.now += seconds
+
+
 class FakeXhr:
     """A synchronous XMLHttpRequest answered from the responses."""
 
     responses: dict[str, dict[str, Any]] = {}
     requests: list[dict[str, Any]] = []
+    max_requests: int | None = None
 
     def __init__(self) -> None:
         self.status = 0
@@ -54,6 +79,8 @@ class FakeXhr:
 
     def send(self, body: str | None = None) -> None:
         request = json.loads(body or "{}")
+        if self.max_requests is not None and len(self.requests) >= self.max_requests:
+            raise Stopped
         self.requests.append(request)
         answer = self.responses.get(f"{request['type']}.{request['name']}", {})
         self.status = answer.get("status", 200)
@@ -83,19 +110,34 @@ def main() -> None:
     job = json.loads(sys.stdin.buffer.read())
     fake_browser()
     FakeXhr.responses = job.get("responses", {})
+    FakeXhr.max_requests = job.get("max_requests")
 
+    from mc import _scripts
     from mc._report import describe
+
+    clock = FakeClock()
+    _scripts._clock = clock
+    _scripts._sleep = clock.sleep
 
     scope: dict[str, Any] = {"__name__": "__main__"}
     printed = io.StringIO()
     error = None
+    stopped = False
     with contextlib.redirect_stdout(printed):
         try:
             exec(PRELUDE, scope)
             exec(compile(job["code"], ENTRY, "exec"), scope)
+        except Stopped:
+            stopped = True
         except Exception as exc:  # the student's program may raise anything
             error = describe(exc, ENTRY)
-    result = {"requests": FakeXhr.requests, "output": printed.getvalue(), "error": error}
+    result = {
+        "requests": FakeXhr.requests,
+        "output": printed.getvalue(),
+        "error": error,
+        "stopped": stopped,
+        "slept": clock.slept,
+    }
     sys.stdout.buffer.write(json.dumps(result, ensure_ascii=False).encode("utf-8"))
 
 
