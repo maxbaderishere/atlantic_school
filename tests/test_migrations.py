@@ -1,0 +1,49 @@
+"""Alembic migrations build the same schema as the models, and can be undone."""
+
+from pathlib import Path
+
+import pytest
+from alembic import command
+from alembic.autogenerate import compare_metadata
+from alembic.config import Config
+from alembic.migration import MigrationContext
+from sqlalchemy import create_engine, inspect
+
+from app.db.base import Base
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+@pytest.fixture
+def alembic_config(tmp_path: Path) -> tuple[Config, str]:
+    db = tmp_path / "migrations.db"
+    config = Config(str(ROOT / "alembic.ini"))
+    config.set_main_option("script_location", str(ROOT / "migrations"))
+    config.set_main_option("sqlalchemy.url", f"sqlite+aiosqlite:///{db.as_posix()}")
+    return config, f"sqlite:///{db.as_posix()}"
+
+
+def test_upgrade_matches_the_models(alembic_config: tuple[Config, str]) -> None:
+    config, sync_url = alembic_config
+    command.upgrade(config, "head")
+
+    engine = create_engine(sync_url)
+    try:
+        with engine.connect() as connection:
+            diff = compare_metadata(MigrationContext.configure(connection), Base.metadata)
+    finally:
+        engine.dispose()
+
+    assert diff == [], "models changed without a migration: run alembic revision --autogenerate"
+
+
+def test_downgrade_removes_everything(alembic_config: tuple[Config, str]) -> None:
+    config, sync_url = alembic_config
+    command.upgrade(config, "head")
+    command.downgrade(config, "base")
+
+    engine = create_engine(sync_url)
+    try:
+        assert set(inspect(engine).get_table_names()) == {"alembic_version"}
+    finally:
+        engine.dispose()

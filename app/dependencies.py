@@ -4,10 +4,12 @@ The objects themselves are created by the lifespan in ``main.py`` and kept in
 ``app.state``; tests replace these functions through ``dependency_overrides``.
 """
 
+from collections.abc import AsyncIterator
 from typing import Annotated
 
 from fastapi import Depends, Request
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
+from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.auth.tokens import TokenService, User
 from app.infrastructure.queue_limiter import QueueLimiter
@@ -27,6 +29,22 @@ def get_dispatcher(request: Request) -> CommandDispatcher:
         The dispatcher stored in ``app.state.dispatcher`` by the lifespan.
     """
     return request.app.state.dispatcher
+
+
+async def get_session(request: Request) -> AsyncIterator[AsyncSession]:
+    """Open a database session for the request and close it afterwards.
+
+    Args:
+        request: The incoming request, used to reach the application state.
+
+    Yields:
+        A session from ``app.state.sessionmaker``; the code that uses it commits.
+    """
+    async with request.app.state.sessionmaker() as session:
+        yield session
+
+
+SessionDep = Annotated[AsyncSession, Depends(get_session)]
 
 
 def get_token_service(request: Request) -> TokenService:

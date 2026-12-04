@@ -8,7 +8,8 @@ from fastapi.staticfiles import StaticFiles
 from redis.asyncio import Redis
 
 from app.auth.tokens import TokenService
-from app.config import AuthSettings, Settings, limits
+from app.config import AuthSettings, DatabaseSettings, Settings, limits
+from app.db.session import create_engine, create_sessionmaker
 from app.exception_handlers import register_exception_handlers
 from app.infrastructure.mc_client import McClient
 from app.infrastructure.queue_limiter import RedisQueueLimiter
@@ -27,8 +28,8 @@ QUEUE_ENTRY_TTL_FACTOR = 2
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     """Create the clients and services on startup, close the clients on shutdown.
 
-    The plugin client and Redis connect on first use, so the API starts even
-    while the Minecraft server or Redis are still booting.
+    The plugin client, Redis and the database connect on first use, so the API
+    starts even while the Minecraft server, Redis or the database are still booting.
 
     Args:
         app: The FastAPI application; the services are stored in its state.
@@ -42,6 +43,8 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         timeout=settings.plugin_timeout,
     )
     redis = Redis.from_url(settings.redis_url)
+    engine = create_engine(DatabaseSettings().database_url)
+    app.state.sessionmaker = create_sessionmaker(engine)
 
     app.state.tokens = TokenService(auth.jwt_secret.get_secret_value())
     app.state.queue_limiter = RedisQueueLimiter(
@@ -58,6 +61,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     yield
     await plugin.close()
     await redis.aclose()
+    await engine.dispose()
 
 
 app = FastAPI(lifespan=lifespan)

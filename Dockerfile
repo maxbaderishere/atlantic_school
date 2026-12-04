@@ -12,9 +12,10 @@ ENV UV_COMPILE_BYTECODE=1 \
 COPY pyproject.toml uv.lock ./
 RUN uv sync --frozen --no-dev --no-install-project
 
-COPY main.py ./
+COPY main.py alembic.ini ./
 COPY app ./app
 COPY src ./src
+COPY migrations ./migrations
 
 # The IDE page and the student module it loads; mc/ sits at the root of the archive
 COPY static ./static
@@ -25,4 +26,5 @@ ENV PATH="/app/.venv/bin:$PATH"
 
 EXPOSE 8000
 
-CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000"]
+# Bring the database schema up to date, then serve
+CMD ["sh", "-c", "alembic upgrade head && exec uvicorn main:app --host 0.0.0.0 --port 8000"]

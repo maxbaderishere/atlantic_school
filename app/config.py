@@ -27,6 +27,21 @@ class Settings(BaseSettings):
     queue_retry_after: PositiveInt = 1
 
 
+class DatabaseSettings(BaseSettings):
+    """Where the school database is.
+
+    Separate from ``Settings``, so Alembic and the command line tools run
+    without the plugin settings.
+
+    Attributes:
+        database_url: SQLAlchemy URL with an async driver.
+    """
+
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+
+    database_url: str
+
+
 class AuthSettings(BaseSettings):
     """Settings of the IDE access tokens.
 
