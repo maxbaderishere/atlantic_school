@@ -63,5 +63,10 @@
     "summary": "player.set_weather: погода только для меня",
     "description": "weather: clear (ясно) или rain (дождь, в холодных местах снег). Грозы для одного игрока нет. Без weather — снова погода мира.",
     "value": {"type": "player", "name": "set_weather", "args": {"weather": "rain"}}
+  },
+  "player.give": {
+    "summary": "player.give: дать себе предметы",
+    "description": "Как /give: что не влезло в инвентарь, падает под ноги. count от 1 до MAX_ITEM_COUNT (64). Командные и служебные блоки, порталы, яйца призыва нельзя: forbidden_item.",
+    "value": {"type": "player", "name": "give", "args": {"item": "diamond", "count": 5}}
   }
 }

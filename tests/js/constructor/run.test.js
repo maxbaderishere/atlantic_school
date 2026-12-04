@@ -209,6 +209,18 @@ describe("errors are explained and point at their block", { skip: SKIP }, () => 
     assert.match(result.message, /Minecraft не знает такой блок/);
   });
 
+  test("a forbidden item: the error the student can catch, explained at the give block", () => {
+    const result = runBlocks(
+      [{ type: "mc_give", id: "give", inputs: { COUNT: shadowNumber(1), ITEM: plug({ type: "mc_item_id", fields: { ID: "command_block" } }) } }],
+      { "player.give": { status: 400, error: "Item 'command_block' cannot be given by code", code: "forbidden_item" } },
+    );
+
+    assert.deepEqual(result.requests, [{ type: "player", name: "give", args: { item: "command_block", count: 1 } }]);
+    assert.equal(result.error.type, "ForbiddenItemError");
+    assert.equal(result.blockId, "give");
+    assert.match(result.message, /Этот предмет нельзя получить кодом/);
+  });
+
   test("the player is not in the game", () => {
     const result = runBlocks(
       [{ type: "mc_teleport", id: "tp", inputs: { X: shadowNumber(0), Y: shadowNumber(70), Z: shadowNumber(0) } }],

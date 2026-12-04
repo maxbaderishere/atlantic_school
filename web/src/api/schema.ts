@@ -283,7 +283,7 @@ export interface components {
          */
         ErrorData: {
             /** Code */
-            code?: ("bad_request" | "unauthorized" | "unknown_action" | "unknown_block" | "unknown_entity" | "world_not_found" | "out_of_world" | "player_not_found" | "too_many_blocks" | "out_of_workspace" | "queue_full" | "internal_error" | "username_taken" | "nick_taken" | "taken" | "too_many_requests" | "too_many_attempts" | "project_error" | "project_not_found" | "name_taken" | "too_many_projects" | "project_changed" | "wrong_format" | "not_a_number" | "not_a_text" | "invalid_argument" | "signed_out" | "unavailable") | null;
+            code?: ("bad_request" | "unauthorized" | "unknown_action" | "unknown_block" | "unknown_entity" | "unknown_item" | "forbidden_item" | "world_not_found" | "out_of_world" | "player_not_found" | "too_many_blocks" | "out_of_workspace" | "queue_full" | "internal_error" | "username_taken" | "nick_taken" | "taken" | "too_many_requests" | "too_many_attempts" | "project_error" | "project_not_found" | "name_taken" | "too_many_projects" | "project_changed" | "wrong_format" | "not_a_number" | "not_a_text" | "invalid_argument" | "signed_out" | "unavailable") | null;
             /** Errors */
             errors?: components["schemas"]["ValidationIssue"][] | null;
         };
@@ -398,6 +398,43 @@ export interface components {
             y: number;
             /** Z */
             z: number;
+        };
+        /**
+         * Give
+         * @description Put items into the caller's inventory; what does not fit drops at their feet.
+         */
+        Give: {
+            args: components["schemas"]["GiveArgs"];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            name: "give";
+            /**
+             * Type
+             * @constant
+             */
+            type: "player";
+        };
+        /**
+         * GiveArgs
+         * @description Arguments for giving items to the caller (``player.give``), like ``/give``.
+         *
+         *     What does not fit into the inventory drops at the player's feet. The
+         *     plugin refuses the items of ``FORBIDDEN_ITEMS`` and every spawn egg.
+         *
+         *     Attributes:
+         *         item: Item id, for example ``diamond`` or ``minecraft:oak_log``.
+         *         count: How many, from 1 to ``MAX_ITEM_COUNT``.
+         */
+        GiveArgs: {
+            /**
+             * Count
+             * @default 1
+             */
+            count: number;
+            /** Item */
+            item: string;
         };
         /**
          * McConstructorProjectData
@@ -1156,7 +1193,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": (components["schemas"]["Place"] | components["schemas"]["Fill"] | components["schemas"]["GetBlock"] | components["schemas"]["SpawnEntity"]) | (components["schemas"]["Position"] | components["schemas"]["Teleport"] | components["schemas"]["Message"] | components["schemas"]["SetTime"] | components["schemas"]["SetWeather"]);
+                "application/json": (components["schemas"]["Place"] | components["schemas"]["Fill"] | components["schemas"]["GetBlock"] | components["schemas"]["SpawnEntity"]) | (components["schemas"]["Position"] | components["schemas"]["Teleport"] | components["schemas"]["Message"] | components["schemas"]["SetTime"] | components["schemas"]["SetWeather"] | components["schemas"]["Give"]);
             };
         };
         responses: {

@@ -92,8 +92,8 @@
 
 Общий запрещённый список предметов нужен для `player.give` и `world.drop_item`, поэтому он идёт первым.
 
-### 3.0 Запрещённые предметы — `FORBIDDEN_ITEMS`
-- ⬜ `McIdeConfig.forbiddenItems` по образцу `FORBIDDEN_ENTITIES` (переменная через запятую, `none`
+### 3.0 ✅ Запрещённые предметы — `FORBIDDEN_ITEMS`
+- ✅ `McIdeConfig.forbiddenItems` по образцу `FORBIDDEN_ENTITIES` (переменная через запятую, `none`
   — пусто, иначе список из `config.yml`). Проверяет только плагин.
 - По умолчанию (решение Максима: командные и служебные блоки, порталы и всё такое):
   - командные: `command_block`, `chain_command_block`, `repeating_command_block`, `command_block_minecart`;
@@ -110,7 +110,7 @@
   `Registry.MATERIAL`, `Material.isItem()`, проверка запретов. Ошибки: `unknown_item` (нет такого
   предмета или это не предмет, например `water`) → `UnknownItemError`; `forbidden_item` (запрещён) →
   своя `ForbiddenItemError` («этот предмет нельзя получить кодом»), обе — `MinecraftError`.
-- ⬜ `MAX_ITEM_COUNT` (по умолчанию 64): сколько предметов за один вызов, в API и плагине.
+- ✅ `MAX_ITEM_COUNT` (по умолчанию 64): сколько предметов за один вызов, в API и плагине.
 
 ### 3.1 ✅ `player.set_time` — время суток, только для себя
 - Args: `time: int | None` (0–23999, тики); `None` — вернуть обычное время сервера.
@@ -150,7 +150,7 @@
 - Новый код ошибки `unknown_particle`.
 - ⚠ Проверить, что `spawnParticle` реализован в MockBukkit 4.45; если нет — тест через свой мок мира.
 
-### 3.5 `player.give` — дать предмет себе
+### 3.5 ✅ `player.give` — дать предмет себе
 - Args: `item: str`, `count: int = 1` (1–`MAX_ITEM_COUNT`). `player` подставляет `PlayerService`.
 - Плагин: `Items.parse` + запреты, `inventory.addItem(...)`; что не влезло — бросить под ноги, как
   `/give`. Ответ: `{player, item, count}`.
@@ -198,9 +198,10 @@
    Заодно: `Args.optInt`, реестр плагина на `Map.ofEntries` (в `Map.of` не больше 10 пар), `_checks.choice` для текстов
    из списка, тест подсказок берёт функции `mc.player` из манифеста.
 4. ✅ `player.set_weather` + блоки «моя погода ⟨дождь ▼⟩», «обычная погода» (2026-12-04).
-5. ⬜ `Items.java`, `FORBIDDEN_ITEMS`, `MAX_ITEM_COUNT`, коды `unknown_item` / `forbidden_item`,
-   `shared/items.js` и блок «предмет ▼».
-6. ⬜ `player.give` + блок.
+5. ✅ `Items.java`, `FORBIDDEN_ITEMS`, `MAX_ITEM_COUNT`, коды `unknown_item` / `forbidden_item`,
+   `shared/items.js` и блоки «предмет ▼», «предмет по id» (в «Мире», рядом с материалами) (2026-12-04).
+6. ✅ `player.give` + блок «дать мне N шт. ⟨предмет⟩» — одним коммитом с п. 5: без команды предметы
+   нечем проверить. Тест следит, чтобы список `items.js` не пересекался с `forbidden-items`.
 7. ⬜ `world.drop_item` + блок.
 8. ⬜ `player.clear_inventory` + блоки.
 9. ⬜ `player.get_inventory` + блок «сколько у меня».

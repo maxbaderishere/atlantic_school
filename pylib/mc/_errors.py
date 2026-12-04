@@ -8,6 +8,7 @@ an unknown one becomes a plain ``MinecraftError`` that keeps the code.
 """
 
 from mc.errors import (
+    ForbiddenItemError,
     MinecraftError,
     NotFoundError,
     OutOfWorldError,
@@ -16,6 +17,7 @@ from mc.errors import (
     SignedOutError,
     UnknownBlockError,
     UnknownEntityError,
+    UnknownItemError,
     WrongTypeError,
     WrongValueError,
 )
@@ -44,6 +46,8 @@ STUDENT_ERRORS: dict[str, type[MinecraftError]] = {
     "too_many_blocks": WrongValueError,
     "unknown_block": UnknownBlockError,
     "unknown_entity": UnknownEntityError,
+    "unknown_item": UnknownItemError,
+    "forbidden_item": ForbiddenItemError,
     "out_of_world": OutOfWorldError,
     "out_of_workspace": OutOfWorldError,
     "world_not_found": NotFoundError,

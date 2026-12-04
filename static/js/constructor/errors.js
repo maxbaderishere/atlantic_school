@@ -58,6 +58,22 @@ export const EXPLANATIONS = Object.freeze([
     },
   },
   {
+    id: "unknown_item",
+    when: byCode("unknown_item"),
+    text: {
+      ru: "Minecraft не знает такой предмет, или его нельзя взять в руки, как воду. Проверь id в блоке «предмет по id», например spyglass.",
+      "pt-br": "O Minecraft não conhece esse item, ou não dá para segurá-lo, como a água. Confira o id em «item por id», por exemplo spyglass.",
+    },
+  },
+  {
+    id: "forbidden_item",
+    when: byCode("forbidden_item"),
+    text: {
+      ru: "Этот предмет нельзя получить кодом: командные блоки, порталы и яйца призыва запрещены. Выбери другой.",
+      "pt-br": "Esse item não pode ser obtido por código: blocos de comando, portais e ovos de geração são proibidos. Escolha outro.",
+    },
+  },
+  {
     id: "out_of_world",
     when: byCode("out_of_world"),
     text: {

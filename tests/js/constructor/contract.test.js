@@ -12,6 +12,7 @@ import { LOCALES } from "../../../static/js/shared/locale.js";
 import { BLOCKS } from "../../../static/js/constructor/registry.js";
 import { buildToolbox } from "../../../static/js/constructor/toolbox.js";
 import { BLOCKLY_VERSION } from "../../../static/js/config.js";
+import { ITEMS } from "../../../static/js/shared/items.js";
 import { MATERIALS } from "../../../static/js/shared/materials.js";
 import { Blockly, pythonGenerator, typesIn } from "./harness.js";
 
@@ -139,15 +140,25 @@ test("the toolbox only lists defined blocks, in every language", () => {
   }
 });
 
-test("materials have short ids and names in every language", () => {
-  const ids = MATERIALS.map((material) => material.id);
-  assert.equal(new Set(ids).size, ids.length, "duplicate ids");
-  for (const material of MATERIALS) {
-    assert.match(material.id, /^[a-z0-9_]+$/);
-    for (const locale of LOCALES) {
-      assert.ok(material.name[locale], `${material.id}: no name in ${locale}`);
+for (const [name, list] of [["materials", MATERIALS], ["items", ITEMS]]) {
+  test(`${name} have short ids and names in every language`, () => {
+    const ids = list.map((entry) => entry.id);
+    assert.equal(new Set(ids).size, ids.length, "duplicate ids");
+    for (const entry of list) {
+      assert.match(entry.id, /^[a-z0-9_]+$/);
+      for (const locale of LOCALES) {
+        assert.ok(entry.name[locale], `${entry.id}: no name in ${locale}`);
+      }
     }
-  }
+  });
+}
+
+test("no item of the list is forbidden by the plugin's default FORBIDDEN_ITEMS", () => {
+  const config = readFileSync(path.join(ROOT, "plugin/src/main/resources/config.yml"), "utf-8");
+  const forbidden = /^forbidden-items:\r?\n((?:  - .+\r?\n)+)/m.exec(config)[1].match(/[a-z0-9_]+/g);
+  assert.ok(forbidden.includes("command_block"), "the list was read");
+  const refused = ITEMS.filter((item) => forbidden.includes(item.id) || item.id.endsWith("_spawn_egg"));
+  assert.deepEqual(refused, []);
 });
 
 test("the tests use the Blockly version the page loads", () => {

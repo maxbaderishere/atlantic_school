@@ -123,6 +123,9 @@ async def test_a_client_cannot_choose_the_player(
     {"type": "player", "name": "set_time", "args": {"time": 24000}},
     {"type": "player", "name": "set_time", "args": {"time": -1}},
     {"type": "player", "name": "set_weather", "args": {"weather": "thunder"}},
+    {"type": "player", "name": "give", "args": {"item": "diamond", "count": 0}},
+    {"type": "player", "name": "give", "args": {"item": "diamond", "count": 65}},
+    {"type": "player", "name": "give", "args": {"item": ""}},
 ])
 async def test_refuses_invalid_commands(
     client: AsyncClient, auth: dict[str, str], plugin: FakePlugin, command: dict,
@@ -138,6 +141,7 @@ async def test_refuses_invalid_commands(
 
 @pytest.mark.parametrize(("code", "status"), [
     ("unknown_block", 400),
+    ("forbidden_item", 400),
     ("out_of_workspace", 400),
     ("player_not_found", 404),
     ("bad_request", 502),

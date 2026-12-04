@@ -208,6 +208,31 @@ def test_set_weather_refuses_thunder_before_sending(mc: types.ModuleType) -> Non
     assert FakeXhr.sent == []
 
 
+def test_give_sends_the_item_and_a_whole_count(mc: types.ModuleType) -> None:
+    FakeXhr.script = [("/api/execute", 200, ok({"player": "Steve", "dropped": 0}), {})] * 2
+
+    mc.give("diamond")
+    mc.give("bread", 7 / 2)
+
+    assert [json.loads(sent["body"])["args"] for sent in FakeXhr.sent] == [
+        {"item": "diamond", "count": 1}, {"item": "bread", "count": 3},
+    ]
+
+
+@pytest.mark.parametrize(("code", "kind"), [
+    ("unknown_item", "UnknownItemError"),
+    ("forbidden_item", "ForbiddenItemError"),
+])
+def test_give_raises_the_item_errors(mc: types.ModuleType, code: str, kind: str) -> None:
+    FakeXhr.script = [("/api/execute", 400, {"ok": False, "error": "No", "data": {"code": code}}, {})]
+
+    with pytest.raises(getattr(mc.errors, kind)) as caught:
+        mc.give("command_block")
+
+    assert caught.value.code == code
+    assert isinstance(caught.value, mc.errors.WrongValueError)
+
+
 def test_get_block_returns_the_short_id(mc: types.ModuleType) -> None:
     FakeXhr.script = [
         ("/api/execute", 200, ok({"block": "minecraft:grass_block"}), {}),

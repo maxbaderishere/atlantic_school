@@ -2,7 +2,14 @@
 
 from typing import Literal
 
-from app.schemas.args.player import MessageArgs, PositionArgs, SetTimeArgs, SetWeatherArgs, TeleportArgs
+from app.schemas.args.player import (
+    GiveArgs,
+    MessageArgs,
+    PositionArgs,
+    SetTimeArgs,
+    SetWeatherArgs,
+    TeleportArgs,
+)
 from app.schemas.commands.base import BaseCommand
 
 
@@ -49,3 +56,10 @@ class SetWeather(BasePlayerCommand):
 
     name: Literal["set_weather"]
     args: SetWeatherArgs
+
+
+class Give(BasePlayerCommand):
+    """Put items into the caller's inventory; what does not fit drops at their feet."""
+
+    name: Literal["give"]
+    args: GiveArgs

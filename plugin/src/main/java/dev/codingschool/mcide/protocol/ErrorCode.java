@@ -14,6 +14,10 @@ public enum ErrorCode {
     UNKNOWN_BLOCK,
     /** The entity id cannot be parsed or the entity may not be spawned. */
     UNKNOWN_ENTITY,
+    /** The item id cannot be parsed or names something that is not an item, such as {@code water}. */
+    UNKNOWN_ITEM,
+    /** The item may not be given to a student or dropped by code ({@code FORBIDDEN_ITEMS}, spawn eggs). */
+    FORBIDDEN_ITEM,
     /** No world with this name. */
     WORLD_NOT_FOUND,
     /** The y coordinate is outside the world's height limits. */

@@ -18,6 +18,8 @@ PluginErrorCode = Literal[
     "unknown_action",
     "unknown_block",
     "unknown_entity",
+    "unknown_item",
+    "forbidden_item",
     "world_not_found",
     "out_of_world",
     "player_not_found",

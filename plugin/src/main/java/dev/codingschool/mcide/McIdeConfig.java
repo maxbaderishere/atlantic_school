@@ -20,6 +20,8 @@ import org.bukkit.configuration.file.FileConfiguration;
  * @param maxMessageLength     longest text {@code player.message} accepts
  * @param maxEntityNameLength  longest mob name {@code world.spawn_entity} accepts
  * @param forbiddenEntities    entity ids {@code world.spawn_entity} refuses, as {@code minecraft:wither}
+ * @param maxItemCount         most items {@code player.give} and {@code world.drop_item} hand out in one request
+ * @param forbiddenItems       item ids no command hands out, as {@code minecraft:command_block}
  * @param maxQueueSize         most requests of one user waiting or running at once
  * @param maxBlocksPerTick     blocks all users' tasks together may read or change in one tick
  * @param blocksPerTurn        blocks one user's task may use before the next user's turn
@@ -32,6 +34,8 @@ public record McIdeConfig(
         int maxMessageLength,
         int maxEntityNameLength,
         Set<NamespacedKey> forbiddenEntities,
+        int maxItemCount,
+        Set<NamespacedKey> forbiddenItems,
         int maxQueueSize,
         int maxBlocksPerTick,
         int blocksPerTurn) {
@@ -45,7 +49,9 @@ public record McIdeConfig(
                 positiveInt(yml, "MAX_FILL_BLOCKS", "max-fill-blocks"),
                 positiveInt(yml, "MAX_MESSAGE_LENGTH", "max-message-length"),
                 positiveInt(yml, "MAX_ENTITY_NAME_LENGTH", "max-entity-name-length"),
-                entities(yml, "FORBIDDEN_ENTITIES", "forbidden-entities"),
+                keys(yml, "FORBIDDEN_ENTITIES", "forbidden-entities"),
+                positiveInt(yml, "MAX_ITEM_COUNT", "max-item-count"),
+                keys(yml, "FORBIDDEN_ITEMS", "forbidden-items"),
                 positiveInt(yml, "MAX_QUEUE_SIZE", "max-queue-size"),
                 positiveInt(yml, "MAX_BLOCKS_PER_TICK", "max-blocks-per-tick"),
                 positiveInt(yml, "BLOCKS_PER_TURN", "blocks-per-turn"));
@@ -77,7 +83,7 @@ public record McIdeConfig(
     }
 
     /** A comma-separated list in the variable ({@code none} for an empty list), or a YAML list in the file. */
-    private static Set<NamespacedKey> entities(FileConfiguration yml, String env, String key) {
+    private static Set<NamespacedKey> keys(FileConfiguration yml, String env, String key) {
         String value = System.getenv(env);
         if (value != null && value.strip().equalsIgnoreCase("none")) {
             return Set.of();
@@ -91,7 +97,7 @@ public record McIdeConfig(
                 .map(id -> {
                     NamespacedKey parsed = NamespacedKey.fromString(id.toLowerCase(Locale.ROOT));
                     if (parsed == null) {
-                        throw new IllegalArgumentException("'" + key + "' (" + env + "): bad entity id '" + id + "'");
+                        throw new IllegalArgumentException("'" + key + "' (" + env + "): bad id '" + id + "'");
                     }
                     return parsed;
                 })

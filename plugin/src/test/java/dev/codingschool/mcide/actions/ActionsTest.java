@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import dev.codingschool.mcide.actions.player.PlayerGiveAction;
 import dev.codingschool.mcide.actions.player.PlayerMessageAction;
 import dev.codingschool.mcide.actions.player.PlayerPositionAction;
 import dev.codingschool.mcide.actions.player.PlayerSetTimeAction;
@@ -300,5 +301,51 @@ class ActionsTest {
 
         assertEquals(ErrorCode.BAD_REQUEST,
                 failure(new PlayerSetWeatherAction(), args("{\"player\": \"Steve\", \"weather\": \"thunder\"}")));
+    }
+
+    private static Items items() {
+        return new Items(Set.of(NamespacedKey.minecraft("command_block")), 64);
+    }
+
+    @Test
+    void giveFillsTheInventoryInStacksOfTheItemsOwnSize() throws ActionException {
+        PlayerMock steve = server.addPlayer("Steve");
+
+        JsonObject result = run(new PlayerGiveAction(items()),
+                args("{\"player\": \"Steve\", \"item\": \"Minecraft:Ender_Pearl\", \"count\": 40}"));
+
+        assertEquals("minecraft:ender_pearl", result.get("item").getAsString());
+        assertEquals(40, result.get("count").getAsInt());
+        assertEquals(0, result.get("dropped").getAsInt());
+        assertTrue(steve.getInventory().contains(Material.ENDER_PEARL, 40));
+        assertEquals(16, steve.getInventory().getItem(0).getAmount());
+    }
+
+    @Test
+    void giveDropsWhatDoesNotFitAtThePlayersFeet() throws ActionException {
+        PlayerMock steve = server.addPlayer("Steve");
+        steve.teleport(new Location(world, 0, 10, 0));
+        for (int slot = 0; slot < steve.getInventory().getSize(); slot++) {
+            steve.getInventory().setItem(slot, new org.bukkit.inventory.ItemStack(Material.STONE, 64));
+        }
+
+        JsonObject result = run(new PlayerGiveAction(items()), args("{\"player\": \"Steve\", \"item\": \"diamond\", \"count\": 3}"));
+
+        assertEquals(3, result.get("dropped").getAsInt());
+        assertEquals(1, world.getEntitiesByClass(org.bukkit.entity.Item.class).size());
+    }
+
+    @Test
+    void giveRefusesUnknownForbiddenAndTooManyItems() {
+        server.addPlayer("Steve");
+        PlayerGiveAction give = new PlayerGiveAction(items());
+
+        assertEquals(ErrorCode.UNKNOWN_ITEM, failure(give, args("{\"player\": \"Steve\", \"item\": \"diamnod\"}")));
+        assertEquals(ErrorCode.UNKNOWN_ITEM, failure(give, args("{\"player\": \"Steve\", \"item\": \"water\"}")));
+        assertEquals(ErrorCode.UNKNOWN_ITEM, failure(give, args("{\"player\": \"Steve\", \"item\": \"air\"}")));
+        assertEquals(ErrorCode.FORBIDDEN_ITEM, failure(give, args("{\"player\": \"Steve\", \"item\": \"command_block\"}")));
+        assertEquals(ErrorCode.FORBIDDEN_ITEM, failure(give, args("{\"player\": \"Steve\", \"item\": \"zombie_spawn_egg\"}")));
+        assertEquals(ErrorCode.BAD_REQUEST, failure(give, args("{\"player\": \"Steve\", \"item\": \"stone\", \"count\": 65}")));
+        assertEquals(ErrorCode.BAD_REQUEST, failure(give, args("{\"player\": \"Steve\", \"item\": \"stone\", \"count\": 0}")));
     }
 }

@@ -109,6 +109,8 @@
                   "unknown_action",
                   "unknown_block",
                   "unknown_entity",
+                  "unknown_item",
+                  "forbidden_item",
                   "world_not_found",
                   "out_of_world",
                   "player_not_found",
@@ -335,6 +337,54 @@
           "z"
         ],
         "title": "GetBlockArgs",
+        "type": "object"
+      },
+      "Give": {
+        "description": "Put items into the caller's inventory; what does not fit drops at their feet.",
+        "properties": {
+          "args": {
+            "$ref": "#/components/schemas/GiveArgs"
+          },
+          "name": {
+            "const": "give",
+            "title": "Name",
+            "type": "string"
+          },
+          "type": {
+            "const": "player",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "name",
+          "args"
+        ],
+        "title": "Give",
+        "type": "object"
+      },
+      "GiveArgs": {
+        "additionalProperties": false,
+        "description": "Arguments for giving items to the caller (``player.give``), like ``/give``.\n\nWhat does not fit into the inventory drops at the player's feet. The\nplugin refuses the items of ``FORBIDDEN_ITEMS`` and every spawn egg.\n\nAttributes:\n    item: Item id, for example ``diamond`` or ``minecraft:oak_log``.\n    count: How many, from 1 to ``MAX_ITEM_COUNT``.",
+        "properties": {
+          "count": {
+            "default": 1,
+            "maximum": 64.0,
+            "minimum": 1.0,
+            "title": "Count",
+            "type": "integer"
+          },
+          "item": {
+            "minLength": 1,
+            "title": "Item",
+            "type": "string"
+          }
+        },
+        "required": [
+          "item"
+        ],
+        "title": "GiveArgs",
         "type": "object"
       },
       "McConstructorProjectData": {
@@ -1400,6 +1450,18 @@
           "content": {
             "application/json": {
               "examples": {
+                "player.give": {
+                  "description": "Как /give: что не влезло в инвентарь, падает под ноги. count от 1 до MAX_ITEM_COUNT (64). Командные и служебные блоки, порталы, яйца призыва нельзя: forbidden_item.",
+                  "summary": "player.give: дать себе предметы",
+                  "value": {
+                    "args": {
+                      "count": 5,
+                      "item": "diamond"
+                    },
+                    "name": "give",
+                    "type": "player"
+                  }
+                },
                 "player.message": {
                   "description": "Видит только сам игрок. Коды § удаляются, переводы строк становятся пробелами.",
                   "summary": "player.message: сообщение моему игроку",
@@ -1614,6 +1676,7 @@
                   {
                     "discriminator": {
                       "mapping": {
+                        "give": "#/components/schemas/Give",
                         "message": "#/components/schemas/Message",
                         "position": "#/components/schemas/Position",
                         "set_time": "#/components/schemas/SetTime",
@@ -1637,6 +1700,9 @@
                       },
                       {
                         "$ref": "#/components/schemas/SetWeather"
+                      },
+                      {
+                        "$ref": "#/components/schemas/Give"
                       }
                     ]
                   }

@@ -53,7 +53,7 @@
   - **Таски:** `Action.start(Args)` возвращает `tasks/Task`, а `Task.step(Budget)` делает работу частями.
   - **Очереди:** `tasks/TaskScheduler` каждый тик обходит очереди учеников по кругу (round robin). Бюджеты: `max-blocks-per-tick` (4096) на тик и `blocks-per-turn` (512) на ход. Лимит `max-queue-size` (8) → `queue_full`. Большой `world.fill` растягивается на несколько тиков.
   - Геттеры называются `world.get_block` и `player.position` (по решению Максима имена остаются нашими).
-  - Действия: `world.place`, `world.fill`, `world.get_block`, `world.spawn_entity`, `player.position`, `player.teleport`, `player.message`, `player.set_time`, `player.set_weather` (`actions/ActionRegistry.java`).
+  - Действия: `world.place`, `world.fill`, `world.get_block`, `world.spawn_entity`, `player.position`, `player.teleport`, `player.message`, `player.set_time`, `player.set_weather`, `player.give` (`actions/ActionRegistry.java`).
 - ✅ **Бэкенд на FastAPI.** Путь «диспетчер → сервис → плагин» и асинхронность совпадают с планом. Имена отличаются от плана, и по решению Максима они остаются нашими:
   - Ручка называется `POST /api/execute` (`app/routers/commands_router.py`), тело `{"type", "name", "args"}`. Pydantic выбирает модель по дискриминаторам `type`, затем `name` (`app/schemas/commands/__init__.py`).
   - Команды называются как действия плагина: `world.place|fill|get_block|spawn_entity`, `player.position|teleport|message`. `setCuboid` и `placeBlock` нигде нет.
@@ -74,7 +74,7 @@
   - 🟡 «Где строить» пока не ограничено: все в одном мире (Q10), а ограничение плотом заложено в `Workspace`.
 - ✅ ~~Rate limit — пустая заглушка~~ (2026-12-03). Rate limit ограничивает **размер очереди пользователя** и хранит её в Redis: `RedisQueueLimiter`, sorted set `mcide:queue:<id>`, `MAX_QUEUE_SIZE=8`. Сверх лимита — 429 + `Retry-After`. Модуль `mc` ждёт и повторяет. Если Redis лежит, команда проходит: тот же лимит держит плагин. Заглушка `app/middleware/rate_limit.py` удалена.
 - ⚠ Порт 25565 опубликован наружу (`docker-compose.yml`), что расходится с 2.1 («без открытого порта»). **Решение Максима: пока пропускаем.** RCON включён, хотя API им больше не пользуется (`.env.example`), опубликован только на `127.0.0.1`.
-- Лимиты для учеников берутся из `.env` и одинаково проверяются API и плагином. `MAX_MESSAGE_LENGTH`, `MAX_ENTITY_NAME_LENGTH` и `MAX_QUEUE_SIZE` есть у обоих (`app/config.py` `Limits`, `plugin/.../McIdeConfig.java`). `MAX_FILL_BLOCKS`, `FORBIDDEN_ENTITIES`, `MAX_BLOCKS_PER_TICK` и `BLOCKS_PER_TURN` — только у плагина. Синхронизация ручная, через переменные окружения, а не через схему.
+- Лимиты для учеников берутся из `.env` и одинаково проверяются API и плагином. `MAX_MESSAGE_LENGTH`, `MAX_ENTITY_NAME_LENGTH` и `MAX_QUEUE_SIZE` есть у обоих (`app/config.py` `Limits`, `plugin/.../McIdeConfig.java`). `MAX_ITEM_COUNT` тоже у обоих. `MAX_FILL_BLOCKS`, `FORBIDDEN_ENTITIES`, `FORBIDDEN_ITEMS`, `MAX_BLOCKS_PER_TICK` и `BLOCKS_PER_TURN` — только у плагина. Синхронизация ручная, через переменные окружения, а не через схему.
 - Текст, который видят игроки, очищается от `§`-кодов и управляющих символов одинаково с двух сторон (`app/schemas/args/text.py` ↔ `actions/Texts.java`). Спавнить можно только живых мобов, Wither и Ender Dragon запрещены по умолчанию.
 
 **Протокол и ошибки**
@@ -298,7 +298,7 @@
 - ✅ `Cache-Control: no-cache` на страницы и `/static` (2026-12-04): браузер перепроверяет файлы по ETag и не смешивает старые модули с новыми
 
 **Расширение**
-- 🟡 ✅ Категории по смыслу (События / Игрок / Мир / Прочее), ✅ «ждать пока», ✅ `player.set_time`, ✅ `player.set_weather` (2026-12-04); ⬜ новые команды `world.drop_item|particle`, `player.set_time|set_weather|give|clear_inventory|get_inventory|get_xp|add_xp|effect|clear_effects` (время и погода — только для самого ученика) с блоками — план `docs/PLAN_constructor_blocks.md` (2026-12-04)
+- 🟡 ✅ Категории по смыслу (События / Игрок / Мир / Прочее), ✅ «ждать пока», ✅ `player.set_time`, ✅ `player.set_weather`, ✅ `player.give` с запретом предметов (2026-12-04); ⬜ новые команды `world.drop_item|particle`, `player.set_time|set_weather|give|clear_inventory|get_inventory|get_xp|add_xp|effect|clear_effects` (время и погода — только для самого ученика) с блоками — план `docs/PLAN_constructor_blocks.md` (2026-12-04)
 - ⬜ Функции (procedures)
 - ✅ Ошибка Python на блоке (`setWarningText`): по строке `main.py` через карту строк, а не через подсветку (2026-12-04)
 

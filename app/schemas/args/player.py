@@ -79,3 +79,18 @@ class SetWeatherArgs(BasePlayerArg):
     """
 
     weather: Literal["clear", "rain"] | None = None
+
+
+class GiveArgs(BasePlayerArg):
+    """Arguments for giving items to the caller (``player.give``), like ``/give``.
+
+    What does not fit into the inventory drops at the player's feet. The
+    plugin refuses the items of ``FORBIDDEN_ITEMS`` and every spawn egg.
+
+    Attributes:
+        item: Item id, for example ``diamond`` or ``minecraft:oak_log``.
+        count: How many, from 1 to ``MAX_ITEM_COUNT``.
+    """
+
+    item: str = Field(min_length=1)
+    count: int = Field(default=1, ge=1, le=limits.max_item_count)

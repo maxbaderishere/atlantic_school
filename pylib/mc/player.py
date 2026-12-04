@@ -4,12 +4,12 @@ Thin wrappers over ``execute("player", <name>, args)``; names do not shadow buil
 Which player is yours the server knows from the IDE sign-in, so no function takes a nick.
 """
 
-from mc._checks import choice, whole
+from mc._checks import choice, text, whole
 from mc._client import execute
 from mc.models import Pos, PosUnpacked
 
 __all__: list[str] = [
-    "get_player_pos", "message", "reset_time", "reset_weather", "set_time", "set_weather", "teleport",
+    "get_player_pos", "give", "message", "reset_time", "reset_weather", "set_time", "set_weather", "teleport",
 ]
 
 TICKS_PER_DAY = 24_000
@@ -93,3 +93,16 @@ def set_weather(weather: str) -> None:
 def reset_weather() -> None:
     """Show you the world's weather again, after ``set_weather``."""
     execute("player", "set_weather", {})
+
+
+def give(item: str, count: float = 1) -> None:
+    """Put items into your inventory; what does not fit drops at your feet.
+
+    Command blocks, portals, spawn eggs and the like cannot be given:
+    ``ForbiddenItemError``.
+
+    Args:
+        item: Item id, e.g. ``"diamond"``, ``"bread"`` or a block such as ``"oak_log"``.
+        count: How many, from 1 to 64; rounded down to a whole number.
+    """
+    execute("player", "give", {"item": text(item, "item"), "count": whole(count, "count")})

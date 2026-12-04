@@ -24,6 +24,37 @@ forbidden-entities:
   - wither
   - ender_dragon
 
+# Most items player.give and world.drop_item hand out in one request, a stack (MAX_ITEM_COUNT).
+max-item-count: 64
+
+# Items no command hands out (FORBIDDEN_ITEMS, comma-separated; none allows all): command and
+# technical blocks, portals, unbreakable blocks of world generation. Spawn eggs are always refused:
+# mobs come from code (world.spawn_entity). Ids that are not items, such as nether_portal, are
+# refused anyway; they are listed in case a later Minecraft makes them items.
+forbidden-items:
+  - command_block
+  - chain_command_block
+  - repeating_command_block
+  - command_block_minecart
+  - structure_block
+  - structure_void
+  - jigsaw
+  - barrier
+  - light
+  - debug_stick
+  - knowledge_book
+  - petrified_oak_slab
+  - nether_portal
+  - end_portal
+  - end_gateway
+  - end_portal_frame
+  - ender_eye
+  - bedrock
+  - reinforced_deepslate
+  - spawner
+  - trial_spawner
+  - vault
+
 # Most requests of one user waiting or running at once; the next one gets queue_full (MAX_QUEUE_SIZE).
 # The API checks the same limit first and answers 429.
 max-queue-size: 8

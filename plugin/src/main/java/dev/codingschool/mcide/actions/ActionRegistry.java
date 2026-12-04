@@ -1,6 +1,7 @@
 package dev.codingschool.mcide.actions;
 
 import dev.codingschool.mcide.McIdeConfig;
+import dev.codingschool.mcide.actions.player.PlayerGiveAction;
 import dev.codingschool.mcide.actions.player.PlayerMessageAction;
 import dev.codingschool.mcide.actions.player.PlayerPositionAction;
 import dev.codingschool.mcide.actions.player.PlayerSetTimeAction;
@@ -26,6 +27,7 @@ public final class ActionRegistry {
 
     /** The actions the plugin ships with. To add one, write an {@link Action} and register it here. */
     public static ActionRegistry defaults(McIdeConfig config) {
+        Items items = new Items(config.forbiddenItems(), config.maxItemCount());
         return new ActionRegistry(Map.ofEntries(
                 Map.entry("world.place", new PlaceAction()),
                 Map.entry("world.fill", new FillAction(config.maxFillBlocks())),
@@ -36,7 +38,8 @@ public final class ActionRegistry {
                 Map.entry("player.teleport", new PlayerTeleportAction()),
                 Map.entry("player.message", new PlayerMessageAction(config.maxMessageLength())),
                 Map.entry("player.set_time", new PlayerSetTimeAction()),
-                Map.entry("player.set_weather", new PlayerSetWeatherAction())
+                Map.entry("player.set_weather", new PlayerSetWeatherAction()),
+                Map.entry("player.give", new PlayerGiveAction(items))
         ));
     }
 

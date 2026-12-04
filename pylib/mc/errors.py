@@ -12,6 +12,7 @@ is internal (``mc._errors.MCError``, by code) and is turned into one of these at
 """
 
 __all__ = [
+    "ForbiddenItemError",
     "MinecraftError",
     "NotFoundError",
     "OutOfWorldError",
@@ -20,6 +21,7 @@ __all__ = [
     "SignedOutError",
     "UnknownBlockError",
     "UnknownEntityError",
+    "UnknownItemError",
     "WrongTypeError",
     "WrongValueError",
 ]
@@ -61,6 +63,18 @@ class UnknownBlockError(WrongValueError):
 
 class UnknownEntityError(WrongValueError):
     """There is no entity with this id, such as ``"pigg"``. Code: ``"unknown_entity"``."""
+
+
+class UnknownItemError(WrongValueError):
+    """There is no item with this id, such as ``"diamnod"``, or it is a block you cannot hold,
+    such as ``"water"``. Code: ``"unknown_item"``.
+    """
+
+
+class ForbiddenItemError(WrongValueError):
+    """Code may not hand out this item: command blocks, portals, spawn eggs and the like.
+    Code: ``"forbidden_item"``.
+    """
 
 
 class OutOfWorldError(MinecraftError):
