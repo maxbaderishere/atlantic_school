@@ -29,7 +29,7 @@ class McClient:
     request after the connection breaks.
     """
 
-    def __init__(self, url: str, token: str, timeout: float = 10.0) -> None:
+    def __init__(self, url: str, token: str, timeout: float = 5.0) -> None:
         """Store the connection settings; nothing is connected yet.
 
         Args:

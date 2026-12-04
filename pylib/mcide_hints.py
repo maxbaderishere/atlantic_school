@@ -52,7 +52,8 @@ class Hints:
         # mc is found where Python finds it: in Pyodide that is the cwd, which is "" on sys.path,
         # and Jedi skips such an entry; so its folder is given whole
         spec = importlib.util.find_spec("mc")
-        mc_parent = [str(Path(next(iter(spec.submodule_search_locations))).parent)] if spec else []
+        locations = spec.submodule_search_locations if spec else None
+        mc_parent = [str(Path(next(iter(locations))).parent)] if locations else []
         self._project = jedi.Project(path=str(self._dir), added_sys_path=mc_parent)
         self._environment = InterpreterEnvironment()
         self._public = public_names()

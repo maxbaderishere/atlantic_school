@@ -7,12 +7,13 @@ every example is a valid command and every command has an example.
 
 import json
 from pathlib import Path
-from typing import Any
+
+from fastapi.openapi.models import Example
 
 EXAMPLES_FILE = Path(__file__).with_name("command_examples.json")
 
 
-def load_command_examples() -> dict[str, dict[str, Any]]:
+def load_command_examples() -> dict[str, Example]:
     """Read the command examples.
 
     Returns:

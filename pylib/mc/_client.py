@@ -174,7 +174,8 @@ def _error(result: dict[str, Any], status: int) -> MCError:
         The ``MCError``, with the server's ``data.code`` or one derived from the status.
     """
     message = str(result.get("error") or "Command failed")
-    data = result.get("data") if isinstance(result.get("data"), dict) else {}
+    raw = result.get("data")
+    data: dict[str, Any] = raw if isinstance(raw, dict) else {}
     code = data.get("code") or _STATUS_CODES.get(status)
     errors = data.get("errors")
     if not errors:
