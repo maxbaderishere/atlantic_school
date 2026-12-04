@@ -21,7 +21,8 @@
   (`monaco.languages.register*Provider`) нет.
 - Проект из нескольких файлов: по модели Monaco на файл, `Uri.file(name)`.
 - Python выполняется в `static/js/worker/py-worker.js` (Pyodide 314.0.8 = Python 3.14). Перед кодом
-  ученика выполняется `from mc import *`, поэтому ученик не пишет импорты.
+  ученика выполняется только `import mc` (решение Максима, 2026-12-04): ученик пишет
+  `mc.world.place(...)` или импортирует имена сам. Стартовый код — `mc.player.message("Hello, world!")`.
 - `pylib/mc` полностью типизирован, docstring-и в Google style на английском. Ученику английский
   не подходит.
 
@@ -109,6 +110,10 @@ Jedi работает не в `py-worker.js`, а в своём `static/js/worker
    `mc.fill(...)` работает). Учитываются имена ученика: `from mc import world as w`,
    `import mc.world as w`, `import mc as m`. Подсказка сигнатуры и описание при наведении тоже
    идут по дереву: `mc.player.place(` — не `place` из `world`.
+8. ✅ **Прелюдия — только `import mc`.** Голые `place`, `fill`… появляются в меню, подсказке
+   параметров и при наведении только после импорта в файле: `from mc.world import place, fill as f`,
+   `from mc.player import *`, `from mc import *`. Шаблоны пишут `mc.world.place` и
+   `except mc.MCError`.
 
 Ограничение статики: после точки у переменной (`wall.`, `get_player_pos().`) меню пустое — тип
 знает только Jedi. Известны только `mc.`, `Pos.`, `MCError.`.
@@ -117,7 +122,7 @@ Jedi работает не в `py-worker.js`, а в своём `static/js/worker
 1. **Python-обёртка** `pylib/ide/` (отдельно от `mc`, в `mc.zip` не входит; своя `static/ide.zip`):
    `complete(files, path, line, col)`, `signatures(...)`, `hover(...)` поверх `jedi.Project` и
    `jedi.Script`. Файлы ученика кладутся в виртуальную ФС воркера, поэтому работает
-   `from house import build`. Скрытая строка `from mc import *` в начале каждого файла (как в
+   `from house import build`. Скрытая строка `import mc` в начале каждого файла (как прелюдия
    `py-worker`), со сдвигом номеров строк. Фильтр служебных имён. pytest на настоящем Jedi
    (`jedi` в dev-зависимостях `uv`): `pos.` → `x, y, z, unpack`, `"abc".up` → `upper`, свой класс,
    импорт из соседнего файла.

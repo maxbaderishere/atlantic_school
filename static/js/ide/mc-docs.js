@@ -35,7 +35,7 @@ export const MC_DOCS = Object.freeze({
       },
     },
     get_player_pos: {
-      summary: "Где стоит твой игрок и куда смотрит. Пиши так: x, y, z, yaw, pitch = get_player_pos()",
+      summary: "Где стоит твой игрок и куда смотрит. Пиши так: x, y, z, yaw, pitch = mc.player.get_player_pos()",
     },
     message: {
       summary: "Пишет сообщение в чат. Его видишь только ты.",
@@ -104,7 +104,7 @@ export const MC_DOCS = Object.freeze({
       },
     },
     get_player_pos: {
-      summary: "Onde está o seu jogador e para onde ele olha. Escreva assim: x, y, z, yaw, pitch = get_player_pos()",
+      summary: "Onde está o seu jogador e para onde ele olha. Escreva assim: x, y, z, yaw, pitch = mc.player.get_player_pos()",
     },
     message: {
       summary: "Escreve uma mensagem no chat. Só você vê.",
@@ -159,7 +159,7 @@ export const MC_DOCS = Object.freeze({
  */
 export const MC_MODULE_DOCS = Object.freeze({
   ru: {
-    mc: "Модуль Minecraft. Его функции уже доступны без import: place, fill, teleport…",
+    mc: "Модуль Minecraft, он уже подключён: mc.world.place(...), mc.player.message(...). Поставь точку после mc, чтобы увидеть, что в нём есть.",
     errors: "Ошибки Minecraft.",
     models: "Значения, которые возвращают функции.",
     player: "Твой игрок: где он, телепорт, сообщения в чат.",
@@ -167,7 +167,7 @@ export const MC_MODULE_DOCS = Object.freeze({
     world: "Мир: блоки и существа.",
   },
   "pt-br": {
-    mc: "Módulo do Minecraft. As funções dele já funcionam sem import: place, fill, teleport…",
+    mc: "Módulo do Minecraft, já está ligado: mc.world.place(...), mc.player.message(...). Ponha um ponto depois de mc para ver o que tem nele.",
     errors: "Erros do Minecraft.",
     models: "Valores que as funções devolvem.",
     player: "O seu jogador: onde ele está, teleporte, mensagens no chat.",
@@ -260,10 +260,10 @@ export const SNIPPETS = Object.freeze({
   if: { prefix: "if", body: "if ${1:condition}:\n    ${0:pass}" },
   ifElse: { prefix: "if", body: "if ${1:condition}:\n    ${2:pass}\nelse:\n    ${0:pass}" },
   def: { prefix: "def", body: "def ${1:name}(${2}):\n    ${0:pass}" },
-  tryExcept: { prefix: "try", body: "try:\n    ${1:pass}\nexcept MCError as error:\n    ${0:print(error)}" },
+  tryExcept: { prefix: "try", body: "try:\n    ${1:pass}\nexcept mc.MCError as error:\n    ${0:print(error)}" },
   wall: {
     prefix: "wall",
-    body: "for ${1:x} in range(${2:10}):\n    for ${3:y} in range(${4:5}):\n        place(${1:x}, ${3:y} + 64, 0, \"${5:stone}\")",
+    body: "for ${1:x} in range(${2:10}):\n    for ${3:y} in range(${4:5}):\n        mc.world.place(${1:x}, ${3:y} + 64, 0, \"${5:stone}\")",
   },
 });
 

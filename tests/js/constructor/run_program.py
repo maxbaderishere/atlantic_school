@@ -30,7 +30,7 @@ import types
 from typing import Any
 
 ENTRY = "main.py"
-PRELUDE = "import mc\nfrom mc import *\n"
+PRELUDE = "import mc\n"
 
 
 class Stopped(BaseException):

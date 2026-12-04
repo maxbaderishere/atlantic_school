@@ -4,6 +4,7 @@
 // Only blocks stacked under an entry block ("when run") become code; blocks lying apart are
 // left out (the page also greys them out). The scripts run side by side, as in Scratch:
 //
+//     from mc import *
 //     from mc._scripts import pause, run_scripts
 //
 //     def script():
@@ -36,7 +37,8 @@ const INDENT = "    ";
 
 /** Names the program uses besides `mc`'s functions: students' variables never take them. */
 const RUNTIME_NAMES = ["pause", "run_scripts", "mc"];
-const RUNTIME_IMPORT = "from mc._scripts import pause, run_scripts";
+/** The worker's prelude imports only `mc`: block generators call its names bare, so import them. */
+const RUNTIME_IMPORT = "from mc import *\nfrom mc._scripts import pause, run_scripts";
 const SCRIPT_NAME = "script";
 /** Blockly's Names.NameType.PROCEDURE: script names do not clash with variables. */
 const PROCEDURE = "PROCEDURE";

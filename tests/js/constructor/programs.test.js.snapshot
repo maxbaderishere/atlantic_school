@@ -1,4 +1,5 @@
 exports[`a checkerboard floor 1`] = `
+from mc import *
 from mc._scripts import pause, run_scripts
 
 
@@ -21,6 +22,7 @@ run_scripts([script])
 
 exports[`a random pillar, halved 1`] = `
 import random
+from mc import *
 from mc._scripts import pause, run_scripts
 
 
@@ -39,6 +41,7 @@ run_scripts([script])
 `;
 
 exports[`a tower next to the player 1`] = `
+from mc import *
 from mc._scripts import pause, run_scripts
 
 
@@ -63,6 +66,7 @@ exports[`an empty program 1`] = `
 `;
 
 exports[`two scripts, each a function, run side by side; blocks lying apart are left out 1`] = `
+from mc import *
 from mc._scripts import pause, run_scripts
 
 

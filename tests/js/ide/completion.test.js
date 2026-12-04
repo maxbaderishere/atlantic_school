@@ -63,8 +63,30 @@ test("the call around the cursor: argument index, keyword, nesting", () => {
   assert.equal(analyze("place(1)\n").call, null);
 });
 
+/** The worker imports mc alone: bare mc names need this line in the file. */
+const STAR = "from mc import *\n";
+
+test("bare mc names only once imported: the prelude runs `import mc` alone", () => {
+  const bare = labels(suggest("pla", "ru"));
+  assert.ok(bare.includes("mc"));
+  assert.ok(!bare.includes("place"), "place is not imported");
+  assert.equal(signatureAt("place(1, ", "ru"), null);
+  assert.equal(hoverAt("", "place", "ru"), null);
+  assert.deepEqual(suggest('place(1, 2, 3, "a", mode="', "ru"), []);
+
+  const fromWorld = "from mc.world import place, fill as f\n";
+  const items = labels(suggest(`${fromWorld}pla`, "ru"));
+  assert.ok(items.includes("place") && items.includes("f"));
+  assert.ok(!items.includes("fill") && !items.includes("teleport"), "only what was imported");
+  assert.equal(signatureAt(`${fromWorld}f(1, 2, `, "ru").label.slice(0, 5), "fill(");
+  assert.match(hoverAt(fromWorld, "f", "ru"), /^```python\nfill\(/);
+  assert.ok(labels(suggest("from mc.player import *\nte", "ru")).includes("teleport"));
+  assert.ok(!labels(suggest("from mc.player import *\nte", "ru")).includes("place"));
+  assert.ok(labels(suggest(`${STAR}te`, "ru")).includes("teleport"));
+});
+
 test("the menu: mc first, then the student's words, builtins, keywords, snippets", () => {
-  const items = suggest("pr", "ru", ["wall_height = 5\nprint(wall_height)"]);
+  const items = suggest(`${STAR}pr`, "ru", ["wall_height = 5\nprint(wall_height)"]);
   const place = items.find((item) => item.label === "place");
   assert.equal(place.detail, "place(x, y, z, block, mode=None, world=None)");
   assert.match(place.documentation, /Ставит блок/);
@@ -85,10 +107,11 @@ test("the menu after a dot and in strings", () => {
   assert.deepEqual(labels(suggest("Pos.", "ru")), ["x", "y", "z", "yaw", "pitch", "unpack"]);
   assert.deepEqual(labels(suggest("MCError.", "pt-br")), ["code", "field"]);
   assert.deepEqual(suggest("wall.", "ru"), [], "a variable's type is unknown here");
-  assert.deepEqual(labels(suggest('place(1, 2, 3, "stone", "', "ru")), ["replace", "destroy", "keep"]);
-  assert.deepEqual(labels(suggest('fill(0, 0, 0, 1, 1, 1, "glass", mode="ho', "ru")),
+  assert.deepEqual(labels(suggest('mc.world.place(1, 2, 3, "stone", "', "ru")), ["replace", "destroy", "keep"]);
+  assert.deepEqual(labels(suggest('mc.fill(0, 0, 0, 1, 1, 1, "glass", mode="ho', "ru")),
     ["replace", "destroy", "keep", "hollow", "outline"]);
-  assert.deepEqual(suggest('place(1, 2, 3, "', "ru"), [], "block ids are not listed yet");
+  assert.deepEqual(labels(suggest(`${STAR}place(1, 2, 3, "stone", "`, "ru")), ["replace", "destroy", "keep"]);
+  assert.deepEqual(suggest('mc.place(1, 2, 3, "', "ru"), [], "block ids are not listed yet");
   assert.deepEqual(suggest("# pr", "ru"), []);
 });
 
@@ -132,15 +155,15 @@ test("the student's names for mc modules", () => {
 });
 
 test("the signature in a call: the argument being typed is marked", () => {
-  const hint = signatureAt("spawn_entity(1, ", "ru");
+  const hint = signatureAt("mc.world.spawn_entity(1, ", "ru");
   assert.equal(hint.label, "spawn_entity(x, y, z, entity, name=None, world=None)");
   assert.deepEqual(hint.params.map((param) => hint.label.slice(...param.label)),
     ["x", "y", "z", "entity", "name=None", "world=None"]);
   assert.equal(hint.activeParam, 1);
   assert.equal(hint.params[1].documentation, "высота y");
-  assert.equal(signatureAt('place(1, 2, 3, "a", world=', "ru").activeParam, 5);
+  assert.equal(signatureAt('mc.place(1, 2, 3, "a", world=', "ru").activeParam, 5);
   assert.equal(signatureAt("mc.teleport(", "pt-br").documentation, MC_DOCS["pt-br"].teleport.summary);
-  assert.match(signatureAt("get_player_pos(", "ru").label, /-> tuple\[float/);
+  assert.match(signatureAt("mc.player.get_player_pos(", "ru").label, /-> tuple\[float/);
 
   const print = signatureAt('print("a", 1, ', "ru");
   assert.equal(print.activeParam, 0, "every positional value goes to *values");
@@ -178,7 +201,7 @@ test("Monaco providers: snippets, markdown without HTML, signatures, hover only 
   };
   registerHints(monaco, { locale: "ru", sources: () => ["tower = 1"] });
 
-  const text = "x = 1\nwall.place(1)\npla";
+  const text = "from mc import *\nwall.place(1)\npla";
   const model = fakeModel(text);
   const position = { lineNumber: 3, column: 4 };
   const { suggestions } = providers.completion.provideCompletionItems(model, position);
@@ -191,13 +214,13 @@ test("Monaco providers: snippets, markdown without HTML, signatures, hover only 
   assert.equal(snippet.insertTextRules, 4);
   assert.ok(suggestions.some((item) => item.label === "tower"));
 
-  const help = providers.signature.provideSignatureHelp(fakeModel("place(1, "), { lineNumber: 1, column: 10 });
+  const help = providers.signature.provideSignatureHelp(fakeModel("mc.place(1, "), { lineNumber: 1, column: 13 });
   assert.equal(help.value.activeParameter, 1);
-  assert.deepEqual(help.value.signatures[0].parameters[0].label, [6, 7]);
+  assert.deepEqual(help.value.signatures[0].parameters[0].label, [6, 7], "x in place(x, ...");
   assert.equal(providers.signature.provideSignatureHelp(fakeModel("x = 1"), { lineNumber: 1, column: 6 }), null);
 
   assert.equal(providers.hover.provideHover(model, { lineNumber: 3, column: 2 }), null, "pla is not a known name");
-  const hover = providers.hover.provideHover(fakeModel("place(1)"), { lineNumber: 1, column: 3 });
+  const hover = providers.hover.provideHover(fakeModel("mc.world.place(1)"), { lineNumber: 1, column: 11 });
   assert.match(hover.contents[0].value, /Ставит блок/);
   assert.equal(providers.hover.provideHover(model, { lineNumber: 2, column: 7 }), null, "wall.place is not mc's");
 });

@@ -119,8 +119,10 @@ docs/architecture.md, docs/adding-a-block.md
 4. `runPython(PRELUDE, { globals })`:
    ```python
    import mc
-   from mc import *
    ```
+   Только пакет: ученик пишет `mc.world.place(...)`, `mc.player.message(...)` или сам импортирует
+   имена (`from mc.world import place`). Программы McConstructor начинаются с `from mc import *`
+   (`constructor/program.js`), потому что генераторы блоков вызывают имена `mc` без префикса.
 5. `runPythonAsync(code, { globals, filename: entry })` (открытый файл): номера строк в ошибках совпадают с редактором.
 6. `KeyboardInterrupt` → `stopped`, другая ошибка → `err` (traceback без кадров Pyodide), в конце всегда `done`.
 

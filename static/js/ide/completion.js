@@ -5,6 +5,9 @@
 // common builtins, keywords, snippets and the words of the student's files. It does not know
 // types: what follows "pos." for a variable comes from Jedi (phase 2).
 //
+// The worker's prelude runs `import mc` alone: a bare place is offered, hinted and described only
+// after the file imports it (`from mc.world import place`, `from mc import *`).
+//
 // The module tree is kept: "from mc." offers the submodules, "mc.world." and "from mc.world import"
 // the names of world. "mc." offers the submodules and every name, as Python does: mc/__init__.py
 // imports all of them.
@@ -74,6 +77,8 @@ const IMPORT_LOOKBACK = 2000;
 /** The student's own names for mc and its submodules: `import mc.world as w`, `from mc import world`. */
 const IMPORT_AS = /^[ \t]*import[ \t]+(mc(?:\.[\p{L}_][\p{L}\p{N}_]*)?)[ \t]+as[ \t]+([\p{L}_][\p{L}\p{N}_]*)/gmu;
 const FROM_MC_IMPORT = /^[ \t]*from[ \t]+mc[ \t]+import[ \t]+\(?([^)\n#]*)/gmu;
+/** `from mc import ...` and `from mc.world import ...`: the module and the names. */
+const FROM_MC_ANY_IMPORT = /^[ \t]*from[ \t]+(mc(?:\.[\p{L}_][\p{L}\p{N}_]*)?)[ \t]+import[ \t]+\(?([^)\n#]*)/gmu;
 
 /** Menu order: lower sorts first. */
 const ORDER = Object.freeze({ mc: "0", word: "1", snippet: "2", builtin: "3", keyword: "4" });
@@ -225,7 +230,7 @@ export function suggest(before, locale, sources = []) {
     return [];
   }
   if (context.kind === "string") {
-    return optionsFor(context.call).map((option) => ({
+    return optionsFor(context.call, before).map((option) => ({
       label: option, kind: "value", sortText: ORDER.mc, detail: context.call.name,
     }));
   }
@@ -250,8 +255,16 @@ export function suggest(before, locale, sources = []) {
       items.push(item);
     }
   };
-  mcSuggestions(locale).forEach(add);
   add(packageSuggestion(locale));
+  // Bare mc names only once imported: the prelude runs `import mc` alone
+  const imported = importedNames(before);
+  for (const item of mcSuggestions(locale)) {
+    for (const [local, name] of imported) {
+      if (name === item.label) {
+        add(local === name ? item : { ...item, label: local });
+      }
+    }
+  }
   for (const name of Object.keys(BUILTIN_SIGNATURES)) {
     add({
       label: name, kind: "function", sortText: ORDER.builtin,
@@ -324,6 +337,33 @@ function moduleAliases(code) {
     }
   }
   return aliases;
+}
+
+/**
+ * mc functions and classes the code imported by name: `from mc.world import place, fill as f`,
+ * `from mc import *`, `from mc.player import *`.
+ * @param {string} code
+ * @returns {Map<string, string>} Name in the code -> name in mc.
+ */
+function importedNames(code) {
+  const names = new Map();
+  for (const [, module, list] of code.matchAll(FROM_MC_ANY_IMPORT)) {
+    const target = resolve(module, "");
+    if (target?.kind !== "package" && target?.kind !== "module") {
+      continue;
+    }
+    const available = new Set([...MC_FUNCTIONS, ...MC_CLASSES]
+      .filter((item) => target.kind === "package" || item.module === target.name).map((item) => item.name));
+    for (const part of list.split(",")) {
+      const [name, alias] = part.trim().split(/\s+as\s+/);
+      if (name === "*") {
+        available.forEach((each) => names.set(each, each));
+      } else if (available.has(name)) {
+        names.set(alias ?? name, name);
+      }
+    }
+  }
+  return names;
 }
 
 /**
@@ -416,17 +456,18 @@ function membersOf(object, locale) {
  * @param {CallFrame | null} call
  * @returns {string[]}
  */
-function optionsFor(call) {
-  const param = call && paramOf(call);
+function optionsFor(call, code) {
+  const param = call && paramOf(call, code);
   return param?.options ?? [];
 }
 
 /**
  * @param {CallFrame} call
+ * @param {string} code The file's text, for its imports.
  * @returns {McParam | undefined} The mc argument being typed.
  */
-function paramOf(call) {
-  const fn = mcCallee(call, "");
+function paramOf(call, code) {
+  const fn = mcCallee(call, code);
   if (!fn) {
     return undefined;
   }
@@ -434,8 +475,9 @@ function paramOf(call) {
 }
 
 /**
- * The mc function or class a call is to: place(, mc.place(, mc.world.place(, w.place( after
- * `import mc.world as w`. Not wall.place( and not mc.player.place(.
+ * The mc function or class a call is to: mc.place(, mc.world.place(, w.place( after
+ * `import mc.world as w`, place( after `from mc.world import place`. Not wall.place(, not
+ * mc.player.place(, not a bare place( that was never imported.
  * @param {CallFrame} call
  * @param {string} code The file's text, for its imports.
  * @returns {import("./mc-api.js").McFunction | import("./mc-api.js").McClass | undefined}
@@ -450,9 +492,13 @@ function mcCallee(call, code) {
  * @param {string} code
  */
 function mcItem(name, object, code) {
+  if (object === null) {
+    const imported = importedNames(code).get(name); // the prelude imports mc alone
+    return imported === undefined ? undefined : FUNCTIONS.get(imported) ?? CLASSES.get(imported);
+  }
   const item = FUNCTIONS.get(name) ?? CLASSES.get(name);
-  if (!item || object === null) {
-    return item; // a bare name: the prelude ran `from mc import *`
+  if (!item) {
+    return undefined;
   }
   const target = resolve(object, code);
   if (target?.kind === "package" || (target?.kind === "module" && target.name === item.module)) {
@@ -506,7 +552,11 @@ export function signatureAt(before, locale) {
 export function hoverAt(before, name, locale) {
   const context = analyze(before);
   if (context.kind === "name") {
-    return hoverFor(name, locale);
+    const item = mcItem(name, null, before);
+    if (item) {
+      return hoverFor(item.name, locale);
+    }
+    return Object.hasOwn(BUILTIN_SIGNATURES, name) ? hoverFor(name, locale) : null;
   }
   if (context.kind === "member" && context.object !== null) {
     const target = resolve(context.object, before);

@@ -61,7 +61,7 @@ def execute(type_: str, name: str, args: dict[str, Any]) -> Any:
         if xhr.status != _TOO_MANY_REQUESTS:
             return _result(xhr)
         wait(_retry_after(xhr))
-    raise MCError("Too many commands at once: add wait() to your loop", code="queue_full")
+    raise MCError("Too many commands at once: add mc.wait() to your loop", code="queue_full")
 
 
 def _send(body: str) -> Any:

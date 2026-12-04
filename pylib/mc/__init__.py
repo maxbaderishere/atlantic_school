@@ -1,7 +1,10 @@
 """Control the Minecraft world from Python code that runs in the browser.
 
-The prelude runs ``import mc`` and ``from mc import *``, so the student writes no imports
-and sees every name in ``__all__``, ``MCError`` included, to catch it. Every call is a synchronous request to ``/api/execute``.
+The prelude runs ``import mc`` only, so the student goes through the module tree:
+``mc.world.place(...)``, ``mc.player.message(...)``, or imports names themselves
+(``from mc.world import place``). Every name of the submodules' ``__all__`` is also here, so
+``mc.place`` and ``from mc import *`` work too; McConstructor's programs use the latter.
+Every call is a synchronous request to ``/api/execute``.
 """
 
 from mc import errors, models, player, utils, world

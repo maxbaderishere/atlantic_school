@@ -22,7 +22,7 @@ import { registerHints } from "./ide/hints.js";
 import { fillIn } from "./shared/ui-text.js";
 
 const STARTER_CODE = `# Напиши программу и нажми «Запустить» (Ctrl+Enter)
-print("Hello, World!")
+mc.player.message("Hello, world!")
 `;
 
 /** @type {any} The global `monaco` once loaded. */

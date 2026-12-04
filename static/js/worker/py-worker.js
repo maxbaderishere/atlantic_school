@@ -26,10 +26,13 @@ import { ToWorker, FromWorker, ENTRY_FILE } from "../protocol.js";
 import { PYODIDE_URL, MC_ZIP_URL } from "../config.js";
 import { PROJECT_DIR, createProjectFiles } from "./project-files.js";
 
-/** Auto-imports: the student writes no import lines; mc.__all__ decides what they see. */
+/**
+ * Auto-import of the package only: the student writes mc.world.place(...) or imports names
+ * themselves (from mc.world import place). McConstructor's programs import their names in their
+ * own first lines (constructor/program.js).
+ */
 const PRELUDE = `
 import mc
-from mc import *
 `;
 
 /** Pushes out a last line printed without "\n": batched output waits for a newline. */

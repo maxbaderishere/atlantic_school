@@ -93,6 +93,7 @@ test("imports, the function lines and the start of the scripts belong to no bloc
 
   assert.deepEqual(lines, [
     ["import random", null],
+    ["from mc import *", null],
     ["from mc._scripts import pause, run_scripts", null],
     ["", null],
     ["", null],
@@ -110,7 +111,7 @@ test("each script is a function of its own, and all run together", () => {
     blocks: { languageVersion: 0, blocks: [hat("one", 0, say("first", "a")), hat("two", 200, say("second", "b"))] },
   });
 
-  assert.deepEqual(lines.slice(3), [
+  assert.deepEqual(lines.slice(4), [
     ["def script():", null],
     ['    message("a")', "first"],
     ["    yield", "first"],
