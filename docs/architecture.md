@@ -31,8 +31,10 @@ app/
     frontend_router.py           / → home.html (выбор режима); /blocks, /ide, /login
 pylib/mc/                        модуль для учеников → static/mc.zip
   __init__.py                    MCError, Pos
-  _client.py                     execute(): sync XHR, MCError, повтор при 429
-  errors.py                      MCError
+  _client.py                     execute(): sync XHR, MCError с кодом, повтор при 429
+  _checks.py                     проверка аргументов до отправки: not_a_number, not_a_text
+  _report.py                     describe(): подробности ошибки для страницы (тип, код, аргумент, строка)
+  errors.py                      MCError(message, code, field)
   models.py                      Pos
   world.py                       place, fill, get_block, spawn_entity
   player.py                      get_player_pos, teleport, message (всегда свой игрок)
@@ -45,13 +47,17 @@ static/
     auth.js                      сессия: refresh-кука → access-токен, вход, выход
     login.js                     формы входа и регистрации (#register)
     protocol.js                  контракт главный поток ⇄ воркер
-    app-shell.js                 общее для /ide и /blocks: вход, консоль, «Запустить»/«Стоп», runner
+    app-shell.js                 общее для /ide и /blocks: вход, консоль, «Запустить»/«Стоп», runner, язык
+    home.js                      тексты и переключатель языка на /
     main.js                      точка входа /ide: app-shell + Monaco
     editor.js                    Monaco + вкладки, getFiles()
     console.js                   вывод программы и ошибок
     runner.js                    воркер, interrupt buffer, run / stop
     worker/py-worker.js          Pyodide, mc.zip, PRELUDE, запуск main.py
     shared/materials.js          популярные блоки Minecraft (id + названия) для выпадающих списков
+    shared/locale.js             языки (ru, pt-br) и выбор ученика (localStorage mcide:locale)
+    shared/ui-text.js            тексты интерфейса по языкам, data-text в HTML
+    shared/locale-switcher.js    переключатель языка: сохранить выбор и перезагрузить страницу
     constructor/                 McConstructor, см. раздел ниже и docs/adding-a-block.md
   mc.zip                         собирается при деплое, в .gitignore
 tests/js/                        node --test: блоки McConstructor (npm test)
@@ -110,7 +116,7 @@ docs/architecture.md, docs/adding-a-block.md
 | → воркер | `run` | `files`, `entry` |
 | ← воркер | `ready` | — |
 | ← воркер | `stdout` / `stderr` | `text` |
-| ← воркер | `err` | `error` |
+| ← воркер | `err` | `error` (трейсбек), `details` (`ErrorDetails` из `mc._report.describe(sys.last_exc)` или `null`) |
 | ← воркер | `stopped` | — |
 | ← воркер | `done` | — |
 
@@ -190,9 +196,31 @@ blocks/index.js ──▶ registry.js ──installBlocks──▶ Blockly: оп
   Его можно сравнить с результатом «блок в x y z».
 - **«Где я»** раскладывает `get_player_pos()` в пять переменных `x, y, z, yaw, pitch`, их берут из «Переменных».
 - **Панель Python** (`code-view.js`) показывает сгенерированный код только для чтения, по кнопке «Python».
-- **Тесты** (`npm test`, `tests/js/constructor/`): все примеры всех блоков, снапшоты целых программ,
-  проверка, что ожидаемый Python парсится (`ast.parse`), и контрактный тест реестра.
-  Blockly в тестах — пакет из npm той же версии, что грузит страница (`BLOCKLY_VERSION`).
+- **Строка → блок.** Генератор ставит перед каждой инструкцией маркер (`STATEMENT_PREFIX`), потом
+  вырезает маркеры и запоминает блок каждой строки (`Program.blockIds`). Запускается ровно тот код,
+  что виден в панели.
+- **Понятные ошибки.** Модуль `mc` проверяет аргументы до отправки (`not_a_number`, `not_a_text`
+  с именем аргумента в `field`) и сохраняет код ошибки сервера (`unknown_block`, `player_not_found`, …).
+  После ошибки воркер берёт `sys.last_exc` и отправляет `details` (тип, сообщение, `code`, `field`, имя
+  для `NameError`, строку `main.py`). Страница находит блок строки (`errors.js`, `locateError`),
+  пишет объяснение на языке ученика (`EXPLANATIONS`, первое подходящее) и ставит на блок
+  предупреждение с открытым пузырём-стрелкой (`error-marker.js`). Если ошибка про аргумент и во вход
+  вставлен блок ученика (переменная, сумма), стрелка указывает на него. Аргумент `x` — это вход `X`:
+  входы блоков называются как аргументы функции `mc`. Под объяснением — исходная ошибка Python.
+  В `/ide` по-прежнему показывается трейсбек.
+- **Языки.** ru и pt-br: тексты блоков, категорий, материалов, ошибок и интерфейса; тексты Blockly — его
+  `msg/<язык>.js`. Переключатель на `/` и `/blocks` сохраняет выбор и перезагружает страницу; программа
+  переживает перезагрузку как черновик в `sessionStorage`. Страница входа пока только на русском.
+- **Проекты** (`project.js`). Сохранения ещё нет, но есть шов под него: проект — JSON
+  `{format: "mcconstructor", version, workspace}` (сериализация Blockly, от языка не зависит),
+  хранилище — `ProjectStore` с `load()` и `save()`. Сейчас есть только черновик для смены языка;
+  `localStorage` или сервер (например, `GET/PUT /api/projects/...`) будут ещё одной реализацией,
+  `readProject()` — место для миграций старых версий.
+- **Тесты** (`npm test`, `tests/js/`): все примеры всех блоков, снапшоты целых программ,
+  `ast.parse` ожидаемого кода, контрактный тест реестра, строка → блок, объяснения ошибок, проекты,
+  тексты интерфейса. `run.test.js` прогоняет программы из блоков через настоящий `pylib/mc`
+  с подменённым сервером (`run_program.py`, нужен Python 3.12+): какие команды ушли и на какой блок
+  указывает ошибка. Blockly в тестах — пакет из npm той же версии, что грузит страница (`BLOCKLY_VERSION`).
 
 ## Бэкенд
 
