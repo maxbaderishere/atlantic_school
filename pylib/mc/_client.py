@@ -7,6 +7,7 @@ gets the result right away, without ``await``.
 import json
 from typing import Any
 
+import js
 from js import XMLHttpRequest
 from pyodide.ffi import JsException  # type: ignore
 
@@ -22,6 +23,9 @@ _MAX_ATTEMPTS = 10
 """Requests sent for one call while the API answers 429."""
 _DEFAULT_RETRY_AFTER = 1.0
 _TOO_MANY_REQUESTS = 429
+_UNAUTHORIZED = 401
+_TOKEN_GLOBAL = "mcToken"
+"""Name of the worker global with the access token; py-worker.js sets it from the page."""
 
 
 def execute(type_: str, name: str, args: dict[str, Any]) -> Any:
@@ -36,16 +40,18 @@ def execute(type_: str, name: str, args: dict[str, Any]) -> Any:
         The ``data`` of the result: a dict, or ``None`` for commands that return nothing.
 
     Raises:
-        MCError: The server refused the command, could not be reached,
-            or stayed over the request limit for every attempt.
+        MCError: The server refused the command, could not be reached, the
+            IDE is not signed in, or the queue stayed full for every attempt.
     """
     body = json.dumps({"type": type_, "name": name, "args": args})
     for _ in range(_MAX_ATTEMPTS):
         xhr = _send(body)
+        if xhr.status == _UNAUTHORIZED:
+            raise MCError("Not signed in: open the IDE with your sign-in link again")
         if xhr.status != _TOO_MANY_REQUESTS:
             return _result(xhr)
         wait(_retry_after(xhr))
-    raise MCError("Too many requests: add wait() to your loop")
+    raise MCError("Too many commands at once: add wait() to your loop")
 
 
 def _send(body: str) -> Any:
@@ -64,12 +70,21 @@ def _send(body: str) -> Any:
     xhr.open("POST", _URL, False)
     xhr.timeout = _TIMEOUT_MS
     xhr.setRequestHeader("Content-Type", "application/json")
+    token = _token()
+    if token:
+        xhr.setRequestHeader("Authorization", f"Bearer {token}")
     try:
         xhr.send(body)
     except JsException:
         # A synchronous XHR throws on network errors and timeouts instead of returning status 0
         raise MCError("Server is unavailable") from None
     return xhr
+
+
+def _token() -> str | None:
+    """Return the access token the page gave the worker, or None when there is none."""
+    token = getattr(js, _TOKEN_GLOBAL, None)
+    return token if isinstance(token, str) else None
 
 
 def _result(xhr: Any) -> Any:

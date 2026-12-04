@@ -1,8 +1,4 @@
-"""Values that functions of the module return.
-
-TODO:
-    Pos: x, y, z (and yaw, pitch for players); a NamedTuple, so ``x, y, z = pos`` works.
-"""
+"""Values that functions of the module return."""
 
 __all__ = ["Pos"]
 

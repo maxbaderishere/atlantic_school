@@ -1,5 +1,6 @@
 """Routing of commands to their services."""
 
+from app.auth.tokens import User
 from app.schemas.commands.base import Command, CommandResult
 from app.services.protocols import CommandService
 
@@ -15,11 +16,12 @@ class CommandDispatcher:
         """
         self._services = services
 
-    async def dispatch(self, cmd: Command) -> CommandResult:
+    async def dispatch(self, cmd: Command, caller: User) -> CommandResult:
         """Run the command with the service for its type.
 
         Args:
             cmd: The command to run.
+            caller: The user who sent the command.
 
         Returns:
             The service's result.
@@ -27,4 +29,4 @@ class CommandDispatcher:
         Raises:
             KeyError: No service is registered for the command's type.
         """
-        return await self._services[cmd.type].execute(cmd)
+        return await self._services[cmd.type].execute(cmd, caller)

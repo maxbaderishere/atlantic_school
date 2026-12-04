@@ -1,14 +1,17 @@
-"""FastAPI application that controls a Minecraft server through the CodingSchoolBridge plugin."""
+"""FastAPI application that controls a Minecraft server through the McIde plugin."""
 
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
+from redis.asyncio import Redis
 
-from app.config import Settings
+from app.auth.tokens import TokenService
+from app.config import AuthSettings, Settings, limits
 from app.exception_handlers import register_exception_handlers
 from app.infrastructure.mc_client import McClient
+from app.infrastructure.queue_limiter import RedisQueueLimiter
 from app.middleware.isolation import IsolationMiddleware
 from app.routers.commands_router import commands_router
 from app.routers.frontend_router import STATIC_DIR, frontend_router
@@ -16,22 +19,36 @@ from app.services.dispatcher import CommandDispatcher
 from app.services.player import PlayerService
 from app.services.world import WorldService
 
+QUEUE_ENTRY_TTL_FACTOR = 2
+"""A queue place older than this many plugin timeouts is stale: its request is long over."""
+
 
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncIterator[None]:
-    """Create the plugin client and dispatcher on startup, close the client on shutdown.
+    """Create the clients and services on startup, close the clients on shutdown.
 
-    The client connects on the first command, so the API starts even while
-    the Minecraft server is still booting.
+    The plugin client and Redis connect on first use, so the API starts even
+    while the Minecraft server or Redis are still booting.
 
     Args:
-        app: The FastAPI application; the dispatcher is stored in its state.
+        app: The FastAPI application; the services are stored in its state.
     """
     settings = Settings()
+    auth = AuthSettings()
+
     plugin = McClient(
         url=settings.plugin_url,
         token=settings.plugin_token.get_secret_value(),
         timeout=settings.plugin_timeout,
+    )
+    redis = Redis.from_url(settings.redis_url)
+
+    app.state.tokens = TokenService(auth.jwt_secret.get_secret_value())
+    app.state.queue_limiter = RedisQueueLimiter(
+        redis,
+        max_size=limits.max_queue_size,
+        entry_ttl=settings.plugin_timeout * QUEUE_ENTRY_TTL_FACTOR,
+        retry_after=settings.queue_retry_after,
     )
     app.state.dispatcher = CommandDispatcher(
         services={
@@ -40,6 +57,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         })
     yield
     await plugin.close()
+    await redis.aclose()
 
 
 app = FastAPI(lifespan=lifespan)

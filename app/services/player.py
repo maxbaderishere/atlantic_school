@@ -1,5 +1,6 @@
 """Service for the player commands."""
 
+from app.auth.tokens import User
 from app.schemas.commands import PlayerCommand
 from app.schemas.commands.base import CommandResult
 from app.schemas.commands.player import Message, Position, Teleport
@@ -7,13 +8,18 @@ from app.services.plugin_service import PluginService
 
 
 class PlayerService(PluginService):
-    """Reads information about online players and acts on them through the plugin."""
+    """Acts on the caller's own player through the plugin.
 
-    async def execute(self, cmd: PlayerCommand) -> CommandResult:
-        """Run a player command.
+    The player is always the one named by the caller's access token: the
+    service adds the ``player`` argument, the client cannot choose it.
+    """
+
+    async def execute(self, cmd: PlayerCommand, caller: User) -> CommandResult:
+        """Run a player command on the caller's player.
 
         Args:
             cmd: The player command to run.
+            caller: The user who sent the command; their nick names the player.
 
         Returns:
             The result with the plugin's data; for ``position`` the world,
@@ -27,4 +33,4 @@ class PlayerService(PluginService):
         """
         match cmd:
             case Position() | Teleport() | Message():
-                return await self._run(cmd)
+                return await self._run(cmd, caller, player=caller.nick)

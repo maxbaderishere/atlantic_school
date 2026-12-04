@@ -29,7 +29,7 @@ class McClient:
     request after the connection breaks.
     """
 
-    def __init__(self, url: str, token: str, timeout: float = 5.0) -> None:
+    def __init__(self, url: str, token: str, timeout: float = 10.0) -> None:
         """Store the connection settings; nothing is connected yet.
 
         Args:
@@ -46,12 +46,19 @@ class McClient:
         self._connect_lock = asyncio.Lock()
         self._ids = itertools.count(1)
 
-    async def request(self, action: str, args: dict[str, Any] | None = None) -> dict[str, Any]:
+    async def request(
+        self,
+        action: str,
+        args: dict[str, Any] | None = None,
+        owner: str | None = None,
+    ) -> dict[str, Any]:
         """Run an action in the plugin and return its data.
 
         Args:
             action: Action name, for example ``world.get_block``.
             args: Action arguments.
+            owner: Id of the user the action runs for: the plugin keeps a
+                queue per owner and serves the queues round robin.
 
         Returns:
             The ``data`` of the plugin's response; empty if it sent none.
@@ -63,7 +70,7 @@ class McClient:
             PluginActionError: The plugin could not carry out the action.
         """
         ws = await self._ensure_connected()
-        return await self._call(ws, action, args or {})
+        return await self._call(ws, action, args or {}, owner)
 
     async def close(self) -> None:
         """Close the connection, if there is one."""
@@ -103,13 +110,22 @@ class McClient:
             logger.info("Connected to plugin at %s", self._url)
             return ws
 
-    async def _call(self, ws: ClientConnection, action: str, args: dict[str, Any]) -> dict[str, Any]:
+    async def _call(
+        self,
+        ws: ClientConnection,
+        action: str,
+        args: dict[str, Any],
+        owner: str | None = None,
+    ) -> dict[str, Any]:
         """Send one request and wait for the response with the same ``id``."""
         request_id = next(self._ids)
+        message: dict[str, Any] = {"id": request_id, "action": action, "args": args}
+        if owner is not None:
+            message["owner"] = owner
         future: asyncio.Future[dict[str, Any]] = asyncio.get_running_loop().create_future()
         self._pending[request_id] = future
         try:
-            await ws.send(json.dumps({"id": request_id, "action": action, "args": args}))
+            await ws.send(json.dumps(message))
             response = await asyncio.wait_for(future, self._timeout)
         except ConnectionClosed as err:
             raise PluginConnectionError("Connection to plugin closed") from err

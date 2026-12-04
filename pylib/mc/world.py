@@ -1,12 +1,6 @@
 """Functions of the ``world`` group: blocks and entities.
 
 Thin wrappers over ``execute("world", <name>, args)``; names do not shadow builtins.
-
-TODO (commands the API accepts):
-    place        -> set_block
-    fill         -> fill_blocks
-    get_block    -> get_block
-    spawn_entity -> spawn_entity
 """
 
 import math

@@ -1,10 +1,11 @@
 // Module worker: runs ALL of the student's code in Pyodide.
 // Only calls into the `mc` package leave the browser, as synchronous XHR to /api/execute.
 //
-// Startup (once per worker), on ToWorker.INIT { interruptBuffer }:
+// Startup (once per worker), on ToWorker.INIT { interruptBuffer, token }:
 //   1. loadPyodide({ indexURL: PYODIDE_URL }) with stdout/stderr batched into STDOUT / STDERR.
 //   2. pyodide.setInterruptBuffer(new Uint8Array(interruptBuffer)).
 //      self.interruptState = new Int32Array(interruptBuffer): mc.utils.wait sleeps on it.
+//      self.mcToken = token: mc._client sends it as "Authorization: Bearer".
 //   3. fetch(MC_ZIP_URL) -> pyodide.unpackArchive(buf, "zip"): mc/ lands in the cwd, on sys.path.
 //   4. post FromWorker.READY.
 //
@@ -54,7 +55,7 @@ let running = false;
 self.onmessage = async ({ data }) => {
   switch (data.type) {
     case ToWorker.INIT:
-      await init(data.interruptBuffer);
+      await init(data.interruptBuffer, data.token);
       break;
     case ToWorker.RUN:
       await run(data.files, data.entry ?? ENTRY_FILE);
@@ -66,8 +67,10 @@ self.onmessage = async ({ data }) => {
  * Loads Pyodide and the `mc` package, then reports READY.
  * A failure is reported as ERR: the page stays without a working Run button.
  * @param {SharedArrayBuffer} interruptBuffer Shared with the main thread for Stop and wait().
+ * @param {string | null} token IDE access token, read by the `mc` package.
  */
-async function init(interruptBuffer) {
+async function init(interruptBuffer, token) {
+  self.mcToken = token ?? null;
   try {
     const { loadPyodide } = await import(`${PYODIDE_URL}pyodide.mjs`);
     pyodide = await loadPyodide({

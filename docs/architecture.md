@@ -4,21 +4,24 @@
 управляют миром Minecraft.
 
 ```
-Браузер, главный поток ──postMessage──▶ Web Worker (Pyodide) ──sync XHR──▶ FastAPI ──WS──▶ плагин Paper
- Monaco, вкладки, консоль   ◀── SAB ──▶  весь код ученика           POST /api/execute   McClient
- Run / Stop                 interrupt    только mc.* уходит наружу   COOP/COEP, rate limit
+Браузер, главный поток ──postMessage──▶ Web Worker (Pyodide) ──sync XHR──▶ FastAPI ──WS──▶ плагин McIde
+ Monaco, вкладки, консоль   ◀── SAB ──▶  весь код ученика           POST /api/execute   очередь ученика,
+ Run / Stop, токен          interrupt    только mc.* уходит наружу   JWT, лимит очереди  round robin по тикам
+                                                                      (Redis), COOP/COEP
 ```
 
 ## Структура
 
 ```
-main.py                          (изменить) prefix /api, middleware, StaticFiles, frontend_router
+main.py                          lifespan: McClient, Redis, TokenService, лимитер, диспетчер
 app/
-  config.py                      (изменить) EXECUTE_RATE, EXECUTE_BURST
+  config.py                      Settings, AuthSettings (JWT_SECRET), Limits (MAX_QUEUE_SIZE и др.)
+  cli.py                         python -m app.cli token: выдать токен и ссылку для входа в IDE
+  auth/tokens.py                 User (id + ник), TokenService: выпуск и проверка JWT
+  infrastructure/queue_limiter.py  лимит очереди пользователя в Redis, 429 + Retry-After
   middleware/
     __init__.py
     isolation.py                 COOP/COEP на все ответы → crossOriginIsolated
-    rate_limit.py                token bucket на IP для /api/execute, 429 + Retry-After
   routers/
     commands_router.py           POST /execute → под prefix="/api"
     frontend_router.py           GET / → static/index.html
@@ -27,14 +30,15 @@ pylib/mc/                        модуль для учеников → static
   _client.py                     execute(): sync XHR, MCError, повтор при 429
   errors.py                      MCError
   models.py                      Pos
-  world.py                       set_block, fill_blocks, get_block, spawn_entity
-  player.py                      get_player_pos, teleport, send_message
+  world.py                       place, fill, get_block, spawn_entity
+  player.py                      get_player_pos, teleport, message (всегда свой игрок)
   utils.py                       wait() через Atomics.wait
 static/
   index.html
   css/ide.css
   js/
     config.js                    URL CDN (Pyodide, Monaco) и mc.zip
+    auth.js                      токен из ссылки #token=… → localStorage
     protocol.js                  контракт главный поток ⇄ воркер
     main.js                      точка входа: кнопки ↔ editor / console / runner
     editor.js                    Monaco + вкладки, getFiles()
@@ -54,7 +58,9 @@ docs/architecture.md
 - `editor.js`: одна Monaco-модель на файл, вкладки переключают модели. Пока вкладка одна, `main.py`.
 - `console.js`: выводит текст через text nodes (не `innerHTML`), ограничивает число строк.
 - `runner.js`: единственный модуль, который общается с воркером. Он создаёт `SharedArrayBuffer(4)`
-  (interrupt buffer) и передаёт его воркеру в `init`.
+  (interrupt buffer) и передаёт его воркеру в `init` вместе с токеном.
+- `auth.js`: IDE привязана к пользователю. Ссылка для входа выглядит как `http://host:8000/#token=<JWT>`.
+  Фрагмент `#…` не уходит на сервер. Токен сохраняется в `localStorage` и убирается из адресной строки.
 
 ## Воркер
 
@@ -63,7 +69,8 @@ docs/architecture.md
 Старт (`init`):
 
 1. `loadPyodide({ indexURL: PYODIDE_URL })`, вывод пачками уходит в `stdout` / `stderr`.
-2. `pyodide.setInterruptBuffer(new Uint8Array(sab))`, `self.interruptState = new Int32Array(sab)`.
+2. `pyodide.setInterruptBuffer(new Uint8Array(sab))`, `self.interruptState = new Int32Array(sab)`,
+   `self.mcToken = token`: его читает `mc._client`.
 3. `fetch("/static/mc.zip")` → `pyodide.unpackArchive(buf, "zip")`: `mc/` в текущей директории, она есть в `sys.path`.
 4. Отправить `ready`.
 
@@ -84,7 +91,7 @@ docs/architecture.md
 
 | Направление | Сообщение | Поля |
 |---|---|---|
-| → воркер | `init` | `interruptBuffer` |
+| → воркер | `init` | `interruptBuffer`, `token` |
 | → воркер | `run` | `files`, `entry` |
 | ← воркер | `ready` | — |
 | ← воркер | `stdout` / `stderr` | `text` |
@@ -129,9 +136,11 @@ Cross-Origin-Embedder-Policy: require-corp
 
 ## Модуль `mc`
 
-- Все функции — тонкие обёртки над `_client.execute()`: синхронный `XMLHttpRequest.open("POST", "/api/execute", False)`.
+- Все функции — тонкие обёртки над `_client.execute()`: синхронный `XMLHttpRequest.open("POST", "/api/execute", False)`
+  с заголовком `Authorization: Bearer <token>`. На `401` — `MCError` «войди заново».
+- Функции `player` не принимают ник: сервер берёт его из токена, и ученик управляет только своим игроком.
 - Тело читается при любом HTTP-статусе: ошибки приходят как `CommandResult {ok, data, error}`. При `ok=false` → `MCError(error)`.
-- `429` → `wait(Retry-After)` и повтор: цикл ученика замедляется, а не падает.
+- `429` → `wait(Retry-After)` и повтор (до 10 раз): цикл ученика замедляется, а не падает.
 - Имена не перекрывают builtins, в каждом модуле есть `__all__` без `execute` и служебных имён.
 
 ## Бэкенд
@@ -139,8 +148,16 @@ Cross-Origin-Embedder-Policy: require-corp
 - `app.include_router(commands_router, prefix="/api")`, `frontend_router` на `/`,
   `app.mount("/static", StaticFiles(directory="static"))` после роутеров.
 - `isolation.py`: COOP/COEP на все ответы.
-- `rate_limit.py`: token bucket на IP в памяти процесса (uvicorn запущен с одним процессом),
-  настройки `EXECUTE_RATE` / `EXECUTE_BURST`. Превышение → `429`, тело `CommandResult`, `Retry-After`.
+- **Вход.** `/api/execute` требует `Authorization: Bearer <JWT>` (HS256, ключ `JWT_SECRET`). В токене
+  `sub` — id пользователя, `nick` — ник в Minecraft. Без токена или с плохим токеном ответ `401`.
+  Player-командам API само добавляет `player = nick`. Если клиент прислал лишний аргумент, ответ `422`.
+- **Лимит очереди.** Rate limit ограничивает размер очереди пользователя, а не частоту запросов.
+  `RedisQueueLimiter` держит в sorted set `mcide:queue:<id>` команды, которые сейчас выполняются.
+  Больше `MAX_QUEUE_SIZE` → `429`, тело `CommandResult` с `code: queue_full`, `Retry-After`.
+  Записи старше двух `PLUGIN_TIMEOUT` считаются зависшими и удаляются. Если Redis недоступен, команда
+  проходит: плагин ограничивает очередь тем же `MAX_QUEUE_SIZE`.
+- Каждый запрос уходит в плагин с `owner = id`. Плагин обходит очереди учеников по кругу и тратит не
+  больше `MAX_BLOCKS_PER_TICK` блоков за тик (см. `plugin/README.md`, «Очереди и задания»).
 
 ## Деплой
 

@@ -4,7 +4,7 @@
 //   start()     -> if (!crossOriginIsolated) report it: Stop and wait() cannot work without it.
 //                  sab = new SharedArrayBuffer(4)
 //                  worker = new Worker("/static/js/worker/py-worker.js", { type: "module" })
-//                  post ToWorker.INIT { interruptBuffer: sab }
+//                  post ToWorker.INIT { interruptBuffer: sab, token }
 //   run(files)  -> post ToWorker.RUN; Run disabled, Stop enabled until DONE.
 //   stop()      -> new Uint8Array(sab)[0] = SIGINT
 //                  Atomics.notify(new Int32Array(sab), 0)   wakes a sleeping wait()
@@ -18,6 +18,7 @@ const WORKER_URL = "/static/js/worker/py-worker.js";
 
 /**
  * @typedef {object} RunnerCallbacks
+ * @property {string | null} [token]          IDE access token; the `mc` module sends it with each command.
  * @property {() => void} [onReady]           Python is loaded: Run may be enabled.
  * @property {(text: string) => void} [onStdout]
  * @property {(text: string) => void} [onStderr]
@@ -63,7 +64,7 @@ export function start(handlers) {
     running = false;
     callbacks.onError?.(`Python worker crashed: ${event.message || "unknown error"}`);
   };
-  worker.postMessage({ type: ToWorker.INIT, interruptBuffer: sab });
+  worker.postMessage({ type: ToWorker.INIT, interruptBuffer: sab, token: handlers.token ?? null });
   return true;
 }
 

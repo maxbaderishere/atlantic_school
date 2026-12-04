@@ -1,0 +1,99 @@
+"""Shared fixtures: the app with a fake plugin, an in-memory Redis and a test signing key."""
+
+from collections.abc import AsyncIterator, Iterator
+from datetime import timedelta
+from typing import Any
+
+import pytest
+from fakeredis.aioredis import FakeRedis
+from fastapi import FastAPI
+from httpx import ASGITransport, AsyncClient
+
+from app.auth.tokens import TokenService, User
+from app.dependencies import get_dispatcher, get_queue_limiter, get_token_service
+from app.infrastructure.queue_limiter import RedisQueueLimiter
+from app.services.dispatcher import CommandDispatcher
+from app.services.player import PlayerService
+from app.services.world import WorldService
+
+SECRET = "test-secret-that-is-long-enough-for-hs256"
+QUEUE_SIZE = 2
+
+
+class FakePlugin:
+    """Stands in for ``McClient``: records the requests and answers as told.
+
+    Attributes:
+        calls: ``(action, args, owner)`` of every request, in order.
+        data: What a request returns.
+        error: Raised by a request instead of returning, if set.
+    """
+
+    def __init__(self) -> None:
+        self.calls: list[tuple[str, dict[str, Any], str | None]] = []
+        self.data: dict[str, Any] = {}
+        self.error: Exception | None = None
+
+    async def request(
+        self,
+        action: str,
+        args: dict[str, Any] | None = None,
+        owner: str | None = None,
+    ) -> dict[str, Any]:
+        self.calls.append((action, args or {}, owner))
+        if self.error is not None:
+            raise self.error
+        return self.data
+
+
+@pytest.fixture
+def tokens() -> TokenService:
+    return TokenService(SECRET)
+
+
+@pytest.fixture
+def plugin() -> FakePlugin:
+    return FakePlugin()
+
+
+@pytest.fixture
+def redis() -> FakeRedis:
+    return FakeRedis()
+
+
+@pytest.fixture
+def limiter(redis: FakeRedis) -> RedisQueueLimiter:
+    return RedisQueueLimiter(redis, max_size=QUEUE_SIZE, entry_ttl=10.0, retry_after=1)
+
+
+@pytest.fixture
+def app(tokens: TokenService, plugin: FakePlugin, limiter: RedisQueueLimiter) -> Iterator[FastAPI]:
+    """The real application with its dependencies replaced; the lifespan does not run."""
+    from main import app as application
+
+    dispatcher = CommandDispatcher(services={
+        "world": WorldService(plugin),
+        "player": PlayerService(plugin),
+    })
+    application.dependency_overrides[get_dispatcher] = lambda: dispatcher
+    application.dependency_overrides[get_token_service] = lambda: tokens
+    application.dependency_overrides[get_queue_limiter] = lambda: limiter
+    yield application
+    application.dependency_overrides.clear()
+
+
+@pytest.fixture
+async def client(app: FastAPI) -> AsyncIterator[AsyncClient]:
+    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as http:
+        yield http
+
+
+@pytest.fixture
+def user() -> User:
+    return User(id="7", nick="Steve")
+
+
+@pytest.fixture
+def auth(tokens: TokenService, user: User) -> dict[str, str]:
+    """Headers of a signed-in IDE."""
+    return {"Authorization": f"Bearer {tokens.issue(user, timedelta(hours=1))}"}

@@ -1,5 +1,6 @@
 """Service for the world commands."""
 
+from app.auth.tokens import User
 from app.schemas.commands import WorldCommand
 from app.schemas.commands.base import CommandResult
 from app.schemas.commands.world import Fill, GetBlock, Place, SpawnEntity
@@ -9,11 +10,12 @@ from app.services.plugin_service import PluginService
 class WorldService(PluginService):
     """Reads and changes blocks and spawns mobs through the plugin."""
 
-    async def execute(self, cmd: WorldCommand) -> CommandResult:
+    async def execute(self, cmd: WorldCommand, caller: User) -> CommandResult:
         """Run a world command.
 
         Args:
             cmd: The world command to run.
+            caller: The user who sent the command; the plugin queues it under their id.
 
         Returns:
             The result with the plugin's data: ``changed`` for ``place``,
@@ -26,4 +28,4 @@ class WorldService(PluginService):
         """
         match cmd:
             case Place() | Fill() | GetBlock() | SpawnEntity():
-                return await self._run(cmd)
+                return await self._run(cmd, caller)

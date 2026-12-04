@@ -3,6 +3,7 @@
 x-limits: &limits
   MAX_MESSAGE_LENGTH: ${MAX_MESSAGE_LENGTH:-}
   MAX_ENTITY_NAME_LENGTH: ${MAX_ENTITY_NAME_LENGTH:-}
+  MAX_QUEUE_SIZE: ${MAX_QUEUE_SIZE:-}
 
 services:
   mc:
@@ -12,19 +13,21 @@ services:
       - "25565:25565"
       # RCON: published on localhost only, the protocol sends the password in plain text
       - "127.0.0.1:25575:25575"
-      # Plugin WebSocket bridge: localhost only, for running the API outside Docker
+      # McIde plugin WebSocket: localhost only, for running the API outside Docker
       - "127.0.0.1:8765:8765"
     environment:
       EULA: "TRUE"
       ENABLE_RCON: "TRUE"
       # Taken from .env next to this file
       RCON_PASSWORD: ${RCON_PASSWORD:?set RCON_PASSWORD in .env}
-      # Token the API sends to the CodingSchoolBridge plugin
+      # Token the API sends to the McIde plugin
       PLUGIN_TOKEN: ${PLUGIN_TOKEN:?set PLUGIN_TOKEN in .env}
       <<: *limits
       # Plugin-only limits
       MAX_FILL_BLOCKS: ${MAX_FILL_BLOCKS:-}
       FORBIDDEN_ENTITIES: ${FORBIDDEN_ENTITIES:-}
+      MAX_BLOCKS_PER_TICK: ${MAX_BLOCKS_PER_TICK:-}
+      BLOCKS_PER_TURN: ${BLOCKS_PER_TURN:-}
       TYPE: "PAPER"
       VERSION: "1.21.4"
       ONLINE_MODE: "FALSE"
@@ -49,9 +52,27 @@ services:
       # Inside the compose network the server is reachable by its service name
       PLUGIN_URL: ws://mc:8765
       PLUGIN_TOKEN: ${PLUGIN_TOKEN:?set PLUGIN_TOKEN in .env}
+      # Signs the IDE access tokens (python -m app.cli token)
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
+      REDIS_URL: redis://redis:6379/0
       <<: *limits
     depends_on:
       mc:
         # The image has a built-in healthcheck: wait until the server has really started
         condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    container_name: redis
+    ports:
+      # localhost only, for running the API outside Docker
+      - "127.0.0.1:6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
     restart: unless-stopped

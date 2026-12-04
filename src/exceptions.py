@@ -18,6 +18,28 @@ class AppError(Exception):
         self.detail = detail
 
 
+class AuthenticationError(AppError):
+    """The request has no access token, or the token is invalid or expired."""
+
+
+class QueueFullError(AppError):
+    """The user already has as many commands in flight as the limit allows.
+
+    Attributes:
+        retry_after: Whole seconds the client should wait before trying again.
+    """
+
+    def __init__(self, detail: str, retry_after: int) -> None:
+        """Store the description and the suggested pause.
+
+        Args:
+            detail: Description of the error.
+            retry_after: Whole seconds the client should wait before trying again.
+        """
+        super().__init__(detail)
+        self.retry_after = retry_after
+
+
 class PluginError(AppError):
     """Error talking to the Minecraft server through the plugin."""
 

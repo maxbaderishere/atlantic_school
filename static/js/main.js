@@ -5,6 +5,7 @@
 // Stop is enabled while a program runs; after a press it waits for the program to end
 // (a request to the server in progress finishes first).
 
+import { loadToken } from "./auth.js";
 import { createEditor, getFiles } from "./editor.js";
 import * as output from "./console.js";
 import * as runner from "./runner.js";
@@ -18,10 +19,16 @@ let editorReady = false;
 output.initConsole(document.getElementById("console"));
 output.system("Загрузка Python…");
 
+const token = loadToken();
+if (!token) {
+  output.system("Вход не выполнен: команды Minecraft не сработают. Открой IDE по своей ссылке для входа.");
+}
+
 runButton.addEventListener("click", runProgram);
 stopButton.addEventListener("click", stopProgram);
 
 const started = runner.start({
+  token,
   onReady() {
     pythonReady = true;
     output.system("Python готов. Нажми «Запустить» или Ctrl+Enter.");

@@ -1,4 +1,4 @@
-"""Commands of the ``player`` group: information about online players."""
+"""Commands of the ``player`` group: the caller's own player, named by the access token."""
 
 from typing import Literal
 
@@ -17,21 +17,21 @@ class BasePlayerCommand(BaseCommand):
 
 
 class Position(BasePlayerCommand):
-    """Read where a player stands and looks."""
+    """Read where the caller's player stands and looks."""
 
     name: Literal["position"]
     args: PositionArgs
 
 
 class Teleport(BasePlayerCommand):
-    """Move a player to coordinates in the world they are in."""
+    """Move the caller's player to coordinates in the world they are in."""
 
     name: Literal["teleport"]
     args: TeleportArgs
 
 
 class Message(BasePlayerCommand):
-    """Send a chat message that only the given player sees."""
+    """Send a chat message that only the caller's player sees."""
 
     name: Literal["message"]
     args: MessageArgs

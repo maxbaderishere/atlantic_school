@@ -1,4 +1,8 @@
-"""Arguments of the player commands."""
+"""Arguments of the player commands.
+
+Player commands always act on the caller's own player: the API adds the
+``player`` argument from the access token, the client cannot send it.
+"""
 
 from app.config import limits
 from app.schemas.args.base import BaseArg
@@ -6,21 +10,15 @@ from app.schemas.args.text import visible_text
 
 
 class BasePlayerArg(BaseArg):
-    """Base class for the arguments of player commands.
-
-    Attributes:
-        player: Exact name of an online player.
-    """
-
-    player: str
+    """Base class for the arguments of player commands."""
 
 
 class PositionArgs(BasePlayerArg):
-    """Arguments for reading a player's position (``player.position``)."""
+    """Arguments for reading the caller's position (``player.position``): none."""
 
 
 class TeleportArgs(BasePlayerArg):
-    """Arguments for teleporting a player (``player.teleport``).
+    """Arguments for teleporting the caller (``player.teleport``).
 
     The player stays in the world they are in.
 
@@ -36,9 +34,9 @@ class TeleportArgs(BasePlayerArg):
 
 
 class MessageArgs(BasePlayerArg):
-    """Arguments for sending a chat message to one player (``player.message``).
+    """Arguments for sending a chat message to the caller (``player.message``).
 
-    Only that player sees the message; it is not broadcast to the server.
+    Only the caller sees the message; it is not broadcast to the server.
 
     Attributes:
         text: Plain text of the message, shown as is, without formatting codes.

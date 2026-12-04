@@ -2,7 +2,7 @@
 
 from fastapi import APIRouter
 
-from app.dependencies import DispatcherDep
+from app.dependencies import CurrentUserDep, DispatcherDep, QueueLimiterDep
 from app.schemas.commands import AnyCommand
 from app.schemas.commands.base import CommandResult
 
@@ -12,15 +12,23 @@ commands_router = APIRouter(tags=["commands"], prefix="/api")
 @commands_router.post("/execute")
 async def execute(
     cmd: AnyCommand,
+    user: CurrentUserDep,
     dispatcher: DispatcherDep,
+    queue: QueueLimiterDep,
 ) -> CommandResult:
-    """Run a command on the Minecraft server and return its result.
+    """Run a command on the Minecraft server for the signed-in user.
+
+    Needs ``Authorization: Bearer <token>``. The command holds a place in the
+    user's queue until it ends; with the queue full the answer is 429.
 
     Args:
-        cmd: The command, selected by its ``name`` field.
+        cmd: The command, selected by its ``type`` and ``name`` fields.
+        user: The user named by the access token.
         dispatcher: Routes the command to the service for its ``type``.
+        queue: Limits how many commands of the user run at once.
 
     Returns:
         The result of the command.
     """
-    return await dispatcher.dispatch(cmd)
+    async with queue.slot(user.id):
+        return await dispatcher.dispatch(cmd, user)

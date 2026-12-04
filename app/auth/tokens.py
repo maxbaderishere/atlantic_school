@@ -1,0 +1,108 @@
+"""IDE access tokens: a signed JWT names the user and their Minecraft nick.
+
+The IDE is bound to one user. Every command runs on behalf of that user: player
+commands act on the user's own player, and the plugin queues the command under
+the user's id.
+"""
+
+import re
+from dataclasses import dataclass
+from datetime import UTC, datetime, timedelta
+
+import jwt
+
+from src.exceptions import AuthenticationError
+
+ALGORITHM = "HS256"
+"""Signature algorithm of the tokens: a shared secret, the API both issues and checks them."""
+
+NICK_PATTERN = re.compile(r"[A-Za-z0-9_]{3,16}")
+"""A Minecraft nick: 3 to 16 letters, digits or underscores."""
+
+_NICK_CLAIM = "nick"
+
+
+@dataclass(frozen=True, slots=True)
+class User:
+    """The user a token belongs to.
+
+    Attributes:
+        id: Stable id of the user; the plugin queues the user's commands under it.
+        nick: The user's Minecraft nick; player commands act on this player.
+    """
+
+    id: str
+    nick: str
+
+    def __post_init__(self) -> None:
+        """Check the fields, so a token can never name an invalid player.
+
+        Raises:
+            ValueError: The id is empty or the nick is not a Minecraft nick.
+        """
+        if not self.id:
+            raise ValueError("user id must not be empty")
+        if not NICK_PATTERN.fullmatch(self.nick):
+            raise ValueError(f"'{self.nick}' is not a Minecraft nick (3-16 letters, digits or _)")
+
+
+class TokenService:
+    """Issues and checks access tokens signed with one secret."""
+
+    def __init__(self, secret: str) -> None:
+        """Store the signing key.
+
+        Args:
+            secret: Key that signs and checks the tokens.
+        """
+        self._secret = secret
+
+    def issue(self, user: User, lifetime: timedelta, now: datetime | None = None) -> str:
+        """Create a token for the user.
+
+        Args:
+            user: Whom the token names.
+            lifetime: How long the token is valid.
+            now: Issue time; the current time if None.
+
+        Returns:
+            The encoded token.
+        """
+        issued = now or datetime.now(UTC)
+        claims = {
+            "sub": user.id,
+            _NICK_CLAIM: user.nick,
+            "iat": issued,
+            "exp": issued + lifetime,
+        }
+        return jwt.encode(claims, self._secret, algorithm=ALGORITHM)
+
+    def verify(self, token: str) -> User:
+        """Check the token and return the user it names.
+
+        Args:
+            token: The encoded token from the ``Authorization`` header.
+
+        Returns:
+            The user.
+
+        Raises:
+            AuthenticationError: The token is malformed, forged, expired or
+                does not name a valid user.
+        """
+        try:
+            claims = jwt.decode(
+                token,
+                self._secret,
+                algorithms=[ALGORITHM],
+                options={"require": ["sub", "exp", _NICK_CLAIM]},
+            )
+        except jwt.ExpiredSignatureError as err:
+            raise AuthenticationError("Access token has expired") from err
+        except jwt.InvalidTokenError as err:
+            raise AuthenticationError("Invalid access token") from err
+
+        try:
+            return User(id=str(claims["sub"]), nick=str(claims[_NICK_CLAIM]))
+        except ValueError as err:
+            raise AuthenticationError("Invalid access token") from err

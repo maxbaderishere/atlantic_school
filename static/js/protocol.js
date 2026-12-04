@@ -3,7 +3,8 @@
 
 /** Main thread -> worker. */
 export const ToWorker = Object.freeze({
-  // { type, interruptBuffer: SharedArrayBuffer(4) }  Sent once, right after the worker is created.
+  // { type, interruptBuffer: SharedArrayBuffer(4), token: string | null }
+  // Sent once, right after the worker is created. token: the IDE access token (auth.js).
   INIT: "init",
   // { type, files: { "main.py": "..." }, entry: "main.py" }
   RUN: "run",
