@@ -4,6 +4,8 @@ Player commands always act on the caller's own player: the API adds the
 ``player`` argument from the access token, the client cannot send it.
 """
 
+from typing import Literal
+
 from pydantic import Field
 
 from app.config import limits
@@ -63,3 +65,17 @@ class SetTimeArgs(BasePlayerArg):
     """
 
     time: int | None = Field(default=None, ge=0, lt=TICKS_PER_DAY)
+
+
+class SetWeatherArgs(BasePlayerArg):
+    """Arguments for the weather only the caller sees (``player.set_weather``).
+
+    The world and the other players keep their weather. There is no
+    thunderstorm for one player in Bukkit.
+
+    Attributes:
+        weather: ``clear`` or ``rain`` (snow where it is cold); the world's
+            weather again if None.
+    """
+
+    weather: Literal["clear", "rain"] | None = None

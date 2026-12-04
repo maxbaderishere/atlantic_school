@@ -10,6 +10,7 @@ import com.google.gson.JsonParser;
 import dev.codingschool.mcide.actions.player.PlayerMessageAction;
 import dev.codingschool.mcide.actions.player.PlayerPositionAction;
 import dev.codingschool.mcide.actions.player.PlayerSetTimeAction;
+import dev.codingschool.mcide.actions.player.PlayerSetWeatherAction;
 import dev.codingschool.mcide.actions.player.PlayerTeleportAction;
 import dev.codingschool.mcide.actions.world.FillAction;
 import dev.codingschool.mcide.actions.world.GetBlockAction;
@@ -26,6 +27,7 @@ import java.util.Set;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
+import org.bukkit.WeatherType;
 import org.bukkit.World;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -273,5 +275,30 @@ class ActionsTest {
                 failure(new PlayerSetTimeAction(), args("{\"player\": \"Steve\", \"time\": -1}")));
         assertEquals(ErrorCode.BAD_REQUEST,
                 failure(new PlayerSetTimeAction(), args("{\"player\": \"Steve\", \"time\": 0.5}")));
+    }
+
+    @Test
+    void setWeatherChangesOnlyThePlayersWeatherAndResets() throws ActionException {
+        PlayerMock steve = server.addPlayer("Steve");
+        PlayerMock alex = server.addPlayer("Alex");
+
+        JsonObject result = run(new PlayerSetWeatherAction(), args("{\"player\": \"Steve\", \"weather\": \"rain\"}"));
+
+        assertEquals("rain", result.get("weather").getAsString());
+        assertEquals(WeatherType.DOWNFALL, steve.getPlayerWeather());
+        assertEquals(null, alex.getPlayerWeather());
+
+        result = run(new PlayerSetWeatherAction(), args("{\"player\": \"Steve\"}"));
+
+        assertTrue(result.get("weather").isJsonNull());
+        assertEquals(null, steve.getPlayerWeather());
+    }
+
+    @Test
+    void setWeatherRefusesThunderForOnePlayer() {
+        server.addPlayer("Steve");
+
+        assertEquals(ErrorCode.BAD_REQUEST,
+                failure(new PlayerSetWeatherAction(), args("{\"player\": \"Steve\", \"weather\": \"thunder\"}")));
     }
 }

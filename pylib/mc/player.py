@@ -8,13 +8,18 @@ from mc._checks import choice, whole
 from mc._client import execute
 from mc.models import Pos, PosUnpacked
 
-__all__: list[str] = ["get_player_pos", "message", "reset_time", "set_time", "teleport"]
+__all__: list[str] = [
+    "get_player_pos", "message", "reset_time", "reset_weather", "set_time", "set_weather", "teleport",
+]
 
 TICKS_PER_DAY = 24_000
 """Ticks in a Minecraft day: 20 minutes."""
 
 TIMES_OF_DAY: dict[str, int] = {"day": 1000, "noon": 6000, "night": 13000, "midnight": 18000}
 """Names ``set_time`` takes, as in ``/time set``, and their ticks."""
+
+WEATHERS: tuple[str, ...] = ("clear", "rain")
+"""What ``set_weather`` takes: there is no thunderstorm for one player."""
 
 
 def get_player_pos() -> PosUnpacked:
@@ -72,3 +77,19 @@ def set_time(time: int | str) -> None:
 def reset_time() -> None:
     """Show you the world's time again, after ``set_time``."""
     execute("player", "set_time", {})
+
+
+def set_weather(weather: str) -> None:
+    """Change the weather only you see; for the others the weather does not change.
+
+    It stays until ``reset_weather()`` or until you rejoin the server.
+
+    Args:
+        weather: ``"clear"`` or ``"rain"``; where it is cold, rain is snow.
+    """
+    execute("player", "set_weather", {"weather": choice(weather, "weather", WEATHERS)})
+
+
+def reset_weather() -> None:
+    """Show you the world's weather again, after ``set_weather``."""
+    execute("player", "set_weather", {})

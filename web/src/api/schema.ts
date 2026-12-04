@@ -762,6 +762,38 @@ export interface components {
             time?: number | null;
         };
         /**
+         * SetWeather
+         * @description Set the weather only the caller's player sees, or give back the world's weather.
+         */
+        SetWeather: {
+            args: components["schemas"]["SetWeatherArgs"];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            name: "set_weather";
+            /**
+             * Type
+             * @constant
+             */
+            type: "player";
+        };
+        /**
+         * SetWeatherArgs
+         * @description Arguments for the weather only the caller sees (``player.set_weather``).
+         *
+         *     The world and the other players keep their weather. There is no
+         *     thunderstorm for one player in Bukkit.
+         *
+         *     Attributes:
+         *         weather: ``clear`` or ``rain`` (snow where it is cold); the world's
+         *             weather again if None.
+         */
+        SetWeatherArgs: {
+            /** Weather */
+            weather?: ("clear" | "rain") | null;
+        };
+        /**
          * SpawnEntity
          * @description Spawn a mob in the centre of a block.
          */
@@ -1124,7 +1156,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": (components["schemas"]["Place"] | components["schemas"]["Fill"] | components["schemas"]["GetBlock"] | components["schemas"]["SpawnEntity"]) | (components["schemas"]["Position"] | components["schemas"]["Teleport"] | components["schemas"]["Message"] | components["schemas"]["SetTime"]);
+                "application/json": (components["schemas"]["Place"] | components["schemas"]["Fill"] | components["schemas"]["GetBlock"] | components["schemas"]["SpawnEntity"]) | (components["schemas"]["Position"] | components["schemas"]["Teleport"] | components["schemas"]["Message"] | components["schemas"]["SetTime"] | components["schemas"]["SetWeather"]);
             };
         };
         responses: {

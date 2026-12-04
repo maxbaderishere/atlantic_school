@@ -160,6 +160,19 @@ describe("programs from blocks send the right commands", { skip: SKIP }, () => {
     assert.deepEqual(requests.map((request) => request.args), [{ time: 13000 }, { time: 6000 }, {}]);
     assert.ok(requests.every((request) => request.type === "player" && request.name === "set_time"));
   });
+
+  test("my weather, then the world's weather again", () => {
+    const { requests, error } = runBlocks([
+      { type: "mc_set_weather", fields: { WEATHER: "rain" } },
+      { type: "mc_reset_weather" },
+    ]);
+
+    assert.equal(error, null);
+    assert.deepEqual(requests, [
+      { type: "player", name: "set_weather", args: { weather: "rain" } },
+      { type: "player", name: "set_weather", args: {} },
+    ]);
+  });
 });
 
 describe("errors are explained and point at their block", { skip: SKIP }, () => {

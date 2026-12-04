@@ -191,6 +191,23 @@ def test_set_time_refuses_an_unknown_time_before_sending(
     assert FakeXhr.sent == []
 
 
+def test_set_weather_sends_the_weather_and_reset_sends_none(mc: types.ModuleType) -> None:
+    FakeXhr.script = [("/api/execute", 200, ok({"player": "Steve"}), {})] * 2
+
+    mc.set_weather("rain")
+    mc.reset_weather()
+
+    assert [json.loads(sent["body"])["args"] for sent in FakeXhr.sent] == [{"weather": "rain"}, {}]
+
+
+def test_set_weather_refuses_thunder_before_sending(mc: types.ModuleType) -> None:
+    with pytest.raises(mc.errors.WrongValueError) as caught:
+        mc.set_weather("thunder")
+
+    assert (caught.value.code, caught.value.field) == ("invalid_argument", "weather")
+    assert FakeXhr.sent == []
+
+
 def test_get_block_returns_the_short_id(mc: types.ModuleType) -> None:
     FakeXhr.script = [
         ("/api/execute", 200, ok({"block": "minecraft:grass_block"}), {}),

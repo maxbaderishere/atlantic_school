@@ -58,5 +58,10 @@
     "summary": "player.set_time: снова время мира",
     "description": "Без time игрок снова видит время мира.",
     "value": {"type": "player", "name": "set_time", "args": {}}
+  },
+  "player.set_weather": {
+    "summary": "player.set_weather: погода только для меня",
+    "description": "weather: clear (ясно) или rain (дождь, в холодных местах снег). Грозы для одного игрока нет. Без weather — снова погода мира.",
+    "value": {"type": "player", "name": "set_weather", "args": {"weather": "rain"}}
   }
 }

@@ -4,6 +4,7 @@ import dev.codingschool.mcide.McIdeConfig;
 import dev.codingschool.mcide.actions.player.PlayerMessageAction;
 import dev.codingschool.mcide.actions.player.PlayerPositionAction;
 import dev.codingschool.mcide.actions.player.PlayerSetTimeAction;
+import dev.codingschool.mcide.actions.player.PlayerSetWeatherAction;
 import dev.codingschool.mcide.actions.player.PlayerTeleportAction;
 import dev.codingschool.mcide.actions.world.FillAction;
 import dev.codingschool.mcide.actions.world.GetBlockAction;
@@ -34,7 +35,8 @@ public final class ActionRegistry {
                 Map.entry("player.position", new PlayerPositionAction()),
                 Map.entry("player.teleport", new PlayerTeleportAction()),
                 Map.entry("player.message", new PlayerMessageAction(config.maxMessageLength())),
-                Map.entry("player.set_time", new PlayerSetTimeAction())
+                Map.entry("player.set_time", new PlayerSetTimeAction()),
+                Map.entry("player.set_weather", new PlayerSetWeatherAction())
         ));
     }
 

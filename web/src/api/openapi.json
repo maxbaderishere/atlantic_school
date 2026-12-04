@@ -887,6 +887,54 @@
         "title": "SetTimeArgs",
         "type": "object"
       },
+      "SetWeather": {
+        "description": "Set the weather only the caller's player sees, or give back the world's weather.",
+        "properties": {
+          "args": {
+            "$ref": "#/components/schemas/SetWeatherArgs"
+          },
+          "name": {
+            "const": "set_weather",
+            "title": "Name",
+            "type": "string"
+          },
+          "type": {
+            "const": "player",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "name",
+          "args"
+        ],
+        "title": "SetWeather",
+        "type": "object"
+      },
+      "SetWeatherArgs": {
+        "additionalProperties": false,
+        "description": "Arguments for the weather only the caller sees (``player.set_weather``).\n\nThe world and the other players keep their weather. There is no\nthunderstorm for one player in Bukkit.\n\nAttributes:\n    weather: ``clear`` or ``rain`` (snow where it is cold); the world's\n        weather again if None.",
+        "properties": {
+          "weather": {
+            "anyOf": [
+              {
+                "enum": [
+                  "clear",
+                  "rain"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Weather"
+          }
+        },
+        "title": "SetWeatherArgs",
+        "type": "object"
+      },
       "SpawnEntity": {
         "description": "Spawn a mob in the centre of a block.",
         "properties": {
@@ -1392,6 +1440,17 @@
                     "type": "player"
                   }
                 },
+                "player.set_weather": {
+                  "description": "weather: clear (ясно) или rain (дождь, в холодных местах снег). Грозы для одного игрока нет. Без weather — снова погода мира.",
+                  "summary": "player.set_weather: погода только для меня",
+                  "value": {
+                    "args": {
+                      "weather": "rain"
+                    },
+                    "name": "set_weather",
+                    "type": "player"
+                  }
+                },
                 "player.teleport": {
                   "summary": "player.teleport: переместить моего игрока",
                   "value": {
@@ -1558,6 +1617,7 @@
                         "message": "#/components/schemas/Message",
                         "position": "#/components/schemas/Position",
                         "set_time": "#/components/schemas/SetTime",
+                        "set_weather": "#/components/schemas/SetWeather",
                         "teleport": "#/components/schemas/Teleport"
                       },
                       "propertyName": "name"
@@ -1574,6 +1634,9 @@
                       },
                       {
                         "$ref": "#/components/schemas/SetTime"
+                      },
+                      {
+                        "$ref": "#/components/schemas/SetWeather"
                       }
                     ]
                   }

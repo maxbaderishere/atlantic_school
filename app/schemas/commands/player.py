@@ -2,7 +2,7 @@
 
 from typing import Literal
 
-from app.schemas.args.player import MessageArgs, PositionArgs, SetTimeArgs, TeleportArgs
+from app.schemas.args.player import MessageArgs, PositionArgs, SetTimeArgs, SetWeatherArgs, TeleportArgs
 from app.schemas.commands.base import BaseCommand
 
 
@@ -42,3 +42,10 @@ class SetTime(BasePlayerCommand):
 
     name: Literal["set_time"]
     args: SetTimeArgs
+
+
+class SetWeather(BasePlayerCommand):
+    """Set the weather only the caller's player sees, or give back the world's weather."""
+
+    name: Literal["set_weather"]
+    args: SetWeatherArgs

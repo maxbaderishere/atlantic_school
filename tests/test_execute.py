@@ -122,6 +122,7 @@ async def test_a_client_cannot_choose_the_player(
     {"type": "world", "name": "place", "args": {**PLACE["args"], "mode": "smash"}},
     {"type": "player", "name": "set_time", "args": {"time": 24000}},
     {"type": "player", "name": "set_time", "args": {"time": -1}},
+    {"type": "player", "name": "set_weather", "args": {"weather": "thunder"}},
 ])
 async def test_refuses_invalid_commands(
     client: AsyncClient, auth: dict[str, str], plugin: FakePlugin, command: dict,
