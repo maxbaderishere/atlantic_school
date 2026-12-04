@@ -3,6 +3,7 @@ package dev.codingschool.mcide;
 import dev.codingschool.mcide.actions.ActionRegistry;
 import dev.codingschool.api.audit.AuditLog;
 import dev.codingschool.api.audit.JsonLinesAuditLog;
+import dev.codingschool.api.blocks.BlockOwners;
 import dev.codingschool.mcide.build.BuildCommand;
 import dev.codingschool.mcide.build.BuildConfig;
 import dev.codingschool.mcide.build.BuildGuard;
@@ -10,6 +11,8 @@ import dev.codingschool.mcide.build.BuildSettings;
 import dev.codingschool.mcide.inspect.InspectCommand;
 import dev.codingschool.mcide.inspect.InspectorListener;
 import dev.codingschool.mcide.inspect.InspectorSettings;
+import dev.codingschool.mcide.marks.BlockMarks;
+import dev.codingschool.mcide.marks.BlockMarksListener;
 import dev.codingschool.mcide.protocol.ErrorCode;
 import dev.codingschool.mcide.server.ApiServer;
 import dev.codingschool.mcide.server.RequestHandler;
@@ -34,9 +37,13 @@ import org.bukkit.plugin.java.JavaPlugin;
  * <p>Not final: MockBukkit loads the plugin in tests through a subclass.
  */
 public class McIdePlugin extends JavaPlugin {
+    /** How often the changed block marks are written into the chunks' data: every 5 minutes. */
+    private static final long MARKS_SAVE_TICKS = 5 * 60 * 20L;
+
     private ApiServer server;
     private TaskScheduler scheduler;
     private JsonLinesAuditLog audit;
+    private BlockMarks marks;
 
     @Override
     public void onEnable() {
@@ -45,6 +52,7 @@ public class McIdePlugin extends JavaPlugin {
         audit = new JsonLinesAuditLog(getDataFolder().toPath().resolve("audit.log"), getLogger());
         getServer().getServicesManager().register(AuditLog.class, audit, this, ServicePriority.Normal);
         // Need neither the API nor the token, so they work even if the WebSocket server does not start
+        startBlockMarks();
         startInspector();
         startBuildGuard();
 
@@ -65,9 +73,17 @@ public class McIdePlugin extends JavaPlugin {
         getServer().getScheduler().runTaskTimer(this, scheduler::tick, 1L, 1L);
 
         RequestHandler handler = new RequestHandler(config.token(), ActionRegistry.defaults(config),
-                scheduler, Workspaces.wholeWorld(), audit, Clock.systemUTC(), getLogger());
+                scheduler, Workspaces.wholeWorld(), marks, audit, Clock.systemUTC(), getLogger());
         server = new ApiServer(new InetSocketAddress(config.host(), config.port()), handler, getLogger());
         server.start();
+    }
+
+    /** Who placed which block: other plugins read it as the {@link BlockOwners} service. */
+    private void startBlockMarks() {
+        marks = BlockMarks.inChunks(getServer(), new NamespacedKey(this, "block_owners"), getLogger());
+        getServer().getPluginManager().registerEvents(new BlockMarksListener(marks), this);
+        getServer().getScheduler().runTaskTimer(this, marks::saveChanged, MARKS_SAVE_TICKS, MARKS_SAVE_TICKS);
+        getServer().getServicesManager().register(BlockOwners.class, marks, this, ServicePriority.Normal);
     }
 
     private void startInspector() {
@@ -108,6 +124,11 @@ public class McIdePlugin extends JavaPlugin {
         if (scheduler != null) {
             scheduler.cancelAll(ErrorCode.INTERNAL_ERROR, "Server is shutting down");
             scheduler = null;
+        }
+        if (marks != null) {
+            getServer().getServicesManager().unregister(BlockOwners.class, marks);
+            marks.saveAll();
+            marks = null;
         }
         if (audit != null) {
             getServer().getServicesManager().unregister(AuditLog.class, audit);

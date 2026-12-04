@@ -3,6 +3,7 @@ package dev.codingschool.mcide.actions.world;
 import com.google.gson.JsonObject;
 import dev.codingschool.mcide.actions.Action;
 import dev.codingschool.mcide.actions.Args;
+import dev.codingschool.mcide.marks.BlockMarker;
 import dev.codingschool.mcide.protocol.ActionException;
 import dev.codingschool.mcide.protocol.ErrorCode;
 import dev.codingschool.mcide.tasks.Budget;
@@ -45,7 +46,7 @@ public final class FillAction implements Action {
             throw new ActionException(ErrorCode.TOO_MANY_BLOCKS,
                     "Region has " + volume + " blocks, the limit is " + maxBlocks);
         }
-        return new FillTask(world, min, max, volume, data, mode);
+        return new FillTask(world, min, max, volume, data, mode, args.marker());
     }
 
     /** Walks the box block by block, as far as each step's budget goes. */
@@ -60,10 +61,12 @@ public final class FillAction implements Action {
         private final BlockData air = Material.AIR.createBlockData();
         private final String mode;
         private final boolean shell;
+        private final BlockMarker marker;
         private long next;
         private int changed;
 
-        FillTask(World world, BlockPos min, BlockPos max, long volume, BlockData data, String mode) {
+        FillTask(World world, BlockPos min, BlockPos max, long volume, BlockData data, String mode,
+                 BlockMarker marker) {
             this.world = world;
             this.min = min;
             this.max = max;
@@ -73,6 +76,7 @@ public final class FillAction implements Action {
             this.data = data;
             this.mode = mode;
             this.shell = mode.equals("hollow") || mode.equals("outline");
+            this.marker = marker;
         }
 
         @Override
@@ -96,13 +100,13 @@ public final class FillAction implements Action {
             // No block updates: a large fill with physics could set off chains of falling blocks
             var block = world.getBlockAt(x, y, z);
             if (!shell) {
-                return Blocks.set(block, data, mode, false);
+                return Blocks.set(block, data, mode, false, marker);
             }
             if (edge) {
-                return Blocks.set(block, data, "replace", false);
+                return Blocks.set(block, data, "replace", false, marker);
             }
             if (mode.equals("hollow")) {
-                return Blocks.set(block, air, "replace", false);
+                return Blocks.set(block, air, "replace", false, marker);
             }
             return false;
         }

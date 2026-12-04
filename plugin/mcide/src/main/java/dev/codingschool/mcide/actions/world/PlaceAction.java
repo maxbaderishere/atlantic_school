@@ -23,7 +23,7 @@ public final class PlaceAction implements Action {
         String mode = args.optChoice("mode", "replace", MODES);
 
         return Task.instant(() -> {
-            boolean changed = Blocks.set(world.getBlockAt(pos.x(), pos.y(), pos.z()), data, mode, true);
+            boolean changed = Blocks.set(world.getBlockAt(pos.x(), pos.y(), pos.z()), data, mode, true, args.marker());
             JsonObject result = new JsonObject();
             result.addProperty("changed", changed);
             return result;

@@ -2,6 +2,7 @@ package dev.codingschool.mcide.actions.world;
 
 import com.google.gson.JsonObject;
 import dev.codingschool.mcide.protocol.ActionException;
+import dev.codingschool.mcide.marks.BlockMarker;
 import dev.codingschool.mcide.protocol.ErrorCode;
 import dev.codingschool.mcide.workspace.BlockPos;
 import dev.codingschool.mcide.workspace.Workspace;
@@ -39,9 +40,20 @@ final class Blocks {
      *
      * @param mode    {@code replace}, {@code destroy} (drop the old block as items) or {@code keep} (only into air)
      * @param physics whether neighbours get a block update (water flows, sand falls)
+     * @param marker  marks the changed block as the request's player's
      * @return whether the block changed
      */
-    static boolean set(Block block, BlockData data, String mode, boolean physics) {
+    static boolean set(Block block, BlockData data, String mode, boolean physics, BlockMarker marker) {
+        if (!change(block, data, mode, physics)) {
+            return false;
+        }
+        // Only a real change marks the block: code placing stone over the world's stone does not
+        // make that stone the player's
+        marker.changed(block);
+        return true;
+    }
+
+    private static boolean change(Block block, BlockData data, String mode, boolean physics) {
         if (mode.equals("keep") && !block.getType().isAir()) {
             return false;
         }

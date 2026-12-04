@@ -3,6 +3,7 @@ package dev.codingschool.mcide.actions;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
+import dev.codingschool.mcide.marks.BlockMarker;
 import dev.codingschool.mcide.protocol.ActionException;
 import dev.codingschool.mcide.protocol.ErrorCode;
 import dev.codingschool.mcide.workspace.BlockPos;
@@ -16,18 +17,32 @@ import org.bukkit.World;
 /**
  * Typed access to request arguments; a missing or wrong argument becomes {@code bad_request}.
  * Coordinates are read through the owner's {@link Workspace}, so actions get world coordinates.
+ * Blocks the request changes are marked through its {@link BlockMarker}.
  */
 public final class Args {
     private final JsonObject json;
     private final Workspace workspace;
+    private final BlockMarker marker;
 
     /**
      * @param json      the request arguments
      * @param workspace where the request's owner works; translates their coordinates
+     * @param marker    marks the blocks the request changes as its player's
      */
-    public Args(JsonObject json, Workspace workspace) {
+    public Args(JsonObject json, Workspace workspace, BlockMarker marker) {
         this.json = json;
         this.workspace = workspace;
+        this.marker = marker;
+    }
+
+    /** Arguments of a request whose changed blocks are not marked. */
+    public Args(JsonObject json, Workspace workspace) {
+        this(json, workspace, BlockMarker.NONE);
+    }
+
+    /** Marks the blocks the request changes as its player's. */
+    public BlockMarker marker() {
+        return marker;
     }
 
     /** The workspace of the request's owner, to turn world coordinates in a response into local ones. */

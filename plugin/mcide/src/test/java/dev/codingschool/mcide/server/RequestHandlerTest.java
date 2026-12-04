@@ -10,6 +10,7 @@ import dev.codingschool.api.audit.AuditEntry;
 import dev.codingschool.mcide.McIdeAudit;
 import dev.codingschool.mcide.actions.Action;
 import dev.codingschool.mcide.actions.ActionRegistry;
+import dev.codingschool.mcide.marks.BlockMarker;
 import dev.codingschool.mcide.tasks.Task;
 import dev.codingschool.mcide.tasks.TaskScheduler;
 import dev.codingschool.mcide.workspace.Area;
@@ -18,6 +19,7 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.logging.Logger;
@@ -79,6 +81,7 @@ class RequestHandlerTest {
 
     private final List<String> owners = new ArrayList<>();
     private final List<AuditEntry> audit = new ArrayList<>();
+    private final List<String> players = new ArrayList<>();
     private TaskScheduler scheduler;
     private RequestHandler handler;
     private FakeSession session;
@@ -90,6 +93,10 @@ class RequestHandlerTest {
                 owner -> {
                     owners.add(owner);
                     return owner.equals("plot-owner") ? new Area(1000, 0, 128, 128) : WholeWorld.INSTANCE;
+                },
+                player -> {
+                    players.add(player);
+                    return BlockMarker.NONE;
                 },
                 audit::add, Clock.fixed(NOW, ZoneOffset.UTC), Logger.getLogger("test"));
         session = new FakeSession();
@@ -175,6 +182,18 @@ class RequestHandlerTest {
         scheduler.tick();
 
         assertEquals(1005, session.last().getAsJsonObject("data").get("world_x").getAsInt());
+    }
+
+    @Test
+    void marksTheChangedBlocksAsTheRequestsPlayers() {
+        signIn();
+        handler.handle(session, "{\"id\": 13, \"action\": \"test.echo\", \"owner\": \"42\", \"player\": \"Steve\","
+                + " \"args\": {\"value\": \"hi\", \"x\": 0, \"y\": 0, \"z\": 0}}");
+        handler.handle(session, echo(14, "43"));
+        scheduler.tick();
+
+        // The marker is picked when the action starts, on the main thread; no player, no marks
+        assertEquals(Arrays.asList("Steve", null), players);
     }
 
     @Test

@@ -7,6 +7,7 @@ import dev.codingschool.mcide.McIdeAudit;
 import dev.codingschool.mcide.actions.Action;
 import dev.codingschool.mcide.actions.ActionRegistry;
 import dev.codingschool.mcide.actions.Args;
+import dev.codingschool.mcide.marks.BlockMarkers;
 import dev.codingschool.mcide.protocol.ActionException;
 import dev.codingschool.mcide.protocol.ErrorCode;
 import dev.codingschool.mcide.protocol.Request;
@@ -39,16 +40,18 @@ public final class RequestHandler {
     private final ActionRegistry actions;
     private final TaskScheduler scheduler;
     private final Workspaces workspaces;
+    private final BlockMarkers markers;
     private final AuditLog audit;
     private final Clock clock;
     private final Logger log;
 
     public RequestHandler(String token, ActionRegistry actions, TaskScheduler scheduler,
-                          Workspaces workspaces, AuditLog audit, Clock clock, Logger log) {
+                          Workspaces workspaces, BlockMarkers markers, AuditLog audit, Clock clock, Logger log) {
         this.token = token.getBytes(StandardCharsets.UTF_8);
         this.actions = actions;
         this.scheduler = scheduler;
         this.workspaces = workspaces;
+        this.markers = markers;
         this.audit = audit;
         this.clock = clock;
         this.log = log;
@@ -81,7 +84,8 @@ public final class RequestHandler {
 
         Job job = new Job(
                 request.owner(),
-                () -> action.get().start(new Args(request.args(), workspaces.forOwner(request.owner()))),
+                () -> action.get().start(new Args(request.args(), workspaces.forOwner(request.owner()),
+                        markers.forPlayer(request.player()))),
                 new Job.Completion() {
                     @Override
                     public void succeeded(JsonObject data) {
