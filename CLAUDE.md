@@ -1,0 +1,83 @@
+# coding_school_api
+
+Школьная инфраструктура для уроков программирования в Minecraft. Ученик пишет Python в браузерной IDE, и код управляет миром Paper-сервера. План и статусы — в `docs/PLAN.md` (после каждого этапа обновлять статусы там). Устройство IDE — в `docs/architecture.md`, плагина — в `plugin/README.md`.
+
+**Приоритет:** проект делается в первую очередь для брата Максима, поэтому блочный язык по типу Scratch важен (фаза B в `docs/PLAN.md`).
+
+## Стек
+
+- **Бэкенд:** Python 3.14, FastAPI, Pydantic v2 + pydantic-settings, PyJWT, redis-py (asyncio), `websockets`; зависимости через `uv`.
+- **Плагин McIde:** Java 21, Paper API 1.21.4, Java-WebSocket (перепакован через shadow), Gradle; тесты на JUnit 5 + MockBukkit 4.45.x (последняя линия на paper-api 1.21.4, не обновлять выше без обновления сервера).
+- **IDE:** без сборки, ES-модули в `static/js/`; Pyodide и Monaco с jsDelivr.
+- **Инфраструктура:** `docker-compose.yml`: `mc` (`itzg/minecraft-server`, Paper 1.21.4, offline-mode, LuckPerms), `api`, `redis`.
+
+## Путь команды
+
+```
+IDE: Pyodide-воркер ──sync XHR + Bearer JWT──▶ POST /api/execute ──▶ проверка токена ──▶ слот в очереди (Redis)
+  ──▶ CommandDispatcher ──▶ WorldService/PlayerService (player = ник из токена)
+  ──▶ McClient (WebSocket, owner = id пользователя) ──▶ McIde: RequestHandler ──▶ очередь владельца
+  ──▶ TaskScheduler: round robin, бюджет блоков на тик ──▶ Action.start → Task.step в главном потоке
+```
+
+## Структура
+
+```
+main.py                 FastAPI-приложение: lifespan (McClient, Redis, TokenService, лимитер, диспетчер)
+app/
+  config.py             Settings (PLUGIN_*, REDIS_URL), AuthSettings (JWT_SECRET), Limits (общие с плагином)
+  cli.py                python -m app.cli token — выдать токен и ссылку для входа в IDE
+  auth/tokens.py        User (id + ник), TokenService (JWT HS256)
+  dependencies.py       get_current_user, get_dispatcher, get_queue_limiter (тесты подменяют их)
+  routers/              POST /api/execute, GET / (страница IDE)
+  schemas/args|commands Pydantic-модели; дискриминаторы type → name; extra="forbid"
+  services/             dispatcher, PluginService и сервисы групп world/player
+  infrastructure/       McClient (WebSocket к плагину), RedisQueueLimiter
+  middleware/           isolation.py (COOP/COEP)
+  exception_handlers.py ошибки → HTTP-статусы, тело CommandResult
+src/exceptions.py       иерархия AppError (AuthenticationError, QueueFullError, Plugin*Error)
+pylib/mc/               модуль ученика (в Pyodide), собирается в static/mc.zip
+static/                 index.html, css, js/ (main, auth, editor, console, runner, protocol, worker/py-worker)
+tests/                  pytest: ручка, токены, лимитер, McClient, CLI
+plugin/                 McIde: server/, tasks/, actions/<type>/, workspace/, protocol/; тесты в src/test
+docs/                   PLAN.md, architecture.md, mc-ide-summaries.md
+mc/                     данные сервера в Docker — не трогать, не в git
+server/                 старый локальный Paper — легаси, в работе не используется
+```
+
+## Команды
+
+```sh
+cp .env.example .env                        # заполнить RCON_PASSWORD, PLUGIN_TOKEN, JWT_SECRET (>= 32 символов)
+uv sync                                     # зависимости бэкенда, включая dev
+
+uv run pytest                               # тесты API
+cd plugin && ./gradlew build                # сборка плагина + тесты (JDK 21+); или в Docker, см. plugin/README.md
+
+docker compose up -d                        # mc + api + redis
+docker compose restart mc                   # подхватить новый jar плагина
+
+# API локально (mc и redis в Docker)
+python -m zipfile -c static/mc.zip pylib/mc # пересобирать после правок pylib/mc
+uv run uvicorn main:app --reload            # IDE на http://localhost:8000/
+uv run python -m app.cli token --user-id 1 --nick Steve   # ссылка для входа в IDE
+```
+
+## Соглашения
+
+- Код, комментарии, docstring-и (Google style) и сообщения коммитов — на английском. Документация в `docs/` и `plugin/README.md` — на русском.
+- **Кто вызывает.** Каждая команда выполняется от имени пользователя из JWT. Player-команды не принимают `player` от клиента: `PlayerService` подставляет ник из токена. В плагин запрос уходит с `owner` = id пользователя.
+- **Новая команда:**
+  1. Плагин: класс `Action` в `plugin/.../actions/<type>/`. Его `start(Args)` возвращает `Task`: `Task.instant(...)` или свой многошаговый `Task`. Зарегистрировать в `ActionRegistry.defaults()` под `"<type>.<name>"`.
+  2. API: `<Name>Args` в `app/schemas/args/<type>.py` и команда с `name: Literal["<name>"]` в `app/schemas/commands/<type>.py`, плюс в union в `__init__.py`.
+  3. pylib: обёртка в `pylib/mc/<type>.py` и её имя в `__all__`.
+
+  Поля `args` передаются плагину как есть, поэтому имена должны совпадать.
+- **Координаты** в плагине читаются через `Args.blockPos(...)` и пишутся в ответ через `args.workspace().toLocal(...)`: это точка расширения под плоты (`workspace/`). Сейчас у всех `WholeWorld`.
+- **Очередь.** Работа в плагине идёт только через `TaskScheduler`: `Task.step` тратит не меньше одной единицы `Budget`. Блок, который задание читает или меняет, — одна единица. Если `step` вернул false, бюджет должен быть исчерпан. Лимит очереди (`MAX_QUEUE_SIZE`) проверяют и API (Redis, 429), и плагин (`queue_full`).
+- Лимиты для учеников задаются в `.env` и проверяются с двух сторон: в API (`Limits`) и в плагине (`McIdeConfig`). Очистка видимого текста должна совпадать: `app/schemas/args/text.py` ↔ `Texts.java` (тесты `test_text.py` ↔ `TextsTest`).
+- Новый код ошибки плагина, который вызван учеником, нужно добавить в `_CLIENT_ERROR_STATUS` в `app/exception_handlers.py`, иначе он станет 502.
+- `pylib/mc`: функции синхронные, без `await`. Имена не перекрывают builtins. В каждом модуле есть `__all__` без служебных имён.
+- Главный поток IDE никогда не блокируется: Python и синхронные XHR работают только в воркере. Контракт «страница ⇄ воркер» описан только в `static/js/protocol.js`. Вывод ученика вставляется через text nodes, не через `innerHTML`.
+- Все ответы получают COOP/COEP: ресурсы с CDN грузить только в CORS-режиме, иначе пропадут `SharedArrayBuffer`, «Стоп» и `wait()`.
+- Тесты API подменяют зависимости через `app.dependency_overrides` (`tests/conftest.py`). Lifespan в тестах не запускается, Redis подменяет `fakeredis`.
