@@ -12,7 +12,6 @@
     <button id="stop" disabled data-text="stop">Стоп</button>
     <button id="project" type="button" class="project" disabled data-text="myProjects">Мои проекты</button>
     <button id="save" type="button" disabled data-text="save">Сохранить</button>
-    <button id="show-code" type="button" aria-pressed="false" disabled data-text="showCode">Python</button>
     <a class="mode" href="/ide">Python IDE</a>
     <span id="python-status" class="python-status" data-state="loading" role="status" data-label="loadingPython"></span>
     <select id="locale" data-label="language" hidden></select>
@@ -21,9 +20,6 @@
   </header>
   <main id="constructor">
     <div id="blockly"></div>
-    <aside id="code-panel" hidden>
-      <pre id="code"></pre>
-    </aside>
   </main>
   <script type="module" src="/static/js/constructor/main.js"></script>
 </body>

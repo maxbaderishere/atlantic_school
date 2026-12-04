@@ -9,12 +9,12 @@ export const STARTER = { blocks: { languageVersion: 0, blocks: [{ type: "mc_when
  * Opens the workspace in the container.
  * @param {any} Blockly Blockly with the McConstructor blocks installed.
  * @param {HTMLElement} container Sized by CSS; the workspace follows its size.
- * @param {{ toolbox: object, onChange: () => void, state?: object }} options
- *   onChange: the program may have changed; state: the workspace to open (a project's
+ * @param {{ toolbox: object, state?: object }} options
+ *   state: the workspace to open (a project's
  *   `workspace`), a new program when omitted or when it cannot be loaded.
  * @returns {any} The workspace.
  */
-export function createWorkspace(Blockly, container, { toolbox, onChange, state = STARTER }) {
+export function createWorkspace(Blockly, container, { toolbox, state = STARTER }) {
   const workspace = Blockly.inject(container, {
     toolbox,
     // Blockly's sprites and sounds from the same CDN: under COEP they need CORP headers
@@ -32,12 +32,7 @@ export function createWorkspace(Blockly, container, { toolbox, onChange, state =
     Blockly.serialization.workspaces.load(STARTER, workspace);
   }
 
-  workspace.addChangeListener((event) => {
-    if (!event.isUiEvent) {
-      onChange();
-    }
-  });
-  // The container changes size with the window and when the Python panel opens
+  // The container changes size with the window
   new ResizeObserver(() => Blockly.svgResize(workspace)).observe(container);
   return workspace;
 }

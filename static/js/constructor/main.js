@@ -7,15 +7,15 @@
 // that no block can be found for is shown on the "when run" block. Switching the language reloads
 // the page; the workspace survives it as a draft (project.js).
 //
-// Projects are saved as Blockly's JSON of the workspace (project.js), never as Python: the Python
-// is generated again on every run, so a project follows changes to the generators and the language.
+// The student sees blocks only, never the Python: it is generated on every run (program.js), and
+// projects are saved as Blockly's JSON of the workspace (project.js), so a project follows changes
+// to the generators and the language.
 
 import { startPage } from "../app-shell.js";
 import { ENTRY_FILE } from "../protocol.js";
 import { readLocale } from "../shared/locale.js";
 import { uiText } from "../shared/ui-text.js";
 import { loadBlockly } from "./blockly-loader.js";
-import { createCodeView } from "./code-view.js";
 import { createErrorMarker } from "./error-marker.js";
 import { explainError, locateError } from "./errors.js";
 import { PROJECT_FORMAT, createDraftStore, readProject, toProject } from "./project.js";
@@ -45,17 +45,9 @@ await startPage({
     kit = await loadBlockly(locale);
     installBlocks(kit, locale);
 
-    const codeView = createCodeView({
-      panel: document.getElementById("code-panel"),
-      code: document.getElementById("code"),
-      toggle: document.getElementById("show-code"),
-      generate: () => currentProgram().code,
-      empty: uiText(locale).emptyProgram,
-    });
     const draft = await drafts.load();
     workspace = createWorkspace(kit.Blockly, document.getElementById("blockly"), {
       toolbox: buildToolbox(BLOCKS, locale),
-      onChange: codeView.refresh,
       ...(draft ? { state: draft.workspace } : {}),
     });
     marker = createErrorMarker(kit.Blockly, workspace, uiText(locale).errorTitle);
