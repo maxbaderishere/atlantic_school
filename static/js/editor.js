@@ -18,6 +18,7 @@
 import { MONACO_URL } from "./config.js";
 import { ENTRY_FILE } from "./protocol.js";
 import { FALLBACK_RULES, checkFileName } from "./python-project.js";
+import { registerHints } from "./ide/hints.js";
 import { fillIn } from "./shared/ui-text.js";
 
 const STARTER_CODE = `# Напиши программу и нажми «Запустить» (Ctrl+Enter)
@@ -48,13 +49,15 @@ let editing = null;
  * @param {object} options
  * @param {() => void} [options.onRun] Bound to Ctrl+Enter.
  * @param {Record<string, string>} options.text Interface texts of the page's language.
+ * @param {import("./shared/locale.js").Locale} options.locale Language of the hints (ide/hints.js).
  * @param {Promise<import("./python-project.js").PythonRules>} [options.rules] What file names may be.
  * @returns {Promise<void>} Rejects when Monaco cannot be loaded.
  */
-export async function createEditor(container, tabs, { onRun, text: texts, rules: rulesLoaded }) {
+export async function createEditor(container, tabs, { onRun, text: texts, locale, rules: rulesLoaded }) {
   text = texts;
   [monaco, rules] = await Promise.all([loadMonaco(), rulesLoaded ?? FALLBACK_RULES]);
   tabsBar = tabs;
+  registerHints(monaco, { locale, sources: () => [...models.values()].map((model) => model.getValue()) });
 
   addFile(ENTRY_FILE, STARTER_CODE);
   editor = monaco.editor.create(container, {
@@ -66,6 +69,9 @@ export async function createEditor(container, tabs, { onRun, text: texts, rules:
     scrollBeyondLastLine: false,
     tabSize: 4,
     insertSpaces: true,
+    // Words of every file come from ide/hints.js; Monaco's own would repeat them
+    wordBasedSuggestions: "off",
+    quickSuggestions: { other: true, comments: false, strings: true }, // strings: mode="replace"
   });
   if (onRun) {
     editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, onRun);

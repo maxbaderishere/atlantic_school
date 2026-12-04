@@ -7,10 +7,11 @@ import { readLocale } from "./shared/locale.js";
 import { uiText } from "./shared/ui-text.js";
 
 const rules = loadPythonRules(); // asked at once, while the page signs in
+const locale = readLocale();
 
 await startPage({
   load: ({ onRun }) => createEditor(document.getElementById("editor"), document.getElementById("tabs"), {
-    onRun, text: uiText(readLocale()), rules,
+    onRun, text: uiText(locale), locale, rules,
   }),
   getFiles,
   getEntry: getOpenFile,

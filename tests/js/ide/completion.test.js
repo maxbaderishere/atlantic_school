@@ -1,0 +1,193 @@
+// Static hints of the Python IDE (static/js/ide/): texts for every mc name, what the code before
+// the cursor means, the menu, signatures, hovers, and the Monaco providers over a fake Monaco.
+
+import assert from "node:assert/strict";
+import { test } from "node:test";
+
+import { analyze, documentWords, hoverFor, signatureAt, suggest } from "../../../static/js/ide/completion.js";
+import { registerHints } from "../../../static/js/ide/hints.js";
+import { MC_CLASSES, MC_FUNCTIONS } from "../../../static/js/ide/mc-api.js";
+import {
+  BUILTIN_DOCS, BUILTIN_SIGNATURES, MC_DOCS, SNIPPETS, SNIPPET_DOCS,
+} from "../../../static/js/ide/mc-docs.js";
+import { LOCALES } from "../../../static/js/shared/locale.js";
+
+const labels = (items) => items.map((item) => item.label);
+
+test("every mc name, argument and class member has a text in every language", () => {
+  for (const locale of LOCALES) {
+    const docs = MC_DOCS[locale];
+    const names = [...MC_FUNCTIONS, ...MC_CLASSES].map((item) => item.name);
+    assert.deepEqual(Object.keys(docs).sort(), [...names].sort(), `${locale}: names`);
+    for (const item of [...MC_FUNCTIONS, ...MC_CLASSES]) {
+      assert.ok(docs[item.name].summary.trim(), `${locale}.${item.name}`);
+      for (const param of item.params) {
+        assert.ok(docs[item.name].params?.[param.name]?.trim(), `${locale}.${item.name}(${param.name})`);
+      }
+    }
+    for (const cls of MC_CLASSES) {
+      for (const member of [...cls.attributes, ...cls.methods]) {
+        assert.ok(docs[cls.name].members?.[member.name]?.trim(), `${locale}.${cls.name}.${member.name}`);
+      }
+    }
+    assert.deepEqual(Object.keys(BUILTIN_DOCS[locale]).sort(), Object.keys(BUILTIN_SIGNATURES).sort(), locale);
+    assert.deepEqual(Object.keys(SNIPPET_DOCS[locale]).sort(), Object.keys(SNIPPETS).sort(), locale);
+  }
+});
+
+test("the code before the cursor: name, member, string, comment, call", () => {
+  assert.deepEqual(analyze("x = 1\npr"), { kind: "name", prefix: "pr", object: null, call: null });
+  assert.equal(analyze("mc.pl").object, "mc");
+  assert.equal(analyze("mc.pl").prefix, "pl");
+  assert.equal(analyze("# place(").kind, "comment");
+  assert.equal(analyze('s = "# not a comment"\npr').kind, "name");
+  assert.equal(analyze('print("a').kind, "string");
+  assert.equal(analyze('print("""\nplace(').kind, "string", "triple quotes span lines");
+  assert.equal(analyze('print(f"{x}", ').call.argIndex, 1);
+  // A dot after a call: the type is Jedi's job, the static layer offers nothing
+  assert.deepEqual(analyze("get_player_pos().").object, null);
+  assert.equal(analyze("get_player_pos().").kind, "member");
+  assert.equal(analyze("размер = 5\nразм").prefix, "разм", "Cyrillic names");
+});
+
+test("the call around the cursor: argument index, keyword, nesting", () => {
+  assert.deepEqual(analyze("place(1, 2, ").call, { name: "place", object: null, argIndex: 2, keyword: null });
+  assert.equal(analyze('place(1, 2, 3, "a", mode=').call.keyword, "mode");
+  assert.equal(analyze("place(1, f(2, 3), ").call.argIndex, 2, "inner call is closed");
+  assert.equal(analyze("place(x[1, 2], ").call.argIndex, 1, "commas in brackets do not count");
+  assert.equal(analyze('place(1, "a, b", ').call.argIndex, 2, "commas in strings do not count");
+  assert.equal(analyze("mc.fill(").call.object, "mc");
+  assert.equal(analyze("place(x == 1, ").call.keyword, null, "== is not a keyword argument");
+  assert.equal(analyze("place(1)\n").call, null);
+});
+
+test("the menu: mc first, then the student's words, builtins, keywords, snippets", () => {
+  const items = suggest("pr", "ru", ["wall_height = 5\nprint(wall_height)"]);
+  const place = items.find((item) => item.label === "place");
+  assert.equal(place.detail, "place(x, y, z, block, mode=None, world=None)");
+  assert.match(place.documentation, /Ставит блок/);
+  assert.match(place.documentation, /`block` — какой блок/);
+  assert.ok(labels(items).includes("print"));
+  assert.ok(labels(items).includes("wall_height"));
+  assert.ok(labels(items).includes("while"));
+  assert.ok(items.some((item) => item.kind === "snippet" && item.label === "for"));
+  const order = (label) => items.find((item) => item.label === label).sortText;
+  assert.ok(order("place") < order("wall_height"));
+  assert.ok(order("wall_height") < order("print"));
+  assert.ok(order("print") < order("while"));
+  assert.equal(new Set(labels(items.filter((item) => !item.isSnippet))).size,
+    items.filter((item) => !item.isSnippet).length, "each name once");
+});
+
+test("the menu after a dot and in strings", () => {
+  assert.deepEqual(labels(suggest("mc.", "ru")).sort(), [...MC_FUNCTIONS, ...MC_CLASSES].map((i) => i.name).sort());
+  assert.deepEqual(labels(suggest("Pos.", "ru")), ["x", "y", "z", "yaw", "pitch", "unpack"]);
+  assert.deepEqual(labels(suggest("MCError.", "pt-br")), ["code", "field"]);
+  assert.deepEqual(suggest("wall.", "ru"), [], "a variable's type is unknown here");
+  assert.deepEqual(labels(suggest('place(1, 2, 3, "stone", "', "ru")), ["replace", "destroy", "keep"]);
+  assert.deepEqual(labels(suggest('fill(0, 0, 0, 1, 1, 1, "glass", mode="ho', "ru")),
+    ["replace", "destroy", "keep", "hollow", "outline"]);
+  assert.deepEqual(suggest('place(1, 2, 3, "', "ru"), [], "block ids are not listed yet");
+  assert.deepEqual(suggest("# pr", "ru"), []);
+});
+
+test("the signature in a call: the argument being typed is marked", () => {
+  const hint = signatureAt("spawn_entity(1, ", "ru");
+  assert.equal(hint.label, "spawn_entity(x, y, z, entity, name=None, world=None)");
+  assert.deepEqual(hint.params.map((param) => hint.label.slice(...param.label)),
+    ["x", "y", "z", "entity", "name=None", "world=None"]);
+  assert.equal(hint.activeParam, 1);
+  assert.equal(hint.params[1].documentation, "высота y");
+  assert.equal(signatureAt('place(1, 2, 3, "a", world=', "ru").activeParam, 5);
+  assert.equal(signatureAt("mc.teleport(", "pt-br").documentation, MC_DOCS["pt-br"].teleport.summary);
+  assert.match(signatureAt("get_player_pos(", "ru").label, /-> tuple\[float/);
+
+  const print = signatureAt('print("a", 1, ', "ru");
+  assert.equal(print.activeParam, 0, "every positional value goes to *values");
+  assert.equal(signatureAt('print("a", end=', "ru").activeParam, 2);
+  assert.equal(signatureAt("wall.place(", "ru"), null, "not mc's place");
+  assert.equal(signatureAt("build(", "ru"), null);
+});
+
+test("hover texts and the student's words", () => {
+  assert.match(hoverFor("fill", "pt-br"), /^```python\nfill\(x1, y1, z1, x2, y2, z2, block/);
+  assert.match(hoverFor("range", "ru"), /range\(5\)/);
+  assert.equal(hoverFor("wall", "ru"), null);
+  assert.deepEqual(
+    documentWords(['дом = 5  # comment words\ns = "words in a string"\ndef build_wall(height):\n    pass']),
+    ["build_wall", "height", "дом"],
+  );
+  assert.deepEqual(documentWords(["place(1, 2, 3, 'a')\nprint(x)"]), [], "known names and one letter are left out");
+});
+
+test("Monaco providers: snippets, markdown without HTML, signatures, hover only on names", () => {
+  const providers = {};
+  const register = (kind) => (language, provider) => {
+    assert.equal(language, "python");
+    providers[kind] = provider;
+    return { dispose() {} };
+  };
+  const monaco = {
+    languages: {
+      CompletionItemKind: { Function: 1, Class: 2, Field: 3, Method: 4, Variable: 5, Keyword: 6, Snippet: 7, EnumMember: 8 },
+      CompletionItemInsertTextRule: { InsertAsSnippet: 4 },
+      registerCompletionItemProvider: register("completion"),
+      registerSignatureHelpProvider: register("signature"),
+      registerHoverProvider: register("hover"),
+    },
+  };
+  registerHints(monaco, { locale: "ru", sources: () => ["tower = 1"] });
+
+  const text = "x = 1\nwall.place(1)\npla";
+  const model = fakeModel(text);
+  const position = { lineNumber: 3, column: 4 };
+  const { suggestions } = providers.completion.provideCompletionItems(model, position);
+  const place = suggestions.find((item) => item.label === "place");
+  assert.equal(place.kind, 1);
+  assert.deepEqual(place.range, { startLineNumber: 3, endLineNumber: 3, startColumn: 1, endColumn: 4 });
+  assert.deepEqual(place.documentation.isTrusted, false);
+  assert.equal(place.documentation.supportHtml, false);
+  const snippet = suggestions.find((item) => item.kind === 7);
+  assert.equal(snippet.insertTextRules, 4);
+  assert.ok(suggestions.some((item) => item.label === "tower"));
+
+  const help = providers.signature.provideSignatureHelp(fakeModel("place(1, "), { lineNumber: 1, column: 10 });
+  assert.equal(help.value.activeParameter, 1);
+  assert.deepEqual(help.value.signatures[0].parameters[0].label, [6, 7]);
+  assert.equal(providers.signature.provideSignatureHelp(fakeModel("x = 1"), { lineNumber: 1, column: 6 }), null);
+
+  assert.equal(providers.hover.provideHover(model, { lineNumber: 3, column: 2 }), null, "pla is not a known name");
+  const hover = providers.hover.provideHover(fakeModel("place(1)"), { lineNumber: 1, column: 3 });
+  assert.match(hover.contents[0].value, /Ставит блок/);
+  assert.equal(providers.hover.provideHover(model, { lineNumber: 2, column: 7 }), null, "wall.place is not mc's");
+});
+
+/**
+ * A Monaco text model over a string, with what the providers call.
+ * @param {string} text
+ */
+function fakeModel(text) {
+  const lines = text.split("\n");
+  const offset = (lineNumber, column) =>
+    lines.slice(0, lineNumber - 1).reduce((sum, line) => sum + line.length + 1, 0) + column - 1;
+  const wordAt = (position) => {
+    const line = lines[position.lineNumber - 1];
+    let start = position.column - 1;
+    let end = start;
+    while (start > 0 && /\w/.test(line[start - 1])) start -= 1;
+    while (end < line.length && /\w/.test(line[end])) end += 1;
+    return { line, start, end };
+  };
+  return {
+    getValueInRange: (range) => text.slice(
+      offset(range.startLineNumber, range.startColumn), offset(range.endLineNumber, range.endColumn)),
+    getWordUntilPosition(position) {
+      const { line, start } = wordAt(position);
+      return { word: line.slice(start, position.column - 1), startColumn: start + 1, endColumn: position.column };
+    },
+    getWordAtPosition(position) {
+      const { line, start, end } = wordAt(position);
+      return start === end ? null : { word: line.slice(start, end), startColumn: start + 1, endColumn: end + 1 };
+    },
+  };
+}
