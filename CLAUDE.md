@@ -8,7 +8,8 @@
 
 - **Бэкенд:** Python 3.14, FastAPI, Pydantic v2 + pydantic-settings, PyJWT, redis-py (asyncio), `websockets`; зависимости через `uv`.
 - **Плагин McIde:** Java 21, Paper API 1.21.4, Java-WebSocket (перепакован через shadow), Gradle; тесты на JUnit 5 + MockBukkit 4.45.x (последняя линия на paper-api 1.21.4, не обновлять выше без обновления сервера).
-- **IDE:** без сборки, ES-модули в `static/js/`; Pyodide и Monaco с jsDelivr.
+- **IDE:** без сборки, ES-модули в `static/js/`; Pyodide, Monaco и Blockly 13 с jsDelivr. Тесты фронтенда — `node --test` (Node 22+), Blockly из npm той же версии (`package.json` ↔ `BLOCKLY_VERSION` в `static/js/config.js`).
+- **McConstructor** (`/blocks`): блочный язык на Blockly. Блоки → Python → тот же воркер и модуль `mc`, бэкенд о блоках не знает.
 - **Инфраструктура:** `docker-compose.yml`: `mc` (`itzg/minecraft-server`, Paper 1.21.4, offline-mode, LuckPerms), `api`, `redis`.
 
 ## Путь команды
@@ -31,7 +32,7 @@ app/
   db/                   Base, модели users и refresh_tokens, engine, sessionmaker, init_db (create_all на старте)
   repositories/         запросы к users и refresh_tokens
   dependencies.py       get_db (DbDep), get_current_user, get_auth_service, get_dispatcher, get_queue_limiter
-  routers/              /api/auth (register, login, refresh, logout, me), POST /api/execute, страницы / → /ide, /ide, /login
+  routers/              /api/auth (register, login, refresh, logout, me), POST /api/execute, страницы / (выбор режима), /blocks, /ide, /login
   schemas/              args|commands: дискриминаторы type → name, extra="forbid"; auth.py;
                         command_examples.json: JSON-примеры всех команд (Swagger, тест покрытия)
   services/             auth (вход, ротация refresh), users, dispatcher, PluginService, world/player
@@ -41,10 +42,14 @@ app/
 src/exceptions.py       иерархия AppError (AuthenticationError, QueueFullError, Plugin*Error)
 pylib/mc/               модуль ученика (в Pyodide), собирается в static/mc.zip
 migrations/             Alembic (async, render_as_batch); в Docker api запускает alembic upgrade head
-static/                 ide.html, login.html, css, js/ (main, login, auth, editor, console, runner, protocol, worker/py-worker)
-tests/                  pytest: ручка, токены, лимитер, McClient, CLI
+static/                 home.html, blocks.html, ide.html, login.html, css, js/ (app-shell, main, login, auth, editor, console,
+                        runner, protocol, worker/py-worker, shared/materials)
+  js/constructor/       McConstructor: registry, toolbox, categories, program (генерация), define, generator-helpers;
+                        blocks/<категория>/<блок>.js — модуль на блок, blocks/index.js — строка на блок
+tests/                  pytest: ручка, токены, лимитер, McClient, CLI, страницы
+tests/js/               node --test: примеры блоков, снапшоты программ, контрактный тест реестра
 plugin/                 McIde: server/, tasks/, actions/<type>/, workspace/, protocol/; тесты в src/test
-docs/                   PLAN.md, architecture.md, mc-ide-summaries.md
+docs/                   PLAN.md, architecture.md, adding-a-block.md, mc-ide-summaries.md
 mc/                     данные сервера в Docker — не трогать, не в git
 server/                 старый локальный Paper — легаси, в работе не используется
 ```
@@ -57,6 +62,7 @@ cp .env.example .env                        # заполнить RCON_PASSWORD, 
 uv sync                                     # зависимости бэкенда, включая dev
 
 uv run pytest                               # тесты API
+npm install && npm test                     # тесты блоков McConstructor; npm run test:update — обновить снапшоты
 cd plugin && ./gradlew build                # сборка плагина + тесты (JDK 21+); или в Docker, см. plugin/README.md
 
 docker compose up -d                        # mc + api + redis + db (api сам применяет миграции)
@@ -78,6 +84,7 @@ uv run alembic revision --autogenerate -m "..."   # новая миграция 
   1. Плагин: класс `Action` в `plugin/.../actions/<type>/`. Его `start(Args)` возвращает `Task`: `Task.instant(...)` или свой многошаговый `Task`. Зарегистрировать в `ActionRegistry.defaults()` под `"<type>.<name>"`.
   2. API: `<Name>Args` в `app/schemas/args/<type>.py` и команда с `name: Literal["<name>"]` в `app/schemas/commands/<type>.py`, плюс в union в `__init__.py`.
   3. pylib: обёртка в `pylib/mc/<type>.py` и её имя в `__all__`.
+  4. По желанию блок McConstructor: `docs/adding-a-block.md`.
 
   Поля `args` передаются плагину как есть, поэтому имена должны совпадать.
 - **Координаты** в плагине читаются через `Args.blockPos(...)` и пишутся в ответ через `args.workspace().toLocal(...)`: это точка расширения под плоты (`workspace/`). Сейчас у всех `WholeWorld`.
@@ -88,6 +95,7 @@ uv run alembic revision --autogenerate -m "..."   # новая миграция 
 - Главный поток IDE никогда не блокируется: Python и синхронные XHR работают только в воркере. Контракт «страница ⇄ воркер» описан только в `static/js/protocol.js`. Вывод ученика вставляется через text nodes, не через `innerHTML`.
 - Все ответы получают COOP/COEP: ресурсы с CDN грузить только в CORS-режиме, иначе пропадут `SharedArrayBuffer`, «Стоп» и `wait()`.
 - **Вход.** `/api/auth/login` (форма OAuth2: логин + пароль) отдаёт access JWT на 15 минут и ставит refresh-токен в HttpOnly-куку `mcide_refresh` (path `/api/auth`). `/api/auth/register` (JSON) создаёт пользователя и сразу входит так же; форма — `/login#register`. Страница не хранит токены: при загрузке она зовёт `/api/auth/refresh` (`static/js/auth.js`). Refresh вращается при каждом использовании, повтор старого после 30 с отзывает всю цепочку. В БД лежит только SHA-256 refresh-токена. Swagger: Authorize → логин и пароль.
+- **McConstructor.** Блок — один модуль `defineBlock({...})` и строка в `blocks/index.js`; в общем коде нет `switch` по типам блоков. Генераторы вызывают только существующие функции `mc` (поле `python`, проверяет тест). Тексты на всех языках из `constructor/i18n.js` (ru, pt-br). Координаты не округляются в генераторах: это делает `mc`. Python, который генерируют блоки, читают дети: после правки генератора — `npm run test:update` и прочитать diff снапшотов.
 - Новая команда — ещё и пример в `app/schemas/command_examples.json` (тест проверяет, что у каждой команды он есть).
 - **Секреты** (пароли, токены, `DATABASE_URL`) только из `.env`, без значений по умолчанию в коде; в `config.py` — `SecretStr`.
 - Тесты API подменяют зависимости через `app.dependency_overrides` (`tests/conftest.py`). Lifespan в тестах не запускается, Redis подменяет `fakeredis`, БД — SQLite в памяти (`aiosqlite`). Миграции проверяет `tests/test_migrations.py`.

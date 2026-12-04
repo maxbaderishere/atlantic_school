@@ -1,7 +1,8 @@
 # Браузерная IDE: архитектура
 
-Ученик пишет обычный Python. Код выполняется в браузере, а вызовы функций модуля `mc`
-управляют миром Minecraft.
+Ученик пишет обычный Python (`/ide`) или собирает программу из блоков в McConstructor (`/blocks`):
+блоки превращаются в тот же Python. Код выполняется в браузере, а вызовы функций модуля `mc`
+управляют миром Minecraft. На `/` ученик выбирает один из двух режимов.
 
 ```
 Браузер, главный поток ──postMessage──▶ Web Worker (Pyodide) ──sync XHR──▶ FastAPI ──WS──▶ плагин McIde
@@ -27,7 +28,7 @@ app/
   routers/
     commands_router.py           POST /execute → под prefix="/api"
     auth_router.py               /api/auth: register, login, refresh, logout, me
-    frontend_router.py           / → /ide; /ide → ide.html; /login → login.html
+    frontend_router.py           / → home.html (выбор режима); /blocks, /ide, /login
 pylib/mc/                        модуль для учеников → static/mc.zip
   __init__.py                    MCError, Pos
   _client.py                     execute(): sync XHR, MCError, повтор при 429
@@ -37,20 +38,24 @@ pylib/mc/                        модуль для учеников → static
   player.py                      get_player_pos, teleport, message (всегда свой игрок)
   utils.py                       wait() через Atomics.wait
 static/
-  ide.html, login.html
-  css/ide.css, css/login.css
+  home.html, blocks.html, ide.html, login.html
+  css/home.css, css/constructor.css (поверх ide.css), css/ide.css, css/login.css
   js/
-    config.js                    URL CDN (Pyodide, Monaco) и mc.zip
+    config.js                    URL CDN (Pyodide, Monaco, Blockly) и mc.zip
     auth.js                      сессия: refresh-кука → access-токен, вход, выход
     login.js                     формы входа и регистрации (#register)
     protocol.js                  контракт главный поток ⇄ воркер
-    main.js                      точка входа: кнопки ↔ editor / console / runner
+    app-shell.js                 общее для /ide и /blocks: вход, консоль, «Запустить»/«Стоп», runner
+    main.js                      точка входа /ide: app-shell + Monaco
     editor.js                    Monaco + вкладки, getFiles()
     console.js                   вывод программы и ошибок
     runner.js                    воркер, interrupt buffer, run / stop
     worker/py-worker.js          Pyodide, mc.zip, PRELUDE, запуск main.py
+    shared/materials.js          популярные блоки Minecraft (id + названия) для выпадающих списков
+    constructor/                 McConstructor, см. раздел ниже и docs/adding-a-block.md
   mc.zip                         собирается при деплое, в .gitignore
-docs/architecture.md
+tests/js/                        node --test: блоки McConstructor (npm test)
+docs/architecture.md, docs/adding-a-block.md
 ```
 
 Корневая `mc/` занята данными Minecraft-сервера, поэтому модуль лежит в `pylib/mc`.
@@ -59,6 +64,9 @@ docs/architecture.md
 
 Никогда не блокируется: в нём нет Python и нет синхронных запросов.
 
+- `app-shell.js`: общая часть страниц-редакторов. Вход, консоль, кнопки и runner; страница даёт
+  только свой редактор: `load()` и `getFiles()`. `/ide` (`main.js`) — Monaco, `/blocks`
+  (`constructor/main.js`) — Blockly.
 - `editor.js`: одна Monaco-модель на файл, вкладки переключают модели. Пока вкладка одна, `main.py`.
 - `console.js`: выводит текст через text nodes (не `innerHTML`), ограничивает число строк.
 - `runner.js`: единственный модуль, который общается с воркером. Он создаёт `SharedArrayBuffer(4)`
@@ -138,6 +146,9 @@ Cross-Origin-Embedder-Policy: require-corp
 - Monaco: `<script crossorigin="anonymous" src=".../vs/loader.js">`. Собственные воркеры Monaco
   с чужого origin не стартуют: `MonacoEnvironment.getWorkerUrl` отдаёт `blob:` URL того же origin,
   который делает `importScripts` с CDN.
+- Blockly: UMD-скрипты по очереди через `<script crossorigin="anonymous">`
+  (`constructor/blockly-loader.js`), картинки и звуки — `media` с того же jsDelivr
+  (у него есть `Cross-Origin-Resource-Policy: cross-origin`).
 
 Если `crossOriginIsolated` ложно, `runner.js` сообщает об этом в консоли: без него «Стоп» и `wait()` не работают.
 
@@ -149,6 +160,39 @@ Cross-Origin-Embedder-Policy: require-corp
 - Тело читается при любом HTTP-статусе: ошибки приходят как `CommandResult {ok, data, error}`. При `ok=false` → `MCError(error)`.
 - `429` → `wait(Retry-After)` и повтор (до 10 раз): цикл ученика замедляется, а не падает.
 - Имена не перекрывают builtins, в каждом модуле есть `__all__` без `execute` и служебных имён.
+- `get_block` возвращает короткий id (`"grass_block"`, без `minecraft:`), как его принимают `place` и `fill`,
+  поэтому результат можно сравнивать с типом блока из списка.
+
+## McConstructor (`/blocks`)
+
+Блочный режим на Blockly. Блоки переводятся в Python **в одну сторону**, и этот код выполняется
+так же, как код из `/ide`: `app-shell.js` → `runner.js` → тот же воркер → модуль `mc`. Бэкенд и плагин
+о блоках не знают.
+
+```
+blocks/index.js ──▶ registry.js ──installBlocks──▶ Blockly: определения, тексты, генераторы
+ (по строке на блок)     │                         toolbox.js ──▶ тулбокс из categories.js + блоков
+                         └──workspaceToPython──▶ program.js ──▶ main.py ──▶ runner.run()
+```
+
+- **Реестр.** Каждый блок — один модуль в `constructor/blocks/<категория>/`, `defineBlock({...})`
+  из `define.js`: определение Blockly, генератор, тексты ru и pt-br, документация, место в тулбоксе
+  и примеры (они же тесты). Встроенные блоки Blockly описаны так же, флагом `builtin`. Общий код
+  ничего не знает о конкретных типах блоков. Как добавить блок: `docs/adding-a-block.md`.
+- **Программа** (`program.js`). В код попадают только блоки под «когда нажали «Запустить»»
+  (флаг `entry`), сверху вниз; брошенные блоки страница затемняет (`disableOrphans`). Python читают дети,
+  поэтому генератор настроен: отступ 4 пробела, двойные кавычки, имена переменных по-русски
+  остаются как есть (`счёт`, а не `_D1_81...`), без строк `x = None`. Имена функций `mc` зарезервированы:
+  переменная `place` станет `place2`.
+- **Координаты** генераторы не округляют: это делают `place`, `fill`, `get_block`, `teleport` в `mc`,
+  поэтому `7 / 2` годится как координата в обоих режимах.
+- **Тип блока** — отдельный блок-значение: «материал ▼» (список `shared/materials.js`) или «блок по id».
+  Его можно сравнить с результатом «блок в x y z».
+- **«Где я»** раскладывает `get_player_pos()` в пять переменных `x, y, z, yaw, pitch`, их берут из «Переменных».
+- **Панель Python** (`code-view.js`) показывает сгенерированный код только для чтения, по кнопке «Python».
+- **Тесты** (`npm test`, `tests/js/constructor/`): все примеры всех блоков, снапшоты целых программ,
+  проверка, что ожидаемый Python парсится (`ast.parse`), и контрактный тест реестра.
+  Blockly в тестах — пакет из npm той же версии, что грузит страница (`BLOCKLY_VERSION`).
 
 ## Бэкенд
 
