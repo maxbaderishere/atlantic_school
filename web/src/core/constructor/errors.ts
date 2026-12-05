@@ -130,7 +130,7 @@ export const EXPLANATIONS: readonly Explanation[] = Object.freeze([
   },
   {
     id: "no_path",
-    when: byCode("no_path"),
+    when: (details) => byCode("no_path")(details) || byCode("entity_stuck")(details),
     text: {
       ru: "Существо не может туда пройти: пути нет, или оно не умеет ходить, или застряло. Выбери другое место.",
       "pt-br":

@@ -30,7 +30,8 @@ public final class Args {
      * @param json      the request arguments
      * @param workspace where the request's owner works; translates their coordinates
      * @param marker    marks the blocks the request changes as its player's
-     * @param owner     id of the user the request runs for; {@code null} for a request without one
+     * @param owner     id of the user the request runs for; {@code null} only in tests and for the old
+     *                  constructors; requests from the API always carry one (the API's own use {@code "api"})
      */
     public Args(JsonObject json, Workspace workspace, BlockMarker marker, String owner) {
         this.json = json;

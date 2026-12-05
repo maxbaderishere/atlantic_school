@@ -34,6 +34,16 @@ test("a server code wins over the exception type", () => {
   assert.match(explainError(details({ code: "out_of_world" }), "pt-br"), /−64 a 319/);
 });
 
+test("entity errors have their own explanations, and a stuck entity is explained like no path", () => {
+  const explain = (code) => explainError(details({ code }), "ru");
+
+  for (const code of ["not_your_entity", "entity_gone", "no_path", "entity_stuck"]) {
+    assert.notEqual(explain(code), explainError(details({ code: null }), "ru"), `${code}: fallback text`);
+  }
+  assert.equal(explain("entity_stuck"), explain("no_path"));
+  assert.match(explain("entity_stuck"), /^Существо не может туда пройти/);
+});
+
 test("Python exceptions by type", () => {
   assert.match(explainError(details({ type: "NameError", name: "pontos" }), "pt-br"), /«pontos» ainda está vazia/);
   assert.match(explainError(details({ type: "TypeError" }), "ru"), /смешаны число и текст/);

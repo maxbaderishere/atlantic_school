@@ -22,13 +22,13 @@ public final class OwnedEntities {
     public static final NamespacedKey OWNER = new NamespacedKey("mcide", "owner");
 
     /** Persistent data key holding the target a walking entity goes to, as {@code "x,y,z"}. */
-    public static final NamespacedKey TARGET = new NamespacedKey("mcide", "target");
+    static final NamespacedKey TARGET = new NamespacedKey("mcide", "target");
 
     private OwnedEntities() {
     }
 
     /** Records {@code owner} as the one who controls {@code entity}. */
-    public static void mark(Entity entity, String owner) {
+    static void mark(Entity entity, String owner) {
         entity.getPersistentDataContainer().set(OWNER, PersistentDataType.STRING, owner);
     }
 
