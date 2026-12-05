@@ -146,18 +146,6 @@ export const MC_DOCS: Readonly<Record<Locale, Record<string, NameDoc>>> = Object
       summary: "Ждёт столько секунд, сколько скажешь. «Стоп» прерывает ожидание.",
       params: { seconds: "сколько секунд ждать, можно дробное: 0.5" },
     },
-    spawn_particle: {
-      summary: "Показывает частицы в точке (x, y, z), как /particle. Их видят все рядом.",
-      params: {
-        x: "координата x",
-        y: "высота y",
-        z: "координата z",
-        particle: 'какие частицы, например "heart", "flame" или "note"',
-        count: "сколько, от 1 до 100",
-        spread: "на сколько блоков разлетаются, от 0 до 5",
-        world: "название мира; без него — основной мир",
-      },
-    },
     play_sound: {
       summary: "Играет звук в точке (x, y, z), как /playsound. Его слышат игроки рядом, до 16 блоков.",
       params: {
@@ -167,6 +155,18 @@ export const MC_DOCS: Readonly<Record<Locale, Record<string, NameDoc>>> = Object
         sound: 'какой звук, например "entity.cat.ambient" или "block.note_block.harp"',
         volume: "громкость от 0 до 1",
         pitch: "тон от 0.5 (низко) до 2 (высоко), 1 — как есть",
+        world: "название мира; без него — основной мир",
+      },
+    },
+    spawn_particle: {
+      summary: "Показывает частицы в точке (x, y, z), как /particle. Их видят все рядом.",
+      params: {
+        x: "координата x",
+        y: "высота y",
+        z: "координата z",
+        particle: 'какие частицы, например "heart", "flame" или "note"',
+        count: "сколько, от 1 до 100",
+        spread: "на сколько блоков разлетаются, от 0 до 5",
         world: "название мира; без него — основной мир",
       },
     },
@@ -378,18 +378,6 @@ export const MC_DOCS: Readonly<Record<Locale, Record<string, NameDoc>>> = Object
       summary: "Espera quantos segundos você disser. «Parar» interrompe a espera.",
       params: { seconds: "quantos segundos esperar, pode ser com vírgula: 0.5" },
     },
-    spawn_particle: {
-      summary: "Mostra partículas no ponto (x, y, z), como /particle. Todos por perto veem.",
-      params: {
-        x: "coordenada x",
-        y: "altura y",
-        z: "coordenada z",
-        particle: 'que partículas, por exemplo "heart", "flame" ou "note"',
-        count: "quantas, de 1 a 100",
-        spread: "por quantos blocos se espalham, de 0 a 5",
-        world: "nome do mundo; sem ele, o mundo principal",
-      },
-    },
     play_sound: {
       summary: "Toca um som no ponto (x, y, z), como /playsound. Jogadores até 16 blocos ouvem.",
       params: {
@@ -399,6 +387,18 @@ export const MC_DOCS: Readonly<Record<Locale, Record<string, NameDoc>>> = Object
         sound: 'que som, por exemplo "entity.cat.ambient" ou "block.note_block.harp"',
         volume: "volume de 0 a 1",
         pitch: "tom de 0.5 (grave) a 2 (agudo), 1 é o som normal",
+        world: "nome do mundo; sem ele, o mundo principal",
+      },
+    },
+    spawn_particle: {
+      summary: "Mostra partículas no ponto (x, y, z), como /particle. Todos por perto veem.",
+      params: {
+        x: "coordenada x",
+        y: "altura y",
+        z: "coordenada z",
+        particle: 'que partículas, por exemplo "heart", "flame" ou "note"',
+        count: "quantas, de 1 a 100",
+        spread: "por quantos blocos se espalham, de 0 a 5",
         world: "nome do mundo; sem ele, o mundo principal",
       },
     },
@@ -471,7 +471,7 @@ export const MC_MODULE_DOCS: Readonly<Record<Locale, Record<string, string>>> = 
     models: "Значения, которые возвращают функции.",
     player: "Твой игрок: где он, телепорт, сообщения в чат, своё время суток и погода, предметы.",
     utils: "Помощники, которые не обращаются к миру.",
-    world: "Мир: блоки, существа, предметы и частицы.",
+    world: "Мир: блоки, существа, предметы, частицы и звуки.",
   },
   "pt-br": {
     mc: "Módulo do Minecraft, já está ligado: mc.world.place(...), mc.player.message(...). Ponha um ponto depois de mc para ver o que tem nele.",
@@ -480,7 +480,7 @@ export const MC_MODULE_DOCS: Readonly<Record<Locale, Record<string, string>>> = 
     player:
       "O seu jogador: onde ele está, teleporte, mensagens no chat, a sua hora do dia e o seu tempo, itens.",
     utils: "Ajudantes que não mexem no mundo.",
-    world: "O mundo: blocos, criaturas, itens e partículas.",
+    world: "O mundo: blocos, criaturas, itens, partículas e sons.",
   },
 });
 
