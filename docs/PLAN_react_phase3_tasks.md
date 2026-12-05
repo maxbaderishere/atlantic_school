@@ -177,44 +177,219 @@
 - Тест `tests/js/ide/diagnostics.test.js` перенести (5 тестов).
 - **Коммит:** `Port ide/diagnostics and its test to web/src/core`
 
+### D5. Догнать `ide/mc-docs` до `45128c8`
+- **Исполнитель:** sonnet
+- **Зависит от:** D1
+- **Файлы:** `web/src/core/ide/mc-docs.ts`
+- После переноса D1 коммит `45128c8` (`player.clear_inventory`) дописал тексты в `static/js/ide/mc-docs.js`. Перенести в `mc-docs.ts` все изменения старого файла после `de82784`: `git diff de82784 HEAD -- static/js/ide/mc-docs.js`. Тексты — символ в символ, на те же места.
+- Если в рабочей копии есть незакоммиченные правки `static/js/ide/mc-docs.js` (другая сессия) — не трогать их, переносить только закоммиченное, упомянуть в отчёте.
+- **Готово, когда:** у старого и нового файла после удаления типов (`ts.transpileModule` + prettier, как в аудите D) нет разницы.
+- **Проверка:** `cd web && npm run typecheck && npm run lint && npm run format:check && npm test && npm run build`
+- **Коммит:** `Sync web/src/core/ide/mc-docs with clear_inventory docs`
+
 ---
 
 ## Группа E. McConstructor
 
-> ⚠️ **Начинать только после «ок» Максима**: конструктор сейчас меняет другая сессия. Перед E1 проверить `git log -3 -- static/js/constructor` и спросить, закончены ли правки.
+Максим дал «ок» на группу 2026-12-05. Задания по порядку: каждое следующее импортирует файлы предыдущих. E6 и E7 зависят только от E5, файлы у них не пересекаются.
 
-Общее для E: Blockly из npm. Перед E1: `cd web && npm install blockly@13.5.0 --save-exact` (версия — как в корневом `package.json`). Типы Blockly — из пакета (`import * as Blockly from "blockly"`, `import { pythonGenerator, Order } from "blockly/python"`), не `any`.
+Старые файлы — `static/js/constructor/` (без `main.js`, `blockly-loader.js`, `error-marker.js`: это интерфейс, фаза 6), тесты — `tests/js/constructor/`. Новые — `web/src/core/constructor/` и `web/tests/core/constructor/`, пути внутри те же.
 
-### E1. База конструктора
-- Перенести `categories.js`, `define.js`, `generator-helpers.js`, `program.js`.
-- `BlockDescriptor` и остальные typedef-ы → экспортируемые типы. `categories.ts` остаётся единственным местом, где описаны категории.
+**Числа (файлы, тесты) даны на коммите 5e6d58a.** Конструктор параллельно меняет другая сессия: на 2026-12-05 в рабочей копии лежат незакоммиченные блоки `player/clear-inventory.js`, `player/remove-item.js` и новый тест в `run.test.js`. Переносится то, что есть в `HEAD` на момент задания. Перед E3, E5–E8 выполнить `git log --oneline 5e6d58a..HEAD -- static/js/constructor tests/js/constructor`. Если вывод не пустой, считать ожидаемые числа по старым тестам на `HEAD`: `node --test tests/js/constructor/<файл>.test.js` (из корня), строки `ℹ tests` / `ℹ pass`. В отчёте назвать, какие числа получились. Если `git status --short -- static/js/constructor tests/js/constructor` показывает чужие незакоммиченные правки, `node --test` посчитает и их: тогда не угадывать, а остановиться и спросить оркестратора. Новые модули `blocks/player/*` и `blocks/world/*` идут в E3, остальные — в E4. Незакоммиченные чужие файлы не переносить и не трогать.
 
-### E2. Блоки
-- Перенести все `blocks/<категория>/<блок>.js` и `blocks/index.js`. Структура папок и порядок строк в `index.ts` — те же.
-- Если файлов много, разбить на два коммита: `world` + `player`, затем остальные категории.
+Общее для E (вдобавок к «Правилам» в начале файла):
 
-### E3. `registry`, `toolbox`
-- Перенести оба. Тип `BlocklyKit`:
-  `{ Blockly: typeof Blockly; generator: typeof pythonGenerator; Order: typeof Order }`.
-- Тестовая обвязка: `tests/js/constructor/harness.js` → `web/tests/core/constructor/harness.ts`.
-- Тесты `contract.test.js`, `examples.test.js`, `program-map.test.js` перенести.
+1. **Blockly из npm, 13.5.0** (как в корневом `package.json`), ставит E1. Типы — из пакета, не `any`.
+2. **В `web/src/core/constructor/` Blockly импортируется только как тип**: `import type * as BlocklyModule from "blockly"`, `import type { Order, pythonGenerator, PythonGenerator } from "blockly/python"`. Сам Blockly, как и раньше, приходит параметром (`BlocklyKit`, аргумент `Blockly`). Обычный `import * as Blockly from "blockly"` — только в `web/tests/core/constructor/harness.ts`. Так Blockly не попадает в сборку до фазы 6, а блоки остаются «данными без Blockly», как написано в `define.js`.
+3. **Типы вместо `any` и `object` из JSDoc:**
+   - блок в генераторе — `BlocklyModule.Block`, рабочая область — `BlocklyModule.Workspace`, генератор — `PythonGenerator`, `Order` — `typeof Order` (в `Helpers` и `BlocklyKit`), приоритет в параметрах — `number`;
+   - JSON Blockly (`object` в typedef-ах: блоки примеров, `definition`, `toolbox`, состояние рабочей области) — `export type BlocklyJson = Record<string, unknown>` в `define.ts`;
+   - `block.getFieldValue(...)` в Blockly возвращает `any`: писать `block.getFieldValue("ID") as string` (иначе ESLint `no-unsafe-*`).
+4. **Закрытые поля Blockly** (проверено на `tsc` с blockly 13.5.0):
+   - `definitions_` и `RESERVED_WORDS_` у генератора `protected`. В `program.ts` — локальный тип и приведение, логика та же:
+     ```ts
+     /** Fields of Blockly's generator that its typings keep protected. */
+     interface GeneratorInternals {
+       definitions_: Record<string, string>;
+       RESERVED_WORDS_: string;
+     }
+     const internals = generator as unknown as GeneratorInternals;
+     ```
+   - `Names.safeName` в типах `private`, поэтому `class extends Blockly.Names { safeName() {} }` не компилируется (TS2415). В `unicodeNames` — подкласс без тела и метод на его прототипе, это тот же метод на том же месте:
+     ```ts
+     function unicodeNames(Blockly: typeof BlocklyModule): typeof BlocklyModule.Names {
+       class UnicodeNames extends Blockly.Names {}
+       (UnicodeNames.prototype as unknown as { safeName(name: string): string }).safeName = function (name) { /* тело как в старом safeName */ };
+       return UnicodeNames;
+     }
+     ```
+5. **`noUncheckedIndexedAccess`.** Где старый код считает, что значение есть (группы регулярки, `owners.at(-1)` после проверки длины, `forBlock[type]`, `nameDB_`), ставить `!`, как в `web/src/core/runner.ts`. Новых запасных значений (`?? ""`) и новых веток не добавлять. Если значение может отсутствовать, `!` даст ту же ошибку, что и старый код.
+6. **ESLint** (`recommendedTypeChecked` для `src`):
+   - `require-await`: `async`-функция без `await` в `src` — ошибка. Где старый `async` нужен только ради промиса, писать `new Promise((resolve) => { …старое тело…; resolve(значение); })`: тело выполняется сразу, а исключение в нём становится отклонённым промисом, как в `async`. Не `Promise.resolve(...)`: тогда исключение будет брошено синхронно. В `tests/**` правило выключено.
+   - `restrict-template-expressions`: `unknown` в шаблонной строке — `${String(x)}`.
+   - `rules-of-hooks`: функций `use*` в конструкторе нет; если появится имя на `use`, импортировать под алиасом, как `useMcApi as registerMcApi` в D3. Линтер не отключать.
+7. **Тесты.** Механические правки из правила 6 «Правил» плюс:
+   - `t.after(fn)` → `onTestFinished(fn)` из `vitest`;
+   - `t.skip(msg); return;` внутри теста → параметр контекста: `test(name, (ctx) => { … ctx.skip(msg); … })` (`skip` бросает исключение, `return` не нужен);
+   - `describe(name, { skip: X }, fn)` → `describe.skipIf(X)(name, fn)`;
+   - корень репозитория — `import { ROOT } from "../../paths.ts"` вместо `HERE`/`fileURLToPath`;
+   - **первая строка каждого теста, который импортирует `harness.ts`**: `// @vitest-environment node`. Старые тесты шли в Node без DOM, и Blockly в Node сам поднимает свой jsdom (`blockly/core-node.js`). `errors.test.ts` харнесс не импортирует, ему эта строка не нужна;
+   - `any` из `JSON.parse` и `spawnSync` — через `as <Тип>`, тип описать в тесте по JSDoc старого;
+   - имена тестов и `describe` — слово в слово (числа тестов в «Готово, когда» сверяются с `node --test` старых файлов);
+   - комментарии и имена тестов, где написано `.js` (`blocks/index.js`, `registry.js`), не править: правило 1.
+8. **Проверка каждого задания:** общая команда из правила 7 «Правил». Задания с тестами ещё запускают свои файлы с `--reporter=verbose`, чтобы сверить число тестов. Если прошло меньше или есть пропущенные, задание не готово.
 
-### E4. `errors`, `project`, `workspace`
-- `errors.js` → `core/constructor/errors.ts` как есть: `EXPLANATIONS` остаётся списком с `when`. (В общем плане написано `Record<ErrorCode, …>`: это изменение логики, Максим решил делать его отдельно, после фазы 3.)
-- `project.js` → `core/constructor/project.ts`.
-- `workspace.js` → `core/constructor/workspace.ts`: только `STARTER` и `replaceWorkspace`. `createWorkspace` (inject, media с CDN) — фаза 6.
-- Тесты `errors.test.js`, `project.test.js` перенести.
+### E1. Blockly 13.5.0 и jsdom 30 в `web/`
+- **Исполнитель:** sonnet
+- **Зависит от:** —
+- **Файлы:** `web/package.json`, `web/package-lock.json`
+- **Сделать:**
+  1. `blockly@13.5.0` требует peer `jsdom >=27.4.0 <31.0.0`, а в `web/` стоит `jsdom ^31.0.1`. Поэтому `npm install blockly@13.5.0` в `web/` падает с `ERESOLVE` (проверено). Опустить jsdom до линии 30: та же версия 30.1.3 лежит в корневом `package-lock.json`, и с ней идут старые тесты Blockly.
+     ```sh
+     cd web
+     npm install -D "jsdom@^30.1.3"
+     npm install blockly@13.5.0 --save-exact
+     ```
+     `--force` и `--legacy-peer-deps` не использовать, `.npmrc` не создавать.
+  2. Убедиться, что в `web/package.json` стоит `"blockly": "13.5.0"` (в `dependencies`, без `^`) и `"jsdom": "^30.1.3"` (в `devDependencies`), а в `package-lock.json` нет ошибок peer.
+  3. Если и с jsdom 30 `npm install` или старые тесты `web/` не проходят — остановиться и описать (решение Максима).
+- **Готово, когда:** обе команды прошли без ошибок и предупреждений `ERESOLVE`. `node -p "require('./node_modules/blockly/package.json').version"` в `web/` печатает `13.5.0`. Все проверки `web/` зелёные, число тестов то же, что до задания (57).
+- **Проверка:** общая (правило 7 «Правил»).
+- **Коммит:** `Add blockly 13.5.0 to web and pin jsdom to 30 for its peer range`
 
-### E5. Снапшоты программ
-Формат снапшотов `node:test` Vitest не читает. Сравнивать со **старым файлом**, не создавая новых снапшотов:
-- `web/tests/core/constructor/old-snapshots.ts`: читает `tests/js/constructor/programs.test.js.snapshot`, достаёт пары регуляркой ``/^exports\[`(.+?)`\] = `([\s\S]*?)`;$/gm``, снимает экранирование (`` \` `` → `` ` ``, `\${` → `${`, `\\` → `\`) и возвращает `Map<имя, текст>`.
-- `programs.test.js` → `programs.test.ts`: вместо `t.assert.snapshot(code, AS_TEXT)` — `assert.equal("\n" + code + "\n", expected)`, где `expected` берётся по имени `"<имя теста> 1"`. Точную обёртку (`\n` в начале и конце) сверить с файлом.
-- Отдельная проверка: число тестов = числу записей в файле снапшотов.
-- **Нельзя** обновлять снапшоты или подгонять ожидаемый текст. Расхождение = ошибка переноса: остановиться и показать diff.
+### E2. База конструктора: `categories`, `define`, `generator-helpers`, `program`
+- **Исполнитель:** sonnet
+- **Зависит от:** E1
+- **Файлы:** `web/src/core/constructor/categories.ts`, `web/src/core/constructor/define.ts`, `web/src/core/constructor/generator-helpers.ts`, `web/src/core/constructor/program.ts`
+- **Сделать:**
+  1. `categories.js` → `categories.ts`. `Category` — экспортируемый интерфейс, `name: Record<Locale, string>`; `CATEGORIES: readonly Category[]`. Других мест, где описаны категории, не заводить.
+  2. `define.js` → `define.ts`. Typedef-ы `BlockDocs`, `BlockExample`, `BlockDescriptor` — экспортируемые интерфейсы с теми же полями и комментариями. Плюс `export type BlocklyJson = Record<string, unknown>` («Общее» п. 3). Типы полей:
+     - `definition?: BlocklyJson | ((context: { locale: Locale }) => BlocklyJson)`;
+     - `generator?: (block: BlocklyModule.Block, g: Helpers) => string | [string, number]`;
+     - `toolbox?: BlocklyJson | BlocklyJson[] | ((locale: Locale) => BlocklyJson | BlocklyJson[])`;
+     - `messages?: Record<Locale, Record<string, string>>`, `docs: Record<Locale, BlockDocs>`;
+     - `BlockExample`: `blocks?: BlocklyJson[]`, `workspace?: BlocklyJson`, `python: string`.
 
-### E6. `run.test` (блоки → Python → настоящий `pylib/mc`)
-- `tests/js/constructor/run.test.js` и `run_program.py` → `web/tests/core/constructor/`. `run_program.py` копировать без изменений, путь до `pylib` — через `ROOT`.
-- `SKIP` без Python 3.12 → `test.skipIf(SKIP)`. Проверить, что на машине с Python тесты **выполнились**, а не пропущены.
+     `defineBlock(descriptor: BlockDescriptor): Readonly<BlockDescriptor>`. `shadowNumber`, `shadowText`, `shadowMaterial` и `plug` возвращают `BlocklyJson`. Из `blockly` — только `import type`.
+  3. `generator-helpers.js` → `generator-helpers.ts`. `Helpers` — экспортируемый интерфейс; `Order: typeof Order`, `builtin: () => string | [string, number]`. `createHelpers(generator: PythonGenerator, Order: typeof Order): Readonly<Omit<Helpers, "builtin">>`.
+  4. `program.js` → `program.ts`. `Program` — экспортируемый интерфейс. `configureGenerator(Blockly: typeof BlocklyModule, generator: PythonGenerator, reservedNames: string[])`, `generateProgram(workspace: BlocklyModule.Workspace, generator: PythonGenerator, entryTypes: ReadonlySet<string>): Program`. `definitions_` и `RESERVED_WORDS_` — через `GeneratorInternals`, `unicodeNames` — через прототип («Общее» п. 4). `generator.nameDB_!` и `owners.at(-1)!` — п. 5.
+- **Готово, когда:** четыре файла есть, `blockly` в них импортируется только как `import type`, нет `any` и `@ts-ignore`, логика совпадает со старыми файлами строка в строку (кроме типов и приведений из «Общего»). Общая проверка зелёная. Тестов в задании нет: генерацию проверяют тесты из E5 и E7.
+- **Проверка:** общая.
+- **Коммит:** `Port constructor categories, define, generator-helpers and program to web/src/core`
+
+### E3. Блоки, часть 1: `events`, `player`, `world`
+- **Исполнитель:** sonnet
+- **Зависит от:** E2
+- **Файлы:** все модули из `static/js/constructor/blocks/events/`, `player/`, `world/` в `HEAD`, тем же путём в `web/src/core/constructor/blocks/` с `.ts`. На 5e6d58a их 19:
+  `events/when-run.ts`, `events/wait.ts`, `events/wait-until.ts`,
+  `player/teleport.ts`, `player/where-am-i.ts`, `player/set-time.ts`, `player/time-of-day.ts`, `player/reset-time.ts`, `player/set-weather.ts`, `player/reset-weather.ts`, `player/give.ts`,
+  `world/place.ts`, `world/fill.ts`, `world/get-block.ts`, `world/drop-item.ts`, `world/material.ts`, `world/material-id.ts`, `world/item.ts`, `world/item-id.ts`
+- **Сделать:**
+  - В `static/js/constructor/blocks/` на 5e6d58a 26 файлов: 25 модулей блоков и `index.js`, около 1450 строк. Перенос разбит на два коммита: здесь 19 модулей (около 920 строк), в E4 — остальные 6 и `index.ts`. Граница выбрана по импортам: `player/give` и `world/drop-item` импортируют `shadowItem` из `world/item`, `player/set-time` — `shadowTimeOfDay` из `player/time-of-day`. Все эти зависимости остаются внутри E3.
+  - Каждый `blocks/<категория>/<блок>.js` → `.ts` по тому же пути. Тексты, примеры (`examples[].python`, вплоть до символа), порядок полей, комментарии — без изменений. Импорты: `../../define.ts`, `../../../shared/materials.ts`, `../../../shared/items.ts`, `../world/item.ts`, `./time-of-day.ts`.
+  - Аргументы `(block, g)` типизируются сами из `BlockDescriptor`, аннотации не нужны. `block.getFieldValue(...)` — `as string` («Общее» п. 3). Таблицы по языкам (`WEATHERS`, `TIMES` и т. п.) — `Record<Locale, …>` или `as const`, чтобы `name[locale]` давал `string`.
+  - Экспорты помимо `default` (`shadowItem`, `shadowTimeOfDay` и др.) — те же, с типами.
+  - `blocks/index.ts` в этом задании **не** создавать (E4): пока модули никто не импортирует, их проверяют только `typecheck` и `lint`.
+- **Готово, когда:** на каждый старый модуль этих трёх папок есть `.ts` (на 5e6d58a — 19), в каждом `export default defineBlock({...})` или массив таких, как в старом. Общая проверка зелёная.
+- **Проверка:** общая.
+- **Коммит:** `Port constructor blocks: events, player and world`
+
+### E4. Блоки, часть 2: `other`, `logic`, `loops`, `math`, `variables` и `blocks/index.ts`
+- **Исполнитель:** sonnet
+- **Зависит от:** E3
+- **Файлы** (в `web/src/core/constructor/blocks/`; на 5e6d58a — 7; новые модули других папок, если появятся в `HEAD`, — тоже сюда): `other/message.ts`, `logic/builtins.ts`, `loops/builtins.ts`, `math/builtins.ts`, `math/int-divide.ts`, `variables/builtins.ts`, `index.ts`
+- **Сделать:**
+  - Перенести шесть модулей так же, как в E3. `*/builtins.ts` экспортируют `default` массив `defineBlock(...)`, как старые. Вспомогательные функции примеров (`say`, `compare`, `show` и т. п.) — с типами параметров (`BlocklyJson`, `string`, `number`), тело то же.
+  - `blocks/index.js` → `blocks/index.ts`: те же строки `export` (на 5e6d58a их 25) `export { default as <имя> } from "./<категория>/<блок>.ts";`, в том же порядке и с теми же пустыми строками и комментарием сверху.
+- **Готово, когда:** файлы есть. Строки `export` в `index.ts` совпадают со старым `index.js` в `HEAD` с точностью до `.js` → `.ts`. Каждый модуль `web/src/core/constructor/blocks/**` (кроме `index.ts`) упомянут в `index.ts`, и их столько же, сколько в старой папке. Общая проверка зелёная.
+- **Проверка:** общая, плюс сравнить списки: `git ls-files static/js/constructor/blocks` и `find web/src/core/constructor/blocks -name "*.ts" | sort` (из корня; `git ls-files`, чтобы не считать чужие незакоммиченные файлы) — те же пути с точностью до расширения.
+- **Коммит:** `Port the remaining constructor blocks and blocks/index`
+
+### E5. `registry`, `toolbox`, тестовая обвязка и тесты реестра
+- **Исполнитель:** sonnet
+- **Зависит от:** E4
+- **Файлы:** `web/src/core/constructor/registry.ts`, `web/src/core/constructor/toolbox.ts`, `web/tests/core/constructor/harness.ts`, `web/tests/core/constructor/contract.test.ts`, `web/tests/core/constructor/examples.test.ts`, `web/tests/core/constructor/program-map.test.ts`
+- **Сделать:**
+  1. `registry.js` → `registry.ts`:
+     ```ts
+     export interface BlocklyKit {
+       Blockly: typeof BlocklyModule;
+       generator: PythonGenerator;
+       Order: typeof Order;
+     }
+     ```
+     `BLOCKS: readonly Readonly<BlockDescriptor>[]`, `BLOCK_BY_TYPE: ReadonlyMap<string, Readonly<BlockDescriptor>>`, `ENTRY_TYPES: ReadonlySet<string>`. В `installBlocks`: `builtin` (`generator.forBlock[block.type]`) может быть `undefined` только у блока без генератора Blockly. Его `g.builtin()` не вызывает, поэтому `builtin!.call(...)` (п. 5). Если сужение `block.generator` теряется внутри замыкания, сохранить его в `const` перед замыканием. Других изменений нет.
+  2. `toolbox.js` → `toolbox.ts`. Возвращаемый тип описать экспортируемыми типами в этом же файле (например, `Toolbox` с `kind: "categoryToolbox"` и `contents`), не `object`.
+  3. `tests/js/constructor/harness.js` → `web/tests/core/constructor/harness.ts`. Здесь, и только здесь, настоящий импорт: `import * as Blockly from "blockly"`, `import { Order, pythonGenerator } from "blockly/python"`, `import * as ruMessages from "blockly/msg/ru"`. Строку `setLocale` записать так (проверено на `tsc`: в типах `blockly/msg/ru` нет `default`, а поле `default` модуля мешает передать его как есть):
+     ```ts
+     const messages = ruMessages as unknown as { default?: Record<string, string> };
+     Blockly.setLocale(messages.default ?? (ruMessages as unknown as Record<string, string>));
+     ```
+     Типы параметров: `BlocklyJson`, `BlockExample`, `Program`. `typesIn(json: unknown)` сужает `node` через `typeof`/`Array.isArray`, как старый.
+  4. Тесты перенести (`// @vitest-environment node` в каждом, «Общее» п. 7):
+     - `contract.test.js` → `contract.test.ts`, **267 тестов** на 5e6d58a (37 блоков × 7 + 8). Помимо механических правок, ещё три:
+       - `ROOT` из `../../paths.ts`. `BLOCKS_DIR = path.join(ROOT, "web/src/core/constructor/blocks")`. Тест «every block module is listed in blocks/index.js» читает `index.ts`, берёт файлы `.ts`, кроме `index.ts`, и ищет в индексе `"./<файл>"` (с `.ts`). Имя теста не менять;
+       - тест «the tests use the Blockly version the page loads». В `web/src/core/config.ts` нет `BLOCKLY_VERSION`: Blockly берётся из npm (A1). Поэтому проверить, что `devDependencies.blockly` корневого `package.json` (это версия старой страницы, равная её `BLOCKLY_VERSION`), `dependencies.blockly` из `web/package.json` и `version` из `web/node_modules/blockly/package.json` равны между собой: два `assert.equal`. Имя теста то же;
+       - `[["materials", MATERIALS], ["items", ITEMS]]` → с `as const`. Результаты `exec(...)[1]` и `.match(...)` в тесте про `FORBIDDEN_ITEMS` — через `!`.
+     - `examples.test.js` → `examples.test.ts`, **45 тестов** на 5e6d58a (44 примера + проверка, что Python примеров валиден). `t.skip(...)` → `ctx.skip(...)`.
+     - `program-map.test.js` → `program-map.test.ts`, **5 тестов**.
+- **Готово, когда:** общая проверка зелёная; `cd web && npm test -- tests/core/constructor --reporter=verbose`: contract 267, examples 45, program-map 5 (или числа старых тестов на `HEAD`, см. начало группы), все прошли, **0 пропущенных** (на машине есть `python`, тест «the expected Python of every example is valid Python» выполнился). В `src/core/constructor/` Blockly по-прежнему только `import type` (`grep -rn "from \"blockly" web/src/core/constructor` — только строки `import type`).
+- **Проверка:** общая + `cd web && npm test -- tests/core/constructor --reporter=verbose`
+- **Коммит:** `Port the constructor registry, toolbox and test harness with the contract, example and line-map tests`
+
+### E6. `errors`, `project`, `workspace` и их тесты
+- **Исполнитель:** sonnet
+- **Зависит от:** E5
+- **Файлы:** `web/src/core/constructor/errors.ts`, `web/src/core/constructor/project.ts`, `web/src/core/constructor/workspace.ts`, `web/tests/core/constructor/errors.test.ts`, `web/tests/core/constructor/project.test.ts`
+- **Сделать:**
+  1. `errors.js` → `errors.ts` **как есть**: `EXPLANATIONS` остаётся списком `{ id, when, text }`, порядок и тексты те же. `Record<ErrorCode, …>` из общего плана — изменение логики. Максим решил делать его отдельно, после фазы 3. `byCode = (code: ErrorCode) => (details: ErrorDetails) => …`, `byType = (type: string) => …`. Все коды из старого файла (`not_a_number`, `signed_out`, `unavailable` и др.) есть в `ErrorCode` (`web/src/api/types.ts`), опечатку покажет `tsc`. `Explanation` — экспортируемый интерфейс, `text: Record<Locale, string>`; `FALLBACK: Readonly<Record<Locale, string>>`. `ErrorDetails` из `../protocol.ts`, `fillIn` из `../shared/ui-text.ts`, `Program` из `./program.ts`.
+  2. `project.js` → `project.ts`. `Project` и `ProjectStore` — экспортируемые интерфейсы (`format: typeof PROJECT_FORMAT`, `workspace: BlocklyJson`); `PROJECT_FORMAT` — `"mcconstructor" as const` или с явным литеральным типом.
+     - `readProject(value: unknown)`: после проверки `typeof value === "object"` сузить через `const project = value as { format?: unknown; version?: unknown; workspace?: unknown }`, проверки те же и в том же порядке. В сообщении — `${String(project.version)}`.
+     - `createDraftStore`: `async load()` и `async save()` без `await` → `new Promise(...)` («Общее» п. 6). Тело выполняется сразу, `ProjectError` из `readProject` в `save` по-прежнему становится отклонённым промисом.
+     - `storage` по умолчанию — `globalThis.sessionStorage`, тип `Pick<Storage, "getItem" | "setItem" | "removeItem">`.
+  3. `workspace.js` → `workspace.ts`: **только** `STARTER` и `replaceWorkspace(Blockly: typeof BlocklyModule, workspace: BlocklyModule.Workspace, state: BlocklyJson)`. `createWorkspace` (inject, media с CDN, `ResizeObserver`) и импорт `BLOCKLY_URL` не переносить: это фаза 6. Шапку файла оставить, одной строкой отметить, что `createWorkspace` переедет в фазе 6.
+  4. Тесты:
+     - `errors.test.js` → `errors.test.ts`, **6 тестов**, без `// @vitest-environment node` (харнесс не импортирует). `details(fields: Partial<ErrorDetails>): ErrorDetails`.
+     - `project.test.js` → `project.test.ts`, **5 тестов**, с `// @vitest-environment node`. `memoryStorage()` возвращает `Pick<Storage, "getItem" | "setItem" | "removeItem">` (в `setItem` вернуть `void`: `{ items.set(key, String(value)); }`, `removeItem` так же).
+  5. В отчёте назвать, что из `workspace.js` не перенесено.
+- **Готово, когда:** общая проверка зелёная; `cd web && npm test -- tests/core/constructor/errors.test.ts tests/core/constructor/project.test.ts --reporter=verbose`: 6 + 5 прошли (или числа старых тестов на `HEAD`), 0 пропущенных.
+- **Проверка:** общая + команда выше.
+- **Коммит:** `Port constructor errors, project and replaceWorkspace with their tests`
+
+### E7. Снапшоты программ: сравнение со старым файлом
+- **Исполнитель:** sonnet
+- **Зависит от:** E5
+- **Файлы:** `web/tests/core/constructor/old-snapshots.ts`, `web/tests/core/constructor/programs.test.ts`
+- **Сделать:** формат снапшотов `node:test` Vitest не читает, поэтому сравнивать со **старым файлом** `tests/js/constructor/programs.test.js.snapshot`. Новых снапшотов не создавать, `--update` / `test:update` не запускать.
+  1. `old-snapshots.ts` (не тест, без `.test`): `export function readOldSnapshots(file: string): Map<string, string>`.
+     - Прочитать файл (`utf-8`), `\r\n` → `\n` (на Windows git может отдать CRLF).
+     - Достать пары регуляркой ``/^exports\[`(.+?)`\] = `([\s\S]*?)`;$/gm``.
+     - Снять экранирование в тексте (и в имени), в таком порядке: `\\` → `\`, `` \` `` → `` ` ``, `\${` → `${`. Сейчас в файле этих последовательностей нет, но формат их допускает.
+     - Вернуть `Map<имя, текст>`. Путь к файлу — `path.join(ROOT, "tests/js/constructor/programs.test.js.snapshot")`, его передаёт тест.
+  2. `programs.test.js` → `programs.test.ts` (`// @vitest-environment node`). Программы, константы, имена тестов — слово в слово. Вместо `t.assert.snapshot(code, AS_TEXT)` — `assert.equal("\n" + code + "\n", OLD.get("<имя теста> 1"))`, `AS_TEXT` убрать. Обёртка сверена с файлом: каждая запись начинается и кончается переводом строки, пустая программа — ровно `"\n\n"`. Если записи нет (`undefined`), тест падает, а не проходит.
+  3. Дописать шестой тест `"the old snapshot file has exactly these programs"`: `assert.deepEqual([...OLD.keys()].sort(), [...].sort())` со списком пяти имён из файла:
+     `a checkerboard floor 1`, `a random pillar, halved 1`, `a tower next to the player 1`, `an empty program 1`, `two scripts, each a function, run side by side; blocks lying apart are left out 1`.
+  4. Расхождение текста — ошибка переноса (генератора, блоков или харнесса), а не повод подправить ожидание. Остановиться, ничего не коммитить, показать diff в отчёте.
+- **Готово, когда:** `cd web && npm test -- tests/core/constructor/programs.test.ts --reporter=verbose`: 6 тестов, все прошли. Старый `.snapshot` не изменён (`git status` чистый по `tests/js`). Общая проверка зелёная.
+- **Проверка:** общая + команда выше.
+- **Коммит:** `Compare constructor programs with the old node:test snapshots`
+
+### E8. `run.test`: блоки → Python → настоящий `pylib/mc`
+- **Исполнитель:** sonnet
+- **Зависит от:** E6
+- **Файлы:** `web/tests/core/constructor/run.test.ts`, `web/tests/core/constructor/run_program.py`
+- **Сделать:**
+  1. `tests/js/constructor/run_program.py` → `web/tests/core/constructor/run_program.py` **без изменений** (копия байт в байт: путь до `pylib` он получает аргументом `sys.argv[1]`).
+  2. `run.test.js` → `run.test.ts` (`// @vitest-environment node`):
+     - `PYLIB = path.join(ROOT, "pylib")`, `RUNNER = path.join(import.meta.dirname, "run_program.py")`, `HERE` и `fileURLToPath` убрать;
+     - `SKIP` вычисляется так же (строка или `false`), три `describe(name, { skip: SKIP }, fn)` → `describe.skipIf(SKIP)(name, fn)`;
+     - результат `runPython` — тип `RunResult` по JSDoc старого (`requests: { type: string; name: string; args: Record<string, unknown> }[]`, `output: string`, `error: ErrorDetails | null`, `stopped: boolean`, `slept: number[]`), `JSON.parse(run.stdout) as RunResult`;
+     - `BLOCK_BY_TYPE.get(block?.type)` → `block ? BLOCK_BY_TYPE.get(block.type) : undefined` (тот же результат, `get` не принимает `undefined`); `requests[1].args.block` и похожие — через `!`;
+     - 22 теста в трёх `describe` на 5e6d58a, имена и проверки — слово в слово.
+  3. Тесты должны **выполниться**, а не пропуститься: на этой машине есть Python 3.12+. Если они пропущены, задание не готово: разобраться, почему `SKIP` истинно.
+- **Готово, когда:** `cd web && npm test -- tests/core/constructor/run.test.ts --reporter=verbose`: 22 прошли (или число старого `run.test.js` на `HEAD`), 0 пропущенных. `git diff --no-index tests/js/constructor/run_program.py web/tests/core/constructor/run_program.py` пустой. Общая проверка зелёная.
+- **Проверка:** общая + две команды выше (из корня репозитория для `git diff`).
+- **Коммит:** `Port the constructor end-to-end run test with the real mc module`
 
 ---
 
@@ -224,3 +399,18 @@
 - Временно, без коммита, подключить `runner` к странице `/next/` и проверить в браузере: Python запускается, `print` доходит, «Стоп» прерывает `while True` и `mc.wait`.
 - Статусы фазы 3 в `docs/PLAN_react_migration.md`, итог в `docs/PLAN.md`, `CLAUDE.md` (структура `web/src/core`).
 - Сверить: старые `npm test` и `uv run pytest` по-прежнему зелёные.
+
+---
+
+## Группа G. После фазы 3: исправления из `docs/bugs-found.md` (решение Максима 2026-12-05)
+
+### G1. `signatureAt` и встроенные имена `Object.prototype`
+- **Исполнитель:** sonnet
+- **Зависит от:** F1
+- **Файлы:** `web/src/core/ide/completion.ts`, `web/tests/core/ide/completion.test.ts`, `docs/bugs-found.md`
+- В `signatureAt` брать сигнатуру через `ownBuiltin(call.name)` вместо `BUILTIN_SIGNATURES[call.name]`. Сейчас для `toString(`, `constructor(`, `hasOwnProperty(` он берёт функцию из `Object.prototype` и падает с `TypeError: builtin.indexOf is not a function` (аудит `docs/audits/react-phase3-D.md`, находка 1).
+- Тест в `completion.test.ts`: `signatureAt("toString(", "ru")` не бросает и возвращает `null` (функция ученика — дело Jedi).
+- Старый `static/js/ide/completion.js` не менять: он уходит в фазе 7.
+- В `docs/bugs-found.md` у этой записи отметить: исправлено в новом фронте, коммит.
+- **Проверка:** `cd web && npm run typecheck && npm run lint && npm run format:check && npm test && npm run build`
+- **Коммит:** `Fix signatureAt for names inherited from Object.prototype`
