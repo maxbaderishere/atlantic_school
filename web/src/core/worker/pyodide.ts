@@ -24,4 +24,27 @@ export interface Pyodide {
   };
   toPy(value: unknown): PyProxy;
   runPython(code: string, options?: { globals?: PyDict }): unknown;
+  runPythonAsync(code: string, options?: { globals?: PyDict; filename?: string }): Promise<unknown>;
+  setInterruptBuffer(buffer: Uint8Array): void;
+  unpackArchive(buffer: ArrayBuffer, format: "zip"): void;
+  loadPackage(name: string): Promise<unknown>;
+  ffi: { PythonError: new (...args: never[]) => Error };
+}
+
+/** What loadPyodide() takes besides indexURL: where print() output goes, in whole lines. */
+export interface PyodideOptions {
+  stdout?: (text: string) => void;
+  stderr?: (text: string) => void;
+}
+
+/**
+ * Loads Pyodide from the CDN: it is big, so it stays out of the bundle.
+ * @param url Folder of the Pyodide distribution, also its indexURL.
+ * @param options The rest of loadPyodide()'s arguments.
+ */
+export async function loadPyodideFrom(url: string, options?: PyodideOptions): Promise<Pyodide> {
+  const module = (await import(/* @vite-ignore */ `${url}pyodide.mjs`)) as {
+    loadPyodide: (options?: object) => Promise<Pyodide>;
+  };
+  return module.loadPyodide({ indexURL: url, ...options });
 }
