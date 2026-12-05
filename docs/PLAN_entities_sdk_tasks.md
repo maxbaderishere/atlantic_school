@@ -200,7 +200,7 @@
 - **Проверка:** `uv run pytest`; `cd web && npm run gen && git diff --exit-code web/src/api`
 - **Коммит:** `Split the world command schemas into blocks, entities and effects`
 
-### C2. `WorldService` — фасад над тремя сервисами
+### C2. `WorldService` — фасад над тремя сервисами ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** C1
 - **Файлы:** `app/services/world.py` → `app/services/world/{__init__,blocks,entities,effects}.py`, `tests/test_world_service.py` (новый)
