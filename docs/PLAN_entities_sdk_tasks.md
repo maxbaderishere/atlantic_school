@@ -262,7 +262,7 @@
 
 Отчёт — `docs/audits/entities-sdk-D.md`.
 
-### D3. Объяснение `entity_stuck` в McConstructor и мелочи D1
+### D3. Объяснение `entity_stuck` в McConstructor и мелочи D1 ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** D2
 - **Файлы:** `static/js/constructor/errors.js`, `web/src/core/constructor/errors.ts`, `tests/js/constructor/errors.test.js`, `web/tests/core/constructor/errors.test.ts`, `plugin/mcide/src/main/java/dev/codingschool/mcide/actions/world/entities/OwnedEntities.java`, `plugin/mcide/src/main/java/dev/codingschool/mcide/actions/Args.java`, `plugin/README.md`
