@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -122,5 +123,16 @@ class EntityActionsTest {
     @Test
     void findRefusesAMalformedUuid() {
         assertEquals(ErrorCode.BAD_REQUEST, failure(owned("{\"uuid\": \"abc\"}", "7")));
+    }
+
+    @Test
+    void anEntityOfAnotherStudentIsNotYours() throws ActionException {
+        Entity pig = spawnAs("7");
+
+        ActionException error = assertThrows(ActionException.class,
+                () -> run(FIND, owned(uuidOf(pig), "8")));
+
+        assertEquals(ErrorCode.NOT_YOUR_ENTITY, error.code());
+        assertTrue(pig.isValid());
     }
 }
