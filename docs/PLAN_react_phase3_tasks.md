@@ -344,7 +344,7 @@
        - `[["materials", MATERIALS], ["items", ITEMS]]` → с `as const`. Результаты `exec(...)[1]` и `.match(...)` в тесте про `FORBIDDEN_ITEMS` — через `!`.
      - `examples.test.js` → `examples.test.ts`, **45 тестов** на 5e6d58a (44 примера + проверка, что Python примеров валиден). `t.skip(...)` → `ctx.skip(...)`.
      - `program-map.test.js` → `program-map.test.ts`, **5 тестов**.
-- **Готово, когда:** общая проверка зелёная; `cd web && npm test -- tests/core/constructor --reporter=verbose`: contract 267, examples 45, program-map 5 (или числа старых тестов на `HEAD`, см. начало группы), все прошли, **0 пропущенных** (на машине есть `python`, тест «the expected Python of every example is valid Python» выполнился). В `src/core/constructor/` Blockly по-прежнему только `import type` (`grep -rn "from \"blockly" web/src/core/constructor` — только строки `import type`).
+- **Готово, когда:** общая проверка зелёная; `cd web && npm test -- tests/core/constructor --reporter=verbose`: contract 354, examples 59, program-map 5 (пересчитано на 368b89c `node --test`; если старые тесты с тех пор менялись — числа на `HEAD`), все прошли, **0 пропущенных** (на машине есть `python`, тест «the expected Python of every example is valid Python» выполнился). В `src/core/constructor/` Blockly по-прежнему только `import type` (`grep -rn "from \"blockly" web/src/core/constructor` — только строки `import type`).
 - **Проверка:** общая + `cd web && npm test -- tests/core/constructor --reporter=verbose`
 - **Коммит:** `Port the constructor registry, toolbox and test harness with the contract, example and line-map tests`
 
@@ -396,7 +396,7 @@
      - `SKIP` вычисляется так же (строка или `false`), три `describe(name, { skip: SKIP }, fn)` → `describe.skipIf(SKIP)(name, fn)`;
      - результат `runPython` — тип `RunResult` по JSDoc старого (`requests: { type: string; name: string; args: Record<string, unknown> }[]`, `output: string`, `error: ErrorDetails | null`, `stopped: boolean`, `slept: number[]`), `JSON.parse(run.stdout) as RunResult`;
      - `BLOCK_BY_TYPE.get(block?.type)` → `block ? BLOCK_BY_TYPE.get(block.type) : undefined` (тот же результат, `get` не принимает `undefined`); `requests[1].args.block` и похожие — через `!`;
-     - 22 теста в трёх `describe` на 5e6d58a, имена и проверки — слово в слово.
+     - 22 теста в трёх `describe` на 5e6d58a, на 368b89c — 28 (`node --test`); имена и проверки — слово в слово.
   3. Тесты должны **выполниться**, а не пропуститься: на этой машине есть Python 3.12+. Если они пропущены, задание не готово: разобраться, почему `SKIP` истинно.
 - **Готово, когда:** `cd web && npm test -- tests/core/constructor/run.test.ts --reporter=verbose`: 22 прошли (или число старого `run.test.js` на `HEAD`), 0 пропущенных. `git diff --no-index tests/js/constructor/run_program.py web/tests/core/constructor/run_program.py` пустой. Общая проверка зелёная.
 - **Проверка:** общая + две команды выше (из корня репозитория для `git diff`).
