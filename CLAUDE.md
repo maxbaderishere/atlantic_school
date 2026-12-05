@@ -62,7 +62,9 @@ static/                 home.html, blocks.html, ide.html, login.html, css, js/ (
 tests/                  pytest: ручка, токены, лимитер, McClient, CLI, страницы
 tests/js/               node --test: примеры блоков, снапшоты программ, контрактный тест реестра, run.test.js
                         (блоки → Python → настоящий pylib/mc с подменённым сервером), ошибки, проекты, тексты
-web/                    React-фронт: src/api (openapi.json, schema.ts — генерируются, types.ts), src/features, tests (Vitest);
+web/                    React-фронт: src/api (openapi.json, schema.ts — генерируются, types.ts, client.ts), src/features,
+                        src/core — ядро без React, пары static/js (протокол, воркеры, runner, auth, shared, ide, constructor);
+                        tests (Vitest), tests/core — пары tests/js;
                         scripts/vitest.mjs — запуск vitest (Windows: регистр буквы диска)
 plugin/                 Gradle multi-project, jar-ы в plugin/build/libs; тесты каждой части в <часть>/src/test:
   api/                  общее для плагинов (dev.codingschool.api): сервисы, журнал аудита (audit/), Locales; вшит в jar McIde

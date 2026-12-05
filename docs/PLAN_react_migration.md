@@ -129,7 +129,9 @@ web/
 
 Попутно: схема OpenAPI была невалидной. Pydantic пишет вложенный union команд с объектами в `discriminator.mapping`, на этом падал генератор типов. `app/openapi_spec.install()` убирает такие `mapping` и в `/openapi.json`, и в выгрузке; тест есть.
 
-## Фаза 3. Ядро без React → `web/src/core/` (TS) 🟡
+## Фаза 3. Ядро без React → `web/src/core/` (TS) ✅
+
+**Итог (2026-12-05).** Все 72 модуля из `static/js/` (кроме интерфейса фаз 4–6) перенесены в `web/src/core/` 1-в-1, плюс `worker/pyodide.ts` (тип Pyodide и `loadPyodideFrom`). Тесты `tests/js/**` → `web/tests/core/**`: число тестов и `assert` в каждой паре совпадает (кроме +1 в `programs`, проверка ключей снапшота, и −1 в `ui-text`, тест `data-text` страниц); Python блоков совпадает со старыми снапшотами без обновления; `run.test` идёт через настоящий `pylib/mc`. Blockly 13.5.0 и `monaco-editor` (только типы) — из npm, в сборку не попадают. Проверено в браузере (headless Chrome, `/next/` с временной пробной страницей): изоляция есть, Pyodide с CDN, `print` доходит, «Стоп» прерывает `while True` (~20 мс) и `mc.wait` (~50 мс). Аудиты — `docs/audits/react-phase3-{D,E,final}.md`. После фазы — группа G файла заданий (понятные ошибки блоков, `signatureAt`, таймаут теста). Пункт 4 про `Record<ErrorCode, …>` — по-прежнему отдельной задачей.
 
 Переносить модулями с тестами, по коммиту на группу. JSDoc-типы → TS-типы, логика не меняется.
 

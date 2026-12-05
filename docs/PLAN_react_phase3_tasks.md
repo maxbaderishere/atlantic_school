@@ -419,7 +419,7 @@
 - **Коммит:** `Sync web/src/core with changes to static/js made during phase 3` (если пар много — по коммиту на область: `ide`, `shared`, `constructor`)
 - После F0 — итоговый аудит фазы (`auditor`, `final`), он же аудирует D5 и F0.
 
-### F1. Проверка вручную и документы
+### F1. Проверка вручную и документы ✅
 - Временно, без коммита, подключить `runner` к странице `/next/` и проверить в браузере: Python запускается, `print` доходит, «Стоп» прерывает `while True` и `mc.wait`.
 - Статусы фазы 3 в `docs/PLAN_react_migration.md`, итог в `docs/PLAN.md`, `CLAUDE.md` (структура `web/src/core`).
 - Сверить: старые `npm test` и `uv run pytest` по-прежнему зелёные.
