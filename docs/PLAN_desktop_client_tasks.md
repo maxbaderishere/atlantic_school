@@ -4,9 +4,11 @@
 
 **Цель.** Модуль ученика ставится с PyPI как дистрибутив `atlantic-school` (`pip install atlantic-school` / `uv add atlantic-school`), пакет импорта — `atlantic_school`, ученик пишет `import atlantic_school as mc` (решение Максима, 2026-12-05: модуля `mc` верхнего уровня на PyPI нет). Ученик входит командой `atlantic login`, пишет код в своей IDE (VS Code, PyCharm), и `mc.place(...)` управляет миром так же, как в браузерной IDE. Меняется только транспорт: в браузере — синхронный XHR из Pyodide, на компьютере — `urllib` из stdlib. Сервер по-прежнему собирает архив для браузера и манифест подсказок из того же `pylib/atlantic_school` (`app/assets/bundle.py`): один источник для браузера и PyPI.
 
-**Предусловие: тема «сущности и SDK».** Переименование `pylib/mc` → `pylib/atlantic_school`, разбиение на подпакеты (`world/{blocks,entities,effects}.py`, `game/`), чтение подпакетов манифестом, команды и события сущностей — **отдельная тема и фаза**, её планирует отдельный файл заданий; здесь она не расписывается. Эта тема начинается **после** неё. Пути в заданиях написаны в предположении, что после переименования служебные модули остались в корне пакета: `pylib/atlantic_school/_client.py`, `_errors.py`, `_checks.py`, `errors.py`, `utils.py` (с `wait`), а тесты `tests/test_pylib_client.py`, `tests/test_pylib_scripts.py`, `tests/test_error_codes.py`, оба `run_program.py` импортируют `atlantic_school`. **Перед стартом каждой группы оркестратор сверяет пути с кодом**; если тема «сущности и SDK» положила их иначе (например, `wait` в подпакете), — planner в режиме «Группа» поправляет пути этой группы, исполнитель по старым путям не работает. Имена `mc` в тестах (`desktop_mc`, фикстура `mc`, `mc.place`) — это переменная `atlantic_school as mc`, а не модуль.
+**Предусловие: тема «сущности и SDK»** (фаза S, `docs/PLAN_entities_sdk_tasks.md`). Переименование `pylib/mc` → `pylib/atlantic_school`, разбиение на подпакеты (`world/{blocks,entities,effects}.py`, `game/`), чтение подпакетов манифестом, команды и события сущностей — там; здесь не расписывается. По её плану служебные модули остаются в корне пакета, а псевдоним `import mc` для старых проектов ставит только воркер браузера (`atlantic_school/_legacy.py`, его не трогать). Эта тема начинается **после** неё. Пути в заданиях написаны в предположении, что после переименования служебные модули остались в корне пакета: `pylib/atlantic_school/_client.py`, `_errors.py`, `_checks.py`, `errors.py`, `utils.py` (с `wait`), а тесты `tests/test_pylib_client.py`, `tests/test_pylib_scripts.py`, `tests/test_error_codes.py`, оба `run_program.py` импортируют `atlantic_school`. **Перед стартом каждой группы оркестратор сверяет пути с кодом**; если тема «сущности и SDK» положила их иначе (например, `wait` в подпакете), — planner в режиме «Группа» поправляет пути этой группы, исполнитель по старым путям не работает. Имена `mc` в тестах (`desktop_mc`, фикстура `mc`, `mc.place`) — это переменная `atlantic_school as mc`, а не модуль.
 
-**До старта группы B Максим утверждает раздел «Контракт»** (вход device flow, коды ошибок, заголовок версии). Это правка API: без «ок» группу B не начинать.
+**До старта группы B Максим утверждает раздел «Контракт»** (вход device flow, коды ошибок, заголовок версии). Это правка API: без «ок» группу B не начинать. Сам подход — device flow — Максим подтвердил 2026-12-05 (Q13).
+
+**Ответы Максима 2026-12-05:** Q13 — device flow; Q14 — страница `/device` только в React (`/next/device`); Q15 — боевой адрес пока неизвестен; Q16 — имя `atlantic-school` свободно (`pypi.org/pypi/atlantic-school`, `atlantic_school`, `atlanticschool` — 404), remote и CI пока нет, аккаунт PyPI заведут; Q17 — файловой блокировки в клиенте достаточно, отдельной политики сессий на сервере нет; Q18 — переводов нет: ошибки, CLI и docstring-и на компьютере по-английски, группа G отменена.
 
 ## Правила (читать перед каждым заданием)
 
@@ -19,7 +21,7 @@
    - Desktop-часть пакета: `pylib/tests/`, без импорта `app`, `fakeredis`, `httpx` (эти тесты прогоняются на Python 3.11–3.14 без зависимостей сервера, E2). Общие фейки и фикстуры — в `pylib/tests/client_fakes.py`; тест импортирует нужные фикстуры по имени: `from client_fakes import desktop_mc, ok  # noqa: F401`. **`conftest.py` в `pylib/tests/` не создавать**: без `__init__.py` он столкнётся с `tests/conftest.py` по имени модуля.
    - Имена тестов в `pylib/tests/` начинаются с `test_client_` (файлы), чтобы не совпасть с файлами `tests/`.
 6. **Секреты.** Токены не печатать, не писать в лог, не класть в текст исключений. Файл учётных данных на POSIX получает права `0600`. Никаких секретов и адресов боевого сервера в коде.
-7. **Тексты для ученика** в пакете и CLI в этой теме — по-английски, как сейчас в модуле ученика. Переводы — группа G.
+7. **Тексты для ученика** в пакете и CLI — по-английски, как сейчас в модуле ученика. Переводов на компьютере не будет (Q18).
 8. **Проверки перед коммитом** (все зелёные, иначе не коммитить), по тому, что задание меняет:
    | Что меняется | Команды |
    |---|---|
@@ -528,7 +530,7 @@ def use(transport: Transport | None) -> None: ...  # tests: replace it (None: ch
      testpaths = ["tests"]
      ```
      `[tool.pytest.ini_options]` нужен E2: без него pytest из `pylib/` возьмёт корневой конфиг с `pythonpath = ["pylib", "."]` и проверит исходники, а не установленный пакет. Лицензию, авторов и URL не писать (Q16).
-  2. `pylib/README.md` (страница на PyPI, по-русски; pt-br — группа G): что это, `pip install atlantic-school` / `uv add atlantic-school`, `atlantic login` (код на сайте школы), пример `import atlantic_school as mc` + `mc.place(...)` и `x, y, z, yaw, pitch = mc.get_player_pos()`, Ctrl+C останавливает программу, `atlantic whoami`, `atlantic logout`, где лежит файл входа. Без адресов боевого сервера.
+  2. `pylib/README.md` (страница на PyPI, по-русски): что это, `pip install atlantic-school` / `uv add atlantic-school`, `atlantic login` (код на сайте школы), пример `import atlantic_school as mc` + `mc.place(...)` и `x, y, z, yaw, pitch = mc.get_player_pos()`, Ctrl+C останавливает программу, `atlantic whoami`, `atlantic logout`, где лежит файл входа. Без адресов боевого сервера.
   3. `.gitignore`: `pylib/dist/` и `pylib/build/` с комментарием `# Builds of the atlantic-school package (cd pylib && uv build)`.
 - **Готово, когда:** `cd pylib && uv build` создаёт `dist/atlantic_school-0.1.0-py3-none-any.whl` и `dist/atlantic_school-0.1.0.tar.gz`. В wheel (`python -m zipfile -l <whl>`) есть `atlantic_school/__init__.py`, `atlantic_school/py.typed`, `atlantic_school/__main__.py`, `atlantic_school/_http.py`, `atlantic_school/_cli.py`, в `entry_points.txt` — `atlantic = atlantic_school._cli:main`, `Requires-Python: >=3.11` в `METADATA`. Нет `tests/`, `scripts/`, `mcide_hints.py`, `mcide_check.py`, `typings/`, `__pycache__`. `git status` не показывает `pylib/dist`. `uv run pytest` зелёный (корневой запуск не изменился).
 - **Проверка:** `cd pylib && uv build`; содержимое wheel и sdist; `uv run pytest`
@@ -555,21 +557,22 @@ def use(transport: Transport | None) -> None: ...  # tests: replace it (None: ch
 
 ## Группа F. Страница подтверждения входа 📝 детализировать
 - **Цель:** ученик открывает `<сайт>/device?code=XXXX-XXXX` (или вводит код сам), видит «Разрешить вход приложению atlantic на компьютере? Аккаунт: <логин> (<ник>)» и подтверждает; страница зовёт `POST /api/auth/device/approve`. Без входа — на `/login?next=...` и обратно с сохранённым кодом. Тексты ru и pt-br. Тест страницы (`tests/test_pages.py` и тест фронта).
-- **Границы:** только страница и её маршрут (`app/routers/frontend_router.py` или `app/routers/web_router.py`), фронт (`static/` или `web/`), тесты страницы. API группы B не менять.
+- **Решено (Q14, Максим 2026-12-05):** страница только в React-фронте — `/next/device` (`web/`), старый `static/` не трогаем.
+- **Границы:** только страница в `web/` (маршрут react-router, тесты Vitest) и, если нужно, отдача `/next/device` в `app/routers/web_router.py` с тестом. API группы B не менять.
 - **Зависит от:** B (B4)
-- **Почему отложено:** нужен ответ Максима (Q14): страница на старом фронте (`static/device.html` + `auth.js`, как `/login`) или только в новом React-фронте (`/next/device`, а переезд на React ещё идёт, фаза 3–7 `PLAN_react_migration.md`). От этого зависят все файлы группы.
+- **Почему отложено:** страница стоит на ядре и интерфейсе React (`web/src/core/auth.ts`, страница входа `/next/login`), которые делает переезд (фазы 4–6 `PLAN_react_migration.md`). Расписать по коду после них.
 
-## Группа G. Переводы пакета (ru, pt-br) 📝 детализировать
+## Группа G. Переводы пакета (ru, pt-br) — отменена
 - **Цель:** ученик на компьютере видит сообщения ошибок пакета и вывод `atlantic` на своём языке (ru, pt-br), как в браузере (`static/js/ide/mc-docs.js`, `constructor/errors.js`); README на PyPI на двух языках.
 - **Границы:** `pylib/atlantic_school` (тексты ошибок, CLI `_cli.py`, возможно `_report`-подобное объяснение для консоли), `pylib/README.md`, тесты в `pylib/tests`. Браузерный путь (`describe` → перевод на странице) не менять. Коды ошибок и протокол — без изменений.
 - **Зависит от:** D, E
-- **Почему отложено:** не решено (Q18), как выбирать язык (`ATLANTIC_LANG`, локаль системы или язык из профиля при входе), переводить ли docstring-и (их показывает VS Code/PyCharm) или только ошибки и CLI, и как не держать тексты в двух местах (`mc-docs.js` и пакет).
+- **Отменена (Максим, 2026-12-05, Q18):** на компьютере ошибки, CLI и docstring-и остаются по-английски, переводов нет.
 
 ## Группа H. Публикация и CI 📝 детализировать
 - **Цель:** пакет на TestPyPI, проверка установки с нуля, затем PyPI; CI с матрицей Python 3.11–3.14 (скрипт E2) и сборкой; адрес школьного сервера в `DEFAULT_SERVER`; поднятие `MIN_CLIENT_VERSION` описано в `docs/`.
 - **Границы:** `pylib/pyproject.toml` (метаданные, лицензия), `pylib/atlantic_school/_cli.py` (`DEFAULT_SERVER`), файлы CI, `docs/`. Остальной код пакета не менять.
 - **Зависит от:** E, F
-- **Почему отложено:** у репозитория нет remote и CI (`.github/` нет), нужны решения и аккаунты Максима (Q15, Q16): свободно ли имя `atlantic-school` на PyPI, лицензия, где хостится репозиторий, trusted publishing или токен, боевой адрес сервера и HTTPS на нём. Публикация — ручные шаги, исполнитель `opus`.
+- **Почему отложено:** у репозитория нет remote и CI (`.github/` нет), аккаунт PyPI ещё заводится. Имя `atlantic-school` свободно (проверено 2026-12-05, Q16). Открыто: боевой адрес сервера и HTTPS на нём (Q15), лицензия, где хостится репозиторий, trusted publishing или токен. Публикация — ручные шаги, исполнитель `opus`.
 
 ---
 
