@@ -1,8 +1,8 @@
-package dev.codingschool.mcide.build;
+package dev.codingschool.classroom.build;
 
 import dev.codingschool.api.audit.AuditEntry;
 import dev.codingschool.api.audit.AuditLog;
-import dev.codingschool.mcide.McIdeAudit;
+import dev.codingschool.classroom.ClassroomAudit;
 import java.time.Clock;
 import java.util.ArrayList;
 import java.util.List;
@@ -19,10 +19,10 @@ import org.bukkit.entity.Player;
  * {@code /build}: whether a player may place blocks by hand.
  *
  * <pre>
- * /build                         own mode (mcide.build)
- * /build allow|deny [target]     set the flag, oneself without a target (mcide.build.manage)
- * /build reset [target]          remove the flag, back to the default (mcide.build.manage)
- * /build status [target]         a player's mode (mcide.build.manage for others)
+ * /build                         own mode (classroom.build)
+ * /build allow|deny [target]     set the flag, oneself without a target (classroom.build.manage)
+ * /build reset [target]          remove the flag, back to the default (classroom.build.manage)
+ * /build status [target]         a player's mode (classroom.build.manage for others)
  * </pre>
  *
  * A target is an online player's name or a selector ({@code @a}, {@code @a[distance=..20]}).
@@ -30,9 +30,9 @@ import org.bukkit.entity.Player;
  */
 public final class BuildCommand implements TabExecutor {
     /** Using {@code /build} to see one's own mode. */
-    public static final String PERMISSION = "mcide.build";
+    public static final String PERMISSION = "classroom.build";
     /** Changing anyone's mode and seeing other players' modes. */
-    public static final String MANAGE_PERMISSION = "mcide.build.manage";
+    public static final String MANAGE_PERMISSION = "classroom.build.manage";
 
     private static final List<String> SUBCOMMANDS = List.of("allow", "deny", "reset", "status");
     private static final List<String> SELECTORS = List.of("@a", "@p", "@s");
@@ -94,7 +94,7 @@ public final class BuildCommand implements TabExecutor {
         } else {
             settings.set(target, BuildMode.parse(subcommand).orElseThrow());
         }
-        audit.record(new AuditEntry(clock.instant(), McIdeAudit.SOURCE, AuditEntry.Party.of(sender), "build." + subcommand,
+        audit.record(new AuditEntry(clock.instant(), ClassroomAudit.SOURCE, AuditEntry.Party.of(sender), "build." + subcommand,
                 AuditEntry.Party.of(target)));
 
         target.sendMessage(BuildText.changed(settings.mode(target), target.locale()));

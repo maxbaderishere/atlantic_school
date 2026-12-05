@@ -1,4 +1,4 @@
-package dev.codingschool.mcide.build;
+package dev.codingschool.classroom.build;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 

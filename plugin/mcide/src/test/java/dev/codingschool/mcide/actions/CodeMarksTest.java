@@ -17,6 +17,10 @@ import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
 import org.bukkit.World;
 import org.bukkit.block.Block;
+import org.bukkit.event.EventHandler;
+import org.bukkit.event.Listener;
+import org.bukkit.event.block.BlockBreakEvent;
+import org.bukkit.event.block.BlockPlaceEvent;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -25,6 +29,7 @@ import org.mockbukkit.mockbukkit.ServerMock;
 
 /** The blocks code changes become its player's: what place and fill mark. */
 class CodeMarksTest {
+    private ServerMock server;
     private World world;
     private BlockMarks marks;
     private UUID steve;
@@ -32,7 +37,7 @@ class CodeMarksTest {
 
     @BeforeEach
     void setUp() {
-        ServerMock server = MockBukkit.mock();
+        server = MockBukkit.mock();
         world = server.addSimpleWorld("world");
         steve = server.addPlayer("Steve").getUniqueId();
         alex = server.addPlayer("Alex").getUniqueId();
@@ -122,5 +127,28 @@ class CodeMarksTest {
         run(new PlaceAction(), null, "{\"x\": 0, \"y\": 10, \"z\": 0, \"block\": \"dirt\"}");
 
         assertEquals(Optional.empty(), owner(0, 10, 0));
+    }
+
+    @Test
+    void codeFiresNoEventsOfBuildingByHand() throws ActionException {
+        // So Classroom's guard of building by hand never stops code
+        int[] events = {0};
+        server.getPluginManager().registerEvents(new Listener() {
+            @EventHandler
+            public void onPlace(BlockPlaceEvent event) {
+                events[0]++;
+            }
+
+            @EventHandler
+            public void onBreak(BlockBreakEvent event) {
+                events[0]++;
+            }
+        }, MockBukkit.createMockPlugin());
+
+        run(new PlaceAction(), "Steve", "{\"x\": 0, \"y\": 10, \"z\": 0, \"block\": \"stone\", \"mode\": \"destroy\"}");
+        run(new FillAction(32768), "Steve",
+                "{\"x1\": 0, \"y1\": 5, \"z1\": 0, \"x2\": 4, \"y2\": 9, \"z2\": 4, \"block\": \"air\"}");
+
+        assertEquals(0, events[0]);
     }
 }

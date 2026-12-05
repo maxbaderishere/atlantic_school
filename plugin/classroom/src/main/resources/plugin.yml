@@ -2,5 +2,19 @@ name: Classroom
 version: '${version}'
 main: dev.codingschool.classroom.ClassroomPlugin
 api-version: '1.21'
-description: The school's rules in the game. Works on top of McIde, whose jar carries the shared api.
+description: The school's rules in the game (/build, later lessons). Works on top of McIde, whose jar carries the shared api.
 depend: [McIde]
+
+commands:
+  build:
+    description: Shows or changes whether players may place blocks by hand (code builds either way).
+    usage: /<command> [allow|deny|reset|status] [player or @selector]
+    permission: classroom.build
+
+permissions:
+  classroom.build:
+    description: See one's own building-by-hand mode with /build.
+    default: true
+  classroom.build.manage:
+    description: Change anyone's building-by-hand mode and see others' with /build. For the administration, not teachers.
+    default: op

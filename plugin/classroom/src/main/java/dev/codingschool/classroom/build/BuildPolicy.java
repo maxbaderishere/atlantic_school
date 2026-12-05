@@ -1,4 +1,4 @@
-package dev.codingschool.mcide.build;
+package dev.codingschool.classroom.build;
 
 import org.bukkit.entity.Player;
 

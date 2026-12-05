@@ -65,15 +65,3 @@ max-blocks-per-tick: 4096
 
 # Blocks one user's task may use in a turn before the next user's turn (BLOCKS_PER_TURN).
 blocks-per-turn: 512
-
-# Whether players may place blocks by hand when /build set nothing for them: allow or deny.
-# Code from the IDE builds either way, and breaking blocks by hand is always allowed.
-# A wrong value counts as deny.
-manual-build-default: deny
-
-# Blocks anyone may place by hand even under deny: block ids or block tags (#doors).
-manual-build-always-allowed:
-  - "#doors"
-  - "#buttons"
-  - chest
-  - trapped_chest

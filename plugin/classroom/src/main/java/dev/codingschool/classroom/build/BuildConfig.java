@@ -1,4 +1,4 @@
-package dev.codingschool.mcide.build;
+package dev.codingschool.classroom.build;
 
 import java.util.EnumSet;
 import java.util.List;
@@ -12,9 +12,8 @@ import org.bukkit.Tag;
 import org.bukkit.configuration.ConfigurationSection;
 
 /**
- * The building-by-hand settings from {@code config.yml}. Unlike {@code McIdeConfig} a wrong value
- * does not stop anything: it is reported to the log and replaced by a safe one, so the guard
- * works even when the rest of the plugin does not start.
+ * The building-by-hand settings from Classroom's {@code config.yml}. A wrong value does not stop
+ * anything: it is reported to the log and replaced by a safe one.
  *
  * @param defaultMode   the mode of players without their own {@code /build} flag
  * @param alwaysAllowed blocks anyone may place by hand even under {@code deny}

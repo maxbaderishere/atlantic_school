@@ -1,4 +1,4 @@
-package dev.codingschool.mcide.build;
+package dev.codingschool.classroom.build;
 
 import static dev.codingschool.api.Locales.pick;
 
@@ -52,7 +52,7 @@ public final class BuildText {
                 .build();
     }
 
-    /** {@code /build allow|deny|reset} or another player's status without {@code mcide.build.manage}. */
+    /** {@code /build allow|deny|reset} or another player's status without {@code classroom.build.manage}. */
     public static Component noPermission(Locale locale) {
         return error(pick(locale, "Нет прав менять стройку руками",
                 "Sem permissão para mudar a construção com as mãos",

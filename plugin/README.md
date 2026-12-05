@@ -13,7 +13,7 @@ IDE ученика ──HTTP + JWT──▶ coding_school_api ──WebSocket�
 |---|---|
 | `api/` | общий код плагинов школы (`dev.codingschool.api`): интерфейсы сервисов, общий журнал аудита, `Locales`. Отдельным плагином не ставится: McIde вшивает его в свой jar без relocate |
 | `mcide/` | McIde, о нём этот README |
-| `classroom/` | Classroom (`dev.codingschool.classroom`): правила школы в игре. Сейчас пустой, сюда переезжает `/build`, потом — урок. Зависит от McIde (`depend`), с ним общается только через сервисы `api` (`ServicesManager`). План — `docs/PLAN_classroom.md` |
+| `classroom/` | Classroom (`dev.codingschool.classroom`): правила школы в игре: `/build` (раздел «Classroom: `/build`»), потом — урок. Зависит от McIde (`depend`), с ним общается только через сервисы `api` (`ServicesManager`). План — `docs/PLAN_classroom.md` |
 
 Пакеты McIde (`dev.codingschool.mcide`, `mcide/src`):
 
@@ -342,11 +342,15 @@ API должно использовать этот же токен.
 - Инспектору не нужны ни API, ни токен: он работает, даже если WebSocket-сервер не запустился.
 - Тексты на ru, pt-br и en по языку клиента игрока.
 
-## Стройка руками: `/build`
+## Classroom: `/build`
+
+`/build` — команда плагина **Classroom** (`classroom/`), а не McIde. Classroom ставится рядом с
+McIde (`depend: [McIde]`), настройки — в `mc/plugins/Classroom/config.yml`.
 
 Ученик строит **кодом**. По умолчанию (`manual-build-default: deny`) ставить блоки руками нельзя,
 а код из IDE и McConstructor работает как обычно: он меняет блоки без событий Bukkit, которые
-ловит `BuildGuard`. План и решения — `docs/PLAN_build.md`.
+ловит `BuildGuard` (тест `CodeMarksTest` в McIde это закрепляет). План и решения —
+`docs/PLAN_classroom.md` и `docs/PLAN_build.md`.
 
 - **Можно всегда:** ломать любые блоки, набирать ведро, снимать картины и рамки; открывать двери
   и сундуки, нажимать кнопки; ставить блоки из `manual-build-always-allowed` (по умолчанию
@@ -357,17 +361,22 @@ API должно использовать этот же токен.
   руками сейчас нельзя — строй кодом!», не чаще раза в 2 секунды.
 
 ```
-/build                          своё состояние                      mcide.build (все)
-/build allow|deny [цель]        разрешить / запретить, без цели — себе   mcide.build.manage (оп)
+/build                          своё состояние                      classroom.build (все)
+/build allow|deny [цель]        разрешить / запретить, без цели — себе   classroom.build.manage (оп)
 /build reset [цель]             убрать флаг, вернуть значение по умолчанию
 /build status [цель]            состояние игрока
 ```
 
 - Цель — ник игрока в сети или селектор (`@a`, `@a[distance=..20]`). Из консоли и через
   `docker compose exec mc rcon-cli build deny Steve` цель обязательна.
-- Флаг хранится в данных игрока (PDC `mcide:build`) и переживает перезаход и рестарт.
+- `classroom.build.manage` — право **администрации**. Учитель потом будет управлять стройкой на
+  уроке через `/lesson build`, а не через `/build`.
+- Флаг хранится в данных игрока (PDC `classroom:build`) и переживает перезаход и рестарт. Флаг,
+  поставленный, когда `/build` был в McIde (`mcide:build`), переносится на новый ключ при первом
+  чтении.
 - Обхода для опов нет: оп может запретить стройку и себе.
-- Как и инспектору, `/build` не нужны ни API, ни токен.
+- `/build` не нужны ни API, ни токен. Каждое изменение пишется в общий журнал аудита
+  (`source: classroom`), который Classroom берёт у McIde через `ServicesManager`.
 
 ### Метки блоков
 
@@ -406,7 +415,7 @@ Optional<UUID> owner = owners.placedBy(block);
 `docs/PLAN.md`): кто, кому и что сделал.
 
 ```json
-{"time":"2026-12-04T10:15:30Z","source":"mcide","action":"build.deny","actor":{"id":"<uuid>","name":"Maksim"},"target":{"id":"<uuid>","name":"Steve"}}
+{"time":"2026-12-04T10:15:30Z","source":"classroom","action":"build.deny","actor":{"id":"<uuid>","name":"Maksim"},"target":{"id":"<uuid>","name":"Steve"}}
 {"time":"2026-12-04T10:16:02Z","source":"mcide","action":"api.auth_failed","actor":{"id":"api","name":"API"},"details":{"address":"/172.18.0.4:50000"}}
 ```
 
@@ -415,8 +424,8 @@ Optional<UUID> owner = owners.placedBy(block);
 - `target` нет, если у действия нет цели; `details` — плоские поля события, их нет, если пусто.
 - Консоль и RCON — `{"id":"console","name":"CONSOLE"}`, API — `{"id":"api","name":"API"}`.
 
-Что пишет McIde: `build.allow|deny|reset` (пока `/build` здесь), `api.connect` (API подключилось с
-верным токеном) и `api.auth_failed` (неверный токен) с адресом в `details`.
+Что пишут плагины: McIde — `api.connect` (API подключилось с верным токеном) и `api.auth_failed`
+(неверный токен) с адресом в `details`; Classroom — `build.allow|deny|reset`.
 
 Код журнала — в `api/` (`dev.codingschool.api.audit`). McIde создаёт журнал при включении, до
 проверки токена, и регистрирует его в `ServicesManager` как `AuditLog`. Другой плагин берёт его

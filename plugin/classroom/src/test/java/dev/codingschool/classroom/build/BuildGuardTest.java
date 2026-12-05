@@ -1,17 +1,10 @@
-package dev.codingschool.mcide.build;
+package dev.codingschool.classroom.build;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import com.google.gson.JsonParser;
-import dev.codingschool.mcide.actions.Args;
-import dev.codingschool.mcide.actions.world.PlaceAction;
-import dev.codingschool.mcide.protocol.ActionException;
-import dev.codingschool.mcide.tasks.Budget;
-import dev.codingschool.mcide.tasks.Task;
-import dev.codingschool.mcide.workspace.WholeWorld;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
@@ -58,7 +51,7 @@ class BuildGuardTest {
         world = server.addSimpleWorld("world");
         player = server.addPlayer();
         player.setLocale(Locale.forLanguageTag("ru-RU"));
-        settings = new BuildSettings(new NamespacedKey("mcide", "build"), BuildMode.DENY);
+        settings = new BuildSettings(new NamespacedKey("classroom", "build"), BuildMode.DENY);
         BuildGuard guard = new BuildGuard(settings, Set.of(Material.OAK_DOOR, Material.CHEST), now::get);
         server.getPluginManager().registerEvents(guard, MockBukkit.createMockPlugin());
     }
@@ -198,18 +191,5 @@ class BuildGuardTest {
         place(Material.STONE);
 
         assertEquals("Строить руками сейчас нельзя — строй кодом!", nextActionBar());
-    }
-
-    @Test
-    void codeStillPlacesBlocksForAPlayerWhoMayNotBuildByHand() throws ActionException {
-        Args args = new Args(JsonParser.parseString("{\"x\": 3, \"y\": 10, \"z\": 3, \"block\": \"stone\"}")
-                .getAsJsonObject(), WholeWorld.INSTANCE);
-        Task task = new PlaceAction().start(args);
-        while (!task.step(new Budget(1_000_000))) {
-            // one step is enough with this budget
-        }
-
-        assertFalse(settings.canBuildByHand(player));
-        assertEquals(Material.STONE, world.getBlockAt(3, 10, 3).getType());
     }
 }

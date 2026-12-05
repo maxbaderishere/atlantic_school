@@ -1,17 +1,14 @@
-package dev.codingschool.mcide.build;
+package dev.codingschool.classroom.build;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import dev.codingschool.mcide.McIdePlugin;
 import dev.codingschool.api.audit.AuditEntry;
 import dev.codingschool.api.audit.AuditLog;
-import dev.codingschool.mcide.McIdeAudit;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
+import dev.codingschool.classroom.ClassroomAudit;
+import dev.codingschool.classroom.ClassroomPlugin;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
@@ -31,8 +28,8 @@ import org.bukkit.inventory.EquipmentSlot;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.permissions.Permission;
 import org.bukkit.permissions.PermissionDefault;
+import org.bukkit.plugin.ServicePriority;
 import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockbukkit.mockbukkit.MockBukkit;
@@ -62,7 +59,7 @@ class BuildCommandTest {
         for (PlayerMock player : List.of(maksim, steve)) {
             player.setLocale(Locale.forLanguageTag("ru-RU"));
         }
-        settings = new BuildSettings(new NamespacedKey("mcide", "build"), BuildMode.DENY);
+        settings = new BuildSettings(new NamespacedKey("classroom", "build"), BuildMode.DENY);
         command = new BuildCommand(settings, audit::add, Clock.fixed(NOW, ZoneOffset.UTC));
     }
 
@@ -119,8 +116,8 @@ class BuildCommandTest {
         AuditEntry.Party maksimParty = AuditEntry.Party.of(maksim);
         AuditEntry.Party steveParty = AuditEntry.Party.of(steve);
         assertEquals(List.of(
-                new AuditEntry(NOW, McIdeAudit.SOURCE, maksimParty, "build.allow", steveParty),
-                new AuditEntry(NOW, McIdeAudit.SOURCE, maksimParty, "build.reset", steveParty)), audit);
+                new AuditEntry(NOW, ClassroomAudit.SOURCE, maksimParty, "build.allow", steveParty),
+                new AuditEntry(NOW, ClassroomAudit.SOURCE, maksimParty, "build.reset", steveParty)), audit);
     }
 
     @Test
@@ -194,10 +191,12 @@ class BuildCommandTest {
     }
 
     @Test
-    void thePluginDeniesByDefaultAndBuildAllowLetsAPlayerPlace() throws Exception {
-        // With a token set, loading the plugin would open the WebSocket port
-        Assumptions.assumeTrue(System.getenv("PLUGIN_TOKEN") == null || System.getenv("PLUGIN_TOKEN").isBlank());
-        McIdePlugin plugin = MockBukkit.load(McIdePlugin.class);
+    void thePluginDeniesByDefaultAndBuildAllowLetsAPlayerPlace() {
+        // McIde offers the shared audit log; here a list stands in for it
+        List<AuditEntry> shared = new ArrayList<>();
+        server.getServicesManager().register(AuditLog.class, shared::add, MockBukkit.createMockPlugin(),
+                ServicePriority.Normal);
+        MockBukkit.load(ClassroomPlugin.class);
         World world = server.addSimpleWorld("world");
 
         assertTrue(place(world, Material.STONE).isCancelled());
@@ -206,11 +205,16 @@ class BuildCommandTest {
         assertTrue(maksim.performCommand("build allow"));
 
         assertFalse(place(world, Material.STONE).isCancelled());
-        // The audit log is the plugins' shared service, and disabling McIde writes what is queued
-        assertTrue(server.getServicesManager().isProvidedFor(AuditLog.class));
-        server.getPluginManager().disablePlugin(plugin);
-        Path auditFile = plugin.getDataFolder().toPath().resolve("audit.log");
-        assertTrue(Files.readString(auditFile, StandardCharsets.UTF_8).contains("\"action\":\"build.allow\""));
+        assertEquals(1, shared.size());
+        assertEquals(ClassroomAudit.SOURCE, shared.getFirst().source());
+        assertEquals("build.allow", shared.getFirst().action());
+    }
+
+    @Test
+    void thePluginWorksWithoutTheSharedAuditLog() {
+        MockBukkit.load(ClassroomPlugin.class);
+
+        assertTrue(maksim.performCommand("build allow"));
     }
 
     private BlockPlaceEvent place(World world, Material type) {

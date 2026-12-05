@@ -1,4 +1,4 @@
-package dev.codingschool.mcide.build;
+package dev.codingschool.classroom.build;
 
 import io.papermc.paper.event.player.PlayerOpenSignEvent;
 import java.util.HashMap;

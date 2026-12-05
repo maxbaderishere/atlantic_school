@@ -1,4 +1,4 @@
-package dev.codingschool.mcide.build;
+package dev.codingschool.classroom.build;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -15,7 +15,7 @@ import org.mockbukkit.mockbukkit.ServerMock;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
 
 class BuildSettingsTest {
-    private static final NamespacedKey KEY = new NamespacedKey("mcide", "build");
+    private static final NamespacedKey KEY = new NamespacedKey("classroom", "build");
 
     private PlayerMock player;
 
@@ -86,5 +86,35 @@ class BuildSettingsTest {
         assertEquals(Optional.empty(), BuildMode.parse("off"));
         assertEquals(Optional.empty(), BuildMode.parse(null));
         assertEquals("deny", BuildMode.DENY.id());
+    }
+
+    @Test
+    void aFlagSetInMcIdeMovesToTheNewKey() {
+        player.getPersistentDataContainer().set(BuildSettings.LEGACY_KEY, PersistentDataType.STRING, "allow");
+        BuildSettings settings = new BuildSettings(KEY, BuildSettings.LEGACY_KEY, BuildMode.DENY);
+
+        assertTrue(settings.canBuildByHand(player));
+        assertEquals("allow", player.getPersistentDataContainer().get(KEY, PersistentDataType.STRING));
+        assertFalse(player.getPersistentDataContainer().has(BuildSettings.LEGACY_KEY));
+    }
+
+    @Test
+    void theNewFlagWinsOverAnOldOne() {
+        BuildSettings settings = new BuildSettings(KEY, BuildSettings.LEGACY_KEY, BuildMode.DENY);
+        settings.set(player, BuildMode.DENY);
+        player.getPersistentDataContainer().set(BuildSettings.LEGACY_KEY, PersistentDataType.STRING, "allow");
+
+        assertFalse(settings.canBuildByHand(player));
+        assertFalse(player.getPersistentDataContainer().has(BuildSettings.LEGACY_KEY));
+    }
+
+    @Test
+    void resetRemovesTheOldFlagToo() {
+        player.getPersistentDataContainer().set(BuildSettings.LEGACY_KEY, PersistentDataType.STRING, "allow");
+        BuildSettings settings = new BuildSettings(KEY, BuildSettings.LEGACY_KEY, BuildMode.DENY);
+
+        settings.reset(player);
+
+        assertFalse(settings.canBuildByHand(player));
     }
 }
