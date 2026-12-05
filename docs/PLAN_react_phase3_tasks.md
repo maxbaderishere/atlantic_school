@@ -29,7 +29,7 @@
 | Старый файл (`static/js/`) | Новый файл (`web/src/core/`) |
 |---|---|
 | `protocol.js`, `config.js` | `protocol.ts`, `config.ts` |
-| `shared/locale.js`, `ui-text.js`, `materials.js`, `items.js` | `shared/*.ts` |
+| `shared/locale.js`, `ui-text.js`, `materials.js`, `items.js`, `effects.js`, `particles.js`, `sounds.js` | `shared/*.ts` |
 | `shared/projects-api.js`, `project-session.js` | `shared/projects-api.ts`, `shared/project-session.ts` |
 | `python-project.js`, `runner.js`, `auth.js` | `python-project.ts`, `runner.ts`, `auth.ts` |
 | `worker/*.js` | `worker/*.ts` |
@@ -278,9 +278,18 @@
 - **Проверка:** общая.
 - **Коммит:** `Port constructor categories, define, generator-helpers and program to web/src/core`
 
+### E2a. `shared/effects`, `shared/particles`, `shared/sounds`
+- **Исполнитель:** sonnet
+- **Зависит от:** A4
+- **Файлы:** `web/src/core/shared/effects.ts`, `web/src/core/shared/particles.ts`, `web/src/core/shared/sounds.ts`
+- **Сделать:** справочники для выпадающих списков, их добавили после планирования (`c3f8684`, `ce51fe7`); блоки E3 `player/effect`, `world/particle`, `world/sound` их импортируют. Перенести три файла из `static/js/shared/` так же, как A4 (`materials`, `items`): typedef → `export interface`, `name: Record<Locale, string>`, `Object.freeze` и порядок записей — как в старом, id и тексты — символ в символ, комментарии — те же.
+- **Готово, когда:** три файла есть, экспорты и их значения совпадают со старыми. Общая проверка зелёная.
+- **Проверка:** общая.
+- **Коммит:** `Port shared/effects, shared/particles and shared/sounds to web/src/core`
+
 ### E3. Блоки, часть 1: `events`, `player`, `world`
 - **Исполнитель:** sonnet
-- **Зависит от:** E2
+- **Зависит от:** E2, E2a
 - **Файлы:** все модули из `static/js/constructor/blocks/events/`, `player/`, `world/` в `HEAD`, тем же путём в `web/src/core/constructor/blocks/` с `.ts`. На 5e6d58a их 19:
   `events/when-run.ts`, `events/wait.ts`, `events/wait-until.ts`,
   `player/teleport.ts`, `player/where-am-i.ts`, `player/set-time.ts`, `player/time-of-day.ts`, `player/reset-time.ts`, `player/set-weather.ts`, `player/reset-weather.ts`, `player/give.ts`,
@@ -291,6 +300,7 @@
   - Аргументы `(block, g)` типизируются сами из `BlockDescriptor`, аннотации не нужны. `block.getFieldValue(...)` — `as string` («Общее» п. 3). Таблицы по языкам (`WEATHERS`, `TIMES` и т. п.) — `Record<Locale, …>` или `as const`, чтобы `name[locale]` давал `string`.
   - Экспорты помимо `default` (`shadowItem`, `shadowTimeOfDay` и др.) — те же, с типами.
   - `blocks/index.ts` в этом задании **не** создавать (E4): пока модули никто не импортирует, их проверяют только `typecheck` и `lint`.
+- Параметры функций `shadow*` (`id`, `effect`, `particle`, `sound`, `time` и т. п.) получают типы (`string` и т. п.), тело то же. Импорты справочников — `../../../shared/effects.ts`, `particles.ts`, `sounds.ts` (E2a).
 - **Готово, когда:** на каждый старый модуль этих трёх папок есть `.ts` (на 5e6d58a — 19, на 4e7d197 — 31: в `player/` добавились `add-effect`, `add-xp`, `clear-effects`, `clear-inventory`, `effect`, `item-count`, `remove-item`, `xp-level`, в `world/` — `particle`, `play-sound`, `sound`, `spawn-particle`; список выше — неполный, переносить по `git ls-files`), в каждом `export default defineBlock({...})` или массив таких, как в старом. Общая проверка зелёная.
 - **Проверка:** общая.
 - **Коммит:** `Port constructor blocks: events, player and world`
