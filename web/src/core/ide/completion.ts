@@ -2,7 +2,7 @@
 // tests run them in Node. ide/hints.ts turns their answers into Monaco's.
 //
 // This is the static layer (docs/PLAN_ide_hints.md, phase 1): it knows the mc module (the manifest
-// the server builds from pylib/mc, ide/mc-api.ts, given to useMcApi()), common builtins, keywords,
+// the server builds from pylib/atlantic_school, ide/mc-api.ts, given to useMcApi()), common builtins, keywords,
 // snippets and the words of the student's files. It does not know
 // types: what follows "pos." for a variable comes from Jedi (phase 2).
 //

@@ -7,9 +7,9 @@ Coordinates are rounded down to whole blocks; an argument of the wrong type rais
 
 from typing import Literal
 
-from mc._checks import number, text, whole
-from mc._client import execute
-from mc.models import Entity
+from atlantic_school._checks import number, text, whole
+from atlantic_school._client import execute
+from atlantic_school.models import Entity
 
 __all__: list[str] = ["drop_item", "fill", "get_block", "place", "play_sound", "spawn_entity", "spawn_particle"]
 

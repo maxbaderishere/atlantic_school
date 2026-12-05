@@ -3,7 +3,7 @@
 The codes reach the front end through OpenAPI (``ErrorResult`` below is the body of every 4xx and
 5xx answer), so a new code shows up in its generated types. Tests check that the lists match what
 the code really sends: the plugin's ``ErrorCode.java``, the ``code`` of every ``AppError``,
-``STUDENT_ERRORS`` of ``pylib/mc`` (``tests/test_error_codes.py``).
+``STUDENT_ERRORS`` of ``pylib/atlantic_school`` (``tests/test_error_codes.py``).
 
 A new code goes into one of the three lists here, then wherever the tests point.
 """

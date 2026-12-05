@@ -1,4 +1,4 @@
-"""The manifest of ``mc`` for the IDE's hints is read from ``pylib/mc`` itself."""
+"""The manifest of ``mc`` for the IDE's hints is read from ``pylib/atlantic_school`` itself."""
 
 import ast
 from pathlib import Path
@@ -6,7 +6,7 @@ from pathlib import Path
 from app.assets import mc_api
 from app.assets.bundle import PYLIB_DIR
 
-MC_DIR = PYLIB_DIR / "mc"
+MC_DIR = PYLIB_DIR / "atlantic_school"
 
 
 def test_every_public_name_is_described() -> None:
@@ -54,7 +54,7 @@ def test_classes() -> None:
     pos = classes["Pos"]
     assert [p.name for p in pos.params] == ["x", "y", "z", "yaw", "pitch"]
     assert [m.name for m in pos.methods] == ["unpack"]
-    assert "MCError" not in classes, "internal (mc._errors): not offered to the student"
+    assert "MCError" not in classes, "internal (atlantic_school._errors): not offered to the student"
     base = classes["MinecraftError"]
     assert [a.name for a in base.attributes] == ["code", "field"]
     assert [p.name for p in base.params] == ["message", "code", "field"]

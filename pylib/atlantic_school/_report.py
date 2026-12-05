@@ -7,7 +7,7 @@ and points at the block or line where it happened.
 
 from typing import Any
 
-from mc.errors import MinecraftError
+from atlantic_school.errors import MinecraftError
 
 __all__: list[str] = []
 

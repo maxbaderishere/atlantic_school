@@ -8,7 +8,7 @@ uses ``code`` and ``field`` to point at the block or the argument that is wrong.
 import math
 from collections.abc import Iterable
 
-from mc.errors import WrongTypeError, WrongValueError
+from atlantic_school.errors import WrongTypeError, WrongValueError
 
 __all__: list[str] = []
 

@@ -11,8 +11,8 @@ import js
 from js import XMLHttpRequest
 from pyodide.ffi import JsException  # type: ignore
 
-from mc._errors import MCError, to_student
-from mc.utils import wait
+from atlantic_school._errors import MCError, to_student
+from atlantic_school.utils import wait
 
 __all__: list[str] = []
 

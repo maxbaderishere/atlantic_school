@@ -1,5 +1,5 @@
 // Texts of the Python IDE's hints, per language: what the mc functions, the common builtins and
-// the snippets do. Signatures come from mc-api.ts (generated from pylib/mc); a test checks that
+// the snippets do. Signatures come from mc-api.ts (generated from pylib/atlantic_school); a test checks that
 // every name and argument there has a text here in every language.
 
 import type { Locale } from "../shared/locale.ts";

@@ -4,13 +4,13 @@ Runs in the IDE's language worker (static/js/worker/lang-worker.js), in a Pyodid
 and in pytest. Never in the worker that runs the student's code. Jedi only reads the code;
 nothing of the student's runs here.
 
-Positions are the editor's: lines and columns from 1. The worker runs ``import mc`` before the
+Positions are the editor's: lines and columns from 1. The worker runs ``import atlantic_school as mc`` before the
 student's code, so each file is read with that line on top, and line numbers are shifted by one.
 
 What the student does not need is left out: names starting with ``_`` (unless the typed word
 does), and names an ``mc`` module imports for itself (``execute``, ``Literal``, ``Atomics``): only
 the names in its ``__all__``, plus the submodules for the ``mc`` package, are offered. The private
-modules of ``mc`` (``mc._errors`` with ``MCError``, ``mc._client``) offer nothing at all.
+modules of ``mc`` (``atlantic_school._errors`` with ``MCError``, ``atlantic_school._client``) offer nothing at all.
 """
 
 import importlib.util
@@ -23,7 +23,7 @@ from mcide_check import check, public_names
 
 __all__ = ["Hints", "public_names"]
 
-PRELUDE = "import mc\n"
+PRELUDE = "import atlantic_school as mc\n"
 """What the run worker executes before the student's code (py-worker.js PRELUDE)."""
 
 PRELUDE_LINES = PRELUDE.count("\n")
@@ -49,9 +49,9 @@ class Hints:
         """
         self._dir = Path(project_dir)
         self._dir.mkdir(parents=True, exist_ok=True)
-        # mc is found where Python finds it: in Pyodide that is the cwd, which is "" on sys.path,
+        # atlantic_school is found where Python finds it: in Pyodide that is the cwd, which is "" on sys.path,
         # and Jedi skips such an entry; so its folder is given whole
-        spec = importlib.util.find_spec("mc")
+        spec = importlib.util.find_spec("atlantic_school")
         locations = spec.submodule_search_locations if spec else None
         mc_parent = [str(Path(next(iter(locations))).parent)] if locations else []
         self._project = jedi.Project(path=str(self._dir), added_sys_path=mc_parent)
@@ -97,9 +97,9 @@ class Hints:
             items.append({
                 "name": completion.name,
                 "type": completion.type,
-                "full_name": completion.full_name,
+                "full_name": student_name(completion.full_name),
                 "module": completion.module_name,
-                "parent": parent.full_name if parent is not None else None,
+                "parent": student_name(parent.full_name) if parent is not None else None,
             })
             if len(items) == MAX_COMPLETIONS:
                 break
@@ -148,7 +148,7 @@ class Hints:
             "params": ranges,
             "active": active,
             "doc": first_paragraph(signature),
-            "full_name": signature.full_name,
+            "full_name": student_name(signature.full_name),
         }
 
     def hover(self, source: str, path: str, line: int, column: int) -> Json | None:
@@ -167,7 +167,7 @@ class Hints:
         return {
             "name": name.name,
             "type": name.type,
-            "full_name": name.full_name,
+            "full_name": student_name(name.full_name),
             "signature": self._signature_text(name),
             "doc": first_paragraph(name),
         }
@@ -205,10 +205,11 @@ class Hints:
             return False
         parent = completion.parent()
         where = parent.full_name if parent is not None else None
-        if parent is None or parent.type != "module" or not where or where.split(".")[0] != "mc":
+        if parent is None or parent.type != "module" or not where or where.split(".")[0] != "atlantic_school":
             return True
-        # A module of mc: only its __all__; a private one (mc._errors, mc._client) offers nothing
-        return name in self._public.get(where, frozenset())
+        # A module of the package: only its __all__; a private one (atlantic_school._errors,
+        # atlantic_school._client) offers nothing. self._public is keyed by the student's name, mc.
+        return name in self._public.get("mc" + where[len("atlantic_school"):], frozenset())
 
     @staticmethod
     def _signature_text(name: Any) -> str | None:
@@ -216,6 +217,13 @@ class Hints:
             return None
         signatures = name.get_signatures()
         return signatures[0].to_string() if signatures else None
+
+
+def student_name(full_name: str | None) -> str | None:
+    """``atlantic_school.world.place`` -> ``mc.world.place``: the student's name for the package."""
+    if full_name is not None and (full_name == "atlantic_school" or full_name.startswith("atlantic_school.")):
+        return "mc" + full_name[len("atlantic_school"):]
+    return full_name
 
 
 def first_paragraph(name: Any) -> str:

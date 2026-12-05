@@ -61,7 +61,7 @@ let editing = null;
  */
 export async function createEditor(container, tabs, { onRun, text: texts, locale, rules: rulesLoaded }) {
   text = texts;
-  // What mc offers comes from the server (built from pylib/mc); without it Jedi still knows mc
+  // What mc offers comes from the server (built from pylib/atlantic_school); without it Jedi still knows mc
   const mcApi = loadMcApi().then(useMcApi, (error) => console.warn("IDE hints without the mc manifest:", error));
   [monaco, rules] = await Promise.all([loadMonaco(), rulesLoaded ?? FALLBACK_RULES, mcApi]);
   tabsBar = tabs;

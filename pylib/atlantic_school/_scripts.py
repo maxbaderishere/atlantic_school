@@ -13,8 +13,8 @@ Not for students: McConstructor's generated code imports it, ``__all__`` is empt
 import time
 from collections.abc import Callable, Generator, Iterable
 
-from mc._checks import number
-from mc.utils import wait
+from atlantic_school._checks import number
+from atlantic_school.utils import wait
 
 __all__: list[str] = []
 

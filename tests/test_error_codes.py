@@ -20,8 +20,8 @@ def codes_in(paths: list[Path]) -> set[str]:
 
 
 def dict_literal(module: str, name: str) -> dict:
-    """The dict assigned to a name of a pylib/mc module, its keys and values as written."""
-    tree = ast.parse((ROOT / "pylib" / "mc" / module).read_text(encoding="utf-8"))
+    """The dict assigned to a name of a pylib/atlantic_school module, its keys and values as written."""
+    tree = ast.parse((ROOT / "pylib" / "atlantic_school" / module).read_text(encoding="utf-8"))
     for node in tree.body:
         target = node.targets[0] if isinstance(node, ast.Assign) else getattr(node, "target", None)
         if isinstance(target, ast.Name) and target.id == name and isinstance(node.value, ast.Dict):
@@ -61,9 +61,9 @@ def test_mc_module_codes_are_listed() -> None:
     # Read, not imported: importing mc needs the browser's js module
     assert strip_quotes(dict_literal("_errors.py", "STUDENT_ERRORS")) <= ERROR_CODES
     assert set(dict_literal("_client.py", "_STATUS_CODES").values()) <= ERROR_CODES
-    pylib_sources = sorted((ROOT / "pylib" / "mc").glob("*.py"))
+    pylib_sources = sorted((ROOT / "pylib" / "atlantic_school").glob("*.py"))
     assert codes_in(pylib_sources) <= ERROR_CODES
-    checks = (ROOT / "pylib" / "mc" / "_checks.py").read_text(encoding="utf-8")
+    checks = (ROOT / "pylib" / "atlantic_school" / "_checks.py").read_text(encoding="utf-8")
     assert set(re.findall(r'"(not_a_[a-z]+)"', checks)) <= ERROR_CODES
 
 

@@ -1,17 +1,17 @@
 """What the student's ``mc`` module offers, for the IDE's hints: read from the module itself.
 
-The server builds this manifest from ``pylib/mc`` when it starts (``app.assets.bundle``) and serves
+The server builds this manifest from ``pylib/atlantic_school`` when it starts (``app.assets.bundle``) and serves
 it next to ``mc.zip``, so a new function of ``mc`` shows in the hints as soon as the server runs the
 new module: nothing is generated or committed by hand.
 
-The module is read with ``ast``, not imported: ``mc.utils`` needs ``js`` and ``pyodide_js``,
+The module is read with ``ast``, not imported: ``atlantic_school.utils`` needs ``js`` and ``pyodide_js``,
 which exist only in Pyodide. Only names in a submodule's ``__all__`` are described, the same
-names ``from mc import *`` gives the student. Docstrings give the texts the IDE falls back on
+names ``from atlantic_school import *`` gives the student. Docstrings give the texts the IDE falls back on
 when ``static/js/ide/mc-docs.js`` has none in the student's language.
 
 Stdlib only: the front-end tests run it as a script to get the manifest::
 
-    python app/assets/mc_api.py pylib/mc
+    python app/assets/mc_api.py pylib/atlantic_school
 """
 
 import ast
@@ -260,21 +260,21 @@ def read_class(node: ast.ClassDef, module: str, aliases: Aliases) -> Class:
     return cls
 
 
-def build(mc_dir: Path) -> Manifest:
-    """Reads the ``mc`` package: its submodules, public functions and classes in ``__all__`` order.
+def build(package_dir: Path) -> Manifest:
+    """Reads the package (``mc`` in the student's code): its submodules, public functions and classes in ``__all__`` order.
 
     Args:
-        mc_dir: The package folder, such as ``pylib/mc``.
+        package_dir: The package folder, such as ``pylib/atlantic_school``.
     """
     trees = {path.stem: ast.parse(path.read_text(encoding="utf-8"))
-             for path in sorted(mc_dir.glob("*.py")) if not path.stem.startswith("_")}
+             for path in sorted(package_dir.glob("*.py")) if not path.stem.startswith("_")}
     aliases = Aliases()
     for tree in trees.values():
         aliases.collect(tree)
 
-    package = ast.parse((mc_dir / "__init__.py").read_text(encoding="utf-8"))
+    package = ast.parse((package_dir / "__init__.py").read_text(encoding="utf-8"))
     manifest = Manifest(modules=[Module("mc", parse_docstring(package).summary)], functions=[], classes=[])
-    for module in init_order(mc_dir):
+    for module in init_order(package_dir):
         tree = trees[module]
         manifest.modules.append(Module(module, parse_docstring(tree).summary))
         definitions = {node.name: node for node in tree.body

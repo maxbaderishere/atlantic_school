@@ -47,7 +47,7 @@ let running = false;
 export function start(handlers) {
   callbacks = handlers;
   if (!self.crossOriginIsolated) {
-    // Without isolation there is no SharedArrayBuffer: no Stop, no wait(), and `import mc` fails
+    // Without isolation there is no SharedArrayBuffer: no Stop, no wait(), and `import atlantic_school` fails
     callbacks.onError?.(
       "The page is not cross-origin isolated (COOP/COEP headers are missing): Python cannot start.",
       null,

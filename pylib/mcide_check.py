@@ -9,7 +9,9 @@ is only read (``compile`` and ``ast``), never run. Three kinds, most serious fir
   a typo (``plase``), or an ``mc`` name used without ``mc.`` (``place`` -> ``mc.world.place``).
   Checked per file, not per scope: a name defined anywhere in the file counts, so a name used
   before its definition is not reported (fewer false alarms for a beginner). Off when the file
-  has ``from <module> import *`` of anything but ``mc``, whose names are known.
+  has ``from <module> import *`` of anything but ``mc``, whose names are known. The package is also
+  written ``atlantic_school``: ``import atlantic_school as mc`` and ``from atlantic_school import *``
+  count like ``import mc`` and ``from mc import *``.
 - ``unknown_member``: ``mc.<name>`` or ``mc.<module>.<name>`` that ``mc`` does not offer
   (``mc.world.plase``, ``mc._errors``). Only while the file does not give ``mc`` another value.
 
@@ -27,7 +29,10 @@ from typing import Any
 __all__ = ["check", "public_names"]
 
 PACKAGE = "mc"
-"""Always defined: the run worker's prelude runs ``import mc``."""
+"""Always defined: the run worker's prelude runs ``import atlantic_school as mc``."""
+
+MODULE = "atlantic_school"
+"""The real package that the name ``mc`` stands for."""
 
 Json = dict[str, Any]
 
@@ -39,7 +44,7 @@ def public_names() -> dict[str, frozenset[str]]:
 
     Read with ``ast``: importing ``mc.utils`` needs the ``js`` module of the run worker.
     """
-    spec = importlib.util.find_spec(PACKAGE)
+    spec = importlib.util.find_spec(MODULE)
     if spec is None or not spec.submodule_search_locations:
         return {}
     package = Path(next(iter(spec.submodule_search_locations)))
@@ -131,16 +136,27 @@ def _definitions(tree: ast.Module, public: dict[str, frozenset[str]]) -> tuple[s
             defined.add(node.name)
         elif isinstance(node, ast.Import):
             for alias in node.names:
+                if alias.asname in (None, PACKAGE) and alias.name == PACKAGE:
+                    continue  # `import mc`: the prelude's binding again
+                if alias.asname == PACKAGE and alias.name == MODULE:
+                    continue  # `import atlantic_school as mc`: the same
                 defined.add(alias.asname or alias.name.split(".")[0])
         elif isinstance(node, ast.ImportFrom):
             for alias in node.names:
                 if alias.name != "*":
                     defined.add(alias.asname or alias.name)
-                elif node.level == 0 and node.module in public:
-                    defined.update(public[node.module])
+                elif node.level == 0 and _as_mc(node.module) in public:
+                    defined.update(public[_as_mc(node.module)])
                 else:
                     stars = True
     return defined, stars
+
+
+def _as_mc(module: str | None) -> str | None:
+    """``atlantic_school.world`` -> ``mc.world``: the key of ``public``; anything else as it is."""
+    if module == MODULE or (module is not None and module.startswith(MODULE + ".")):
+        return PACKAGE + module[len(MODULE):]
+    return module
 
 
 def _unknown_names(tree: ast.Module, defined: set[str], public: dict[str, frozenset[str]],

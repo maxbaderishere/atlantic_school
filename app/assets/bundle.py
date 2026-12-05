@@ -1,6 +1,6 @@
 """What the browser loads of ``pylib/``, built by the server from the sources.
 
-- ``mc.zip``: the student's ``mc`` package, unpacked by both workers (``mc/`` at the archive root);
+- ``mc.zip``: the student's package (``atlantic_school``, ``mc`` in the student's code), unpacked by both workers (``atlantic_school/`` at the archive root);
 - ``mcide.zip``: Jedi's side of the IDE hints (``mcide_hints.py``, ``mcide_check.py``);
 - ``mc-api.json``: the manifest of ``mc`` for the IDE's static hints (``app.assets.mc_api``).
 
@@ -57,16 +57,16 @@ def build_assets(pylib_dir: Path = PYLIB_DIR) -> dict[str, Asset]:
     """Builds the three files from the sources.
 
     Args:
-        pylib_dir: The folder with ``mc/`` and the hints modules.
+        pylib_dir: The folder with ``atlantic_school/`` and the hints modules.
 
     Returns:
         File name (served at ``/static/<name>``) -> its contents.
     """
-    mc_dir = pylib_dir / "mc"
-    package = {f"mc/{path.relative_to(mc_dir).as_posix()}": path.read_bytes()
-               for path in sorted(mc_dir.rglob("*.py")) if "__pycache__" not in path.parts}
+    package_dir = pylib_dir / "atlantic_school"
+    package = {f"atlantic_school/{path.relative_to(package_dir).as_posix()}": path.read_bytes()
+               for path in sorted(package_dir.rglob("*.py")) if "__pycache__" not in path.parts}
     hints = {name: (pylib_dir / name).read_bytes() for name in HINTS_MODULES}
-    manifest = mc_api.to_json(mc_api.build(mc_dir)).encode()
+    manifest = mc_api.to_json(mc_api.build(package_dir)).encode()
     return {
         "mc.zip": Asset(_zip(package), "application/zip"),
         "mcide.zip": Asset(_zip(hints), "application/zip"),

@@ -37,7 +37,7 @@ def pylib_with_new_function(tmp_path: Path) -> Path:
     """A copy of pylib/ where mc.world has one more public function."""
     copy = tmp_path / "pylib"
     shutil.copytree(PYLIB_DIR, copy, ignore=shutil.ignore_patterns("__pycache__"))
-    world = copy / "mc" / "world.py"
+    world = copy / "atlantic_school" / "world.py"
     source = world.read_text(encoding="utf-8")
     exported = '__all__: list[str] = ['
     assert exported in source
@@ -54,7 +54,7 @@ def names_in(archive: bytes) -> set[str]:
 def test_archives_hold_the_sources() -> None:
     assets = build_assets()
     mc_names = names_in(assets["mc.zip"].body)
-    assert {"mc/__init__.py", "mc/world.py", "mc/_client.py"} <= mc_names
+    assert {"atlantic_school/__init__.py", "atlantic_school/world.py", "atlantic_school/_client.py"} <= mc_names
     assert not any("__pycache__" in name for name in mc_names)
     assert names_in(assets["mcide.zip"].body) == {"mcide_hints.py", "mcide_check.py"}
 
@@ -68,7 +68,7 @@ def test_new_function_reaches_the_archive_and_the_manifest(pylib_with_new_functi
     assets = build_assets(pylib_with_new_function)
 
     with zipfile.ZipFile(io.BytesIO(assets["mc.zip"].body)) as archive:
-        assert "def build_tower" in archive.read("mc/world.py").decode()
+        assert "def build_tower" in archive.read("atlantic_school/world.py").decode()
     manifest = json.loads(assets["mc-api.json"].body)
     tower = next(fn for fn in manifest["functions"] if fn["name"] == "build_tower")
     assert tower["module"] == "world"

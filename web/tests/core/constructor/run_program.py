@@ -13,7 +13,7 @@ Input:
 Output:
     requests: the commands the program sent, in order: {"type", "name", "args"}.
     output: what it printed.
-    error: mc._report.describe() of the exception that ended it, or null.
+    error: atlantic_school._report.describe() of the exception that ended it, or null.
     stopped: whether max_requests stopped it.
     slept: how long the scheduler slept each time all scripts were pausing, in
         seconds; the clock is fake and moves only then, so pauses take no time.
@@ -30,7 +30,7 @@ import types
 from typing import Any
 
 ENTRY = "main.py"
-PRELUDE = "import mc\n"
+PRELUDE = "import atlantic_school as mc\n"
 
 
 class Stopped(BaseException):
@@ -112,8 +112,11 @@ def main() -> None:
     FakeXhr.responses = job.get("responses", {})
     FakeXhr.max_requests = job.get("max_requests")
 
-    from mc import _scripts
-    from mc._report import describe
+    from atlantic_school import _scripts
+    from atlantic_school._legacy import alias_mc
+    from atlantic_school._report import describe
+
+    alias_mc()
 
     clock = FakeClock()
     _scripts._clock = clock

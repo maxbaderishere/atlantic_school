@@ -1,13 +1,13 @@
 """How ``mc`` learns about an error from the API and the plugin: internal, not exported by ``mc``.
 
 ``MCError`` carries the code the server sent (``"unknown_block"``, ``"out_of_world"``, ...) or
-one ``mc._client`` derived from the response (``"signed_out"``, ``"queue_full"``, ...). It never
+one ``atlantic_school._client`` derived from the response (``"signed_out"``, ``"queue_full"``, ...). It never
 reaches the student: ``to_student`` turns it into one of the errors of ``mc.errors``, which the
 student can catch by name. A new code of the plugin or the API is added to ``STUDENT_ERRORS``;
 an unknown one becomes a plain ``MinecraftError`` that keeps the code.
 """
 
-from mc.errors import (
+from atlantic_school.errors import (
     EntityGoneError,
     ForbiddenEffectError,
     ForbiddenItemError,

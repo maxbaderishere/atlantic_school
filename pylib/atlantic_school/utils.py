@@ -3,7 +3,7 @@
 import pyodide_js
 from js import Atomics, interruptState
 
-from mc._checks import number
+from atlantic_school._checks import number
 
 __all__ = ["wait"]
 

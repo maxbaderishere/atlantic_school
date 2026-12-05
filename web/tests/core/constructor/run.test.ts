@@ -1,6 +1,6 @@
 // @vitest-environment node
 // McConstructor end to end, without a browser: blocks -> generated Python -> the real `mc` module
-// (pylib/mc) with a fake server -> the commands it would send, or the error it would show and the
+// (pylib/atlantic_school) with a fake server -> the commands it would send, or the error it would show and the
 // block the arrow would point at.
 
 import assert from "node:assert/strict";

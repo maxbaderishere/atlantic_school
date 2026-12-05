@@ -36,7 +36,7 @@ function definitionText(block: Readonly<BlockDescriptor>, locale: Locale): strin
 
 /** Names in the `__all__` lists of the student's `mc` module. */
 function mcNames(): Set<string> {
-  const dir = path.join(ROOT, "pylib/mc");
+  const dir = path.join(ROOT, "pylib/atlantic_school");
   const names = new Set<string>();
   for (const file of readdirSync(dir).filter((name) => name.endsWith(".py"))) {
     const match = /__all__(?:: list\[str\])? = \[([^\]]*)\]/.exec(

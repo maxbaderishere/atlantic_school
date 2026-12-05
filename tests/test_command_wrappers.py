@@ -11,7 +11,7 @@ from app.assets.bundle import PYLIB_DIR
 from tests.test_command_examples import _all_commands
 
 
-def wrapped_commands(mc_dir: Path = PYLIB_DIR / "mc") -> dict[str, str]:
+def wrapped_commands(mc_dir: Path = PYLIB_DIR / "atlantic_school") -> dict[str, str]:
     """``type.name`` of every ``execute("<type>", "<name>", ...)`` call -> the public function making it."""
     found = {}
     for path in sorted(mc_dir.glob("*.py")):
@@ -34,7 +34,7 @@ def test_every_command_has_a_wrapper_and_back() -> None:
 def test_wrappers_are_public() -> None:
     for command, wrapper in wrapped_commands().items():
         module, name = wrapper.split(".")
-        tree = ast.parse((PYLIB_DIR / "mc" / f"{module}.py").read_text(encoding="utf-8"))
+        tree = ast.parse((PYLIB_DIR / "atlantic_school" / f"{module}.py").read_text(encoding="utf-8"))
         exported = next(ast.literal_eval(node.value) for node in tree.body
                         if isinstance(node, (ast.Assign, ast.AnnAssign)) and node.value is not None
                         and ast.unparse(node.targets[0] if isinstance(node, ast.Assign) else node.target) == "__all__")

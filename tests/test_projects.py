@@ -266,7 +266,7 @@ async def test_the_rules_of_python_files_are_public(client: AsyncClient) -> None
     assert response.status_code == 200
     rules = response.json()
     assert rules["entry_file"] == "main.py"
-    assert {"mc", "random", "__main__"} <= set(rules["reserved_modules"])
+    assert {"mc", "atlantic_school", "random", "__main__"} <= set(rules["reserved_modules"])
     assert rules["max_file_bytes"] == MAX_FILE_BYTES
     assert rules["file_name_pattern"] == r"[A-Za-z_][A-Za-z0-9_]{0,31}\.py"
 

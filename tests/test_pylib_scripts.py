@@ -1,4 +1,4 @@
-"""McConstructor's scripts run side by side: ``mc._scripts`` steps generators in turn.
+"""McConstructor's scripts run side by side: ``atlantic_school._scripts`` steps generators in turn.
 
 The browser modules are faked as in ``test_pylib_client.py``; the clock is fake too, and
 sleeping moves it on, so the tests do not wait.
@@ -28,7 +28,7 @@ class FakeClock:
 
 @pytest.fixture
 def scripts(monkeypatch: pytest.MonkeyPatch) -> Iterator[types.ModuleType]:
-    """``mc._scripts`` imported against fake browser modules, with a fake clock as ``clock``."""
+    """``atlantic_school._scripts`` imported against fake browser modules, with a fake clock as ``clock``."""
     js = types.ModuleType("js")
     js.Atomics = types.SimpleNamespace(wait=lambda *args: None)  # type: ignore[attr-defined]
     js.interruptState = object()  # type: ignore[attr-defined]
@@ -41,17 +41,17 @@ def scripts(monkeypatch: pytest.MonkeyPatch) -> Iterator[types.ModuleType]:
     fakes = {"js": js, "pyodide_js": pyodide_js, "pyodide": types.ModuleType("pyodide"), "pyodide.ffi": ffi}
     for name, module in fakes.items():
         monkeypatch.setitem(sys.modules, name, module)
-    for name in [n for n in sys.modules if n == "mc" or n.startswith("mc.")]:
+    for name in [n for n in sys.modules if n in ("mc", "atlantic_school") or n.startswith(("mc.", "atlantic_school."))]:
         monkeypatch.delitem(sys.modules, name)
 
-    from mc import _scripts
+    from atlantic_school import _scripts
 
     clock = FakeClock()
     monkeypatch.setattr(_scripts, "_clock", clock)
     monkeypatch.setattr(_scripts, "_sleep", clock.sleep)
     _scripts.clock = clock  # type: ignore[attr-defined]
     yield _scripts
-    for name in [n for n in sys.modules if n == "mc" or n.startswith("mc.")]:
+    for name in [n for n in sys.modules if n in ("mc", "atlantic_school") or n.startswith(("mc.", "atlantic_school."))]:
         del sys.modules[name]
 
 
@@ -135,7 +135,7 @@ def test_a_pause_of_zero_or_less_does_not_wait(scripts: types.ModuleType) -> Non
 
 
 def test_a_pause_that_is_not_a_number_names_its_argument(scripts: types.ModuleType) -> None:
-    from mc.errors import WrongTypeError
+    from atlantic_school.errors import WrongTypeError
 
     def script() -> scripts.Script:  # type: ignore[name-defined]
         yield from scripts.pause("soon")
@@ -165,7 +165,7 @@ def test_an_error_in_one_script_stops_them_all(scripts: types.ModuleType) -> Non
 
 
 def test_scripts_are_hidden_from_the_student(scripts: types.ModuleType) -> None:
-    import mc
+    import atlantic_school as mc
 
     assert scripts.__all__ == []
     assert "run_scripts" not in mc.__all__

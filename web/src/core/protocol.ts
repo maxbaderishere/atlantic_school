@@ -31,7 +31,7 @@ export const FromWorker = Object.freeze({
   DONE: "done",
 } as const);
 
-/** What the worker knows about the exception that ended a run, from mc._report.describe(). */
+/** What the worker knows about the exception that ended a run, from atlantic_school._report.describe(). */
 export interface ErrorDetails {
   /** Exception class, such as "TypeError" or "OutOfWorldError". */
   type: string;

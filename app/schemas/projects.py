@@ -41,7 +41,7 @@ FILE_NAME_PATTERN = re.compile(r"[A-Za-z_][A-Za-z0-9_]{0,31}\.py")
 """A module the program can import: a Python identifier with ``.py``."""
 
 RESERVED_MODULES: frozenset[str] = frozenset(sys.stdlib_module_names) | {
-    "__main__", "mc", "js", "pyodide", "pyodide_js", "micropip",
+    "__main__", "atlantic_school", "mc", "js", "pyodide", "pyodide_js", "micropip",
 }
 """Modules a file must not be named after: it would hide them from ``import``.
 

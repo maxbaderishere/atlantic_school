@@ -8,7 +8,7 @@ Every one is a ``MinecraftError``, so ``except mc.errors.MinecraftError`` catche
         mc.player.message("Too high!")
 
 They are what the student sees. How the module learns about an error from the API and the plugin
-is internal (``mc._errors.MCError``, by code) and is turned into one of these at the boundary.
+is internal (``atlantic_school._errors.MCError``, by code) and is turned into one of these at the boundary.
 """
 
 __all__ = [

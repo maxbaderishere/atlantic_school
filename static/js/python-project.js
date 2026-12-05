@@ -59,7 +59,7 @@ export function readPythonProject(value) {
 export const FALLBACK_RULES = Object.freeze({
   entry_file: ENTRY_FILE,
   file_name_pattern: "[A-Za-z_][A-Za-z0-9_]{0,31}\.py",
-  reserved_modules: ["__main__", "js", "math", "mc", "pyodide", "random", "string", "time", "turtle"],
+  reserved_modules: ["__main__", "atlantic_school", "js", "math", "mc", "pyodide", "random", "string", "time", "turtle"],
   max_files: 20,
   max_file_bytes: 100 * 1024,
   max_project_bytes: 512 * 1024,

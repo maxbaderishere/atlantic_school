@@ -4,10 +4,11 @@
 // Startup (once per worker), on ToWorker.INIT { interruptBuffer, token }:
 //   1. loadPyodide({ indexURL: PYODIDE_URL }) with stdout/stderr batched into STDOUT / STDERR.
 //   2. pyodide.setInterruptBuffer(new Uint8Array(interruptBuffer)).
-//      self.interruptState = new Int32Array(interruptBuffer): mc.utils.wait sleeps on it.
-//      self.mcToken = token: mc._client sends it as "Authorization: Bearer" and replaces it
+//      self.interruptState = new Int32Array(interruptBuffer): atlantic_school.utils.wait sleeps on it.
+//      self.mcToken = token: atlantic_school._client sends it as "Authorization: Bearer" and replaces it
 //      when it expires (POST /api/auth/refresh with the cookie).
-//   3. fetch(MC_ZIP_URL) -> pyodide.unpackArchive(buf, "zip"): mc/ lands in the cwd, on sys.path.
+//   3. fetch(MC_ZIP_URL) -> pyodide.unpackArchive(buf, "zip"): atlantic_school/ lands in the cwd, on sys.path;
+//      then alias_mc() makes every module also importable as mc (old projects with `import mc`).
 //   4. post FromWorker.READY.
 //
 // On ToWorker.RUN (one run at a time):
@@ -20,19 +21,26 @@
 //   5. runPythonAsync(code, { globals, filename: ENTRY_FILE }): line numbers match the editor.
 //   6. KeyboardInterrupt -> FromWorker.STOPPED; other PythonError -> FromWorker.ERR with the
 //      traceback trimmed to frames of the student's files and the details of the exception
-//      (mc._report.describe(sys.last_exc)); always FromWorker.DONE at the end.
+//      (atlantic_school._report.describe(sys.last_exc)); always FromWorker.DONE at the end.
 
 import { ToWorker, FromWorker, ENTRY_FILE } from "../protocol.js";
 import { PYODIDE_URL, MC_ZIP_URL } from "../config.js";
 import { PROJECT_DIR, createProjectFiles } from "./project-files.js";
 
 /**
- * Auto-import of the package only: the student writes mc.world.place(...) or imports names
- * themselves (from mc.world import place). McConstructor's programs import their names in their
+ * Auto-import of the package only: the student writes mc.world.place(...) or
+ * `import atlantic_school as mc` himself; an old `import mc` works through alias_mc. Names are
+ * imported by the student (from atlantic_school.world import place). McConstructor's programs import their names in their
  * own first lines (constructor/program.js).
  */
 const PRELUDE = `
-import mc
+import atlantic_school as mc
+`;
+
+/** Old projects: `import mc` and `from mc.world import place` (atlantic_school/_legacy.py). */
+const ALIAS_MC = `
+from atlantic_school._legacy import alias_mc
+alias_mc()
 `;
 
 /** Pushes out a last line printed without "\n": batched output waits for a newline. */
@@ -48,7 +56,7 @@ sys.stderr.flush()
  */
 const DESCRIBE_ERROR = `
 import json, sys
-from mc._report import describe
+from atlantic_school._report import describe
 json.dumps(describe(sys.last_exc, _entry))
 `;
 
@@ -97,6 +105,14 @@ async function init(interruptBuffer, token) {
       throw new Error(`Could not load ${MC_ZIP_URL}: HTTP ${response.status}`);
     }
     pyodide.unpackArchive(await response.arrayBuffer(), "zip");
+    // `import mc` of old projects: the same modules under the name mc. A scope of its own, so
+    // that only `mc` lands in the student's globals.
+    const legacy = pyodide.globals.get("dict")();
+    try {
+      pyodide.runPython(ALIAS_MC, { globals: legacy });
+    } finally {
+      legacy.destroy();
+    }
     projectFiles = createProjectFiles(pyodide);
 
     post(FromWorker.READY);

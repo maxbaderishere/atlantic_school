@@ -66,17 +66,17 @@ def mc(monkeypatch: pytest.MonkeyPatch) -> Iterator[types.ModuleType]:
 
     for name, module in {"js": js, "pyodide_js": pyodide_js, "pyodide": pyodide, "pyodide.ffi": ffi}.items():
         monkeypatch.setitem(sys.modules, name, module)
-    for name in [n for n in sys.modules if n == "mc" or n.startswith("mc.")]:
+    for name in [n for n in sys.modules if n in ("mc", "atlantic_school") or n.startswith(("mc.", "atlantic_school."))]:
         monkeypatch.delitem(sys.modules, name)
 
     FakeXhr.script = []
     FakeXhr.sent = []
-    import mc as package
+    import atlantic_school as package
 
     package.waits = waits  # type: ignore[attr-defined]
     package.js = js  # type: ignore[attr-defined]
     yield package
-    for name in [n for n in sys.modules if n == "mc" or n.startswith("mc.")]:
+    for name in [n for n in sys.modules if n in ("mc", "atlantic_school") or n.startswith(("mc.", "atlantic_school."))]:
         del sys.modules[name]
 
 
@@ -394,14 +394,14 @@ def test_a_refused_command_raises_the_students_error_with_its_code_and_field(
         mc.message("hi")
 
     assert type(caught.value).__name__ == kind
-    assert type(caught.value).__module__ == "mc.errors"
+    assert type(caught.value).__module__ == "atlantic_school.errors"
     assert (caught.value.code, caught.value.field) == (code, field)
     # The internal error stays out of the student's traceback
     assert caught.value.__cause__ is None and caught.value.__suppress_context__
 
 
 def test_every_code_has_a_students_error(mc: types.ModuleType) -> None:
-    from mc._errors import STUDENT_ERRORS, MCError, to_student
+    from atlantic_school._errors import STUDENT_ERRORS, MCError, to_student
 
     for code, kind in STUDENT_ERRORS.items():
         error = to_student(MCError("text", code=code, field="x"))
@@ -458,11 +458,11 @@ def test_a_block_that_is_not_a_text_is_refused_before_sending(mc: types.ModuleTy
 
 
 def test_describe_reports_the_last_line_of_the_program(mc: types.ModuleType) -> None:
-    from mc._report import describe
+    from atlantic_school._report import describe
 
     source = "def build():\n    place(0, 64, 0, 7)\n\nbuild()\n"
     scope: dict[str, Any] = {}
-    exec("from mc import *", scope)
+    exec("from atlantic_school import *", scope)
     with pytest.raises(mc.errors.WrongTypeError) as caught:
         exec(compile(source, "main.py", "exec"), scope)
 
@@ -477,10 +477,10 @@ def test_describe_reports_the_last_line_of_the_program(mc: types.ModuleType) -> 
 
 
 def test_describe_names_a_variable_that_has_no_value(mc: types.ModuleType) -> None:
-    from mc._report import describe
+    from atlantic_school._report import describe
 
     scope: dict[str, Any] = {}
-    exec("from mc import *", scope)
+    exec("from atlantic_school import *", scope)
     with pytest.raises(NameError) as caught:
         exec(compile("x = 1\nmessage(счёт)\n", "main.py", "exec"), scope)
 
@@ -491,9 +491,9 @@ def test_describe_names_a_variable_that_has_no_value(mc: types.ModuleType) -> No
 
 def test_every_client_error_code_of_the_api_has_a_students_error(mc: types.ModuleType) -> None:
     from app.exception_handlers import _CLIENT_ERROR_STATUS
-    from mc import _checks
-    from mc._errors import STUDENT_ERRORS
+    from atlantic_school import _checks
+    from atlantic_school._errors import STUDENT_ERRORS
 
     missing = set(_CLIENT_ERROR_STATUS) - set(STUDENT_ERRORS)
-    assert not missing, f"add to STUDENT_ERRORS in pylib/mc/_errors.py: {sorted(missing)}"
+    assert not missing, f"add to STUDENT_ERRORS in pylib/atlantic_school/_errors.py: {sorted(missing)}"
     assert {_checks.NOT_A_NUMBER, _checks.NOT_A_TEXT} <= set(STUDENT_ERRORS)

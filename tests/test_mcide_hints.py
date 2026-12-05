@@ -11,7 +11,7 @@ from mcide_hints import Hints, public_names
 
 JEDI_IN_PYODIDE = "0.19.2"  # pyodide-lock.json of PYODIDE_URL in static/js/config.js
 
-WORLD_PY = Path(__file__).resolve().parent.parent / "pylib" / "mc" / "world.py"
+WORLD_PY = Path(__file__).resolve().parent.parent / "pylib" / "atlantic_school" / "world.py"
 WORLD = sorted(next(
     ast.literal_eval(node.value) for node in ast.parse(WORLD_PY.read_text(encoding="utf-8")).body
     if isinstance(node, ast.AnnAssign) and ast.unparse(node.target) == "__all__"
@@ -59,7 +59,7 @@ def test_mc_is_there_without_import(hints: Hints) -> None:
     # The internal error: not offered even to a student who types the private name
     assert "_errors" not in names_at_end(hints, "mc._")
     assert names_at_end(hints, "mc._errors.") == []
-    assert names_at_end(hints, "from mc.world import ") == WORLD
+    assert names_at_end(hints, "from atlantic_school.world import ") == WORLD
 
 
 def test_types_after_a_dot(hints: Hints) -> None:
@@ -133,6 +133,6 @@ def test_mc_in_the_current_folder_as_in_pyodide(
 
 
 def test_line_numbers_match_the_editor(hints: Hints) -> None:
-    # The hidden "import mc" line must not shift what the student sees
+    # The hidden "import atlantic_school as mc" line must not shift what the student sees
     source = "a = 1\nb = 'x'\nb."
     assert "upper" in [item["name"] for item in hints.complete(source, "main.py", 3, 3)]

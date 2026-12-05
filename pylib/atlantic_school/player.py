@@ -4,9 +4,9 @@ Thin wrappers over ``execute("player", <name>, args)``; names do not shadow buil
 Which player is yours the server knows from the IDE sign-in, so no function takes a nick.
 """
 
-from mc._checks import choice, text, whole
-from mc._client import execute
-from mc.models import Pos, PosUnpacked
+from atlantic_school._checks import choice, text, whole
+from atlantic_school._client import execute
+from atlantic_school.models import Pos, PosUnpacked
 
 __all__: list[str] = [
     "add_xp", "clear_effects", "clear_inventory", "effect", "get_inventory", "get_player_pos", "get_xp", "give", "message", "reset_time", "reset_weather",
