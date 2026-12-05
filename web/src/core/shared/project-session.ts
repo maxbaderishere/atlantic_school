@@ -1,0 +1,310 @@
+// The project open in an editor page, without the DOM: which saved project it is, whether the work
+// has changed since it was saved, saving (also by itself, a moment after a change), opening,
+// starting a new one. project-panel.js draws it; the page supplies a ProjectAdapter.
+//
+// "Changed" compares the work as JSON with the last saved JSON, so opening a project, undoing a
+// change or events that change nothing do not count. A new project has no id until the student
+// names it; only a named project saves by itself. The open project's id is remembered per user
+// and language in localStorage, so a reload opens it again. The session keeps the project's revision:
+// a save from another tab in between makes this one's save fail with "project_changed".
+
+import type { ProjectLanguage, ProjectsApi } from "./projects-api.ts";
+
+/** What a page gives: how to turn its editor into a project's data and back. */
+export interface ProjectAdapter {
+  language: ProjectLanguage;
+  /** The data of the work in the editor (an envelope with format and version). */
+  save: () => object;
+  /** Shows a saved project; throws when it cannot read the data. */
+  open: (data: object) => void;
+  /** Starts a new program. */
+  reset: () => void;
+  /** Calls the listener when the student changes the work. */
+  onChange: (listener: () => void) => void;
+}
+
+export type SaveStatus = "saved" | "changed" | "saving" | "error";
+
+interface OpenProject {
+  id: number;
+  name: string;
+}
+
+export interface ProjectState {
+  /** Null for work that was never saved. */
+  project: OpenProject | null;
+  status: SaveStatus;
+  /** Why the last save failed. */
+  error: Error | null;
+}
+
+/** The timer of the autosave: setTimeout and clearTimeout, or a test's own. */
+export interface Timer {
+  set(listener: () => void, delay: number): unknown;
+  clear(handle: unknown): void;
+}
+
+export interface ProjectSessionOptions {
+  adapter: ProjectAdapter;
+  api: ProjectsApi;
+  /** Whose projects: the remembered project is per user. */
+  userId: string;
+  /** localStorage by default. */
+  storage?: Pick<Storage, "getItem" | "setItem" | "removeItem">;
+  /** The state changed. */
+  onState?: (state: ProjectState) => void;
+  autosaveDelay?: number;
+  timer?: Timer;
+}
+
+/** Thrown by save() when the work has no project yet: the page asks for a name and calls saveAs(). */
+export class NeedsNameError extends Error {
+  constructor() {
+    super("The project has no name yet");
+  }
+}
+
+export const AUTOSAVE_DELAY_MS = 2000;
+
+/**
+ * @param options
+ */
+export function createProjectSession({
+  adapter,
+  api,
+  userId,
+  storage = globalThis.localStorage,
+  onState = () => {},
+  autosaveDelay = AUTOSAVE_DELAY_MS,
+  timer = { set: setTimeout, clear: clearTimeout },
+}: ProjectSessionOptions) {
+  const rememberKey = `mcide:project:${adapter.language}:${userId}`;
+  let project: OpenProject | null = null;
+  /** Revision of the open project the work was saved or opened at; sent with the next save. */
+  let revision = 0;
+  /** The work as JSON when it was last saved or opened; null: never. */
+  let savedJson: string | null = null;
+  let saving = false;
+  let error: Error | null = null;
+  let inFlight: Promise<void> | null = null;
+  let autosaveTimer: unknown = null;
+  let leaving = false;
+
+  const currentJson = () => JSON.stringify(adapter.save());
+  const isChanged = () => currentJson() !== savedJson;
+
+  const state = (): ProjectState => ({
+    project: project && { ...project },
+    status: saving ? "saving" : error ? "error" : isChanged() ? "changed" : "saved",
+    error,
+  });
+  const report = () => onState(state());
+
+  const remember = () => {
+    try {
+      if (project) {
+        storage.setItem(rememberKey, String(project.id));
+      } else {
+        storage.removeItem(rememberKey);
+      }
+    } catch {
+      // storage is off: the project is just not reopened after a reload
+    }
+  };
+
+  const cancelAutosave = () => {
+    if (autosaveTimer !== null) {
+      timer.clear(autosaveTimer);
+      autosaveTimer = null;
+    }
+  };
+
+  /** The work is now what was saved or opened, under this project. */
+  const settle = (next: { id: number; name: string; revision?: number } | null) => {
+    cancelAutosave();
+    project = next && { id: next.id, name: next.name };
+    revision = next?.revision ?? 0;
+    savedJson = currentJson();
+    error = null;
+    remember();
+    report();
+  };
+
+  /** Waits until no save is under way, also when one fails. */
+  const idle = async () => {
+    while (inFlight) {
+      await inFlight.catch(() => {});
+    }
+  };
+
+  /**
+   * Saves the work into the open project; nothing to do when it has not changed.
+   * @throws {NeedsNameError} The work has no project yet.
+   * @throws {ProjectsApiError}
+   */
+  async function save() {
+    cancelAutosave();
+    await idle();
+    if (!project) {
+      throw new NeedsNameError();
+    }
+    const json = currentJson();
+    if (json === savedJson) {
+      error = null;
+      report();
+      return;
+    }
+    const { id } = project;
+    saving = true;
+    report();
+    inFlight = (async () => {
+      try {
+        const saved = await api.update(id, { data: JSON.parse(json) as object, revision });
+        if (project?.id === id) {
+          savedJson = json;
+          revision = saved.revision;
+        }
+        error = null;
+      } catch (err) {
+        error = err as Error;
+        throw err;
+      } finally {
+        saving = false;
+        inFlight = null;
+        report();
+      }
+    })();
+    return inFlight;
+  }
+
+  /** Saves the work and the changes so far, when it is a named project; never throws. */
+  async function flush() {
+    if (project) {
+      await save().catch(() => {});
+    }
+  }
+
+  return {
+    state,
+
+    /** Reopens the project of the last visit, if there is one; else the work in the editor is new. */
+    async start() {
+      adapter.onChange(() => {
+        report();
+        cancelAutosave();
+        if (project && !leaving) {
+          autosaveTimer = timer.set(() => {
+            autosaveTimer = null;
+            save().catch(() => {});
+          }, autosaveDelay);
+        }
+      });
+      let id: number | null = null;
+      try {
+        id = Number(storage.getItem(rememberKey)) || null;
+      } catch {
+        // storage is off
+      }
+      if (id !== null) {
+        try {
+          const saved = await api.get(id);
+          adapter.open(saved.data);
+          settle(saved);
+          return;
+        } catch {
+          // deleted, unreadable or the server is away: start with the work in the editor
+        }
+      }
+      settle(null);
+    },
+
+    save,
+
+    /**
+     * Saves the work as a new project with this name; it becomes the open project.
+     * @param name
+     * @throws {ProjectsApiError} For example code "name_taken".
+     */
+    async saveAs(name: string) {
+      cancelAutosave();
+      await idle();
+      const json = currentJson();
+      const created = await api.create(name, JSON.parse(json) as object);
+      settle(created);
+      savedJson = json; // what was sent, even if the student changed something since
+      report();
+    },
+
+    /**
+     * @param id
+     * @param name
+     */
+    async rename(id: number, name: string) {
+      await idle(); // a save under way must not be overtaken: it carries the old revision
+      const renamed = await api.update(id, { name });
+      if (project?.id === id) {
+        project = { id, name: renamed.name };
+        revision = renamed.revision;
+        report();
+      }
+    },
+
+    /**
+     * Saves the open project and opens another. The page asks first when unsaved work would be
+     * lost (hasUnsavedWork()).
+     * @param id
+     * @throws {ProjectsApiError | Error} Not found, or the data cannot be read: the work in the
+     *   editor stays.
+     */
+    async open(id: number) {
+      await flush();
+      const saved = await api.get(id);
+      adapter.open(saved.data);
+      settle(saved);
+    },
+
+    /** Saves the open project and starts a new, unnamed one. */
+    async newProject() {
+      await flush();
+      adapter.reset();
+      settle(null);
+    },
+
+    /**
+     * Deletes a project. When it is the open one, the work stays in the editor as new, unsaved work.
+     * @param id
+     */
+    async remove(id: number) {
+      await api.remove(id);
+      if (project?.id === id) {
+        cancelAutosave();
+        project = null;
+        savedJson = null;
+        remember();
+        report();
+      }
+    },
+
+    list: () => api.list(adapter.language),
+
+    /** @returns Changes that saving would keep, or work that was never saved. */
+    hasUnsavedWork: () => !leaving && (saving || isChanged()),
+
+    /**
+     * The page reloads in another language and keeps the work as a draft itself: save the open
+     * project, and stop warning about leaving. When the save fails, the project is not reopened
+     * after the reload, so the draft is not replaced by the older saved version.
+     */
+    async beforeReload() {
+      await flush();
+      if (project && isChanged()) {
+        project = null;
+        remember();
+      }
+      leaving = true;
+      cancelAutosave();
+    },
+  };
+}
+
+export type ProjectSession = ReturnType<typeof createProjectSession>;
