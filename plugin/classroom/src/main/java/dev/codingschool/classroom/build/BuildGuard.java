@@ -1,11 +1,7 @@
 package dev.codingschool.classroom.build;
 
 import io.papermc.paper.event.player.PlayerOpenSignEvent;
-import java.util.HashMap;
-import java.util.Map;
 import java.util.Set;
-import java.util.UUID;
-import java.util.function.LongSupplier;
 import org.bukkit.Material;
 import org.bukkit.Tag;
 import org.bukkit.entity.Player;
@@ -22,50 +18,58 @@ import org.bukkit.event.hanging.HangingPlaceEvent;
 import org.bukkit.event.player.PlayerBucketEmptyEvent;
 import org.bukkit.event.player.PlayerInteractEntityEvent;
 import org.bukkit.event.player.PlayerInteractEvent;
-import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.inventory.ItemStack;
 
 /**
  * Cancels what a player adds to the world by hand when {@link BuildPolicy} denies it: blocks,
  * poured buckets, paintings and frames, armor stands and other placed entities, fire, sign text,
- * blocks changed with a tool, and mobs from spawn eggs (mobs come from code). Breaking by hand
- * is always allowed, and so is placing the blocks of the always-allowed list (doors, chests,
- * buttons). The cancelled player gets a hint over the hotbar, at most once per
- * {@link #HINT_COOLDOWN_MS}.
+ * blocks changed with a tool, and mobs from spawn eggs (mobs come from code). Placing the blocks of
+ * the always-allowed list (doors, chests, buttons) stays allowed. Outside the player's
+ * {@link BuildArea} no block is placed whatever the mode. Breaking is {@link BreakGuard}'s.
  *
  * <p>Code from the IDE is not affected: it changes blocks without firing these events.
  */
 public final class BuildGuard implements Listener {
-    /** How long, in milliseconds, the hint stays quiet after it was shown to a player. */
-    public static final long HINT_COOLDOWN_MS = 2000;
 
     /** Items that change the clicked block: bone meal grows it, honeycomb waxes it. */
     private static final Set<Material> BLOCK_CHANGING_ITEMS = Set.of(Material.BONE_MEAL, Material.HONEYCOMB);
 
     private final BuildPolicy policy;
+    private final BuildArea area;
     private final Set<Material> alwaysAllowed;
-    private final LongSupplier clock;
-    private final Map<UUID, Long> lastHint = new HashMap<>();
+    private final Hints hints;
 
     /**
      * @param policy whether a player may place blocks by hand
+     * @param area where a player may build at all
      * @param alwaysAllowed blocks anyone may place by hand even when the policy denies it
-     * @param clock current time in milliseconds, for the hint's cooldown
+     * @param hints shows the cancelled player why
      */
-    public BuildGuard(BuildPolicy policy, Set<Material> alwaysAllowed, LongSupplier clock) {
+    public BuildGuard(BuildPolicy policy, BuildArea area, Set<Material> alwaysAllowed, Hints hints) {
         this.policy = policy;
+        this.area = area;
         this.alwaysAllowed = Set.copyOf(alwaysAllowed);
-        this.clock = clock;
+        this.hints = hints;
     }
 
     @EventHandler(ignoreCancelled = true)
     public void onBlockPlace(BlockPlaceEvent event) {
         // Also covers BlockMultiPlaceEvent (beds), which shares this event's handlers
+        if (!area.mayBuildAt(event.getPlayer(), event.getBlockPlaced())) {
+            event.setCancelled(true);
+            hints.show(event.getPlayer(), BuildText.notYourArea(event.getPlayer().locale()));
+            return;
+        }
         guard(event, event.getPlayer(), event.getBlockPlaced().getType());
     }
 
     @EventHandler(ignoreCancelled = true)
     public void onBucketEmpty(PlayerBucketEmptyEvent event) {
+        if (!area.mayBuildAt(event.getPlayer(), event.getBlock())) {
+            event.setCancelled(true);
+            hints.show(event.getPlayer(), BuildText.notYourArea(event.getPlayer().locale()));
+            return;
+        }
         guard(event, event.getPlayer(), null);
     }
 
@@ -108,7 +112,7 @@ public final class BuildGuard implements Listener {
         Player player = event.getPlayer();
         if (!policy.canBuildByHand(player)) {
             event.setUseItemInHand(Event.Result.DENY);
-            hint(player);
+            hints.show(player, BuildText.hint(player.locale()));
         }
     }
 
@@ -119,11 +123,6 @@ public final class BuildGuard implements Listener {
         if (isSpawnEgg(item)) {
             guard(event, event.getPlayer(), null);
         }
-    }
-
-    @EventHandler
-    public void onQuit(PlayerQuitEvent event) {
-        lastHint.remove(event.getPlayer().getUniqueId());
     }
 
     /**
@@ -141,7 +140,7 @@ public final class BuildGuard implements Listener {
             return;
         }
         event.setCancelled(true);
-        hint(player);
+        hints.show(player, BuildText.hint(player.locale()));
     }
 
     private static boolean changesTheWorld(Action action, ItemStack item) {
@@ -158,15 +157,5 @@ public final class BuildGuard implements Listener {
 
     private static boolean isSpawnEgg(ItemStack item) {
         return item != null && item.getType().name().endsWith("_SPAWN_EGG");
-    }
-
-    private void hint(Player player) {
-        long now = clock.getAsLong();
-        Long last = lastHint.get(player.getUniqueId());
-        if (last != null && now - last < HINT_COOLDOWN_MS) {
-            return;
-        }
-        lastHint.put(player.getUniqueId(), now);
-        player.sendActionBar(BuildText.hint(player.locale()));
     }
 }

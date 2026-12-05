@@ -20,6 +20,22 @@ public final class BuildText {
                 "You can't build by hand right now — build with code!"), NamedTextColor.YELLOW);
     }
 
+    /** The line over the hotbar when breaking a block by hand was cancelled. */
+    public static Component breakHint(Locale locale) {
+        return Component.text(pick(locale,
+                "Ломать можно только то, что построил ты",
+                "Só dá para quebrar o que você construiu",
+                "You can only break what you built"), NamedTextColor.YELLOW);
+    }
+
+    /** The line over the hotbar when a player tried to build outside their area (someone else's plot). */
+    public static Component notYourArea(Locale locale) {
+        return Component.text(pick(locale,
+                "Здесь строить нельзя — это не твой участок",
+                "Aqui não dá para construir — este terreno não é seu",
+                "You can't build here — it isn't your plot"), NamedTextColor.YELLOW);
+    }
+
     /** The message to a player whose mode {@code /build} has just changed. */
     public static Component changed(BuildMode mode, Locale locale) {
         String text = mode == BuildMode.ALLOW

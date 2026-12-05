@@ -21,7 +21,6 @@ import org.bukkit.block.sign.Side;
 import org.bukkit.entity.ArmorStand;
 import org.bukkit.event.Event;
 import org.bukkit.event.block.Action;
-import org.bukkit.event.block.BlockBreakEvent;
 import org.bukkit.event.block.BlockIgniteEvent;
 import org.bukkit.event.block.BlockPlaceEvent;
 import org.bukkit.event.block.SignChangeEvent;
@@ -52,7 +51,8 @@ class BuildGuardTest {
         player = server.addPlayer();
         player.setLocale(Locale.forLanguageTag("ru-RU"));
         settings = new BuildSettings(new NamespacedKey("classroom", "build"), BuildMode.DENY);
-        BuildGuard guard = new BuildGuard(settings, Set.of(Material.OAK_DOOR, Material.CHEST), now::get);
+        BuildGuard guard = new BuildGuard(settings, (who, block) -> block.getX() < 1000,
+                Set.of(Material.OAK_DOOR, Material.CHEST), new Hints(now::get));
         server.getPluginManager().registerEvents(guard, MockBukkit.createMockPlugin());
     }
 
@@ -110,11 +110,14 @@ class BuildGuardTest {
     }
 
     @Test
-    void breakingIsAlwaysAllowed() {
-        Block block = world.getBlockAt(0, 10, 0);
+    void nothingIsPlacedOutsideTheArea() {
+        settings.set(player, BuildMode.ALLOW);
+        Block block = world.getBlockAt(1000, 10, 0);
         block.setType(Material.STONE);
 
-        assertFalse(call(new BlockBreakEvent(block, player)).isCancelled());
+        assertTrue(call(new BlockPlaceEvent(block, block.getState(), world.getBlockAt(1000, 9, 0),
+                new ItemStack(Material.STONE), player, true, EquipmentSlot.HAND)).isCancelled());
+        assertEquals("Здесь строить нельзя — это не твой участок", nextActionBar());
     }
 
     @Test
@@ -187,7 +190,7 @@ class BuildGuardTest {
         assertEquals("Строить руками сейчас нельзя — строй кодом!", nextActionBar());
         assertNull(nextActionBar());
 
-        now.addAndGet(BuildGuard.HINT_COOLDOWN_MS);
+        now.addAndGet(Hints.COOLDOWN_MS);
         place(Material.STONE);
 
         assertEquals("Строить руками сейчас нельзя — строй кодом!", nextActionBar());

@@ -1,5 +1,6 @@
-# Whether players may place blocks by hand when /build set nothing for them: allow or deny.
-# Code from the IDE builds either way, and breaking blocks by hand is always allowed.
+# Whether players may build by hand when /build set nothing for them: allow or deny.
+# allow: place and break anything by hand. deny: place only with code (and the blocks below),
+# break by hand only what the player placed, by code or by hand. Code from the IDE builds either way.
 # A wrong value counts as deny.
 manual-build-default: deny
 
