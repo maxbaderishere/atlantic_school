@@ -89,15 +89,18 @@
 ## Группа C. Запуск, вход, проекты
 
 ### C1. `runner` ✅
+- **Исполнитель:** sonnet
 - `runner.js` → `core/runner.ts`. Единственное отличие: вместо `WORKER_URL` —
   `new Worker(new URL("./worker/py-worker.ts", import.meta.url), { type: "module" })`.
 - Состояние модуля (переменные верхнего уровня) оставить как есть.
 
 ### C2. `auth` ✅
+- **Исполнитель:** sonnet
 - `auth.js` → `core/auth.ts` 1-в-1 на `fetch`. Типы тел ответа — из `web/src/api/schema.ts` (`components["schemas"][...]`, нужные имена найти в `schema.ts`), а не руками.
 - Тип `Session` экспортировать.
 
 ### C3. `projects-api` на сгенерированном клиенте ✅
+- **Исполнитель:** sonnet
 - Создать `web/src/api/client.ts`:
   ```ts
   import createClient from "openapi-fetch";
@@ -121,10 +124,12 @@
 - Тест `tests/js/shared/projects-api.test.js` перенести **без изменения проверок**: он и доказывает, что поведение то же.
 
 ### C4. `project-session` ✅
+- **Исполнитель:** sonnet
 - `shared/project-session.js` → `core/shared/project-session.ts`. Типы `ProjectAdapter`, `ProjectSession`, `SaveStatus` экспортировать.
 - Тест `tests/js/shared/project-session.test.js` перенести.
 
 ### C5. `python-project` ✅
+- **Исполнитель:** sonnet
 - `python-project.js` → `core/python-project.ts`. Тип правил имён (`PythonRules`) — из `schema.ts`, если такой ответ там есть.
 - Тест `tests/js/ide/python-project.test.js` → `web/tests/core/python-project.test.ts`.
 
@@ -132,25 +137,44 @@
 
 ## Группа D. Подсказки IDE
 
+Задания строго по порядку: каждое следующее импортирует файлы предыдущего (D4 — типы Monaco из D3).
+
 ### D1. `ide/mc-api`, `ide/mc-docs`
+- **Исполнитель:** sonnet
+- **Зависит от:** A1, A2
+- **Файлы:** `web/src/core/ide/mc-api.ts`, `web/src/core/ide/mc-docs.ts`
 - `ide/mc-api.js` → `core/ide/mc-api.ts`. Типы `McParam`, `McFunction`, `McAttribute`, `McClass`, `McModule`, `McApi` — вручную по typedef-ам старого файла (это формат `app/assets/mc_api.py`; поля сверить с dataclass-ами там). Список функций `mc` нигде не писать.
 - `ide/mc-docs.js` → `core/ide/mc-docs.ts`, тексты — `Record<Locale, …>`.
-- Тестовая фикстура: `tests/js/ide/mc-api-fixture.js` → `web/tests/core/ide/mc-api-fixture.ts` (`spawnSync("python", ["-I", path.join(ROOT, "app/assets/mc_api.py"), ...])`).
+- Тестов в этом задании нет: фикстура `mc-api-fixture.js` импортирует `completion.js` и переезжает в D2.
+- **Коммит:** `Port ide/mc-api and ide/mc-docs to web/src/core`
 
 ### D2. `ide/completion`
+- **Исполнитель:** sonnet
+- **Зависит от:** D1
+- **Файлы:** `web/src/core/ide/completion.ts`, `web/tests/core/ide/mc-api-fixture.ts`
 - `ide/completion.js` (большой, ~790 строк) → `core/ide/completion.ts`. Только типы.
+- Тестовая фикстура: `tests/js/ide/mc-api-fixture.js` → `web/tests/core/ide/mc-api-fixture.ts` (`spawnSync("python", ["-I", path.join(ROOT, "app/assets/mc_api.py"), ...])`). Это не тест, `// @vitest-environment node` ставят тесты, которые её импортируют (D3).
 - Тестов в этом задании нет: `completion.test.js` импортирует ещё `hints.js`, он переезжает в D3.
+- **Коммит:** `Port ide/completion and the mc-api test fixture to web/src/core`
 
 ### D3. `ide/jedi-hints`, `ide/lang-client`, `ide/hints` (типы Monaco)
+- **Исполнитель:** sonnet
+- **Зависит от:** D2, B3
+- **Файлы:** `web/package.json`, `web/package-lock.json`, `web/src/core/ide/jedi-hints.ts`, `web/src/core/ide/lang-client.ts`, `web/src/core/ide/hints.ts`, `web/tests/core/ide/completion.test.ts`, `web/tests/core/ide/jedi.test.ts`
 - Поставить пакет только ради типов: `cd web && npm install -D monaco-editor@0.58.0` (версия как в старом `MONACO_URL`). В коде — **только** `import type * as monaco from "monaco-editor"`; обычный импорт Monaco появится в фазе 5.
 - Перенести `jedi-hints.js`, `lang-client.js`, `hints.js`. Объект `monaco` по-прежнему приходит параметром.
 - `lang-client`: параметр `createWorker` по умолчанию —
   `() => new Worker(new URL("../worker/lang-worker.ts", import.meta.url), { type: "module" })`.
-- Тесты `completion.test.js` и `jedi.test.js` перенести. Подделке Monaco в тесте можно дать тип через `as unknown as typeof monaco`.
+- Тесты `completion.test.js` и `jedi.test.js` перенести (14 и 10 тестов). Подделке Monaco в тесте можно дать тип через `as unknown as typeof monaco`.
+- **Коммит:** `Port jedi-hints, lang-client and hints to web/src/core with their tests`
 
 ### D4. `ide/diagnostics`
+- **Исполнитель:** sonnet
+- **Зависит от:** D3
+- **Файлы:** `web/src/core/ide/diagnostics.ts`, `web/tests/core/ide/diagnostics.test.ts`
 - Перенести `ide/diagnostics.js` (`monaco` — тоже только `import type`).
-- Тест `tests/js/ide/diagnostics.test.js` перенести.
+- Тест `tests/js/ide/diagnostics.test.js` перенести (5 тестов).
+- **Коммит:** `Port ide/diagnostics and its test to web/src/core`
 
 ---
 
