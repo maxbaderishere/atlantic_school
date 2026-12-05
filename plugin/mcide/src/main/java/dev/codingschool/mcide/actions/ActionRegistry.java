@@ -1,8 +1,10 @@
 package dev.codingschool.mcide.actions;
 
 import dev.codingschool.mcide.McIdeConfig;
+import dev.codingschool.mcide.actions.player.PlayerAddXpAction;
 import dev.codingschool.mcide.actions.player.PlayerClearInventoryAction;
 import dev.codingschool.mcide.actions.player.PlayerGetInventoryAction;
+import dev.codingschool.mcide.actions.player.PlayerGetXpAction;
 import dev.codingschool.mcide.actions.player.PlayerGiveAction;
 import dev.codingschool.mcide.actions.player.PlayerMessageAction;
 import dev.codingschool.mcide.actions.player.PlayerPositionAction;
@@ -49,7 +51,9 @@ public final class ActionRegistry {
                 Map.entry("player.set_weather", new PlayerSetWeatherAction()),
                 Map.entry("player.give", new PlayerGiveAction(items)),
                 Map.entry("player.clear_inventory", new PlayerClearInventoryAction()),
-                Map.entry("player.get_inventory", new PlayerGetInventoryAction())
+                Map.entry("player.get_inventory", new PlayerGetInventoryAction()),
+                Map.entry("player.get_xp", new PlayerGetXpAction()),
+                Map.entry("player.add_xp", new PlayerAddXpAction(config.maxXpLevels()))
         ));
     }
 

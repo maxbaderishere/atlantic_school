@@ -97,5 +97,15 @@
     "summary": "player.get_inventory: что у меня в инвентаре",
     "description": "В ответе slots — непустые слоты, включая броню и вторую руку: [{slot, item, count}], item с minecraft:. Модуль mc складывает их в словарь предмет → сколько.",
     "value": {"type": "player", "name": "get_inventory", "args": {}}
+  },
+  "player.get_xp": {
+    "summary": "player.get_xp: мой опыт",
+    "description": "В ответе level — уровень (зелёная цифра), progress — заполненность полоски от 0 до 1, total — очки опыта.",
+    "value": {"type": "player", "name": "get_xp", "args": {}}
+  },
+  "player.add_xp": {
+    "summary": "player.add_xp: добавить уровни опыта",
+    "description": "Как /xp add ... levels. levels от -MAX_XP_LEVELS до MAX_XP_LEVELS (100); отрицательное отнимает, ниже 0 уровень не опускается. В ответе level — новый уровень.",
+    "value": {"type": "player", "name": "add_xp", "args": {"levels": 5}}
   }
 }

@@ -3,8 +3,10 @@
 from typing import Literal
 
 from app.schemas.args.player import (
+    AddXpArgs,
     ClearInventoryArgs,
     GetInventoryArgs,
+    GetXpArgs,
     GiveArgs,
     MessageArgs,
     PositionArgs,
@@ -79,3 +81,17 @@ class GetInventory(BasePlayerCommand):
 
     name: Literal["get_inventory"]
     args: GetInventoryArgs
+
+
+class GetXp(BasePlayerCommand):
+    """Read the caller's experience: level, progress to the next one and points."""
+
+    name: Literal["get_xp"]
+    args: GetXpArgs
+
+
+class AddXp(BasePlayerCommand):
+    """Add experience levels to the caller, or take them away."""
+
+    name: Literal["add_xp"]
+    args: AddXpArgs

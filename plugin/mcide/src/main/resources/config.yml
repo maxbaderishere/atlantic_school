@@ -58,6 +58,9 @@ forbidden-items:
 # Most particles world.spawn_particle shows in one request (MAX_PARTICLES).
 max-particles: 100
 
+# Most experience levels player.add_xp adds or takes away in one request (MAX_XP_LEVELS).
+max-xp-levels: 100
+
 # Most requests of one user waiting or running at once; the next one gets queue_full (MAX_QUEUE_SIZE).
 # The API checks the same limit first and answers 429.
 max-queue-size: 8

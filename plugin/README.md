@@ -62,6 +62,7 @@ API должно использовать этот же токен.
 | `forbidden-entities` | `[wither, ender_dragon]` | какие сущности `world.spawn_entity` не спавнит |
 | `max-item-count` | `64` | сколько предметов `player.give` и `world.drop_item` выдают за один запрос |
 | `max-particles` | `100` | сколько частиц `world.spawn_particle` показывает за один запрос |
+| `max-xp-levels` | `100` | сколько уровней опыта `player.add_xp` добавляет или отнимает за один запрос |
 | `forbidden-items` | командные и служебные блоки, порталы, бедрок… (см. `config.yml`) | какие предметы код не выдаёт; яйца призыва запрещены всегда |
 | `max-queue-size` | `8` | сколько запросов одного ученика могут ждать или выполняться одновременно |
 | `max-blocks-per-tick` | `4096` | сколько блоков все задания вместе читают или меняют за тик |
@@ -69,7 +70,7 @@ API должно использовать этот же токен.
 
 У каждого ключа есть переменная окружения, и она важнее файла: `PLUGIN_HOST`, `PLUGIN_PORT`,
 `PLUGIN_TOKEN`, `MAX_FILL_BLOCKS`, `MAX_MESSAGE_LENGTH`, `MAX_ENTITY_NAME_LENGTH`,
-`FORBIDDEN_ENTITIES` (через запятую, `none` — разрешить всех), `MAX_ITEM_COUNT`, `MAX_PARTICLES`, `FORBIDDEN_ITEMS`
+`FORBIDDEN_ENTITIES` (через запятую, `none` — разрешить всех), `MAX_ITEM_COUNT`, `MAX_PARTICLES`, `MAX_XP_LEVELS`, `FORBIDDEN_ITEMS`
 (через запятую, `none` — разрешить все; заменяет весь список по умолчанию), `MAX_QUEUE_SIZE`, `MAX_BLOCKS_PER_TICK`,
 `BLOCKS_PER_TURN`. **Лимиты удобнее менять в `.env`**:
 `docker-compose.yml` передаёт их и плагину, и API, поэтому API проверяет те же значения и отвечает
@@ -391,6 +392,33 @@ API должно использовать этот же токен.
 ```
 `mc.get_inventory()` складывает слоты в словарь «короткий id → сколько»: `{"diamond": 5}`.
 
+### `player.get_xp` — опыт игрока
+
+| Аргумент | Тип | Обязательный | Описание |
+|---|---|---|---|
+| `player` | str | да | точный ник игрока, который сейчас на сервере (ставит API) |
+
+Ответ:
+```json
+{"player": "Steve", "level": 7, "progress": 0.5, "total": 150}
+```
+`level` — уровень (зелёная цифра), `progress` — заполненность полоски от 0 до 1, `total` — очки опыта.
+`mc.get_xp()` возвращает только `level`.
+
+### `player.add_xp` — добавить уровни опыта
+
+| Аргумент | Тип | Обязательный | Описание |
+|---|---|---|---|
+| `player` | str | да | точный ник игрока, который сейчас на сервере (ставит API) |
+| `levels` | int | да | сколько **уровней** добавить, по модулю до `MAX_XP_LEVELS` (100); отрицательное отнимает |
+
+Как `/xp add <игрок> <N> levels`: ниже 0 уровень не опускается.
+
+Ответ:
+```json
+{"player": "Steve", "level": 12}
+```
+
 ## Инспектор блоков
 
 Игрок кликает **правой кнопкой пустой рукой** по блоку, и над хотбаром появляется строка, например
@@ -593,7 +621,6 @@ audit.record(new AuditEntry(clock.instant(), "classroom", AuditEntry.Party.of(se
 | `player.set_gamemode` | `player`, `gamemode`: `survival` \| `creative` \| `adventure` \| `spectator` | `setGameMode(GameMode)` | — |
 | `player.effect` | `player`, `effect`: `speed`, `jump_boost`, …, `seconds`, `level` | `addPotionEffect(PotionEffect)` | — |
 | `player.target_block` | `player`, `distance`: int | `Player.getTargetBlockExact(distance)` | блок, на который смотрит игрок, или `null` |
-| `player.get_xp` / `player.give_xp` | `player`, `amount` | `getLevel()`, `giveExp()` | — |
 
 ### Сервер (`server.*`)
 

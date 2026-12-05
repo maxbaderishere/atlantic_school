@@ -23,6 +23,7 @@ import org.bukkit.configuration.file.FileConfiguration;
  * @param maxItemCount         most items {@code player.give} and {@code world.drop_item} hand out in one request
  * @param forbiddenItems       item ids no command hands out, as {@code minecraft:command_block}
  * @param maxParticles         most particles {@code world.spawn_particle} shows in one request
+ * @param maxXpLevels          most experience levels {@code player.add_xp} adds or takes away in one request
  * @param maxQueueSize         most requests of one user waiting or running at once
  * @param maxBlocksPerTick     blocks all users' tasks together may read or change in one tick
  * @param blocksPerTurn        blocks one user's task may use before the next user's turn
@@ -38,6 +39,7 @@ public record McIdeConfig(
         int maxItemCount,
         Set<NamespacedKey> forbiddenItems,
         int maxParticles,
+        int maxXpLevels,
         int maxQueueSize,
         int maxBlocksPerTick,
         int blocksPerTurn) {
@@ -55,6 +57,7 @@ public record McIdeConfig(
                 positiveInt(yml, "MAX_ITEM_COUNT", "max-item-count"),
                 keys(yml, "FORBIDDEN_ITEMS", "forbidden-items"),
                 positiveInt(yml, "MAX_PARTICLES", "max-particles"),
+                positiveInt(yml, "MAX_XP_LEVELS", "max-xp-levels"),
                 positiveInt(yml, "MAX_QUEUE_SIZE", "max-queue-size"),
                 positiveInt(yml, "MAX_BLOCKS_PER_TICK", "max-blocks-per-tick"),
                 positiveInt(yml, "BLOCKS_PER_TURN", "blocks-per-turn"));

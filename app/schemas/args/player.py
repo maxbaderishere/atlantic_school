@@ -111,3 +111,20 @@ class ClearInventoryArgs(BasePlayerArg):
 
 class GetInventoryArgs(BasePlayerArg):
     """Arguments for reading the caller's inventory (``player.get_inventory``): none."""
+
+
+class GetXpArgs(BasePlayerArg):
+    """Arguments for reading the caller's experience (``player.get_xp``): none."""
+
+
+class AddXpArgs(BasePlayerArg):
+    """Arguments for adding experience levels to the caller (``player.add_xp``).
+
+    Like ``/xp add <player> <levels> levels``; the level never goes below 0.
+
+    Attributes:
+        levels: Levels to add, negative to take them away; at most
+            ``MAX_XP_LEVELS`` either way.
+    """
+
+    levels: int = Field(ge=-limits.max_xp_levels, le=limits.max_xp_levels)

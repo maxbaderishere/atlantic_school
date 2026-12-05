@@ -251,6 +251,22 @@ describe("programs from blocks send the right commands", { skip: SKIP }, () => {
     assert.deepEqual(requests.filter((r) => r.name === "message").map((r) => r.args.text), ["70", "0"]);
   });
 
+  test("add levels, then say my level", () => {
+    const { requests, error } = runBlocks(
+      [
+        { type: "mc_add_xp", inputs: { LEVELS: shadowNumber(5.5) } },
+        { type: "mc_message", inputs: { TEXT: plug({ type: "mc_xp_level" }) } },
+      ],
+      { "player.get_xp": { data: { player: "Steve", level: 5, progress: 0, total: 55 } } },
+    );
+
+    assert.equal(error, null);
+    assert.deepEqual(requests.filter((r) => r.name !== "get_xp"), [
+      { type: "player", name: "add_xp", args: { levels: 5 } },
+      { type: "player", name: "message", args: { text: "5" } },
+    ]);
+  });
+
   test("my weather, then the world's weather again", () => {
     const { requests, error } = runBlocks([
       { type: "mc_set_weather", fields: { WEATHER: "rain" } },

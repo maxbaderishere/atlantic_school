@@ -101,6 +101,12 @@ export const MC_DOCS: Readonly<Record<Locale, Record<string, NameDoc>>> = Object
         'Что у тебя в инвентаре, и броня тоже: словарь «предмет → сколько», например {"diamond": 3}. ' +
         'Сколько алмазов: mc.player.get_inventory().get("diamond", 0)',
     },
+    get_xp: { summary: "Твой уровень опыта: зелёная цифра над хотбаром, целое число." },
+    add_xp: {
+      summary:
+        "Добавляет тебе уровни опыта, как /xp add. Отрицательное число отнимает, ниже 0 уровень не опустится.",
+      params: { levels: "сколько уровней, от -100 до 100" },
+    },
     give: {
       summary:
         "Кладёт предметы тебе в инвентарь, что не влезло — падает под ноги. Командные блоки, порталы и яйца призыва нельзя.",
@@ -290,6 +296,14 @@ export const MC_DOCS: Readonly<Record<Locale, Record<string, NameDoc>>> = Object
       summary:
         'O que tem no seu inventário, a armadura também: um dicionário «item → quantos», por exemplo {"diamond": 3}. ' +
         'Quantos diamantes: mc.player.get_inventory().get("diamond", 0)',
+    },
+    get_xp: {
+      summary: "O seu nível de experiência: o número verde acima da barra de itens, um número inteiro.",
+    },
+    add_xp: {
+      summary:
+        "Dá níveis de experiência para você, como /xp add. Um número negativo tira; o nível não fica abaixo de 0.",
+      params: { levels: "quantos níveis, de -100 a 100" },
     },
     give: {
       summary:

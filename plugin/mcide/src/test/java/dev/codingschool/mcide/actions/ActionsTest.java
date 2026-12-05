@@ -7,8 +7,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import dev.codingschool.mcide.actions.player.PlayerAddXpAction;
 import dev.codingschool.mcide.actions.player.PlayerClearInventoryAction;
 import dev.codingschool.mcide.actions.player.PlayerGetInventoryAction;
+import dev.codingschool.mcide.actions.player.PlayerGetXpAction;
 import dev.codingschool.mcide.actions.player.PlayerGiveAction;
 import dev.codingschool.mcide.actions.player.PlayerMessageAction;
 import dev.codingschool.mcide.actions.player.PlayerPositionAction;
@@ -432,6 +434,33 @@ class ActionsTest {
         server.addPlayer("Steve");
 
         assertTrue(run(new PlayerGetInventoryAction(), args("{\"player\": \"Steve\"}")).getAsJsonArray("slots").isEmpty());
+    }
+
+    @Test
+    void addXpAddsLevelsAndTakesThemAwayDownToZero() throws ActionException {
+        PlayerMock steve = server.addPlayer("Steve");
+        steve.setLevel(3);
+
+        JsonObject result = run(new PlayerAddXpAction(100), args("{\"player\": \"Steve\", \"levels\": 5}"));
+
+        assertEquals(8, result.get("level").getAsInt());
+        assertEquals(8, steve.getLevel());
+        assertEquals(8, run(new PlayerGetXpAction(), args("{\"player\": \"Steve\"}")).get("level").getAsInt());
+
+        result = run(new PlayerAddXpAction(100), args("{\"player\": \"Steve\", \"levels\": -20}"));
+
+        assertEquals(0, result.get("level").getAsInt());
+        assertEquals(0, steve.getLevel());
+    }
+
+    @Test
+    void addXpRefusesTooManyLevels() {
+        server.addPlayer("Steve");
+
+        assertEquals(ErrorCode.BAD_REQUEST,
+                failure(new PlayerAddXpAction(100), args("{\"player\": \"Steve\", \"levels\": 101}")));
+        assertEquals(ErrorCode.BAD_REQUEST,
+                failure(new PlayerAddXpAction(100), args("{\"player\": \"Steve\", \"levels\": -101}")));
     }
 
     @Test

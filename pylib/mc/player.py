@@ -9,7 +9,7 @@ from mc._client import execute
 from mc.models import Pos, PosUnpacked
 
 __all__: list[str] = [
-    "clear_inventory", "get_inventory", "get_player_pos", "give", "message", "reset_time", "reset_weather",
+    "add_xp", "clear_inventory", "get_inventory", "get_player_pos", "get_xp", "give", "message", "reset_time", "reset_weather",
     "set_time", "set_weather", "teleport",
 ]
 
@@ -139,3 +139,24 @@ def get_inventory() -> dict[str, int]:
         item = slot["item"].removeprefix(_MINECRAFT_PREFIX)
         counts[item] = counts.get(item, 0) + slot["count"]
     return counts
+
+
+def get_xp() -> int:
+    """Return your experience level: the green number above the hotbar.
+
+    Returns:
+        The level, a whole number from 0.
+    """
+    level: int = execute("player", "get_xp", {})["level"]
+    return level
+
+
+def add_xp(levels: float) -> None:
+    """Add experience levels to yourself, like ``/xp add``; a negative number takes them away.
+
+    The level never goes below 0.
+
+    Args:
+        levels: How many levels, from -100 to 100; rounded down to a whole number.
+    """
+    execute("player", "add_xp", {"levels": whole(levels, "levels")})

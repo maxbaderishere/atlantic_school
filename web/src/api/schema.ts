@@ -230,6 +230,37 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        /**
+         * AddXp
+         * @description Add experience levels to the caller, or take them away.
+         */
+        AddXp: {
+            args: components["schemas"]["AddXpArgs"];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            name: "add_xp";
+            /**
+             * Type
+             * @constant
+             */
+            type: "player";
+        };
+        /**
+         * AddXpArgs
+         * @description Arguments for adding experience levels to the caller (``player.add_xp``).
+         *
+         *     Like ``/xp add <player> <levels> levels``; the level never goes below 0.
+         *
+         *     Attributes:
+         *         levels: Levels to add, negative to take them away; at most
+         *             ``MAX_XP_LEVELS`` either way.
+         */
+        AddXpArgs: {
+            /** Levels */
+            levels: number;
+        };
         /** Body_login_api_auth_login_post */
         Body_login_api_auth_login_post: {
             /** Client Id */
@@ -503,6 +534,28 @@ export interface components {
          * @description Arguments for reading the caller's inventory (``player.get_inventory``): none.
          */
         GetInventoryArgs: Record<string, never>;
+        /**
+         * GetXp
+         * @description Read the caller's experience: level, progress to the next one and points.
+         */
+        GetXp: {
+            args: components["schemas"]["GetXpArgs"];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            name: "get_xp";
+            /**
+             * Type
+             * @constant
+             */
+            type: "player";
+        };
+        /**
+         * GetXpArgs
+         * @description Arguments for reading the caller's experience (``player.get_xp``): none.
+         */
+        GetXpArgs: Record<string, never>;
         /**
          * Give
          * @description Put items into the caller's inventory; what does not fit drops at their feet.
@@ -1411,7 +1464,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": (components["schemas"]["Place"] | components["schemas"]["Fill"] | components["schemas"]["GetBlock"] | components["schemas"]["SpawnEntity"] | components["schemas"]["DropItem"] | components["schemas"]["SpawnParticle"] | components["schemas"]["PlaySound"]) | (components["schemas"]["Position"] | components["schemas"]["Teleport"] | components["schemas"]["Message"] | components["schemas"]["SetTime"] | components["schemas"]["SetWeather"] | components["schemas"]["Give"] | components["schemas"]["ClearInventory"] | components["schemas"]["GetInventory"]);
+                "application/json": (components["schemas"]["Place"] | components["schemas"]["Fill"] | components["schemas"]["GetBlock"] | components["schemas"]["SpawnEntity"] | components["schemas"]["DropItem"] | components["schemas"]["SpawnParticle"] | components["schemas"]["PlaySound"]) | (components["schemas"]["Position"] | components["schemas"]["Teleport"] | components["schemas"]["Message"] | components["schemas"]["SetTime"] | components["schemas"]["SetWeather"] | components["schemas"]["Give"] | components["schemas"]["ClearInventory"] | components["schemas"]["GetInventory"] | components["schemas"]["GetXp"] | components["schemas"]["AddXp"]);
             };
         };
         responses: {

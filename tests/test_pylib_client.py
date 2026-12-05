@@ -286,6 +286,17 @@ def test_get_inventory_sums_the_slots_by_short_id(mc: types.ModuleType) -> None:
     assert json.loads(FakeXhr.sent[0]["body"]) == {"type": "player", "name": "get_inventory", "args": {}}
 
 
+def test_get_xp_returns_the_level_and_add_xp_sends_whole_levels(mc: types.ModuleType) -> None:
+    FakeXhr.script = [
+        ("/api/execute", 200, ok({"player": "Steve", "level": 7, "progress": 0.5, "total": 150}), {}),
+        ("/api/execute", 200, ok({"player": "Steve", "level": 9}), {}),
+    ]
+
+    assert mc.get_xp() == 7
+    mc.add_xp(2.9)
+    assert json.loads(FakeXhr.sent[1]["body"]) == {"type": "player", "name": "add_xp", "args": {"levels": 2}}
+
+
 def test_get_block_returns_the_short_id(mc: types.ModuleType) -> None:
     FakeXhr.script = [
         ("/api/execute", 200, ok({"block": "minecraft:grass_block"}), {}),

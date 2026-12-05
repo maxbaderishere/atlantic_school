@@ -1,6 +1,48 @@
 {
   "components": {
     "schemas": {
+      "AddXp": {
+        "description": "Add experience levels to the caller, or take them away.",
+        "properties": {
+          "args": {
+            "$ref": "#/components/schemas/AddXpArgs"
+          },
+          "name": {
+            "const": "add_xp",
+            "title": "Name",
+            "type": "string"
+          },
+          "type": {
+            "const": "player",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "name",
+          "args"
+        ],
+        "title": "AddXp",
+        "type": "object"
+      },
+      "AddXpArgs": {
+        "additionalProperties": false,
+        "description": "Arguments for adding experience levels to the caller (``player.add_xp``).\n\nLike ``/xp add <player> <levels> levels``; the level never goes below 0.\n\nAttributes:\n    levels: Levels to add, negative to take them away; at most\n        ``MAX_XP_LEVELS`` either way.",
+        "properties": {
+          "levels": {
+            "maximum": 100.0,
+            "minimum": -100.0,
+            "title": "Levels",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "levels"
+        ],
+        "title": "AddXpArgs",
+        "type": "object"
+      },
       "Body_login_api_auth_login_post": {
         "properties": {
           "client_id": {
@@ -484,6 +526,38 @@
         "description": "Arguments for reading the caller's inventory (``player.get_inventory``): none.",
         "properties": {},
         "title": "GetInventoryArgs",
+        "type": "object"
+      },
+      "GetXp": {
+        "description": "Read the caller's experience: level, progress to the next one and points.",
+        "properties": {
+          "args": {
+            "$ref": "#/components/schemas/GetXpArgs"
+          },
+          "name": {
+            "const": "get_xp",
+            "title": "Name",
+            "type": "string"
+          },
+          "type": {
+            "const": "player",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "name",
+          "args"
+        ],
+        "title": "GetXp",
+        "type": "object"
+      },
+      "GetXpArgs": {
+        "additionalProperties": false,
+        "description": "Arguments for reading the caller's experience (``player.get_xp``): none.",
+        "properties": {},
+        "title": "GetXpArgs",
         "type": "object"
       },
       "Give": {
@@ -1747,6 +1821,17 @@
           "content": {
             "application/json": {
               "examples": {
+                "player.add_xp": {
+                  "description": "Как /xp add ... levels. levels от -MAX_XP_LEVELS до MAX_XP_LEVELS (100); отрицательное отнимает, ниже 0 уровень не опускается. В ответе level — новый уровень.",
+                  "summary": "player.add_xp: добавить уровни опыта",
+                  "value": {
+                    "args": {
+                      "levels": 5
+                    },
+                    "name": "add_xp",
+                    "type": "player"
+                  }
+                },
                 "player.clear_inventory": {
                   "description": "Как /clear: убирает всё, включая броню и вторую руку. С item — только этот предмет. В ответе removed — сколько предметов убрано.",
                   "summary": "player.clear_inventory: очистить мой инвентарь",
@@ -1772,6 +1857,15 @@
                   "value": {
                     "args": {},
                     "name": "get_inventory",
+                    "type": "player"
+                  }
+                },
+                "player.get_xp": {
+                  "description": "В ответе level — уровень (зелёная цифра), progress — заполненность полоски от 0 до 1, total — очки опыта.",
+                  "summary": "player.get_xp: мой опыт",
+                  "value": {
+                    "args": {},
+                    "name": "get_xp",
                     "type": "player"
                   }
                 },
@@ -2058,8 +2152,10 @@
                   {
                     "discriminator": {
                       "mapping": {
+                        "add_xp": "#/components/schemas/AddXp",
                         "clear_inventory": "#/components/schemas/ClearInventory",
                         "get_inventory": "#/components/schemas/GetInventory",
+                        "get_xp": "#/components/schemas/GetXp",
                         "give": "#/components/schemas/Give",
                         "message": "#/components/schemas/Message",
                         "position": "#/components/schemas/Position",
@@ -2093,6 +2189,12 @@
                       },
                       {
                         "$ref": "#/components/schemas/GetInventory"
+                      },
+                      {
+                        "$ref": "#/components/schemas/GetXp"
+                      },
+                      {
+                        "$ref": "#/components/schemas/AddXp"
                       }
                     ]
                   }
