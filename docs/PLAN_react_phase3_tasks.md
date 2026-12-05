@@ -177,7 +177,7 @@
 - Тест `tests/js/ide/diagnostics.test.js` перенести (5 тестов).
 - **Коммит:** `Port ide/diagnostics and its test to web/src/core`
 
-### D5. Догнать `ide/mc-docs` до `45128c8` и `93a1f84`
+### D5. Догнать `ide/mc-docs` до `45128c8` и `93a1f84` ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** D1
 - **Файлы:** `web/src/core/ide/mc-docs.ts`
