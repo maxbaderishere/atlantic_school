@@ -139,7 +139,7 @@
 - Нужен список популярных предметов `static/js/shared/items.js` (алмаз, яблоко, меч, лук, стрелы,
   факел, ведро воды…) и блок-значение «предмет ▼» + «предмет по id».
 
-### 3.4 `world.particle` — частицы
+### 3.4 ✅ `world.spawn_particle` — частицы (имя по решению Максима, 2026-12-05)
 - Args: `x, y, z`, `particle: str`, `count: int = 1` (1–`MAX_PARTICLES`, например 100),
   `spread: float = 0` (разброс по всем осям, до 5 блоков).
 - Плагин: `Registry.PARTICLE_TYPE`, только частицы без данных (`particle.getDataType() == Void.class`),
@@ -207,7 +207,8 @@
 9. ⬜ `player.get_inventory` + блок «сколько у меня».
 10. ⬜ `player.get_xp`, `player.add_xp` + блоки.
 11. ⬜ `player.effect`, `player.clear_effects` + блоки.
-12. ⬜ `world.particle` + блок.
+12. ✅ `world.spawn_particle` + блоки «частицы ⟨сердечки ▼⟩ ×N в x y z» и список частиц (2026-12-05).
+    Тест плагина проверяет, что каждую частицу из `shared/particles.js` можно показать.
 13. ⬜ Заодно: блок «создать существо» для уже готового `spawn_entity` (в `adding-a-block.md` он
     уже разобран как пример, но в `blocks/` его нет).
 14. ⬜ Статусы в `docs/PLAN.md`, таблица в `plugin/README.md`, `docker compose restart mc` и проверка

@@ -51,7 +51,7 @@
   - **Таски:** `Action.start(Args)` возвращает `tasks/Task`, а `Task.step(Budget)` делает работу частями.
   - **Очереди:** `tasks/TaskScheduler` каждый тик обходит очереди учеников по кругу (round robin). Бюджеты: `max-blocks-per-tick` (4096) на тик и `blocks-per-turn` (512) на ход. Лимит `max-queue-size` (8) → `queue_full`. Большой `world.fill` растягивается на несколько тиков.
   - Геттеры называются `world.get_block` и `player.position` (по решению Максима имена остаются нашими).
-  - Действия: `world.place`, `world.fill`, `world.get_block`, `world.spawn_entity`, `world.drop_item`, `player.position`, `player.teleport`, `player.message`, `player.set_time`, `player.set_weather`, `player.give`, `player.clear_inventory` (`actions/ActionRegistry.java`).
+  - Действия: `world.place`, `world.fill`, `world.get_block`, `world.spawn_entity`, `world.drop_item`, `world.spawn_particle`, `player.position`, `player.teleport`, `player.message`, `player.set_time`, `player.set_weather`, `player.give`, `player.clear_inventory` (`actions/ActionRegistry.java`).
 - ✅ **Бэкенд на FastAPI.** Путь «диспетчер → сервис → плагин» и асинхронность совпадают с планом. Имена отличаются от плана, и по решению Максима они остаются нашими:
   - Ручка называется `POST /api/execute` (`app/routers/commands_router.py`), тело `{"type", "name", "args"}`. Pydantic выбирает модель по дискриминаторам `type`, затем `name` (`app/schemas/commands/__init__.py`).
   - Команды называются как действия плагина: `world.place|fill|get_block|spawn_entity`, `player.position|teleport|message`. `setCuboid` и `placeBlock` нигде нет.
@@ -296,7 +296,7 @@
 - ✅ `Cache-Control: no-cache` на страницы и `/static` (2026-12-04): браузер перепроверяет файлы по ETag и не смешивает старые модули с новыми
 
 **Расширение**
-- 🟡 ✅ Категории по смыслу (События / Игрок / Мир / Прочее), ✅ «ждать пока», ✅ `player.set_time`, ✅ `player.set_weather`, ✅ `player.give` с запретом предметов, ✅ `world.drop_item` (2026-12-04), ✅ `player.clear_inventory` (2026-12-05); ⬜ новые команды `world.drop_item|particle`, `player.set_time|set_weather|give|clear_inventory|get_inventory|get_xp|add_xp|effect|clear_effects` (время и погода — только для самого ученика) с блоками — план `docs/PLAN_constructor_blocks.md` (2026-12-04)
+- 🟡 ✅ Категории по смыслу (События / Игрок / Мир / Прочее), ✅ «ждать пока», ✅ `player.set_time`, ✅ `player.set_weather`, ✅ `player.give` с запретом предметов, ✅ `world.drop_item` (2026-12-04), ✅ `player.clear_inventory`, ✅ `world.spawn_particle` (2026-12-05); ⬜ новые команды `world.drop_item|particle`, `player.set_time|set_weather|give|clear_inventory|get_inventory|get_xp|add_xp|effect|clear_effects` (время и погода — только для самого ученика) с блоками — план `docs/PLAN_constructor_blocks.md` (2026-12-04)
 - ⬜ Функции (procedures)
 - ✅ Ошибка Python на блоке (`setWarningText`): по строке `main.py` через карту строк, а не через подсветку (2026-12-04)
 

@@ -74,6 +74,14 @@ export const EXPLANATIONS = Object.freeze([
     },
   },
   {
+    id: "unknown_particle",
+    when: byCode("unknown_particle"),
+    text: {
+      ru: "Minecraft не знает такие частицы, или им нужен цвет. Выбери частицы из списка, например «сердечки».",
+      "pt-br": "O Minecraft não conhece essas partículas, ou elas precisam de cor. Escolha da lista, por exemplo «corações».",
+    },
+  },
+  {
     id: "out_of_world",
     when: byCode("out_of_world"),
     text: {

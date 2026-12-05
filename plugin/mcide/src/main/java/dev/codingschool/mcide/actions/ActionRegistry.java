@@ -13,6 +13,7 @@ import dev.codingschool.mcide.actions.world.FillAction;
 import dev.codingschool.mcide.actions.world.GetBlockAction;
 import dev.codingschool.mcide.actions.world.PlaceAction;
 import dev.codingschool.mcide.actions.world.SpawnEntityAction;
+import dev.codingschool.mcide.actions.world.SpawnParticleAction;
 import java.util.Map;
 import java.util.Optional;
 
@@ -37,6 +38,7 @@ public final class ActionRegistry {
                 Map.entry("world.spawn_entity",
                         new SpawnEntityAction(config.maxEntityNameLength(), config.forbiddenEntities())),
                 Map.entry("world.drop_item", new DropItemAction(items)),
+                Map.entry("world.spawn_particle", new SpawnParticleAction(config.maxParticles())),
                 Map.entry("player.position", new PlayerPositionAction()),
                 Map.entry("player.teleport", new PlayerTeleportAction()),
                 Map.entry("player.message", new PlayerMessageAction(config.maxMessageLength())),

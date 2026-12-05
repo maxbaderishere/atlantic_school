@@ -3,7 +3,7 @@
 from app.auth.tokens import User
 from app.schemas.commands import WorldCommand
 from app.schemas.commands.base import CommandResult
-from app.schemas.commands.world import DropItem, Fill, GetBlock, Place, SpawnEntity
+from app.schemas.commands.world import DropItem, Fill, GetBlock, Place, SpawnEntity, SpawnParticle
 from app.services.plugin_service import PluginService
 
 
@@ -21,12 +21,12 @@ class WorldService(PluginService):
             The result with the plugin's data: ``changed`` for ``place``,
             ``changed`` and ``volume`` for ``fill``, the block for ``get_block``, ``uuid`` and
             the exact position of the mob for ``spawn_entity``, the block, item and
-            count for ``drop_item``.
+            count for ``drop_item`` and ``spawn_particle``.
 
         Raises:
             PluginError: The plugin could not be reached or could not carry
                 out the command.
         """
         match cmd:
-            case Place() | Fill() | GetBlock() | SpawnEntity() | DropItem():
+            case Place() | Fill() | GetBlock() | SpawnEntity() | DropItem() | SpawnParticle():
                 return await self._run(cmd, caller)

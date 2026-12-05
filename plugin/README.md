@@ -61,6 +61,7 @@ API должно использовать этот же токен.
 | `max-entity-name-length` | `50` | самое длинное имя моба в `world.spawn_entity` |
 | `forbidden-entities` | `[wither, ender_dragon]` | какие сущности `world.spawn_entity` не спавнит |
 | `max-item-count` | `64` | сколько предметов `player.give` и `world.drop_item` выдают за один запрос |
+| `max-particles` | `100` | сколько частиц `world.spawn_particle` показывает за один запрос |
 | `forbidden-items` | командные и служебные блоки, порталы, бедрок… (см. `config.yml`) | какие предметы код не выдаёт; яйца призыва запрещены всегда |
 | `max-queue-size` | `8` | сколько запросов одного ученика могут ждать или выполняться одновременно |
 | `max-blocks-per-tick` | `4096` | сколько блоков все задания вместе читают или меняют за тик |
@@ -68,7 +69,7 @@ API должно использовать этот же токен.
 
 У каждого ключа есть переменная окружения, и она важнее файла: `PLUGIN_HOST`, `PLUGIN_PORT`,
 `PLUGIN_TOKEN`, `MAX_FILL_BLOCKS`, `MAX_MESSAGE_LENGTH`, `MAX_ENTITY_NAME_LENGTH`,
-`FORBIDDEN_ENTITIES` (через запятую, `none` — разрешить всех), `MAX_ITEM_COUNT`, `FORBIDDEN_ITEMS`
+`FORBIDDEN_ENTITIES` (через запятую, `none` — разрешить всех), `MAX_ITEM_COUNT`, `MAX_PARTICLES`, `FORBIDDEN_ITEMS`
 (через запятую, `none` — разрешить все; заменяет весь список по умолчанию), `MAX_QUEUE_SIZE`, `MAX_BLOCKS_PER_TICK`,
 `BLOCKS_PER_TURN`. **Лимиты удобнее менять в `.env`**:
 `docker-compose.yml` передаёт их и плагину, и API, поэтому API проверяет те же значения и отвечает
@@ -219,6 +220,26 @@ API должно использовать этот же токен.
 Ответ:
 ```json
 {"world": "world", "x": 0, "y": -60, "z": 2, "item": "minecraft:apple", "count": 3}
+```
+
+### `world.spawn_particle` — показать частицы
+
+| Аргумент | Тип | Обязательный | Описание |
+|---|---|---|---|
+| `world` | str | нет | имя мира, по умолчанию основной |
+| `x`, `y`, `z` | int | да | блок, в центре которого появляются частицы |
+| `particle` | str | да | id частиц: `heart`, `minecraft:flame` |
+| `count` | int | нет | сколько, от 1 до `MAX_PARTICLES` (100); по умолчанию 1 |
+| `spread` | число | нет | разброс в блоках по каждой оси, от 0 до 5; по умолчанию 0.5 |
+
+Как `/particle`: частицы видят все игроки рядом, скорость 0, поэтому они не разлетаются. Пока
+можно только частицы без данных: `dust` (нужен цвет) и `block` (нужен блок) — это `unknown_particle`,
+как и неизвестный id. Список для выпадающего меню McConstructor — `static/js/shared/particles.js`,
+тест плагина проверяет, что каждую частицу оттуда можно показать.
+
+Ответ:
+```json
+{"world": "world", "x": 0, "y": -59, "z": 0, "particle": "minecraft:heart", "count": 10}
 ```
 
 ### `player.position` — где стоит игрок
@@ -479,6 +500,7 @@ audit.record(new AuditEntry(clock.instant(), "classroom", AuditEntry.Party.of(se
 | `unknown_entity` | id сущности не распознан или такую сущность спавнить нельзя | 400 |
 | `unknown_item` | id предмета не распознан или это не предмет (например, `water`) | 400 |
 | `forbidden_item` | предмет из `FORBIDDEN_ITEMS` или яйцо призыва | 400 |
+| `unknown_particle` | id частиц не распознан или частицам нужны данные (`dust`, `block`) | 400 |
 | `world_not_found` | нет мира с таким именем | 404 |
 | `out_of_world` | `y` за пределами высоты мира | 400 |
 | `player_not_found` | игрока нет на сервере | 404 |

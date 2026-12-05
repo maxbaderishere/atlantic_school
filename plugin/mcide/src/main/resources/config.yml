@@ -55,6 +55,9 @@ forbidden-items:
   - trial_spawner
   - vault
 
+# Most particles world.spawn_particle shows in one request (MAX_PARTICLES).
+max-particles: 100
+
 # Most requests of one user waiting or running at once; the next one gets queue_full (MAX_QUEUE_SIZE).
 # The API checks the same limit first and answers 429.
 max-queue-size: 8

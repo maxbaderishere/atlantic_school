@@ -18,6 +18,8 @@ public enum ErrorCode {
     UNKNOWN_ITEM,
     /** The item may not be given to a student or dropped by code ({@code FORBIDDEN_ITEMS}, spawn eggs). */
     FORBIDDEN_ITEM,
+    /** The particle id cannot be parsed or the particle needs data, such as a colour. */
+    UNKNOWN_PARTICLE,
     /** No world with this name. */
     WORLD_NOT_FOUND,
     /** The y coordinate is outside the world's height limits. */

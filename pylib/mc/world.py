@@ -1,4 +1,4 @@
-"""Functions of the ``world`` group: blocks, entities and items.
+"""Functions of the ``world`` group: blocks, entities, items and particles.
 
 Thin wrappers over ``execute("world", <name>, args)``; names do not shadow builtins.
 Coordinates are rounded down to whole blocks; an argument of the wrong type raises
@@ -7,10 +7,10 @@ Coordinates are rounded down to whole blocks; an argument of the wrong type rais
 
 from typing import Literal
 
-from mc._checks import text, whole
+from mc._checks import number, text, whole
 from mc._client import execute
 
-__all__: list[str] = ["drop_item", "fill", "get_block", "place", "spawn_entity"]
+__all__: list[str] = ["drop_item", "fill", "get_block", "place", "spawn_entity", "spawn_particle"]
 
 _MINECRAFT_PREFIX = "minecraft:"
 """Namespace of vanilla ids; ``get_block`` drops it, so its result matches what ``place`` takes."""
@@ -163,3 +163,29 @@ def drop_item(x: float, y: float, z: float, item: str, count: float = 1,
     if world is not None:
         args["world"] = world
     execute("world", "drop_item", args)
+
+
+def spawn_particle(x: float, y: float, z: float, particle: str, count: float = 1,
+                   spread: float = 0.5, world: str | None = None) -> None:
+    """Show particles at (x, y, z), like ``/particle``; everyone nearby sees them.
+
+    Args:
+        x: X coordinate; rounded down to a whole block.
+        y: Y coordinate; rounded down to a whole block.
+        z: Z coordinate; rounded down to a whole block.
+        particle: Particle id, e.g. ``"heart"``, ``"flame"`` or ``"note"``.
+        count: How many, from 1 to 100; rounded down to a whole number.
+        spread: Over how many blocks they scatter, from 0 to 5.
+        world: Name of the world; the default world when omitted.
+    """
+    args: dict[str, int | float | str] = {
+        "x": whole(x, "x"),
+        "y": whole(y, "y"),
+        "z": whole(z, "z"),
+        "particle": text(particle, "particle"),
+        "count": whole(count, "count"),
+        "spread": number(spread, "spread"),
+    }
+    if world is not None:
+        args["world"] = world
+    execute("world", "spawn_particle", args)

@@ -121,3 +121,30 @@ class DropItemArgs(BaseWorldArg):
     z: int
     item: str = Field(min_length=1)
     count: int = Field(default=1, ge=1, le=limits.max_item_count)
+
+
+MAX_PARTICLE_SPREAD = 5.0
+"""Largest ``spread`` of ``world.spawn_particle``, in blocks; the plugin checks the same."""
+
+
+class SpawnParticleArgs(BaseWorldArg):
+    """Arguments for showing particles in the centre of a block (``world.spawn_particle``).
+
+    Every player nearby sees them. Only particles without data: ``dust``
+    (a colour) or ``block`` (a block) are refused with ``unknown_particle``.
+
+    Attributes:
+        x: X coordinate of the block.
+        y: Y coordinate of the block.
+        z: Z coordinate of the block.
+        particle: Particle id, for example ``heart`` or ``minecraft:flame``.
+        count: How many, from 1 to ``MAX_PARTICLES``.
+        spread: Over how many blocks they scatter along each axis, 0 to 5.
+    """
+
+    x: int
+    y: int
+    z: int
+    particle: str = Field(min_length=1)
+    count: int = Field(default=1, ge=1, le=limits.max_particles)
+    spread: float = Field(default=0.5, ge=0, le=MAX_PARTICLE_SPREAD)

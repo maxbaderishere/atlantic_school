@@ -25,6 +25,8 @@ export { default as material } from "./world/material.js";
 export { default as materialId } from "./world/material-id.js";
 export { default as item } from "./world/item.js";
 export { default as itemId } from "./world/item-id.js";
+export { default as spawnParticle } from "./world/spawn-particle.js";
+export { default as particle } from "./world/particle.js";
 
 export { default as message } from "./other/message.js";
 

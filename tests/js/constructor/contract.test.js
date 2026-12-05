@@ -14,6 +14,7 @@ import { buildToolbox } from "../../../static/js/constructor/toolbox.js";
 import { BLOCKLY_VERSION } from "../../../static/js/config.js";
 import { ITEMS } from "../../../static/js/shared/items.js";
 import { MATERIALS } from "../../../static/js/shared/materials.js";
+import { PARTICLES } from "../../../static/js/shared/particles.js";
 import { Blockly, pythonGenerator, typesIn } from "./harness.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
@@ -140,7 +141,7 @@ test("the toolbox only lists defined blocks, in every language", () => {
   }
 });
 
-for (const [name, list] of [["materials", MATERIALS], ["items", ITEMS]]) {
+for (const [name, list] of [["materials", MATERIALS], ["items", ITEMS], ["particles", PARTICLES]]) {
   test(`${name} have short ids and names in every language`, () => {
     const ids = list.map((entry) => entry.id);
     assert.equal(new Set(ids).size, ids.length, "duplicate ids");

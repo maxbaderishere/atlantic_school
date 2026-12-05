@@ -188,6 +188,27 @@ describe("programs from blocks send the right commands", { skip: SKIP }, () => {
     ]);
   });
 
+  test("particles: the spread is mc's default, an unknown one is explained", () => {
+    const blocks = [{
+      type: "mc_spawn_particle",
+      id: "fx",
+      inputs: {
+        PARTICLE: plug({ type: "text", fields: { TEXT: "hart" } }),
+        COUNT: shadowNumber(5), X: shadowNumber(0.5), Y: shadowNumber(64), Z: shadowNumber(0),
+      },
+    }];
+    const result = runBlocks(blocks, {
+      "world.spawn_particle": { status: 400, error: "Unknown particle 'hart'", code: "unknown_particle" },
+    });
+
+    assert.deepEqual(result.requests, [{
+      type: "world", name: "spawn_particle", args: { x: 0, y: 64, z: 0, particle: "hart", count: 5, spread: 0.5 },
+    }]);
+    assert.equal(result.error.type, "UnknownParticleError");
+    assert.equal(result.blockId, "fx");
+    assert.match(result.message, /не знает такие частицы/);
+  });
+
   test("my weather, then the world's weather again", () => {
     const { requests, error } = runBlocks([
       { type: "mc_set_weather", fields: { WEATHER: "rain" } },

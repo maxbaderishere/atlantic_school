@@ -88,6 +88,7 @@ class Limits(BaseSettings):
             accepts, as in an anvil.
         max_item_count: Most items ``player.give`` and ``world.drop_item``
             hand out in one request.
+        max_particles: Most particles ``world.spawn_particle`` shows in one request.
         max_queue_size: Most commands of one user waiting or running at once;
             the next one is refused with 429.
     """
@@ -97,6 +98,7 @@ class Limits(BaseSettings):
     max_message_length: PositiveInt = 256
     max_entity_name_length: PositiveInt = 50
     max_item_count: PositiveInt = 64
+    max_particles: PositiveInt = 100
     max_queue_size: PositiveInt = 8
 
 

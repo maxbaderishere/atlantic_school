@@ -365,7 +365,7 @@ export interface components {
          */
         ErrorData: {
             /** Code */
-            code?: ("bad_request" | "unauthorized" | "unknown_action" | "unknown_block" | "unknown_entity" | "unknown_item" | "forbidden_item" | "world_not_found" | "out_of_world" | "player_not_found" | "too_many_blocks" | "out_of_workspace" | "queue_full" | "internal_error" | "username_taken" | "nick_taken" | "taken" | "too_many_requests" | "too_many_attempts" | "project_error" | "project_not_found" | "name_taken" | "too_many_projects" | "project_changed" | "wrong_format" | "not_a_number" | "not_a_text" | "invalid_argument" | "signed_out" | "unavailable") | null;
+            code?: ("bad_request" | "unauthorized" | "unknown_action" | "unknown_block" | "unknown_entity" | "unknown_item" | "forbidden_item" | "unknown_particle" | "world_not_found" | "out_of_world" | "player_not_found" | "too_many_blocks" | "out_of_workspace" | "queue_full" | "internal_error" | "username_taken" | "nick_taken" | "taken" | "too_many_requests" | "too_many_attempts" | "project_error" | "project_not_found" | "name_taken" | "too_many_projects" | "project_changed" | "wrong_format" | "not_a_number" | "not_a_text" | "invalid_argument" | "signed_out" | "unavailable") | null;
             /** Errors */
             errors?: components["schemas"]["ValidationIssue"][] | null;
         };
@@ -963,6 +963,63 @@ export interface components {
             z: number;
         };
         /**
+         * SpawnParticle
+         * @description Show particles in the centre of a block.
+         */
+        SpawnParticle: {
+            args: components["schemas"]["SpawnParticleArgs"];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            name: "spawn_particle";
+            /**
+             * Type
+             * @constant
+             */
+            type: "world";
+        };
+        /**
+         * SpawnParticleArgs
+         * @description Arguments for showing particles in the centre of a block (``world.spawn_particle``).
+         *
+         *     Every player nearby sees them. Only particles without data: ``dust``
+         *     (a colour) or ``block`` (a block) are refused with ``unknown_particle``.
+         *
+         *     Attributes:
+         *         x: X coordinate of the block.
+         *         y: Y coordinate of the block.
+         *         z: Z coordinate of the block.
+         *         particle: Particle id, for example ``heart`` or ``minecraft:flame``.
+         *         count: How many, from 1 to ``MAX_PARTICLES``.
+         *         spread: Over how many blocks they scatter along each axis, 0 to 5.
+         */
+        SpawnParticleArgs: {
+            /**
+             * Count
+             * @default 1
+             */
+            count: number;
+            /** Particle */
+            particle: string;
+            /**
+             * Spread
+             * @default 0.5
+             */
+            spread: number;
+            /**
+             * World
+             * @default world
+             */
+            world: string;
+            /** X */
+            x: number;
+            /** Y */
+            y: number;
+            /** Z */
+            z: number;
+        };
+        /**
          * Teleport
          * @description Move the caller's player to coordinates in the world they are in.
          */
@@ -1275,7 +1332,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": (components["schemas"]["Place"] | components["schemas"]["Fill"] | components["schemas"]["GetBlock"] | components["schemas"]["SpawnEntity"] | components["schemas"]["DropItem"]) | (components["schemas"]["Position"] | components["schemas"]["Teleport"] | components["schemas"]["Message"] | components["schemas"]["SetTime"] | components["schemas"]["SetWeather"] | components["schemas"]["Give"] | components["schemas"]["ClearInventory"]);
+                "application/json": (components["schemas"]["Place"] | components["schemas"]["Fill"] | components["schemas"]["GetBlock"] | components["schemas"]["SpawnEntity"] | components["schemas"]["DropItem"] | components["schemas"]["SpawnParticle"]) | (components["schemas"]["Position"] | components["schemas"]["Teleport"] | components["schemas"]["Message"] | components["schemas"]["SetTime"] | components["schemas"]["SetWeather"] | components["schemas"]["Give"] | components["schemas"]["ClearInventory"]);
             };
         };
         responses: {

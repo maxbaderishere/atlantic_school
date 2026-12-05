@@ -9,6 +9,7 @@ import dev.codingschool.mcide.protocol.ErrorCode;
 import dev.codingschool.mcide.workspace.BlockPos;
 import dev.codingschool.mcide.workspace.Workspace;
 import java.util.Optional;
+import java.util.OptionalDouble;
 import java.util.OptionalInt;
 import java.util.Set;
 import org.bukkit.Bukkit;
@@ -100,6 +101,15 @@ public final class Args {
             return OptionalInt.empty();
         }
         return OptionalInt.of(getInt(name));
+    }
+
+    /** A number argument that may be absent or null. */
+    public OptionalDouble optDouble(String name) throws ActionException {
+        JsonElement value = json.get(name);
+        if (value == null || value.isJsonNull()) {
+            return OptionalDouble.empty();
+        }
+        return OptionalDouble.of(getDouble(name));
     }
 
     public Optional<String> optString(String name) throws ActionException {

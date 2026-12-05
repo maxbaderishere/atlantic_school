@@ -22,6 +22,7 @@ __all__ = [
     "UnknownBlockError",
     "UnknownEntityError",
     "UnknownItemError",
+    "UnknownParticleError",
     "WrongTypeError",
     "WrongValueError",
 ]
@@ -68,6 +69,12 @@ class UnknownEntityError(WrongValueError):
 class UnknownItemError(WrongValueError):
     """There is no item with this id, such as ``"diamnod"``, or it is a block you cannot hold,
     such as ``"water"``. Code: ``"unknown_item"``.
+    """
+
+
+class UnknownParticleError(WrongValueError):
+    """There is no particle with this id, such as ``"hart"``, or it needs a colour or a block,
+    such as ``"dust"``. Code: ``"unknown_particle"``.
     """
 
 

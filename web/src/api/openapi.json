@@ -224,6 +224,7 @@
                   "unknown_entity",
                   "unknown_item",
                   "forbidden_item",
+                  "unknown_particle",
                   "world_not_found",
                   "out_of_world",
                   "player_not_found",
@@ -1172,6 +1173,81 @@
         "title": "SpawnEntityArgs",
         "type": "object"
       },
+      "SpawnParticle": {
+        "description": "Show particles in the centre of a block.",
+        "properties": {
+          "args": {
+            "$ref": "#/components/schemas/SpawnParticleArgs"
+          },
+          "name": {
+            "const": "spawn_particle",
+            "title": "Name",
+            "type": "string"
+          },
+          "type": {
+            "const": "world",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "name",
+          "args"
+        ],
+        "title": "SpawnParticle",
+        "type": "object"
+      },
+      "SpawnParticleArgs": {
+        "additionalProperties": false,
+        "description": "Arguments for showing particles in the centre of a block (``world.spawn_particle``).\n\nEvery player nearby sees them. Only particles without data: ``dust``\n(a colour) or ``block`` (a block) are refused with ``unknown_particle``.\n\nAttributes:\n    x: X coordinate of the block.\n    y: Y coordinate of the block.\n    z: Z coordinate of the block.\n    particle: Particle id, for example ``heart`` or ``minecraft:flame``.\n    count: How many, from 1 to ``MAX_PARTICLES``.\n    spread: Over how many blocks they scatter along each axis, 0 to 5.",
+        "properties": {
+          "count": {
+            "default": 1,
+            "maximum": 100.0,
+            "minimum": 1.0,
+            "title": "Count",
+            "type": "integer"
+          },
+          "particle": {
+            "minLength": 1,
+            "title": "Particle",
+            "type": "string"
+          },
+          "spread": {
+            "default": 0.5,
+            "maximum": 5.0,
+            "minimum": 0.0,
+            "title": "Spread",
+            "type": "number"
+          },
+          "world": {
+            "default": "world",
+            "title": "World",
+            "type": "string"
+          },
+          "x": {
+            "title": "X",
+            "type": "integer"
+          },
+          "y": {
+            "title": "Y",
+            "type": "integer"
+          },
+          "z": {
+            "title": "Z",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "x",
+          "y",
+          "z",
+          "particle"
+        ],
+        "title": "SpawnParticleArgs",
+        "type": "object"
+      },
       "Teleport": {
         "description": "Move the caller's player to coordinates in the world they are in.",
         "properties": {
@@ -1788,6 +1864,21 @@
                     "name": "spawn_entity",
                     "type": "world"
                   }
+                },
+                "world.spawn_particle": {
+                  "description": "Как /particle: видят все рядом. count от 1 до MAX_PARTICLES (100), spread — разброс в блоках от 0 до 5 (по умолчанию 0.5). Частицы с данными (dust, block) пока нельзя: unknown_particle.",
+                  "summary": "world.spawn_particle: частицы",
+                  "value": {
+                    "args": {
+                      "count": 10,
+                      "particle": "heart",
+                      "x": 0,
+                      "y": -59,
+                      "z": 0
+                    },
+                    "name": "spawn_particle",
+                    "type": "world"
+                  }
                 }
               },
               "schema": {
@@ -1802,7 +1893,8 @@
                         "fill": "#/components/schemas/Fill",
                         "get_block": "#/components/schemas/GetBlock",
                         "place": "#/components/schemas/Place",
-                        "spawn_entity": "#/components/schemas/SpawnEntity"
+                        "spawn_entity": "#/components/schemas/SpawnEntity",
+                        "spawn_particle": "#/components/schemas/SpawnParticle"
                       },
                       "propertyName": "name"
                     },
@@ -1821,6 +1913,9 @@
                       },
                       {
                         "$ref": "#/components/schemas/DropItem"
+                      },
+                      {
+                        "$ref": "#/components/schemas/SpawnParticle"
                       }
                     ]
                   },

@@ -252,6 +252,18 @@ def test_clear_inventory_sends_the_item_and_returns_how_many_went(mc: types.Modu
     assert [json.loads(sent["body"])["args"] for sent in FakeXhr.sent] == [{}, {"item": "dirt"}]
 
 
+def test_spawn_particle_sends_whole_coordinates_and_the_spread(mc: types.ModuleType) -> None:
+    FakeXhr.script = [("/api/execute", 200, ok({}), {})] * 2
+
+    mc.spawn_particle(0.5, 64, -1.5, "heart")
+    mc.spawn_particle(0, 64, 0, "flame", 20.9, 2)
+
+    assert [json.loads(sent["body"])["args"] for sent in FakeXhr.sent] == [
+        {"x": 0, "y": 64, "z": -2, "particle": "heart", "count": 1, "spread": 0.5},
+        {"x": 0, "y": 64, "z": 0, "particle": "flame", "count": 20, "spread": 2},
+    ]
+
+
 def test_get_block_returns_the_short_id(mc: types.ModuleType) -> None:
     FakeXhr.script = [
         ("/api/execute", 200, ok({"block": "minecraft:grass_block"}), {}),

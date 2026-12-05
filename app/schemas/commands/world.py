@@ -2,7 +2,14 @@
 
 from typing import Literal
 
-from app.schemas.args.world import DropItemArgs, FillArgs, GetBlockArgs, PlaceArgs, SpawnEntityArgs
+from app.schemas.args.world import (
+    DropItemArgs,
+    FillArgs,
+    GetBlockArgs,
+    PlaceArgs,
+    SpawnEntityArgs,
+    SpawnParticleArgs,
+)
 from app.schemas.commands.base import BaseCommand
 
 
@@ -49,3 +56,10 @@ class DropItem(BaseWorldCommand):
 
     name: Literal["drop_item"]
     args: DropItemArgs
+
+
+class SpawnParticle(BaseWorldCommand):
+    """Show particles in the centre of a block."""
+
+    name: Literal["spawn_particle"]
+    args: SpawnParticleArgs

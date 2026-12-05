@@ -19,6 +19,7 @@ import dev.codingschool.mcide.actions.world.FillAction;
 import dev.codingschool.mcide.actions.world.GetBlockAction;
 import dev.codingschool.mcide.actions.world.PlaceAction;
 import dev.codingschool.mcide.actions.world.SpawnEntityAction;
+import dev.codingschool.mcide.actions.world.SpawnParticleAction;
 import dev.codingschool.mcide.protocol.ActionException;
 import dev.codingschool.mcide.protocol.ErrorCode;
 import dev.codingschool.mcide.tasks.Budget;
@@ -404,5 +405,45 @@ class ActionsTest {
 
         assertEquals(ErrorCode.UNKNOWN_ITEM,
                 failure(new PlayerClearInventoryAction(), args("{\"player\": \"Steve\", \"item\": \"diamnod\"}")));
+    }
+
+    @Test
+    void spawnParticleAnswersTheParticleInLocalCoordinates() throws ActionException {
+        JsonObject result = run(new SpawnParticleAction(100),
+                args("{\"x\": 3, \"y\": 10, \"z\": 4, \"particle\": \"Heart\", \"count\": 20}", new Area(100, 0, 128, 128)));
+
+        assertEquals("minecraft:heart", result.get("particle").getAsString());
+        assertEquals(20, result.get("count").getAsInt());
+        assertEquals(3, result.get("x").getAsInt());
+    }
+
+    @Test
+    void spawnParticleRefusesUnknownParticlesOnesWithDataAndTooMany() {
+        SpawnParticleAction particles = new SpawnParticleAction(100);
+
+        assertEquals(ErrorCode.UNKNOWN_PARTICLE, failure(particles, args("{\"x\": 0, \"y\": 10, \"z\": 0, \"particle\": \"hart\"}")));
+        assertEquals(ErrorCode.UNKNOWN_PARTICLE, failure(particles, args("{\"x\": 0, \"y\": 10, \"z\": 0, \"particle\": \"dust\"}")));
+        assertEquals(ErrorCode.BAD_REQUEST,
+                failure(particles, args("{\"x\": 0, \"y\": 10, \"z\": 0, \"particle\": \"heart\", \"count\": 101}")));
+        assertEquals(ErrorCode.BAD_REQUEST,
+                failure(particles, args("{\"x\": 0, \"y\": 10, \"z\": 0, \"particle\": \"heart\", \"spread\": 6}")));
+        assertEquals(ErrorCode.OUT_OF_WORLD,
+                failure(particles, args("{\"x\": 0, \"y\": 9999, \"z\": 0, \"particle\": \"heart\"}")));
+    }
+
+    /** Ids of the student's dropdown lists in static/js/shared/, as written there. */
+    private static java.util.List<String> idsIn(String file) throws java.io.IOException {
+        String source = java.nio.file.Files.readString(java.nio.file.Path.of("../../static/js/shared", file));
+        return java.util.regex.Pattern.compile("\\{ id: \"([a-z0-9_.]+)\"").matcher(source).results()
+                .map(match -> match.group(1)).toList();
+    }
+
+    @Test
+    void everyParticleOfTheStudentsListCanBeShown() throws Exception {
+        java.util.List<String> ids = idsIn("particles.js");
+        assertFalse(ids.isEmpty());
+        for (String id : ids) {
+            SpawnParticleAction.parse(id);  // throws for an unknown particle or one that needs data
+        }
     }
 }
