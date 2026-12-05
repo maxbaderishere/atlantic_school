@@ -9,6 +9,7 @@ from typing import Literal
 
 from mc._checks import number, text, whole
 from mc._client import execute
+from mc.models import Entity
 
 __all__: list[str] = ["drop_item", "fill", "get_block", "place", "play_sound", "spawn_entity", "spawn_particle"]
 
@@ -115,8 +116,8 @@ def get_block(x: float, y: float, z: float, world: str | None = None) -> str:
 
 
 def spawn_entity(x: float, y: float, z: float, entity: str,
-                 name: str | None = None, world: str | None = None) -> str:
-    """Spawn an entity at (x, y, z) and return its UUID.
+                 name: str | None = None, world: str | None = None) -> Entity:
+    """Spawn an entity at (x, y, z) and return it.
 
     Args:
         x: X coordinate; rounded down to a whole block.
@@ -127,7 +128,7 @@ def spawn_entity(x: float, y: float, z: float, entity: str,
         world: Name of the world; the default world when omitted.
 
     Returns:
-        The UUID of the spawned mob as a string, to find this mob again later.
+        The spawned mob: a string with its UUID, also in ``.uuid``, to find this mob again later.
     """
     args: dict[str, int | str] = {
         "x": whole(x, "x"),
@@ -139,8 +140,7 @@ def spawn_entity(x: float, y: float, z: float, entity: str,
         args["name"] = name
     if world is not None:
         args["world"] = world
-    uuid: str = execute("world", "spawn_entity", args)["uuid"]
-    return uuid
+    return Entity(execute("world", "spawn_entity", args)["uuid"])
 
 
 def drop_item(x: float, y: float, z: float, item: str, count: float = 1,

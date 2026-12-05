@@ -52,6 +52,12 @@ export const MC_DOCS: Readonly<Record<Locale, Record<string, NameDoc>>> = Object
     ServerBusyError: { summary: "Слишком много команд сразу. Добавь mc.wait() в цикл." },
     SignedOutError: { summary: "Вход в IDE закончился: войди снова и запусти программу ещё раз." },
     ServerUnavailableError: { summary: "Сервер Minecraft недоступен или не ответил." },
+    Model: { summary: "Основа всех значений модуля mc: Pos, Entity. Проверить: isinstance(x, mc.Model)." },
+    Entity: {
+      summary: "Существо в мире. Это строка с его UUID: можно напечатать или сравнить.",
+      params: { uuid: "UUID существа" },
+      members: { uuid: "UUID существа, тот же текст, что и само существо" },
+    },
     Pos: {
       summary: "Точка в мире: координаты x, y, z и куда смотрит игрок.",
       params: {
@@ -207,7 +213,7 @@ export const MC_DOCS: Readonly<Record<Locale, Record<string, NameDoc>>> = Object
     },
     spawn_entity: {
       summary:
-        "Создаёт существо в точке (x, y, z): свинью, зомби, лошадь… Возвращает его UUID, чтобы потом найти это существо.",
+        "Создаёт существо в точке (x, y, z): свинью, зомби, лошадь… Возвращает существо (Entity) — строку с его UUID, чтобы потом найти это существо.",
       params: {
         x: "координата x",
         y: "высота y",
@@ -264,6 +270,14 @@ export const MC_DOCS: Readonly<Record<Locale, Record<string, NameDoc>>> = Object
     ServerBusyError: { summary: "Comandos demais de uma vez. Coloque mc.wait() no laço." },
     SignedOutError: { summary: "A sessão da IDE acabou: entre de novo e rode o programa outra vez." },
     ServerUnavailableError: { summary: "O servidor do Minecraft não está disponível ou não respondeu." },
+    Model: {
+      summary: "Base de todos os valores do módulo mc: Pos, Entity. Para conferir: isinstance(x, mc.Model).",
+    },
+    Entity: {
+      summary: "Uma criatura do mundo. É um texto com o UUID dela: dá para imprimir ou comparar.",
+      params: { uuid: "UUID da criatura" },
+      members: { uuid: "UUID da criatura, o mesmo texto que a própria criatura" },
+    },
     Pos: {
       summary: "Um ponto do mundo: coordenadas x, y, z e para onde o jogador olha.",
       params: {
@@ -422,7 +436,7 @@ export const MC_DOCS: Readonly<Record<Locale, Record<string, NameDoc>>> = Object
     },
     spawn_entity: {
       summary:
-        "Cria uma criatura no ponto (x, y, z): porco, zumbi, cavalo… Devolve o UUID dela, para achar essa criatura depois.",
+        "Cria uma criatura no ponto (x, y, z): porco, zumbi, cavalo… Devolve a criatura (Entity), um texto com o UUID dela, para achar essa criatura depois.",
       params: {
         x: "coordenada x",
         y: "altura y",

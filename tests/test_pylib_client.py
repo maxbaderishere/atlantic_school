@@ -340,7 +340,13 @@ def test_spawn_entity_returns_the_uuid_of_the_mob(mc: types.ModuleType) -> None:
     FakeXhr.script = [("/api/execute", 200, ok({"uuid": uuid, "entity": "minecraft:pig", "name": None,
                                                  "world": "world", "x": 0.5, "y": 64.0, "z": 0.5}), {})]
 
-    assert mc.world.spawn_entity(0, 64, 0, "pig") == uuid
+    pig = mc.world.spawn_entity(0, 64, 0, "pig")
+
+    assert pig == uuid
+    assert pig.uuid == uuid
+    assert isinstance(pig, mc.Entity)
+    assert isinstance(pig, mc.Model)
+    assert repr(pig) == f"Entity('{uuid}')"
     assert json.loads(FakeXhr.sent[0]["body"])["name"] == "spawn_entity"
 
 
