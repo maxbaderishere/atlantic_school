@@ -96,7 +96,7 @@
 - **Проверка:** `uv run pytest`; `npm test`; проверка `web/`; `git diff --no-index tests/js/constructor/run_program.py web/tests/core/constructor/run_program.py` пустой.
 - **Коммит:** `Rename the student's package to atlantic_school, keep import mc in the browser`
 
-### A2. Программы McConstructor импортируют `atlantic_school`
+### A2. Программы McConstructor импортируют `atlantic_school` ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** A1
 - **Файлы:** `static/js/constructor/program.js`, `web/src/core/constructor/program.ts`, `static/js/constructor/generator-helpers.js`, `web/src/core/constructor/generator-helpers.ts`, `static/js/constructor/blocks/events/wait.js`, `web/src/core/constructor/blocks/events/wait.ts`, `tests/js/constructor/program-map.test.js`, `web/tests/core/constructor/program-map.test.ts`, `tests/js/constructor/programs.test.js.snapshot`
@@ -109,7 +109,7 @@
 - **Проверка:** `npm test`; проверка `web/`; `uv run pytest`
 - **Коммит:** `Import atlantic_school in the programs McConstructor generates`
 
-### A3. Сценарий: старый проект с `import mc` работает в браузере
+### A3. Сценарий: старый проект с `import mc` работает в браузере ✅
 - **Исполнитель:** haiku
 - **Зависит от:** A1
 - **Файлы:** `tests/test_pylib_client.py`
