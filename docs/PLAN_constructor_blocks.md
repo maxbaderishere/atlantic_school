@@ -102,7 +102,7 @@
   - порталы Ада и Энда: `nether_portal`, `end_portal`, `end_gateway`, `end_portal_frame`, `ender_eye`
     (активирует рамку портала Энда);
   - неразрушимые и генерации мира: `bedrock`, `reinforced_deepslate`, `spawner`, `trial_spawner`, `vault`;
-  - яйца призыва — отдельным правилом (все `*_spawn_egg`): мобов спавнит код (`docs/PLAN_build.md`).
+  - яйца призыва — отдельным правилом (все `*_spawn_egg`): мобов спавнит код (`docs/plans/done/PLAN_build.md`).
 
   `nether_portal`, `end_portal`, `end_gateway` в 1.21.4 и так не предметы (их отсечёт
   `Material.isItem()` с `unknown_item`), но в списке они явно: на случай, если ваниль это поменяет.

@@ -346,7 +346,7 @@ McIde (`depend: [McIde]`), настройки — в `mc/plugins/Classroom/confi
 Ученик строит **кодом**. По умолчанию (`manual-build-default: deny`) ставить блоки руками нельзя,
 а код из IDE и McConstructor работает как обычно: он меняет блоки без событий Bukkit, которые
 ловит `BuildGuard` (тест `CodeMarksTest` в McIde это закрепляет). План и решения —
-`docs/PLAN_classroom.md` и `docs/PLAN_build.md`.
+`docs/PLAN_classroom.md` и `docs/plans/done/PLAN_build.md`.
 
 | | `allow` | `deny` |
 |---|---|---|
