@@ -187,7 +187,7 @@
 
 Решение Максима: `WorldService` — фасад над `BlockService`, `EntityService`, `EffectsService`; схемы и действия плагина разложены так же. Имена команд протокола, OpenAPI и ответы не меняются.
 
-### C1. Схемы `world` — пакеты `blocks`, `entities`, `effects`
+### C1. Схемы `world` — пакеты `blocks`, `entities`, `effects` ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** —
 - **Файлы:** `app/schemas/args/world.py` → `app/schemas/args/world/{__init__,base,blocks,entities,effects}.py`, `app/schemas/commands/world.py` → `app/schemas/commands/world/{__init__,base,blocks,entities,effects}.py`, `app/schemas/commands/__init__.py`, `web/src/api/openapi.json`, `web/src/api/schema.ts` (только если `npm run gen` их изменил — не должен)
@@ -212,7 +212,7 @@
 - **Проверка:** `uv run pytest`
 - **Коммит:** `Make WorldService a facade over block, entity and effect services`
 
-### C3. Действия плагина: `actions/world/{blocks,entities,effects}/`
+### C3. Действия плагина: `actions/world/{blocks,entities,effects}/` ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** —
 - **Файлы:** `plugin/mcide/src/main/java/dev/codingschool/mcide/actions/world/{PlaceAction,FillAction,GetBlockAction}.java` → `actions/world/blocks/`, `SpawnEntityAction.java` → `actions/world/entities/`, `{DropItemAction,SpawnParticleAction,PlaySoundAction}.java` → `actions/world/effects/` (`git mv`), `actions/world/Blocks.java`, `actions/ActionRegistry.java`, `plugin/mcide/src/test/java/dev/codingschool/mcide/actions/ActionsTest.java`, `plugin/mcide/src/test/java/dev/codingschool/mcide/actions/CodeMarksTest.java`, `plugin/README.md` (пути классов, если есть)
