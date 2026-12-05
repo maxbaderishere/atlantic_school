@@ -1,0 +1,134 @@
+// Texts of the page interface (buttons, console messages), per language.
+// Scripts take theirs with uiText(locale).<key> and fillIn().
+
+import type { Locale } from "./locale.ts";
+
+/** The Russian texts name the keys every language has. */
+const RU = {
+  titleHome: "Coding School",
+  titleBlocks: "McConstructor — Coding School",
+  titleIde: "Coding School IDE",
+  homeQuestion: "Где будем программировать?",
+  blocksHint: "Собирай программу из блоков, как в Scratch",
+  ideHint: "Пиши программу на Python",
+  run: "Запустить",
+  stop: "Стоп",
+  logout: "Выйти",
+  language: "Язык",
+  loadingPython: "Загрузка Python…",
+  pythonReady: "Python готов. Нажми «Запустить» или Ctrl+Enter.",
+  runUnavailable: "Запуск программ недоступен: обнови страницу или сообщи учителю.",
+  pythonFailed: "Python не запустился: {error}",
+  errorTitle: "Ошибка",
+  editorFailed: "Редактор не загрузился: {error}",
+  stopping: "Остановка…",
+  stopped: "Программа остановлена.",
+  pythonDetails: "Python: {error}",
+  save: "Сохранить",
+  saving: "Сохранение…",
+  saved: "Сохранено",
+  saveFailed: "Не сохранилось: {error}",
+  newProject: "Новый проект",
+  myProjects: "Мои проекты",
+  projectName: "Название",
+  noProjects: "Пока нет сохранённых проектов.",
+  rename: "Переименовать",
+  delete: "Удалить",
+  cancel: "Отмена",
+  close: "Закрыть",
+  confirmDelete: "Удалить проект «{name}»? Вернуть его не получится.",
+  confirmDiscard: "Эта программа не сохранена и пропадёт. Продолжить?",
+  nameTaken: "Проект с таким названием уже есть.",
+  tooManyProjects: "Слишком много проектов: удали какой-нибудь старый.",
+  projectNotFound: "Проект не найден: может, его удалили.",
+  projectChanged: "Проект уже сохранили в другой вкладке. Открой его заново в «Мои проекты».",
+  newFile: "Новый файл",
+  renameFile: "Переименовать файл",
+  deleteFile: "Удалить файл",
+  entryFile: "Главный файл: его нельзя удалить. «Запустить» запускает тот файл, который открыт.",
+  fileNamePlaceholder: "имя_файла",
+  confirmDeleteFile: "Удалить файл «{name}»? Вернуть его не получится.",
+  fileNameBad: "Имя файла: латинские буквы, цифры и _, не с цифры. Например, house.py",
+  fileNameReserved: "Так называется модуль Python «{module}», он перестанет работать. Выбери другое имя.",
+  fileExists: "Такой файл уже есть.",
+  tooManyFiles: "В проекте может быть не больше {max} файлов.",
+  entryFileFixed: "main.py нельзя переименовать или удалить.",
+  projectBroken: "Проект не открылся: {error}",
+  networkError: "Нет связи с сервером.",
+  serverError: "Ошибка сервера (HTTP {status}).",
+};
+
+export type UiText = Readonly<Record<keyof typeof RU, string>>;
+
+export const UI_TEXT: Readonly<Record<Locale, UiText>> = Object.freeze({
+  ru: RU,
+  "pt-br": {
+    titleHome: "Coding School",
+    titleBlocks: "McConstructor — Coding School",
+    titleIde: "Coding School IDE",
+    homeQuestion: "Onde vamos programar?",
+    blocksHint: "Monte o programa com blocos, como no Scratch",
+    ideHint: "Escreva o programa em Python",
+    run: "Executar",
+    stop: "Parar",
+    logout: "Sair",
+    language: "Idioma",
+    loadingPython: "Carregando o Python…",
+    pythonReady: "Python pronto. Clique em «Executar» ou Ctrl+Enter.",
+    runUnavailable: "Não dá para executar programas: recarregue a página ou avise o professor.",
+    pythonFailed: "O Python não iniciou: {error}",
+    errorTitle: "Erro",
+    editorFailed: "O editor não carregou: {error}",
+    stopping: "Parando…",
+    stopped: "Programa parado.",
+    pythonDetails: "Python: {error}",
+    save: "Salvar",
+    saving: "Salvando…",
+    saved: "Salvo",
+    saveFailed: "Não foi salvo: {error}",
+    newProject: "Novo projeto",
+    myProjects: "Meus projetos",
+    projectName: "Nome",
+    noProjects: "Ainda não há projetos salvos.",
+    rename: "Renomear",
+    delete: "Excluir",
+    cancel: "Cancelar",
+    close: "Fechar",
+    confirmDelete: "Excluir o projeto «{name}»? Não dá para desfazer.",
+    confirmDiscard: "Este programa não foi salvo e será perdido. Continuar?",
+    nameTaken: "Já existe um projeto com esse nome.",
+    tooManyProjects: "Projetos demais: exclua algum antigo.",
+    projectNotFound: "Projeto não encontrado: talvez tenha sido excluído.",
+    projectChanged: "O projeto já foi salvo em outra aba. Abra-o de novo em «Meus projetos».",
+    newFile: "Novo arquivo",
+    renameFile: "Renomear arquivo",
+    deleteFile: "Excluir arquivo",
+    entryFile: "Arquivo principal: não pode ser excluído. «Executar» roda o arquivo que está aberto.",
+    fileNamePlaceholder: "nome_do_arquivo",
+    confirmDeleteFile: "Excluir o arquivo «{name}»? Não será possível recuperá-lo.",
+    fileNameBad:
+      "Nome do arquivo: letras latinas, números e _, sem começar com número. Por exemplo, house.py",
+    fileNameReserved:
+      "Esse é o nome do módulo Python «{module}», que pararia de funcionar. Escolha outro nome.",
+    fileExists: "Esse arquivo já existe.",
+    tooManyFiles: "O projeto pode ter no máximo {max} arquivos.",
+    entryFileFixed: "main.py não pode ser renomeado nem excluído.",
+    projectBroken: "O projeto não abriu: {error}",
+    networkError: "Sem conexão com o servidor.",
+    serverError: "Erro do servidor (HTTP {status}).",
+  },
+});
+
+export function uiText(locale: Locale): UiText {
+  return UI_TEXT[locale];
+}
+
+/**
+ * Puts values into a text: fillIn("Hi, {name}", { name: "Max" }) -> "Hi, Max".
+ * An unknown {key} stays as it is.
+ */
+export function fillIn(template: string, values: Record<string, unknown>): string {
+  return template.replace(/\{(\w+)\}/g, (match, key: string) =>
+    ((values[key] ?? match) as { toString(): string }).toString(),
+  );
+}
