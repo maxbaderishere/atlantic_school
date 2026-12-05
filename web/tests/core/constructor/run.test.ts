@@ -10,6 +10,7 @@ import { describe, test } from "vitest";
 
 import { plug, shadowMaterial, shadowNumber, shadowText } from "../../../src/core/constructor/define.ts";
 import type { BlocklyJson } from "../../../src/core/constructor/define.ts";
+import { shadowItem } from "../../../src/core/constructor/blocks/world/item.ts";
 import { explainError, locateError } from "../../../src/core/constructor/errors.ts";
 import { BLOCK_BY_TYPE } from "../../../src/core/constructor/registry.ts";
 import type { ErrorDetails } from "../../../src/core/protocol.ts";
@@ -338,12 +339,12 @@ describe.skipIf(SKIP)("programs from blocks send the right commands", () => {
   });
 
   test("how many I have: the slots summed, nothing is 0", () => {
-    const count = (id: string) => ({ type: "mc_item_count", inputs: { ITEM: shadowMaterial(id) } });
+    const count = (id: string) => ({ type: "mc_item_count", inputs: { ITEM: shadowItem(id) } });
     const slots = [
       { slot: 0, item: "minecraft:torch", count: 64 },
       { slot: 5, item: "minecraft:torch", count: 6 },
     ];
-    const { requests, error } = runBlocks(
+    const { requests, error, code } = runBlocks(
       [
         { type: "mc_message", inputs: { TEXT: plug(count("torch")) } },
         { type: "mc_message", inputs: { TEXT: plug(count("diamond")) } },
@@ -352,6 +353,8 @@ describe.skipIf(SKIP)("programs from blocks send the right commands", () => {
     );
 
     assert.equal(error, null);
+    assert.match(code, /get_inventory\(\)\.get\("torch", 0\)/);
+    assert.match(code, /get_inventory\(\)\.get\("diamond", 0\)/);
     assert.deepEqual(
       requests.filter((r) => r.name === "message").map((r) => r.args.text),
       ["70", "0"],
