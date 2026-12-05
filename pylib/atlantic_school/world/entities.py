@@ -1,0 +1,54 @@
+"""Entities of the world: spawn one, then control it; a student controls only the entities their code spawned.
+
+Thin wrappers over ``execute("world", <name>, args)``; names do not shadow builtins.
+Coordinates are rounded down to whole blocks; an argument of the wrong type raises
+``mc.errors.WrongTypeError`` with code ``"not_a_number"`` or ``"not_a_text"`` and the argument in ``field``.
+"""
+
+from dataclasses import dataclass
+
+from atlantic_school._checks import text, whole
+from atlantic_school._client import execute
+from atlantic_school.models import Model
+
+__all__: list[str] = ["Entity", "spawn_entity"]
+
+
+# eq=False keeps str's == and hash, so an Entity still equals its UUID and works as a dict key
+@dataclass(frozen=True, eq=False)
+class Entity(str, Model):
+    """A mob in the world: as a string it is the mob's UUID, so it can be printed or compared.
+
+    Attributes:
+        uuid: The UUID of the mob, the same text as the entity itself; cannot be changed.
+    """
+
+    uuid: str
+
+
+def spawn_entity(x: float, y: float, z: float, entity: str,
+                 name: str | None = None, world: str | None = None) -> Entity:
+    """Spawn an entity at (x, y, z) and return it.
+
+    Args:
+        x: X coordinate; rounded down to a whole block.
+        y: Y coordinate; rounded down to a whole block.
+        z: Z coordinate; rounded down to a whole block.
+        entity: Entity type, e.g. ``"pig"`` or ``"minecraft:zombie"``.
+        name: Custom name shown above the entity; none when omitted.
+        world: Name of the world; the default world when omitted.
+
+    Returns:
+        The spawned mob: a string with its UUID, also in ``.uuid``, to find this mob again later.
+    """
+    args: dict[str, int | str] = {
+        "x": whole(x, "x"),
+        "y": whole(y, "y"),
+        "z": whole(z, "z"),
+        "entity": text(entity, "entity"),
+    }
+    if name is not None:
+        args["name"] = name
+    if world is not None:
+        args["world"] = world
+    return Entity(execute("world", "spawn_entity", args)["uuid"])

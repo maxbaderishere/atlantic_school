@@ -4,7 +4,9 @@ The student writes ``import atlantic_school as mc`` (in the browser the prelude 
 through the module tree: ``mc.world.place(...)``, ``mc.player.message(...)``, or imports names
 themselves (``from atlantic_school.world import place``). Every name of the submodules' ``__all__``
 is also here, so ``mc.place`` and ``from atlantic_school import *`` work too; McConstructor's
-programs use the latter. Every call is a synchronous request to ``/api/execute``.
+programs use the latter. ``world`` is split by area (``mc.world.blocks``, ``mc.world.entities``,
+``mc.world.effects``), and its names are in ``mc.world`` too. Every call is a synchronous request
+to ``/api/execute``.
 
 Errors: the student gets and catches those of ``mc.errors`` (``WrongTypeError``,
 ``OutOfWorldError``, ...). How the module learns of an error from the API and the plugin

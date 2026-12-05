@@ -160,7 +160,10 @@ const functionsOf = (module: string) =>
   MC_FUNCTIONS.filter((item) => item.module === module)
     .map((item) => item.name)
     .sort();
-const WORLD = functionsOf("world");
+/** Names of mc.world as the menu lists them: the manifest's functions (by area), then its classes (Entity). */
+const WORLD = [...MC_FUNCTIONS, ...MC_CLASSES]
+  .filter((item) => item.module === "world")
+  .map((item) => item.name);
 const PLAYER = functionsOf("player");
 const MODULES = ["errors", "models", "player", "utils", "world"];
 

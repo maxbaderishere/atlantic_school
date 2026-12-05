@@ -11,12 +11,20 @@ from mcide_hints import Hints, public_names
 
 JEDI_IN_PYODIDE = "0.19.2"  # pyodide-lock.json of PYODIDE_URL in static/js/config.js
 
-WORLD_PY = Path(__file__).resolve().parent.parent / "pylib" / "atlantic_school" / "world.py"
-WORLD = sorted(next(
-    ast.literal_eval(node.value) for node in ast.parse(WORLD_PY.read_text(encoding="utf-8")).body
+WORLD_DIR = Path(__file__).resolve().parent.parent / "pylib" / "atlantic_school" / "world"
+WORLD = sorted((
+    name for path in WORLD_DIR.glob("[!_]*.py")
+    for node in ast.parse(path.read_text(encoding="utf-8")).body
     if isinstance(node, ast.AnnAssign) and ast.unparse(node.target) == "__all__"
-))
-"""The ``__all__`` of mc.world, sorted as Jedi lists names: it grows with every world command."""
+    for name in ast.literal_eval(node.value)
+), key=str.lower)
+"""The ``__all__`` of mc.world's modules, sorted as Jedi lists names: it grows with every world command."""
+
+WORLD_MODULES = ["blocks", "effects", "entities"]
+"""The modules of mc.world: offered after ``mc.world.`` next to its names."""
+
+WORLD_DOT = sorted(WORLD + WORLD_MODULES, key=str.lower)
+"""What ``mc.world.`` offers."""
 
 
 @pytest.fixture
@@ -43,7 +51,8 @@ def test_jedi_version_matches_pyodide() -> None:
 
 def test_public_names_of_mc() -> None:
     public = public_names()
-    assert public["mc.world"] == set(WORLD)
+    assert public["mc.world"] == set(WORLD_DOT)
+    assert public["mc.world.entities"] == {"Entity", "spawn_entity"}
     assert {"place", "fill", "get_block"} <= set(WORLD)
     assert {"world", "player", "place", "teleport", "errors", "OutOfWorldError"} <= public["mc"]
     assert not {"execute", "MCError", "_errors"} & public["mc"]
@@ -51,7 +60,7 @@ def test_public_names_of_mc() -> None:
 
 
 def test_mc_is_there_without_import(hints: Hints) -> None:
-    assert names_at_end(hints, "mc.world.") == WORLD
+    assert names_at_end(hints, "mc.world.") == WORLD_DOT
     mc = names_at_end(hints, "mc.")
     assert {"world", "player", "place", "errors", "MinecraftError"} <= set(mc)
     assert not {"execute", "Atomics", "interruptState", "Literal", "whole", "MCError"} & set(mc)
@@ -91,7 +100,7 @@ def test_files_are_rewritten_and_removed(hints: Hints, tmp_path: Path) -> None:
 def test_kinds_and_where_names_come_from(hints: Hints) -> None:
     items = {item["name"]: item for item in hints.complete("mc.world.pl", "main.py", 1, 12)}
     assert items["place"]["type"] == "function"
-    assert items["place"]["full_name"] == "mc.world.place"
+    assert items["place"]["full_name"] == "mc.world.blocks.place", "where it is defined"
     printed = {item["name"]: item for item in hints.complete("pri", "main.py", 1, 4)}
     assert printed["print"]["module"] == "builtins"
 
@@ -129,7 +138,7 @@ def test_mc_in_the_current_folder_as_in_pyodide(
     monkeypatch.chdir(pylib)
     monkeypatch.setattr(sys, "path", ["" if Path(entry).resolve() == pylib else entry for entry in sys.path])
     in_cwd = Hints(tmp_path / "project")
-    assert names_at_end(in_cwd, "mc.world.") == WORLD
+    assert names_at_end(in_cwd, "mc.world.") == WORLD_DOT
 
 
 def test_line_numbers_match_the_editor(hints: Hints) -> None:
