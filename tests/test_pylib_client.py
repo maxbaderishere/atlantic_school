@@ -497,3 +497,16 @@ def test_every_client_error_code_of_the_api_has_a_students_error(mc: types.Modul
     missing = set(_CLIENT_ERROR_STATUS) - set(STUDENT_ERRORS)
     assert not missing, f"add to STUDENT_ERRORS in pylib/atlantic_school/_errors.py: {sorted(missing)}"
     assert {_checks.NOT_A_NUMBER, _checks.NOT_A_TEXT} <= set(STUDENT_ERRORS)
+
+
+def test_an_old_project_still_imports_mc(mc: types.ModuleType) -> None:
+    from atlantic_school._legacy import alias_mc
+
+    alias_mc()
+    scope: dict[str, Any] = {}
+    exec("import mc\nfrom mc.world import place\nfrom mc._scripts import run_scripts", scope)
+
+    assert scope["mc"] is mc
+    assert scope["place"] is mc.place
+    assert scope["run_scripts"] is sys.modules["atlantic_school._scripts"].run_scripts
+    assert sys.modules["mc.world"] is sys.modules["atlantic_school.world"]
