@@ -21,7 +21,7 @@
    cd web && npm run typecheck && npm run lint && npm run format:check && npm test && npm run build
    ```
    `format:check` упал → `npm run format`, проверить снова.
-8. **Коммит.** Параллельно в репозитории работает другая сессия: `git add` только своих путей, никогда `git add -A` / `git add .`. Сообщение — на английском, в конце пустая строка и `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`. Пример: `Port protocol and config to web/src/core`.
+8. **Коммит.** Параллельно в репозитории работает другая сессия: `git add` только своих путей, никогда `git add -A` / `git add .`. Сообщение — на английском, в конце пустая строка и строка `Co-Authored-By:` с моделью исполнителя. Пример: `Port protocol and config to web/src/core`.
 9. **Отчёт** после задания: что перенесено, номер коммита, записи в `bugs-found.md`, вопросы.
 
 ## Куда что переносится
@@ -42,21 +42,21 @@
 
 ## Группа A. Основа
 
-### A1. `protocol`, `config`, общие пути тестов
+### A1. `protocol`, `config`, общие пути тестов ✅
 - `protocol.js` → `core/protocol.ts`. Объекты сообщений (`ToWorker`, `FromWorker`, …) — `as const`; typedef-ы (`ErrorDetails` и др.) — экспортируемые типы. В `ErrorDetails` поле `code` — `ErrorCode | null` (`ErrorCode` из `web/src/api/types.ts`).
 - `config.js` → `core/config.ts`: **только** `PYODIDE_URL`, `MC_ZIP_URL`, `MC_API_URL`, `HINTS_ZIP_URL`. `MONACO_URL`, `BLOCKLY_*` не переносить: Monaco и Blockly будут из npm.
 - Создать `web/tests/paths.ts`: `export const ROOT = path.resolve(import.meta.dirname, "../..");` (корень репозитория).
 
-### A2. `shared/locale`
+### A2. `shared/locale` ✅
 - `shared/locale.js` → `core/shared/locale.ts`. `Locale` — union из `LOCALES` (`(typeof LOCALES)[number]`).
 - Своего теста нет: `locale` проверяет `ui-text.test.js`, он переезжает в A3.
 
-### A3. `shared/ui-text`
+### A3. `shared/ui-text` ✅
 - `shared/ui-text.js` → `core/shared/ui-text.ts`, **без** `applyPageTexts` (работает с DOM и `data-text`; в React его заменит фаза 4). Записать это одной строкой в отчёт.
 - Тексты — `Record<Locale, …>`: забытый язык должен давать ошибку компиляции.
 - Тест: `tests/js/shared/ui-text.test.js` → `web/tests/core/shared/ui-text.test.ts`. Части про `applyPageTexts`, если есть, не переносить и назвать в отчёте.
 
-### A4. `shared/materials`, `shared/items`
+### A4. `shared/materials`, `shared/items` ✅
 - Перенести оба файла. `name: Record<Locale, string>`.
 - Тестов своих нет (их проверяет контрактный тест конструктора, группа E).
 
@@ -175,7 +175,7 @@
 - Тесты `contract.test.js`, `examples.test.js`, `program-map.test.js` перенести.
 
 ### E4. `errors`, `project`, `workspace`
-- `errors.js` → `core/constructor/errors.ts` как есть: `EXPLANATIONS` остаётся списком с `when`. (В общем плане написано `Record<ErrorCode, …>`, но это изменение логики: не делать, вопрос к Максиму.)
+- `errors.js` → `core/constructor/errors.ts` как есть: `EXPLANATIONS` остаётся списком с `when`. (В общем плане написано `Record<ErrorCode, …>`: это изменение логики, Максим решил делать его отдельно, после фазы 3.)
 - `project.js` → `core/constructor/project.ts`.
 - `workspace.js` → `core/constructor/workspace.ts`: только `STARTER` и `replaceWorkspace`. `createWorkspace` (inject, media с CDN) — фаза 6.
 - Тесты `errors.test.js`, `project.test.js` перенести.

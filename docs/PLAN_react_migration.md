@@ -129,11 +129,13 @@ web/
 
 Попутно: схема OpenAPI была невалидной. Pydantic пишет вложенный union команд с объектами в `discriminator.mapping`, на этом падал генератор типов. `app/openapi_spec.install()` убирает такие `mapping` и в `/openapi.json`, и в выгрузке; тест есть.
 
-## Фаза 3. Ядро без React → `web/src/core/` (TS) ⬜
+## Фаза 3. Ядро без React → `web/src/core/` (TS) 🟡
 
 Переносить модулями с тестами, по коммиту на группу. JSDoc-типы → TS-типы, логика не меняется.
 
 По заданиям для исполнителя: `docs/PLAN_react_phase3_tasks.md`.
+
+Переход `EXPLANATIONS` на `Record<ErrorCode, …>` (пункт 4) — отдельной задачей после фазы 3: это изменение логики, а не перенос.
 
 1. `protocol`, `config` (только `PYODIDE_URL`, `MC_ZIP_URL`, `HINTS_ZIP_URL`), `shared/locale`, `ui-text`, `materials`.
 2. Воркеры: `py-worker`, `lang-worker`, `lang-queue`, `project-files`. Подключение `new Worker(new URL('./py-worker.ts', import.meta.url), { type: 'module' })`; импорт Pyodide с CDN — `import(/* @vite-ignore */ url)`. Проверить вручную запуск и «Стоп» (SharedArrayBuffer).
