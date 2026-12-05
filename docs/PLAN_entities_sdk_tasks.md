@@ -122,7 +122,7 @@
 - **Проверка:** `uv run pytest tests/test_pylib_client.py::test_an_old_project_still_imports_mc -v`
 - **Коммит:** `Test that an old project with import mc still runs`
 
-### A4. Документы и `CLAUDE.md`: новое имя пакета
+### A4. Документы и `CLAUDE.md`: новое имя пакета ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** A2
 - **Файлы:** `CLAUDE.md`, `docs/architecture.md`, `docs/adding-a-block.md`, `plugin/README.md` (если там есть `pylib/mc`)
