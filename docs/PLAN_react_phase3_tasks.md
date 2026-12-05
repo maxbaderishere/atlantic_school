@@ -613,3 +613,12 @@
 - **Готово, когда:** правило есть, пути и имена совпадают с кодом после G3–G5.
 - **Проверка:** прочитать diff; кода нет.
 - **Коммит:** `Note in CLAUDE.md how the constructor rejects wrong block descriptions and values`
+
+### G7. Таймаут медленных тестов конструктора
+- **Исполнитель:** haiku
+- **Зависит от:** F1
+- **Файлы:** `web/tests/core/constructor/examples.test.ts`
+- **Сделать:** у vitest таймаут теста по умолчанию 5000 мс, у старого `node:test` его нет. Тест «the expected Python of every example is valid Python» идёт ~1,2 с, под нагрузкой (одновременно с `npm test` в корне и `uv run pytest`) упал с `TestTimeoutError` на 5206 мс (`docs/audits/react-phase3-final.md`, находка 1). Дать этому тесту третьим аргументом `{ timeout: 30_000 }` (для `test.skipIf(...)(name, fn, options)` — так же). Больше ничего не менять.
+- **Готово, когда:** у теста стоит `timeout: 30_000`; проверка зелёная.
+- **Проверка:** `cd web && npm run typecheck && npm run lint && npm run format:check && npm test -- tests/core/constructor/examples.test.ts`
+- **Коммит:** `Give the example Python check a longer timeout`
