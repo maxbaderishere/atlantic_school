@@ -68,7 +68,8 @@ plugin/                 Gradle multi-project, jar-ы в plugin/build/libs; те�
   api/                  общее для плагинов (dev.codingschool.api): сервисы, журнал аудита (audit/), Locales; вшит в jar McIde
   mcide/                McIde: server/, tasks/, actions/<type>/, workspace/, protocol/
   classroom/            Classroom: правила школы в игре (/build, потом урок), depend McIde; план — docs/PLAN_classroom.md
-docs/                   PLAN.md, architecture.md, adding-a-block.md, mc-ide-summaries.md
+docs/                   PLAN.md, architecture.md, adding-a-block.md, mc-ide-summaries.md, orchestration.md;
+                        audits/ (отчёты аудитора), plans/done/ (готовые планы тем и файлы заданий)
 mc/                     данные сервера в Docker — не трогать, не в git
 server/                 старый локальный Paper — легаси, в работе не используется
 ```
