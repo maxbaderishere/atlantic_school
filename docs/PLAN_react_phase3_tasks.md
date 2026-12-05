@@ -240,7 +240,7 @@
    - комментарии и имена тестов, где написано `.js` (`blocks/index.js`, `registry.js`), не править: правило 1.
 8. **Проверка каждого задания:** общая команда из правила 7 «Правил». Задания с тестами ещё запускают свои файлы с `--reporter=verbose`, чтобы сверить число тестов. Если прошло меньше или есть пропущенные, задание не готово.
 
-### E1. Blockly 13.5.0 и jsdom 30 в `web/`
+### E1. Blockly 13.5.0 и jsdom 30 в `web/` ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** —
 - **Файлы:** `web/package.json`, `web/package-lock.json`
@@ -258,7 +258,7 @@
 - **Проверка:** общая (правило 7 «Правил»).
 - **Коммит:** `Add blockly 13.5.0 to web and pin jsdom to 30 for its peer range`
 
-### E2. База конструктора: `categories`, `define`, `generator-helpers`, `program`
+### E2. База конструктора: `categories`, `define`, `generator-helpers`, `program` ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** E1
 - **Файлы:** `web/src/core/constructor/categories.ts`, `web/src/core/constructor/define.ts`, `web/src/core/constructor/generator-helpers.ts`, `web/src/core/constructor/program.ts`
@@ -278,7 +278,7 @@
 - **Проверка:** общая.
 - **Коммит:** `Port constructor categories, define, generator-helpers and program to web/src/core`
 
-### E2a. `shared/effects`, `shared/particles`, `shared/sounds`
+### E2a. `shared/effects`, `shared/particles`, `shared/sounds` ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** A4
 - **Файлы:** `web/src/core/shared/effects.ts`, `web/src/core/shared/particles.ts`, `web/src/core/shared/sounds.ts`
@@ -287,7 +287,7 @@
 - **Проверка:** общая.
 - **Коммит:** `Port shared/effects, shared/particles and shared/sounds to web/src/core`
 
-### E3. Блоки, часть 1: `events`, `player`, `world`
+### E3. Блоки, часть 1: `events`, `player`, `world` ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** E2, E2a
 - **Файлы:** все модули из `static/js/constructor/blocks/events/`, `player/`, `world/` в `HEAD`, тем же путём в `web/src/core/constructor/blocks/` с `.ts`. На 5e6d58a их 19:
@@ -305,7 +305,7 @@
 - **Проверка:** общая.
 - **Коммит:** `Port constructor blocks: events, player and world`
 
-### E4. Блоки, часть 2: `other`, `logic`, `loops`, `math`, `variables` и `blocks/index.ts`
+### E4. Блоки, часть 2: `other`, `logic`, `loops`, `math`, `variables` и `blocks/index.ts` ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** E3
 - **Файлы** (в `web/src/core/constructor/blocks/`; на 5e6d58a — 7; новые модули других папок, если появятся в `HEAD`, — тоже сюда): `other/message.ts`, `logic/builtins.ts`, `loops/builtins.ts`, `math/builtins.ts`, `math/int-divide.ts`, `variables/builtins.ts`, `index.ts`
@@ -316,7 +316,7 @@
 - **Проверка:** общая, плюс сравнить списки: `git ls-files static/js/constructor/blocks` и `find web/src/core/constructor/blocks -name "*.ts" | sort` (из корня; `git ls-files`, чтобы не считать чужие незакоммиченные файлы) — те же пути с точностью до расширения.
 - **Коммит:** `Port the remaining constructor blocks and blocks/index`
 
-### E5. `registry`, `toolbox`, тестовая обвязка и тесты реестра
+### E5. `registry`, `toolbox`, тестовая обвязка и тесты реестра ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** E4
 - **Файлы:** `web/src/core/constructor/registry.ts`, `web/src/core/constructor/toolbox.ts`, `web/tests/core/constructor/harness.ts`, `web/tests/core/constructor/contract.test.ts`, `web/tests/core/constructor/examples.test.ts`, `web/tests/core/constructor/program-map.test.ts`
@@ -348,7 +348,7 @@
 - **Проверка:** общая + `cd web && npm test -- tests/core/constructor --reporter=verbose`
 - **Коммит:** `Port the constructor registry, toolbox and test harness with the contract, example and line-map tests`
 
-### E6. `errors`, `project`, `workspace` и их тесты
+### E6. `errors`, `project`, `workspace` и их тесты ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** E5
 - **Файлы:** `web/src/core/constructor/errors.ts`, `web/src/core/constructor/project.ts`, `web/src/core/constructor/workspace.ts`, `web/tests/core/constructor/errors.test.ts`, `web/tests/core/constructor/project.test.ts`
@@ -367,7 +367,7 @@
 - **Проверка:** общая + команда выше.
 - **Коммит:** `Port constructor errors, project and replaceWorkspace with their tests`
 
-### E7. Снапшоты программ: сравнение со старым файлом
+### E7. Снапшоты программ: сравнение со старым файлом ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** E5
 - **Файлы:** `web/tests/core/constructor/old-snapshots.ts`, `web/tests/core/constructor/programs.test.ts`
@@ -385,7 +385,7 @@
 - **Проверка:** общая + команда выше.
 - **Коммит:** `Compare constructor programs with the old node:test snapshots`
 
-### E8. `run.test`: блоки → Python → настоящий `pylib/mc`
+### E8. `run.test`: блоки → Python → настоящий `pylib/mc` ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** E6
 - **Файлы:** `web/tests/core/constructor/run.test.ts`, `web/tests/core/constructor/run_program.py`
