@@ -36,20 +36,13 @@ class Pos(Model):
         return (self.x, self.y, self.z, self.yaw, self.pitch)
 
 
+# eq=False keeps str's == and hash, so an Entity still equals its UUID and works as a dict key
+@dataclass(frozen=True, eq=False)
 class Entity(str, Model):
     """A mob in the world: as a string it is the mob's UUID, so it can be printed or compared.
 
     Attributes:
-        uuid: The UUID of the mob, the same text as the entity itself.
+        uuid: The UUID of the mob, the same text as the entity itself; cannot be changed.
     """
 
-    def __init__(self, uuid: str) -> None:
-        """Wrap the UUID of a mob.
-
-        Args:
-            uuid: The UUID of the mob, as the server returns it.
-        """
-        self.uuid = uuid
-
-    def __repr__(self) -> str:
-        return f"Entity({str.__repr__(self)})"
+    uuid: str

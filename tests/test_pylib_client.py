@@ -4,6 +4,7 @@ Checks the transport: the bearer token, renewing it with the refresh cookie on 4
 waiting on 429, and the error the student sees.
 """
 
+import dataclasses
 import json
 import sys
 import types
@@ -346,8 +347,19 @@ def test_spawn_entity_returns_the_uuid_of_the_mob(mc: types.ModuleType) -> None:
     assert pig.uuid == uuid
     assert isinstance(pig, mc.Entity)
     assert isinstance(pig, mc.Model)
-    assert repr(pig) == f"Entity('{uuid}')"
+    assert repr(pig) == f"Entity(uuid='{uuid}')"
     assert json.loads(FakeXhr.sent[0]["body"])["name"] == "spawn_entity"
+
+
+def test_an_entity_is_its_uuid_and_cannot_be_changed(mc: types.ModuleType) -> None:
+    uuid = "0b4e7d1c-3f2a-4c5e-9a8b-1d2e3f4a5b6c"
+    pig = mc.Entity(uuid)
+
+    assert {uuid: "pig"}[pig] == "pig"
+    assert pig in {uuid}
+    with pytest.raises(dataclasses.FrozenInstanceError):
+        pig.uuid = "other"  # type: ignore[misc]
+    assert pig.uuid == uuid
 
 
 @pytest.mark.parametrize(("status", "body", "kind", "code", "field"), [
