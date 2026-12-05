@@ -2,7 +2,7 @@
 
 Общий план — фаза S в `docs/PLAN.md` (раздел 2.17, вопросы Q19–Q24). Одно задание = один коммит. Базовый коммит планирования — `6cc5466`.
 
-**Цель.** Модуль ученика переименован в `atlantic_school` (дистрибутив PyPI `atlantic-school`, ученик пишет `import atlantic_school as mc`) и разложен по областям: `world/{blocks,entities,effects}.py`, `player.py`, потом `game/` (SDK). Бэкенд и плагин разложены так же. Ученик управляет **только своими** существами: владелец записан в `PersistentDataContainer` существа, плагин сверяет его с `owner` запроса. Первые команды существ: позиция, телепорт, имя, свечение, заморозка, «идти к» (с ожиданием в самом модуле), удалить, жив ли, свои существа рядом. Блоки McConstructor для существ. Дальше — заглушки: подсказки IDE для `atlantic_school` и подпакетов, события, SDK `game`.
+**Цель.** Модуль ученика переименован в `atlantic_school` (дистрибутив PyPI `atlantic-school`, ученик пишет `import atlantic_school as mc`) и разложен по областям: `world/{blocks,entities,effects,sound}.py`, `player.py`, потом `game/` (SDK). Бэкенд и плагин разложены так же. Ученик управляет **только своими** существами: владелец записан в `PersistentDataContainer` существа, плагин сверяет его с `owner` запроса. Первые команды существ: позиция, телепорт, имя, свечение, заморозка, «идти к» (с ожиданием в самом модуле), удалить, жив ли, свои существа рядом. Блоки McConstructor для существ. Дальше — заглушки: подсказки IDE для `atlantic_school` и подпакетов, события, SDK `game`.
 
 **После темы** начинается фаза D (`docs/PLAN_desktop_client_tasks.md`). Она ждёт служебные модули в корне пакета: `pylib/atlantic_school/_client.py`, `_errors.py`, `_checks.py`, `errors.py`, `utils.py` (с `wait`). Эта тема их не переносит.
 
@@ -152,21 +152,22 @@
 - **Проверка:** `uv run pytest`; `npm test`; проверка `web/`
 - **Коммит:** `Read subpackages of atlantic_school in the hints manifest, the IDE check and the tests`
 
-### B2. `world/` — пакет: `blocks`, `entities`, `effects`
+### B2. `world/` — пакет: `blocks`, `entities`, `effects`, `sound`
 - **Исполнитель:** sonnet
 - **Зависит от:** B1
-- **Файлы:** `pylib/atlantic_school/world.py` → `pylib/atlantic_school/world/blocks.py` (`git mv`), `pylib/atlantic_school/world/__init__.py`, `pylib/atlantic_school/world/entities.py`, `pylib/atlantic_school/world/effects.py` (новые), `pylib/atlantic_school/models.py`, `pylib/atlantic_school/__init__.py` (только docstring), `tests/test_mcide_hints.py`, `tests/test_assets.py` (путь `world.py`), `static/js/ide/mc-docs.js`, `web/src/core/ide/mc-docs.ts`, `tests/js/ide/completion.test.js`, `web/tests/core/ide/completion.test.ts` (только если сверяют порядок или модуль `Entity`)
+- **Файлы:** `pylib/atlantic_school/world.py` → `pylib/atlantic_school/world/blocks.py` (`git mv`), `pylib/atlantic_school/world/__init__.py`, `pylib/atlantic_school/world/entities.py`, `pylib/atlantic_school/world/effects.py`, `pylib/atlantic_school/world/sound.py` (новые), `pylib/atlantic_school/models.py`, `pylib/atlantic_school/__init__.py` (только docstring), `tests/test_mcide_hints.py`, `tests/test_assets.py` (путь `world.py`), `static/js/ide/mc-docs.js`, `web/src/core/ide/mc-docs.ts`, `tests/js/ide/completion.test.js`, `web/tests/core/ide/completion.test.ts` (только если сверяют порядок или модуль `Entity`)
 - **Сделать:**
   1. `world/blocks.py`: `place`, `fill`, `get_block`, `PlaceMode`, `FillMode`, `_MINECRAFT_PREFIX`; `__all__ = ["fill", "get_block", "place"]`; docstring — блоки.
   2. `world/entities.py`: `Entity` (переезжает из `models.py` без изменений; базовый `Model` — из `atlantic_school.models`), `spawn_entity`; `__all__ = ["Entity", "spawn_entity"]`; docstring — существа: создать, потом управлять только своими.
-  3. `world/effects.py`: `drop_item`, `spawn_particle`, `play_sound`; `__all__ = ["drop_item", "play_sound", "spawn_particle"]`.
-  4. `world/__init__.py`: docstring (первая строка — то, что увидит ученик в подсказке `mc.world`: блоки, существа, частицы и звуки), `from atlantic_school.world import blocks, effects, entities`, звёздочки из трёх, `__all__: list[str] = []` и `__all__ += blocks.__all__`, `entities`, `effects` — в этом порядке. Код функций и docstring-и не менять.
+  3. `world/effects.py`: `drop_item`, `spawn_particle`; `__all__ = ["drop_item", "spawn_particle"]`.
+     `world/sound.py`: `play_sound`; `__all__ = ["play_sound"]`; docstring — звуки (`play_note` добавит `docs/PLAN_sound_tasks.md`, решение Максима 2026-12-05).
+  4. `world/__init__.py`: docstring (первая строка — то, что увидит ученик в подсказке `mc.world`: блоки, существа, частицы и звуки), `from atlantic_school.world import blocks, effects, entities, sound`, звёздочки из четырёх, `__all__: list[str] = []` и `__all__ += blocks.__all__`, `entities`, `effects`, `sound` — в этом порядке. Код функций и docstring-и не менять.
   5. `models.py`: `__all__ = ["Model", "Pos"]`, docstring `Model` — «Pos, Entity» оставить.
   6. В `__init__.py` пакета `__all__` собирается как раньше (`world.__all__` уже содержит `Entity` и все функции) — проверить, что `from atlantic_school import *` даёт те же имена, что до задания.
   7. Тексты подсказок: если `mc-docs` описывают `Entity` в разделе модуля `models` — перенести на место `world`; текст модуля `world` — дополнить «существа». Тесты подсказок, где ожидание — порядок или модуль `Entity` (`"models"` → `"world"`), поправить **только** в этом; каждую правку назвать в отчёте.
 - **Готово, когда:** `sorted(atlantic_school.__all__)` совпадает со списком до задания (проверить скриптом с подделкой `js`, как фикстура `mc`); `mc.world.blocks.place is mc.place`; все проверки зелёные, число тестов то же.
 - **Проверка:** `uv run pytest`; `npm test`; проверка `web/`
-- **Коммит:** `Split atlantic_school.world into blocks, entities and effects`
+- **Коммит:** `Split atlantic_school.world into blocks, entities, effects and sound`
 
 ### B3. Сценарий: короткие и длинные имена — одно и то же
 - **Исполнитель:** haiku
@@ -176,7 +177,7 @@
   - **Имя:** `test_the_world_package_keeps_the_short_names`
   - **Подготовка:** фикстура `mc` (пакет `atlantic_school`).
   - **Действие:** `scope: dict[str, Any] = {}`; `exec("from atlantic_school import *", scope)`.
-  - **Ожидание:** `mc.world.blocks.place is mc.place`; `mc.world.entities.Entity is mc.Entity`; `mc.world.effects.play_sound is mc.world.play_sound`; `{"place", "spawn_entity", "Entity", "play_sound", "message"} <= set(scope)`; `"blocks" not in mc.__all__`.
+  - **Ожидание:** `mc.world.blocks.place is mc.place`; `mc.world.entities.Entity is mc.Entity`; `mc.world.sound.play_sound is mc.world.play_sound`; `{"place", "spawn_entity", "Entity", "play_sound", "message"} <= set(scope)`; `"blocks" not in mc.__all__`.
 - **Готово, когда:** тест проходит.
 - **Проверка:** `uv run pytest tests/test_pylib_client.py::test_the_world_package_keeps_the_short_names -v`
 - **Коммит:** `Test that the world subpackages keep the short names`
