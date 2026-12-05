@@ -286,6 +286,34 @@ export interface components {
             username: string;
         };
         /**
+         * ClearEffects
+         * @description Take every potion effect, or one of them, off the caller.
+         */
+        ClearEffects: {
+            args: components["schemas"]["ClearEffectsArgs"];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            name: "clear_effects";
+            /**
+             * Type
+             * @constant
+             */
+            type: "player";
+        };
+        /**
+         * ClearEffectsArgs
+         * @description Arguments for taking potion effects off the caller (``player.clear_effects``).
+         *
+         *     Attributes:
+         *         effect: Only this effect, for example ``speed``; all if None.
+         */
+        ClearEffectsArgs: {
+            /** Effect */
+            effect?: string | null;
+        };
+        /**
          * ClearInventory
          * @description Take every item, or one kind of item, out of the caller's inventory.
          */
@@ -387,6 +415,45 @@ export interface components {
             z: number;
         };
         /**
+         * Effect
+         * @description Put a potion effect on the caller.
+         */
+        Effect: {
+            args: components["schemas"]["EffectArgs"];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            name: "effect";
+            /**
+             * Type
+             * @constant
+             */
+            type: "player";
+        };
+        /**
+         * EffectArgs
+         * @description Arguments for putting a potion effect on the caller (``player.effect``).
+         *
+         *     Like ``/effect give``. The omens (``FORBIDDEN_EFFECTS`` of the plugin) are refused.
+         *
+         *     Attributes:
+         *         effect: Effect id, for example ``speed``.
+         *         seconds: How long, from 1 to ``MAX_EFFECT_SECONDS``.
+         *         level: From 1 to ``MAX_EFFECT_LEVEL``; 1 is the effect as a potion gives it.
+         */
+        EffectArgs: {
+            /** Effect */
+            effect: string;
+            /**
+             * Level
+             * @default 1
+             */
+            level: number;
+            /** Seconds */
+            seconds: number;
+        };
+        /**
          * ErrorData
          * @description Details of an error, for the program rather than the person.
          *
@@ -396,7 +463,7 @@ export interface components {
          */
         ErrorData: {
             /** Code */
-            code?: ("bad_request" | "unauthorized" | "unknown_action" | "unknown_block" | "unknown_entity" | "unknown_item" | "forbidden_item" | "unknown_particle" | "unknown_sound" | "world_not_found" | "out_of_world" | "player_not_found" | "too_many_blocks" | "out_of_workspace" | "queue_full" | "internal_error" | "username_taken" | "nick_taken" | "taken" | "too_many_requests" | "too_many_attempts" | "project_error" | "project_not_found" | "name_taken" | "too_many_projects" | "project_changed" | "wrong_format" | "not_a_number" | "not_a_text" | "invalid_argument" | "signed_out" | "unavailable") | null;
+            code?: ("bad_request" | "unauthorized" | "unknown_action" | "unknown_block" | "unknown_entity" | "unknown_item" | "forbidden_item" | "unknown_particle" | "unknown_sound" | "unknown_effect" | "forbidden_effect" | "world_not_found" | "out_of_world" | "player_not_found" | "too_many_blocks" | "out_of_workspace" | "queue_full" | "internal_error" | "username_taken" | "nick_taken" | "taken" | "too_many_requests" | "too_many_attempts" | "project_error" | "project_not_found" | "name_taken" | "too_many_projects" | "project_changed" | "wrong_format" | "not_a_number" | "not_a_text" | "invalid_argument" | "signed_out" | "unavailable") | null;
             /** Errors */
             errors?: components["schemas"]["ValidationIssue"][] | null;
         };
@@ -1464,7 +1531,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": (components["schemas"]["Place"] | components["schemas"]["Fill"] | components["schemas"]["GetBlock"] | components["schemas"]["SpawnEntity"] | components["schemas"]["DropItem"] | components["schemas"]["SpawnParticle"] | components["schemas"]["PlaySound"]) | (components["schemas"]["Position"] | components["schemas"]["Teleport"] | components["schemas"]["Message"] | components["schemas"]["SetTime"] | components["schemas"]["SetWeather"] | components["schemas"]["Give"] | components["schemas"]["ClearInventory"] | components["schemas"]["GetInventory"] | components["schemas"]["GetXp"] | components["schemas"]["AddXp"]);
+                "application/json": (components["schemas"]["Place"] | components["schemas"]["Fill"] | components["schemas"]["GetBlock"] | components["schemas"]["SpawnEntity"] | components["schemas"]["DropItem"] | components["schemas"]["SpawnParticle"] | components["schemas"]["PlaySound"]) | (components["schemas"]["Position"] | components["schemas"]["Teleport"] | components["schemas"]["Message"] | components["schemas"]["SetTime"] | components["schemas"]["SetWeather"] | components["schemas"]["Give"] | components["schemas"]["ClearInventory"] | components["schemas"]["GetInventory"] | components["schemas"]["GetXp"] | components["schemas"]["AddXp"] | components["schemas"]["Effect"] | components["schemas"]["ClearEffects"]);
             };
         };
         responses: {

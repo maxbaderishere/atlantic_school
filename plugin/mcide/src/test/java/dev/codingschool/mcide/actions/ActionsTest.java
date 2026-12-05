@@ -8,7 +8,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import dev.codingschool.mcide.actions.player.PlayerAddXpAction;
+import dev.codingschool.mcide.actions.player.PlayerClearEffectsAction;
 import dev.codingschool.mcide.actions.player.PlayerClearInventoryAction;
+import dev.codingschool.mcide.actions.player.PlayerEffectAction;
 import dev.codingschool.mcide.actions.player.PlayerGetInventoryAction;
 import dev.codingschool.mcide.actions.player.PlayerGetXpAction;
 import dev.codingschool.mcide.actions.player.PlayerGiveAction;
@@ -461,6 +463,71 @@ class ActionsTest {
                 failure(new PlayerAddXpAction(100), args("{\"player\": \"Steve\", \"levels\": 101}")));
         assertEquals(ErrorCode.BAD_REQUEST,
                 failure(new PlayerAddXpAction(100), args("{\"player\": \"Steve\", \"levels\": -101}")));
+    }
+
+    private static Effects effects() {
+        return new Effects(Set.of(NamespacedKey.minecraft("bad_omen")), 300, 5);
+    }
+
+    @Test
+    void effectPutsThePotionEffectOnForItsSecondsAndLevel() throws ActionException {
+        PlayerMock steve = server.addPlayer("Steve");
+
+        JsonObject result = run(new PlayerEffectAction(effects()),
+                args("{\"player\": \"Steve\", \"effect\": \"Speed\", \"seconds\": 30, \"level\": 2}"));
+
+        assertEquals("minecraft:speed", result.get("effect").getAsString());
+        var speed = steve.getPotionEffect(org.bukkit.potion.PotionEffectType.SPEED);
+        assertEquals(600, speed.getDuration());
+        assertEquals(1, speed.getAmplifier());
+    }
+
+    @Test
+    void effectRefusesUnknownAndForbiddenEffectsAndWrongSecondsOrLevel() {
+        server.addPlayer("Steve");
+        PlayerEffectAction effect = new PlayerEffectAction(effects());
+
+        assertEquals(ErrorCode.UNKNOWN_EFFECT,
+                failure(effect, args("{\"player\": \"Steve\", \"effect\": \"sped\", \"seconds\": 5}")));
+        assertEquals(ErrorCode.FORBIDDEN_EFFECT,
+                failure(effect, args("{\"player\": \"Steve\", \"effect\": \"bad_omen\", \"seconds\": 5}")));
+        assertEquals(ErrorCode.BAD_REQUEST,
+                failure(effect, args("{\"player\": \"Steve\", \"effect\": \"speed\", \"seconds\": 301}")));
+        assertEquals(ErrorCode.BAD_REQUEST,
+                failure(effect, args("{\"player\": \"Steve\", \"effect\": \"speed\", \"seconds\": 5, \"level\": 6}")));
+    }
+
+    @Test
+    void clearEffectsTakesOneEffectOffOrAll() throws ActionException {
+        PlayerMock steve = server.addPlayer("Steve");
+        PlayerEffectAction effect = new PlayerEffectAction(effects());
+        run(effect, args("{\"player\": \"Steve\", \"effect\": \"speed\", \"seconds\": 30}"));
+        run(effect, args("{\"player\": \"Steve\", \"effect\": \"levitation\", \"seconds\": 30}"));
+        run(effect, args("{\"player\": \"Steve\", \"effect\": \"glowing\", \"seconds\": 30}"));
+
+        JsonObject result = run(new PlayerClearEffectsAction(), args("{\"player\": \"Steve\", \"effect\": \"levitation\"}"));
+
+        assertEquals(1, result.get("removed").getAsInt());
+        assertFalse(steve.hasPotionEffect(org.bukkit.potion.PotionEffectType.LEVITATION));
+        assertTrue(steve.hasPotionEffect(org.bukkit.potion.PotionEffectType.SPEED));
+
+        result = run(new PlayerClearEffectsAction(), args("{\"player\": \"Steve\"}"));
+
+        assertEquals(2, result.get("removed").getAsInt());
+        assertTrue(steve.getActivePotionEffects().isEmpty());
+        assertEquals(ErrorCode.UNKNOWN_EFFECT,
+                failure(new PlayerClearEffectsAction(), args("{\"player\": \"Steve\", \"effect\": \"sped\"}")));
+    }
+
+    @Test
+    void everyEffectOfTheStudentsListIsKnownAndAllowed() throws Exception {
+        java.util.List<String> ids = idsIn("effects.js");
+        assertFalse(ids.isEmpty());
+        Set<NamespacedKey> forbidden = Set.of(
+                NamespacedKey.minecraft("bad_omen"), NamespacedKey.minecraft("raid_omen"), NamespacedKey.minecraft("trial_omen"));
+        for (String id : ids) {
+            assertFalse(forbidden.contains(Effects.parse(id).getKey()), id);  // parse throws for an unknown effect
+        }
     }
 
     @Test

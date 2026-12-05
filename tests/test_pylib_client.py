@@ -297,6 +297,33 @@ def test_get_xp_returns_the_level_and_add_xp_sends_whole_levels(mc: types.Module
     assert json.loads(FakeXhr.sent[1]["body"]) == {"type": "player", "name": "add_xp", "args": {"levels": 2}}
 
 
+def test_effect_sends_whole_seconds_and_level(mc: types.ModuleType) -> None:
+    FakeXhr.script = [("/api/execute", 200, ok({}), {})]
+
+    mc.effect("speed", 30.5)
+
+    assert json.loads(FakeXhr.sent[0]["body"])["args"] == {"effect": "speed", "seconds": 30, "level": 1}
+
+
+def test_clear_effects_sends_the_effect_and_returns_how_many_went(mc: types.ModuleType) -> None:
+    FakeXhr.script = [
+        ("/api/execute", 200, ok({"player": "Steve", "removed": 2}), {}),
+        ("/api/execute", 200, ok({"player": "Steve", "removed": 1}), {}),
+    ]
+
+    assert mc.clear_effects() == 2
+    assert mc.clear_effects("levitation") == 1
+    assert [json.loads(sent["body"])["args"] for sent in FakeXhr.sent] == [{}, {"effect": "levitation"}]
+
+
+def test_a_forbidden_effect_is_a_forbidden_effect_error(mc: types.ModuleType) -> None:
+    FakeXhr.script = [("/api/execute", 400, {"ok": False, "error": "Effect 'bad_omen' cannot be given by code",
+                                              "data": {"code": "forbidden_effect"}}, {})]
+
+    with pytest.raises(mc.errors.ForbiddenEffectError):
+        mc.effect("bad_omen", 10)
+
+
 def test_get_block_returns_the_short_id(mc: types.ModuleType) -> None:
     FakeXhr.script = [
         ("/api/execute", 200, ok({"block": "minecraft:grass_block"}), {}),

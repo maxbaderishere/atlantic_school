@@ -22,6 +22,8 @@ PluginErrorCode = Literal[
     "forbidden_item",
     "unknown_particle",
     "unknown_sound",
+    "unknown_effect",
+    "forbidden_effect",
     "world_not_found",
     "out_of_world",
     "player_not_found",

@@ -107,5 +107,19 @@
     "summary": "player.add_xp: добавить уровни опыта",
     "description": "Как /xp add ... levels. levels от -MAX_XP_LEVELS до MAX_XP_LEVELS (100); отрицательное отнимает, ниже 0 уровень не опускается. В ответе level — новый уровень.",
     "value": {"type": "player", "name": "add_xp", "args": {"levels": 5}}
+  },
+  "player.effect": {
+    "summary": "player.effect: эффект зелья",
+    "description": "Как /effect give. seconds от 1 до MAX_EFFECT_SECONDS (300), level от 1 до MAX_EFFECT_LEVEL (5), по умолчанию 1. Неизвестный эффект — unknown_effect; знамения (bad_omen, raid_omen, trial_omen) нельзя: forbidden_effect.",
+    "value": {"type": "player", "name": "effect", "args": {"effect": "speed", "seconds": 30, "level": 2}}
+  },
+  "player.clear_effects": {
+    "summary": "player.clear_effects: снять все эффекты",
+    "description": "Как /effect clear. С effect — только этот эффект. В ответе removed — сколько эффектов снято.",
+    "value": {"type": "player", "name": "clear_effects", "args": {}}
+  },
+  "player.clear_effects.effect": {
+    "summary": "player.clear_effects: снять один эффект",
+    "value": {"type": "player", "name": "clear_effects", "args": {"effect": "levitation"}}
   }
 }

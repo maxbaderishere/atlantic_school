@@ -267,6 +267,29 @@ describe("programs from blocks send the right commands", { skip: SKIP }, () => {
     ]);
   });
 
+  test("an effect for some seconds, all effects off, then a forbidden one explained at its block", () => {
+    const effect = (id, blockId) => ({
+      type: "mc_add_effect",
+      id: blockId,
+      inputs: { EFFECT: plug({ type: "text", fields: { TEXT: id } }), SECONDS: shadowNumber(10.5), LEVEL: shadowNumber(2) },
+    });
+    const ok = runBlocks([effect("speed", "fast"), { type: "mc_clear_effects" }], {
+      "player.clear_effects": { data: { player: "Steve", removed: 1 } },
+    });
+    assert.equal(ok.error, null);
+    assert.deepEqual(ok.requests, [
+      { type: "player", name: "effect", args: { effect: "speed", seconds: 10, level: 2 } },
+      { type: "player", name: "clear_effects", args: {} },
+    ]);
+
+    const result = runBlocks([effect("bad_omen", "omen")], {
+      "player.effect": { status: 400, error: "Effect 'bad_omen' cannot be given by code", code: "forbidden_effect" },
+    });
+    assert.equal(result.error.type, "ForbiddenEffectError");
+    assert.equal(result.blockId, "omen");
+    assert.match(result.message, /нельзя наложить кодом/);
+  });
+
   test("my weather, then the world's weather again", () => {
     const { requests, error } = runBlocks([
       { type: "mc_set_weather", fields: { WEATHER: "rain" } },

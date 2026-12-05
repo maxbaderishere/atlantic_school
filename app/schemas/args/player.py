@@ -128,3 +128,29 @@ class AddXpArgs(BasePlayerArg):
     """
 
     levels: int = Field(ge=-limits.max_xp_levels, le=limits.max_xp_levels)
+
+
+class EffectArgs(BasePlayerArg):
+    """Arguments for putting a potion effect on the caller (``player.effect``).
+
+    Like ``/effect give``. The omens (``FORBIDDEN_EFFECTS`` of the plugin) are refused.
+
+    Attributes:
+        effect: Effect id, for example ``speed``.
+        seconds: How long, from 1 to ``MAX_EFFECT_SECONDS``.
+        level: From 1 to ``MAX_EFFECT_LEVEL``; 1 is the effect as a potion gives it.
+    """
+
+    effect: str = Field(min_length=1)
+    seconds: int = Field(ge=1, le=limits.max_effect_seconds)
+    level: int = Field(default=1, ge=1, le=limits.max_effect_level)
+
+
+class ClearEffectsArgs(BasePlayerArg):
+    """Arguments for taking potion effects off the caller (``player.clear_effects``).
+
+    Attributes:
+        effect: Only this effect, for example ``speed``; all if None.
+    """
+
+    effect: str | None = Field(default=None, min_length=1)

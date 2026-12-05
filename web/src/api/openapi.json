@@ -102,6 +102,51 @@
         "title": "Body_login_api_auth_login_post",
         "type": "object"
       },
+      "ClearEffects": {
+        "description": "Take every potion effect, or one of them, off the caller.",
+        "properties": {
+          "args": {
+            "$ref": "#/components/schemas/ClearEffectsArgs"
+          },
+          "name": {
+            "const": "clear_effects",
+            "title": "Name",
+            "type": "string"
+          },
+          "type": {
+            "const": "player",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "name",
+          "args"
+        ],
+        "title": "ClearEffects",
+        "type": "object"
+      },
+      "ClearEffectsArgs": {
+        "additionalProperties": false,
+        "description": "Arguments for taking potion effects off the caller (``player.clear_effects``).\n\nAttributes:\n    effect: Only this effect, for example ``speed``; all if None.",
+        "properties": {
+          "effect": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Effect"
+          }
+        },
+        "title": "ClearEffectsArgs",
+        "type": "object"
+      },
       "ClearInventory": {
         "description": "Take every item, or one kind of item, out of the caller's inventory.",
         "properties": {
@@ -252,6 +297,61 @@
         "title": "DropItemArgs",
         "type": "object"
       },
+      "Effect": {
+        "description": "Put a potion effect on the caller.",
+        "properties": {
+          "args": {
+            "$ref": "#/components/schemas/EffectArgs"
+          },
+          "name": {
+            "const": "effect",
+            "title": "Name",
+            "type": "string"
+          },
+          "type": {
+            "const": "player",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "name",
+          "args"
+        ],
+        "title": "Effect",
+        "type": "object"
+      },
+      "EffectArgs": {
+        "additionalProperties": false,
+        "description": "Arguments for putting a potion effect on the caller (``player.effect``).\n\nLike ``/effect give``. The omens (``FORBIDDEN_EFFECTS`` of the plugin) are refused.\n\nAttributes:\n    effect: Effect id, for example ``speed``.\n    seconds: How long, from 1 to ``MAX_EFFECT_SECONDS``.\n    level: From 1 to ``MAX_EFFECT_LEVEL``; 1 is the effect as a potion gives it.",
+        "properties": {
+          "effect": {
+            "minLength": 1,
+            "title": "Effect",
+            "type": "string"
+          },
+          "level": {
+            "default": 1,
+            "maximum": 5.0,
+            "minimum": 1.0,
+            "title": "Level",
+            "type": "integer"
+          },
+          "seconds": {
+            "maximum": 300.0,
+            "minimum": 1.0,
+            "title": "Seconds",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "effect",
+          "seconds"
+        ],
+        "title": "EffectArgs",
+        "type": "object"
+      },
       "ErrorData": {
         "description": "Details of an error, for the program rather than the person.\n\nAttributes:\n    code: Why, when the error has a code.\n    errors: The wrong fields of a 422 answer.",
         "properties": {
@@ -268,6 +368,8 @@
                   "forbidden_item",
                   "unknown_particle",
                   "unknown_sound",
+                  "unknown_effect",
+                  "forbidden_effect",
                   "world_not_found",
                   "out_of_world",
                   "player_not_found",
@@ -1832,6 +1934,25 @@
                     "type": "player"
                   }
                 },
+                "player.clear_effects": {
+                  "description": "Как /effect clear. С effect — только этот эффект. В ответе removed — сколько эффектов снято.",
+                  "summary": "player.clear_effects: снять все эффекты",
+                  "value": {
+                    "args": {},
+                    "name": "clear_effects",
+                    "type": "player"
+                  }
+                },
+                "player.clear_effects.effect": {
+                  "summary": "player.clear_effects: снять один эффект",
+                  "value": {
+                    "args": {
+                      "effect": "levitation"
+                    },
+                    "name": "clear_effects",
+                    "type": "player"
+                  }
+                },
                 "player.clear_inventory": {
                   "description": "Как /clear: убирает всё, включая броню и вторую руку. С item — только этот предмет. В ответе removed — сколько предметов убрано.",
                   "summary": "player.clear_inventory: очистить мой инвентарь",
@@ -1848,6 +1969,19 @@
                       "item": "dirt"
                     },
                     "name": "clear_inventory",
+                    "type": "player"
+                  }
+                },
+                "player.effect": {
+                  "description": "Как /effect give. seconds от 1 до MAX_EFFECT_SECONDS (300), level от 1 до MAX_EFFECT_LEVEL (5), по умолчанию 1. Неизвестный эффект — unknown_effect; знамения (bad_omen, raid_omen, trial_omen) нельзя: forbidden_effect.",
+                  "summary": "player.effect: эффект зелья",
+                  "value": {
+                    "args": {
+                      "effect": "speed",
+                      "level": 2,
+                      "seconds": 30
+                    },
+                    "name": "effect",
                     "type": "player"
                   }
                 },
@@ -2153,7 +2287,9 @@
                     "discriminator": {
                       "mapping": {
                         "add_xp": "#/components/schemas/AddXp",
+                        "clear_effects": "#/components/schemas/ClearEffects",
                         "clear_inventory": "#/components/schemas/ClearInventory",
+                        "effect": "#/components/schemas/Effect",
                         "get_inventory": "#/components/schemas/GetInventory",
                         "get_xp": "#/components/schemas/GetXp",
                         "give": "#/components/schemas/Give",
@@ -2195,6 +2331,12 @@
                       },
                       {
                         "$ref": "#/components/schemas/AddXp"
+                      },
+                      {
+                        "$ref": "#/components/schemas/Effect"
+                      },
+                      {
+                        "$ref": "#/components/schemas/ClearEffects"
                       }
                     ]
                   }

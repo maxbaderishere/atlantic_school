@@ -12,6 +12,7 @@ is internal (``mc._errors.MCError``, by code) and is turned into one of these at
 """
 
 __all__ = [
+    "ForbiddenEffectError",
     "ForbiddenItemError",
     "MinecraftError",
     "NotFoundError",
@@ -23,6 +24,7 @@ __all__ = [
     "UnknownEntityError",
     "UnknownItemError",
     "UnknownParticleError",
+    "UnknownEffectError",
     "UnknownSoundError",
     "WrongTypeError",
     "WrongValueError",
@@ -82,6 +84,16 @@ class UnknownParticleError(WrongValueError):
 class UnknownSoundError(WrongValueError):
     """There is no sound with this id, such as ``"cat"`` instead of ``"entity.cat.ambient"``.
     Code: ``"unknown_sound"``.
+    """
+
+
+class UnknownEffectError(WrongValueError):
+    """There is no potion effect with this id, such as ``"sped"``. Code: ``"unknown_effect"``."""
+
+
+class ForbiddenEffectError(WrongValueError):
+    """Code may not put this effect on you: the omens, which start raids and trials.
+    Code: ``"forbidden_effect"``.
     """
 
 

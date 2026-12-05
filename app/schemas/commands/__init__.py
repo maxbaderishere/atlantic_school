@@ -6,7 +6,9 @@ from pydantic import Discriminator
 
 from app.schemas.commands.player import (
     AddXp,
+    ClearEffects,
     ClearInventory,
+    Effect,
     GetInventory,
     GetXp,
     Give,
@@ -21,7 +23,7 @@ from app.schemas.commands.world import DropItem, Fill, GetBlock, Place, PlaySoun
 WorldCommand = Annotated[Union[Place, Fill, GetBlock, SpawnEntity, DropItem, SpawnParticle, PlaySound], Discriminator("name")]  # noqa: UP007
 """Any world command, told apart by its ``name``."""
 
-PlayerCommand = Annotated[Union[Position, Teleport, Message, SetTime, SetWeather, Give, ClearInventory, GetInventory, GetXp, AddXp], Discriminator("name")]  # noqa: UP007
+PlayerCommand = Annotated[Union[Position, Teleport, Message, SetTime, SetWeather, Give, ClearInventory, GetInventory, GetXp, AddXp, Effect, ClearEffects], Discriminator("name")]  # noqa: UP007
 """Any player command, told apart by its ``name``."""
 
 AnyCommand = Annotated[Union[WorldCommand, PlayerCommand], Discriminator("type")]  # noqa: UP007

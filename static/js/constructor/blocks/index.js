@@ -19,6 +19,9 @@ export { default as removeItem } from "./player/remove-item.js";
 export { default as itemCount } from "./player/item-count.js";
 export { default as xpLevel } from "./player/xp-level.js";
 export { default as addXp } from "./player/add-xp.js";
+export { default as addEffect } from "./player/add-effect.js";
+export { default as effect } from "./player/effect.js";
+export { default as clearEffects } from "./player/clear-effects.js";
 
 export { default as place } from "./world/place.js";
 export { default as fill } from "./world/fill.js";

@@ -34,6 +34,8 @@ _CLIENT_ERROR_STATUS = {
     "forbidden_item": status.HTTP_400_BAD_REQUEST,
     "unknown_particle": status.HTTP_400_BAD_REQUEST,
     "unknown_sound": status.HTTP_400_BAD_REQUEST,
+    "unknown_effect": status.HTTP_400_BAD_REQUEST,
+    "forbidden_effect": status.HTTP_400_BAD_REQUEST,
     "out_of_world": status.HTTP_400_BAD_REQUEST,
     "too_many_blocks": status.HTTP_400_BAD_REQUEST,
     "out_of_workspace": status.HTTP_400_BAD_REQUEST,

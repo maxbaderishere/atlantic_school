@@ -63,6 +63,9 @@ API должно использовать этот же токен.
 | `max-item-count` | `64` | сколько предметов `player.give` и `world.drop_item` выдают за один запрос |
 | `max-particles` | `100` | сколько частиц `world.spawn_particle` показывает за один запрос |
 | `max-xp-levels` | `100` | сколько уровней опыта `player.add_xp` добавляет или отнимает за один запрос |
+| `max-effect-seconds` | `300` | самый долгий эффект `player.effect`, в секундах |
+| `max-effect-level` | `5` | самый высокий уровень эффекта `player.effect` |
+| `forbidden-effects` | `[bad_omen, raid_omen, trial_omen]` | какие эффекты `player.effect` не накладывает: они запускают рейды и испытания для всех вокруг |
 | `forbidden-items` | командные и служебные блоки, порталы, бедрок… (см. `config.yml`) | какие предметы код не выдаёт; яйца призыва запрещены всегда |
 | `max-queue-size` | `8` | сколько запросов одного ученика могут ждать или выполняться одновременно |
 | `max-blocks-per-tick` | `4096` | сколько блоков все задания вместе читают или меняют за тик |
@@ -70,7 +73,7 @@ API должно использовать этот же токен.
 
 У каждого ключа есть переменная окружения, и она важнее файла: `PLUGIN_HOST`, `PLUGIN_PORT`,
 `PLUGIN_TOKEN`, `MAX_FILL_BLOCKS`, `MAX_MESSAGE_LENGTH`, `MAX_ENTITY_NAME_LENGTH`,
-`FORBIDDEN_ENTITIES` (через запятую, `none` — разрешить всех), `MAX_ITEM_COUNT`, `MAX_PARTICLES`, `MAX_XP_LEVELS`, `FORBIDDEN_ITEMS`
+`FORBIDDEN_ENTITIES` (через запятую, `none` — разрешить всех), `MAX_ITEM_COUNT`, `MAX_PARTICLES`, `MAX_XP_LEVELS`, `MAX_EFFECT_SECONDS`, `MAX_EFFECT_LEVEL`, `FORBIDDEN_EFFECTS` (через запятую, `none` — разрешить все), `FORBIDDEN_ITEMS`
 (через запятую, `none` — разрешить все; заменяет весь список по умолчанию), `MAX_QUEUE_SIZE`, `MAX_BLOCKS_PER_TICK`,
 `BLOCKS_PER_TURN`. **Лимиты удобнее менять в `.env`**:
 `docker-compose.yml` передаёт их и плагину, и API, поэтому API проверяет те же значения и отвечает
@@ -419,6 +422,37 @@ API должно использовать этот же токен.
 {"player": "Steve", "level": 12}
 ```
 
+### `player.effect` — эффект зелья
+
+| Аргумент | Тип | Обязательный | Описание |
+|---|---|---|---|
+| `player` | str | да | точный ник игрока, который сейчас на сервере (ставит API) |
+| `effect` | str | да | id эффекта: `speed`, `jump_boost`, `minecraft:night_vision`… |
+| `seconds` | int | да | сколько секунд, от 1 до `MAX_EFFECT_SECONDS` (300) |
+| `level` | int | нет | от 1 до `MAX_EFFECT_LEVEL` (5); по умолчанию 1 — как от обычного зелья |
+
+Как `/effect give`. Неизвестный id — `unknown_effect`, эффект из `forbidden-effects` (знамения) —
+`forbidden_effect`.
+
+Ответ:
+```json
+{"player": "Steve", "effect": "minecraft:speed", "seconds": 30, "level": 2}
+```
+
+### `player.clear_effects` — снять эффекты
+
+| Аргумент | Тип | Обязательный | Описание |
+|---|---|---|---|
+| `player` | str | да | точный ник игрока, который сейчас на сервере (ставит API) |
+| `effect` | str | нет | только этот эффект; без него — все |
+
+Как `/effect clear`. Снимать можно любые эффекты. Неизвестный id — `unknown_effect`.
+
+Ответ:
+```json
+{"player": "Steve", "removed": 2}
+```
+
 ## Инспектор блоков
 
 Игрок кликает **правой кнопкой пустой рукой** по блоку, и над хотбаром появляется строка, например
@@ -619,7 +653,6 @@ audit.record(new AuditEntry(clock.instant(), "classroom", AuditEntry.Party.of(se
 | `player.get_health` / `player.set_health` | `player`, `health`: 0–20 | `getHealth()` / `setHealth()` | `{"health": 20.0}` |
 | `player.set_food` | `player`, `food`: 0–20 | `setFoodLevel()` | — |
 | `player.set_gamemode` | `player`, `gamemode`: `survival` \| `creative` \| `adventure` \| `spectator` | `setGameMode(GameMode)` | — |
-| `player.effect` | `player`, `effect`: `speed`, `jump_boost`, …, `seconds`, `level` | `addPotionEffect(PotionEffect)` | — |
 | `player.target_block` | `player`, `distance`: int | `Player.getTargetBlockExact(distance)` | блок, на который смотрит игрок, или `null` |
 
 ### Сервер (`server.*`)

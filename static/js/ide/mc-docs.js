@@ -29,6 +29,8 @@ export const MC_DOCS = Object.freeze({
     UnknownItemError: { summary: "Такого предмета нет или его нельзя взять в руки, как воду. Проверь название, например \"diamond\"." },
     UnknownParticleError: { summary: "Таких частиц нет или им нужен цвет или блок, как \"dust\". Проверь название, например \"heart\"." },
     UnknownSoundError: { summary: "Такого звука нет. Звуки пишутся с точками, например \"entity.cat.ambient\"." },
+    UnknownEffectError: { summary: "Такого эффекта нет. Проверь название, например \"speed\"." },
+    ForbiddenEffectError: { summary: "Этот эффект нельзя наложить кодом: знамения запускают рейды и испытания." },
     ForbiddenItemError: { summary: "Этот предмет нельзя получить кодом: командные блоки, порталы, яйца призыва." },
     OutOfWorldError: { summary: "Координаты за границей: выше или ниже мира или не на твоём участке." },
     NotFoundError: { summary: "Мир или игрок не найден: опечатка в названии мира или игрок вышел из игры." },
@@ -80,6 +82,18 @@ export const MC_DOCS = Object.freeze({
     add_xp: {
       summary: "Добавляет тебе уровни опыта, как /xp add. Отрицательное число отнимает, ниже 0 уровень не опустится.",
       params: { levels: "сколько уровней, от -100 до 100" },
+    },
+    effect: {
+      summary: "Накладывает на тебя эффект зелья, как /effect give: скорость, прыгучесть, ночное зрение…",
+      params: {
+        effect: "какой эффект, например \"speed\", \"jump_boost\" или \"night_vision\"",
+        seconds: "сколько секунд, от 1 до 300",
+        level: "уровень от 1 до 5; 1 — как от обычного зелья",
+      },
+    },
+    clear_effects: {
+      summary: "Снимает с тебя эффекты зелий: все или только один. Возвращает, сколько снято.",
+      params: { effect: "какой эффект снять, например \"levitation\"; без него — все" },
     },
     give: {
       summary: "Кладёт предметы тебе в инвентарь, что не влезло — падает под ноги. Командные блоки, порталы и яйца призыва нельзя.",
@@ -163,6 +177,8 @@ export const MC_DOCS = Object.freeze({
     UnknownItemError: { summary: "Esse item não existe ou não dá para segurar, como a água. Confira o nome, por exemplo \"diamond\"." },
     UnknownParticleError: { summary: "Essas partículas não existem ou precisam de cor ou bloco, como \"dust\". Confira o nome, por exemplo \"heart\"." },
     UnknownSoundError: { summary: "Esse som não existe. Os sons têm pontos, por exemplo \"entity.cat.ambient\"." },
+    UnknownEffectError: { summary: "Esse efeito não existe. Confira o nome, por exemplo \"speed\"." },
+    ForbiddenEffectError: { summary: "Esse efeito não pode ser dado por código: os presságios começam invasões e desafios." },
     ForbiddenItemError: { summary: "Esse item não pode ser obtido por código: blocos de comando, portais, ovos de geração." },
     OutOfWorldError: { summary: "Coordenadas fora do limite: acima ou abaixo do mundo, ou fora do seu terreno." },
     NotFoundError: { summary: "Mundo ou jogador não encontrado: erro no nome do mundo ou o jogador saiu do jogo." },
@@ -214,6 +230,18 @@ export const MC_DOCS = Object.freeze({
     add_xp: {
       summary: "Dá níveis de experiência para você, como /xp add. Um número negativo tira; o nível não fica abaixo de 0.",
       params: { levels: "quantos níveis, de -100 a 100" },
+    },
+    effect: {
+      summary: "Põe em você um efeito de poção, como /effect give: velocidade, super pulo, visão noturna…",
+      params: {
+        effect: "que efeito, por exemplo \"speed\", \"jump_boost\" ou \"night_vision\"",
+        seconds: "quantos segundos, de 1 a 300",
+        level: "nível de 1 a 5; 1 é como numa poção comum",
+      },
+    },
+    clear_effects: {
+      summary: "Tira de você os efeitos de poção: todos ou só um. Devolve quantos foram tirados.",
+      params: { effect: "que efeito tirar, por exemplo \"levitation\"; sem ele, todos" },
     },
     give: {
       summary: "Coloca itens no seu inventário; o que não couber cai aos seus pés. Blocos de comando, portais e ovos de geração não.",

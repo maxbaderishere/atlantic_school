@@ -22,6 +22,10 @@ public enum ErrorCode {
     UNKNOWN_PARTICLE,
     /** The sound id cannot be parsed. */
     UNKNOWN_SOUND,
+    /** The potion effect id cannot be parsed. */
+    UNKNOWN_EFFECT,
+    /** The potion effect may not be put on a player by code ({@code FORBIDDEN_EFFECTS}). */
+    FORBIDDEN_EFFECT,
     /** No world with this name. */
     WORLD_NOT_FOUND,
     /** The y coordinate is outside the world's height limits. */

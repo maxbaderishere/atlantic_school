@@ -174,7 +174,7 @@
   опускается; по модулю до `MAX_XP_LEVELS`, например 100. Плагин `giveExpLevels`.
 - Блоки «Игрок»: «мой уровень опыта» (значение) и «добавить ⟨N⟩ уровней опыта».
 
-### 3.9 `player.effect` — эффект зелья
+### 3.9 ✅ `player.effect` — эффект зелья
 - Args: `effect: str`, `seconds: int` (1–`MAX_EFFECT_SECONDS`, например 300),
   `level: int = 1` (1–`MAX_EFFECT_LEVEL`, например 5).
 - Плагин: `Registry.MOB_EFFECT`, `addPotionEffect(new PotionEffect(type, seconds * 20, level - 1))`.
@@ -206,7 +206,7 @@
 8. ✅ `player.clear_inventory` + блоки «очистить мой инвентарь», «убрать из инвентаря все ⟨предмет⟩» (2026-12-05).
 9. ✅ `player.get_inventory` + блок «сколько у меня ⟨предмет⟩» (2026-12-05).
 10. ✅ `player.get_xp`, `player.add_xp` + блоки «мой уровень опыта», «добавить мне N уровней опыта» (2026-12-05).
-11. ⬜ `player.effect`, `player.clear_effects` + блоки.
+11. ✅ `player.effect`, `player.clear_effects` + блоки «эффект ⟨скорость ▼⟩ на N сек. уровень M», «снять с меня все эффекты», список `shared/effects.js`; код `forbidden_effect` для знамений (2026-12-05).
 12. ✅ `world.spawn_particle` + блоки «частицы ⟨сердечки ▼⟩ ×N в x y z» и список частиц (2026-12-05).
     Тест плагина проверяет, что каждую частицу из `shared/particles.js` можно показать.
 12a. ✅ `world.play_sound` (просьба Максима 2026-12-05, в исходном плане не было) + блок «звук ⟨мяу ▼⟩ тон N в x y z»

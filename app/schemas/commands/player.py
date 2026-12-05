@@ -4,7 +4,9 @@ from typing import Literal
 
 from app.schemas.args.player import (
     AddXpArgs,
+    ClearEffectsArgs,
     ClearInventoryArgs,
+    EffectArgs,
     GetInventoryArgs,
     GetXpArgs,
     GiveArgs,
@@ -95,3 +97,17 @@ class AddXp(BasePlayerCommand):
 
     name: Literal["add_xp"]
     args: AddXpArgs
+
+
+class Effect(BasePlayerCommand):
+    """Put a potion effect on the caller."""
+
+    name: Literal["effect"]
+    args: EffectArgs
+
+
+class ClearEffects(BasePlayerCommand):
+    """Take every potion effect, or one of them, off the caller."""
+
+    name: Literal["clear_effects"]
+    args: ClearEffectsArgs

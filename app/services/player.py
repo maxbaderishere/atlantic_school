@@ -5,7 +5,9 @@ from app.schemas.commands import PlayerCommand
 from app.schemas.commands.base import CommandResult
 from app.schemas.commands.player import (
     AddXp,
+    ClearEffects,
     ClearInventory,
+    Effect,
     GetInventory,
     GetXp,
     Give,
@@ -43,7 +45,8 @@ class PlayerService(PluginService):
             ``clear_inventory`` how many items were taken away; for
             ``get_inventory`` the filled slots with their item and count; for
             ``get_xp`` the level, the progress to the next and the points; for
-            ``add_xp`` the new level.
+            ``add_xp`` the new level; for ``effect`` the effect, seconds and
+            level; for ``clear_effects`` how many effects were taken off.
 
         Raises:
             PluginError: The plugin could not be reached or could not carry
@@ -52,6 +55,6 @@ class PlayerService(PluginService):
         match cmd:
             case (
                 Position() | Teleport() | Message() | SetTime() | SetWeather() | Give() | ClearInventory()
-                | GetInventory() | GetXp() | AddXp()
+                | GetInventory() | GetXp() | AddXp() | Effect() | ClearEffects()
             ):
                 return await self._run(cmd, caller, player=caller.nick)

@@ -91,6 +91,8 @@ class Limits(BaseSettings):
         max_particles: Most particles ``world.spawn_particle`` shows in one request.
         max_xp_levels: Most experience levels ``player.add_xp`` adds or takes
             away in one request.
+        max_effect_seconds: Longest potion effect of ``player.effect``, in seconds.
+        max_effect_level: Highest level of a potion effect of ``player.effect``.
         max_queue_size: Most commands of one user waiting or running at once;
             the next one is refused with 429.
     """
@@ -102,6 +104,8 @@ class Limits(BaseSettings):
     max_item_count: PositiveInt = 64
     max_particles: PositiveInt = 100
     max_xp_levels: PositiveInt = 100
+    max_effect_seconds: PositiveInt = 300
+    max_effect_level: PositiveInt = 5
     max_queue_size: PositiveInt = 8
 
 

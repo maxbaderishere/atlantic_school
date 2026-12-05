@@ -61,6 +61,19 @@ max-particles: 100
 # Most experience levels player.add_xp adds or takes away in one request (MAX_XP_LEVELS).
 max-xp-levels: 100
 
+# Longest potion effect of player.effect, in seconds (MAX_EFFECT_SECONDS).
+max-effect-seconds: 300
+
+# Highest level of a potion effect of player.effect (MAX_EFFECT_LEVEL).
+max-effect-level: 5
+
+# Effects player.effect refuses (FORBIDDEN_EFFECTS, comma-separated; none allows all): the omens
+# start raids and trials for everyone around.
+forbidden-effects:
+  - bad_omen
+  - raid_omen
+  - trial_omen
+
 # Most requests of one user waiting or running at once; the next one gets queue_full (MAX_QUEUE_SIZE).
 # The API checks the same limit first and answers 429.
 max-queue-size: 8

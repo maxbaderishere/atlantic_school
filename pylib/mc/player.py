@@ -9,7 +9,7 @@ from mc._client import execute
 from mc.models import Pos, PosUnpacked
 
 __all__: list[str] = [
-    "add_xp", "clear_inventory", "get_inventory", "get_player_pos", "get_xp", "give", "message", "reset_time", "reset_weather",
+    "add_xp", "clear_effects", "clear_inventory", "effect", "get_inventory", "get_player_pos", "get_xp", "give", "message", "reset_time", "reset_weather",
     "set_time", "set_weather", "teleport",
 ]
 
@@ -160,3 +160,35 @@ def add_xp(levels: float) -> None:
         levels: How many levels, from -100 to 100; rounded down to a whole number.
     """
     execute("player", "add_xp", {"levels": whole(levels, "levels")})
+
+
+def effect(effect: str, seconds: float, level: float = 1) -> None:
+    """Put a potion effect on yourself, like ``/effect give``.
+
+    The omens (``"bad_omen"``, ``"raid_omen"``, ``"trial_omen"``) cannot be put on:
+    ``ForbiddenEffectError``.
+
+    Args:
+        effect: Effect id, e.g. ``"speed"``, ``"jump_boost"`` or ``"night_vision"``.
+        seconds: How long, from 1 to 300 seconds; rounded down to a whole number.
+        level: From 1 to 5; 1 is the effect as a potion gives it. Rounded down to a whole number.
+    """
+    execute("player", "effect", {
+        "effect": text(effect, "effect"),
+        "seconds": whole(seconds, "seconds"),
+        "level": whole(level, "level"),
+    })
+
+
+def clear_effects(effect: str | None = None) -> int:
+    """Take potion effects off yourself, like ``/effect clear``; all of them, or only one.
+
+    Args:
+        effect: Only this effect, e.g. ``"levitation"``; all when omitted.
+
+    Returns:
+        How many effects were taken off.
+    """
+    args = {} if effect is None else {"effect": text(effect, "effect")}
+    removed: int = execute("player", "clear_effects", args)["removed"]
+    return removed

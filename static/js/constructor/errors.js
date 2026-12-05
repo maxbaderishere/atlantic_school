@@ -90,6 +90,22 @@ export const EXPLANATIONS = Object.freeze([
     },
   },
   {
+    id: "unknown_effect",
+    when: byCode("unknown_effect"),
+    text: {
+      ru: "Minecraft не знает такой эффект. Выбери эффект из списка, например «скорость».",
+      "pt-br": "O Minecraft não conhece esse efeito. Escolha um efeito da lista, por exemplo «velocidade».",
+    },
+  },
+  {
+    id: "forbidden_effect",
+    when: byCode("forbidden_effect"),
+    text: {
+      ru: "Этот эффект нельзя наложить кодом: знамения запускают рейды для всех вокруг. Выбери другой.",
+      "pt-br": "Esse efeito não pode ser dado por código: os presságios começam invasões para todos por perto. Escolha outro.",
+    },
+  },
+  {
     id: "out_of_world",
     when: byCode("out_of_world"),
     text: {

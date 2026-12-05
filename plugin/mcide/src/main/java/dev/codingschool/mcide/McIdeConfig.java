@@ -24,6 +24,9 @@ import org.bukkit.configuration.file.FileConfiguration;
  * @param forbiddenItems       item ids no command hands out, as {@code minecraft:command_block}
  * @param maxParticles         most particles {@code world.spawn_particle} shows in one request
  * @param maxXpLevels          most experience levels {@code player.add_xp} adds or takes away in one request
+ * @param maxEffectSeconds     longest potion effect of {@code player.effect}, in seconds
+ * @param maxEffectLevel       highest level of a potion effect of {@code player.effect}
+ * @param forbiddenEffects     effect ids {@code player.effect} refuses, as {@code minecraft:bad_omen}
  * @param maxQueueSize         most requests of one user waiting or running at once
  * @param maxBlocksPerTick     blocks all users' tasks together may read or change in one tick
  * @param blocksPerTurn        blocks one user's task may use before the next user's turn
@@ -40,6 +43,9 @@ public record McIdeConfig(
         Set<NamespacedKey> forbiddenItems,
         int maxParticles,
         int maxXpLevels,
+        int maxEffectSeconds,
+        int maxEffectLevel,
+        Set<NamespacedKey> forbiddenEffects,
         int maxQueueSize,
         int maxBlocksPerTick,
         int blocksPerTurn) {
@@ -58,6 +64,9 @@ public record McIdeConfig(
                 keys(yml, "FORBIDDEN_ITEMS", "forbidden-items"),
                 positiveInt(yml, "MAX_PARTICLES", "max-particles"),
                 positiveInt(yml, "MAX_XP_LEVELS", "max-xp-levels"),
+                positiveInt(yml, "MAX_EFFECT_SECONDS", "max-effect-seconds"),
+                positiveInt(yml, "MAX_EFFECT_LEVEL", "max-effect-level"),
+                keys(yml, "FORBIDDEN_EFFECTS", "forbidden-effects"),
                 positiveInt(yml, "MAX_QUEUE_SIZE", "max-queue-size"),
                 positiveInt(yml, "MAX_BLOCKS_PER_TICK", "max-blocks-per-tick"),
                 positiveInt(yml, "BLOCKS_PER_TURN", "blocks-per-turn"));
