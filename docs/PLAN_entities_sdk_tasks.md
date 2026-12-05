@@ -258,6 +258,23 @@
 
 ---
 
+## Группа D-fix. Исправления после аудита D
+
+Отчёт — `docs/audits/entities-sdk-D.md`.
+
+### D3. Объяснение `entity_stuck` в McConstructor и мелочи D1
+- **Исполнитель:** sonnet
+- **Зависит от:** D2
+- **Файлы:** `static/js/constructor/errors.js`, `web/src/core/constructor/errors.ts`, `tests/js/constructor/errors.test.js`, `web/tests/core/constructor/errors.test.ts`, `plugin/mcide/src/main/java/dev/codingschool/mcide/actions/world/entities/OwnedEntities.java`, `plugin/mcide/src/main/java/dev/codingschool/mcide/actions/Args.java`, `plugin/README.md`
+- **Сделать:**
+  1. (находка 1, important) В `errors.js` и `errors.ts` запись `id: "no_path"` должна срабатывать и на код `entity_stuck` (п. 7 задания D1): `when` по обоим кодам, без копии записи. Если в файле есть помощник для нескольких кодов — использовать его, иначе написать по образцу `byCode`.
+  2. В `tests/js/constructor/errors.test.js` и `web/tests/core/constructor/errors.test.ts` (пары 1-в-1) — тест: для каждого из кодов `not_your_entity`, `entity_gone`, `no_path`, `entity_stuck` `explainError` даёт свою запись, не запасной текст (`FALLBACK`); `no_path` и `entity_stuck` — одну и ту же.
+  3. (находка 2, nit) `OwnedEntities.java`: убрать `public` у `mark` и `TARGET`, если снаружи пакета их никто не использует (проверить поиском).
+  4. (находка 3, nit) javadoc `Args.owner` и абзац «Владелец существа» в `plugin/README.md`: `null` бывает только в тестах и у старых конструкторов; собственные запросы API приходят с владельцем `"api"` (`Request.parse`).
+- **Готово, когда:** `explainError({type:"NoPathError",code:"entity_stuck",...},"ru")` даёт текст «Существо не может туда пройти…»; новые тесты зелёные в обоих фронтах; сборка плагина зелёная.
+- **Проверка:** `npm test`; `cd web && npm run typecheck && npm run lint && npm run format:check && npm test`; `cd plugin && ./gradlew build`
+- **Коммит:** `Explain entity_stuck in the constructor and tidy OwnedEntities`
+
 ## Группа E. Команды существ
 
 Каждое задание — по правилу 3, набор файлов перечислен. Базовая схема `EntityArg` и проверка обёрток-методов появляются в E1.
