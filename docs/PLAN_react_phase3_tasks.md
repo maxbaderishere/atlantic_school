@@ -66,11 +66,11 @@
 
 Общее для B: в воркере `self` типизирован как `Window` (в `tsconfig` библиотека DOM). `self.postMessage(msg)` и `self.onmessage = (event: MessageEvent<...>) => …` работают и так; `lib` в `tsconfig` не менять.
 
-### B1. `worker/lang-queue`, `worker/project-files`
+### B1. `worker/lang-queue`, `worker/project-files` ✅
 - Перенести оба файла. Python-код внутри строк не менять ни на символ.
 - Тест на `pickLatest` лежит в `jedi.test.js` и переезжает в D3.
 
-### B2. Тип Pyodide и `worker/py-worker`
+### B2. Тип Pyodide и `worker/py-worker` ✅
 - Создать `core/worker/pyodide.ts`: интерфейс `Pyodide` **только** с теми методами и полями, которые вызывают `py-worker.js` и `lang-worker.js` (найти по `pyodide.`), и функция:
   ```ts
   export async function loadPyodideFrom(url: string): Promise<Pyodide> {
@@ -81,7 +81,7 @@
 - `worker/py-worker.js` → `core/worker/py-worker.ts`, загрузка Pyodide через `loadPyodideFrom(PYODIDE_URL)`.
 - Проверка, кроме общей: после `npm run build` в `web/dist/assets/` есть отдельный файл воркера, а в нём строка `pyodide.mjs` (Pyodide не попал в сборку, грузится с CDN).
 
-### B3. `worker/lang-worker`
+### B3. `worker/lang-worker` ✅
 - Перенести так же, как B2. Проверка сборки — та же.
 
 ---
