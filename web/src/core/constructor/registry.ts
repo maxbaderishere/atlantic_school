@@ -1,0 +1,114 @@
+// All blocks of McConstructor, from blocks/index.js, and their installation into Blockly.
+// Nothing here knows a block by its type: definitions, generators, texts and the toolbox all
+// come from the block modules.
+
+import type * as BlocklyModule from "blockly";
+import type { Order, PythonGenerator } from "blockly/python";
+
+import { CATEGORIES } from "./categories.ts";
+import { createHelpers } from "./generator-helpers.ts";
+import { STEP, configureGenerator, generateProgram } from "./program.ts";
+import type { Program } from "./program.ts";
+import * as modules from "./blocks/index.ts";
+import type { BlockDescriptor, BlocklyJson } from "./define.ts";
+import type { Locale } from "../shared/locale.ts";
+
+const categoryOrder = new Map(CATEGORIES.map((category) => [category.id, category.order]));
+
+/** Every block, by category, then by order. */
+export const BLOCKS: readonly Readonly<BlockDescriptor>[] = Object.freeze(
+  Object.values(modules)
+    .flat()
+    .sort(
+      (a, b) =>
+        (categoryOrder.get(a.category) ?? 0) - (categoryOrder.get(b.category) ?? 0) || a.order - b.order,
+    ),
+);
+
+export const BLOCK_BY_TYPE: ReadonlyMap<string, Readonly<BlockDescriptor>> = new Map(
+  BLOCKS.map((block) => [block.type, block]),
+);
+
+/** Types of the blocks a program starts at. */
+export const ENTRY_TYPES: ReadonlySet<string> = new Set(
+  BLOCKS.filter((block) => block.entry).map((block) => block.type),
+);
+
+/** What Blockly gives, in the browser or in Node. */
+export interface BlocklyKit {
+  Blockly: typeof BlocklyModule;
+  /** Blockly's `pythonGenerator`. */
+  generator: PythonGenerator;
+  /** Blockly's Python `Order`. */
+  Order: typeof Order;
+}
+
+/**
+ * Defines every block in Blockly, in one language, and tunes the Python generator.
+ * Blockly's own texts for the language must already be loaded. Call once per page.
+ */
+export function installBlocks({ Blockly, generator, Order }: BlocklyKit, locale: Locale): void {
+  const helpers = createHelpers(generator, Order);
+  const colours = new Map(CATEGORIES.map((category) => [category.id, category.colour]));
+
+  for (const block of BLOCKS) {
+    Object.assign(Blockly.Msg, block.messages?.[locale]);
+    const definition =
+      typeof block.definition === "function" ? block.definition({ locale }) : block.definition;
+    if (definition) {
+      Blockly.common.defineBlocksWithJsonArray([
+        {
+          colour: colours.get(block.category),
+          tooltip: block.docs[locale]?.description,
+          ...structuredClone(definition),
+          type: block.type,
+        },
+      ]);
+    }
+    const blockGenerator = block.generator;
+    if (blockGenerator) {
+      const builtin = generator.forBlock[block.type];
+      const steps = isCommand(block, definition);
+      generator.forBlock[block.type] = (b) => {
+        const code = blockGenerator(b, {
+          ...helpers,
+          builtin: () => builtin!.call(generator, b, generator) as string | [string, number],
+        });
+        return steps ? `${String(code)}${STEP}` : code;
+      };
+    }
+  }
+  configureGenerator(
+    Blockly,
+    generator,
+    BLOCKS.flatMap((block) => block.python ?? []),
+  );
+}
+
+/**
+ * A statement block that calls `mc`: after it the scheduler lets the other scripts run, so two
+ * scripts build together, a command each in turn (program.js).
+ * @param block
+ * @param definition Its Blockly definition.
+ */
+function isCommand(block: Readonly<BlockDescriptor>, definition: BlocklyJson | undefined): boolean {
+  return Boolean(definition && "previousStatement" in definition && block.python?.length);
+}
+
+/**
+ * The program of the workspace, with the block of each line.
+ * @param workspace
+ * @param generator The `pythonGenerator` installBlocks has tuned.
+ */
+export function workspaceToProgram(workspace: BlocklyModule.Workspace, generator: PythonGenerator): Program {
+  return generateProgram(workspace, generator, ENTRY_TYPES);
+}
+
+/**
+ * The program of the workspace, as Python.
+ * @param workspace
+ * @param generator The `pythonGenerator` installBlocks has tuned.
+ */
+export function workspaceToPython(workspace: BlocklyModule.Workspace, generator: PythonGenerator): string {
+  return workspaceToProgram(workspace, generator).code;
+}
