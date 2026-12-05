@@ -428,7 +428,7 @@
 
 ## Группа G. После фазы 3: исправления из `docs/bugs-found.md` (решение Максима 2026-12-05)
 
-### G1. `signatureAt` и встроенные имена `Object.prototype`
+### G1. `signatureAt` и встроенные имена `Object.prototype` ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** F1
 - **Файлы:** `web/src/core/ide/completion.ts`, `web/tests/core/ide/completion.test.ts`, `docs/bugs-found.md`
@@ -452,7 +452,7 @@
 3. **Сообщения** новых ошибок пишутся для разработчика блоков, не для ученика: на английском, в `Error`, без `ui-text` и `locale`.
 4. **Проверка** каждого задания — общая команда из правила 7 «Правил» плюс команда из поля «Проверка».
 
-### G2. «how many I have»: предмет через `shadowItem`, проверка `diamond`
+### G2. «how many I have»: предмет через `shadowItem`, проверка `diamond` ✅
 - **Исполнитель:** haiku
 - **Зависит от:** F1
 - **Файлы:** `web/tests/core/constructor/run.test.ts`
@@ -614,7 +614,7 @@
 - **Проверка:** прочитать diff; кода нет.
 - **Коммит:** `Note in CLAUDE.md how the constructor rejects wrong block descriptions and values`
 
-### G7. Таймаут медленных тестов конструктора
+### G7. Таймаут медленных тестов конструктора ✅
 - **Исполнитель:** haiku
 - **Зависит от:** F1
 - **Файлы:** `web/tests/core/constructor/examples.test.ts`
@@ -622,3 +622,12 @@
 - **Готово, когда:** у теста стоит `timeout: 30_000`; проверка зелёная.
 - **Проверка:** `cd web && npm run typecheck && npm run lint && npm run format:check && npm test -- tests/core/constructor/examples.test.ts`
 - **Коммит:** `Give the example Python check a longer timeout`
+
+### G8. Таймаут тестов `run.test`
+- **Исполнитель:** haiku
+- **Зависит от:** G3 (тот же файл)
+- **Файлы:** `web/tests/core/constructor/run.test.ts`
+- **Сделать:** под нагрузкой полного прогона тест «add levels, then say my level» упал с `TestTimeoutError` (6062 мс при лимите vitest 5000 мс; у старого `node:test` лимита нет). Каждому из трёх `describe.skipIf(SKIP)(...)` в файле дать опции `{ timeout: 30_000 }` — **вторым аргументом**: `describe.skipIf(SKIP)("имя", { timeout: 30_000 }, () => { ... })` (в Vitest 5 опции третьим аргументом не принимаются, см. G7). Больше ничего не менять.
+- **Готово, когда:** у трёх `describe` стоит `timeout: 30_000`; 28 тестов файла прошли, 0 пропущено.
+- **Проверка:** `cd web && npm run typecheck && npm run lint && npm run format:check && npm test -- tests/core/constructor/run.test.ts`
+- **Коммит:** `Give the constructor run tests a longer timeout`
