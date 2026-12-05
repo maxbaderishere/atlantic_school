@@ -38,7 +38,9 @@ function definitionText(block: Readonly<BlockDescriptor>, locale: Locale): strin
 function mcNames(): Set<string> {
   const dir = path.join(ROOT, "pylib/atlantic_school");
   const names = new Set<string>();
-  for (const file of readdirSync(dir).filter((name) => name.endsWith(".py"))) {
+  for (const file of readdirSync(dir, { recursive: true, encoding: "utf-8" }).filter((name) =>
+    name.endsWith(".py"),
+  )) {
     const match = /__all__(?:: list\[str\])? = \[([^\]]*)\]/.exec(
       readFileSync(path.join(dir, file), "utf-8"),
     );

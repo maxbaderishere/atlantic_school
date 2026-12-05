@@ -39,28 +39,53 @@ Json = dict[str, Any]
 BUILTIN_NAMES = frozenset(dir(builtins))
 
 
-def public_names() -> dict[str, frozenset[str]]:
+def public_names(package_dir: Path | None = None) -> dict[str, frozenset[str]]:
     """Names each ``mc`` module offers: its ``__all__``; for ``mc``, all of them and the submodules.
 
+    A subpackage (``world/``) offers the ``__all__`` of its modules and their names (``blocks``);
+    each of its modules is a key too (``mc.world.blocks``). ``mc`` offers its own submodules and
+    every name of their ``__all__``, not the modules of a subpackage.
     Read with ``ast``: importing ``mc.utils`` needs the ``js`` module of the run worker.
+
+    Args:
+        package_dir: The package folder; the installed ``atlantic_school`` when omitted.
     """
-    spec = importlib.util.find_spec(MODULE)
-    if spec is None or not spec.submodule_search_locations:
-        return {}
-    package = Path(next(iter(spec.submodule_search_locations)))
+    if package_dir is None:
+        spec = importlib.util.find_spec(MODULE)
+        if spec is None or not spec.submodule_search_locations:
+            return {}
+        package_dir = Path(next(iter(spec.submodule_search_locations)))
     names: dict[str, frozenset[str]] = {}
-    for path in sorted(package.glob("*.py")):
-        if path.stem.startswith("_"):
+    submodules: set[str] = set()
+    everything: set[str] = set()
+    for path in sorted(package_dir.iterdir()):
+        if path.name.startswith("_"):
             continue
-        tree = ast.parse(path.read_text(encoding="utf-8"))
-        for node in tree.body:
-            target = (node.targets[0] if isinstance(node, ast.Assign)
-                      else node.target if isinstance(node, ast.AnnAssign) else None)
-            if isinstance(target, ast.Name) and target.id == "__all__" and node.value is not None:
-                names[f"{PACKAGE}.{path.stem}"] = frozenset(ast.literal_eval(node.value))
-    submodules = {name.removeprefix(f"{PACKAGE}.") for name in names}
-    names[PACKAGE] = frozenset(submodules).union(*names.values())
+        if path.suffix == ".py" and (exported := _module_all(path)) is not None:
+            names[f"{PACKAGE}.{path.stem}"] = exported
+            submodules.add(path.stem)
+            everything |= exported
+        elif (path / "__init__.py").is_file():
+            modules = {f"{PACKAGE}.{path.name}.{sub.stem}": exported
+                       for sub in sorted(path.glob("*.py"))
+                       if not sub.stem.startswith("_") and (exported := _module_all(sub)) is not None}
+            inside = frozenset[str]().union(*modules.values())
+            names[f"{PACKAGE}.{path.name}"] = inside | {name.rsplit(".", 1)[1] for name in modules}
+            names.update(modules)
+            submodules.add(path.name)
+            everything |= inside
+    names[PACKAGE] = frozenset(submodules | everything)
     return names
+
+
+def _module_all(path: Path) -> frozenset[str] | None:
+    """The module's ``__all__``, or None when it has none."""
+    for node in ast.parse(path.read_text(encoding="utf-8")).body:
+        target = (node.targets[0] if isinstance(node, ast.Assign)
+                  else node.target if isinstance(node, ast.AnnAssign) else None)
+        if isinstance(target, ast.Name) and target.id == "__all__" and node.value is not None:
+            return frozenset(ast.literal_eval(node.value))
+    return None
 
 
 def check(source: str, public: dict[str, frozenset[str]]) -> list[Json]:

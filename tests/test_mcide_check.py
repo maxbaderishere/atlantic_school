@@ -1,10 +1,12 @@
 """Mistakes found before a run (pylib/mcide_check.py): syntax, unknown names, unknown mc members."""
 
+from pathlib import Path
 from typing import Any
 
 import pytest
 
 from mcide_check import check, public_names
+from tests.test_assets_mc_api import write_package
 
 PUBLIC = public_names()
 
@@ -105,3 +107,11 @@ def test_positions_are_characters_from_one() -> None:
     assert (mistake["line"], mistake["column"], mistake["end_line"], mistake["end_column"]) == (1, 7, 1, 12)
     [member] = found("x = mc.world.plase\n")
     assert (member["column"], member["end_column"]) == (14, 19)
+
+
+def test_public_names_read_a_subpackage(tmp_path: Path) -> None:
+    public = public_names(write_package(tmp_path))
+    assert public["mc.world"] == {"place", "blocks"}
+    assert public["mc.world.blocks"] == {"place"}
+    assert "place" in public["mc"]
+    assert "blocks" not in public["mc"]

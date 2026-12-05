@@ -199,7 +199,7 @@ def module_all(tree: ast.Module) -> list[str]:
 
 
 def init_order(mc_dir: Path) -> list[str]:
-    """Submodules in the order ``mc/__init__.py`` adds their ``__all__``."""
+    """Submodules in the order ``mc/__init__.py`` (or a subpackage's ``__init__.py``) adds their ``__all__``."""
     tree = ast.parse((mc_dir / "__init__.py").read_text(encoding="utf-8"))
     order = []
     for node in tree.body:
@@ -260,31 +260,53 @@ def read_class(node: ast.ClassDef, module: str, aliases: Aliases) -> Class:
     return cls
 
 
+def parse(path: Path) -> ast.Module:
+    """A module's syntax tree."""
+    return ast.parse(path.read_text(encoding="utf-8"))
+
+
+def read_module(manifest: Manifest, directory: Path, name: str, top: str, aliases: Aliases) -> None:
+    """Adds the public functions and classes of submodule ``name`` of ``directory`` to the manifest.
+
+    A submodule is ``<name>.py`` or a subpackage ``<name>/__init__.py``, whose own submodules are read
+    in its ``init_order``. Everything is filed under ``top``, the submodule of ``mc`` it belongs to.
+    """
+    path = directory / f"{name}.py"
+    if not path.is_file():
+        for sub in init_order(directory / name):
+            read_module(manifest, directory / name, sub, top, aliases)
+        return
+    tree = parse(path)
+    definitions = {node.name: node for node in tree.body if isinstance(node, (ast.FunctionDef, ast.ClassDef))}
+    for public in module_all(tree):
+        node = definitions[public]
+        if isinstance(node, ast.FunctionDef):
+            manifest.functions.append(read_function(node, top, aliases))
+        else:
+            manifest.classes.append(read_class(node, top, aliases))
+
+
 def build(package_dir: Path) -> Manifest:
     """Reads the package (``mc`` in the student's code): its submodules, public functions and classes in ``__all__`` order.
+
+    Functions and classes of a subpackage (``world/blocks.py``) are filed under its top-level
+    submodule (``world``): the hints know two levels, ``mc`` and ``mc.<submodule>``.
 
     Args:
         package_dir: The package folder, such as ``pylib/atlantic_school``.
     """
-    trees = {path.stem: ast.parse(path.read_text(encoding="utf-8"))
-             for path in sorted(package_dir.glob("*.py")) if not path.stem.startswith("_")}
     aliases = Aliases()
-    for tree in trees.values():
-        aliases.collect(tree)
+    for path in sorted(package_dir.rglob("*.py")):
+        if path.name == "__init__.py" or not path.stem.startswith("_"):
+            aliases.collect(parse(path))
 
-    package = ast.parse((package_dir / "__init__.py").read_text(encoding="utf-8"))
-    manifest = Manifest(modules=[Module("mc", parse_docstring(package).summary)], functions=[], classes=[])
+    manifest = Manifest(modules=[Module("mc", parse_docstring(parse(package_dir / "__init__.py")).summary)],
+                        functions=[], classes=[])
     for module in init_order(package_dir):
-        tree = trees[module]
+        path = package_dir / f"{module}.py"
+        tree = parse(path if path.is_file() else package_dir / module / "__init__.py")
         manifest.modules.append(Module(module, parse_docstring(tree).summary))
-        definitions = {node.name: node for node in tree.body
-                       if isinstance(node, (ast.FunctionDef, ast.ClassDef))}
-        for name in module_all(tree):
-            node = definitions[name]
-            if isinstance(node, ast.FunctionDef):
-                manifest.functions.append(read_function(node, module, aliases))
-            else:
-                manifest.classes.append(read_class(node, module, aliases))
+        read_module(manifest, package_dir, module, module, aliases)
     return manifest
 
 

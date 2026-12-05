@@ -61,7 +61,7 @@ def test_mc_module_codes_are_listed() -> None:
     # Read, not imported: importing mc needs the browser's js module
     assert strip_quotes(dict_literal("_errors.py", "STUDENT_ERRORS")) <= ERROR_CODES
     assert set(dict_literal("_client.py", "_STATUS_CODES").values()) <= ERROR_CODES
-    pylib_sources = sorted((ROOT / "pylib" / "atlantic_school").glob("*.py"))
+    pylib_sources = sorted((ROOT / "pylib" / "atlantic_school").rglob("*.py"))
     assert codes_in(pylib_sources) <= ERROR_CODES
     checks = (ROOT / "pylib" / "atlantic_school" / "_checks.py").read_text(encoding="utf-8")
     assert set(re.findall(r'"(not_a_[a-z]+)"', checks)) <= ERROR_CODES

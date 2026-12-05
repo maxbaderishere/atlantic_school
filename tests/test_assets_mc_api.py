@@ -13,9 +13,9 @@ def test_every_public_name_is_described() -> None:
     manifest = mc_api.build(MC_DIR)
     described = {item.name for item in [*manifest.functions, *manifest.classes]}
     exported = set()
-    for module in mc_api.init_order(MC_DIR):
-        tree = ast.parse((MC_DIR / f"{module}.py").read_text(encoding="utf-8"))
-        exported |= set(mc_api.module_all(tree))
+    for path in MC_DIR.rglob("*.py"):
+        if not path.stem.startswith("_"):
+            exported |= set(mc_api.module_all(mc_api.parse(path)))
     assert described == exported
 
 
@@ -84,6 +84,32 @@ def f(a, *args, b=1):
     doc = mc_api.parse_docstring(tree.body[0])
     assert doc.summary == "Do a thing over two lines."
     assert doc.args == {"a": "The first, continued.", "args": "The rest.", "b": "A number."}
+
+
+def write_package(root: Path) -> Path:
+    """A package ``pkg`` with a subpackage: ``world/__init__.py`` and ``world/blocks.py``."""
+    package = root / "pkg"
+    (package / "world").mkdir(parents=True)
+    (package / "__init__.py").write_text(
+        '"""Pkg."""\nfrom pkg import errors, world\nfrom pkg.errors import *\nfrom pkg.world import *\n\n'
+        "__all__: list[str] = []\n__all__ += errors.__all__\n__all__ += world.__all__\n", encoding="utf-8")
+    (package / "errors.py").write_text('"""Errors."""\n__all__ = []\n', encoding="utf-8")
+    (package / "world" / "__init__.py").write_text(
+        '"""The world."""\nfrom pkg.world import blocks\nfrom pkg.world.blocks import *\n\n'
+        "__all__: list[str] = []\n__all__ += blocks.__all__\n", encoding="utf-8")
+    (package / "world" / "blocks.py").write_text(
+        '"""Blocks."""\n__all__ = ["place"]\n\n\ndef place(x: int) -> None:\n    """Place."""\n', encoding="utf-8")
+    return package
+
+
+def test_a_subpackage_is_read_as_its_top_module(tmp_path: Path) -> None:
+    manifest = mc_api.build(write_package(tmp_path))
+    assert [module.name for module in manifest.modules] == ["mc", "errors", "world"]
+    assert manifest.modules[2].doc == "The world."
+    place = next(f for f in manifest.functions if f.name == "place")
+    assert place.module == "world"
+    assert [p.name for p in place.params] == ["x"]
+    assert place.doc == "Place."
 
 
 def test_script_prints_the_manifest(tmp_path: Path) -> None:
