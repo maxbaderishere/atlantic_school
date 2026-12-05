@@ -139,7 +139,7 @@
 
 Задания строго по порядку: каждое следующее импортирует файлы предыдущего (D4 — типы Monaco из D3).
 
-### D1. `ide/mc-api`, `ide/mc-docs`
+### D1. `ide/mc-api`, `ide/mc-docs` ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** A1, A2
 - **Файлы:** `web/src/core/ide/mc-api.ts`, `web/src/core/ide/mc-docs.ts`
@@ -148,7 +148,7 @@
 - Тестов в этом задании нет: фикстура `mc-api-fixture.js` импортирует `completion.js` и переезжает в D2.
 - **Коммит:** `Port ide/mc-api and ide/mc-docs to web/src/core`
 
-### D2. `ide/completion`
+### D2. `ide/completion` ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** D1
 - **Файлы:** `web/src/core/ide/completion.ts`, `web/tests/core/ide/mc-api-fixture.ts`
@@ -157,7 +157,7 @@
 - Тестов в этом задании нет: `completion.test.js` импортирует ещё `hints.js`, он переезжает в D3.
 - **Коммит:** `Port ide/completion and the mc-api test fixture to web/src/core`
 
-### D3. `ide/jedi-hints`, `ide/lang-client`, `ide/hints` (типы Monaco)
+### D3. `ide/jedi-hints`, `ide/lang-client`, `ide/hints` (типы Monaco) ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** D2, B3
 - **Файлы:** `web/package.json`, `web/package-lock.json`, `web/src/core/ide/jedi-hints.ts`, `web/src/core/ide/lang-client.ts`, `web/src/core/ide/hints.ts`, `web/tests/core/ide/completion.test.ts`, `web/tests/core/ide/jedi.test.ts`
@@ -165,10 +165,11 @@
 - Перенести `jedi-hints.js`, `lang-client.js`, `hints.js`. Объект `monaco` по-прежнему приходит параметром.
 - `lang-client`: параметр `createWorker` по умолчанию —
   `() => new Worker(new URL("../worker/lang-worker.ts", import.meta.url), { type: "module" })`.
+- `useMcApi` — не хук React, но ESLint (`react-hooks/rules-of-hooks`) считает его хуком: в тестах импортировать под алиасом, как в `web/tests/core/ide/mc-api-fixture.ts` (`useMcApi as registerMcApi`). Линтер не отключать.
 - Тесты `completion.test.js` и `jedi.test.js` перенести (14 и 10 тестов). Подделке Monaco в тесте можно дать тип через `as unknown as typeof monaco`.
 - **Коммит:** `Port jedi-hints, lang-client and hints to web/src/core with their tests`
 
-### D4. `ide/diagnostics`
+### D4. `ide/diagnostics` ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** D3
 - **Файлы:** `web/src/core/ide/diagnostics.ts`, `web/tests/core/ide/diagnostics.test.ts`
