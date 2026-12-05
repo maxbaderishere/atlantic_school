@@ -92,5 +92,10 @@
   "player.clear_inventory.item": {
     "summary": "player.clear_inventory: убрать один предмет",
     "value": {"type": "player", "name": "clear_inventory", "args": {"item": "dirt"}}
+  },
+  "player.get_inventory": {
+    "summary": "player.get_inventory: что у меня в инвентаре",
+    "description": "В ответе slots — непустые слоты, включая броню и вторую руку: [{slot, item, count}], item с minecraft:. Модуль mc складывает их в словарь предмет → сколько.",
+    "value": {"type": "player", "name": "get_inventory", "args": {}}
   }
 }

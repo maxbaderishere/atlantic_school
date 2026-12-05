@@ -233,6 +233,24 @@ describe("programs from blocks send the right commands", { skip: SKIP }, () => {
     assert.match(result.message, /не знает такой звук/);
   });
 
+  test("how many I have: the slots summed, nothing is 0", () => {
+    const count = (id) => ({ type: "mc_item_count", inputs: { ITEM: shadowMaterial(id) } });
+    const slots = [
+      { slot: 0, item: "minecraft:torch", count: 64 },
+      { slot: 5, item: "minecraft:torch", count: 6 },
+    ];
+    const { requests, error } = runBlocks(
+      [
+        { type: "mc_message", inputs: { TEXT: plug(count("torch")) } },
+        { type: "mc_message", inputs: { TEXT: plug(count("diamond")) } },
+      ],
+      { "player.get_inventory": { data: { player: "Steve", slots } } },
+    );
+
+    assert.equal(error, null);
+    assert.deepEqual(requests.filter((r) => r.name === "message").map((r) => r.args.text), ["70", "0"]);
+  });
+
   test("my weather, then the world's weather again", () => {
     const { requests, error } = runBlocks([
       { type: "mc_set_weather", fields: { WEATHER: "rain" } },

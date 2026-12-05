@@ -482,6 +482,28 @@ export interface components {
             z: number;
         };
         /**
+         * GetInventory
+         * @description Read what lies in the caller's inventory, slot by slot.
+         */
+        GetInventory: {
+            args: components["schemas"]["GetInventoryArgs"];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            name: "get_inventory";
+            /**
+             * Type
+             * @constant
+             */
+            type: "player";
+        };
+        /**
+         * GetInventoryArgs
+         * @description Arguments for reading the caller's inventory (``player.get_inventory``): none.
+         */
+        GetInventoryArgs: Record<string, never>;
+        /**
          * Give
          * @description Put items into the caller's inventory; what does not fit drops at their feet.
          */
@@ -1389,7 +1411,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": (components["schemas"]["Place"] | components["schemas"]["Fill"] | components["schemas"]["GetBlock"] | components["schemas"]["SpawnEntity"] | components["schemas"]["DropItem"] | components["schemas"]["SpawnParticle"] | components["schemas"]["PlaySound"]) | (components["schemas"]["Position"] | components["schemas"]["Teleport"] | components["schemas"]["Message"] | components["schemas"]["SetTime"] | components["schemas"]["SetWeather"] | components["schemas"]["Give"] | components["schemas"]["ClearInventory"]);
+                "application/json": (components["schemas"]["Place"] | components["schemas"]["Fill"] | components["schemas"]["GetBlock"] | components["schemas"]["SpawnEntity"] | components["schemas"]["DropItem"] | components["schemas"]["SpawnParticle"] | components["schemas"]["PlaySound"]) | (components["schemas"]["Position"] | components["schemas"]["Teleport"] | components["schemas"]["Message"] | components["schemas"]["SetTime"] | components["schemas"]["SetWeather"] | components["schemas"]["Give"] | components["schemas"]["ClearInventory"] | components["schemas"]["GetInventory"]);
             };
         };
         responses: {

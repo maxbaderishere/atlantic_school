@@ -4,13 +4,13 @@ from typing import Annotated, Union
 
 from pydantic import Discriminator
 
-from app.schemas.commands.player import ClearInventory, Give, Message, Position, SetTime, SetWeather, Teleport
+from app.schemas.commands.player import ClearInventory, GetInventory, Give, Message, Position, SetTime, SetWeather, Teleport
 from app.schemas.commands.world import DropItem, Fill, GetBlock, Place, PlaySound, SpawnEntity, SpawnParticle
 
 WorldCommand = Annotated[Union[Place, Fill, GetBlock, SpawnEntity, DropItem, SpawnParticle, PlaySound], Discriminator("name")]  # noqa: UP007
 """Any world command, told apart by its ``name``."""
 
-PlayerCommand = Annotated[Union[Position, Teleport, Message, SetTime, SetWeather, Give, ClearInventory], Discriminator("name")]  # noqa: UP007
+PlayerCommand = Annotated[Union[Position, Teleport, Message, SetTime, SetWeather, Give, ClearInventory, GetInventory], Discriminator("name")]  # noqa: UP007
 """Any player command, told apart by its ``name``."""
 
 AnyCommand = Annotated[Union[WorldCommand, PlayerCommand], Discriminator("type")]  # noqa: UP007

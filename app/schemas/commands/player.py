@@ -4,6 +4,7 @@ from typing import Literal
 
 from app.schemas.args.player import (
     ClearInventoryArgs,
+    GetInventoryArgs,
     GiveArgs,
     MessageArgs,
     PositionArgs,
@@ -71,3 +72,10 @@ class ClearInventory(BasePlayerCommand):
 
     name: Literal["clear_inventory"]
     args: ClearInventoryArgs
+
+
+class GetInventory(BasePlayerCommand):
+    """Read what lies in the caller's inventory, slot by slot."""
+
+    name: Literal["get_inventory"]
+    args: GetInventoryArgs

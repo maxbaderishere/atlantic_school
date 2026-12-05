@@ -9,9 +9,12 @@ from mc._client import execute
 from mc.models import Pos, PosUnpacked
 
 __all__: list[str] = [
-    "clear_inventory", "get_player_pos", "give", "message", "reset_time", "reset_weather",
+    "clear_inventory", "get_inventory", "get_player_pos", "give", "message", "reset_time", "reset_weather",
     "set_time", "set_weather", "teleport",
 ]
+
+_MINECRAFT_PREFIX = "minecraft:"
+"""Namespace of vanilla ids; ``get_inventory`` drops it, so its keys match what ``give`` takes."""
 
 TICKS_PER_DAY = 24_000
 """Ticks in a Minecraft day: 20 minutes."""
@@ -121,3 +124,18 @@ def clear_inventory(item: str | None = None) -> int:
     args = {} if item is None else {"item": text(item, "item")}
     removed: int = execute("player", "clear_inventory", args)["removed"]
     return removed
+
+
+def get_inventory() -> dict[str, int]:
+    """Return what is in your inventory, armour included: how many of each item.
+
+    Returns:
+        A dict item id -> count, ids as ``give`` takes them, e.g.
+        ``{"diamond": 3, "torch": 64}``; an item you do not have is not in it,
+        so ``get_inventory().get("diamond", 0)`` is how many diamonds you have.
+    """
+    counts: dict[str, int] = {}
+    for slot in execute("player", "get_inventory", {})["slots"]:
+        item = slot["item"].removeprefix(_MINECRAFT_PREFIX)
+        counts[item] = counts.get(item, 0) + slot["count"]
+    return counts

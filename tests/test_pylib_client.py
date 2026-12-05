@@ -274,6 +274,18 @@ def test_play_sound_sends_the_volume_and_pitch(mc: types.ModuleType) -> None:
     }
 
 
+def test_get_inventory_sums_the_slots_by_short_id(mc: types.ModuleType) -> None:
+    slots = [
+        {"slot": 0, "item": "minecraft:diamond", "count": 5},
+        {"slot": 7, "item": "minecraft:diamond", "count": 2},
+        {"slot": 39, "item": "minecraft:iron_helmet", "count": 1},
+    ]
+    FakeXhr.script = [("/api/execute", 200, ok({"player": "Steve", "slots": slots}), {})]
+
+    assert mc.get_inventory() == {"diamond": 7, "iron_helmet": 1}
+    assert json.loads(FakeXhr.sent[0]["body"]) == {"type": "player", "name": "get_inventory", "args": {}}
+
+
 def test_get_block_returns_the_short_id(mc: types.ModuleType) -> None:
     FakeXhr.script = [
         ("/api/execute", 200, ok({"block": "minecraft:grass_block"}), {}),

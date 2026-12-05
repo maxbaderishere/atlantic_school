@@ -16,6 +16,7 @@ export { default as resetWeather } from "./player/reset-weather.js";
 export { default as give } from "./player/give.js";
 export { default as clearInventory } from "./player/clear-inventory.js";
 export { default as removeItem } from "./player/remove-item.js";
+export { default as itemCount } from "./player/item-count.js";
 
 export { default as place } from "./world/place.js";
 export { default as fill } from "./world/fill.js";

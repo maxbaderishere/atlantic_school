@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import dev.codingschool.mcide.actions.player.PlayerClearInventoryAction;
+import dev.codingschool.mcide.actions.player.PlayerGetInventoryAction;
 import dev.codingschool.mcide.actions.player.PlayerGiveAction;
 import dev.codingschool.mcide.actions.player.PlayerMessageAction;
 import dev.codingschool.mcide.actions.player.PlayerPositionAction;
@@ -406,6 +407,31 @@ class ActionsTest {
 
         assertEquals(ErrorCode.UNKNOWN_ITEM,
                 failure(new PlayerClearInventoryAction(), args("{\"player\": \"Steve\", \"item\": \"diamnod\"}")));
+    }
+
+    @Test
+    void getInventoryListsTheFilledSlotsArmourIncluded() throws ActionException {
+        PlayerMock steve = server.addPlayer("Steve");
+        steve.getInventory().setItem(0, new org.bukkit.inventory.ItemStack(Material.DIAMOND, 5));
+        steve.getInventory().setItem(7, new org.bukkit.inventory.ItemStack(Material.DIAMOND, 2));
+        steve.getInventory().setHelmet(new org.bukkit.inventory.ItemStack(Material.IRON_HELMET));
+
+        JsonObject result = run(new PlayerGetInventoryAction(), args("{\"player\": \"Steve\"}"));
+
+        var slots = result.getAsJsonArray("slots");
+        assertEquals(3, slots.size());
+        JsonObject first = slots.get(0).getAsJsonObject();
+        assertEquals(0, first.get("slot").getAsInt());
+        assertEquals("minecraft:diamond", first.get("item").getAsString());
+        assertEquals(5, first.get("count").getAsInt());
+        assertEquals("minecraft:iron_helmet", slots.get(2).getAsJsonObject().get("item").getAsString());
+    }
+
+    @Test
+    void getInventoryOfAnEmptyPlayerHasNoSlots() throws ActionException {
+        server.addPlayer("Steve");
+
+        assertTrue(run(new PlayerGetInventoryAction(), args("{\"player\": \"Steve\"}")).getAsJsonArray("slots").isEmpty());
     }
 
     @Test

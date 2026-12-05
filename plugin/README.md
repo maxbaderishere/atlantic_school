@@ -377,6 +377,20 @@ API должно использовать этот же токен.
 ```
 `removed` — сколько предметов убрано.
 
+### `player.get_inventory` — что в инвентаре игрока
+
+| Аргумент | Тип | Обязательный | Описание |
+|---|---|---|---|
+| `player` | str | да | точный ник игрока, который сейчас на сервере (ставит API) |
+
+Все непустые слоты, включая броню (36–39) и вторую руку (40), по порядку слотов.
+
+Ответ:
+```json
+{"player": "Steve", "slots": [{"slot": 0, "item": "minecraft:diamond", "count": 5}]}
+```
+`mc.get_inventory()` складывает слоты в словарь «короткий id → сколько»: `{"diamond": 5}`.
+
 ## Инспектор блоков
 
 Игрок кликает **правой кнопкой пустой рукой** по блоку, и над хотбаром появляется строка, например
@@ -574,8 +588,6 @@ audit.record(new AuditEntry(clock.instant(), "classroom", AuditEntry.Party.of(se
 | `player.title` | `player`, `title`, `subtitle`? | `Player.showTitle(Title)` | — |
 | `player.actionbar` | `player`, `text` | `Player.sendActionBar(Component)` | — |
 | `player.give` | `player`, `item`, `amount` | `Player.getInventory().addItem(ItemStack)` | `{"given": 64}` (то, что не влезло, не выдаётся) |
-| `player.get_inventory` | `player` | `PlayerInventory.getContents()` | список `{slot, item, amount}` |
-| `player.clear_inventory` | `player` | `PlayerInventory.clear()` | — |
 | `player.get_health` / `player.set_health` | `player`, `health`: 0–20 | `getHealth()` / `setHealth()` | `{"health": 20.0}` |
 | `player.set_food` | `player`, `food`: 0–20 | `setFoodLevel()` | — |
 | `player.set_gamemode` | `player`, `gamemode`: `survival` \| `creative` \| `adventure` \| `spectator` | `setGameMode(GameMode)` | — |

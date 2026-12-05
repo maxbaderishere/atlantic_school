@@ -161,7 +161,7 @@
   тоже. Ответ: `{player, removed}` (сколько предметов убрано).
 - pylib `clear_inventory(item=None)`. Блок «Игрок»: «очистить инвентарь» и «убрать из инвентаря ⟨предмет⟩».
 
-### 3.7 `player.get_inventory` — что в инвентаре
+### 3.7 ✅ `player.get_inventory` — что в инвентаре
 - Args: нет. Плагин отдаёт слоты: `[{slot, item, count}]` (пустые пропускает) — подробно, на будущее.
 - pylib `get_inventory()` → `dict[str, int]` (решение Максима): короткий id → сколько всего
   (как `get_block`, без `minecraft:`), например `{"diamond": 3, "torch": 64}`.
@@ -204,7 +204,7 @@
    нечем проверить. Тест следит, чтобы список `items.js` не пересекался с `forbidden-items`.
 7. ✅ `world.drop_item` + блок «выбросить N шт. ⟨предмет⟩ в x y z» (2026-12-04). Тесты подсказок IDE берут функции `mc.world` из манифеста.
 8. ✅ `player.clear_inventory` + блоки «очистить мой инвентарь», «убрать из инвентаря все ⟨предмет⟩» (2026-12-05).
-9. ⬜ `player.get_inventory` + блок «сколько у меня».
+9. ✅ `player.get_inventory` + блок «сколько у меня ⟨предмет⟩» (2026-12-05).
 10. ⬜ `player.get_xp`, `player.add_xp` + блоки.
 11. ⬜ `player.effect`, `player.clear_effects` + блоки.
 12. ✅ `world.spawn_particle` + блоки «частицы ⟨сердечки ▼⟩ ×N в x y z» и список частиц (2026-12-05).

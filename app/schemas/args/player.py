@@ -107,3 +107,7 @@ class ClearInventoryArgs(BasePlayerArg):
     """
 
     item: str | None = Field(default=None, min_length=1)
+
+
+class GetInventoryArgs(BasePlayerArg):
+    """Arguments for reading the caller's inventory (``player.get_inventory``): none."""

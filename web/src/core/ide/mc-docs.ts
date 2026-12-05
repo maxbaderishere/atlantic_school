@@ -37,6 +37,9 @@ export const MC_DOCS: Readonly<Record<Locale, Record<string, NameDoc>>> = Object
     UnknownParticleError: {
       summary: 'Таких частиц нет или им нужен цвет или блок, как "dust". Проверь название, например "heart".',
     },
+    UnknownSoundError: {
+      summary: 'Такого звука нет. Звуки пишутся с точками, например "entity.cat.ambient".',
+    },
     ForbiddenItemError: {
       summary: "Этот предмет нельзя получить кодом: командные блоки, порталы, яйца призыва.",
     },
@@ -93,6 +96,11 @@ export const MC_DOCS: Readonly<Record<Locale, Record<string, NameDoc>>> = Object
         "Убирает предметы из твоего инвентаря, и броню тоже: всё или только один предмет. Возвращает, сколько убрано.",
       params: { item: 'какой предмет убрать, например "dirt"; без него — всё' },
     },
+    get_inventory: {
+      summary:
+        'Что у тебя в инвентаре, и броня тоже: словарь «предмет → сколько», например {"diamond": 3}. ' +
+        'Сколько алмазов: mc.player.get_inventory().get("diamond", 0)',
+    },
     give: {
       summary:
         "Кладёт предметы тебе в инвентарь, что не влезло — падает под ноги. Командные блоки, порталы и яйца призыва нельзя.",
@@ -114,6 +122,18 @@ export const MC_DOCS: Readonly<Record<Locale, Record<string, NameDoc>>> = Object
         particle: 'какие частицы, например "heart", "flame" или "note"',
         count: "сколько, от 1 до 100",
         spread: "на сколько блоков разлетаются, от 0 до 5",
+        world: "название мира; без него — основной мир",
+      },
+    },
+    play_sound: {
+      summary: "Играет звук в точке (x, y, z), как /playsound. Его слышат игроки рядом, до 16 блоков.",
+      params: {
+        x: "координата x",
+        y: "высота y",
+        z: "координата z",
+        sound: 'какой звук, например "entity.cat.ambient" или "block.note_block.harp"',
+        volume: "громкость от 0 до 1",
+        pitch: "тон от 0.5 (низко) до 2 (высоко), 1 — как есть",
         world: "название мира; без него — основной мир",
       },
     },
@@ -202,6 +222,9 @@ export const MC_DOCS: Readonly<Record<Locale, Record<string, NameDoc>>> = Object
       summary:
         'Essas partículas não existem ou precisam de cor ou bloco, como "dust". Confira o nome, por exemplo "heart".',
     },
+    UnknownSoundError: {
+      summary: 'Esse som não existe. Os sons têm pontos, por exemplo "entity.cat.ambient".',
+    },
     ForbiddenItemError: {
       summary: "Esse item não pode ser obtido por código: blocos de comando, portais, ovos de geração.",
     },
@@ -263,6 +286,11 @@ export const MC_DOCS: Readonly<Record<Locale, Record<string, NameDoc>>> = Object
         "Tira itens do seu inventário, a armadura também: tudo ou só um item. Devolve quantos foram tirados.",
       params: { item: 'que item tirar, por exemplo "dirt"; sem ele, tudo' },
     },
+    get_inventory: {
+      summary:
+        'O que tem no seu inventário, a armadura também: um dicionário «item → quantos», por exemplo {"diamond": 3}. ' +
+        'Quantos diamantes: mc.player.get_inventory().get("diamond", 0)',
+    },
     give: {
       summary:
         "Coloca itens no seu inventário; o que não couber cai aos seus pés. Blocos de comando, portais e ovos de geração não.",
@@ -284,6 +312,18 @@ export const MC_DOCS: Readonly<Record<Locale, Record<string, NameDoc>>> = Object
         particle: 'que partículas, por exemplo "heart", "flame" ou "note"',
         count: "quantas, de 1 a 100",
         spread: "por quantos blocos se espalham, de 0 a 5",
+        world: "nome do mundo; sem ele, o mundo principal",
+      },
+    },
+    play_sound: {
+      summary: "Toca um som no ponto (x, y, z), como /playsound. Jogadores até 16 blocos ouvem.",
+      params: {
+        x: "coordenada x",
+        y: "altura y",
+        z: "coordenada z",
+        sound: 'que som, por exemplo "entity.cat.ambient" ou "block.note_block.harp"',
+        volume: "volume de 0 a 1",
+        pitch: "tom de 0.5 (grave) a 2 (agudo), 1 é o som normal",
         world: "nome do mundo; sem ele, o mundo principal",
       },
     },

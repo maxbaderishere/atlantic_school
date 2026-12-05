@@ -72,6 +72,10 @@ export const MC_DOCS = Object.freeze({
       summary: "Убирает предметы из твоего инвентаря, и броню тоже: всё или только один предмет. Возвращает, сколько убрано.",
       params: { item: "какой предмет убрать, например \"dirt\"; без него — всё" },
     },
+    get_inventory: {
+      summary: "Что у тебя в инвентаре, и броня тоже: словарь «предмет → сколько», например {\"diamond\": 3}. "
+        + "Сколько алмазов: mc.player.get_inventory().get(\"diamond\", 0)",
+    },
     give: {
       summary: "Кладёт предметы тебе в инвентарь, что не влезло — падает под ноги. Командные блоки, порталы и яйца призыва нельзя.",
       params: { item: "id предмета, например \"diamond\" или блок \"oak_log\"", count: "сколько штук, от 1 до 64" },
@@ -196,6 +200,10 @@ export const MC_DOCS = Object.freeze({
     clear_inventory: {
       summary: "Tira itens do seu inventário, a armadura também: tudo ou só um item. Devolve quantos foram tirados.",
       params: { item: "que item tirar, por exemplo \"dirt\"; sem ele, tudo" },
+    },
+    get_inventory: {
+      summary: "O que tem no seu inventário, a armadura também: um dicionário «item → quantos», por exemplo {\"diamond\": 3}. "
+        + "Quantos diamantes: mc.player.get_inventory().get(\"diamond\", 0)",
     },
     give: {
       summary: "Coloca itens no seu inventário; o que não couber cai aos seus pés. Blocos de comando, portais e ovos de geração não.",

@@ -454,6 +454,38 @@
         "title": "GetBlockArgs",
         "type": "object"
       },
+      "GetInventory": {
+        "description": "Read what lies in the caller's inventory, slot by slot.",
+        "properties": {
+          "args": {
+            "$ref": "#/components/schemas/GetInventoryArgs"
+          },
+          "name": {
+            "const": "get_inventory",
+            "title": "Name",
+            "type": "string"
+          },
+          "type": {
+            "const": "player",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "name",
+          "args"
+        ],
+        "title": "GetInventory",
+        "type": "object"
+      },
+      "GetInventoryArgs": {
+        "additionalProperties": false,
+        "description": "Arguments for reading the caller's inventory (``player.get_inventory``): none.",
+        "properties": {},
+        "title": "GetInventoryArgs",
+        "type": "object"
+      },
       "Give": {
         "description": "Put items into the caller's inventory; what does not fit drops at their feet.",
         "properties": {
@@ -1734,6 +1766,15 @@
                     "type": "player"
                   }
                 },
+                "player.get_inventory": {
+                  "description": "В ответе slots — непустые слоты, включая броню и вторую руку: [{slot, item, count}], item с minecraft:. Модуль mc складывает их в словарь предмет → сколько.",
+                  "summary": "player.get_inventory: что у меня в инвентаре",
+                  "value": {
+                    "args": {},
+                    "name": "get_inventory",
+                    "type": "player"
+                  }
+                },
                 "player.give": {
                   "description": "Как /give: что не влезло в инвентарь, падает под ноги. count от 1 до MAX_ITEM_COUNT (64). Командные и служебные блоки, порталы, яйца призыва нельзя: forbidden_item.",
                   "summary": "player.give: дать себе предметы",
@@ -2018,6 +2059,7 @@
                     "discriminator": {
                       "mapping": {
                         "clear_inventory": "#/components/schemas/ClearInventory",
+                        "get_inventory": "#/components/schemas/GetInventory",
                         "give": "#/components/schemas/Give",
                         "message": "#/components/schemas/Message",
                         "position": "#/components/schemas/Position",
@@ -2048,6 +2090,9 @@
                       },
                       {
                         "$ref": "#/components/schemas/ClearInventory"
+                      },
+                      {
+                        "$ref": "#/components/schemas/GetInventory"
                       }
                     ]
                   }
