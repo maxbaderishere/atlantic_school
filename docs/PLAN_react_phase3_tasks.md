@@ -177,7 +177,7 @@
 - Тест `tests/js/ide/diagnostics.test.js` перенести (5 тестов).
 - **Коммит:** `Port ide/diagnostics and its test to web/src/core`
 
-### D5. Догнать `ide/mc-docs` до `45128c8`
+### D5. Догнать `ide/mc-docs` до `45128c8` и `93a1f84`
 - **Исполнитель:** sonnet
 - **Зависит от:** D1
 - **Файлы:** `web/src/core/ide/mc-docs.ts`
@@ -186,6 +186,7 @@
 - **Готово, когда:** у старого и нового файла после удаления типов (`ts.transpileModule` + prettier, как в аудите D) нет разницы.
 - **Проверка:** `cd web && npm run typecheck && npm run lint && npm run format:check && npm test && npm run build`
 - **Коммит:** `Sync web/src/core/ide/mc-docs with clear_inventory docs`
+- **Дополнение (2026-12-05):** первый коммит `3c6712e` перенёс только `45128c8`. После него закоммичен `93a1f84` (`world.spawn_particle`, `UnknownParticleError`), и тест `every mc name, argument and class member has a text in every language` красный. Перенести `git diff 3c6712e HEAD -- static/js/ide/mc-docs.js` вторым коммитом `Sync web/src/core/ide/mc-docs with spawn_particle docs`. Сравнение из «Готово, когда» сделать обязательно, `npm test` — весь зелёный.
 
 ---
 
