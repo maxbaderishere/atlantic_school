@@ -243,7 +243,7 @@
 - **Проверка:** `cd plugin && ./gradlew build`; `uv run pytest`; `npm test`; проверка `web/`
 - **Коммит:** `Mark spawned entities with their owner and add the entity error codes`
 
-### D2. Сценарий: существо другого ученика не находится
+### D2. Сценарий: существо другого ученика не находится ✅
 - **Исполнитель:** haiku
 - **Зависит от:** D1
 - **Файлы:** `plugin/mcide/src/test/java/dev/codingschool/mcide/actions/EntityActionsTest.java`
