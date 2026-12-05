@@ -115,8 +115,8 @@ def get_block(x: float, y: float, z: float, world: str | None = None) -> str:
 
 
 def spawn_entity(x: float, y: float, z: float, entity: str,
-                 name: str | None = None, world: str | None = None) -> None:
-    """Spawn an entity at (x, y, z).
+                 name: str | None = None, world: str | None = None) -> str:
+    """Spawn an entity at (x, y, z) and return its UUID.
 
     Args:
         x: X coordinate; rounded down to a whole block.
@@ -125,6 +125,9 @@ def spawn_entity(x: float, y: float, z: float, entity: str,
         entity: Entity type, e.g. ``"pig"`` or ``"minecraft:zombie"``.
         name: Custom name shown above the entity; none when omitted.
         world: Name of the world; the default world when omitted.
+
+    Returns:
+        The UUID of the spawned mob as a string, to find this mob again later.
     """
     args: dict[str, int | str] = {
         "x": whole(x, "x"),
@@ -136,7 +139,8 @@ def spawn_entity(x: float, y: float, z: float, entity: str,
         args["name"] = name
     if world is not None:
         args["world"] = world
-    execute("world", "spawn_entity", args)
+    uuid: str = execute("world", "spawn_entity", args)["uuid"]
+    return uuid
 
 
 def drop_item(x: float, y: float, z: float, item: str, count: float = 1,

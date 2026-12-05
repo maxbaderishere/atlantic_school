@@ -206,7 +206,8 @@ export const MC_DOCS: Readonly<Record<Locale, Record<string, NameDoc>>> = Object
       },
     },
     spawn_entity: {
-      summary: "Создаёт существо в точке (x, y, z): свинью, зомби, лошадь…",
+      summary:
+        "Создаёт существо в точке (x, y, z): свинью, зомби, лошадь… Возвращает его UUID, чтобы потом найти это существо.",
       params: {
         x: "координата x",
         y: "высота y",
@@ -420,7 +421,8 @@ export const MC_DOCS: Readonly<Record<Locale, Record<string, NameDoc>>> = Object
       },
     },
     spawn_entity: {
-      summary: "Cria uma criatura no ponto (x, y, z): porco, zumbi, cavalo…",
+      summary:
+        "Cria uma criatura no ponto (x, y, z): porco, zumbi, cavalo… Devolve o UUID dela, para achar essa criatura depois.",
       params: {
         x: "coordenada x",
         y: "altura y",

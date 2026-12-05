@@ -207,7 +207,7 @@ test("the student's names for mc modules", () => {
 
 test("the signature in a call: the argument being typed is marked", () => {
   const hint = signatureAt("mc.world.spawn_entity(1, ", "ru")!;
-  assert.equal(hint.label, "spawn_entity(x, y, z, entity, name=None, world=None)");
+  assert.equal(hint.label, "spawn_entity(x, y, z, entity, name=None, world=None) -> str");
   assert.deepEqual(
     hint.params.map((param) => hint.label.slice(...param.label)),
     ["x", "y", "z", "entity", "name=None", "world=None"],

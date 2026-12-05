@@ -335,6 +335,15 @@ def test_get_block_returns_the_short_id(mc: types.ModuleType) -> None:
     assert json.loads(FakeXhr.sent[0]["body"])["args"] == {"x": 0, "y": 64, "z": -1}
 
 
+def test_spawn_entity_returns_the_uuid_of_the_mob(mc: types.ModuleType) -> None:
+    uuid = "0b4e7d1c-3f2a-4c5e-9a8b-1d2e3f4a5b6c"
+    FakeXhr.script = [("/api/execute", 200, ok({"uuid": uuid, "entity": "minecraft:pig", "name": None,
+                                                 "world": "world", "x": 0.5, "y": 64.0, "z": 0.5}), {})]
+
+    assert mc.world.spawn_entity(0, 64, 0, "pig") == uuid
+    assert json.loads(FakeXhr.sent[0]["body"])["name"] == "spawn_entity"
+
+
 @pytest.mark.parametrize(("status", "body", "kind", "code", "field"), [
     (400, {"ok": False, "error": "Unknown block 'dirtt'", "data": {"code": "unknown_block"}},
      "UnknownBlockError", "unknown_block", None),
