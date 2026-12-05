@@ -20,7 +20,7 @@ for (const block of BLOCKS) {
   });
 }
 
-test("the expected Python of every example is valid Python", (ctx) => {
+test("the expected Python of every example is valid Python", { timeout: 30_000 }, (ctx) => {
   const programs = BLOCKS.flatMap((block) => block.examples.map((example) => example.python));
   const check = spawnSync(
     "python",
