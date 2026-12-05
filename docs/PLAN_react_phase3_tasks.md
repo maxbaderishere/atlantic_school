@@ -291,7 +291,7 @@
   - Аргументы `(block, g)` типизируются сами из `BlockDescriptor`, аннотации не нужны. `block.getFieldValue(...)` — `as string` («Общее» п. 3). Таблицы по языкам (`WEATHERS`, `TIMES` и т. п.) — `Record<Locale, …>` или `as const`, чтобы `name[locale]` давал `string`.
   - Экспорты помимо `default` (`shadowItem`, `shadowTimeOfDay` и др.) — те же, с типами.
   - `blocks/index.ts` в этом задании **не** создавать (E4): пока модули никто не импортирует, их проверяют только `typecheck` и `lint`.
-- **Готово, когда:** на каждый старый модуль этих трёх папок есть `.ts` (на 5e6d58a — 19), в каждом `export default defineBlock({...})` или массив таких, как в старом. Общая проверка зелёная.
+- **Готово, когда:** на каждый старый модуль этих трёх папок есть `.ts` (на 5e6d58a — 19, на 4e7d197 — 31: в `player/` добавились `add-effect`, `add-xp`, `clear-effects`, `clear-inventory`, `effect`, `item-count`, `remove-item`, `xp-level`, в `world/` — `particle`, `play-sound`, `sound`, `spawn-particle`; список выше — неполный, переносить по `git ls-files`), в каждом `export default defineBlock({...})` или массив таких, как в старом. Общая проверка зелёная.
 - **Проверка:** общая.
 - **Коммит:** `Port constructor blocks: events, player and world`
 
