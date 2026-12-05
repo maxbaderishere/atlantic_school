@@ -232,6 +232,18 @@
 - Несколько измерений, спавн с паркуром.
 - Очередь команд через Redis.
 
+### 2.16 Desktop-клиент `atlantic-school` (2026-12-05, фаза D)
+- ⬜ Модуль ученика ставится с PyPI как дистрибутив **`atlantic-school`** (Atlantic — название школы): `pip install atlantic-school` / `uv add atlantic-school`. Пакет импорта — **`atlantic_school`**, ученик пишет `import atlantic_school as mc` (решение Максима 2026-12-05: модуля `mc` верхнего уровня на PyPI нет). Ученик входит командой `atlantic login`, пишет код в своей IDE (VS Code, PyCharm) и управляет миром так же, как в браузере. Меняется только транспорт.
+- **Предусловие:** переименование `pylib/mc` → `pylib/atlantic_school` и разбиение на подпакеты (`world/…`, `game/`) — отдельная тема «сущности и SDK» (своя фаза и файл заданий). Desktop-клиент начинается после неё.
+- `[из кода]` От Pyodide в `pylib/mc` зависят только `_client.py` (синхронный XHR, токен в `js.mcToken`, refresh по HttpOnly-куке, относительный `/api/execute`) и `utils.py` (`wait` через `Atomics.wait` и `pyodide_js.checkInterrupt`). Остальное — чистый Python, синтаксис совместим с 3.11. `_report.py` и `_scripts.py` нужны только IDE и McConstructor.
+- Решение плана: повторы 429, обновление при 401 и разбор `CommandResult` → `MCError` остаются общими в `_client.py`; за интерфейсом `Transport` — только отправка и обновление токена: `PyodideTransport` (XHR) и `HttpTransport` (`urllib`, без зависимостей), выбор по `sys.platform == "emscripten"`. `wait` на компьютере — `time.sleep` (Ctrl+C → `KeyboardInterrupt`).
+- Один источник: сервер собирает архив для браузера и манифест из `pylib/atlantic_school` (`app/assets/bundle.py`), пакет PyPI собирается из той же папки (`pylib/pyproject.toml`), CLI — служебный модуль `atlantic_school/_cli.py`. Код с `import atlantic_school as mc` переносится между браузером и компьютером.
+- Вход: **device flow**, как `gh auth login` (рекомендация, Q13): CLI показывает код и адрес, ученик подтверждает на сайте, где вошёл паролем. Коды — в Redis с TTL, неверные коды считает `LoginGuard`. «Код в игровом чате» не годится, пока сервер в offline-mode: любой зайдёт под чужим ником.
+- Refresh без куки: CLI хранит refresh-токен в файле (`%APPDATA%\atlantic`, `~/.config/atlantic`…), API принимает его в теле (`/api/auth/client/refresh`). Ротация отзывает весь вход при повторе старого токена позже 30 с, поэтому обновление идёт под файловой блокировкой: второй скрипт берёт токен, который уже обновил первый (Q17).
+- Версии: клиент шлёт `X-Atlantic-Client: <версия>`, сервер с `MIN_CLIENT_VERSION` отвечает 426 `client_outdated` → `atlantic_school.errors.ClientOutdatedError` («обнови atlantic-school»). `/api/execute` меняется только совместимо.
+- Python ≥ 3.11 (3.10 вышел из поддержки в октябре 2026). Тексты ошибок и CLI на компьютере пока английские, переводы ru/pt-br — отдельная группа (Q18).
+- Файл заданий: `docs/PLAN_desktop_client_tasks.md`.
+
 ---
 
 ## 3. Открытые вопросы и расхождения
@@ -252,6 +264,12 @@
 | Q10 `[новый]` | **Блочный язык: объём первой версии** | Для брата, то есть дома и без школы? Тогда первой версии не нужны ни БД, ни привязка, ни плоты, только блоки → Python в текущей IDE. Режимы: только блоки, или блоки с показом сгенерированного Python? Чем делать: готовая библиотека блоков (например, Blockly, у неё есть генератор Python и русская локализация) или своё? Язык блоков: русский? | ✅ **Решено (Максим, 2026-12-03):** на **Blockly**. Про плоты пока не думаем, все в одном мире, но расширение под плоты нужно (сделано: `workspace/Workspace`). **Уточнено 2026-12-04:** рядом с блоками можно открыть сгенерированный Python только для чтения (кнопка «Python»); набор блоков первой версии — раздел 2.14 и фаза B; языки ru и pt-br. |
 | Q11 `[новый]` | **Как IDE узнаёт, кто ученик** | Связано с Q1: от этого зависят защита `/api/execute`, ограничение плотом, `run_id`, `readonly` и бан IDE. | ✅ **Решено (Максим, 2026-12-03):** JWT, IDE привязана к пользователю. Сделано: `app/auth/tokens.py`, `app/dependencies.py`, `static/js/auth.js`. |
 | Q12 `[новый]` | Rate limit: в памяти или Redis | В плане (2.9) — Redis, в `docs/architecture.md` — token bucket в памяти процесса. | ✅ **Решено (Максим, 2026-12-03):** Redis, и rate limit ограничивает размер очереди. Сделано: `app/infrastructure/queue_limiter.py`. |
+| Q13 `[новый]` | **Вход desktop-клиента** (фаза D) | (а) device flow: код в CLI, подтверждение на сайте после входа паролем — рекомендация; (б) `atlantic login` с логином и паролем в терминале — запасной вариант; (в) код в игровом чате — только с плагином защиты аккаунтов: в offline-mode любой заходит под чужим ником. | ⬜ Ждёт решения. План (`PLAN_desktop_client_tasks.md`) расписан под (а). |
+| Q14 `[новый]` | Страница подтверждения входа `/device` | Старый фронт (`static/`, как `/login`) или только React (`/next/device`), пока переезд не закончен? | ⬜ Ждёт решения; группа F — заглушка. |
+| Q15 `[новый]` | Адрес сервера для desktop-клиента | Боевой адрес по умолчанию, HTTPS на нём. CLI пускает `http://` только на `localhost`. Как быть с доступом через Tailscale/ZeroTier (2.1)? | ⬜ Ждёт решения; группа H. |
+| Q16 `[новый]` | Публикация на PyPI | Свободно ли имя `atlantic-school` (импорт — `atlantic_school`, решено 2026-12-05); лицензия; где репозиторий и CI (remote нет); аккаунт PyPI и способ публикации. | ⬜ Ждёт решения; группа H. |
+| Q17 `[новый]` | Сессии CLI | Хватит ли файловой блокировки против отзыва входа при гонке refresh, или нужна отдельная политика для CLI (свой срок refresh, без отзыва цепочки)? Срок входа CLI — те же 30 дней? | ⬜ План: блокировка в клиенте, сервер без изменений. |
+| Q18 `[новый]` | Язык desktop-клиента | Как выбирать язык (переменная, локаль системы, язык из профиля); переводить ли docstring-и, которые показывает IDE ученика, или только ошибки и CLI. | ⬜ Ждёт решения; группа G. |
 
 ---
 
@@ -299,6 +317,17 @@
 - 🟡 ✅ Категории по смыслу (События / Игрок / Мир / Прочее), ✅ «ждать пока», ✅ `player.set_time`, ✅ `player.set_weather`, ✅ `player.give` с запретом предметов, ✅ `world.drop_item` (2026-12-04), ✅ `player.clear_inventory`, ✅ `world.spawn_particle`, ✅ `world.play_sound`, ✅ `player.get_inventory`, ✅ `player.get_xp|add_xp`, ✅ `player.effect|clear_effects` (2026-12-05); новые команды с блоками — план `docs/PLAN_constructor_blocks.md` (2026-12-04)
 - ⬜ Функции (procedures)
 - ✅ Ошибка Python на блоке (`setWarningText`): по строке `main.py` через карту строк, а не через подсветку (2026-12-04)
+
+### Фаза D. Desktop-клиент `atlantic-school` (2026-12-05, раздел 2.16)
+Для учеников, которые переросли браузерную IDE. Идёт после фазы B и не мешает ей: от фаз 1–4 не зависит, McConstructor не трогает. **Зависит от темы «сущности и SDK»**: переименование `pylib/mc` → `pylib/atlantic_school` и подпакеты делаются там, до этой фазы. По заданиям: `docs/PLAN_desktop_client_tasks.md`. Открытые вопросы — Q13–Q18.
+- ⬜ Транспорт пакета за интерфейсом: `PyodideTransport` и `HttpTransport` (stdlib), `wait` по платформе; браузер работает как раньше
+- ⬜ API: device flow (`/api/auth/device/start|approve|token`), refresh и выход с токеном в теле (`/api/auth/client/refresh|logout`), коды ошибок `device_*`
+- ⬜ Проверка версии клиента: `X-Atlantic-Client`, `MIN_CLIENT_VERSION` → 426 `client_outdated` → `atlantic_school.errors.ClientOutdatedError`
+- ⬜ Файл входа с блокировкой (гонка refresh у двух скриптов), команда `atlantic login | logout | whoami`
+- ⬜ Пакет `atlantic-school` из `pylib/` (`pyproject.toml`, `py.typed`, Python ≥ 3.11), проверка wheel на 3.11–3.14
+- ⬜ Страница подтверждения входа `/device` (Q14)
+- ⬜ Переводы сообщений пакета ru/pt-br (Q18)
+- ⬜ Публикация TestPyPI → PyPI, CI, боевой адрес сервера (Q15, Q16)
 
 ### Фаза 1. Минимальная БД
 - ✅ SQLAlchemy + Alembic, PostgreSQL в Docker (2026-12-03)
@@ -423,6 +452,9 @@
 
 ### Переезд фронта на React + TypeScript
 🟡 Фазы 0–2 готовы (2026-12-04): чек-лист `docs/manual-test-checklist.md`, тег `frontend-vanilla-baseline`; единый `ErrorCode` (`app/schemas/errors.py`) в OpenAPI, тесты команд ⇄ обёрток `mc`; каркас `web/` (Vite + React + TS, Vitest, ESLint), типы API из OpenAPI, сборка в Docker и по `/next/`. Дальше — ядро без React на TS (фаза 3). План — `docs/PLAN_react_migration.md`.
+
+### Desktop-клиент `atlantic-school` (фаза D)
+⬜ План по заданиям — `docs/PLAN_desktop_client_tasks.md` (2026-12-05): транспорт пакета за интерфейсом, device flow в API, файл входа и команда `atlantic`, пакет PyPI. Начинается после темы «сущности и SDK» (переименование в `atlantic_school`). Перед группой API Максим утверждает контракт и отвечает на Q13; страница `/device`, переводы и публикация ждут Q14–Q18.
 
 ### Дальше
 Урок, команды учителя, панель, модерация, баллы — по фазам 5–12 роадмапа; магазин и награды — фаза 13, в самом конце.
