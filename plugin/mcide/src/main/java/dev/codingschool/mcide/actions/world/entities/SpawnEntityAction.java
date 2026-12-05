@@ -1,5 +1,6 @@
-package dev.codingschool.mcide.actions.world;
+package dev.codingschool.mcide.actions.world.entities;
 
+import dev.codingschool.mcide.actions.world.Blocks;
 import com.google.gson.JsonNull;
 import com.google.gson.JsonObject;
 import dev.codingschool.mcide.actions.Action;

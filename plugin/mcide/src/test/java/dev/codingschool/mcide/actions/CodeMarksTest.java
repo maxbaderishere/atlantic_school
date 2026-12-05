@@ -3,8 +3,8 @@ package dev.codingschool.mcide.actions;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import com.google.gson.JsonParser;
-import dev.codingschool.mcide.actions.world.FillAction;
-import dev.codingschool.mcide.actions.world.PlaceAction;
+import dev.codingschool.mcide.actions.world.blocks.FillAction;
+import dev.codingschool.mcide.actions.world.blocks.PlaceAction;
 import dev.codingschool.mcide.marks.BlockMarks;
 import dev.codingschool.mcide.protocol.ActionException;
 import dev.codingschool.mcide.tasks.Budget;

@@ -1,5 +1,6 @@
-package dev.codingschool.mcide.actions.world;
+package dev.codingschool.mcide.actions.world.blocks;
 
+import dev.codingschool.mcide.actions.world.Blocks;
 import dev.codingschool.mcide.actions.Action;
 import dev.codingschool.mcide.actions.Args;
 import dev.codingschool.mcide.protocol.ActionException;

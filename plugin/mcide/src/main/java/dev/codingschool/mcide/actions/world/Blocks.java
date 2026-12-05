@@ -11,8 +11,8 @@ import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.block.data.BlockData;
 
-/** Helpers shared by the world actions. */
-final class Blocks {
+/** Helpers shared by the world actions of all areas: blocks, entities and effects. */
+public final class Blocks {
     private Blocks() {
     }
 
@@ -20,7 +20,7 @@ final class Blocks {
      * Parses a block id with optional states, as in commands:
      * {@code stone}, {@code minecraft:stone}, {@code oak_log[axis=x]}.
      */
-    static BlockData parse(String id) throws ActionException {
+    public static BlockData parse(String id) throws ActionException {
         try {
             return Bukkit.createBlockData(id);
         } catch (IllegalArgumentException e) {
@@ -28,7 +28,7 @@ final class Blocks {
         }
     }
 
-    static void checkHeight(World world, int y) throws ActionException {
+    public static void checkHeight(World world, int y) throws ActionException {
         if (y < world.getMinHeight() || y >= world.getMaxHeight()) {
             throw new ActionException(ErrorCode.OUT_OF_WORLD, "y must be from " + world.getMinHeight()
                     + " to " + (world.getMaxHeight() - 1) + " in world '" + world.getName() + "'");
@@ -43,7 +43,7 @@ final class Blocks {
      * @param marker  marks the changed block as the request's player's
      * @return whether the block changed
      */
-    static boolean set(Block block, BlockData data, String mode, boolean physics, BlockMarker marker) {
+    public static boolean set(Block block, BlockData data, String mode, boolean physics, BlockMarker marker) {
         if (!change(block, data, mode, physics)) {
             return false;
         }
@@ -68,7 +68,7 @@ final class Blocks {
     }
 
     /** Describes a block: id, states and the full data string, at coordinates local to the workspace. */
-    static JsonObject describe(Block block, Workspace workspace) {
+    public static JsonObject describe(Block block, Workspace workspace) {
         String full = block.getBlockData().getAsString();
         JsonObject states = new JsonObject();
         int open = full.indexOf('[');
