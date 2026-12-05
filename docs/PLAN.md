@@ -47,7 +47,7 @@
 ## 1. Что уже есть (проверено по коду)
 
 - ✅ **Paper-сервер поднят.** Paper 1.21.4 в Docker (`itzg/minecraft-server`), данные в `./mc`, `ONLINE_MODE: "FALSE"`, плюс LuckPerms 5.5.93 и WorldEdit 7.4.6 (`docker-compose.yml`). Папка `server/` — старый локальный сервер (там `online-mode=true`), почти весь в `.gitignore`.
-- ✅ **Плагин McIde** (`plugin/`, пакет `dev.codingschool.mcide`; до 2026-12-03 назывался CodingSchoolBridge, и очереди в нём не было):
+- ✅ **Плагин McIde** (`plugin/`, пакет `dev.codingschool.mcide`):
   - API подключается по WebSocket (`server/ApiServer.java`), первым сообщением идёт `auth` с токеном.
   - **Интерпретатор** `server/RequestHandler.java` разбирает запрос `{"id","action","args","owner"}`, находит действие в `ActionRegistry` и ставит задание (`tasks/Job`) в очередь владельца.
   - **Таски:** `Action.start(Args)` возвращает `tasks/Task`, а `Task.step(Budget)` делает работу частями.
@@ -393,7 +393,7 @@
 Правило работы: **каждое изменение кода — отдельный коммит** после зелёных тестов (`uv run pytest`, `cd plugin && ./gradlew build`). Если код начал падать, сначала смотреть `git diff` от последнего рабочего коммита и распутывать по нему. После каждого этапа обновлять статусы в этом файле.
 
 ### Шаг 0. Проверка на живом сервере (нужно согласие Максима: перезапуск контейнеров)
-- `JWT_SECRET` и `POSTGRES_PASSWORD` в `.env`, удалить `mc/plugins/coding-school-bridge-0.1.0.jar`, собрать плагин, `docker compose up -d --build`.
+- `JWT_SECRET` и `POSTGRES_PASSWORD` в `.env`, собрать плагин, `docker compose up -d --build`.
 - `docker compose exec api python -m app.cli create-user …`, войти на `/login`, обновить страницу (сессия остаётся), проверить `place`, `fill` (большой, на несколько тиков), позицию игрока, 401 без токена, 429 при переполнении очереди.
 
 ### Шаг 1. Блочный язык: каркас (фаза B, без окончательного синтаксиса)

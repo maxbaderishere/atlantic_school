@@ -20,7 +20,7 @@ Plugins are listed in `PLUGINS` in `docker-compose.yml` and downloaded on contai
 
 ### McIde
 
-Our own plugin (formerly CodingSchoolBridge): the API talks to the world through it over WebSocket,
+Our own plugin: the API talks to the world through it over WebSocket,
 and it runs each student's commands from their own queue, round robin.
 Build it and see its actions, arguments and error codes in [plugin/README.md](plugin/README.md).
 `docker-compose.yml` mounts `plugin/build/libs`, so the `mc` container installs the built jars (McIde and

@@ -49,10 +49,6 @@ Classroom без McIde не загрузится.
 Токен задаётся в `.env` рядом с `docker-compose.yml`, например `PLUGIN_TOKEN=длинная-случайная-строка`.
 API должно использовать этот же токен.
 
-> **Переход с CodingSchoolBridge.** Раньше плагин назывался CodingSchoolBridge. Удалите старый jar
-> `mc/plugins/coding-school-bridge-0.1.0.jar`, иначе оба плагина попытаются занять порт 8765. Настройки
-> теперь лежат в `mc/plugins/McIde/`, а старую папку `mc/plugins/CodingSchoolBridge/` можно удалить.
-
 Настройки лежат в `mc/plugins/McIde/config.yml`, файл создаётся при первом запуске:
 
 | Ключ | По умолчанию | Что делает |
