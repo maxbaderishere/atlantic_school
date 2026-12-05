@@ -1,0 +1,22 @@
+"""Arguments of the world commands.
+
+They are sent to the plugin as they are, so field names must match the
+plugin's action arguments (see plugin/README.md).
+"""
+
+from app.schemas.args.world.base import BaseWorldArg
+from app.schemas.args.world.blocks import FillArgs, GetBlockArgs, PlaceArgs
+from app.schemas.args.world.effects import MAX_PARTICLE_SPREAD, DropItemArgs, PlaySoundArgs, SpawnParticleArgs
+from app.schemas.args.world.entities import SpawnEntityArgs
+
+__all__ = [
+    "MAX_PARTICLE_SPREAD",
+    "BaseWorldArg",
+    "DropItemArgs",
+    "FillArgs",
+    "GetBlockArgs",
+    "PlaceArgs",
+    "PlaySoundArgs",
+    "SpawnEntityArgs",
+    "SpawnParticleArgs",
+]

@@ -18,9 +18,9 @@ from app.schemas.commands.player import (
     SetWeather,
     Teleport,
 )
-from app.schemas.commands.world import DropItem, Fill, GetBlock, Place, PlaySound, SpawnEntity, SpawnParticle
+from app.schemas.commands.world import BLOCK_COMMANDS, EFFECT_COMMANDS, ENTITY_COMMANDS
 
-WorldCommand = Annotated[Union[Place, Fill, GetBlock, SpawnEntity, DropItem, SpawnParticle, PlaySound], Discriminator("name")]  # noqa: UP007
+WorldCommand = Annotated[Union[*BLOCK_COMMANDS, *ENTITY_COMMANDS, *EFFECT_COMMANDS], Discriminator("name")]  # noqa: UP007
 """Any world command, told apart by its ``name``."""
 
 PlayerCommand = Annotated[Union[Position, Teleport, Message, SetTime, SetWeather, Give, ClearInventory, GetInventory, GetXp, AddXp, Effect, ClearEffects], Discriminator("name")]  # noqa: UP007

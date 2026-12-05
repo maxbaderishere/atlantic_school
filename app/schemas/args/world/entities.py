@@ -1,0 +1,30 @@
+"""Arguments of the entity commands."""
+
+from pydantic import Field
+
+from app.config import limits
+from app.schemas.args.text import visible_text
+from app.schemas.args.world.base import BaseWorldArg
+
+
+class SpawnEntityArgs(BaseWorldArg):
+    """Arguments for spawning a mob (``spawn_entity``), like ``/summon``.
+
+    The mob appears in the centre of the block. Only living mobs are allowed;
+    the plugin refuses the ones in ``FORBIDDEN_ENTITIES``.
+
+    Attributes:
+        x: X coordinate of the block.
+        y: Y coordinate of the block.
+        z: Z coordinate of the block.
+        entity: Entity id, for example ``pig`` or ``minecraft:zombie``.
+        name: Name shown above the mob, like a name tag; a named mob does
+            not despawn. Plain text: the plugin removes formatting codes.
+            No name if None.
+    """
+
+    x: int
+    y: int
+    z: int
+    entity: str = Field(min_length=1)
+    name: visible_text(limits.max_entity_name_length) | None = None  # type: ignore[valid-type]
