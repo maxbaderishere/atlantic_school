@@ -26,7 +26,7 @@ export interface Helpers {
   quote: (value: string) => string;
   /**
    * A statement that waits so long while the other
-   * scripts go on (mc._scripts.pause); for the "wait" block.
+   * scripts go on (atlantic_school._scripts.pause); for the "wait" block.
    */
   pause: (seconds: string) => string;
   /**

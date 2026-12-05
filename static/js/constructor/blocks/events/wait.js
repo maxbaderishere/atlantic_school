@@ -1,4 +1,4 @@
-// "Wait N seconds": pauses its own script while the other scripts go on (mc._scripts.pause).
+// "Wait N seconds": pauses its own script while the other scripts go on (atlantic_school._scripts.pause).
 // Stop ends the pause at once.
 
 import { defineBlock, shadowNumber } from "../../define.js";

@@ -114,8 +114,8 @@ test("imports, the function lines and the start of the scripts belong to no bloc
 
   assert.deepEqual(lines, [
     ["import random", null],
-    ["from mc import *", null],
-    ["from mc._scripts import pause, run_scripts", null],
+    ["from atlantic_school import *", null],
+    ["from atlantic_school._scripts import pause, run_scripts", null],
     ["", null],
     ["", null],
     ["def script():", null],

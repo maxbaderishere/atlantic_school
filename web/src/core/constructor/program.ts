@@ -4,8 +4,8 @@
 // Only blocks stacked under an entry block ("when run") become code; blocks lying apart are
 // left out (the page also greys them out). The scripts run side by side, as in Scratch:
 //
-//     from mc import *
-//     from mc._scripts import pause, run_scripts
+//     from atlantic_school import *
+//     from atlantic_school._scripts import pause, run_scripts
 //
 //     def script():
 //         global счёт
@@ -21,7 +21,7 @@
 //
 //     run_scripts([script, script2])
 //
-// Each script is a generator function; mc._scripts steps them in turn, one yield at a time.
+// Each script is a generator function; atlantic_school._scripts steps them in turn, one yield at a time.
 // Variables are global, shared by all scripts like Scratch's variables "for all sprites".
 // The generator is tuned once (configureGenerator):
 //   - 4-space indents and double-quoted strings, as in the Python IDE;
@@ -44,9 +44,10 @@ const VARIABLE_DEFINITIONS = "variables";
 const INDENT = "    ";
 
 /** Names the program uses besides `mc`'s functions: students' variables never take them. */
-const RUNTIME_NAMES = ["pause", "run_scripts", "mc"];
+const RUNTIME_NAMES = ["pause", "run_scripts", "mc", "atlantic_school"];
 /** The worker's prelude imports only `mc`: block generators call its names bare, so import them. */
-const RUNTIME_IMPORT = "from mc import *\nfrom mc._scripts import pause, run_scripts";
+const RUNTIME_IMPORT =
+  "from atlantic_school import *\nfrom atlantic_school._scripts import pause, run_scripts";
 const SCRIPT_NAME = "script";
 /** Blockly's Names.NameType.PROCEDURE: script names do not clash with variables. */
 const PROCEDURE = "PROCEDURE";

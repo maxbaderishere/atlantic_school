@@ -18,7 +18,7 @@
  * @property {(block: any, name: string) => string} variable Python name of a variable field.
  * @property {(value: string) => string} quote A Python string literal.
  * @property {(seconds: string) => string} pause A statement that waits so long while the other
- *   scripts go on (mc._scripts.pause); for the "wait" block.
+ *   scripts go on (atlantic_school._scripts.pause); for the "wait" block.
  * @property {(condition: string) => string} waitUntil A statement that waits, the other scripts
  *   going on, until the condition is true; it checks it every WAIT_UNTIL_CHECK seconds.
  * @property {() => string | [string, number]} builtin Blockly's own generator of this block:
