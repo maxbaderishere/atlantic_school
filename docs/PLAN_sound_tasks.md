@@ -63,7 +63,7 @@ mc.world.play_note(...); mc.play_note(...); mc.play_sound(...)  # коротки
 
 ## Перед стартом (оркестратор)
 
-- **Вместе с этим файлом** поправлены `docs/PLAN_entities_sdk_tasks.md` («Цель», B2, B3) и `docs/PLAN.md` (фаза S). Теперь B2 создаёт `world/sound.py` с `play_sound`, а `world/effects.py` — только `drop_item` и `spawn_particle`. Перенос `play_sound` из модуля блоков делает **B2 фазы S**, здесь его нет.
+- **Вместе с этим файлом** поправлены `docs/PLAN_entities_sdk_tasks.md` («Цель», B2, B3) и `docs/PLAN.md` (фаза S). Теперь B2 создаёт `world/sound.py` с `play_sound` и `world/items.py` с `drop_item` (тоже решение Максима 2026-12-05), а в `world/effects.py` остаётся только `spawn_particle`. Перенос `play_sound` из модуля блоков делает **B2 фазы S**, здесь его нет.
 - **Группа A — после B1, B2 и B3 фазы S.** Если A нужна раньше, сначала сделать B1–B3 фазы S: они не зависят от остальной фазы, кроме уже готовой A1.
 - **Группа B — после группы A и G3–G6 фазы 3 React** (`docs/PLAN_react_phase3_tasks.md`). G3 переписывает `web/src/core/constructor/blocks/world/sound.ts` на `shadowOption`, а B1 этот файл переносит. G5 меняет `define.ts`, G6 вводит правило про выпадающие списки. Если B нужно раньше, оркестратор сначала дописывает новые пути в «Файлы» G3.
 
