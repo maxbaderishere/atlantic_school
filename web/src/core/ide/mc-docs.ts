@@ -85,6 +85,11 @@ export const MC_DOCS: Readonly<Record<Locale, Record<string, NameDoc>>> = Object
       params: { weather: '"clear" — ясно или "rain" — дождь (где холодно — снег)' },
     },
     reset_weather: { summary: "Возвращает тебе обычную погоду мира после set_weather()." },
+    clear_inventory: {
+      summary:
+        "Убирает предметы из твоего инвентаря, и броню тоже: всё или только один предмет. Возвращает, сколько убрано.",
+      params: { item: 'какой предмет убрать, например "dirt"; без него — всё' },
+    },
     give: {
       summary:
         "Кладёт предметы тебе в инвентарь, что не влезло — падает под ноги. Командные блоки, порталы и яйца призыва нельзя.",
@@ -234,6 +239,11 @@ export const MC_DOCS: Readonly<Record<Locale, Record<string, NameDoc>>> = Object
       params: { weather: '"clear" — céu limpo ou "rain" — chuva (onde é frio, neve)' },
     },
     reset_weather: { summary: "Volta o tempo normal do mundo para você depois de set_weather()." },
+    clear_inventory: {
+      summary:
+        "Tira itens do seu inventário, a armadura também: tudo ou só um item. Devolve quantos foram tirados.",
+      params: { item: 'que item tirar, por exemplo "dirt"; sem ele, tudo' },
+    },
     give: {
       summary:
         "Coloca itens no seu inventário; o que não couber cai aos seus pés. Blocos de comando, portais e ovos de geração não.",
