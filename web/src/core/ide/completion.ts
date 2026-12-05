@@ -635,7 +635,7 @@ export function signatureAt(before: string, locale: Locale): SignatureHint | nul
     const index = call.keyword ? fn.params.findIndex((param) => param.name === call.keyword) : call.argIndex;
     return { label, documentation: docs.summary, params, activeParam: Math.max(index, 0) };
   }
-  const builtin = BUILTINS[call.name];
+  const builtin = ownBuiltin(call.name);
   if (call.object === null && builtin) {
     const params = builtin
       .slice(builtin.indexOf("(") + 1, -1)

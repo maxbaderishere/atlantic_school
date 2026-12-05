@@ -223,6 +223,11 @@ test("the signature in a call: the argument being typed is marked", () => {
   assert.equal(signatureAt('print("a", end=', "ru")!.activeParam, 2);
   assert.equal(signatureAt("wall.place(", "ru"), null, "not mc's place");
   assert.equal(signatureAt("build(", "ru"), null);
+  assert.equal(
+    signatureAt("toString(", "ru"),
+    null,
+    "a name from Object.prototype is the student's function",
+  );
 });
 
 test("hover texts and the student's words", () => {
