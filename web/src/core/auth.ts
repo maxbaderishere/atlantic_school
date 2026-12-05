@@ -1,0 +1,167 @@
+// Sign-in on the school pages (/ide, /blocks, later the rest of the school site).
+//
+// /api/auth/login answers with a short-lived access token and sets the refresh token as an
+// HttpOnly cookie, which page scripts cannot read. A page keeps no token of its own: on load it
+// calls /api/auth/refresh, which turns the cookie into a fresh access token. So a page reload
+// keeps the user signed in, and the cookie stays out of reach of scripts.
+
+import type { components } from "../api/schema.ts";
+
+type Schemas = components["schemas"];
+
+const LOGIN_PAGE = "/login";
+/** After signing in without a `next` page: the choice between McConstructor and the Python IDE. */
+const DEFAULT_PAGE = "/";
+/** Another tab may have just replaced the refresh cookie: one retry picks up the new one. */
+const REFRESH_RETRY_DELAY_MS = 300;
+
+export interface Session {
+  /** For "Authorization: Bearer". */
+  accessToken: string;
+  user: Schemas["UserInfo"];
+}
+
+/**
+ * Gets a fresh access token with the refresh cookie.
+ * @returns Null when the browser is not signed in.
+ */
+export async function refreshSession(): Promise<Session | null> {
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const response = await fetch("/api/auth/refresh", { method: "POST", credentials: "same-origin" });
+    if (response.ok) {
+      const body = (await response.json()) as Schemas["TokenResponse"];
+      return { accessToken: body.access_token, user: body.user };
+    }
+    if (response.status !== 401) {
+      throw new Error(`Sign-in check failed: HTTP ${response.status}`);
+    }
+    if (attempt === 0) {
+      await new Promise((resolve) => setTimeout(resolve, REFRESH_RETRY_DELAY_MS));
+    }
+  }
+  return null;
+}
+
+/**
+ * Returns the session, or sends the browser to the login page and never resolves.
+ */
+export async function requireSession(): Promise<Session> {
+  const session = await refreshSession();
+  if (session) {
+    return session;
+  }
+  location.replace(`${LOGIN_PAGE}?next=${encodeURIComponent(location.pathname)}`);
+  return new Promise<never>(() => {});
+}
+
+/**
+ * fetch for the API with the session's access token. The token lives 15 minutes: on 401 it is
+ * renewed with the refresh cookie (the session gets the new one) and the request is sent again.
+ * @param session
+ */
+export function authorizedFetch(session: Session): (url: string, init?: RequestInit) => Promise<Response> {
+  const send = (url: string, init: RequestInit) =>
+    fetch(url, {
+      ...init,
+      credentials: "same-origin",
+      headers: {
+        ...(init.headers as Record<string, string> | undefined),
+        Authorization: `Bearer ${session.accessToken}`,
+      },
+    });
+  return async (url: string, init: RequestInit = {}) => {
+    const response = await send(url, init);
+    if (response.status !== 401) {
+      return response;
+    }
+    const renewed = await refreshSession();
+    if (!renewed) {
+      return response; // signed out meanwhile: the caller sees the 401
+    }
+    session.accessToken = renewed.accessToken;
+    return send(url, init);
+  };
+}
+
+/**
+ * Signs in with login and password; on success the refresh cookie is set.
+ * @param username
+ * @param password
+ */
+export async function signIn(
+  username: string,
+  password: string,
+): Promise<{ ok: true } | { ok: false; error: string }> {
+  const response = await fetch("/api/auth/login", {
+    method: "POST",
+    credentials: "same-origin",
+    body: new URLSearchParams({ username, password }),
+  });
+  if (response.ok) {
+    return { ok: true };
+  }
+  if (response.status === 401) {
+    return { ok: false, error: "Неверный логин или пароль." };
+  }
+  if (response.status === 429) {
+    const minutes = Math.ceil(Number(response.headers.get("Retry-After") || 60) / 60);
+    return { ok: false, error: `Слишком много попыток. Попробуй через ${minutes} мин.` };
+  }
+  return { ok: false, error: `Не получилось войти (HTTP ${response.status}).` };
+}
+
+/** Messages for a refused field of the registration form. */
+const REGISTER_FIELD_ERRORS: Record<string, string> = {
+  username: "Логин: 3–32 символа из латинских букв, цифр, _ . -",
+  password: "Пароль: от 6 до 128 символов.",
+  mc_nick: "Ник: 3–16 латинских букв, цифр или _, как в Minecraft.",
+};
+
+const REGISTER_CONFLICTS: Record<string, string> = {
+  username_taken: "Такой логин уже занят.",
+  nick_taken: "Этот ник уже привязан к другому аккаунту.",
+};
+
+/**
+ * Creates an account and signs in with it; on success the refresh cookie is set.
+ * @param account
+ */
+export async function register(
+  account: Schemas["RegisterRequest"],
+): Promise<{ ok: true } | { ok: false; error: string; field?: string }> {
+  const response = await fetch("/api/auth/register", {
+    method: "POST",
+    credentials: "same-origin",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(account),
+  });
+  if (response.ok) {
+    return { ok: true };
+  }
+  const body = (await response.json().catch(() => null)) as Schemas["ErrorResult"] | null;
+  if (response.status === 409) {
+    const code = body?.data?.code;
+    const field = code === "nick_taken" ? "mc_nick" : "username";
+    return { ok: false, field, error: REGISTER_CONFLICTS[code!] ?? "Логин или ник уже заняты." };
+  }
+  if (response.status === 422) {
+    const field = body?.data?.errors?.[0]?.loc?.[1] as string | undefined;
+    return { ok: false, field, error: REGISTER_FIELD_ERRORS[field!] ?? "Проверь поля формы." };
+  }
+  return { ok: false, error: `Не получилось зарегистрироваться (HTTP ${response.status}).` };
+}
+
+/** Signs out this browser and opens the login page. */
+export async function signOut() {
+  await fetch("/api/auth/logout", { method: "POST", credentials: "same-origin" });
+  location.replace(LOGIN_PAGE);
+}
+
+/**
+ * Where to go after signing in: the page that sent the user to the login, if it is ours.
+ */
+export function nextPage(): string {
+  const next = new URLSearchParams(location.search).get("next");
+  // Only paths of this site: "//evil.example" and "/\evil.example" would leave it
+  return next && /^\/(?![/\\])/.test(next) ? next : DEFAULT_PAGE;
+}
