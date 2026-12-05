@@ -15,6 +15,7 @@ import { BLOCKLY_VERSION } from "../../../static/js/config.js";
 import { ITEMS } from "../../../static/js/shared/items.js";
 import { MATERIALS } from "../../../static/js/shared/materials.js";
 import { PARTICLES } from "../../../static/js/shared/particles.js";
+import { SOUNDS } from "../../../static/js/shared/sounds.js";
 import { Blockly, pythonGenerator, typesIn } from "./harness.js";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
@@ -141,12 +142,12 @@ test("the toolbox only lists defined blocks, in every language", () => {
   }
 });
 
-for (const [name, list] of [["materials", MATERIALS], ["items", ITEMS], ["particles", PARTICLES]]) {
+for (const [name, list] of [["materials", MATERIALS], ["items", ITEMS], ["particles", PARTICLES], ["sounds", SOUNDS]]) {
   test(`${name} have short ids and names in every language`, () => {
     const ids = list.map((entry) => entry.id);
     assert.equal(new Set(ids).size, ids.length, "duplicate ids");
     for (const entry of list) {
-      assert.match(entry.id, /^[a-z0-9_]+$/);
+      assert.match(entry.id, list === SOUNDS ? /^[a-z0-9_.]+$/ : /^[a-z0-9_]+$/);
       for (const locale of LOCALES) {
         assert.ok(entry.name[locale], `${entry.id}: no name in ${locale}`);
       }

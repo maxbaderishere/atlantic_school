@@ -27,6 +27,8 @@ export { default as item } from "./world/item.js";
 export { default as itemId } from "./world/item-id.js";
 export { default as spawnParticle } from "./world/spawn-particle.js";
 export { default as particle } from "./world/particle.js";
+export { default as playSound } from "./world/play-sound.js";
+export { default as sound } from "./world/sound.js";
 
 export { default as message } from "./other/message.js";
 

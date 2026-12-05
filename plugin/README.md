@@ -242,6 +242,26 @@ API должно использовать этот же токен.
 {"world": "world", "x": 0, "y": -59, "z": 0, "particle": "minecraft:heart", "count": 10}
 ```
 
+### `world.play_sound` — сыграть звук
+
+| Аргумент | Тип | Обязательный | Описание |
+|---|---|---|---|
+| `world` | str | нет | имя мира, по умолчанию основной |
+| `x`, `y`, `z` | int | да | блок, в центре которого звучит звук |
+| `sound` | str | да | id звука: `entity.cat.ambient`, `minecraft:block.note_block.harp` |
+| `volume` | число | нет | громкость от 0 до 1; по умолчанию 1 |
+| `pitch` | число | нет | тон от 0.5 (низко) до 2 (высоко); по умолчанию 1 |
+
+Как `/playsound` (категория `master`): звук слышат игроки рядом, на полной громкости до 16 блоков.
+Громче 1 нельзя: это только разносило бы звук дальше. Неизвестный id — `unknown_sound`. Список для
+выпадающего меню McConstructor — `static/js/shared/sounds.js`, тест плагина проверяет, что каждый
+звук оттуда есть на сервере.
+
+Ответ:
+```json
+{"world": "world", "x": 0, "y": -59, "z": 0, "sound": "minecraft:entity.cat.ambient"}
+```
+
 ### `player.position` — где стоит игрок
 
 | Аргумент | Тип | Обязательный | Описание |
@@ -501,6 +521,7 @@ audit.record(new AuditEntry(clock.instant(), "classroom", AuditEntry.Party.of(se
 | `unknown_item` | id предмета не распознан или это не предмет (например, `water`) | 400 |
 | `forbidden_item` | предмет из `FORBIDDEN_ITEMS` или яйцо призыва | 400 |
 | `unknown_particle` | id частиц не распознан или частицам нужны данные (`dust`, `block`) | 400 |
+| `unknown_sound` | id звука не распознан | 400 |
 | `world_not_found` | нет мира с таким именем | 404 |
 | `out_of_world` | `y` за пределами высоты мира | 400 |
 | `player_not_found` | игрока нет на сервере | 404 |

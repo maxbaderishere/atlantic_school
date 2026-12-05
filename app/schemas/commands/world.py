@@ -7,6 +7,7 @@ from app.schemas.args.world import (
     FillArgs,
     GetBlockArgs,
     PlaceArgs,
+    PlaySoundArgs,
     SpawnEntityArgs,
     SpawnParticleArgs,
 )
@@ -63,3 +64,10 @@ class SpawnParticle(BaseWorldCommand):
 
     name: Literal["spawn_particle"]
     args: SpawnParticleArgs
+
+
+class PlaySound(BaseWorldCommand):
+    """Play a sound in the centre of a block."""
+
+    name: Literal["play_sound"]
+    args: PlaySoundArgs

@@ -19,6 +19,7 @@ from mc.errors import (
     UnknownEntityError,
     UnknownItemError,
     UnknownParticleError,
+    UnknownSoundError,
     WrongTypeError,
     WrongValueError,
 )
@@ -50,6 +51,7 @@ STUDENT_ERRORS: dict[str, type[MinecraftError]] = {
     "unknown_item": UnknownItemError,
     "forbidden_item": ForbiddenItemError,
     "unknown_particle": UnknownParticleError,
+    "unknown_sound": UnknownSoundError,
     "out_of_world": OutOfWorldError,
     "out_of_workspace": OutOfWorldError,
     "world_not_found": NotFoundError,

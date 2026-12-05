@@ -209,6 +209,30 @@ describe("programs from blocks send the right commands", { skip: SKIP }, () => {
     assert.match(result.message, /не знает такие частицы/);
   });
 
+  test("a sound with a pitch, then an unknown one explained at its block", () => {
+    const sound = (id, blockId) => ({
+      type: "mc_play_sound",
+      id: blockId,
+      inputs: {
+        SOUND: plug({ type: "text", fields: { TEXT: id } }), PITCH: shadowNumber(1.5),
+        X: shadowNumber(0), Y: shadowNumber(64.5), Z: shadowNumber(0),
+      },
+    });
+    const ok = runBlocks([sound("block.note_block.harp", "harp")]);
+    assert.equal(ok.error, null);
+    assert.deepEqual(ok.requests, [{
+      type: "world", name: "play_sound",
+      args: { x: 0, y: 64, z: 0, sound: "block.note_block.harp", volume: 1, pitch: 1.5 },
+    }]);
+
+    const result = runBlocks([sound("cat", "meow")], {
+      "world.play_sound": { status: 400, error: "Unknown sound 'cat'", code: "unknown_sound" },
+    });
+    assert.equal(result.error.type, "UnknownSoundError");
+    assert.equal(result.blockId, "meow");
+    assert.match(result.message, /не знает такой звук/);
+  });
+
   test("my weather, then the world's weather again", () => {
     const { requests, error } = runBlocks([
       { type: "mc_set_weather", fields: { WEATHER: "rain" } },

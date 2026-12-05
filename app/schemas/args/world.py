@@ -148,3 +148,26 @@ class SpawnParticleArgs(BaseWorldArg):
     particle: str = Field(min_length=1)
     count: int = Field(default=1, ge=1, le=limits.max_particles)
     spread: float = Field(default=0.5, ge=0, le=MAX_PARTICLE_SPREAD)
+
+
+class PlaySoundArgs(BaseWorldArg):
+    """Arguments for playing a sound in the centre of a block (``world.play_sound``).
+
+    The players nearby hear it, like ``/playsound``: up to 16 blocks away at
+    full volume.
+
+    Attributes:
+        x: X coordinate of the block.
+        y: Y coordinate of the block.
+        z: Z coordinate of the block.
+        sound: Sound id, for example ``entity.cat.ambient``.
+        volume: From 0 (silent) to 1 (full).
+        pitch: From 0.5 (low) to 2 (high); 1 is the sound as it is.
+    """
+
+    x: int
+    y: int
+    z: int
+    sound: str = Field(min_length=1)
+    volume: float = Field(default=1.0, ge=0, le=1)
+    pitch: float = Field(default=1.0, ge=0.5, le=2)

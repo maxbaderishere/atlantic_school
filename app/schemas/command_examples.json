@@ -41,6 +41,11 @@
     "description": "Как /particle: видят все рядом. count от 1 до MAX_PARTICLES (100), spread — разброс в блоках от 0 до 5 (по умолчанию 0.5). Частицы с данными (dust, block) пока нельзя: unknown_particle.",
     "value": {"type": "world", "name": "spawn_particle", "args": {"x": 0, "y": -59, "z": 0, "particle": "heart", "count": 10}}
   },
+  "world.play_sound": {
+    "summary": "world.play_sound: звук",
+    "description": "Как /playsound: слышат игроки рядом, до 16 блоков. volume от 0 до 1, pitch от 0.5 (низко) до 2 (высоко). Неизвестный звук — unknown_sound.",
+    "value": {"type": "world", "name": "play_sound", "args": {"x": 0, "y": -59, "z": 0, "sound": "entity.cat.ambient", "pitch": 1.5}}
+  },
   "world.place.nether": {
     "summary": "world.place: в другом мире",
     "value": {"type": "world", "name": "place", "args": {"x": 0, "y": 70, "z": 0, "block": "netherrack", "world": "world_nether"}}

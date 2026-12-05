@@ -264,6 +264,16 @@ def test_spawn_particle_sends_whole_coordinates_and_the_spread(mc: types.ModuleT
     ]
 
 
+def test_play_sound_sends_the_volume_and_pitch(mc: types.ModuleType) -> None:
+    FakeXhr.script = [("/api/execute", 200, ok({}), {})]
+
+    mc.play_sound(0, 64.7, 0, "block.note_block.harp", pitch=1.5)
+
+    assert json.loads(FakeXhr.sent[0]["body"])["args"] == {
+        "x": 0, "y": 64, "z": 0, "sound": "block.note_block.harp", "volume": 1, "pitch": 1.5,
+    }
+
+
 def test_get_block_returns_the_short_id(mc: types.ModuleType) -> None:
     FakeXhr.script = [
         ("/api/execute", 200, ok({"block": "minecraft:grass_block"}), {}),

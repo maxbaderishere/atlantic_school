@@ -23,6 +23,7 @@ __all__ = [
     "UnknownEntityError",
     "UnknownItemError",
     "UnknownParticleError",
+    "UnknownSoundError",
     "WrongTypeError",
     "WrongValueError",
 ]
@@ -75,6 +76,12 @@ class UnknownItemError(WrongValueError):
 class UnknownParticleError(WrongValueError):
     """There is no particle with this id, such as ``"hart"``, or it needs a colour or a block,
     such as ``"dust"``. Code: ``"unknown_particle"``.
+    """
+
+
+class UnknownSoundError(WrongValueError):
+    """There is no sound with this id, such as ``"cat"`` instead of ``"entity.cat.ambient"``.
+    Code: ``"unknown_sound"``.
     """
 
 

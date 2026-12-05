@@ -82,6 +82,14 @@ export const EXPLANATIONS = Object.freeze([
     },
   },
   {
+    id: "unknown_sound",
+    when: byCode("unknown_sound"),
+    text: {
+      ru: "Minecraft не знает такой звук. Выбери звук из списка, например «мяу».",
+      "pt-br": "O Minecraft não conhece esse som. Escolha um som da lista, por exemplo «miau».",
+    },
+  },
+  {
     id: "out_of_world",
     when: byCode("out_of_world"),
     text: {

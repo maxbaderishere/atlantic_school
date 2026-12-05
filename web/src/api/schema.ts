@@ -365,7 +365,7 @@ export interface components {
          */
         ErrorData: {
             /** Code */
-            code?: ("bad_request" | "unauthorized" | "unknown_action" | "unknown_block" | "unknown_entity" | "unknown_item" | "forbidden_item" | "unknown_particle" | "world_not_found" | "out_of_world" | "player_not_found" | "too_many_blocks" | "out_of_workspace" | "queue_full" | "internal_error" | "username_taken" | "nick_taken" | "taken" | "too_many_requests" | "too_many_attempts" | "project_error" | "project_not_found" | "name_taken" | "too_many_projects" | "project_changed" | "wrong_format" | "not_a_number" | "not_a_text" | "invalid_argument" | "signed_out" | "unavailable") | null;
+            code?: ("bad_request" | "unauthorized" | "unknown_action" | "unknown_block" | "unknown_entity" | "unknown_item" | "forbidden_item" | "unknown_particle" | "unknown_sound" | "world_not_found" | "out_of_world" | "player_not_found" | "too_many_blocks" | "out_of_workspace" | "queue_full" | "internal_error" | "username_taken" | "nick_taken" | "taken" | "too_many_requests" | "too_many_attempts" | "project_error" | "project_not_found" | "name_taken" | "too_many_projects" | "project_changed" | "wrong_format" | "not_a_number" | "not_a_text" | "invalid_argument" | "signed_out" | "unavailable") | null;
             /** Errors */
             errors?: components["schemas"]["ValidationIssue"][] | null;
         };
@@ -605,6 +605,63 @@ export interface components {
             block: string;
             /** Mode */
             mode?: ("replace" | "destroy" | "keep") | null;
+            /**
+             * World
+             * @default world
+             */
+            world: string;
+            /** X */
+            x: number;
+            /** Y */
+            y: number;
+            /** Z */
+            z: number;
+        };
+        /**
+         * PlaySound
+         * @description Play a sound in the centre of a block.
+         */
+        PlaySound: {
+            args: components["schemas"]["PlaySoundArgs"];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            name: "play_sound";
+            /**
+             * Type
+             * @constant
+             */
+            type: "world";
+        };
+        /**
+         * PlaySoundArgs
+         * @description Arguments for playing a sound in the centre of a block (``world.play_sound``).
+         *
+         *     The players nearby hear it, like ``/playsound``: up to 16 blocks away at
+         *     full volume.
+         *
+         *     Attributes:
+         *         x: X coordinate of the block.
+         *         y: Y coordinate of the block.
+         *         z: Z coordinate of the block.
+         *         sound: Sound id, for example ``entity.cat.ambient``.
+         *         volume: From 0 (silent) to 1 (full).
+         *         pitch: From 0.5 (low) to 2 (high); 1 is the sound as it is.
+         */
+        PlaySoundArgs: {
+            /**
+             * Pitch
+             * @default 1
+             */
+            pitch: number;
+            /** Sound */
+            sound: string;
+            /**
+             * Volume
+             * @default 1
+             */
+            volume: number;
             /**
              * World
              * @default world
@@ -1332,7 +1389,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": (components["schemas"]["Place"] | components["schemas"]["Fill"] | components["schemas"]["GetBlock"] | components["schemas"]["SpawnEntity"] | components["schemas"]["DropItem"] | components["schemas"]["SpawnParticle"]) | (components["schemas"]["Position"] | components["schemas"]["Teleport"] | components["schemas"]["Message"] | components["schemas"]["SetTime"] | components["schemas"]["SetWeather"] | components["schemas"]["Give"] | components["schemas"]["ClearInventory"]);
+                "application/json": (components["schemas"]["Place"] | components["schemas"]["Fill"] | components["schemas"]["GetBlock"] | components["schemas"]["SpawnEntity"] | components["schemas"]["DropItem"] | components["schemas"]["SpawnParticle"] | components["schemas"]["PlaySound"]) | (components["schemas"]["Position"] | components["schemas"]["Teleport"] | components["schemas"]["Message"] | components["schemas"]["SetTime"] | components["schemas"]["SetWeather"] | components["schemas"]["Give"] | components["schemas"]["ClearInventory"]);
             };
         };
         responses: {

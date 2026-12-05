@@ -18,6 +18,7 @@ import dev.codingschool.mcide.actions.world.DropItemAction;
 import dev.codingschool.mcide.actions.world.FillAction;
 import dev.codingschool.mcide.actions.world.GetBlockAction;
 import dev.codingschool.mcide.actions.world.PlaceAction;
+import dev.codingschool.mcide.actions.world.PlaySoundAction;
 import dev.codingschool.mcide.actions.world.SpawnEntityAction;
 import dev.codingschool.mcide.actions.world.SpawnParticleAction;
 import dev.codingschool.mcide.protocol.ActionException;
@@ -444,6 +445,41 @@ class ActionsTest {
         assertFalse(ids.isEmpty());
         for (String id : ids) {
             SpawnParticleAction.parse(id);  // throws for an unknown particle or one that needs data
+        }
+    }
+
+    @Test
+    void playSoundIsHeardNearTheBlock() throws ActionException {
+        PlayerMock steve = server.addPlayer("Steve");
+        steve.teleport(new Location(world, 3, 10, 4));
+
+        JsonObject result = run(new PlaySoundAction(),
+                args("{\"x\": 3, \"y\": 10, \"z\": 4, \"sound\": \"Entity.Cat.Ambient\", \"pitch\": 2}"));
+
+        assertEquals("minecraft:entity.cat.ambient", result.get("sound").getAsString());
+        var heard = steve.getHeardSounds();
+        assertEquals(1, heard.size());
+        assertEquals("minecraft:entity.cat.ambient", heard.get(0).getSound());
+        assertEquals(2.0f, heard.get(0).getPitch());
+    }
+
+    @Test
+    void playSoundRefusesUnknownSoundsAndWrongVolumeOrPitch() {
+        PlaySoundAction sound = new PlaySoundAction();
+
+        assertEquals(ErrorCode.UNKNOWN_SOUND, failure(sound, args("{\"x\": 0, \"y\": 10, \"z\": 0, \"sound\": \"cat\"}")));
+        assertEquals(ErrorCode.BAD_REQUEST,
+                failure(sound, args("{\"x\": 0, \"y\": 10, \"z\": 0, \"sound\": \"entity.cat.ambient\", \"volume\": 2}")));
+        assertEquals(ErrorCode.BAD_REQUEST,
+                failure(sound, args("{\"x\": 0, \"y\": 10, \"z\": 0, \"sound\": \"entity.cat.ambient\", \"pitch\": 0.1}")));
+    }
+
+    @Test
+    void everySoundOfTheStudentsListIsKnown() throws Exception {
+        java.util.List<String> ids = idsIn("sounds.js");
+        assertFalse(ids.isEmpty());
+        for (String id : ids) {
+            PlaySoundAction.parse(id);  // throws for an unknown sound
         }
     }
 }

@@ -5,9 +5,9 @@ from typing import Annotated, Union
 from pydantic import Discriminator
 
 from app.schemas.commands.player import ClearInventory, Give, Message, Position, SetTime, SetWeather, Teleport
-from app.schemas.commands.world import DropItem, Fill, GetBlock, Place, SpawnEntity, SpawnParticle
+from app.schemas.commands.world import DropItem, Fill, GetBlock, Place, PlaySound, SpawnEntity, SpawnParticle
 
-WorldCommand = Annotated[Union[Place, Fill, GetBlock, SpawnEntity, DropItem, SpawnParticle], Discriminator("name")]  # noqa: UP007
+WorldCommand = Annotated[Union[Place, Fill, GetBlock, SpawnEntity, DropItem, SpawnParticle, PlaySound], Discriminator("name")]  # noqa: UP007
 """Any world command, told apart by its ``name``."""
 
 PlayerCommand = Annotated[Union[Position, Teleport, Message, SetTime, SetWeather, Give, ClearInventory], Discriminator("name")]  # noqa: UP007

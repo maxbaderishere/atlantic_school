@@ -225,6 +225,7 @@
                   "unknown_item",
                   "forbidden_item",
                   "unknown_particle",
+                  "unknown_sound",
                   "world_not_found",
                   "out_of_world",
                   "player_not_found",
@@ -645,6 +646,81 @@
           "block"
         ],
         "title": "PlaceArgs",
+        "type": "object"
+      },
+      "PlaySound": {
+        "description": "Play a sound in the centre of a block.",
+        "properties": {
+          "args": {
+            "$ref": "#/components/schemas/PlaySoundArgs"
+          },
+          "name": {
+            "const": "play_sound",
+            "title": "Name",
+            "type": "string"
+          },
+          "type": {
+            "const": "world",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "name",
+          "args"
+        ],
+        "title": "PlaySound",
+        "type": "object"
+      },
+      "PlaySoundArgs": {
+        "additionalProperties": false,
+        "description": "Arguments for playing a sound in the centre of a block (``world.play_sound``).\n\nThe players nearby hear it, like ``/playsound``: up to 16 blocks away at\nfull volume.\n\nAttributes:\n    x: X coordinate of the block.\n    y: Y coordinate of the block.\n    z: Z coordinate of the block.\n    sound: Sound id, for example ``entity.cat.ambient``.\n    volume: From 0 (silent) to 1 (full).\n    pitch: From 0.5 (low) to 2 (high); 1 is the sound as it is.",
+        "properties": {
+          "pitch": {
+            "default": 1.0,
+            "maximum": 2.0,
+            "minimum": 0.5,
+            "title": "Pitch",
+            "type": "number"
+          },
+          "sound": {
+            "minLength": 1,
+            "title": "Sound",
+            "type": "string"
+          },
+          "volume": {
+            "default": 1.0,
+            "maximum": 1.0,
+            "minimum": 0.0,
+            "title": "Volume",
+            "type": "number"
+          },
+          "world": {
+            "default": "world",
+            "title": "World",
+            "type": "string"
+          },
+          "x": {
+            "title": "X",
+            "type": "integer"
+          },
+          "y": {
+            "title": "Y",
+            "type": "integer"
+          },
+          "z": {
+            "title": "Z",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "x",
+          "y",
+          "z",
+          "sound"
+        ],
+        "title": "PlaySoundArgs",
         "type": "object"
       },
       "Position": {
@@ -1837,6 +1913,21 @@
                     "type": "world"
                   }
                 },
+                "world.play_sound": {
+                  "description": "Как /playsound: слышат игроки рядом, до 16 блоков. volume от 0 до 1, pitch от 0.5 (низко) до 2 (высоко). Неизвестный звук — unknown_sound.",
+                  "summary": "world.play_sound: звук",
+                  "value": {
+                    "args": {
+                      "pitch": 1.5,
+                      "sound": "entity.cat.ambient",
+                      "x": 0,
+                      "y": -59,
+                      "z": 0
+                    },
+                    "name": "play_sound",
+                    "type": "world"
+                  }
+                },
                 "world.spawn_entity": {
                   "summary": "world.spawn_entity: заспавнить моба",
                   "value": {
@@ -1893,6 +1984,7 @@
                         "fill": "#/components/schemas/Fill",
                         "get_block": "#/components/schemas/GetBlock",
                         "place": "#/components/schemas/Place",
+                        "play_sound": "#/components/schemas/PlaySound",
                         "spawn_entity": "#/components/schemas/SpawnEntity",
                         "spawn_particle": "#/components/schemas/SpawnParticle"
                       },
@@ -1916,6 +2008,9 @@
                       },
                       {
                         "$ref": "#/components/schemas/SpawnParticle"
+                      },
+                      {
+                        "$ref": "#/components/schemas/PlaySound"
                       }
                     ]
                   },

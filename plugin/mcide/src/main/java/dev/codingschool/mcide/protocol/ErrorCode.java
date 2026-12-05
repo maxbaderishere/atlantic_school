@@ -20,6 +20,8 @@ public enum ErrorCode {
     FORBIDDEN_ITEM,
     /** The particle id cannot be parsed or the particle needs data, such as a colour. */
     UNKNOWN_PARTICLE,
+    /** The sound id cannot be parsed. */
+    UNKNOWN_SOUND,
     /** No world with this name. */
     WORLD_NOT_FOUND,
     /** The y coordinate is outside the world's height limits. */
