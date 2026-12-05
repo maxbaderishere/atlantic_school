@@ -88,16 +88,16 @@
 
 ## Группа C. Запуск, вход, проекты
 
-### C1. `runner`
+### C1. `runner` ✅
 - `runner.js` → `core/runner.ts`. Единственное отличие: вместо `WORKER_URL` —
   `new Worker(new URL("./worker/py-worker.ts", import.meta.url), { type: "module" })`.
 - Состояние модуля (переменные верхнего уровня) оставить как есть.
 
-### C2. `auth`
+### C2. `auth` ✅
 - `auth.js` → `core/auth.ts` 1-в-1 на `fetch`. Типы тел ответа — из `web/src/api/schema.ts` (`components["schemas"][...]`, нужные имена найти в `schema.ts`), а не руками.
 - Тип `Session` экспортировать.
 
-### C3. `projects-api` на сгенерированном клиенте
+### C3. `projects-api` на сгенерированном клиенте ✅
 - Создать `web/src/api/client.ts`:
   ```ts
   import createClient from "openapi-fetch";
@@ -120,11 +120,11 @@
 - Тип `code`: `ErrorCode | "network" | null` (`ErrorCode` из `web/src/api/types.ts`). `ProjectLanguage`, `ProjectSummary`, `SavedProject` — из `schema.ts`.
 - Тест `tests/js/shared/projects-api.test.js` перенести **без изменения проверок**: он и доказывает, что поведение то же.
 
-### C4. `project-session`
+### C4. `project-session` ✅
 - `shared/project-session.js` → `core/shared/project-session.ts`. Типы `ProjectAdapter`, `ProjectSession`, `SaveStatus` экспортировать.
 - Тест `tests/js/shared/project-session.test.js` перенести.
 
-### C5. `python-project`
+### C5. `python-project` ✅
 - `python-project.js` → `core/python-project.ts`. Тип правил имён (`PythonRules`) — из `schema.ts`, если такой ответ там есть.
 - Тест `tests/js/ide/python-project.test.js` → `web/tests/core/python-project.test.ts`.
 
