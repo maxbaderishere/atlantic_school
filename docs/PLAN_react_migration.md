@@ -133,6 +133,8 @@ web/
 
 Переносить модулями с тестами, по коммиту на группу. JSDoc-типы → TS-типы, логика не меняется.
 
+По заданиям для исполнителя: `docs/PLAN_react_phase3_tasks.md`.
+
 1. `protocol`, `config` (только `PYODIDE_URL`, `MC_ZIP_URL`, `HINTS_ZIP_URL`), `shared/locale`, `ui-text`, `materials`.
 2. Воркеры: `py-worker`, `lang-worker`, `lang-queue`, `project-files`. Подключение `new Worker(new URL('./py-worker.ts', import.meta.url), { type: 'module' })`; импорт Pyodide с CDN — `import(/* @vite-ignore */ url)`. Проверить вручную запуск и «Стоп» (SharedArrayBuffer).
 3. `runner`, `auth` (через сгенерированный клиент), `projects` (`projects-api` заменяется `client.ts`; `project-session`, `python-project`).
