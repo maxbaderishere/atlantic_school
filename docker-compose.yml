@@ -37,6 +37,7 @@ services:
       # Plugins downloaded into /data/plugins on startup (one URL per line)
       PLUGINS: |
         https://download.luckperms.net/1680/bukkit/loader/LuckPerms-Bukkit-5.5.93.jar
+        https://cdn.modrinth.com/data/1u6JkXh5/versions/YFnqiUlL/worldedit-bukkit-7.4.6.jar
     volumes:
       - ./mc:/data
       # Jars here are copied into /data/plugins on start; build with plugin/README.md
