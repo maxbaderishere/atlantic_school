@@ -1,0 +1,259 @@
+// Errors explained for children, and the block they came from.
+//
+// The worker sends the details of the exception (protocol.ts, ErrorDetails): its type, message,
+// the code and argument of an mc error (mc.errors), the line of main.py. locateError() finds the block of that line
+// (and the input of the argument); explainError() picks the first explanation that matches.
+// A new kind of error is one more entry in EXPLANATIONS, with a text in every language.
+//
+// Texts may use {arg} (the argument, named as in the block's docs), {name} (a variable),
+// {message} and {type} (of the exception).
+
+import type { ErrorCode } from "../../api/types.ts";
+import type { ErrorDetails } from "../protocol.ts";
+import type { Locale } from "../shared/locale.ts";
+import { fillIn } from "../shared/ui-text.ts";
+import type { Program } from "./program.ts";
+
+export interface Explanation {
+  /** For tests and docs. */
+  id: string;
+  when: (details: ErrorDetails) => boolean;
+  text: Record<Locale, string>;
+}
+
+const byCode = (code: ErrorCode) => (details: ErrorDetails) => details.code === code;
+const byType = (type: string) => (details: ErrorDetails) => details.type === type;
+
+/** The first match wins: specific ones first. */
+export const EXPLANATIONS: readonly Explanation[] = Object.freeze([
+  {
+    id: "not_a_number",
+    when: byCode("not_a_number"),
+    text: {
+      ru: "Здесь ({arg}) нужно число, а пришло что-то другое. Наверное, в переменной лежит текст.",
+      "pt-br": "Aqui ({arg}) precisa de um número, mas veio outra coisa. Talvez a variável tenha um texto.",
+    },
+  },
+  {
+    id: "not_a_text",
+    when: byCode("not_a_text"),
+    text: {
+      ru: "Здесь ({arg}) нужен тип блока, например «камень», а пришло число.",
+      "pt-br": "Aqui ({arg}) precisa de um tipo de bloco, como «pedra», mas veio um número.",
+    },
+  },
+  {
+    id: "unknown_block",
+    when: byCode("unknown_block"),
+    text: {
+      ru: "Minecraft не знает такой блок. Проверь id в блоке «блок по id»: латинские буквы и _, например red_bed.",
+      "pt-br":
+        "O Minecraft não conhece esse bloco. Confira o id em «bloco por id»: letras e _, por exemplo red_bed.",
+    },
+  },
+  {
+    id: "unknown_entity",
+    when: byCode("unknown_entity"),
+    text: {
+      ru: "Minecraft не знает такое существо или его нельзя создать. Проверь id, например pig.",
+      "pt-br":
+        "O Minecraft não conhece essa criatura ou ela não pode ser criada. Confira o id, por exemplo pig.",
+    },
+  },
+  {
+    id: "unknown_item",
+    when: byCode("unknown_item"),
+    text: {
+      ru: "Minecraft не знает такой предмет, или его нельзя взять в руки, как воду. Проверь id в блоке «предмет по id», например spyglass.",
+      "pt-br":
+        "O Minecraft não conhece esse item, ou não dá para segurá-lo, como a água. Confira o id em «item por id», por exemplo spyglass.",
+    },
+  },
+  {
+    id: "forbidden_item",
+    when: byCode("forbidden_item"),
+    text: {
+      ru: "Этот предмет нельзя получить кодом: командные блоки, порталы и яйца призыва запрещены. Выбери другой.",
+      "pt-br":
+        "Esse item não pode ser obtido por código: blocos de comando, portais e ovos de geração são proibidos. Escolha outro.",
+    },
+  },
+  {
+    id: "unknown_particle",
+    when: byCode("unknown_particle"),
+    text: {
+      ru: "Minecraft не знает такие частицы, или им нужен цвет. Выбери частицы из списка, например «сердечки».",
+      "pt-br":
+        "O Minecraft não conhece essas partículas, ou elas precisam de cor. Escolha da lista, por exemplo «corações».",
+    },
+  },
+  {
+    id: "unknown_sound",
+    when: byCode("unknown_sound"),
+    text: {
+      ru: "Minecraft не знает такой звук. Выбери звук из списка, например «мяу».",
+      "pt-br": "O Minecraft não conhece esse som. Escolha um som da lista, por exemplo «miau».",
+    },
+  },
+  {
+    id: "unknown_effect",
+    when: byCode("unknown_effect"),
+    text: {
+      ru: "Minecraft не знает такой эффект. Выбери эффект из списка, например «скорость».",
+      "pt-br": "O Minecraft não conhece esse efeito. Escolha um efeito da lista, por exemplo «velocidade».",
+    },
+  },
+  {
+    id: "forbidden_effect",
+    when: byCode("forbidden_effect"),
+    text: {
+      ru: "Этот эффект нельзя наложить кодом: знамения запускают рейды для всех вокруг. Выбери другой.",
+      "pt-br":
+        "Esse efeito não pode ser dado por código: os presságios começam invasões para todos por perto. Escolha outro.",
+    },
+  },
+  {
+    id: "out_of_world",
+    when: byCode("out_of_world"),
+    text: {
+      ru: "Слишком высоко или слишком низко: здесь y можно от −64 до 319.",
+      "pt-br": "Alto ou baixo demais: aqui o y pode ir de −64 a 319.",
+    },
+  },
+  {
+    id: "too_many_blocks",
+    when: byCode("too_many_blocks"),
+    text: {
+      ru: "Слишком большая область. Сделай «заполнить» поменьше или раздели её на части.",
+      "pt-br": "Área grande demais. Faça um «preencher» menor ou divida em partes.",
+    },
+  },
+  {
+    id: "out_of_workspace",
+    when: byCode("out_of_workspace"),
+    text: {
+      ru: "Это место за границей твоей зоны: строить можно только у себя.",
+      "pt-br": "Esse lugar está fora da sua área: só dá para construir na sua.",
+    },
+  },
+  {
+    id: "player_not_found",
+    when: byCode("player_not_found"),
+    text: {
+      ru: "Твоего игрока нет в Minecraft. Зайди в игру под своим ником и запусти программу снова.",
+      "pt-br": "Seu jogador não está no Minecraft. Entre no jogo com o seu nick e execute de novo.",
+    },
+  },
+  {
+    id: "queue_full",
+    when: byCode("queue_full"),
+    text: {
+      ru: "Слишком много команд подряд. Добавь в цикл блок «ждать».",
+      "pt-br": "Comandos demais seguidos. Coloque um bloco «esperar» no laço.",
+    },
+  },
+  {
+    id: "signed_out",
+    when: byCode("signed_out"),
+    text: {
+      ru: "Ты вышел из аккаунта. Обнови страницу, войди и запусти снова.",
+      "pt-br": "Você saiu da conta. Recarregue a página, entre e execute de novo.",
+    },
+  },
+  {
+    id: "unavailable",
+    when: byCode("unavailable"),
+    text: {
+      ru: "Сервер Minecraft сейчас недоступен. Попробуй ещё раз или позови учителя.",
+      "pt-br": "O servidor do Minecraft não está disponível. Tente de novo ou chame o professor.",
+    },
+  },
+  {
+    id: "invalid_argument",
+    when: byCode("invalid_argument"),
+    text: {
+      ru: "Сервер не принял значение ({arg}). Проверь, что в блоке написано.",
+      "pt-br": "O servidor não aceitou o valor ({arg}). Confira o que está escrito no bloco.",
+    },
+  },
+  {
+    id: "variable_without_value",
+    when: byType("NameError"),
+    text: {
+      ru: "В переменной «{name}» ещё ничего нет. Сначала положи в неё значение блоком из «Переменных».",
+      "pt-br":
+        "A variável «{name}» ainda está vazia. Primeiro guarde um valor nela com um bloco de «Variáveis».",
+    },
+  },
+  {
+    id: "division_by_zero",
+    when: byType("ZeroDivisionError"),
+    text: {
+      ru: "Делить на ноль нельзя. Проверь, что делитель не равен 0.",
+      "pt-br": "Não dá para dividir por zero. Confira se o divisor não é 0.",
+    },
+  },
+  {
+    id: "number_and_text",
+    when: byType("TypeError"),
+    text: {
+      ru: "Здесь смешаны число и текст. Считать и сравнивать по размеру можно только числа.",
+      "pt-br": "Aqui estão misturados número e texto. Só dá para calcular e comparar tamanho com números.",
+    },
+  },
+  {
+    id: "number_too_big",
+    when: byType("OverflowError"),
+    text: {
+      ru: "Число получилось слишком большим.",
+      "pt-br": "O número ficou grande demais.",
+    },
+  },
+  {
+    id: "endless_calls",
+    when: byType("RecursionError"),
+    text: {
+      ru: "Функция вызывает сама себя без конца.",
+      "pt-br": "A função chama a si mesma sem parar.",
+    },
+  },
+]);
+
+/** When nothing matches. */
+export const FALLBACK: Readonly<Record<Locale, string>> = Object.freeze({
+  ru: "Программа остановилась с ошибкой ({type}).",
+  "pt-br": "O programa parou com um erro ({type}).",
+});
+
+/**
+ * The text for the student.
+ * @param context arg: how the block's docs name the argument.
+ */
+export function explainError(
+  details: ErrorDetails,
+  locale: Locale,
+  context: { arg?: string | null } = {},
+): string {
+  const explanation = EXPLANATIONS.find((entry) => entry.when(details));
+  const template = explanation ? explanation.text[locale] : FALLBACK[locale];
+  return fillIn(template, {
+    arg: context.arg ?? details.field ?? "?",
+    name: details.name ?? "?",
+    message: details.message,
+    type: details.type,
+  });
+}
+
+/**
+ * Where in the program the error happened.
+ * The argument name of an mc error (field) is the block's input name in upper case ("x" -> "X"):
+ * blocks name their inputs after the arguments of the `mc` function they call.
+ * @param program The program that ran.
+ */
+export function locateError(
+  program: Program,
+  details: ErrorDetails,
+): { blockId: string | null; input: string | null } {
+  const blockId = details.line ? (program.blockIds[details.line - 1] ?? null) : null;
+  return { blockId, input: details.field ? details.field.toUpperCase() : null };
+}

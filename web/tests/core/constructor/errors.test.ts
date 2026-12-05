@@ -1,0 +1,74 @@
+// Explanations of errors: every one in every language, the right one for each kind of error.
+
+import assert from "node:assert/strict";
+import { test } from "vitest";
+
+import { EXPLANATIONS, FALLBACK, explainError, locateError } from "../../../src/core/constructor/errors.ts";
+import type { ErrorDetails } from "../../../src/core/protocol.ts";
+import { LOCALES } from "../../../src/core/shared/locale.ts";
+
+const details = (fields: Partial<ErrorDetails>): ErrorDetails => ({
+  type: "MCError",
+  message: "",
+  code: null,
+  field: null,
+  name: null,
+  line: null,
+  ...fields,
+});
+
+test("every explanation has a text in every language", () => {
+  for (const entry of [...EXPLANATIONS, { id: "fallback", text: FALLBACK }]) {
+    for (const locale of LOCALES) {
+      assert.ok(entry.text[locale]?.trim(), `${entry.id}: no text in ${locale}`);
+    }
+  }
+  const ids = EXPLANATIONS.map((entry) => entry.id);
+  assert.equal(new Set(ids).size, ids.length, "duplicate ids");
+});
+
+test("the argument is named as the block's docs name it, in the student's language", () => {
+  const error = details({ code: "not_a_number", field: "x" });
+
+  assert.equal(
+    explainError(error, "ru", { arg: "координата x" }),
+    "Здесь (координата x) нужно число, а пришло что-то другое. Наверное, в переменной лежит текст.",
+  );
+  assert.equal(
+    explainError(error, "pt-br", { arg: "coordenada x" }),
+    "Aqui (coordenada x) precisa de um número, mas veio outra coisa. Talvez a variável tenha um texto.",
+  );
+  assert.match(explainError(error, "ru"), /^Здесь \(x\)/, "without docs the argument's own name");
+});
+
+test("a server code wins over the exception type", () => {
+  assert.match(explainError(details({ code: "queue_full" }), "ru"), /ждать/);
+  assert.match(explainError(details({ code: "out_of_world" }), "pt-br"), /−64 a 319/);
+});
+
+test("Python exceptions by type", () => {
+  assert.match(
+    explainError(details({ type: "NameError", name: "pontos" }), "pt-br"),
+    /«pontos» ainda está vazia/,
+  );
+  assert.match(explainError(details({ type: "TypeError" }), "ru"), /смешаны число и текст/);
+  assert.match(explainError(details({ type: "ZeroDivisionError" }), "ru"), /на ноль/);
+});
+
+test("anything else gets the fallback with the exception type", () => {
+  assert.equal(
+    explainError(details({ type: "IndexError" }), "ru"),
+    "Программа остановилась с ошибкой (IndexError).",
+  );
+});
+
+test("locateError maps the line to its block and the argument to its input", () => {
+  const program = { code: "a\nb\n", blockIds: ["first", "second"] };
+
+  assert.deepEqual(locateError(program, details({ line: 2, field: "x1" })), {
+    blockId: "second",
+    input: "X1",
+  });
+  assert.deepEqual(locateError(program, details({ line: null })), { blockId: null, input: null });
+  assert.deepEqual(locateError(program, details({ line: 9 })), { blockId: null, input: null });
+});
