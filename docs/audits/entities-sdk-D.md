@@ -32,3 +32,32 @@
 | 1 | important | D1 | `static/js/constructor/errors.js:126`, `web/src/core/constructor/errors.ts` (запись `no_path`) | По п. 7 задания текст «Существо не может туда пройти…» нужен для `no_path` **и** `entity_stuck`. Сделана только запись `byCode("no_path")`. Ученик McConstructor с застрявшим существом получит `NoPathError` с `code="entity_stuck"` (`pylib/mc/_errors.py:69`) и увидит общий текст вместо объяснения. Тестов на эти коды в `errors.test.*` нет. | Через `node` вызвать `explainError({type:"NoPathError",code:"entity_stuck",message:"",field:null,name:null,line:null},"ru")` из `static/js/constructor/errors.js`. Ответ: «Программа остановилась с ошибкой (NoPathError).» Для `code:"no_path"` текст правильный. | sonnet. В записи `no_path` в `static/js/constructor/errors.js` и `web/src/core/constructor/errors.ts` заменить `when` на проверку обоих кодов (`(d) => d.code === "no_path" \|\| d.code === "entity_stuck"` или `byCode` с несколькими кодами). В `tests/js/constructor/errors.test.js` и `web/tests/core/constructor/errors.test.ts` добавить тест: `not_your_entity`, `entity_gone`, `no_path`, `entity_stuck` дают свои объяснения, а не `FALLBACK`. Можно сделать в E3 (там появляется `entity_stuck`), но лучше отдельным коммитом до F2. |
 | 2 | nit | D1 | `plugin/mcide/src/main/java/dev/codingschool/mcide/actions/world/entities/OwnedEntities.java:22,25,31` | В задании поля и методы `static` без `public`. Сделаны `public`, потому что тест лежит в другом пакете (так велит путь в задании). Для `find` и `OWNER` это нужно, для `mark` и `TARGET` — нет: они нужны только `world.entities` (Spawn и будущие действия E). | Посмотреть файл: снаружи `actions.world.entities` используются только `find` и `OWNER` (поиск `OwnedEntities\.` по `plugin/`). | Не обязательно. Если хочется сузить: sonnet, `OwnedEntities.java`, у `mark` и `TARGET` убрать `public`. Можно сделать вместе с E1. |
 | 3 | nit | D1 | `plugin/mcide/src/main/java/dev/codingschool/mcide/actions/Args.java:33`, `plugin/README.md` («Владелец существа») | Javadoc говорит, что `owner` равен `null` у запроса без владельца. Но `Request.parse` подставляет `API_OWNER = "api"` (`protocol/Request.java:69-70`), поэтому в боевом пути `owner()` всегда задан. Существо, созданное запросом самого API, получит владельца `"api"`, а не останется без владельца. Сейчас это безвредно, только поясняется неточно. Не проверено, есть ли у API собственные запросы `world.spawn_entity`. | Прочитать `Request.java:67-76` и `RequestHandler.java:85-88`. | haiku. Уточнить javadoc `Args(…, owner)`: в запросах от `RequestHandler` владелец всегда есть, у собственных запросов API это `"api"`, а `null` бывает только в тестах и у старых конструкторов. |
+
+## Повторная проверка: D-fix (задание D3, f212a48..fc50d2b)
+
+Итог: ✅ можно закрывать. Находки 1–3 закрыты.
+
+Проверялся только коммит fc50d2b. Коммит 43bf57a (`web/src/core/ide/mc-docs.ts`, фаза 3 React) сделала параллельная сессия, он сюда не входит. e009d67 меняет только статус D3 в `docs/PLAN_entities_sdk_tasks.md`.
+
+### Прогон (HEAD e009d67)
+- `uv run pytest` — 316 прошло, 0 упало, 0 пропущено
+- `npm test` — 518 прошло, 0 упало, 0 пропущено (на 1 больше, чем было: новый тест в `errors.test.js`)
+- `node -e` с `explainError({type:"NoPathError",code:"entity_stuck",...},"ru")` из `static/js/constructor/errors.js` — «Существо не может туда пройти: пути нет, или оно не умеет ходить, или застряло. Выбери другое место.»
+- `cd web && npm run typecheck` / `npm run lint` / `npm run format:check` — ок
+- `cd web && npm test` — при полном прогоне 9 файлов, 482 прошло, и 7 ошибок `[vitest-pool-runner]: Timeout waiting for worker to respond`: машину нагружала параллельная сессия, и 7 файлов не запустились. Эти 7 файлов я прогнал отдельно: `tests/core/constructor/errors.test.ts` — 7 прошло, остальные 6 — 32 прошло. Всего 16 файлов, 521 тест, 0 упало. На правку это не влияет.
+- `cd plugin && ./gradlew build` — BUILD SUCCESSFUL; 184 теста, 0 упало, 2 пропущено (те же, что раньше, уже есть в `docs/bugs-found.md`)
+
+### Механика
+- Один коммит, 7 файлов, все из «Файлов» D3. Сообщение совпадает с заданием, есть `Co-Authored-By: Claude Sonnet 5.5`.
+
+### Находки 1–3
+| # | Статус | Проверено |
+|---|---|---|
+| 1 | закрыта | `static/js/constructor/errors.js:126` и `web/src/core/constructor/errors.ts:133`: у записи `no_path` теперь `when: (details) => byCode("no_path")(details) \|\| byCode("entity_stuck")(details)`, копии записи нет. В обоих фронтах добавлен одинаковый тест: 4 кода дают не тот текст, что без кода; `entity_stuck` дает то же, что `no_path`; текст начинается с «Существо не может туда пройти». Тест проверяет поведение: без правки п. 1 `entity_stuck` получает запасной текст, и тест падает. |
+| 2 | закрыта | `OwnedEntities.java:25,31`: `TARGET` и `mark` теперь package-private. Снаружи пакета их никто не вызывает: `grep "OwnedEntities\.(mark\|TARGET)"` по `plugin/` находит только `SpawnEntityAction.java:60` в том же пакете. Сборка зелёная. |
+| 3 | закрыта | Javadoc `Args.java:33-34` и абзац «Владелец существа» в `plugin/README.md` теперь говорят, что `null` бывает только в тестах и у старых конструкторов, а собственные запросы API приходят с `"api"` (`Request.parse`). |
+
+### Новые находки
+| # | Уровень | Задание | Где | Что не так | Как проверить | Предлагаемое задание для исправления |
+|---|---|---|---|---|---|---|
+| 4 | nit | D3 | `tests/js/constructor/errors.test.js:37-45`, `web/tests/core/constructor/errors.test.ts:49-57` | По п. 2 задания каждый код должен давать «свою» запись. Тест проверяет только, что текст не запасной. Если `not_your_entity` и `entity_gone` случайно попадут в одну запись, тест этого не заметит. Сейчас записи у них разные (`errors.js:109,117`). | Прочитать тест. | Не обязательно. haiku, те же два файла: проверить, что тексты `not_your_entity`, `entity_gone` и `no_path` попарно различны. |
