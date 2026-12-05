@@ -1,7 +1,7 @@
 # Браузерная IDE: архитектура
 
 Ученик пишет обычный Python (`/ide`) или собирает программу из блоков в McConstructor (`/blocks`):
-блоки превращаются в тот же Python. Код выполняется в браузере, а вызовы функций модуля `mc`
+блоки превращаются в тот же Python. Код выполняется в браузере, а вызовы функций пакета `atlantic_school` (в коде ученика — `mc`)
 управляют миром Minecraft. На `/` ученик выбирает один из двух режимов.
 
 ```
@@ -32,7 +32,7 @@ app/
   schemas/projects.py            конверт данных проекта (python | mcconstructor), лимиты размера
   services/projects.py           проекты одного пользователя, лимит числа проектов
     frontend_router.py           / → home.html (выбор режима); /blocks, /ide, /login
-pylib/mc/                        модуль для учеников → /static/mc.zip и /static/mc-api.json (собирает сервер, app/assets)
+pylib/atlantic_school/            пакет для учеников (в коде ученика — `mc`) → /static/mc.zip и /static/mc-api.json (собирает сервер, app/assets)
 pylib/mcide_hints.py             подсказки IDE от Jedi → /static/mcide.zip (языковой воркер)
 pylib/mcide_check.py             ошибки до запуска (compile + ast) → туда же
   __init__.py                    всё из __all__ подмодулей (place, Pos, OutOfWorldError…)
@@ -74,7 +74,7 @@ tests/js/                        node --test: блоки McConstructor (npm test
 docs/architecture.md, docs/adding-a-block.md
 ```
 
-Корневая `mc/` занята данными Minecraft-сервера, поэтому модуль лежит в `pylib/mc`.
+Корневая `mc/` занята данными Minecraft-сервера, поэтому пакет лежит в `pylib/atlantic_school`; в коде ученика он называется `mc` (прелюдия `import atlantic_school as mc`, `import mc` старых проектов — псевдоним воркера, `_legacy.py`).
 
 ## Главный поток
 
@@ -98,7 +98,7 @@ docs/architecture.md, docs/adding-a-block.md
   сам отправляет HttpOnly-куку `mcide_refresh`, ответ — новый access-токен (15 минут) и новая кука.
   Нет сессии → `/login?next=/ide`. Скрипты страницы куку не видят, токены нигде не сохраняются,
   поэтому обновление страницы не разлогинивает. Если access-токен истёк во время программы,
-  `pylib/mc/_client.py` на `401` один раз сам зовёт refresh из воркера и повторяет команду.
+  `pylib/atlantic_school/_client.py` на `401` один раз сам зовёт refresh из воркера и повторяет команду.
 
 ## Воркер
 
@@ -108,8 +108,8 @@ docs/architecture.md, docs/adding-a-block.md
 
 1. `loadPyodide({ indexURL: PYODIDE_URL })`, вывод пачками уходит в `stdout` / `stderr`.
 2. `pyodide.setInterruptBuffer(new Uint8Array(sab))`, `self.interruptState = new Int32Array(sab)`,
-   `self.mcToken = token`: его читает `mc._client`.
-3. `fetch("/static/mc.zip")` → `pyodide.unpackArchive(buf, "zip")`: `mc/` в текущей директории, она есть в `sys.path`.
+   `self.mcToken = token`: его читает `atlantic_school._client`.
+3. `fetch("/static/mc.zip")` → `pyodide.unpackArchive(buf, "zip")`: `atlantic_school/` в текущей директории, она есть в `sys.path`.
 4. Отправить `ready`.
 
 Запуск (`run`):
@@ -121,10 +121,10 @@ docs/architecture.md, docs/adding-a-block.md
 3. `globals = pyodide.globals.get("dict")()`: каждый запуск со свежими переменными.
 4. `runPython(PRELUDE, { globals })`:
    ```python
-   import mc
+   import atlantic_school as mc
    ```
    Только пакет: ученик пишет `mc.world.place(...)`, `mc.player.message(...)` или сам импортирует
-   имена (`from mc.world import place`). Программы McConstructor начинаются с `from mc import *`
+   имена (`from mc.world import place`: псевдоним `mc` ставит воркер при старте). Программы McConstructor начинаются с `from atlantic_school import *`
    (`constructor/program.js`), потому что генераторы блоков вызывают имена `mc` без префикса.
 5. `runPythonAsync(code, { globals, filename: entry })` (открытый файл): номера строк в ошибках совпадают с редактором.
 6. `KeyboardInterrupt` → `stopped`, другая ошибка → `err` (traceback без кадров Pyodide), в конце всегда `done`.
@@ -135,7 +135,7 @@ docs/architecture.md, docs/adding-a-block.md
 
 - **Статический** (`ide/completion.js`) знает `mc` по манифесту `/static/mc-api.json`
   (`ide/mc-api.js` загружает его вместе с Monaco), частые builtins, ключевые слова и шаблоны.
-  Манифест сервер строит на старте из самого `pylib/mc` (`app/assets/mc_api.py`: `__all__`,
+  Манифест сервер строит на старте из самого `pylib/atlantic_school` (`app/assets/mc_api.py`: `__all__`,
   сигнатуры, `Literal`, docstring-и), поэтому новая функция `mc` попадает в подсказки без правок
   фронта. Тексты на языке ученика — `ide/mc-docs.js`; если текста нет, показывается docstring.
   Без манифеста дерево `mc` подсказывает Jedi.
@@ -161,7 +161,7 @@ docs/architecture.md, docs/adding-a-block.md
 | → воркер | `run` | `files`, `entry` |
 | ← воркер | `ready` | — |
 | ← воркер | `stdout` / `stderr` | `text` |
-| ← воркер | `err` | `error` (трейсбек), `details` (`ErrorDetails` из `mc._report.describe(sys.last_exc)` или `null`) |
+| ← воркер | `err` | `error` (трейсбек), `details` (`ErrorDetails` из `atlantic_school._report.describe(sys.last_exc)` или `null`) |
 | ← воркер | `stopped` | — |
 | ← воркер | `done` | — |
 
@@ -203,7 +203,7 @@ Cross-Origin-Embedder-Policy: require-corp
 
 Если `crossOriginIsolated` ложно, `runner.js` сообщает об этом в консоли: без него «Стоп» и `wait()` не работают.
 
-## Модуль `mc`
+## Пакет `atlantic_school` (`mc`)
 
 - Все функции — тонкие обёртки над `_client.execute()`: синхронный `XMLHttpRequest.open("POST", "/api/execute", False)`
   с заголовком `Authorization: Bearer <token>`. На `401` — один refresh и повтор, потом `SignedOutError` «войди заново».
@@ -217,14 +217,14 @@ Cross-Origin-Embedder-Policy: require-corp
 ## McConstructor (`/blocks`)
 
 Блочный режим на Blockly. Блоки переводятся в Python **в одну сторону**, и этот код выполняется
-так же, как код из `/ide`: `app-shell.js` → `runner.js` → тот же воркер → модуль `mc`. Бэкенд и плагин
+так же, как код из `/ide`: `app-shell.js` → `runner.js` → тот же воркер → пакет `atlantic_school`. Бэкенд и плагин
 о блоках не знают.
 
 ```
 blocks/index.js ──▶ registry.js ──installBlocks──▶ Blockly: определения, тексты, генераторы
  (по строке на блок)     │                         toolbox.js ──▶ тулбокс из categories.js + блоков
                          └──workspaceToPython──▶ program.js ──▶ main.py ──▶ runner.run()
-                                                                  └─ from mc._scripts import pause, run_scripts
+                                                                  └─ from atlantic_school._scripts import pause, run_scripts
 ```
 
 - **Реестр.** Каждый блок — один модуль в `constructor/blocks/<категория>/`, `defineBlock({...})`
@@ -239,12 +239,12 @@ blocks/index.js ──▶ registry.js ──installBlocks──▶ Blockly: оп
   станет `place2`.
 - **Скрипты работают одновременно**, как в Scratch (кооперативная многозадачность). Каждый стек
   «когда нажали» — функция-генератор `script`, `script2`, …; в конце `run_scripts([script, script2])`
-  из `pylib/mc/_scripts.py`. `yield` стоит после каждого блока-команды, который вызывает `mc`
+  из `pylib/atlantic_school/_scripts.py`. `yield` стоит после каждого блока-команды, который вызывает `mc`
   (инструкция с непустым `python`, `registry.js`), и в начале каждого прохода цикла
   (`INFINITE_LOOP_TRAP`). Блок «ждать» — `yield from pause(s)`: ждёт только его скрипт. Планировщик
   делает по шагу каждого скрипта по кругу; если все ждут, спит до ближайшего конца паузы через
   `mc.wait` (Atomics), поэтому «Стоп» срабатывает сразу. Переменные глобальные (`global` в каждой
-  функции), общие для всех скриптов. Ошибка в одном скрипте останавливает все. Модуль `mc` остаётся
+  функции), общие для всех скриптов. Ошибка в одном скрипте останавливает все. Пакет `atlantic_school` остаётся
   синхронным, всё в одном воркере. Функция без команд получает `yield` в конце, иначе она не генератор.
 - **Координаты** генераторы не округляют: это делают `place`, `fill`, `get_block`, `teleport` в `mc`,
   поэтому `7 / 2` годится как координата в обоих режимах.
@@ -254,7 +254,7 @@ blocks/index.js ──▶ registry.js ──installBlocks──▶ Blockly: оп
 - **Строка → блок.** Генератор ставит перед каждой инструкцией маркер (`STATEMENT_PREFIX`), потом
   вырезает маркеры и запоминает блок каждой строки (`Program.blockIds`); строки `yield` относятся к блоку
   перед ними или к циклу, `def` и `run_scripts` — ни к какому.
-- **Понятные ошибки.** Модуль `mc` проверяет аргументы до отправки (`not_a_number`, `not_a_text`
+- **Понятные ошибки.** Пакет `atlantic_school` проверяет аргументы до отправки (`not_a_number`, `not_a_text`
   с именем аргумента в `field`) и сохраняет код ошибки сервера (`unknown_block`, `player_not_found`, …).
   После ошибки воркер берёт `sys.last_exc` и отправляет `details` (тип, сообщение, `code`, `field`, имя
   для `NameError`, строку `main.py`). Страница находит блок строки (`errors.js`, `locateError`),
@@ -276,7 +276,7 @@ blocks/index.js ──▶ registry.js ──installBlocks──▶ Blockly: оп
   в разделе «Бэкенд»); черновик в `sessionStorage` по-прежнему переносит работу через смену языка.
 - **Тесты** (`npm test`, `tests/js/`): все примеры всех блоков, снапшоты целых программ,
   `ast.parse` ожидаемого кода, контрактный тест реестра, строка → блок, объяснения ошибок, проекты,
-  тексты интерфейса. `run.test.js` прогоняет программы из блоков через настоящий `pylib/mc`
+  тексты интерфейса. `run.test.js` прогоняет программы из блоков через настоящий `pylib/atlantic_school`
   с подменённым сервером (`run_program.py`, нужен Python 3.12+): какие команды ушли и на какой блок
   указывает ошибка. Blockly в тестах — пакет из npm той же версии, что грузит страница (`BLOCKLY_VERSION`).
 
@@ -334,6 +334,6 @@ COPY static ./static
 COPY pylib ./pylib
 ```
 
-`mc.zip` (в корне архива `mc/`), `mcide.zip` и `mc-api.json` сервер собирает из `pylib/` при
+`mc.zip` (в корне архива `atlantic_school/`), `mcide.zip` и `mc-api.json` сервер собирает из `pylib/` при
 старте (`app/assets/bundle.py`) и отдаёт по `/static/...` с `ETag` (`app/routers/assets_router.py`).
-Сломанный `pylib/mc` не даёт серверу стартовать.
+Сломанный `pylib/atlantic_school` не даёт серверу стартовать.
