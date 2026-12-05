@@ -1,0 +1,110 @@
+// What a block module is made of. Each block of McConstructor lives in one module under blocks/
+// and exports `defineBlock({...})`: its look, its Python, its texts, its docs and its examples.
+// How to add one: docs/adding-a-block.md.
+//
+// Plain data, no Blockly import: block modules load the same in the browser and in Node tests.
+// registry.js turns the descriptors into Blockly blocks and generators.
+
+import type * as BlocklyModule from "blockly";
+import type { Locale } from "../shared/locale.ts";
+import type { Helpers } from "./generator-helpers.ts";
+
+/** JSON in Blockly's serialization format (blocks, definitions, toolbox entries, workspaces). */
+export type BlocklyJson = Record<string, unknown>;
+
+export interface BlockDocs {
+  /** One or two sentences for the student; also the block's tooltip. */
+  description: string;
+  /** Input or field name -> what it means. */
+  args?: Record<string, string>;
+}
+
+/** One generation test: the blocks, and the Python they must give. */
+export interface BlockExample {
+  /** Blocks in Blockly's JSON serialization, stacked under "when run" in this order. */
+  blocks?: BlocklyJson[];
+  /** A whole workspace instead, when the example needs its own layout. */
+  workspace?: BlocklyJson;
+  /** The expected program. */
+  python: string;
+}
+
+export interface BlockDescriptor {
+  /** Blockly type: "mc_..." for our blocks, Blockly's name for a built-in one. */
+  type: string;
+  /** Category id from categories.js. */
+  category: string;
+  /** Place in the category's toolbox, smaller first. */
+  order: number;
+  /**
+   * The block and its texts come with Blockly: no `definition`,
+   * no `messages`; `generator`, when given, replaces Blockly's.
+   */
+  builtin?: boolean;
+  /**
+   * A program starts at this block ("when run"): only blocks
+   * attached under an entry block become code.
+   */
+  entry?: boolean;
+  /**
+   * Blockly JSON definition without `type`; `colour` and `tooltip` come from the category and
+   * the docs. Texts are "%{BKY_KEY}" references to `messages`.
+   */
+  definition?: BlocklyJson | ((context: { locale: Locale }) => BlocklyJson);
+  /**
+   * Python of the block: a statement's code with its "\n", or [expression, order] for a value.
+   */
+  generator?: (block: BlocklyModule.Block, g: Helpers) => string | [string, number];
+  /**
+   * Names from the `mc` module the generator calls: variables of the
+   * student never take them.
+   */
+  python?: string[];
+  /**
+   * Extra fields of the toolbox entry (shadow inputs, extraState); an array gives several entries.
+   */
+  toolbox?: BlocklyJson | BlocklyJson[] | ((locale: Locale) => BlocklyJson | BlocklyJson[]);
+  /** Texts for "%{BKY_KEY}", per language. */
+  messages?: Record<Locale, Record<string, string>>;
+  /** For the tooltip and the documentation panel. */
+  docs: Record<Locale, BlockDocs>;
+  /** At least one; the tests generate each. */
+  examples: BlockExample[];
+}
+
+/**
+ * Declares a block; the argument is returned frozen, ready for blocks/index.js.
+ */
+export function defineBlock(descriptor: BlockDescriptor): Readonly<BlockDescriptor> {
+  return Object.freeze(descriptor);
+}
+
+/**
+ * A number the student can edit in place, for toolbox inputs and examples.
+ */
+export function shadowNumber(value: number): BlocklyJson {
+  return { shadow: { type: "math_number", fields: { NUM: value } } };
+}
+
+/**
+ * A text the student can edit in place.
+ */
+export function shadowText(value: string): BlocklyJson {
+  return { shadow: { type: "text", fields: { TEXT: value } } };
+}
+
+/**
+ * A block type picked from the list of materials (blocks/world/material.js).
+ * @param id Short id from shared/materials.js.
+ */
+export function shadowMaterial(id: string): BlocklyJson {
+  return { shadow: { type: "mc_material", fields: { MATERIAL: id } } };
+}
+
+/**
+ * A block plugged into an input, for examples: `{ X: plug({ type: "variables_get", ... }) }`.
+ * @param block Block in Blockly's JSON serialization.
+ */
+export function plug(block: BlocklyJson): BlocklyJson {
+  return { block };
+}
