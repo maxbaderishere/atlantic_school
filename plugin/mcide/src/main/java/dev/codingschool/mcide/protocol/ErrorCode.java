@@ -36,6 +36,12 @@ public enum ErrorCode {
     TOO_MANY_BLOCKS,
     /** The coordinates are outside the area the user may work in. */
     OUT_OF_WORKSPACE,
+    /** The entity was spawned by another user, or before entities had owners. */
+    NOT_YOUR_ENTITY,
+    /** The entity died, was removed or is not loaded any more. */
+    ENTITY_GONE,
+    /** The entity cannot walk, or there is no path to the target. */
+    NO_PATH,
     /** The user already has {@code max-queue-size} requests waiting or running. */
     QUEUE_FULL,
     /** The plugin failed; details are in the server log. */

@@ -12,10 +12,13 @@ is internal (``mc._errors.MCError``, by code) and is turned into one of these at
 """
 
 __all__ = [
+    "EntityGoneError",
     "ForbiddenEffectError",
     "ForbiddenItemError",
     "MinecraftError",
+    "NoPathError",
     "NotFoundError",
+    "NotYourEntityError",
     "OutOfWorldError",
     "ServerBusyError",
     "ServerUnavailableError",
@@ -113,6 +116,24 @@ class NotFoundError(MinecraftError):
     """The world or the player is not there: a world name with a typo, the player is offline.
 
     Codes: ``"world_not_found"``, ``"player_not_found"``.
+    """
+
+
+class EntityGoneError(NotFoundError):
+    """The entity is gone: it died, was removed, or is too far from the players to be loaded.
+    Code: ``"entity_gone"``.
+    """
+
+
+class NotYourEntityError(MinecraftError):
+    """The entity is not yours: code can only control the entities it spawned itself.
+    Code: ``"not_your_entity"``.
+    """
+
+
+class NoPathError(MinecraftError):
+    """The entity cannot go there: it cannot walk, there is no way to the place, or it got stuck.
+    Codes: ``"no_path"``, ``"entity_stuck"``.
     """
 
 

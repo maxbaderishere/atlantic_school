@@ -375,6 +375,9 @@
                   "player_not_found",
                   "too_many_blocks",
                   "out_of_workspace",
+                  "not_your_entity",
+                  "entity_gone",
+                  "no_path",
                   "queue_full",
                   "internal_error",
                   "username_taken",
@@ -392,7 +395,8 @@
                   "not_a_text",
                   "invalid_argument",
                   "signed_out",
-                  "unavailable"
+                  "unavailable",
+                  "entity_stuck"
                 ],
                 "type": "string"
               },

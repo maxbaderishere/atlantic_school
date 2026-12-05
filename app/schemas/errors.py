@@ -29,6 +29,9 @@ PluginErrorCode = Literal[
     "player_not_found",
     "too_many_blocks",
     "out_of_workspace",
+    "not_your_entity",
+    "entity_gone",
+    "no_path",
     "queue_full",
     "internal_error",
 ]
@@ -55,6 +58,7 @@ ClientErrorCode = Literal[
     "invalid_argument",
     "signed_out",
     "unavailable",
+    "entity_stuck",
 ]
 """Codes the ``mc`` module gives errors itself: argument checks before a request (``_checks.py``),
 and what it derives from an answer without a code (``_client.py``)."""

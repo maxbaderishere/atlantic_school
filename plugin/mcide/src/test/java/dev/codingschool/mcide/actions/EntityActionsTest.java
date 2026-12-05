@@ -1,0 +1,126 @@
+package dev.codingschool.mcide.actions;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertSame;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import dev.codingschool.mcide.actions.world.entities.OwnedEntities;
+import dev.codingschool.mcide.actions.world.entities.SpawnEntityAction;
+import dev.codingschool.mcide.marks.BlockMarker;
+import dev.codingschool.mcide.protocol.ActionException;
+import dev.codingschool.mcide.protocol.ErrorCode;
+import dev.codingschool.mcide.tasks.Budget;
+import dev.codingschool.mcide.tasks.Task;
+import dev.codingschool.mcide.workspace.WholeWorld;
+import java.util.Set;
+import java.util.UUID;
+import org.bukkit.Bukkit;
+import org.bukkit.entity.Entity;
+import org.bukkit.persistence.PersistentDataType;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockbukkit.mockbukkit.MockBukkit;
+import org.mockbukkit.mockbukkit.ServerMock;
+
+/** Entity ownership against a mocked server: who may reach an entity spawned by code. */
+class EntityActionsTest {
+    /** Finds the entity named in {@code uuid} and answers its UUID. */
+    private static final Action FIND = args -> {
+        Entity found = OwnedEntities.find(args);
+        return Task.instant(() -> {
+            JsonObject result = new JsonObject();
+            result.addProperty("uuid", found.getUniqueId().toString());
+            return result;
+        });
+    };
+
+    @BeforeEach
+    void setUp() {
+        ServerMock server = MockBukkit.mock();
+        server.addSimpleWorld("world");
+    }
+
+    @AfterEach
+    void tearDown() {
+        MockBukkit.unmock();
+    }
+
+    private static Args owned(String json, String owner) {
+        return new Args(JsonParser.parseString(json).getAsJsonObject(), WholeWorld.INSTANCE, BlockMarker.NONE, owner);
+    }
+
+    private static JsonObject run(Action action, Args args) throws ActionException {
+        Task task = action.start(args);
+        while (!task.step(new Budget(1_000_000))) {
+            // a big budget finishes any task in one step; the loop is only a guard
+        }
+        return task.result();
+    }
+
+    private static ErrorCode failure(Args args) {
+        return assertThrows(ActionException.class, () -> run(FIND, args)).code();
+    }
+
+    /** Spawns a pig for {@code owner}; a null owner spawns one without an owner. */
+    private Entity spawnAs(String owner) throws ActionException {
+        JsonObject result = run(new SpawnEntityAction(50, Set.of()),
+                owned("{\"x\": 0, \"y\": 64, \"z\": 0, \"entity\": \"pig\"}", owner));
+        return Bukkit.getEntity(UUID.fromString(result.get("uuid").getAsString()));
+    }
+
+    private static String uuidOf(Entity entity) {
+        return "{\"uuid\": \"" + entity.getUniqueId() + "\"}";
+    }
+
+    @Test
+    void aSpawnedEntityRecordsItsOwner() throws ActionException {
+        Entity pig = spawnAs("7");
+
+        assertEquals("7", pig.getPersistentDataContainer().get(OwnedEntities.OWNER, PersistentDataType.STRING));
+    }
+
+    @Test
+    void anEntitySpawnedWithoutAnOwnerHasNone() throws ActionException {
+        Entity pig = spawnAs(null);
+
+        assertNull(pig.getPersistentDataContainer().get(OwnedEntities.OWNER, PersistentDataType.STRING));
+    }
+
+    @Test
+    void findReturnsTheOwnEntity() throws ActionException {
+        Entity pig = spawnAs("7");
+
+        JsonObject result = run(FIND, owned(uuidOf(pig), "7"));
+
+        assertSame(pig, Bukkit.getEntity(UUID.fromString(result.get("uuid").getAsString())));
+    }
+
+    @Test
+    void findRefusesAnEntityOfSomeoneElse() throws ActionException {
+        Entity pig = spawnAs("7");
+
+        assertEquals(ErrorCode.NOT_YOUR_ENTITY, failure(owned(uuidOf(pig), "8")));
+    }
+
+    @Test
+    void findRefusesAnEntityWithoutAnOwner() throws ActionException {
+        Entity pig = spawnAs(null);
+
+        assertEquals(ErrorCode.NOT_YOUR_ENTITY, failure(owned(uuidOf(pig), "7")));
+    }
+
+    @Test
+    void findRefusesAnUnknownEntity() {
+        assertEquals(ErrorCode.ENTITY_GONE,
+                failure(owned("{\"uuid\": \"" + UUID.randomUUID() + "\"}", "7")));
+    }
+
+    @Test
+    void findRefusesAMalformedUuid() {
+        assertEquals(ErrorCode.BAD_REQUEST, failure(owned("{\"uuid\": \"abc\"}", "7")));
+    }
+}

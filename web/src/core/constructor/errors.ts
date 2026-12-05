@@ -113,6 +113,31 @@ export const EXPLANATIONS: readonly Explanation[] = Object.freeze([
     },
   },
   {
+    id: "not_your_entity",
+    when: byCode("not_your_entity"),
+    text: {
+      ru: "Это существо создал не ты: управлять можно только теми, кого создала твоя программа.",
+      "pt-br": "Essa criatura não foi criada por você: só dá para controlar as que o seu programa criou.",
+    },
+  },
+  {
+    id: "entity_gone",
+    when: byCode("entity_gone"),
+    text: {
+      ru: "Существа больше нет: оно погибло, исчезло или ушло слишком далеко. Создай новое.",
+      "pt-br": "A criatura não existe mais: ela morreu, sumiu ou foi longe demais. Crie uma nova.",
+    },
+  },
+  {
+    id: "no_path",
+    when: byCode("no_path"),
+    text: {
+      ru: "Существо не может туда пройти: пути нет, или оно не умеет ходить, или застряло. Выбери другое место.",
+      "pt-br":
+        "A criatura não consegue ir até lá: não há caminho, ela não anda ou ficou presa. Escolha outro lugar.",
+    },
+  },
+  {
     id: "out_of_world",
     when: byCode("out_of_world"),
     text: {

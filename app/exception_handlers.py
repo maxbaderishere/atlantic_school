@@ -41,6 +41,9 @@ _CLIENT_ERROR_STATUS = {
     "out_of_workspace": status.HTTP_400_BAD_REQUEST,
     "world_not_found": status.HTTP_404_NOT_FOUND,
     "player_not_found": status.HTTP_404_NOT_FOUND,
+    "not_your_entity": status.HTTP_403_FORBIDDEN,
+    "entity_gone": status.HTTP_404_NOT_FOUND,
+    "no_path": status.HTTP_400_BAD_REQUEST,
 }
 
 

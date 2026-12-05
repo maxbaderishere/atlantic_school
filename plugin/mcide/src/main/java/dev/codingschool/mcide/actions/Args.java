@@ -24,21 +24,34 @@ public final class Args {
     private final JsonObject json;
     private final Workspace workspace;
     private final BlockMarker marker;
+    private final String owner;
 
     /**
      * @param json      the request arguments
      * @param workspace where the request's owner works; translates their coordinates
      * @param marker    marks the blocks the request changes as its player's
+     * @param owner     id of the user the request runs for; {@code null} for a request without one
      */
-    public Args(JsonObject json, Workspace workspace, BlockMarker marker) {
+    public Args(JsonObject json, Workspace workspace, BlockMarker marker, String owner) {
         this.json = json;
         this.workspace = workspace;
         this.marker = marker;
+        this.owner = owner;
+    }
+
+    /** Arguments of a request without an owner. */
+    public Args(JsonObject json, Workspace workspace, BlockMarker marker) {
+        this(json, workspace, marker, null);
     }
 
     /** Arguments of a request whose changed blocks are not marked. */
     public Args(JsonObject json, Workspace workspace) {
         this(json, workspace, BlockMarker.NONE);
+    }
+
+    /** Id of the user the request runs for, if it has one. */
+    public Optional<String> owner() {
+        return Optional.ofNullable(owner);
     }
 
     /** Marks the blocks the request changes as its player's. */
@@ -118,6 +131,18 @@ public final class Args {
             return Optional.empty();
         }
         return Optional.of(getString(name));
+    }
+
+    /** A boolean argument that may be absent or null. */
+    public Optional<Boolean> optBoolean(String name) throws ActionException {
+        JsonElement value = json.get(name);
+        if (value == null || value.isJsonNull()) {
+            return Optional.empty();
+        }
+        if (!value.isJsonPrimitive() || !value.getAsJsonPrimitive().isBoolean()) {
+            throw badRequest("'" + name + "' must be true or false");
+        }
+        return Optional.of(value.getAsBoolean());
     }
 
     /** Returns one of {@code allowed}, or {@code fallback} if the argument is absent. */

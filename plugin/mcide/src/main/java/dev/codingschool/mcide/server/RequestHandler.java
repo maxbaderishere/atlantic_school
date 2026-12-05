@@ -85,7 +85,7 @@ public final class RequestHandler {
         Job job = new Job(
                 request.owner(),
                 () -> action.get().start(new Args(request.args(), workspaces.forOwner(request.owner()),
-                        markers.forPlayer(request.player()))),
+                        markers.forPlayer(request.player()), request.owner())),
                 new Job.Completion() {
                     @Override
                     public void succeeded(JsonObject data) {

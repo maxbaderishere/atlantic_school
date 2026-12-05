@@ -1,11 +1,11 @@
 package dev.codingschool.mcide.actions.world.entities;
 
-import dev.codingschool.mcide.actions.world.Blocks;
 import com.google.gson.JsonNull;
 import com.google.gson.JsonObject;
 import dev.codingschool.mcide.actions.Action;
 import dev.codingschool.mcide.actions.Args;
 import dev.codingschool.mcide.actions.Texts;
+import dev.codingschool.mcide.actions.world.Blocks;
 import dev.codingschool.mcide.protocol.ActionException;
 import dev.codingschool.mcide.protocol.ErrorCode;
 import dev.codingschool.mcide.tasks.Task;
@@ -57,6 +57,7 @@ public final class SpawnEntityAction implements Action {
     private static JsonObject spawn(World world, BlockPos pos, EntityType type, Optional<String> name, Args args) {
         Location location = new Location(world, pos.x() + 0.5, pos.y(), pos.z() + 0.5);
         Entity entity = world.spawnEntity(location, type);
+        args.owner().ifPresent(owner -> OwnedEntities.mark(entity, owner));
         name.ifPresent(text -> {
             entity.customName(Component.text(text));
             if (entity instanceof LivingEntity living) {

@@ -8,10 +8,13 @@ an unknown one becomes a plain ``MinecraftError`` that keeps the code.
 """
 
 from mc.errors import (
+    EntityGoneError,
     ForbiddenEffectError,
     ForbiddenItemError,
     MinecraftError,
+    NoPathError,
     NotFoundError,
+    NotYourEntityError,
     OutOfWorldError,
     ServerBusyError,
     ServerUnavailableError,
@@ -60,6 +63,10 @@ STUDENT_ERRORS: dict[str, type[MinecraftError]] = {
     "out_of_workspace": OutOfWorldError,
     "world_not_found": NotFoundError,
     "player_not_found": NotFoundError,
+    "not_your_entity": NotYourEntityError,
+    "entity_gone": EntityGoneError,
+    "no_path": NoPathError,
+    "entity_stuck": NoPathError,
     "queue_full": ServerBusyError,
     "signed_out": SignedOutError,
     "unavailable": ServerUnavailableError,
