@@ -34,6 +34,9 @@ export const MC_DOCS: Readonly<Record<Locale, Record<string, NameDoc>>> = Object
       summary:
         'Такого предмета нет или его нельзя взять в руки, как воду. Проверь название, например "diamond".',
     },
+    UnknownParticleError: {
+      summary: 'Таких частиц нет или им нужен цвет или блок, как "dust". Проверь название, например "heart".',
+    },
     ForbiddenItemError: {
       summary: "Этот предмет нельзя получить кодом: командные блоки, порталы, яйца призыва.",
     },
@@ -101,6 +104,18 @@ export const MC_DOCS: Readonly<Record<Locale, Record<string, NameDoc>>> = Object
     wait: {
       summary: "Ждёт столько секунд, сколько скажешь. «Стоп» прерывает ожидание.",
       params: { seconds: "сколько секунд ждать, можно дробное: 0.5" },
+    },
+    spawn_particle: {
+      summary: "Показывает частицы в точке (x, y, z), как /particle. Их видят все рядом.",
+      params: {
+        x: "координата x",
+        y: "высота y",
+        z: "координата z",
+        particle: 'какие частицы, например "heart", "flame" или "note"',
+        count: "сколько, от 1 до 100",
+        spread: "на сколько блоков разлетаются, от 0 до 5",
+        world: "название мира; без него — основной мир",
+      },
     },
     drop_item: {
       summary:
@@ -183,6 +198,10 @@ export const MC_DOCS: Readonly<Record<Locale, Record<string, NameDoc>>> = Object
       summary:
         'Esse item não existe ou não dá para segurar, como a água. Confira o nome, por exemplo "diamond".',
     },
+    UnknownParticleError: {
+      summary:
+        'Essas partículas não existem ou precisam de cor ou bloco, como "dust". Confira o nome, por exemplo "heart".',
+    },
     ForbiddenItemError: {
       summary: "Esse item não pode ser obtido por código: blocos de comando, portais, ovos de geração.",
     },
@@ -256,6 +275,18 @@ export const MC_DOCS: Readonly<Record<Locale, Record<string, NameDoc>>> = Object
       summary: "Espera quantos segundos você disser. «Parar» interrompe a espera.",
       params: { seconds: "quantos segundos esperar, pode ser com vírgula: 0.5" },
     },
+    spawn_particle: {
+      summary: "Mostra partículas no ponto (x, y, z), como /particle. Todos por perto veem.",
+      params: {
+        x: "coordenada x",
+        y: "altura y",
+        z: "coordenada z",
+        particle: 'que partículas, por exemplo "heart", "flame" ou "note"',
+        count: "quantas, de 1 a 100",
+        spread: "por quantos blocos se espalham, de 0 a 5",
+        world: "nome do mundo; sem ele, o mundo principal",
+      },
+    },
     drop_item: {
       summary:
         "Joga itens no ponto (x, y, z): ficam no meio do bloco e qualquer um pode pegar. Blocos de comando, portais e ovos de geração não.",
@@ -324,7 +355,7 @@ export const MC_MODULE_DOCS: Readonly<Record<Locale, Record<string, string>>> = 
     models: "Значения, которые возвращают функции.",
     player: "Твой игрок: где он, телепорт, сообщения в чат, своё время суток и погода, предметы.",
     utils: "Помощники, которые не обращаются к миру.",
-    world: "Мир: блоки, существа и предметы.",
+    world: "Мир: блоки, существа, предметы и частицы.",
   },
   "pt-br": {
     mc: "Módulo do Minecraft, já está ligado: mc.world.place(...), mc.player.message(...). Ponha um ponto depois de mc para ver o que tem nele.",
@@ -333,7 +364,7 @@ export const MC_MODULE_DOCS: Readonly<Record<Locale, Record<string, string>>> = 
     player:
       "O seu jogador: onde ele está, teleporte, mensagens no chat, a sua hora do dia e o seu tempo, itens.",
     utils: "Ajudantes que não mexem no mundo.",
-    world: "O mundo: blocos, criaturas e itens.",
+    world: "O mundo: blocos, criaturas, itens e partículas.",
   },
 });
 
