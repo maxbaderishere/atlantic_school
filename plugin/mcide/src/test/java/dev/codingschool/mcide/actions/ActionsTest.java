@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import dev.codingschool.mcide.actions.player.PlayerClearInventoryAction;
 import dev.codingschool.mcide.actions.player.PlayerGiveAction;
 import dev.codingschool.mcide.actions.player.PlayerMessageAction;
 import dev.codingschool.mcide.actions.player.PlayerPositionAction;
@@ -375,5 +376,33 @@ class ActionsTest {
         assertEquals(ErrorCode.OUT_OF_WORKSPACE, failure(drop,
                 args("{\"x\": -1, \"y\": 10, \"z\": 0, \"item\": \"diamond\"}", new Area(100, 0, 128, 128))));
         assertTrue(world.getEntities().isEmpty());
+    }
+
+    @Test
+    void clearInventoryTakesOneItemOrEverythingArmourIncluded() throws ActionException {
+        PlayerMock steve = server.addPlayer("Steve");
+        steve.getInventory().setItem(0, new org.bukkit.inventory.ItemStack(Material.DIAMOND, 5));
+        steve.getInventory().setItem(7, new org.bukkit.inventory.ItemStack(Material.DIAMOND, 2));
+        steve.getInventory().setItem(3, new org.bukkit.inventory.ItemStack(Material.COMMAND_BLOCK, 1));
+        steve.getInventory().setHelmet(new org.bukkit.inventory.ItemStack(Material.IRON_HELMET));
+
+        JsonObject result = run(new PlayerClearInventoryAction(), args("{\"player\": \"Steve\", \"item\": \"diamond\"}"));
+
+        assertEquals(7, result.get("removed").getAsInt());
+        assertFalse(steve.getInventory().contains(Material.DIAMOND));
+        assertTrue(steve.getInventory().contains(Material.COMMAND_BLOCK));
+
+        result = run(new PlayerClearInventoryAction(), args("{\"player\": \"Steve\"}"));
+
+        assertEquals(2, result.get("removed").getAsInt());  // the command block and the helmet
+        assertTrue(steve.getInventory().isEmpty());
+    }
+
+    @Test
+    void clearInventoryRefusesAnUnknownItem() {
+        server.addPlayer("Steve");
+
+        assertEquals(ErrorCode.UNKNOWN_ITEM,
+                failure(new PlayerClearInventoryAction(), args("{\"player\": \"Steve\", \"item\": \"diamnod\"}")));
     }
 }

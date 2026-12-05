@@ -9,7 +9,8 @@ from mc._client import execute
 from mc.models import Pos, PosUnpacked
 
 __all__: list[str] = [
-    "get_player_pos", "give", "message", "reset_time", "reset_weather", "set_time", "set_weather", "teleport",
+    "clear_inventory", "get_player_pos", "give", "message", "reset_time", "reset_weather",
+    "set_time", "set_weather", "teleport",
 ]
 
 TICKS_PER_DAY = 24_000
@@ -106,3 +107,17 @@ def give(item: str, count: float = 1) -> None:
         count: How many, from 1 to 64; rounded down to a whole number.
     """
     execute("player", "give", {"item": text(item, "item"), "count": whole(count, "count")})
+
+
+def clear_inventory(item: str | None = None) -> int:
+    """Take items out of your inventory, armour included; everything, or only one kind of item.
+
+    Args:
+        item: Only this item, e.g. ``"dirt"``; everything when omitted.
+
+    Returns:
+        How many items were taken away.
+    """
+    args = {} if item is None else {"item": text(item, "item")}
+    removed: int = execute("player", "clear_inventory", args)["removed"]
+    return removed

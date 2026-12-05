@@ -1,6 +1,7 @@
 package dev.codingschool.mcide.actions;
 
 import dev.codingschool.mcide.McIdeConfig;
+import dev.codingschool.mcide.actions.player.PlayerClearInventoryAction;
 import dev.codingschool.mcide.actions.player.PlayerGiveAction;
 import dev.codingschool.mcide.actions.player.PlayerMessageAction;
 import dev.codingschool.mcide.actions.player.PlayerPositionAction;
@@ -41,7 +42,8 @@ public final class ActionRegistry {
                 Map.entry("player.message", new PlayerMessageAction(config.maxMessageLength())),
                 Map.entry("player.set_time", new PlayerSetTimeAction()),
                 Map.entry("player.set_weather", new PlayerSetWeatherAction()),
-                Map.entry("player.give", new PlayerGiveAction(items))
+                Map.entry("player.give", new PlayerGiveAction(items)),
+                Map.entry("player.clear_inventory", new PlayerClearInventoryAction())
         ));
     }
 

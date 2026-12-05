@@ -241,6 +241,17 @@ def test_drop_item_sends_whole_coordinates_and_count(mc: types.ModuleType) -> No
     assert json.loads(FakeXhr.sent[0]["body"])["args"] == {"x": 1, "y": 64, "z": -1, "item": "apple", "count": 2}
 
 
+def test_clear_inventory_sends_the_item_and_returns_how_many_went(mc: types.ModuleType) -> None:
+    FakeXhr.script = [
+        ("/api/execute", 200, ok({"player": "Steve", "removed": 12}), {}),
+        ("/api/execute", 200, ok({"player": "Steve", "removed": 3}), {}),
+    ]
+
+    assert mc.clear_inventory() == 12
+    assert mc.clear_inventory("dirt") == 3
+    assert [json.loads(sent["body"])["args"] for sent in FakeXhr.sent] == [{}, {"item": "dirt"}]
+
+
 def test_get_block_returns_the_short_id(mc: types.ModuleType) -> None:
     FakeXhr.script = [
         ("/api/execute", 200, ok({"block": "minecraft:grass_block"}), {}),

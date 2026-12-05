@@ -73,5 +73,14 @@
     "summary": "player.give: дать себе предметы",
     "description": "Как /give: что не влезло в инвентарь, падает под ноги. count от 1 до MAX_ITEM_COUNT (64). Командные и служебные блоки, порталы, яйца призыва нельзя: forbidden_item.",
     "value": {"type": "player", "name": "give", "args": {"item": "diamond", "count": 5}}
+  },
+  "player.clear_inventory": {
+    "summary": "player.clear_inventory: очистить мой инвентарь",
+    "description": "Как /clear: убирает всё, включая броню и вторую руку. С item — только этот предмет. В ответе removed — сколько предметов убрано.",
+    "value": {"type": "player", "name": "clear_inventory", "args": {}}
+  },
+  "player.clear_inventory.item": {
+    "summary": "player.clear_inventory: убрать один предмет",
+    "value": {"type": "player", "name": "clear_inventory", "args": {"item": "dirt"}}
   }
 }

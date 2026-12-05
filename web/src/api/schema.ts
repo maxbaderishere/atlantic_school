@@ -255,6 +255,37 @@ export interface components {
             username: string;
         };
         /**
+         * ClearInventory
+         * @description Take every item, or one kind of item, out of the caller's inventory.
+         */
+        ClearInventory: {
+            args: components["schemas"]["ClearInventoryArgs"];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            name: "clear_inventory";
+            /**
+             * Type
+             * @constant
+             */
+            type: "player";
+        };
+        /**
+         * ClearInventoryArgs
+         * @description Arguments for taking items out of the caller's inventory (``player.clear_inventory``).
+         *
+         *     Armour and the off hand are cleared too, like ``/clear``. Any item may be
+         *     taken away, forbidden ones included.
+         *
+         *     Attributes:
+         *         item: Only this item, for example ``dirt``; everything if None.
+         */
+        ClearInventoryArgs: {
+            /** Item */
+            item?: string | null;
+        };
+        /**
          * CommandResult
          * @description Result of a command, also used as the body of error responses.
          *
@@ -1244,7 +1275,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": (components["schemas"]["Place"] | components["schemas"]["Fill"] | components["schemas"]["GetBlock"] | components["schemas"]["SpawnEntity"] | components["schemas"]["DropItem"]) | (components["schemas"]["Position"] | components["schemas"]["Teleport"] | components["schemas"]["Message"] | components["schemas"]["SetTime"] | components["schemas"]["SetWeather"] | components["schemas"]["Give"]);
+                "application/json": (components["schemas"]["Place"] | components["schemas"]["Fill"] | components["schemas"]["GetBlock"] | components["schemas"]["SpawnEntity"] | components["schemas"]["DropItem"]) | (components["schemas"]["Position"] | components["schemas"]["Teleport"] | components["schemas"]["Message"] | components["schemas"]["SetTime"] | components["schemas"]["SetWeather"] | components["schemas"]["Give"] | components["schemas"]["ClearInventory"]);
             };
         };
         responses: {

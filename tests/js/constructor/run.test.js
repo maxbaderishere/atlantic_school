@@ -175,6 +175,19 @@ describe("programs from blocks send the right commands", { skip: SKIP }, () => {
     assert.deepEqual(requests, [{ type: "world", name: "drop_item", args: { x: 1, y: 64, z: -1, item: "apple", count: 3 } }]);
   });
 
+  test("clear the inventory, then only one item", () => {
+    const { requests, error } = runBlocks(
+      [{ type: "mc_clear_inventory" }, { type: "mc_remove_item", inputs: { ITEM: shadowMaterial("dirt") } }],
+      { "player.clear_inventory": { data: { player: "Steve", removed: 0 } } },
+    );
+
+    assert.equal(error, null);
+    assert.deepEqual(requests, [
+      { type: "player", name: "clear_inventory", args: {} },
+      { type: "player", name: "clear_inventory", args: { item: "dirt" } },
+    ]);
+  });
+
   test("my weather, then the world's weather again", () => {
     const { requests, error } = runBlocks([
       { type: "mc_set_weather", fields: { WEATHER: "rain" } },

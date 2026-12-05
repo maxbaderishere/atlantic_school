@@ -3,7 +3,7 @@
 from app.auth.tokens import User
 from app.schemas.commands import PlayerCommand
 from app.schemas.commands.base import CommandResult
-from app.schemas.commands.player import Give, Message, Position, SetTime, SetWeather, Teleport
+from app.schemas.commands.player import ClearInventory, Give, Message, Position, SetTime, SetWeather, Teleport
 from app.services.plugin_service import PluginService
 
 
@@ -28,12 +28,13 @@ class PlayerService(PluginService):
             player the text was sent to; for ``set_time`` the player and
             their time, None when it is the world's again; the same with
             ``weather`` for ``set_weather``; for ``give`` the item, the count
-            and how many of them dropped at the player's feet.
+            and how many of them dropped at the player's feet; for
+            ``clear_inventory`` how many items were taken away.
 
         Raises:
             PluginError: The plugin could not be reached or could not carry
                 out the command.
         """
         match cmd:
-            case Position() | Teleport() | Message() | SetTime() | SetWeather() | Give():
+            case Position() | Teleport() | Message() | SetTime() | SetWeather() | Give() | ClearInventory():
                 return await self._run(cmd, caller, player=caller.nick)

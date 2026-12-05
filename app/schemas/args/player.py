@@ -94,3 +94,16 @@ class GiveArgs(BasePlayerArg):
 
     item: str = Field(min_length=1)
     count: int = Field(default=1, ge=1, le=limits.max_item_count)
+
+
+class ClearInventoryArgs(BasePlayerArg):
+    """Arguments for taking items out of the caller's inventory (``player.clear_inventory``).
+
+    Armour and the off hand are cleared too, like ``/clear``. Any item may be
+    taken away, forbidden ones included.
+
+    Attributes:
+        item: Only this item, for example ``dirt``; everything if None.
+    """
+
+    item: str | None = Field(default=None, min_length=1)

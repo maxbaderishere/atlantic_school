@@ -41,13 +41,24 @@ public final class Items {
      */
     public Material item(Args args) throws ActionException {
         String id = args.getString("item");
+        Material material = parse(id);
+        if (forbidden.contains(material.getKey()) || material.getKey().getKey().endsWith(SPAWN_EGG_SUFFIX)) {
+            throw new ActionException(ErrorCode.FORBIDDEN_ITEM, "Item '" + id + "' cannot be given by code");
+        }
+        return material;
+    }
+
+    /**
+     * Parses an item id, {@code diamond} or {@code minecraft:diamond}, without the forbidden check:
+     * for commands that take items away, such as {@code player.clear_inventory}.
+     *
+     * @throws ActionException {@code unknown_item} if there is no such item
+     */
+    public static Material parse(String id) throws ActionException {
         NamespacedKey key = NamespacedKey.fromString(id.strip().toLowerCase(Locale.ROOT));
         Material material = key == null ? null : Registry.MATERIAL.get(key);
         if (material == null || !material.isItem() || material.isAir()) {
             throw new ActionException(ErrorCode.UNKNOWN_ITEM, "Unknown item '" + id + "'");
-        }
-        if (forbidden.contains(material.getKey()) || material.getKey().getKey().endsWith(SPAWN_EGG_SUFFIX)) {
-            throw new ActionException(ErrorCode.FORBIDDEN_ITEM, "Item '" + id + "' cannot be given by code");
         }
         return material;
     }

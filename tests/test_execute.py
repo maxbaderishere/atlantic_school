@@ -128,6 +128,7 @@ async def test_a_client_cannot_choose_the_player(
     {"type": "player", "name": "give", "args": {"item": "diamond", "count": 0}},
     {"type": "player", "name": "give", "args": {"item": "diamond", "count": 65}},
     {"type": "player", "name": "give", "args": {"item": ""}},
+    {"type": "player", "name": "clear_inventory", "args": {"item": ""}},
     {"type": "world", "name": "drop_item", "args": {"x": 0, "y": 64, "z": 0, "item": "apple", "count": 65}},
 ])
 async def test_refuses_invalid_commands(

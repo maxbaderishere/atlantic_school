@@ -60,6 +60,51 @@
         "title": "Body_login_api_auth_login_post",
         "type": "object"
       },
+      "ClearInventory": {
+        "description": "Take every item, or one kind of item, out of the caller's inventory.",
+        "properties": {
+          "args": {
+            "$ref": "#/components/schemas/ClearInventoryArgs"
+          },
+          "name": {
+            "const": "clear_inventory",
+            "title": "Name",
+            "type": "string"
+          },
+          "type": {
+            "const": "player",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "name",
+          "args"
+        ],
+        "title": "ClearInventory",
+        "type": "object"
+      },
+      "ClearInventoryArgs": {
+        "additionalProperties": false,
+        "description": "Arguments for taking items out of the caller's inventory (``player.clear_inventory``).\n\nArmour and the off hand are cleared too, like ``/clear``. Any item may be\ntaken away, forbidden ones included.\n\nAttributes:\n    item: Only this item, for example ``dirt``; everything if None.",
+        "properties": {
+          "item": {
+            "anyOf": [
+              {
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Item"
+          }
+        },
+        "title": "ClearInventoryArgs",
+        "type": "object"
+      },
       "CommandResult": {
         "description": "Result of a command, also used as the body of error responses.\n\nAttributes:\n    ok: Whether the command succeeded.\n    data: Extra data, such as the server output or validation errors.\n    error: Error message when ``ok`` is false.",
         "properties": {
@@ -1518,6 +1563,25 @@
           "content": {
             "application/json": {
               "examples": {
+                "player.clear_inventory": {
+                  "description": "Как /clear: убирает всё, включая броню и вторую руку. С item — только этот предмет. В ответе removed — сколько предметов убрано.",
+                  "summary": "player.clear_inventory: очистить мой инвентарь",
+                  "value": {
+                    "args": {},
+                    "name": "clear_inventory",
+                    "type": "player"
+                  }
+                },
+                "player.clear_inventory.item": {
+                  "summary": "player.clear_inventory: убрать один предмет",
+                  "value": {
+                    "args": {
+                      "item": "dirt"
+                    },
+                    "name": "clear_inventory",
+                    "type": "player"
+                  }
+                },
                 "player.give": {
                   "description": "Как /give: что не влезло в инвентарь, падает под ноги. count от 1 до MAX_ITEM_COUNT (64). Командные и служебные блоки, порталы, яйца призыва нельзя: forbidden_item.",
                   "summary": "player.give: дать себе предметы",
@@ -1763,6 +1827,7 @@
                   {
                     "discriminator": {
                       "mapping": {
+                        "clear_inventory": "#/components/schemas/ClearInventory",
                         "give": "#/components/schemas/Give",
                         "message": "#/components/schemas/Message",
                         "position": "#/components/schemas/Position",
@@ -1790,6 +1855,9 @@
                       },
                       {
                         "$ref": "#/components/schemas/Give"
+                      },
+                      {
+                        "$ref": "#/components/schemas/ClearInventory"
                       }
                     ]
                   }
