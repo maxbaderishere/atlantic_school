@@ -438,3 +438,178 @@
 - В `docs/bugs-found.md` у этой записи отметить: исправлено в новом фронте, коммит.
 - **Проверка:** `cd web && npm run typecheck && npm run lint && npm run format:check && npm test && npm run build`
 - **Коммит:** `Fix signatureAt for names inherited from Object.prototype`
+
+### Общее для G2–G6: понятные ошибки блоков (решение Максима 2026-12-05)
+
+Если блоку McConstructor дали неверное значение, он бросает понятную ошибку. Молча подменять значение или падать с невнятным `TypeError` нельзя. Поводы — находки 1 и 2 аудита `docs/audits/react-phase3-E.md`.
+
+Порядок такой. G2 идёт первым: после него ни один тест не даёт предупреждения Blockly, и не вызывает `shadowMaterial("diamond")`. G3 и G4 делаются после G2, их можно вести параллельно (файлы не пересекаются). G5 ждёт G3, потому что оба меняют `define.ts`. G6 — последним.
+
+Значения в сохранённых проектах учеников не проверяем: если значения нет в списке, Blockly подставит первый вариант, и так остаётся (решение Максима). `docs/adding-a-block.md` сейчас не трогаем: он описывает старый `static/js`, его перепишут в фазе 6/7.
+
+1. **Только новый фронт.** Менять можно `web/src/core/constructor/**` и `web/tests/core/constructor/**` (точные файлы — в задании). `static/js/` и `tests/js/` не трогать: они уходят в фазе 7. Правило 1 «Правил» («перенос 1-в-1, ничего не чинить») на группу G не действует: здесь чиним, но только то, что написано в задании.
+2. **Python не меняется.** Блоки генерируют тот же код, что и раньше. `examples.test.ts` и `programs.test.ts` (сравнение со старым `.snapshot`) остаются зелёными без правок ожиданий. `--update` / `test:update` не запускать.
+3. **Сообщения** новых ошибок пишутся для разработчика блоков, не для ученика: на английском, в `Error`, без `ui-text` и `locale`.
+4. **Проверка** каждого задания — общая команда из правила 7 «Правил» плюс команда из поля «Проверка».
+
+### G2. «how many I have»: предмет через `shadowItem`, проверка `diamond`
+- **Исполнитель:** haiku
+- **Зависит от:** F1
+- **Файлы:** `web/tests/core/constructor/run.test.ts`
+- **Сделать:** исправить один тест, `"how many I have: the slots summed, nothing is 0"` (около строки 340). Сейчас `count("diamond")` строит вход через `shadowMaterial("diamond")`. В списке материалов `diamond` нет, Blockly оставляет `stone`, и ожидание `"0"` проходит случайно. G3 сделает так, что `shadowMaterial("diamond")` бросает ошибку. Поэтому G2 идёт раньше G3.
+  - **Подготовка (уже есть):** `runBlocks(blocks, responses)` в этом же файле (около строки 61) возвращает `{ requests, error, code, ... }`, где `code` — сгенерированный Python. Хелпер `shadowItem(id: string)` экспортируется из `web/src/core/constructor/blocks/world/item.ts`. `torch` и `diamond` есть в `ITEMS` (`web/src/core/shared/items.ts`).
+  - **Действие:**
+    1. Добавить импорт сразу после строки `import type { BlocklyJson } from "../../../src/core/constructor/define.ts";`:
+       ```ts
+       import { shadowItem } from "../../../src/core/constructor/blocks/world/item.ts";
+       ```
+    2. В тесте `"how many I have: the slots summed, nothing is 0"`:
+       - в `const count = ...` заменить `shadowMaterial(id)` на `shadowItem(id)`;
+       - `const { requests, error } = runBlocks(` заменить на `const { requests, error, code } = runBlocks(`;
+       - сразу после `assert.equal(error, null);` вставить две строки:
+         ```ts
+         assert.match(code, /get_inventory\(\)\.get\("torch", 0\)/);
+         assert.match(code, /get_inventory\(\)\.get\("diamond", 0\)/);
+         ```
+       Остальное не менять: имя теста, `slots`, ответ `"player.get_inventory"` и `assert.deepEqual(..., ["70", "0"])`. Запрос `get_inventory` предмета не несёт, поэтому `diamond` проверяется по коду: программа спрашивает именно `diamond`, а `"0"` в выводе — его количество.
+    3. Другие тесты файла и импорт `shadowMaterial` не трогать: он нужен в других тестах.
+  - **Ожидание:** тест проходит. При старом `shadowMaterial(id)` новая проверка на `"diamond"` падала бы: в коде был бы `get("stone", 0)`.
+- **Готово, когда:** тест проходит, остальные тесты `run.test.ts` тоже проходят, их число то же, что до задания (на aa76e4a — 28), 0 пропущенных. Общая проверка зелёная.
+- **Проверка:** общая + `cd web && npm test -- tests/core/constructor/run.test.ts -t "how many I have" --reporter=verbose` (1 passed) и `cd web && npm test -- tests/core/constructor/run.test.ts --reporter=verbose`
+- **Коммит:** `Count diamonds through shadowItem in the constructor run test`
+
+### G3. Shadow-хелперы выпадающих списков проверяют значение
+- **Исполнитель:** sonnet
+- **Зависит от:** G2
+- **Файлы:** `web/src/core/constructor/define.ts`, `web/src/core/constructor/blocks/player/effect.ts`, `web/src/core/constructor/blocks/player/time-of-day.ts`, `web/src/core/constructor/blocks/world/item.ts`, `web/src/core/constructor/blocks/world/particle.ts`, `web/src/core/constructor/blocks/world/sound.ts`, `web/src/core/constructor/blocks/events/wait-until.ts`, `web/src/core/constructor/blocks/loops/builtins.ts`, `web/tests/core/constructor/run.test.ts`, `web/tests/core/constructor/shadows.test.ts` (новый), `docs/bugs-found.md`
+- **Сделать:**
+  1. **`define.ts`: общий хелпер.** Добавить после `shadowText`:
+     ```ts
+     /** A dropdown block for shadow inputs, and where its options come from. */
+     export interface DropdownShadow {
+       /** Name of the shadow function, for the error: "shadowItem". */
+       helper: string;
+       /** Block type with the dropdown: "mc_item". */
+       type: string;
+       /** Name of the dropdown field: "ITEM". */
+       field: string;
+       /** Values of the dropdown, the same list its definition uses. */
+       options: readonly string[];
+       /** Where the options are listed, for the error: "shared/items.ts". */
+       source: string;
+     }
+
+     /**
+      * A dropdown block the student can change in place, set to `value`. Blockly would keep the
+      * first option for a value the dropdown does not have, so such a value throws instead.
+      * @throws {Error} `value` is not one of `dropdown.options`.
+      */
+     export function shadowOption(dropdown: DropdownShadow, value: string): BlocklyJson
+     ```
+     Если `value` есть в `options`, вернуть `{ shadow: { type: dropdown.type, fields: { [dropdown.field]: value } } }`. Если нет, бросить `Error` с текстом **ровно такого вида** (тест сверяет строку целиком):
+     ```
+     <helper>("<value>"): not an option of the <type> dropdown; the options are the ids in <source>
+     ```
+     Значение подставлять через `JSON.stringify(value)`. Пример: `shadowMaterial("diamond"): not an option of the mc_material dropdown; the options are the ids in shared/materials.ts`.
+  2. **Хелперы на `shadowOption`.** Тело каждого — вызов `shadowOption({...}, <параметр>)`, возвращаемый тип — `BlocklyJson`. Имена, параметры и экспорты не меняются, в JSDoc дописать `@throws {Error} ...`, а `@returns {object}` / `@param {string}` из старого JSDoc убрать.
+
+     | Хелпер | Файл | `type` | `field` | `options` | `source` |
+     |---|---|---|---|---|---|
+     | `shadowMaterial` | `define.ts` | `mc_material` | `MATERIAL` | `MATERIALS.map((m) => m.id)` (импорт `../shared/materials.ts`) | `shared/materials.ts` |
+     | `shadowItem` | `blocks/world/item.ts` | `mc_item` | `ITEM` | `ITEMS.map((i) => i.id)` | `shared/items.ts` |
+     | `shadowEffect` | `blocks/player/effect.ts` | `mc_effect` | `EFFECT` | `EFFECTS.map((e) => e.id)` | `shared/effects.ts` |
+     | `shadowParticle` | `blocks/world/particle.ts` | `mc_particle` | `PARTICLE` | `PARTICLES.map((p) => p.id)` | `shared/particles.ts` |
+     | `shadowSound` | `blocks/world/sound.ts` | `mc_sound` | `SOUND` | `SOUNDS.map((s) => s.id)` | `shared/sounds.ts` |
+     | `shadowTimeOfDay` | `blocks/player/time-of-day.ts` | `mc_time_of_day` | `TIME` | `Object.keys(TIMES)` | `TIMES in blocks/player/time-of-day.ts` |
+
+     `options` берутся из того же списка, что и `options` выпадающего списка в `definition` этого блока. В `define.ts` после импорта `MATERIALS` блоки по-прежнему не импортируют Blockly («Общее» E п. 2).
+  3. **Найти все выпадающие списки.** `grep -rn "field_dropdown" web/src/core/constructor/blocks`. На aa76e4a их 7: шесть из таблицы и `player/set-weather.ts`. У `set-weather` нет shadow-хелпера (поле самого блока), его не трогать. Если после F0 появился новый блок с выпадающим списком и shadow-хелпером (например, существа для `spawn_entity`), перевести хелпер на `shadowOption` так же, добавить его файл в коммит и строку в тест (п. 5), а в отчёте назвать. Новых хелперов для блоков, у которых их нет, не заводить.
+  4. **Shadow, собранные руками.** Вместо литерала `{ shadow: { type: "mc_...", fields: {...} } }` вызвать хелпер с тем же значением. Python от этого не меняется.
+     - `blocks/events/wait-until.ts` (около стр. 50): `MATERIAL: "air"` → `shadowMaterial("air")`, импорт из `../../define.ts`;
+     - `blocks/loops/builtins.ts` (около стр. 56 и 97): `"stone"` → `shadowMaterial("stone")`, `"air"` → `shadowMaterial("air")`;
+     - `web/tests/core/constructor/run.test.ts`: в тесте `"my time of day: ..."` `{ shadow: { type: "mc_time_of_day", fields: { TIME: "night" } } }` → `shadowTimeOfDay("night")` (импорт из `../../../src/core/constructor/blocks/player/time-of-day.ts`); в тесте `"drop items: ..."` `{ shadow: { type: "mc_item", fields: { ITEM: "apple" } } }` → `shadowItem("apple")` (импорт уже добавил G2).
+
+     После правки `grep -rn "shadow: {" web/src/core/constructor web/tests/core/constructor` находит только `define.ts` (`shadowNumber`, `shadowText`, `shadowOption`) и, если G4 уже сделан, `harness.test.ts` (там литерал нужен специально).
+  5. **Тест** `web/tests/core/constructor/shadows.test.ts`. Харнесс не импортировать, поэтому строка `// @vitest-environment node` не нужна. Таблица с одной строкой на хелпер из п. 2: функция, имя, `type`, `field`, список, `source`. Для `shadowTimeOfDay` список задать литералом `["day", "noon", "night", "midnight"]`: `TIMES` не экспортируется, экспорт не добавлять. Для каждой строки — `describe(<имя хелпера>)` с тремя тестами:
+     - `"gives its dropdown block set to the value"`: `assert.deepEqual(helper(options[0]!), { shadow: { type, fields: { [field]: options[0] } } })`;
+     - `"takes every option of its dropdown"`: для каждого id из списка `assert.doesNotThrow(() => helper(id))`;
+     - `"throws on a value its dropdown does not have, naming the helper, the value and the list"`: `assert.throws(() => helper("no_such_value"), { message: \`${name}("no_such_value"): not an option of the ${type} dropdown; the options are the ids in ${source}\` })`.
+
+     Плюс отдельный тест `"shadowMaterial does not take diamond: it is an item, not a block of the list"`: `assert.throws(() => shadowMaterial("diamond"), { message: 'shadowMaterial("diamond"): not an option of the mc_material dropdown; the options are the ids in shared/materials.ts' })`.
+  6. **`docs/bugs-found.md`.** В строке про `run.test.js` / `run.test.ts` («how many I have») дописать в конец колонки «Что не так»: `**В web/ исправлено (G2, G3 в docs/PLAN_react_phase3_tasks.md): тест берёт shadowItem, shadow-хелперы бросают Error на значение не из списка. Старый tests/js — до фазы 7.**` Остальные строки не трогать.
+- **Готово, когда:**
+  - общая проверка зелёная; `shadows.test.ts` — 3 × (число хелперов) + 1 тестов (на aa76e4a 19), все прошли;
+  - `examples.test.ts`, `programs.test.ts`, `contract.test.ts`, `run.test.ts` проходят без правок ожиданий, их число тестов то же, что до задания, 0 пропущенных. Python не изменился;
+  - `grep` из п. 4 — только `define.ts` (и `harness.test.ts`, если G4 уже сделан);
+  - `git status --short static tests/js` пустой.
+- **Проверка:** общая + `cd web && npm test -- tests/core/constructor --reporter=verbose`
+- **Коммит:** `Throw on a dropdown value the constructor's shadow helpers do not have`
+
+### G4. Харнесс: предупреждение Blockly при загрузке блоков — ошибка теста
+- **Исполнитель:** sonnet
+- **Зависит от:** G2
+- **Файлы:** `web/tests/core/constructor/harness.ts`, `web/tests/core/constructor/harness.test.ts` (новый), `web/tests/core/constructor/contract.test.ts`
+- **Сделать:** если Blockly не может что-то загрузить, он не бросает ошибку, а пишет `console.warn` и продолжает. Так бывает со значением, которого нет в выпадающем списке (`Cannot set the dropdown's value to an unavailable option. Block type: …, Field name: …, Value: …`), с неизвестным полем или входом (`Ignoring non-existent field …`) и т. п. В тестах такие предупреждения должны быть ошибкой.
+  1. **`harness.ts`.** Экспортировать функцию:
+     ```ts
+     /**
+      * Runs `action` and throws if Blockly warned meanwhile: Blockly skips what it cannot load
+      * (a dropdown value it does not have, a field or an input the block has not) with a warning.
+      */
+     export function failOnBlocklyWarnings<T>(action: () => T): T
+     ```
+     На время `action` перехватить `console.warn` через `vi.spyOn(console, "warn").mockImplementation((...args: unknown[]) => { … })` (импорт `vi` из `vitest`). Сообщения собрать в список (`args.map(String).join(" ")`), а в `finally` вызвать `spy.mockRestore()`. Не использовать `const warn = console.warn`: ESLint `unbound-method` это запретит. Если список не пуст, бросить `Error` с текстом `Blockly warned while loading blocks: ` + сообщения через `"; "`. Если `action` бросил сам, его исключение уходит дальше как есть.
+
+     Обернуть `Blockly.serialization.workspaces.load(...)` в `toPython` и в `openWorkspace`. `workspaceToPython` / `workspaceToProgram` не оборачивать: проверяется только загрузка. Шапку файла дополнить одной строкой о том, что предупреждения Blockly при загрузке — ошибка.
+  2. **`contract.test.ts`.** Тулбокс сейчас нигде не загружается в Blockly. Добавить тест сразу после `"the toolbox only lists defined blocks, in every language"`:
+     `test("every toolbox entry loads without Blockly warnings, in every language", …)`. Для каждого `locale` из `LOCALES`, каждой категории `buildToolbox(BLOCKS, locale).contents` и каждой записи `category.contents ?? []`: `const { kind: _, ...block } = entry`, новая `Blockly.Workspace()`, `failOnBlocklyWarnings(() => Blockly.serialization.blocks.append(block, workspace))`, затем `workspace.dispose()` в `finally`. Импорт `failOnBlocklyWarnings` — из `./harness.ts`. Проверено скриптом на aa76e4a: все 96 записей (по 48 на язык) грузятся без предупреждений.
+  3. **`harness.test.ts`** (первая строка `// @vitest-environment node`, импорт из `./harness.ts`), три теста:
+     - `"a dropdown value Blockly does not have fails the test"`: `assert.throws(() => toPython(underWhenRun([{ type: "mc_place", inputs: { BLOCK: { shadow: { type: "mc_material", fields: { MATERIAL: "diamond" } } } } }])), /^Error: Blockly warned while loading blocks: Cannot set the dropdown's value to an unavailable option\. Block type: mc_material, Field name: MATERIAL, Value: diamond/)`. Литерал shadow здесь нужен специально: хелпер после G3 бросил бы свою ошибку раньше;
+     - `"openWorkspace fails the same way"`: то же через `openWorkspace(...)`;
+     - `"console.warn is given back after a load"`: запомнить `console.warn` до вызова, сделать `toPython(underWhenRun([]))` и упавший вызов из первого теста (внутри `assert.throws`), затем `assert.equal(console.warn, before)`.
+  4. **Если какой-то тест или пример начал падать с `Blockly warned…`** (на aa76e4a после G2 таких нет: при прогоне `tests/core/constructor` с `--silent=false` было одно предупреждение, и его убирает G2). Это значит, что у теста или примера неверное значение. Исправить значение так, чтобы Python не изменился (значение, которое Blockly на самом деле подставлял, обычно первый вариант списка), и назвать это в отчёте. Если исправить, не меняя Python или ожидание, нельзя — остановиться и спросить оркестратора.
+- **Готово, когда:** общая проверка зелёная. `cd web && npm test -- tests/core/constructor --reporter=verbose`: в `harness.test.ts` 3 теста, в `contract.test.ts` на 1 тест больше, чем до задания, остальные числа те же, 0 пропущенных. `npm test -- tests/core/constructor --silent=false` не показывает строк `unavailable option` и `Ignoring`.
+- **Проверка:** общая + две команды выше.
+- **Коммит:** `Fail constructor tests on Blockly warnings while loading blocks`
+
+### G5. `defineBlock` проверяет описание блока
+- **Исполнитель:** sonnet
+- **Зависит от:** G3
+- **Файлы:** `web/src/core/constructor/define.ts`, `web/tests/core/constructor/define.test.ts` (новый)
+- **Сделать:** сейчас неверное описание блока ловит только `contract.test.ts`. Пусть `defineBlock` проверяет при объявлении то, что `tsc` не гарантирует, и бросает `Error` с именем блока. Блоки объявляются при импорте `blocks/index.ts`, поэтому такая ошибка видна сразу: и в любом тесте, и при загрузке страницы.
+  1. В `define.ts` добавить закрытую функцию `checkDescriptor(descriptor: BlockDescriptor): void` и вызвать её в `defineBlock` перед `Object.freeze`. Импорты: `CATEGORIES` из `./categories.ts`, `LOCALES` из `../shared/locale.ts` (там только данные, цикла импортов нет). Проверки идут в этом порядке, первая неудачная бросает `Error` **ровно с таким текстом** (`<type>` — `descriptor.type`):
+     | # | Условие ошибки | Текст |
+     |---|---|---|
+     | 1 | `type` не строка или пустая строка | `defineBlock: a block needs a type` |
+     | 2 | нет категории с `id === category` в `CATEGORIES` | `defineBlock("<type>"): unknown category "<category>"; the categories are in categories.ts` |
+     | 3 | для какого-то `locale` из `LOCALES` (по порядку) `docs[locale]?.description?.trim()` пусто | `defineBlock("<type>"): no docs.<locale>.description` |
+     | 4 | `examples` не массив или пуст | `defineBlock("<type>"): no examples; a block needs at least one` |
+     | 5 | у примера `i` (с 1) нет ни `blocks`, ни `workspace` | `defineBlock("<type>"): example <i> has neither blocks nor workspace` |
+     | 6 | `builtin` и есть `messages` | `defineBlock("<type>"): a built-in block takes its texts from Blockly, not from messages` |
+     | 7 | не `builtin` и нет `definition` | `defineBlock("<type>"): a block of ours needs a definition` |
+     | 8 | не `builtin` и `generator` не функция | `defineBlock("<type>"): a block of ours needs a generator` |
+
+     Другое не проверять. Тексты `%{BKY_…}` по языкам, `docs.args` по входам, имена `python` (нужен `pylib`), «пример содержит сам блок», определение в Blockly остаются в `contract.test.ts`: для них нужен Blockly, файлы или длинный обход JSON. Тесты `contract.test.ts`, которые теперь дублируют проверки, не удалять. JSDoc `defineBlock`: дописать `@throws {Error}` — описание неверно (см. `checkDescriptor`).
+  2. **`define.test.ts`** (без харнесса, строка `@vitest-environment` не нужна). Фабрика `valid(): BlockDescriptor` = `{ type: "mc_test", category: "world", order: 1, definition: {}, generator: () => "", docs: { ru: { description: "x" }, "pt-br": { description: "x" } }, examples: [{ blocks: [], python: "" }] }`. Тесты:
+     - `"a valid block is returned frozen"`: `Object.isFrozen(defineBlock(valid()))`;
+     - по одному тесту на каждую строку таблицы (8), имя — `"throws: <кратко>"`, например `"throws: no examples"`. Дескриптор — `{ ...valid(), <поле>: <плохое значение> }` (для 1 — `type: ""`; 2 — `category: "nowhere"`; 3 — `docs: { ru: { description: "x" }, "pt-br": { description: " " } }`; 4 — `examples: []`; 5 — `examples: [{ python: "" }]`; 6 — `builtin: true, messages: { ru: {}, "pt-br": {} }`; 7 — `definition: undefined`; 8 — `generator: undefined`). Проверка `assert.throws(() => defineBlock(d), { message: "<текст из таблицы>" })`.
+  3. Все блоки `blocks/**` проходят проверку (сверено с `contract.test.ts` на aa76e4a). Если какой-то блок не проходит, его не исправлять: остановиться и показать ошибку оркестратору.
+- **Готово, когда:** общая проверка зелёная. `define.test.ts` — 9 тестов, все прошли. Числа остальных тестов конструктора те же, 0 пропущенных.
+- **Проверка:** общая + `cd web && npm test -- tests/core/constructor --reporter=verbose`
+- **Коммит:** `Check block descriptors in defineBlock with errors that name the block`
+
+Прежнее задание «понятное сообщение в "has an example that uses it"» (аудит E, находка 2) снято. Блок без `examples` теперь падает в `defineBlock` с `no examples` ещё при импорте, до `contract.test.ts`, и `TypeError` в тесте недостижим.
+
+### G6. Правила в `CLAUDE.md`: неверное значение блока — понятная ошибка
+- **Исполнитель:** opus
+- **Зависит от:** G3, G4, G5
+- **Файлы:** `CLAUDE.md`
+- **Сделать:** в пункт **McConstructor** раздела «Соглашения» дописать короткое правило о трёх вещах. Неверное описание или значение блока даёт понятную ошибку для разработчика (на английском), а не молчаливую подмену. В `web/`:
+  - `defineBlock` проверяет описание (`define.ts`);
+  - значение выпадающего списка в shadow-входе задаётся только через хелпер на `shadowOption`; новый блок с выпадающим списком получает такой хелпер, а литерал `{ shadow: { type: "mc_…", fields } }` писать нельзя;
+  - предупреждение Blockly при загрузке блоков в тестах — ошибка (`failOnBlocklyWarnings` в `harness.ts`).
+
+  Старый `static/js` правило не меняет (фаза 7). Изменения показать Максиму: это `CLAUDE.md`.
+- **Готово, когда:** правило есть, пути и имена совпадают с кодом после G3–G5.
+- **Проверка:** прочитать diff; кода нет.
+- **Коммит:** `Note in CLAUDE.md how the constructor rejects wrong block descriptions and values`
