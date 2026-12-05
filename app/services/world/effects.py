@@ -1,0 +1,32 @@
+"""Service for the effect commands of the world group."""
+
+from typing import Union
+
+from app.auth.tokens import User
+from app.schemas.commands.base import CommandResult
+from app.schemas.commands.world import EFFECT_COMMANDS
+from app.services.plugin_service import PluginService
+
+EffectCommand = Union[*EFFECT_COMMANDS]  # noqa: UP007
+"""Any effect command: ``drop_item``, ``spawn_particle`` or ``play_sound``."""
+
+
+class EffectsService(PluginService):
+    """Drops items, shows particles and plays sounds."""
+
+    async def execute(self, cmd: EffectCommand, caller: User) -> CommandResult:
+        """Run an effect command.
+
+        Args:
+            cmd: The effect command to run.
+            caller: The user who sent the command; the plugin queues it under their id.
+
+        Returns:
+            The result with the plugin's data: the block, item and count for
+            ``drop_item`` and ``spawn_particle``, the block and sound for ``play_sound``.
+
+        Raises:
+            PluginError: The plugin could not be reached or could not carry
+                out the command.
+        """
+        return await self._run(cmd, caller)

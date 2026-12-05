@@ -1,0 +1,51 @@
+"""WorldService sends each command to the service of its area."""
+
+import typing
+from typing import Any
+
+from pydantic import TypeAdapter
+
+from app.auth.tokens import User
+from app.schemas.commands import WorldCommand
+from app.schemas.commands.base import CommandResult
+from app.schemas.commands.world import BLOCK_COMMANDS, EFFECT_COMMANDS, ENTITY_COMMANDS
+from app.schemas.examples import load_command_examples
+from app.services.world import WorldService
+
+
+class FakePlugin:
+    async def request(self, action: str, args: dict[str, Any] | None = None, owner: str | None = None, player: str | None = None) -> dict[str, Any]:
+        return {}
+
+
+def test_every_world_command_has_exactly_one_route() -> None:
+    commands = typing.get_args(typing.get_args(WorldCommand)[0])
+    routes = WorldService(FakePlugin())._routes
+
+    assert sorted(c.__name__ for c in routes) == sorted(c.__name__ for c in commands)
+    assert len(commands) == len(set(commands))
+
+
+async def test_commands_go_to_the_service_of_their_area() -> None:
+    world = WorldService(FakePlugin())
+    calls: list[tuple[str, str]] = []
+    services = {id(s): s for s in world._routes.values()}
+    assert len(services) == 3
+
+    def record(area: str):
+        async def execute(cmd: Any, caller: User) -> CommandResult:
+            calls.append((area, f"{cmd.type}.{cmd.name}"))
+            return CommandResult(ok=True, data={})
+        return execute
+
+    for area, commands in (("blocks", BLOCK_COMMANDS), ("entities", ENTITY_COMMANDS), ("effects", EFFECT_COMMANDS)):
+        service = world._routes[commands[0]]
+        setattr(service, "execute", record(area))
+
+    adapter = TypeAdapter(WorldCommand)
+    examples = load_command_examples()
+    caller = User(id="1", nick="Steve")
+    for example_id in ("world.place", "world.spawn_entity", "world.play_sound"):
+        await world.execute(adapter.validate_python(examples[example_id]["value"]), caller)
+
+    assert calls == [("blocks", "world.place"), ("entities", "world.spawn_entity"), ("effects", "world.play_sound")]
