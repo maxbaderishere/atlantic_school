@@ -51,3 +51,6 @@ export { default as loopBuiltins } from "./loops/builtins.js";
 export { default as mathBuiltins } from "./math/builtins.js";
 export { default as intDivide } from "./math/int-divide.js";
 export { default as variableBuiltins } from "./variables/builtins.js";
+export { default as entityGlow } from "./entities/entity-glow.js";
+export { default as entityFreeze } from "./entities/entity-freeze.js";
+export { default as entityName } from "./entities/entity-name.js";

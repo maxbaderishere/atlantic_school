@@ -51,3 +51,6 @@ export { default as loopBuiltins } from "./loops/builtins.ts";
 export { default as mathBuiltins } from "./math/builtins.ts";
 export { default as intDivide } from "./math/int-divide.ts";
 export { default as variableBuiltins } from "./variables/builtins.ts";
+export { default as entityGlow } from "./entities/entity-glow.ts";
+export { default as entityFreeze } from "./entities/entity-freeze.ts";
+export { default as entityName } from "./entities/entity-name.ts";

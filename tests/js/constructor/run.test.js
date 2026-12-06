@@ -322,6 +322,49 @@ describe("programs from blocks send the right commands", { skip: SKIP }, () => {
     assert.deepEqual(gone.requests.map((r) => r.name), ["spawn_entity", "entity_position"]);
   });
 
+  test("entity glow and freeze: the dropdown gives True or False, one request each", () => {
+    const UUID = "123e4567-e89b-42d3-a456-426614174000";
+    const { error, requests, code } = runBlocks(
+      [
+        {
+          type: "mc_spawn_entity",
+          inputs: { ENTITY: shadowEntity("pig"), X: shadowNumber(0), Y: shadowNumber(64), Z: shadowNumber(0) },
+        },
+        { type: "mc_entity_glow", fields: { ON: "TRUE" }, inputs: { ENTITY: variable("существо") } },
+        { type: "mc_entity_freeze", fields: { ON: "FALSE" }, inputs: { ENTITY: variable("существо") } },
+      ],
+      { "world.spawn_entity": { data: { uuid: UUID } } },
+    );
+
+    assert.equal(error, null);
+    assert.deepEqual(requests.slice(1), [
+      { type: "world", name: "entity_glow", args: { uuid: UUID, on: true } },
+      { type: "world", name: "entity_freeze", args: { uuid: UUID, on: false } },
+    ]);
+    assert.match(code, /существо\.glow\(True\)/);
+    assert.match(code, /существо\.freeze\(False\)/);
+  });
+
+  test("entity name: set_name with the text of the block", () => {
+    const UUID = "123e4567-e89b-42d3-a456-426614174000";
+    const { error, requests, code } = runBlocks(
+      [
+        {
+          type: "mc_spawn_entity",
+          inputs: { ENTITY: shadowEntity("pig"), X: shadowNumber(0), Y: shadowNumber(64), Z: shadowNumber(0) },
+        },
+        { type: "mc_entity_name", inputs: { ENTITY: variable("существо"), NAME: shadowText("Хрюша") } },
+      ],
+      { "world.spawn_entity": { data: { uuid: UUID } } },
+    );
+
+    assert.equal(error, null);
+    assert.deepEqual(requests.slice(1), [
+      { type: "world", name: "entity_set_name", args: { uuid: UUID, name: "Хрюша" } },
+    ]);
+    assert.match(code, /существо\.set_name\("Хрюша"\)/);
+  });
+
   test("a sound with a pitch, then an unknown one explained at its block", () => {
     const sound = (id, blockId) => ({
       type: "mc_play_sound",
