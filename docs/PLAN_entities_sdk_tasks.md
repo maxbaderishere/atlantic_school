@@ -386,7 +386,7 @@
 
 Приоритет — брат Максима: группа идёт сразу после E, раньше подсказок IDE. Все блоки — в обоих фронтах (правило 2), тексты ru и pt-br, образцы: `player/where-am-i.js` (переменные), `world/spawn-particle.js` + `world/particle.js` (координаты и список с shadow-хелпером), `events/wait.js` (`g.pause`).
 
-### F1. Существа в контракте блоков и блок «создать существо»
+### F1. Существа в контракте блоков и блок «создать существо» ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** E5, A2
 - **Файлы:** `static/js/shared/entities.js`, `web/src/core/shared/entities.ts` (новые), `static/js/constructor/blocks/entities/entity.js`, `static/js/constructor/blocks/entities/spawn-entity.js` и пары в `web/src/core/constructor/blocks/entities/*.ts` (новые), `static/js/constructor/blocks/index.js`, `web/src/core/constructor/blocks/index.ts`, `static/js/constructor/registry.js`, `web/src/core/constructor/registry.ts`, `static/js/constructor/categories.js`, `web/src/core/constructor/categories.ts`, `tests/js/constructor/contract.test.js`, `web/tests/core/constructor/contract.test.ts`, `tests/js/constructor/run.test.js`, `web/tests/core/constructor/run.test.ts`, `static/js/constructor/categories.js`, `web/src/core/constructor/categories.ts` (только если нужна категория «Существа» — см. Q21)
