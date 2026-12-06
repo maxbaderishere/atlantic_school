@@ -510,3 +510,14 @@ def test_an_old_project_still_imports_mc(mc: types.ModuleType) -> None:
     assert scope["place"] is mc.place
     assert scope["run_scripts"] is sys.modules["atlantic_school._scripts"].run_scripts
     assert sys.modules["mc.world"] is sys.modules["atlantic_school.world"]
+
+
+def test_the_world_package_keeps_the_short_names(mc: types.ModuleType) -> None:
+    scope: dict[str, Any] = {}
+    exec("from atlantic_school import *", scope)
+
+    assert mc.world.blocks.place is mc.place
+    assert mc.world.entities.Entity is mc.Entity
+    assert mc.world.effects.play_sound is mc.world.play_sound
+    assert {"place", "spawn_entity", "Entity", "play_sound", "message"} <= set(scope)
+    assert "blocks" not in mc.__all__
