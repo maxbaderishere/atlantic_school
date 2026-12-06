@@ -2,7 +2,7 @@
 
 from typing import Literal
 
-from app.schemas.args.world import FillArgs, GetBlockArgs, PlaceArgs
+from app.schemas.args.world import FillArgs, GetBlockArgs, PlaceArgs, PlaceManyArgs
 from app.schemas.commands.world.base import BaseWorldCommand
 
 
@@ -20,6 +20,13 @@ class Fill(BaseWorldCommand):
     args: FillArgs
 
 
+class PlaceMany(BaseWorldCommand):
+    """Place many blocks in one request."""
+
+    name: Literal["place_many"]
+    args: PlaceManyArgs
+
+
 class GetBlock(BaseWorldCommand):
     """Read the block at a position."""
 
@@ -27,5 +34,5 @@ class GetBlock(BaseWorldCommand):
     args: GetBlockArgs
 
 
-BLOCK_COMMANDS: tuple[type[BaseWorldCommand], ...] = (Place, Fill, GetBlock)
+BLOCK_COMMANDS: tuple[type[BaseWorldCommand], ...] = (Place, Fill, PlaceMany, GetBlock)
 """Block commands: a new command of the area is added here."""

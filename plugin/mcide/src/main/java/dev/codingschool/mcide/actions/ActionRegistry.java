@@ -17,6 +17,7 @@ import dev.codingschool.mcide.actions.world.effects.DropItemAction;
 import dev.codingschool.mcide.actions.world.blocks.FillAction;
 import dev.codingschool.mcide.actions.world.blocks.GetBlockAction;
 import dev.codingschool.mcide.actions.world.blocks.PlaceAction;
+import dev.codingschool.mcide.actions.world.blocks.PlaceManyAction;
 import dev.codingschool.mcide.actions.world.effects.PlaySoundAction;
 import dev.codingschool.mcide.actions.world.entities.EntityFreezeAction;
 import dev.codingschool.mcide.actions.world.entities.EntityGlowAction;
@@ -53,6 +54,7 @@ public final class ActionRegistry {
         return new ActionRegistry(Map.ofEntries(
                 Map.entry("world.place", new PlaceAction()),
                 Map.entry("world.fill", new FillAction(config.maxFillBlocks())),
+                Map.entry("world.place_many", new PlaceManyAction(config.maxPlaceManyBlocks())),
                 Map.entry("world.get_block", new GetBlockAction()),
                 Map.entry("world.spawn_entity",
                         new SpawnEntityAction(config.maxEntityNameLength(), config.forbiddenEntities())),

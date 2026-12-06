@@ -89,6 +89,7 @@ class Limits(BaseSettings):
         max_item_count: Most items ``player.give`` and ``world.drop_item``
             hand out in one request.
         max_particles: Most particles ``world.spawn_particle`` shows in one request.
+        max_place_many_blocks: Most blocks ``world.place_many`` takes in one list.
         max_entity_radius: Largest ``radius`` of ``world.entity_nearby``, in blocks.
         max_xp_levels: Most experience levels ``player.add_xp`` adds or takes
             away in one request.
@@ -104,6 +105,7 @@ class Limits(BaseSettings):
     max_entity_name_length: PositiveInt = 50
     max_item_count: PositiveInt = 64
     max_particles: PositiveInt = 100
+    max_place_many_blocks: PositiveInt = 4096
     max_entity_radius: PositiveInt = 32
     max_xp_levels: PositiveInt = 100
     max_effect_seconds: PositiveInt = 300

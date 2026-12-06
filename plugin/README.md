@@ -57,6 +57,7 @@ API должно использовать этот же токен.
 | `port` | `8765` | порт |
 | `token` | `""` | токен, который API должен прислать в `auth`. Переменная окружения `PLUGIN_TOKEN` важнее этого ключа |
 | `max-fill-blocks` | `32768` | сколько блоков `world.fill` может изменить за один запрос |
+| `max-place-many-blocks` | `4096` | сколько блоков `world.place_many` принимает в одном списке |
 | `max-message-length` | `256` | самый длинный текст `player.message` |
 | `max-entity-name-length` | `50` | самое длинное имя моба в `world.spawn_entity` |
 | `forbidden-entities` | `[wither, ender_dragon]` | какие сущности `world.spawn_entity` не спавнит |
@@ -72,7 +73,7 @@ API должно использовать этот же токен.
 | `blocks-per-turn` | `512` | сколько блоков задание одного ученика использует за ход, прежде чем ход перейдёт к следующему |
 
 У каждого ключа есть переменная окружения, и она важнее файла: `PLUGIN_HOST`, `PLUGIN_PORT`,
-`PLUGIN_TOKEN`, `MAX_FILL_BLOCKS`, `MAX_MESSAGE_LENGTH`, `MAX_ENTITY_NAME_LENGTH`,
+`PLUGIN_TOKEN`, `MAX_FILL_BLOCKS`, `MAX_PLACE_MANY_BLOCKS`, `MAX_MESSAGE_LENGTH`, `MAX_ENTITY_NAME_LENGTH`,
 `FORBIDDEN_ENTITIES` (через запятую, `none` — разрешить всех), `MAX_ITEM_COUNT`, `MAX_PARTICLES`, `MAX_ENTITY_RADIUS`, `MAX_XP_LEVELS`, `MAX_EFFECT_SECONDS`, `MAX_EFFECT_LEVEL`, `FORBIDDEN_EFFECTS` (через запятую, `none` — разрешить все), `FORBIDDEN_ITEMS`
 (через запятую, `none` — разрешить все; заменяет весь список по умолчанию), `MAX_QUEUE_SIZE`, `MAX_BLOCKS_PER_TICK`,
 `BLOCKS_PER_TURN`. **Лимиты удобнее менять в `.env`**:
@@ -173,6 +174,23 @@ API должно использовать этот же токен.
 
 Ответ: `{"changed": 26, "volume": 27}`. Больше `max-fill-blocks` блоков за раз нельзя, иначе
 придёт ошибка `too_many_blocks`.
+
+### `world.place_many` — поставить много блоков одним запросом
+
+| Аргумент | Тип | Обязательный | Описание |
+|---|---|---|---|
+| `blocks` | list[`[x, y, z, block]`] | да | блоки по порядку; `block` — как у `place` |
+| `mode` | `replace` \| `destroy` \| `keep` | нет, `replace` | как у `place`, для всех блоков списка |
+| `world` | str | нет | мир |
+
+Сначала плагин проверяет весь список: координаты, высоту, рабочую область, id блоков. Если элемент
+неверный, не ставится ни один блок, а сообщение ошибки начинается с номера элемента
+(`blocks[3]: Unknown block 'ston'`). Потом блоки ставятся по порядку в пределах бюджета тика, как у
+`fill`, и тоже без обновления соседей. Пустой список — не ошибка. Больше `max-place-many-blocks`
+элементов нельзя, иначе придёт `too_many_blocks`.
+
+Ответ: `{"changed": 2, "count": 3}`: `count` — длина списка, `changed` — сколько блоков реально
+изменилось.
 
 ### `world.get_block` — какой блок стоит в координатах
 
@@ -707,7 +725,7 @@ audit.record(new AuditEntry(clock.instant(), "classroom", AuditEntry.Party.of(se
 | `world_not_found` | нет мира с таким именем | 404 |
 | `out_of_world` | `y` за пределами высоты мира | 400 |
 | `player_not_found` | игрока нет на сервере | 404 |
-| `too_many_blocks` | область больше `max-fill-blocks` | 400 |
+| `too_many_blocks` | область `fill` больше `max-fill-blocks` или список `place_many` длиннее `max-place-many-blocks` | 400 |
 | `out_of_workspace` | координаты вне рабочей области ученика | 400 |
 | `not_your_entity` | существо создал другой ученик или оно без владельца | 403 |
 | `entity_gone` | существо погибло, удалено или не загружено | 404 |

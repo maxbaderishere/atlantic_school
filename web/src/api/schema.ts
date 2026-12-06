@@ -1053,6 +1053,48 @@ export interface components {
             z: number;
         };
         /**
+         * PlaceMany
+         * @description Place many blocks in one request.
+         */
+        PlaceMany: {
+            args: components["schemas"]["PlaceManyArgs"];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            name: "place_many";
+            /**
+             * Type
+             * @constant
+             */
+            type: "world";
+        };
+        /**
+         * PlaceManyArgs
+         * @description Arguments for placing many blocks in one request (``world.place_many``).
+         *
+         *     Attributes:
+         *         blocks: The blocks as ``[x, y, z, block]``, set in list order; the plugin checks
+         *             the whole list before it sets the first block.
+         *         mode: How to treat the blocks already there; ``replace`` if None.
+         */
+        PlaceManyArgs: {
+            /** Blocks */
+            blocks: [
+                number,
+                number,
+                number,
+                string
+            ][];
+            /** Mode */
+            mode?: ("replace" | "destroy" | "keep") | null;
+            /**
+             * World
+             * @default world
+             */
+            world: string;
+        };
+        /**
          * PlaySound
          * @description Play a sound in the centre of a block.
          */
@@ -1824,7 +1866,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": (components["schemas"]["Place"] | components["schemas"]["Fill"] | components["schemas"]["GetBlock"] | components["schemas"]["SpawnEntity"] | components["schemas"]["EntityPosition"] | components["schemas"]["EntityTeleport"] | components["schemas"]["EntitySetName"] | components["schemas"]["EntityGlow"] | components["schemas"]["EntityFreeze"] | components["schemas"]["EntityMoveTo"] | components["schemas"]["EntityStatus"] | components["schemas"]["EntityRemove"] | components["schemas"]["EntityNearby"] | components["schemas"]["DropItem"] | components["schemas"]["SpawnParticle"] | components["schemas"]["PlaySound"]) | (components["schemas"]["Position"] | components["schemas"]["Teleport"] | components["schemas"]["Message"] | components["schemas"]["SetTime"] | components["schemas"]["SetWeather"] | components["schemas"]["Give"] | components["schemas"]["ClearInventory"] | components["schemas"]["GetInventory"] | components["schemas"]["GetXp"] | components["schemas"]["AddXp"] | components["schemas"]["Effect"] | components["schemas"]["ClearEffects"]);
+                "application/json": (components["schemas"]["Place"] | components["schemas"]["Fill"] | components["schemas"]["PlaceMany"] | components["schemas"]["GetBlock"] | components["schemas"]["SpawnEntity"] | components["schemas"]["EntityPosition"] | components["schemas"]["EntityTeleport"] | components["schemas"]["EntitySetName"] | components["schemas"]["EntityGlow"] | components["schemas"]["EntityFreeze"] | components["schemas"]["EntityMoveTo"] | components["schemas"]["EntityStatus"] | components["schemas"]["EntityRemove"] | components["schemas"]["EntityNearby"] | components["schemas"]["DropItem"] | components["schemas"]["SpawnParticle"] | components["schemas"]["PlaySound"]) | (components["schemas"]["Position"] | components["schemas"]["Teleport"] | components["schemas"]["Message"] | components["schemas"]["SetTime"] | components["schemas"]["SetWeather"] | components["schemas"]["Give"] | components["schemas"]["ClearInventory"] | components["schemas"]["GetInventory"] | components["schemas"]["GetXp"] | components["schemas"]["AddXp"] | components["schemas"]["Effect"] | components["schemas"]["ClearEffects"]);
             };
         };
         responses: {

@@ -17,12 +17,14 @@ NOT_A_TEXT = "not_a_text"
 INVALID_ARGUMENT = "invalid_argument"
 
 
-def number(value: object, name: str) -> float:
+def number(value: object, name: str, field: str | None = None) -> float:
     """Return the value if it is a finite number.
 
     Args:
         value: What the student passed.
         name: Name of the argument, for the message.
+        field: The argument for ``field`` when it is not ``name``, as ``"blocks"``
+            for ``"blocks[3] x"``.
 
     Returns:
         The value; ``bool`` is not taken as a number.
@@ -33,18 +35,20 @@ def number(value: object, name: str) -> float:
     """
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         raise WrongTypeError(f"{name} must be a number, not {type(value).__name__} {value!r}",
-                      code=NOT_A_NUMBER, field=name)
+                      code=NOT_A_NUMBER, field=field or name)
     if not math.isfinite(value):
-        raise WrongValueError(f"{name} must be a finite number, not {value!r}", code=NOT_A_NUMBER, field=name)
+        raise WrongValueError(f"{name} must be a finite number, not {value!r}", code=NOT_A_NUMBER,
+                              field=field or name)
     return value
 
 
-def whole(value: object, name: str) -> int:
+def whole(value: object, name: str, field: str | None = None) -> int:
     """Return a coordinate rounded down to a whole block.
 
     Args:
         value: What the student passed; fractions such as ``7 / 2`` are fine.
         name: Name of the argument, for the message.
+        field: The argument for ``field`` when it is not ``name``.
 
     Returns:
         ``math.floor(value)``.
@@ -52,15 +56,16 @@ def whole(value: object, name: str) -> int:
     Raises:
         WrongTypeError | WrongValueError: The value is not a finite number (code ``"not_a_number"``).
     """
-    return math.floor(number(value, name))
+    return math.floor(number(value, name, field))
 
 
-def text(value: object, name: str) -> str:
+def text(value: object, name: str, field: str | None = None) -> str:
     """Return the value if it is a string, such as a block or entity id.
 
     Args:
         value: What the student passed.
         name: Name of the argument, for the message.
+        field: The argument for ``field`` when it is not ``name``.
 
     Returns:
         The string.
@@ -70,7 +75,7 @@ def text(value: object, name: str) -> str:
     """
     if not isinstance(value, str):
         raise WrongTypeError(f"{name} must be a text, not {type(value).__name__} {value!r}",
-                      code=NOT_A_TEXT, field=name)
+                      code=NOT_A_TEXT, field=field or name)
     return value
 
 

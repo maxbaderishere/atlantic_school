@@ -13,6 +13,9 @@ token: ""
 # Largest number of blocks world.fill may change in one request, the vanilla /fill limit (MAX_FILL_BLOCKS).
 max-fill-blocks: 32768
 
+# Most blocks world.place_many takes in one list (MAX_PLACE_MANY_BLOCKS).
+max-place-many-blocks: 4096
+
 # Longest text player.message accepts (MAX_MESSAGE_LENGTH).
 max-message-length: 256
 
