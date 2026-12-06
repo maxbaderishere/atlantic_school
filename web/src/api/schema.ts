@@ -454,6 +454,69 @@ export interface components {
             seconds: number;
         };
         /**
+         * EntityPosition
+         * @description Read where one of the caller's entities is.
+         */
+        EntityPosition: {
+            args: components["schemas"]["EntityPositionArgs"];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            name: "entity_position";
+            /**
+             * Type
+             * @constant
+             */
+            type: "world";
+        };
+        /**
+         * EntityPositionArgs
+         * @description Arguments for reading where an entity is (``entity_position``).
+         */
+        EntityPositionArgs: {
+            /** Uuid */
+            uuid: string;
+        };
+        /**
+         * EntityTeleport
+         * @description Move one of the caller's entities to the centre of a block.
+         */
+        EntityTeleport: {
+            args: components["schemas"]["EntityTeleportArgs"];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            name: "entity_teleport";
+            /**
+             * Type
+             * @constant
+             */
+            type: "world";
+        };
+        /**
+         * EntityTeleportArgs
+         * @description Arguments for moving an entity (``entity_teleport``).
+         *
+         *     The entity lands in the centre of the block and keeps its look direction.
+         *
+         *     Attributes:
+         *         x: X coordinate of the block.
+         *         y: Y coordinate of the block.
+         *         z: Z coordinate of the block.
+         */
+        EntityTeleportArgs: {
+            /** Uuid */
+            uuid: string;
+            /** X */
+            x: number;
+            /** Y */
+            y: number;
+            /** Z */
+            z: number;
+        };
+        /**
          * ErrorData
          * @description Details of an error, for the program rather than the person.
          *
@@ -1531,7 +1594,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": (components["schemas"]["Place"] | components["schemas"]["Fill"] | components["schemas"]["GetBlock"] | components["schemas"]["SpawnEntity"] | components["schemas"]["DropItem"] | components["schemas"]["SpawnParticle"] | components["schemas"]["PlaySound"]) | (components["schemas"]["Position"] | components["schemas"]["Teleport"] | components["schemas"]["Message"] | components["schemas"]["SetTime"] | components["schemas"]["SetWeather"] | components["schemas"]["Give"] | components["schemas"]["ClearInventory"] | components["schemas"]["GetInventory"] | components["schemas"]["GetXp"] | components["schemas"]["AddXp"] | components["schemas"]["Effect"] | components["schemas"]["ClearEffects"]);
+                "application/json": (components["schemas"]["Place"] | components["schemas"]["Fill"] | components["schemas"]["GetBlock"] | components["schemas"]["SpawnEntity"] | components["schemas"]["EntityPosition"] | components["schemas"]["EntityTeleport"] | components["schemas"]["DropItem"] | components["schemas"]["SpawnParticle"] | components["schemas"]["PlaySound"]) | (components["schemas"]["Position"] | components["schemas"]["Teleport"] | components["schemas"]["Message"] | components["schemas"]["SetTime"] | components["schemas"]["SetWeather"] | components["schemas"]["Give"] | components["schemas"]["ClearInventory"] | components["schemas"]["GetInventory"] | components["schemas"]["GetXp"] | components["schemas"]["AddXp"] | components["schemas"]["Effect"] | components["schemas"]["ClearEffects"]);
             };
         };
         responses: {

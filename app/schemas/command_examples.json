@@ -31,6 +31,16 @@
     "description": "Имя видно над мобом, как от бирки; такой моб не исчезает.",
     "value": {"type": "world", "name": "spawn_entity", "args": {"x": 2, "y": -60, "z": 4, "entity": "minecraft:cat", "name": "Мурка"}}
   },
+  "world.entity_position": {
+    "summary": "world.entity_position: где стоит своё существо",
+    "description": "uuid возвращает world.spawn_entity. Чужое существо — not_your_entity, исчезнувшее — entity_gone.",
+    "value": {"type": "world", "name": "entity_position", "args": {"uuid": "0b4e7d1c-3f2a-4c5e-9a8b-1d2e3f4a5b6c"}}
+  },
+  "world.entity_teleport": {
+    "summary": "world.entity_teleport: переместить своё существо",
+    "description": "Существо встаёт в центр блока и смотрит туда же, куда смотрело.",
+    "value": {"type": "world", "name": "entity_teleport", "args": {"uuid": "0b4e7d1c-3f2a-4c5e-9a8b-1d2e3f4a5b6c", "x": 4, "y": -60, "z": 4}}
+  },
   "world.drop_item": {
     "summary": "world.drop_item: выбросить предметы",
     "description": "Предметы ложатся в центр блока и не разлетаются. count от 1 до MAX_ITEM_COUNT (64). Запрещённые предметы — как у player.give: forbidden_item.",

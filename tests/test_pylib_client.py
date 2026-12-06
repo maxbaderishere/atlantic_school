@@ -362,6 +362,24 @@ def test_an_entity_is_its_uuid_and_cannot_be_changed(mc: types.ModuleType) -> No
     assert pig.uuid == uuid
 
 
+def test_an_entity_reports_its_position(mc: types.ModuleType) -> None:
+    uuid = "0b4e7d1c-3f2a-4c5e-9a8b-1d2e3f4a5b6c"
+    data = {"x": 1.5, "y": 64.0, "z": -2.5, "yaw": 90.0, "pitch": 10.0, "world": "world"}
+    FakeXhr.script = [("/api/execute", 200, ok(data), {})]
+
+    assert mc.Entity(uuid).position() == (1.5, 64.0, -2.5, 90.0, 10.0)
+    assert json.loads(FakeXhr.sent[0]["body"]) == {"type": "world", "name": "entity_position", "args": {"uuid": uuid}}
+
+
+def test_an_entity_teleports_to_whole_coordinates(mc: types.ModuleType) -> None:
+    uuid = "0b4e7d1c-3f2a-4c5e-9a8b-1d2e3f4a5b6c"
+    FakeXhr.script = [("/api/execute", 200, ok({}), {})]
+
+    assert mc.Entity(uuid).teleport(5.7, 64, -2.5) is None
+    assert json.loads(FakeXhr.sent[0]["body"]) == {
+        "type": "world", "name": "entity_teleport", "args": {"uuid": uuid, "x": 5, "y": 64, "z": -3}}
+
+
 @pytest.mark.parametrize(("status", "body", "kind", "code", "field"), [
     (400, {"ok": False, "error": "Unknown block 'dirtt'", "data": {"code": "unknown_block"}},
      "UnknownBlockError", "unknown_block", None),

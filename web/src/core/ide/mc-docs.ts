@@ -61,7 +61,12 @@ export const MC_DOCS: Readonly<Record<Locale, Record<string, NameDoc>>> = Object
     Entity: {
       summary: "Существо в мире. Это строка с его UUID: можно напечатать или сравнить.",
       params: { uuid: "UUID существа" },
-      members: { uuid: "UUID существа, тот же текст, что и само существо" },
+      members: {
+        uuid: "UUID существа, тот же текст, что и само существо",
+        position: "Где стоит существо и куда смотрит. Пиши так: x, y, z, yaw, pitch = pig.position()",
+        teleport:
+          "Переносит существо в точку (x, y, z); смотрит оно туда же, куда смотрело. Пиши так: pig.teleport(x, y, z)",
+      },
     },
     Pos: {
       summary: "Точка в мире: координаты x, y, z и куда смотрит игрок.",
@@ -290,7 +295,13 @@ export const MC_DOCS: Readonly<Record<Locale, Record<string, NameDoc>>> = Object
     Entity: {
       summary: "Uma criatura do mundo. É um texto com o UUID dela: dá para imprimir ou comparar.",
       params: { uuid: "UUID da criatura" },
-      members: { uuid: "UUID da criatura, o mesmo texto que a própria criatura" },
+      members: {
+        uuid: "UUID da criatura, o mesmo texto que a própria criatura",
+        position:
+          "Onde a criatura está e para onde olha. Escreva assim: x, y, z, yaw, pitch = pig.position()",
+        teleport:
+          "Leva a criatura para o ponto (x, y, z); ela continua olhando para o mesmo lado. Escreva assim: pig.teleport(x, y, z)",
+      },
     },
     Pos: {
       summary: "Um ponto do mundo: coordenadas x, y, z e para onde o jogador olha.",

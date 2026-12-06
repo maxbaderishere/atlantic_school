@@ -8,6 +8,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import dev.codingschool.mcide.actions.world.entities.EntityPositionAction;
+import dev.codingschool.mcide.actions.world.entities.EntityTeleportAction;
 import dev.codingschool.mcide.actions.world.entities.OwnedEntities;
 import dev.codingschool.mcide.actions.world.entities.SpawnEntityAction;
 import dev.codingschool.mcide.marks.BlockMarker;
@@ -19,6 +21,7 @@ import dev.codingschool.mcide.workspace.WholeWorld;
 import java.util.Set;
 import java.util.UUID;
 import org.bukkit.Bukkit;
+import org.bukkit.Location;
 import org.bukkit.entity.Entity;
 import org.bukkit.persistence.PersistentDataType;
 import org.junit.jupiter.api.AfterEach;
@@ -134,5 +137,60 @@ class EntityActionsTest {
 
         assertEquals(ErrorCode.NOT_YOUR_ENTITY, error.code());
         assertTrue(pig.isValid());
+    }
+
+    @Test
+    void positionReportsWhereTheOwnEntityIs() throws ActionException {
+        Entity pig = spawnAs("7");
+
+        JsonObject result = run(new EntityPositionAction(), owned(uuidOf(pig), "7"));
+
+        assertEquals(0.5, result.get("x").getAsDouble());
+        assertEquals(64.0, result.get("y").getAsDouble());
+        assertEquals(0.5, result.get("z").getAsDouble());
+        assertEquals(0.0, result.get("yaw").getAsDouble());
+        assertEquals(0.0, result.get("pitch").getAsDouble());
+        assertEquals("world", result.get("world").getAsString());
+    }
+
+    @Test
+    void positionRefusesAnEntityOfSomeoneElse() throws ActionException {
+        Entity pig = spawnAs("7");
+
+        ActionException error = assertThrows(ActionException.class,
+                () -> run(new EntityPositionAction(), owned(uuidOf(pig), "8")));
+
+        assertEquals(ErrorCode.NOT_YOUR_ENTITY, error.code());
+    }
+
+    @Test
+    void teleportMovesTheEntityToTheCentreOfTheBlockAndKeepsItsLook() throws ActionException {
+        Entity pig = spawnAs("7");
+        Location start = pig.getLocation();
+        start.setYaw(90);
+        start.setPitch(15);
+        pig.teleport(start);
+
+        JsonObject result = run(new EntityTeleportAction(),
+                owned("{\"uuid\": \"" + pig.getUniqueId() + "\", \"x\": 5, \"y\": 70, \"z\": -3}", "7"));
+
+        Location now = pig.getLocation();
+        assertEquals(0, result.size());
+        assertEquals(5.5, now.getX());
+        assertEquals(70.0, now.getY());
+        assertEquals(-2.5, now.getZ());
+        assertEquals(90.0f, now.getYaw());
+        assertEquals(15.0f, now.getPitch());
+    }
+
+    @Test
+    void teleportAboveTheWorldIsOutOfWorld() throws ActionException {
+        Entity pig = spawnAs("7");
+        Args args = owned("{\"uuid\": \"" + pig.getUniqueId() + "\", \"x\": 0, \"y\": 100000, \"z\": 0}", "7");
+
+        ActionException error = assertThrows(ActionException.class, () -> run(new EntityTeleportAction(), args));
+
+        assertEquals(ErrorCode.OUT_OF_WORLD, error.code());
+        assertEquals(64.0, pig.getLocation().getY());
     }
 }

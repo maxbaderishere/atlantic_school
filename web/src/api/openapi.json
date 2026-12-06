@@ -352,6 +352,103 @@
         "title": "EffectArgs",
         "type": "object"
       },
+      "EntityPosition": {
+        "description": "Read where one of the caller's entities is.",
+        "properties": {
+          "args": {
+            "$ref": "#/components/schemas/EntityPositionArgs"
+          },
+          "name": {
+            "const": "entity_position",
+            "title": "Name",
+            "type": "string"
+          },
+          "type": {
+            "const": "world",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "name",
+          "args"
+        ],
+        "title": "EntityPosition",
+        "type": "object"
+      },
+      "EntityPositionArgs": {
+        "additionalProperties": false,
+        "description": "Arguments for reading where an entity is (``entity_position``).",
+        "properties": {
+          "uuid": {
+            "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+            "title": "Uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "uuid"
+        ],
+        "title": "EntityPositionArgs",
+        "type": "object"
+      },
+      "EntityTeleport": {
+        "description": "Move one of the caller's entities to the centre of a block.",
+        "properties": {
+          "args": {
+            "$ref": "#/components/schemas/EntityTeleportArgs"
+          },
+          "name": {
+            "const": "entity_teleport",
+            "title": "Name",
+            "type": "string"
+          },
+          "type": {
+            "const": "world",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "name",
+          "args"
+        ],
+        "title": "EntityTeleport",
+        "type": "object"
+      },
+      "EntityTeleportArgs": {
+        "additionalProperties": false,
+        "description": "Arguments for moving an entity (``entity_teleport``).\n\nThe entity lands in the centre of the block and keeps its look direction.\n\nAttributes:\n    x: X coordinate of the block.\n    y: Y coordinate of the block.\n    z: Z coordinate of the block.",
+        "properties": {
+          "uuid": {
+            "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+            "title": "Uuid",
+            "type": "string"
+          },
+          "x": {
+            "title": "X",
+            "type": "integer"
+          },
+          "y": {
+            "title": "Y",
+            "type": "integer"
+          },
+          "z": {
+            "title": "Z",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "uuid",
+          "x",
+          "y",
+          "z"
+        ],
+        "title": "EntityTeleportArgs",
+        "type": "object"
+      },
       "ErrorData": {
         "description": "Details of an error, for the program rather than the person.\n\nAttributes:\n    code: Why, when the error has a code.\n    errors: The wrong fields of a 422 answer.",
         "properties": {
@@ -2097,6 +2194,31 @@
                     "type": "world"
                   }
                 },
+                "world.entity_position": {
+                  "description": "uuid возвращает world.spawn_entity. Чужое существо — not_your_entity, исчезнувшее — entity_gone.",
+                  "summary": "world.entity_position: где стоит своё существо",
+                  "value": {
+                    "args": {
+                      "uuid": "0b4e7d1c-3f2a-4c5e-9a8b-1d2e3f4a5b6c"
+                    },
+                    "name": "entity_position",
+                    "type": "world"
+                  }
+                },
+                "world.entity_teleport": {
+                  "description": "Существо встаёт в центр блока и смотрит туда же, куда смотрело.",
+                  "summary": "world.entity_teleport: переместить своё существо",
+                  "value": {
+                    "args": {
+                      "uuid": "0b4e7d1c-3f2a-4c5e-9a8b-1d2e3f4a5b6c",
+                      "x": 4,
+                      "y": -60,
+                      "z": 4
+                    },
+                    "name": "entity_teleport",
+                    "type": "world"
+                  }
+                },
                 "world.fill": {
                   "description": "Заполняет куб между двумя углами, как /fill. Большая область заполняется за несколько тиков.",
                   "summary": "world.fill: заполнить область",
@@ -2254,6 +2376,8 @@
                     "discriminator": {
                       "mapping": {
                         "drop_item": "#/components/schemas/DropItem",
+                        "entity_position": "#/components/schemas/EntityPosition",
+                        "entity_teleport": "#/components/schemas/EntityTeleport",
                         "fill": "#/components/schemas/Fill",
                         "get_block": "#/components/schemas/GetBlock",
                         "place": "#/components/schemas/Place",
@@ -2275,6 +2399,12 @@
                       },
                       {
                         "$ref": "#/components/schemas/SpawnEntity"
+                      },
+                      {
+                        "$ref": "#/components/schemas/EntityPosition"
+                      },
+                      {
+                        "$ref": "#/components/schemas/EntityTeleport"
                       },
                       {
                         "$ref": "#/components/schemas/DropItem"

@@ -3,6 +3,7 @@
 from pydantic import Field
 
 from app.config import limits
+from app.schemas.args.base import BaseArg
 from app.schemas.args.text import visible_text
 from app.schemas.args.world.base import BaseWorldArg
 
@@ -28,3 +29,36 @@ class SpawnEntityArgs(BaseWorldArg):
     z: int
     entity: str = Field(min_length=1)
     name: visible_text(limits.max_entity_name_length) | None = None  # type: ignore[valid-type]
+
+
+class EntityArg(BaseArg):
+    """Base class for the arguments of the commands on an existing entity.
+
+    There is no ``world``: the world is the one the entity is in.
+
+    Attributes:
+        uuid: UUID of the entity, as ``spawn_entity`` returned it. Only the
+            entities the caller spawned can be used.
+    """
+
+    uuid: str = Field(pattern=r"^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$")
+
+
+class EntityPositionArgs(EntityArg):
+    """Arguments for reading where an entity is (``entity_position``)."""
+
+
+class EntityTeleportArgs(EntityArg):
+    """Arguments for moving an entity (``entity_teleport``).
+
+    The entity lands in the centre of the block and keeps its look direction.
+
+    Attributes:
+        x: X coordinate of the block.
+        y: Y coordinate of the block.
+        z: Z coordinate of the block.
+    """
+
+    x: int
+    y: int
+    z: int

@@ -3,7 +3,7 @@
 from app.schemas.commands.world.base import BaseWorldCommand
 from app.schemas.commands.world.blocks import BLOCK_COMMANDS, Fill, GetBlock, Place
 from app.schemas.commands.world.effects import EFFECT_COMMANDS, DropItem, PlaySound, SpawnParticle
-from app.schemas.commands.world.entities import ENTITY_COMMANDS, SpawnEntity
+from app.schemas.commands.world.entities import ENTITY_COMMANDS, EntityPosition, EntityTeleport, SpawnEntity
 
 __all__ = [
     "BLOCK_COMMANDS",
@@ -11,6 +11,8 @@ __all__ = [
     "ENTITY_COMMANDS",
     "BaseWorldCommand",
     "DropItem",
+    "EntityPosition",
+    "EntityTeleport",
     "Fill",
     "GetBlock",
     "Place",

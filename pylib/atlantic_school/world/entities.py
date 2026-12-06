@@ -9,7 +9,7 @@ from dataclasses import dataclass
 
 from atlantic_school._checks import text, whole
 from atlantic_school._client import execute
-from atlantic_school.models import Model
+from atlantic_school.models import Model, Pos, PosUnpacked
 
 __all__: list[str] = ["Entity", "spawn_entity"]
 
@@ -24,6 +24,32 @@ class Entity(str, Model):
     """
 
     uuid: str
+
+    def position(self) -> PosUnpacked:
+        """Return where this entity is and the direction it looks.
+
+        Returns:
+            A tuple ``(x, y, z, yaw, pitch)``, so it can be unpacked:
+            ``x, y, z, yaw, pitch = pig.position()``.
+        """
+        data = execute("world", "entity_position", {"uuid": self.uuid})
+        return Pos(data["x"], data["y"], data["z"], data["yaw"], data["pitch"]).unpack()
+
+    def teleport(self, x: float, y: float, z: float) -> None:
+        """Teleport this entity to (x, y, z); it keeps looking the same way.
+
+        Args:
+            x: X coordinate; rounded down to a whole block.
+            y: Y coordinate; rounded down to a whole block.
+            z: Z coordinate; rounded down to a whole block.
+        """
+        args: dict[str, int | str] = {
+            "uuid": self.uuid,
+            "x": whole(x, "x"),
+            "y": whole(y, "y"),
+            "z": whole(z, "z"),
+        }
+        execute("world", "entity_teleport", args)
 
 
 def spawn_entity(x: float, y: float, z: float, entity: str,
