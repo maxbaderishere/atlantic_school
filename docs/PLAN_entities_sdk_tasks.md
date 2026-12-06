@@ -415,7 +415,7 @@
 - **Проверка:** `uv run pytest`; `npm test`; проверка `web/`
 - **Коммит:** `Add blocks that walk an entity to a block, waiting without stopping other scripts`
 
-### F3. Блоки «телепорт существа», «убрать существо», «существо живо?»
+### F3. Блоки «телепорт существа», «убрать существо», «существо живо?» ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** F1
 - **Файлы:** `static/js/constructor/blocks/entities/entity-teleport.js`, `entity-remove.js`, `entity-alive.js` и пары `.ts` в `web/src/core/constructor/blocks/entities/` (новые), `static/js/constructor/blocks/index.js`, `web/src/core/constructor/blocks/index.ts`, `tests/js/constructor/run.test.js`, `web/tests/core/constructor/run.test.ts`
