@@ -25,7 +25,7 @@ export default defineBlock({
     return `${names} = get_player_pos()\n`;
   },
   messages: {
-    ru: { MC_WHERE_AM_I: "где я: запомнить в переменные" },
+    ru: { MC_WHERE_AM_I: "где я" },
     "pt-br": { MC_WHERE_AM_I: "onde estou: guardar nas variáveis" },
   },
   docs: {

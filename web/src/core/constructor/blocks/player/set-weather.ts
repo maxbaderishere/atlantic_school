@@ -28,7 +28,7 @@ export default defineBlock({
   generator: (block, g) => `set_weather(${g.quote(block.getFieldValue("WEATHER") as string)})\n`,
   toolbox: { fields: { WEATHER: "rain" } },
   messages: {
-    ru: { MC_SET_WEATHER: "моя погода %1" },
+    ru: { MC_SET_WEATHER: "установить погоду %1" },
     "pt-br": { MC_SET_WEATHER: "meu tempo %1" },
   },
   docs: {

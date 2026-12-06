@@ -19,7 +19,7 @@ export default defineBlock({
   // From the list, or ticks for any moment of the day
   toolbox: [{ inputs: { TIME: shadowTimeOfDay("night") } }, { inputs: { TIME: shadowNumber(6000) } }],
   messages: {
-    ru: { MC_SET_TIME: "моё время суток %1" },
+    ru: { MC_SET_TIME: "установить время суток %1" },
     "pt-br": { MC_SET_TIME: "minha hora do dia %1" },
   },
   docs: {

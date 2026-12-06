@@ -13,7 +13,7 @@ export default defineBlock({
   },
   generator: (block, g) => ["get_xp()", g.Order.FUNCTION_CALL],
   messages: {
-    ru: { MC_XP_LEVEL: "мой уровень опыта" },
+    ru: { MC_XP_LEVEL: "мой уровень" },
     "pt-br": { MC_XP_LEVEL: "meu nível de experiência" },
   },
   docs: {

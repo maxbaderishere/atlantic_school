@@ -85,13 +85,18 @@ for (const block of BLOCKS) {
     });
 
     test("has every text it uses in every language", () => {
-      if (block.builtin) {
-        assert.equal(block.messages, undefined, "texts of built-in blocks come with Blockly");
-        return;
-      }
       const keys = LOCALES.map((locale) => Object.keys(block.messages?.[locale] ?? {}).sort());
       for (const [i, locale] of LOCALES.entries()) {
         assert.deepEqual(keys[i], keys[0], `${locale} has other texts than ${LOCALES[0]}`);
+      }
+      if (block.builtin) {
+        // A built-in block may only reword Blockly's own texts
+        for (const key of keys[0] ?? []) {
+          assert.ok(key in Blockly.Msg, `${key} is not a text of Blockly`);
+        }
+        return;
+      }
+      for (const locale of LOCALES) {
         for (const [, key] of definitionText(block, locale).matchAll(MESSAGE_REF)) {
           assert.ok(block.messages?.[locale]?.[key!], `no text ${key} in ${locale}`);
         }

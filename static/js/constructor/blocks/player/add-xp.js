@@ -17,7 +17,7 @@ export default defineBlock({
   generator: (block, g) => `add_xp(${g.value(block, "LEVELS", g.Order.NONE, "1")})\n`,
   toolbox: { inputs: { LEVELS: shadowNumber(1) } },
   messages: {
-    ru: { MC_ADD_XP: "добавить мне %1 уровней опыта" },
+    ru: { MC_ADD_XP: "добавить мне %1 уровней" },
     "pt-br": { MC_ADD_XP: "me dar %1 níveis de experiência" },
   },
   docs: {
