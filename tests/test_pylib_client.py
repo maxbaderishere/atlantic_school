@@ -510,11 +510,11 @@ def test_an_entity_is_removed(mc: types.ModuleType) -> None:
 
 
 def test_an_entity_that_is_there_is_alive(mc: types.ModuleType) -> None:
-    FakeXhr.script = [status("idle")]
+    FakeXhr.script = [("/api/execute", 200, ok({"x": 1.5, "y": 64.0, "z": -2.5, "yaw": 0.0, "pitch": 0.0}), {})]
 
     assert mc.Entity(UUID).is_alive() is True
     assert [json.loads(sent["body"]) for sent in FakeXhr.sent] == [
-        {"type": "world", "name": "entity_status", "args": {"uuid": UUID}}]
+        {"type": "world", "name": "entity_position", "args": {"uuid": UUID}}]
 
 
 def test_an_entity_that_is_gone_is_not_alive(mc: types.ModuleType) -> None:

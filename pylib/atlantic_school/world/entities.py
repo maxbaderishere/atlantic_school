@@ -138,8 +138,10 @@ class Entity(str, Model):
             ``False`` if the entity died, was removed or is far away (its chunk is not loaded),
             ``True`` otherwise.
         """
+        # Ask for the position, not the movement status: the status reports "arrived" or "stuck"
+        # only once, and another script waiting for this entity to walk somewhere needs it.
         try:
-            _movement(self)
+            execute("world", "entity_position", {"uuid": self.uuid})
         except EntityGoneError:
             return False
         return True
