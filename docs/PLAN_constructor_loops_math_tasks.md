@@ -41,7 +41,7 @@
 
 ## Группа A. Основа
 
-### A1. Хелперы генераторов: `g.loopBody`, `g.addImport`
+### A1. Хелперы генераторов: `g.loopBody`, `g.addImport` ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** —
 - **Файлы:** `static/js/constructor/generator-helpers.js`, `web/src/core/constructor/generator-helpers.ts`
