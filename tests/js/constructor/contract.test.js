@@ -12,6 +12,7 @@ import { LOCALES } from "../../../static/js/shared/locale.js";
 import { BLOCKS } from "../../../static/js/constructor/registry.js";
 import { buildToolbox } from "../../../static/js/constructor/toolbox.js";
 import { BLOCKLY_VERSION } from "../../../static/js/config.js";
+import { ENTITIES } from "../../../static/js/shared/entities.js";
 import { EFFECTS } from "../../../static/js/shared/effects.js";
 import { ITEMS } from "../../../static/js/shared/items.js";
 import { MATERIALS } from "../../../static/js/shared/materials.js";
@@ -41,6 +42,13 @@ function mcNames() {
     const match = /__all__(?:: list\[str\])? = \[([^\]]*)\]/.exec(readFileSync(path.join(dir, file), "utf-8"));
     for (const [, name] of match?.[1].matchAll(/"([^"]+)"/g) ?? []) {
       names.add(name);
+    }
+    // Methods of the public classes: `Entity.move_to` for `def move_to(self` inside `class Entity`
+    const source = readFileSync(path.join(dir, file), "utf-8");
+    for (const [, cls, body] of source.matchAll(/^class (\w+)\b[^\n]*:\r?\n((?:(?:[ \t]+[^\n]*)?\n)*)/gm)) {
+      for (const [, method] of body.matchAll(/^[ \t]+def (\w+)\(self/gm)) {
+        names.add(`${cls}.${method}`);
+      }
     }
   }
   return names;
@@ -148,7 +156,7 @@ test("the toolbox only lists defined blocks, in every language", () => {
   }
 });
 
-for (const [name, list] of [["materials", MATERIALS], ["items", ITEMS], ["particles", PARTICLES], ["sounds", SOUNDS], ["effects", EFFECTS]]) {
+for (const [name, list] of [["materials", MATERIALS], ["items", ITEMS], ["particles", PARTICLES], ["sounds", SOUNDS], ["effects", EFFECTS], ["entities", ENTITIES]]) {
   test(`${name} have short ids and names in every language`, () => {
     const ids = list.map((entry) => entry.id);
     assert.equal(new Set(ids).size, ids.length, "duplicate ids");
@@ -167,6 +175,13 @@ test("no item of the list is forbidden by the plugin's default FORBIDDEN_ITEMS",
   assert.ok(forbidden.includes("command_block"), "the list was read");
   const refused = ITEMS.filter((item) => forbidden.includes(item.id) || item.id.endsWith("_spawn_egg"));
   assert.deepEqual(refused, []);
+});
+
+test("no entity of the list is forbidden by the plugin's default FORBIDDEN_ENTITIES", () => {
+  const config = readFileSync(path.join(ROOT, "plugin/mcide/src/main/resources/config.yml"), "utf-8");
+  const forbidden = /^forbidden-entities:\r?\n((?:  - .+\r?\n)+)/m.exec(config)[1].match(/[a-z0-9_]+/g);
+  assert.ok(forbidden.includes("wither"), "the list was read");
+  assert.deepEqual(ENTITIES.filter((entity) => forbidden.includes(entity.id)), []);
 });
 
 test("the tests use the Blockly version the page loads", () => {

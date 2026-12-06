@@ -36,6 +36,9 @@ export { default as particle } from "./world/particle.ts";
 export { default as playSound } from "./world/play-sound.ts";
 export { default as sound } from "./world/sound.ts";
 
+export { default as entity } from "./entities/entity.ts";
+export { default as spawnEntity } from "./entities/spawn-entity.ts";
+
 export { default as message } from "./other/message.ts";
 
 export { default as logicBuiltins } from "./logic/builtins.ts";

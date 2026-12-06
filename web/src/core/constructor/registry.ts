@@ -81,7 +81,7 @@ export function installBlocks({ Blockly, generator, Order }: BlocklyKit, locale:
   configureGenerator(
     Blockly,
     generator,
-    BLOCKS.flatMap((block) => block.python ?? []),
+    BLOCKS.flatMap((block) => block.python ?? []).filter((name) => !name.includes(".")),
   );
 }
 

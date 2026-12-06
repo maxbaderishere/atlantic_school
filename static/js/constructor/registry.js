@@ -65,7 +65,7 @@ export function installBlocks({ Blockly, generator, Order }, locale) {
       };
     }
   }
-  configureGenerator(Blockly, generator, BLOCKS.flatMap((block) => block.python ?? []));
+  configureGenerator(Blockly, generator, BLOCKS.flatMap((block) => block.python ?? []).filter((name) => !name.includes(".")));
 }
 
 /**

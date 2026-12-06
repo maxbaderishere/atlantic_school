@@ -21,6 +21,7 @@ export const CATEGORIES: readonly Category[] = Object.freeze([
   { id: "events", order: 10, colour: "#d99a00", name: { ru: "События", "pt-br": "Eventos" } },
   { id: "player", order: 20, colour: "#9966ff", name: { ru: "Игрок", "pt-br": "Jogador" } },
   { id: "world", order: 25, colour: "#4c97ff", name: { ru: "Мир", "pt-br": "Mundo" } },
+  { id: "entities", order: 26, colour: "#ff8c1a", name: { ru: "Существа", "pt-br": "Criaturas" } },
   { id: "other", order: 28, colour: "#0fbd8c", name: { ru: "Прочее", "pt-br": "Outros" } },
   { id: "logic", order: 30, colour: "%{BKY_LOGIC_HUE}", name: { ru: "Логика", "pt-br": "Lógica" } },
   { id: "loops", order: 40, colour: "%{BKY_LOOPS_HUE}", name: { ru: "Циклы", "pt-br": "Repetição" } },

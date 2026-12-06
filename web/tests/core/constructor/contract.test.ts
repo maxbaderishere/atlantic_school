@@ -11,6 +11,7 @@ import { CATEGORIES } from "../../../src/core/constructor/categories.ts";
 import { LOCALES } from "../../../src/core/shared/locale.ts";
 import { BLOCKS } from "../../../src/core/constructor/registry.ts";
 import { buildToolbox } from "../../../src/core/constructor/toolbox.ts";
+import { ENTITIES } from "../../../src/core/shared/entities.ts";
 import { EFFECTS } from "../../../src/core/shared/effects.ts";
 import { ITEMS } from "../../../src/core/shared/items.ts";
 import { MATERIALS } from "../../../src/core/shared/materials.ts";
@@ -46,6 +47,13 @@ function mcNames(): Set<string> {
     );
     for (const [, name] of match?.[1]!.matchAll(/"([^"]+)"/g) ?? []) {
       names.add(name!);
+    }
+    // Methods of the public classes: `Entity.move_to` for `def move_to(self` inside `class Entity`
+    const source = readFileSync(path.join(dir, file), "utf-8");
+    for (const [, cls, body] of source.matchAll(/^class (\w+)\b[^\n]*:\r?\n((?:(?:[ \t]+[^\n]*)?\n)*)/gm)) {
+      for (const [, method] of body!.matchAll(/^[ \t]+def (\w+)\(self/gm)) {
+        names.add(`${cls}.${method}`);
+      }
     }
   }
   return names;
@@ -189,6 +197,7 @@ for (const [name, list] of [
   ["particles", PARTICLES],
   ["sounds", SOUNDS],
   ["effects", EFFECTS],
+  ["entities", ENTITIES],
 ] as const) {
   test(`${name} have short ids and names in every language`, () => {
     const ids = list.map((entry) => entry.id);
@@ -208,6 +217,16 @@ test("no item of the list is forbidden by the plugin's default FORBIDDEN_ITEMS",
   assert.ok(forbidden.includes("command_block"), "the list was read");
   const refused = ITEMS.filter((item) => forbidden.includes(item.id) || item.id.endsWith("_spawn_egg"));
   assert.deepEqual(refused, []);
+});
+
+test("no entity of the list is forbidden by the plugin's default FORBIDDEN_ENTITIES", () => {
+  const config = readFileSync(path.join(ROOT, "plugin/mcide/src/main/resources/config.yml"), "utf-8");
+  const forbidden = /^forbidden-entities:\r?\n((?: {2}- .+\r?\n)+)/m.exec(config)![1]!.match(/[a-z0-9_]+/g)!;
+  assert.ok(forbidden.includes("wither"), "the list was read");
+  assert.deepEqual(
+    ENTITIES.filter((entity) => forbidden.includes(entity.id)),
+    [],
+  );
 });
 
 test("the tests use the Blockly version the page loads", () => {

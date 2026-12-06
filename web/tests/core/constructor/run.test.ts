@@ -11,6 +11,7 @@ import { describe, test } from "vitest";
 import { plug, shadowMaterial, shadowNumber, shadowText } from "../../../src/core/constructor/define.ts";
 import type { BlocklyJson } from "../../../src/core/constructor/define.ts";
 import { shadowItem } from "../../../src/core/constructor/blocks/world/item.ts";
+import { shadowEntity } from "../../../src/core/constructor/blocks/entities/entity.ts";
 import { shadowTimeOfDay } from "../../../src/core/constructor/blocks/player/time-of-day.ts";
 import { explainError, locateError } from "../../../src/core/constructor/errors.ts";
 import { BLOCK_BY_TYPE } from "../../../src/core/constructor/registry.ts";
@@ -307,6 +308,29 @@ describe.skipIf(SKIP)("programs from blocks send the right commands", () => {
     assert.equal(result.error!.type, "UnknownParticleError");
     assert.equal(result.blockId, "fx");
     assert.match(result.message, /не знает такие частицы/);
+  });
+
+  test("spawning a pig: the request, and the entity kept in a variable", () => {
+    const { requests, error, code } = runBlocks(
+      [
+        {
+          type: "mc_spawn_entity",
+          inputs: {
+            ENTITY: shadowEntity("pig"),
+            X: shadowNumber(5.5),
+            Y: shadowNumber(64),
+            Z: shadowNumber(-3),
+          },
+        },
+      ],
+      { "world.spawn_entity": { data: { uuid: "123e4567-e89b-42d3-a456-426614174000" } } },
+    );
+
+    assert.equal(error, null);
+    assert.deepEqual(requests, [
+      { type: "world", name: "spawn_entity", args: { x: 5, y: 64, z: -3, entity: "pig" } },
+    ]);
+    assert.match(code, /существо = spawn_entity\(5\.5, 64, -3, "pig"\)/);
   });
 
   test("a sound with a pitch, then an unknown one explained at its block", () => {
