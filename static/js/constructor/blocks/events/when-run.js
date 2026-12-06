@@ -16,7 +16,7 @@ export default defineBlock({
   // The code is that of the blocks below it: the generator adds them itself
   generator: () => "",
   messages: {
-    ru: { MC_WHEN_RUN: "когда нажали «Запустить»" },
+    ru: { MC_WHEN_RUN: "когда нажали «Старт»" },
     "pt-br": { MC_WHEN_RUN: "quando clicar em «Executar»" },
   },
   docs: {

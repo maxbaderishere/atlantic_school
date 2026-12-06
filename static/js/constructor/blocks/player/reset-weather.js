@@ -18,7 +18,7 @@ export default defineBlock({
     "pt-br": { MC_RESET_WEATHER: "tempo normal" },
   },
   docs: {
-    ru: { description: "Возвращает тебе погоду мира после блока «моя погода»." },
+    ru: { description: "Возвращает тебе погоду мира после блока «установить погоду»." },
     "pt-br": { description: "Volta o tempo do mundo para você depois do bloco «meu tempo»." },
   },
   examples: [{ blocks: [{ type: "mc_reset_weather" }], python: "reset_weather()\nyield\n" }],

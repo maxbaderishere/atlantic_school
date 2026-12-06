@@ -14,7 +14,7 @@ export default defineBlock({
   },
   generator: () => "clear_inventory()\n",
   messages: {
-    ru: { MC_CLEAR_INVENTORY: "очистить мой инвентарь" },
+    ru: { MC_CLEAR_INVENTORY: "очистить инвентарь" },
     "pt-br": { MC_CLEAR_INVENTORY: "limpar meu inventário" },
   },
   docs: {

@@ -46,6 +46,10 @@ export default [
     builtin: true,
     // Blockly guards against non-numbers with isinstance() and an extra import; children read `+=`
     generator: (block, g) => `${g.variable(block, "VAR")} += ${g.value(block, "DELTA", g.Order.ADDITIVE)}\n`,
+    messages: {
+      ru: { MATH_CHANGE_TITLE: "изменить %1 на %2" },
+      "pt-br": { MATH_CHANGE_TITLE: "alterar %1 por %2" },
+    },
     docs: {
       ru: { description: "Прибавляет число к переменной. Отрицательное число отнимает." },
       "pt-br": { description: "Soma um número à variável. Um número negativo subtrai." },

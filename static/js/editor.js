@@ -25,7 +25,7 @@ import { loadMcApi } from "./ide/mc-api.js";
 import { startLangClient } from "./ide/lang-client.js";
 import { fillIn } from "./shared/ui-text.js";
 
-const STARTER_CODE = `# Напиши программу и нажми «Запустить» (Ctrl+Enter)
+const STARTER_CODE = `# Напиши программу и нажми «Старт» (Ctrl+Enter)
 mc.player.message("Hello, world!")
 `;
 

@@ -20,6 +20,11 @@ export default [
     builtin: true,
     // Two entries: "if" and "if / else"; more branches come from the gear icon
     toolbox: [{}, { extraState: { hasElse: true } }],
+    // Without Blockly's "do" after the condition: the block is shorter
+    messages: {
+      ru: { CONTROLS_IF_MSG_THEN: "" },
+      "pt-br": { CONTROLS_IF_MSG_THEN: "" },
+    },
     docs: {
       ru: { description: "Выполняет блоки внутри, только если условие верно. Шестерёнка добавляет «иначе если» и «иначе»." },
       "pt-br": { description: "Executa os blocos de dentro só se a condição for verdadeira. A engrenagem adiciona «senão se» e «senão»." },

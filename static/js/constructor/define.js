@@ -30,8 +30,8 @@
  * @property {string} type Blockly type: "mc_..." for our blocks, Blockly's name for a built-in one.
  * @property {string} category Category id from categories.js.
  * @property {number} order Place in the category's toolbox, smaller first.
- * @property {boolean} [builtin] The block and its texts come with Blockly: no `definition`,
- *   no `messages`; `generator`, when given, replaces Blockly's.
+ * @property {boolean} [builtin] The block and its texts come with Blockly: no `definition`;
+ *   `messages` may only replace Blockly's own texts; `generator`, when given, replaces Blockly's.
  * @property {boolean} [entry] A program starts at this block ("when run"): only blocks
  *   attached under an entry block become code.
  * @property {object | ((context: { locale: Locale }) => object)} [definition]
@@ -43,7 +43,8 @@
  *   student never take them.
  * @property {object | object[] | ((locale: Locale) => object | object[])} [toolbox]
  *   Extra fields of the toolbox entry (shadow inputs, extraState); an array gives several entries.
- * @property {Record<Locale, Record<string, string>>} [messages] Texts for "%{BKY_KEY}", per language.
+ * @property {Record<Locale, Record<string, string>>} [messages] Texts for "%{BKY_KEY}", per language
+ *   (for a built-in block, Blockly's keys with our wording).
  * @property {Record<Locale, BlockDocs>} docs For the tooltip and the documentation panel.
  * @property {BlockExample[]} examples At least one; the tests generate each.
  */

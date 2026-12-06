@@ -12,6 +12,8 @@ export default [
     order: 10,
     builtin: true,
     toolbox: { inputs: { TIMES: shadowNumber(10) } },
+    // Without Blockly's "do" before the inner blocks: the block is shorter
+    messages: { ru: { CONTROLS_REPEAT_INPUT_DO: "" }, "pt-br": { CONTROLS_REPEAT_INPUT_DO: "" } },
     docs: {
       ru: { description: "Повторяет блоки внутри столько раз, сколько указано." },
       "pt-br": { description: "Repete os blocos de dentro o número de vezes indicado." },
@@ -28,6 +30,8 @@ export default [
     order: 20,
     builtin: true,
     toolbox: { inputs: { FROM: shadowNumber(1), TO: shadowNumber(10), BY: shadowNumber(1) } },
+    // Without Blockly's "do" before the inner blocks: the block is shorter
+    messages: { ru: { CONTROLS_FOR_INPUT_DO: "" }, "pt-br": { CONTROLS_FOR_INPUT_DO: "" } },
     docs: {
       ru: { description: "Считает переменной от и до с шагом и каждый раз выполняет блоки внутри. Оба края включены." },
       "pt-br": { description: "Conta com uma variável de … até … com passo e a cada vez executa os blocos de dentro. Inclui os dois." },
@@ -61,6 +65,8 @@ export default [
     order: 30,
     builtin: true,
     toolbox: { fields: { MODE: "WHILE" } },
+    // Without Blockly's "do" before the inner blocks: the block is shorter
+    messages: { ru: { CONTROLS_WHILEUNTIL_INPUT_DO: "" }, "pt-br": { CONTROLS_WHILEUNTIL_INPUT_DO: "" } },
     docs: {
       ru: { description: "Повторяет, пока условие верно («пока») или пока не станет верным («до»)." },
       "pt-br": { description: "Repete enquanto a condição é verdadeira («enquanto») ou até ficar verdadeira («até»)." },

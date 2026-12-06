@@ -34,7 +34,7 @@ export default defineBlock({
   }),
   generator: (block, g) => [g.quote(block.getFieldValue("TIME")), g.Order.ATOMIC],
   docs: {
-    ru: { description: "Время суток для блока «моё время суток»." },
+    ru: { description: "Время суток для блока «установить время суток»." },
     "pt-br": { description: "Hora do dia para o bloco «minha hora do dia»." },
   },
   examples: [

@@ -38,8 +38,8 @@ export interface BlockDescriptor {
   /** Place in the category's toolbox, smaller first. */
   order: number;
   /**
-   * The block and its texts come with Blockly: no `definition`,
-   * no `messages`; `generator`, when given, replaces Blockly's.
+   * The block and its texts come with Blockly: no `definition`;
+   * `messages` may only replace Blockly's own texts; `generator`, when given, replaces Blockly's.
    */
   builtin?: boolean;
   /**
