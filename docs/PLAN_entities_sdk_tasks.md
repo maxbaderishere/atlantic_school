@@ -15,6 +15,7 @@
    - старые проекты с `import mc` работают **только в браузере**: псевдоним `sys.modules["mc"]` ставит воркер (A1). Верхнеуровневого пакета `mc` в `pylib/` нет;
    - `atlantic_school/__init__.py` поднимает наверх короткие имена основ (`mc.place`, `mc.spawn_entity`, `mc.Entity`…), и `from atlantic_school import *` даёт их же. SDK (`game`) наверх **не** поднимается;
    - зависимости модулей только вниз: `game` → `world`/`player` → `_client`/`_checks`/`models`/`errors`;
+   - исключение (Максим, 2026-12-06): `_scripts.py` — среда выполнения программ McConstructor, она стоит над `world` и импортирует из `world.entities` (`Entity`, `_movement`);
    - команды существ — в группе протокола `world` с приставкой `entity_` (`world.entity_move_to`). Старые имена (`world.spawn_entity` и др.) не меняются;
    - классы SDK хранят `Entity` в поле, а не наследуют его (`Entity` — frozen dataclass на `str`).
 2. **Оба фронта.** Пока идёт переезд на React, правка файла `static/js/**` делается в том же коммите и в его паре `web/src/core/**` (таблица «Куда что переносится» в `docs/PLAN_react_phase3_tasks.md`), правка `tests/js/**` — в паре `web/tests/core/**`. Пары `run_program.py` остаются одинаковыми байт в байт: `git diff --no-index tests/js/constructor/run_program.py web/tests/core/constructor/run_program.py` пустой.
@@ -44,13 +45,13 @@
 
 | Команда | Аргументы | Ответ | Метод / функция пакета |
 |---|---|---|---|
-| `world.entity_position` | `uuid` | `{x, y, z, yaw, pitch, world}` (локальные координаты) | `Entity.position() -> PosUnpacked` (`(x, y, z, yaw, pitch)`, как `get_player_pos`) |
+| `world.entity_position` | `uuid` | `{x, y, z, yaw, pitch, world}` (локальные координаты) | `Entity.position() -> PosUnpacked` (`(x, y, z, yaw, pitch)`, как `get_player_pos`); `Entity.is_alive()` (позиция есть — `True`, `entity_gone` — `False`) |
 | `world.entity_teleport` | `uuid`, `x`, `y`, `z` (`int`) | `{}` | `Entity.teleport(x, y, z)`; в центр блока (`+0.5` по x и z), координаты округляются вниз (`whole`) |
 | `world.entity_set_name` | `uuid`, `name: str \| None` | `{"name": str \| null}` | `Entity.set_name(name)`; `None` убирает имя; имя видно всегда (`setCustomNameVisible(true)`) |
 | `world.entity_glow` | `uuid`, `on: bool = True` | `{}` | `Entity.glow(on=True)` (`setGlowing`) |
 | `world.entity_freeze` | `uuid`, `on: bool = True` | `{}` | `Entity.freeze(on=True)` (`LivingEntity.setAI(!on)`) |
 | `world.entity_move_to` | `uuid`, `x`, `y`, `z` (`int`) | `{}`; нет пути → `no_path` | `Entity.move_to(x, y, z, wait=False)` |
-| `world.entity_status` | `uuid` | `{"movement": "idle" \| "walking" \| "arrived" \| "stuck"}` | служебная `_movement(entity) -> str` в `world/entities.py`; `Entity.is_alive()` |
+| `world.entity_status` | `uuid` | `{"movement": "idle" \| "walking" \| "arrived" \| "stuck"}` | служебная `_movement(entity) -> str` в `world/entities.py`; `Entity.move_to(wait=True)`, `_scripts.walk_to`. Отдаёт `arrived`/`stuck` один раз, поэтому больше никто её не зовёт |
 | `world.entity_remove` | `uuid` | `{}` | `Entity.remove()` |
 | `world.entity_nearby` | `x`, `y`, `z` (`int`), `radius: int` (1..`MAX_ENTITY_RADIUS`), `world` | `{"entities": [{"uuid", "entity", "x", "y", "z"}]}`, только свои, по расстоянию | `entities_near(x, y, z, radius=16, world=None) -> list[Entity]` (в `__all__`) |
 
@@ -401,7 +402,7 @@
 - **Проверка:** `npm test`; проверка `web/`
 - **Коммит:** `Add the spawn entity block and entity methods to the constructor's contract`
 
-### F2. Блоки «идти к» и «идти к и ждать»
+### F2. Блоки «идти к» и «идти к и ждать» ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** F1
 - **Файлы:** `pylib/atlantic_school/_scripts.py`, `tests/test_pylib_scripts.py`, `static/js/constructor/program.js`, `web/src/core/constructor/program.ts`, `static/js/constructor/blocks/entities/entity-move-to.js`, `static/js/constructor/blocks/entities/entity-walk-to.js` и пары `.ts` (новые), `static/js/constructor/blocks/index.js`, `web/src/core/constructor/blocks/index.ts`, `tests/js/constructor/run.test.js`, `web/tests/core/constructor/run.test.ts`, `tests/js/constructor/program-map.test.js`, `web/tests/core/constructor/program-map.test.ts`, `tests/js/constructor/programs.test.js.snapshot`
@@ -436,7 +437,7 @@
 - **Исполнитель:** opus
 - **Зависит от:** F2, F3, F4
 - **Файлы:** — (находки — задания или `docs/bugs-found.md` по решению оркестратора)
-- **Сделать:** собрать плагин, `docker compose restart mc`, на `/blocks`: создать свинью, «иди к и жди» по ровному полю (дошла), к блоку за стеной без прохода (`no_path` сразу) и в яму с выходом, откуда моб не выберется (`entity_stuck`), два скрипта одновременно; свечение, имя, замереть, убрать; чужое существо (второй пользователь) — понятная ошибка на блоке. Отдельно: не перебивает ли AI моба путь (`moveTo` vs цели моба) — если да, это вопрос Максиму (Q23).
+- **Сделать:** собрать плагин, `docker compose restart mc`, на `/blocks`: создать свинью, «иди к и жди» по ровному полю (дошла), к блоку за стеной без прохода (`no_path` сразу) и в яму с выходом, откуда моб не выберется (`entity_stuck`), два скрипта одновременно; свечение, имя, замереть, убрать; чужое существо (второй пользователь) — понятная ошибка на блоке. Ещё: замороженный моб (`setAI(false)`) после «иди к и жди» — не остаётся ли он навсегда «в пути» (аудит E, п. 6 «Что влияет на F»). Отдельно: не перебивает ли AI моба путь (`moveTo` vs цели моба) — если да, это вопрос Максиму (Q23).
 - **Готово, когда:** итог записан в отчёт оркестратора; найденное оформлено.
 - **Проверка:** вручную.
 - **Коммит:** —
