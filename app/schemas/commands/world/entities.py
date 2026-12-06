@@ -2,7 +2,17 @@
 
 from typing import Literal
 
-from app.schemas.args.world import EntityPositionArgs, EntityTeleportArgs, SpawnEntityArgs
+from app.schemas.args.world import (
+    EntityFreezeArgs,
+    EntityGlowArgs,
+    EntityMoveToArgs,
+    EntityPositionArgs,
+    EntityRemoveArgs,
+    EntitySetNameArgs,
+    EntityStatusArgs,
+    EntityTeleportArgs,
+    SpawnEntityArgs,
+)
 from app.schemas.commands.world.base import BaseWorldCommand
 
 
@@ -27,5 +37,50 @@ class EntityTeleport(BaseWorldCommand):
     args: EntityTeleportArgs
 
 
-ENTITY_COMMANDS: tuple[type[BaseWorldCommand], ...] = (SpawnEntity, EntityPosition, EntityTeleport)
+class EntitySetName(BaseWorldCommand):
+    """Name one of the caller's entities, or remove its name."""
+
+    name: Literal["entity_set_name"]
+    args: EntitySetNameArgs
+
+
+class EntityGlow(BaseWorldCommand):
+    """Turn the glowing outline of one of the caller's entities on or off."""
+
+    name: Literal["entity_glow"]
+    args: EntityGlowArgs
+
+
+class EntityFreeze(BaseWorldCommand):
+    """Stop one of the caller's entities from moving, or let it move again."""
+
+    name: Literal["entity_freeze"]
+    args: EntityFreezeArgs
+
+
+class EntityMoveTo(BaseWorldCommand):
+    """Send one of the caller's entities walking to a block; answers at once, no path is no_path."""
+
+    name: Literal["entity_move_to"]
+    args: EntityMoveToArgs
+
+
+class EntityRemove(BaseWorldCommand):
+    """Remove one of the caller's entities from the world."""
+
+    name: Literal["entity_remove"]
+    args: EntityRemoveArgs
+
+
+class EntityStatus(BaseWorldCommand):
+    """Tell how the walk of one of the caller's entities is going."""
+
+    name: Literal["entity_status"]
+    args: EntityStatusArgs
+
+
+ENTITY_COMMANDS: tuple[type[BaseWorldCommand], ...] = (
+    SpawnEntity, EntityPosition, EntityTeleport, EntitySetName, EntityGlow, EntityFreeze, EntityMoveTo, EntityStatus,
+    EntityRemove,
+)
 """Entity commands: a new command of the area is added here."""

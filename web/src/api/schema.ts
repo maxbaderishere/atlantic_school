@@ -454,6 +454,108 @@ export interface components {
             seconds: number;
         };
         /**
+         * EntityFreeze
+         * @description Stop one of the caller's entities from moving, or let it move again.
+         */
+        EntityFreeze: {
+            args: components["schemas"]["EntityFreezeArgs"];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            name: "entity_freeze";
+            /**
+             * Type
+             * @constant
+             */
+            type: "world";
+        };
+        /**
+         * EntityFreezeArgs
+         * @description Arguments for freezing an entity (``entity_freeze``).
+         *
+         *     Attributes:
+         *         on: True stops the entity from moving, False lets it move again.
+         */
+        EntityFreezeArgs: {
+            /**
+             * On
+             * @default true
+             */
+            on: boolean;
+            /** Uuid */
+            uuid: string;
+        };
+        /**
+         * EntityGlow
+         * @description Turn the glowing outline of one of the caller's entities on or off.
+         */
+        EntityGlow: {
+            args: components["schemas"]["EntityGlowArgs"];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            name: "entity_glow";
+            /**
+             * Type
+             * @constant
+             */
+            type: "world";
+        };
+        /**
+         * EntityGlowArgs
+         * @description Arguments for lighting an entity up (``entity_glow``).
+         *
+         *     Attributes:
+         *         on: True turns the glowing outline on, False turns it off.
+         */
+        EntityGlowArgs: {
+            /**
+             * On
+             * @default true
+             */
+            on: boolean;
+            /** Uuid */
+            uuid: string;
+        };
+        /**
+         * EntityMoveTo
+         * @description Send one of the caller's entities walking to a block; answers at once, no path is no_path.
+         */
+        EntityMoveTo: {
+            args: components["schemas"]["EntityMoveToArgs"];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            name: "entity_move_to";
+            /**
+             * Type
+             * @constant
+             */
+            type: "world";
+        };
+        /**
+         * EntityMoveToArgs
+         * @description Arguments for sending an entity walking (``entity_move_to``).
+         *
+         *     Attributes:
+         *         x: X coordinate of the block to walk to.
+         *         y: Y coordinate of the block to walk to.
+         *         z: Z coordinate of the block to walk to.
+         */
+        EntityMoveToArgs: {
+            /** Uuid */
+            uuid: string;
+            /** X */
+            x: number;
+            /** Y */
+            y: number;
+            /** Z */
+            z: number;
+        };
+        /**
          * EntityPosition
          * @description Read where one of the caller's entities is.
          */
@@ -475,6 +577,87 @@ export interface components {
          * @description Arguments for reading where an entity is (``entity_position``).
          */
         EntityPositionArgs: {
+            /** Uuid */
+            uuid: string;
+        };
+        /**
+         * EntityRemove
+         * @description Remove one of the caller's entities from the world.
+         */
+        EntityRemove: {
+            args: components["schemas"]["EntityRemoveArgs"];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            name: "entity_remove";
+            /**
+             * Type
+             * @constant
+             */
+            type: "world";
+        };
+        /**
+         * EntityRemoveArgs
+         * @description Arguments for removing an entity (``entity_remove``).
+         */
+        EntityRemoveArgs: {
+            /** Uuid */
+            uuid: string;
+        };
+        /**
+         * EntitySetName
+         * @description Name one of the caller's entities, or remove its name.
+         */
+        EntitySetName: {
+            args: components["schemas"]["EntitySetNameArgs"];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            name: "entity_set_name";
+            /**
+             * Type
+             * @constant
+             */
+            type: "world";
+        };
+        /**
+         * EntitySetNameArgs
+         * @description Arguments for naming an entity (``entity_set_name``).
+         *
+         *     Attributes:
+         *         name: Name shown above the entity, always visible. Plain text: the
+         *             plugin removes formatting codes. No name if None.
+         */
+        EntitySetNameArgs: {
+            /** Name */
+            name?: string | null;
+            /** Uuid */
+            uuid: string;
+        };
+        /**
+         * EntityStatus
+         * @description Tell how the walk of one of the caller's entities is going.
+         */
+        EntityStatus: {
+            args: components["schemas"]["EntityStatusArgs"];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            name: "entity_status";
+            /**
+             * Type
+             * @constant
+             */
+            type: "world";
+        };
+        /**
+         * EntityStatusArgs
+         * @description Arguments for asking how an entity's walk is going (``entity_status``).
+         */
+        EntityStatusArgs: {
             /** Uuid */
             uuid: string;
         };
@@ -1594,7 +1777,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": (components["schemas"]["Place"] | components["schemas"]["Fill"] | components["schemas"]["GetBlock"] | components["schemas"]["SpawnEntity"] | components["schemas"]["EntityPosition"] | components["schemas"]["EntityTeleport"] | components["schemas"]["DropItem"] | components["schemas"]["SpawnParticle"] | components["schemas"]["PlaySound"]) | (components["schemas"]["Position"] | components["schemas"]["Teleport"] | components["schemas"]["Message"] | components["schemas"]["SetTime"] | components["schemas"]["SetWeather"] | components["schemas"]["Give"] | components["schemas"]["ClearInventory"] | components["schemas"]["GetInventory"] | components["schemas"]["GetXp"] | components["schemas"]["AddXp"] | components["schemas"]["Effect"] | components["schemas"]["ClearEffects"]);
+                "application/json": (components["schemas"]["Place"] | components["schemas"]["Fill"] | components["schemas"]["GetBlock"] | components["schemas"]["SpawnEntity"] | components["schemas"]["EntityPosition"] | components["schemas"]["EntityTeleport"] | components["schemas"]["EntitySetName"] | components["schemas"]["EntityGlow"] | components["schemas"]["EntityFreeze"] | components["schemas"]["EntityMoveTo"] | components["schemas"]["EntityStatus"] | components["schemas"]["EntityRemove"] | components["schemas"]["DropItem"] | components["schemas"]["SpawnParticle"] | components["schemas"]["PlaySound"]) | (components["schemas"]["Position"] | components["schemas"]["Teleport"] | components["schemas"]["Message"] | components["schemas"]["SetTime"] | components["schemas"]["SetWeather"] | components["schemas"]["Give"] | components["schemas"]["ClearInventory"] | components["schemas"]["GetInventory"] | components["schemas"]["GetXp"] | components["schemas"]["AddXp"] | components["schemas"]["Effect"] | components["schemas"]["ClearEffects"]);
             };
         };
         responses: {

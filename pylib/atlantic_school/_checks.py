@@ -74,6 +74,25 @@ def text(value: object, name: str) -> str:
     return value
 
 
+def flag(value: object, name: str) -> bool:
+    """Return the value if it is ``True`` or ``False``, such as ``on`` of ``glow``.
+
+    Args:
+        value: What the student passed.
+        name: Name of the argument, for the message.
+
+    Returns:
+        The boolean.
+
+    Raises:
+        WrongTypeError: Not a ``bool`` (code ``"invalid_argument"``, ``field`` set to ``name``).
+    """
+    if not isinstance(value, bool):
+        raise WrongTypeError(f"{name} must be True or False, not {type(value).__name__} {value!r}",
+                             code=INVALID_ARGUMENT, field=name)
+    return value
+
+
 def choice(value: object, name: str, allowed: Iterable[str]) -> str:
     """Return the value if it is one of the allowed texts, such as ``"rain"`` for the weather.
 

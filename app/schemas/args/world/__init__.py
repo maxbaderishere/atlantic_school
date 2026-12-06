@@ -7,14 +7,31 @@ plugin's action arguments (see plugin/README.md).
 from app.schemas.args.world.base import BaseWorldArg
 from app.schemas.args.world.blocks import FillArgs, GetBlockArgs, PlaceArgs
 from app.schemas.args.world.effects import MAX_PARTICLE_SPREAD, DropItemArgs, PlaySoundArgs, SpawnParticleArgs
-from app.schemas.args.world.entities import EntityArg, EntityPositionArgs, EntityTeleportArgs, SpawnEntityArgs
+from app.schemas.args.world.entities import (
+    EntityArg,
+    EntityFreezeArgs,
+    EntityGlowArgs,
+    EntityMoveToArgs,
+    EntityPositionArgs,
+    EntityRemoveArgs,
+    EntitySetNameArgs,
+    EntityStatusArgs,
+    EntityTeleportArgs,
+    SpawnEntityArgs,
+)
 
 __all__ = [
     "MAX_PARTICLE_SPREAD",
     "BaseWorldArg",
     "DropItemArgs",
     "EntityArg",
+    "EntityFreezeArgs",
+    "EntityGlowArgs",
+    "EntityMoveToArgs",
     "EntityPositionArgs",
+    "EntityRemoveArgs",
+    "EntitySetNameArgs",
+    "EntityStatusArgs",
     "EntityTeleportArgs",
     "FillArgs",
     "GetBlockArgs",

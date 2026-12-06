@@ -7,11 +7,27 @@ Coordinates are rounded down to whole blocks; an argument of the wrong type rais
 
 from dataclasses import dataclass
 
-from atlantic_school._checks import text, whole
+from atlantic_school._checks import flag, text, whole
 from atlantic_school._client import execute
+from atlantic_school.errors import EntityGoneError, NoPathError
 from atlantic_school.models import Model, Pos, PosUnpacked
+from atlantic_school.utils import wait as _wait
 
 __all__: list[str] = ["Entity", "spawn_entity"]
+
+_POLL_SECONDS = 0.5
+
+
+def _movement(entity: "Entity") -> str:
+    """Ask how the walk of an entity is going.
+
+    Args:
+        entity: The entity to ask about.
+
+    Returns:
+        ``"idle"``, ``"walking"``, ``"arrived"`` or ``"stuck"``; the last two are reported once.
+    """
+    return str(execute("world", "entity_status", {"uuid": entity.uuid})["movement"])
 
 
 # eq=False keeps str's == and hash, so an Entity still equals its UUID and works as a dict key
@@ -50,6 +66,83 @@ class Entity(str, Model):
             "z": whole(z, "z"),
         }
         execute("world", "entity_teleport", args)
+
+    def set_name(self, name: str | None) -> None:
+        """Give this entity a name that is always shown above it; ``None`` removes the name.
+
+        Args:
+            name: The new name, plain text; ``None`` for no name.
+        """
+        args: dict[str, str | None] = {"uuid": self.uuid, "name": None if name is None else text(name, "name")}
+        execute("world", "entity_set_name", args)
+
+    def glow(self, on: bool = True) -> None:
+        """Make this entity glow so it is easy to see; ``glow(False)`` turns it off.
+
+        Args:
+            on: ``True`` to glow, ``False`` to stop glowing.
+        """
+        execute("world", "entity_glow", {"uuid": self.uuid, "on": flag(on, "on")})
+
+    def freeze(self, on: bool = True) -> None:
+        """Make this entity stand still; ``freeze(False)`` lets it move again.
+
+        Args:
+            on: ``True`` to freeze, ``False`` to unfreeze.
+        """
+        execute("world", "entity_freeze", {"uuid": self.uuid, "on": flag(on, "on")})
+
+    def move_to(self, x: float, y: float, z: float, wait: bool = False) -> None:
+        """Send this entity walking to (x, y, z); with ``wait=True`` the program waits until it gets there.
+
+        Without ``wait`` the entity sets off and the program goes on at once. With ``wait=True`` the
+        program waits until the entity arrives.
+
+        Args:
+            x: X coordinate; rounded down to a whole block.
+            y: Y coordinate; rounded down to a whole block.
+            z: Z coordinate; rounded down to a whole block.
+            wait: ``True`` to wait until the entity has arrived.
+
+        Raises:
+            NoPathError: The entity cannot walk, there is no way to the place, or it got stuck on the way.
+        """
+        args: dict[str, int | str] = {
+            "uuid": self.uuid,
+            "x": whole(x, "x"),
+            "y": whole(y, "y"),
+            "z": whole(z, "z"),
+        }
+        wait_until_there = flag(wait, "wait")
+        execute("world", "entity_move_to", args)
+        while wait_until_there:
+            _wait(_POLL_SECONDS)
+            movement = _movement(self)
+            if movement == "stuck":
+                raise NoPathError("The entity got stuck on the way", code="entity_stuck", field=None)
+            if movement != "walking":
+                return
+
+    def remove(self) -> None:
+        """Remove this entity from the world.
+
+        Raises:
+            EntityGoneError: The entity is already gone.
+        """
+        execute("world", "entity_remove", {"uuid": self.uuid})
+
+    def is_alive(self) -> bool:
+        """Tell whether this entity is still there.
+
+        Returns:
+            ``False`` if the entity died, was removed or is far away (its chunk is not loaded),
+            ``True`` otherwise.
+        """
+        try:
+            _movement(self)
+        except EntityGoneError:
+            return False
+        return True
 
 
 def spawn_entity(x: float, y: float, z: float, entity: str,
