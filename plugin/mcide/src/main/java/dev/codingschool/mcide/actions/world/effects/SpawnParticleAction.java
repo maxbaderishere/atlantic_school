@@ -7,11 +7,10 @@ import dev.codingschool.mcide.actions.Args;
 import dev.codingschool.mcide.actions.Call;
 import dev.codingschool.mcide.protocol.ActionException;
 import dev.codingschool.mcide.protocol.ErrorCode;
+import dev.codingschool.mcide.rules.Ids;
 import dev.codingschool.mcide.tasks.Task;
 import dev.codingschool.mcide.workspace.BlockPos;
-import java.util.Locale;
 import org.bukkit.Location;
-import org.bukkit.NamespacedKey;
 import org.bukkit.Particle;
 import org.bukkit.Registry;
 import org.bukkit.World;
@@ -71,11 +70,7 @@ public final class SpawnParticleAction implements Action {
 
     /** Parses a particle id, {@code heart} or {@code minecraft:heart}; only particles without data. */
     public static Particle parse(String id) throws ActionException {
-        NamespacedKey key = NamespacedKey.fromString(id.strip().toLowerCase(Locale.ROOT));
-        Particle particle = key == null ? null : Registry.PARTICLE_TYPE.get(key);
-        if (particle == null) {
-            throw new ActionException(ErrorCode.UNKNOWN_PARTICLE, "Unknown particle '" + id + "'");
-        }
+        Particle particle = Ids.find(Registry.PARTICLE_TYPE, id, ErrorCode.UNKNOWN_PARTICLE, "particle");
         if (particle.getDataType() != Void.class) {
             throw new ActionException(ErrorCode.UNKNOWN_PARTICLE, "Particle '" + id + "' needs data and cannot be shown");
         }

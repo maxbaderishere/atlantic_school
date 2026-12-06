@@ -1,8 +1,8 @@
 package dev.codingschool.mcide;
 
+import dev.codingschool.mcide.rules.Ids;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Locale;
 import java.util.Set;
 import java.util.stream.Collectors;
 import org.bukkit.NamespacedKey;
@@ -110,7 +110,7 @@ public record McIdeConfig(
                 .map(String::strip)
                 .filter(id -> !id.isEmpty())
                 .map(id -> {
-                    NamespacedKey parsed = NamespacedKey.fromString(id.toLowerCase(Locale.ROOT));
+                    NamespacedKey parsed = Ids.key(id);
                     if (parsed == null) {
                         throw new IllegalArgumentException("'" + key + "' (" + env + "): bad id '" + id + "'");
                     }

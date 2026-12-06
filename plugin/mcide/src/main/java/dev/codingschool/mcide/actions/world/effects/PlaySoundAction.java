@@ -7,9 +7,9 @@ import dev.codingschool.mcide.actions.Args;
 import dev.codingschool.mcide.actions.Call;
 import dev.codingschool.mcide.protocol.ActionException;
 import dev.codingschool.mcide.protocol.ErrorCode;
+import dev.codingschool.mcide.rules.Ids;
 import dev.codingschool.mcide.tasks.Task;
 import dev.codingschool.mcide.workspace.BlockPos;
-import java.util.Locale;
 import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Registry;
@@ -66,10 +66,6 @@ public final class PlaySoundAction implements Action {
      * The answer names the sound by this key: it is the one the sound was found by.
      */
     public static NamespacedKey key(String id) throws ActionException {
-        NamespacedKey key = NamespacedKey.fromString(id.strip().toLowerCase(Locale.ROOT));
-        if (key == null || Registry.SOUNDS.get(key) == null) {
-            throw new ActionException(ErrorCode.UNKNOWN_SOUND, "Unknown sound '" + id + "'");
-        }
-        return key;
+        return Ids.keyOf(Registry.SOUNDS, id, ErrorCode.UNKNOWN_SOUND, "sound");
     }
 }

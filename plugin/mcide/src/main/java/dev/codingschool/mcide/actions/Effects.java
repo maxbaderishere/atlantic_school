@@ -2,7 +2,7 @@ package dev.codingschool.mcide.actions;
 
 import dev.codingschool.mcide.protocol.ActionException;
 import dev.codingschool.mcide.protocol.ErrorCode;
-import java.util.Locale;
+import dev.codingschool.mcide.rules.Ids;
 import java.util.Set;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Registry;
@@ -50,12 +50,7 @@ public final class Effects {
      * @throws ActionException {@code unknown_effect} if there is no such effect
      */
     public static PotionEffectType parse(String id) throws ActionException {
-        NamespacedKey key = NamespacedKey.fromString(id.strip().toLowerCase(Locale.ROOT));
-        PotionEffectType type = key == null ? null : Registry.EFFECT.get(key);
-        if (type == null) {
-            throw new ActionException(ErrorCode.UNKNOWN_EFFECT, "Unknown effect '" + id + "'");
-        }
-        return type;
+        return Ids.find(Registry.EFFECT, id, ErrorCode.UNKNOWN_EFFECT, "effect");
     }
 
     /** Reads {@code seconds}: from 1 to {@code MAX_EFFECT_SECONDS}. */

@@ -9,9 +9,9 @@ import dev.codingschool.mcide.actions.Texts;
 import dev.codingschool.mcide.actions.world.Blocks;
 import dev.codingschool.mcide.protocol.ActionException;
 import dev.codingschool.mcide.protocol.ErrorCode;
+import dev.codingschool.mcide.rules.Ids;
 import dev.codingschool.mcide.tasks.Task;
 import dev.codingschool.mcide.workspace.BlockPos;
-import java.util.Locale;
 import java.util.Optional;
 import java.util.Set;
 import net.kyori.adventure.text.Component;
@@ -102,10 +102,9 @@ public final class SpawnEntityAction implements Action {
 
     /** Parses an entity id: {@code pig} or {@code minecraft:pig}. */
     private EntityType parse(String id) throws ActionException {
-        NamespacedKey key = NamespacedKey.fromString(id.toLowerCase(Locale.ROOT));
-        EntityType type = key == null ? null : Registry.ENTITY_TYPE.get(key);
-        if (type == null || type == EntityType.UNKNOWN) {
-            throw new ActionException(ErrorCode.UNKNOWN_ENTITY, "Unknown entity '" + id + "'");
+        EntityType type = Ids.find(Registry.ENTITY_TYPE, id, ErrorCode.UNKNOWN_ENTITY, "entity");
+        if (type == EntityType.UNKNOWN) {
+            throw Ids.unknown(ErrorCode.UNKNOWN_ENTITY, "entity", id);
         }
         if (!type.isSpawnable() || !type.isAlive() || type == EntityType.PLAYER || forbidden.contains(type.getKey())) {
             throw new ActionException(ErrorCode.UNKNOWN_ENTITY, "Entity '" + id + "' cannot be spawned");

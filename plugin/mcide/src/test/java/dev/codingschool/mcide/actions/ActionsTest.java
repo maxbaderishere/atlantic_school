@@ -181,6 +181,14 @@ class ActionsTest {
     }
 
     @Test
+    void spawnEntityTakesAnIdWithSpacesAndCapitals() throws ActionException {
+        JsonObject result = run(new SpawnEntityAction(50, Set.of()),
+                call("{\"x\": 3, \"y\": 10, \"z\": 4, \"entity\": \" Pig \"}"));
+
+        assertEquals("minecraft:pig", result.get("entity").getAsString());
+    }
+
+    @Test
     void spawnEntityRefusesAnInvisibleName() {
         assertEquals(ErrorCode.BAD_REQUEST, failure(new SpawnEntityAction(50, Set.of()),
                 call("{\"x\": 3, \"y\": 10, \"z\": 4, \"entity\": \"pig\", \"name\": \"§c\"}")));
