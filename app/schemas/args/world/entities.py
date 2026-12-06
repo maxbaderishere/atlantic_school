@@ -93,6 +93,10 @@ class EntityMoveToArgs(EntityArg):
     z: int
 
 
+class EntityRemoveArgs(EntityArg):
+    """Arguments for removing an entity (``entity_remove``)."""
+
+
 class EntityStatusArgs(EntityArg):
     """Arguments for asking how an entity's walk is going (``entity_status``)."""
 

@@ -22,6 +22,7 @@ import dev.codingschool.mcide.actions.world.entities.EntityFreezeAction;
 import dev.codingschool.mcide.actions.world.entities.EntityGlowAction;
 import dev.codingschool.mcide.actions.world.entities.EntityMoveToAction;
 import dev.codingschool.mcide.actions.world.entities.EntityPositionAction;
+import dev.codingschool.mcide.actions.world.entities.EntityRemoveAction;
 import dev.codingschool.mcide.actions.world.entities.EntitySetNameAction;
 import dev.codingschool.mcide.actions.world.entities.EntityStatusAction;
 import dev.codingschool.mcide.actions.world.entities.EntityTeleportAction;
@@ -61,6 +62,7 @@ public final class ActionRegistry {
                 Map.entry("world.entity_freeze", new EntityFreezeAction()),
                 Map.entry("world.entity_move_to", new EntityMoveToAction(navigator)),
                 Map.entry("world.entity_status", new EntityStatusAction(navigator)),
+                Map.entry("world.entity_remove", new EntityRemoveAction()),
                 Map.entry("world.drop_item", new DropItemAction(items)),
                 Map.entry("world.spawn_particle", new SpawnParticleAction(config.maxParticles())),
                 Map.entry("world.play_sound", new PlaySoundAction()),

@@ -72,6 +72,9 @@ export const MC_DOCS: Readonly<Record<Locale, Record<string, NameDoc>>> = Object
         freeze: "Существо стоит на месте; freeze(False) снова отпускает его. Пиши так: pig.freeze()",
         move_to:
           "Отправляет существо идти к точке (x, y, z); с wait=True программа ждёт, пока оно дойдёт. Пиши так: pig.move_to(x, y, z, wait=True)",
+        remove: "Убирает существо из мира. Пиши так: pig.remove()",
+        is_alive:
+          "Говорит, есть ли ещё существо: False, если оно умерло, его убрали или оно далеко. Пиши так: if pig.is_alive():",
       },
     },
     Pos: {
@@ -314,6 +317,9 @@ export const MC_DOCS: Readonly<Record<Locale, Record<string, NameDoc>>> = Object
           "A criatura fica parada; freeze(False) deixa que ela se mova de novo. Escreva assim: pig.freeze()",
         move_to:
           "Manda a criatura andar até o ponto (x, y, z); com wait=True o programa espera ela chegar. Escreva assim: pig.move_to(x, y, z, wait=True)",
+        remove: "Tira a criatura do mundo. Escreva assim: pig.remove()",
+        is_alive:
+          "Diz se a criatura ainda está lá: False se ela morreu, foi removida ou está longe. Escreva assim: if pig.is_alive():",
       },
     },
     Pos: {

@@ -541,6 +541,47 @@
         "title": "EntityPositionArgs",
         "type": "object"
       },
+      "EntityRemove": {
+        "description": "Remove one of the caller's entities from the world.",
+        "properties": {
+          "args": {
+            "$ref": "#/components/schemas/EntityRemoveArgs"
+          },
+          "name": {
+            "const": "entity_remove",
+            "title": "Name",
+            "type": "string"
+          },
+          "type": {
+            "const": "world",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "name",
+          "args"
+        ],
+        "title": "EntityRemove",
+        "type": "object"
+      },
+      "EntityRemoveArgs": {
+        "additionalProperties": false,
+        "description": "Arguments for removing an entity (``entity_remove``).",
+        "properties": {
+          "uuid": {
+            "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+            "title": "Uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "uuid"
+        ],
+        "title": "EntityRemoveArgs",
+        "type": "object"
+      },
       "EntitySetName": {
         "description": "Name one of the caller's entities, or remove its name.",
         "properties": {
@@ -2486,6 +2527,17 @@
                     "type": "world"
                   }
                 },
+                "world.entity_remove": {
+                  "description": "Существо исчезает из мира. Повторный вызов — entity_gone.",
+                  "summary": "world.entity_remove: убрать своё существо",
+                  "value": {
+                    "args": {
+                      "uuid": "0b4e7d1c-3f2a-4c5e-9a8b-1d2e3f4a5b6c"
+                    },
+                    "name": "entity_remove",
+                    "type": "world"
+                  }
+                },
                 "world.entity_set_name": {
                   "description": "Имя видно над существом всегда. Без name (или с null) имя убирается.",
                   "summary": "world.entity_set_name: дать имя своему существу",
@@ -2684,6 +2736,7 @@
                         "entity_glow": "#/components/schemas/EntityGlow",
                         "entity_move_to": "#/components/schemas/EntityMoveTo",
                         "entity_position": "#/components/schemas/EntityPosition",
+                        "entity_remove": "#/components/schemas/EntityRemove",
                         "entity_set_name": "#/components/schemas/EntitySetName",
                         "entity_status": "#/components/schemas/EntityStatus",
                         "entity_teleport": "#/components/schemas/EntityTeleport",
@@ -2729,6 +2782,9 @@
                       },
                       {
                         "$ref": "#/components/schemas/EntityStatus"
+                      },
+                      {
+                        "$ref": "#/components/schemas/EntityRemove"
                       },
                       {
                         "$ref": "#/components/schemas/DropItem"

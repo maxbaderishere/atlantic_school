@@ -471,6 +471,35 @@ def test_move_to_refuses_a_wrong_wait_before_sending(mc: types.ModuleType) -> No
     assert FakeXhr.sent == []
 
 
+def test_an_entity_is_removed(mc: types.ModuleType) -> None:
+    FakeXhr.script = [("/api/execute", 200, ok({}), {})]
+
+    assert mc.Entity(UUID).remove() is None
+    assert [json.loads(sent["body"]) for sent in FakeXhr.sent] == [
+        {"type": "world", "name": "entity_remove", "args": {"uuid": UUID}}]
+
+
+def test_an_entity_that_is_there_is_alive(mc: types.ModuleType) -> None:
+    FakeXhr.script = [status("idle")]
+
+    assert mc.Entity(UUID).is_alive() is True
+    assert [json.loads(sent["body"]) for sent in FakeXhr.sent] == [
+        {"type": "world", "name": "entity_status", "args": {"uuid": UUID}}]
+
+
+def test_an_entity_that_is_gone_is_not_alive(mc: types.ModuleType) -> None:
+    FakeXhr.script = [("/api/execute", 404, {"ok": False, "error": "Gone", "data": {"code": "entity_gone"}}, {})]
+
+    assert mc.Entity(UUID).is_alive() is False
+
+
+def test_is_alive_lets_other_errors_through(mc: types.ModuleType) -> None:
+    FakeXhr.script = [("/api/execute", 403, {"ok": False, "error": "Not yours", "data": {"code": "not_your_entity"}}, {})]
+
+    with pytest.raises(mc.errors.NotYourEntityError):
+        mc.Entity(UUID).is_alive()
+
+
 @pytest.mark.parametrize("call", ["glow('yes')", "freeze(1)", "set_name(5)"])
 def test_an_entity_refuses_a_wrong_type_before_sending(mc: types.ModuleType, call: str) -> None:
     pig = mc.Entity("0b4e7d1c-3f2a-4c5e-9a8b-1d2e3f4a5b6c")

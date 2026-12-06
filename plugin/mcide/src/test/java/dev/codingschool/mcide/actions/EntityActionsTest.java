@@ -13,6 +13,7 @@ import dev.codingschool.mcide.actions.world.entities.EntityFreezeAction;
 import dev.codingschool.mcide.actions.world.entities.EntityGlowAction;
 import dev.codingschool.mcide.actions.world.entities.EntityMoveToAction;
 import dev.codingschool.mcide.actions.world.entities.EntityPositionAction;
+import dev.codingschool.mcide.actions.world.entities.EntityRemoveAction;
 import dev.codingschool.mcide.actions.world.entities.EntitySetNameAction;
 import dev.codingschool.mcide.actions.world.entities.EntityStatusAction;
 import dev.codingschool.mcide.actions.world.entities.EntityTeleportAction;
@@ -405,5 +406,28 @@ class EntityActionsTest {
                 () -> run(new EntityStatusAction(new FakeNavigator()), owned(uuidOf(pig), "8")));
 
         assertEquals(ErrorCode.NOT_YOUR_ENTITY, error.code());
+    }
+
+    @Test
+    void removeTakesTheEntityOutOfTheWorld() throws ActionException {
+        Entity pig = spawnAs("7");
+
+        assertEquals(0, run(new EntityRemoveAction(), owned(uuidOf(pig), "7")).size());
+
+        assertFalse(pig.isValid());
+        ActionException again = assertThrows(ActionException.class,
+                () -> run(new EntityRemoveAction(), owned(uuidOf(pig), "7")));
+        assertEquals(ErrorCode.ENTITY_GONE, again.code());
+    }
+
+    @Test
+    void removeRefusesAnEntityOfSomeoneElse() throws ActionException {
+        Entity pig = spawnAs("7");
+
+        ActionException error = assertThrows(ActionException.class,
+                () -> run(new EntityRemoveAction(), owned(uuidOf(pig), "8")));
+
+        assertEquals(ErrorCode.NOT_YOUR_ENTITY, error.code());
+        assertTrue(pig.isValid());
     }
 }

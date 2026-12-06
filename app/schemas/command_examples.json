@@ -66,6 +66,11 @@
     "description": "movement: walking (идёт), arrived (дошло), stuck (остановилось не дойдя), idle (цели нет). Дошло и застряло сообщаются один раз.",
     "value": {"type": "world", "name": "entity_status", "args": {"uuid": "0b4e7d1c-3f2a-4c5e-9a8b-1d2e3f4a5b6c"}}
   },
+  "world.entity_remove": {
+    "summary": "world.entity_remove: убрать своё существо",
+    "description": "Существо исчезает из мира. Повторный вызов — entity_gone.",
+    "value": {"type": "world", "name": "entity_remove", "args": {"uuid": "0b4e7d1c-3f2a-4c5e-9a8b-1d2e3f4a5b6c"}}
+  },
   "world.drop_item": {
     "summary": "world.drop_item: выбросить предметы",
     "description": "Предметы ложатся в центр блока и не разлетаются. count от 1 до MAX_ITEM_COUNT (64). Запрещённые предметы — как у player.give: forbidden_item.",

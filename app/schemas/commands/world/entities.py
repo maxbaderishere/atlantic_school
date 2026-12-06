@@ -7,6 +7,7 @@ from app.schemas.args.world import (
     EntityGlowArgs,
     EntityMoveToArgs,
     EntityPositionArgs,
+    EntityRemoveArgs,
     EntitySetNameArgs,
     EntityStatusArgs,
     EntityTeleportArgs,
@@ -64,6 +65,13 @@ class EntityMoveTo(BaseWorldCommand):
     args: EntityMoveToArgs
 
 
+class EntityRemove(BaseWorldCommand):
+    """Remove one of the caller's entities from the world."""
+
+    name: Literal["entity_remove"]
+    args: EntityRemoveArgs
+
+
 class EntityStatus(BaseWorldCommand):
     """Tell how the walk of one of the caller's entities is going."""
 
@@ -73,5 +81,6 @@ class EntityStatus(BaseWorldCommand):
 
 ENTITY_COMMANDS: tuple[type[BaseWorldCommand], ...] = (
     SpawnEntity, EntityPosition, EntityTeleport, EntitySetName, EntityGlow, EntityFreeze, EntityMoveTo, EntityStatus,
+    EntityRemove,
 )
 """Entity commands: a new command of the area is added here."""

@@ -9,7 +9,7 @@ from dataclasses import dataclass
 
 from atlantic_school._checks import flag, text, whole
 from atlantic_school._client import execute
-from atlantic_school.errors import NoPathError
+from atlantic_school.errors import EntityGoneError, NoPathError
 from atlantic_school.models import Model, Pos, PosUnpacked
 from atlantic_school.utils import wait as _wait
 
@@ -122,6 +122,27 @@ class Entity(str, Model):
                 raise NoPathError("The entity got stuck on the way", code="entity_stuck", field=None)
             if movement != "walking":
                 return
+
+    def remove(self) -> None:
+        """Remove this entity from the world.
+
+        Raises:
+            EntityGoneError: The entity is already gone.
+        """
+        execute("world", "entity_remove", {"uuid": self.uuid})
+
+    def is_alive(self) -> bool:
+        """Tell whether this entity is still there.
+
+        Returns:
+            ``False`` if the entity died, was removed or is far away (its chunk is not loaded),
+            ``True`` otherwise.
+        """
+        try:
+            _movement(self)
+        except EntityGoneError:
+            return False
+        return True
 
 
 def spawn_entity(x: float, y: float, z: float, entity: str,
