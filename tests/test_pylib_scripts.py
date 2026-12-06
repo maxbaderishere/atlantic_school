@@ -146,6 +146,66 @@ def test_a_pause_that_is_not_a_number_names_its_argument(scripts: types.ModuleTy
     assert (error.value.code, error.value.field) == ("not_a_number", "seconds")
 
 
+def test_walk_to_waits_without_holding_up_other_scripts(
+    scripts: types.ModuleType, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    clock = scripts.clock
+    log: list[tuple[str, float]] = []
+    movements = iter(["walking", "arrived"])
+
+    class FakeEntity:
+        def move_to(self, x: float, y: float, z: float, wait: bool = False) -> None:
+            log.append((f"move_to {x} {y} {z} wait={wait}", clock.now))
+
+    def fake_movement(entity: object) -> str:
+        movement = next(movements)
+        log.append((movement, clock.now))
+        return movement
+
+    monkeypatch.setattr(scripts, "_movement", fake_movement)
+
+    def walker() -> scripts.Script:  # type: ignore[name-defined]
+        yield from scripts.walk_to(FakeEntity(), 1, 2, 3)  # type: ignore[arg-type]
+        log.append(("walker ends", clock.now))
+
+    def other() -> scripts.Script:  # type: ignore[name-defined]
+        for n in range(3):
+            log.append((f"other {n}", clock.now))
+            yield
+
+    scripts.run_scripts([walker, other])
+
+    assert log == [
+        ("move_to 1 2 3 wait=False", 100.0),
+        ("other 0", 100.0),
+        ("other 1", 100.0),
+        ("other 2", 100.0),
+        ("walking", 100.5),
+        ("arrived", 101.0),
+        ("walker ends", 101.0),
+    ]
+
+
+def test_walk_to_raises_when_the_entity_gets_stuck(
+    scripts: types.ModuleType, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from atlantic_school.errors import NoPathError
+
+    class FakeEntity:
+        def move_to(self, x: float, y: float, z: float, wait: bool = False) -> None:
+            pass
+
+    monkeypatch.setattr(scripts, "_movement", lambda entity: "stuck")
+
+    def walker() -> scripts.Script:  # type: ignore[name-defined]
+        yield from scripts.walk_to(FakeEntity(), 0, 0, 0)  # type: ignore[arg-type]
+
+    with pytest.raises(NoPathError) as error:
+        scripts.run_scripts([walker])
+
+    assert error.value.code == "entity_stuck"
+
+
 def test_an_error_in_one_script_stops_them_all(scripts: types.ModuleType) -> None:
     log: list[str] = []
 

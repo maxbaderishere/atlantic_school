@@ -5,7 +5,7 @@
 // left out (the page also greys them out). The scripts run side by side, as in Scratch:
 //
 //     from atlantic_school import *
-//     from atlantic_school._scripts import pause, run_scripts
+//     from atlantic_school._scripts import pause, run_scripts, walk_to
 //
 //     def script():
 //         global счёт
@@ -44,10 +44,10 @@ const VARIABLE_DEFINITIONS = "variables";
 const INDENT = "    ";
 
 /** Names the program uses besides `mc`'s functions: students' variables never take them. */
-const RUNTIME_NAMES = ["pause", "run_scripts", "mc", "atlantic_school"];
+const RUNTIME_NAMES = ["pause", "run_scripts", "walk_to", "mc", "atlantic_school"];
 /** The worker's prelude imports only `mc`: block generators call its names bare, so import them. */
 const RUNTIME_IMPORT =
-  "from atlantic_school import *\nfrom atlantic_school._scripts import pause, run_scripts";
+  "from atlantic_school import *\nfrom atlantic_school._scripts import pause, run_scripts, walk_to";
 const SCRIPT_NAME = "script";
 /** Blockly's Names.NameType.PROCEDURE: script names do not clash with variables. */
 const PROCEDURE = "PROCEDURE";

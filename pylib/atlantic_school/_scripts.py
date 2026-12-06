@@ -14,12 +14,16 @@ import time
 from collections.abc import Callable, Generator, Iterable
 
 from atlantic_school._checks import number
+from atlantic_school.errors import NoPathError
 from atlantic_school.utils import wait
+from atlantic_school.world.entities import Entity, _movement
 
 __all__: list[str] = []
 
 Script = Generator[float | None, None, None]
 """A running script: yields None when it has done a step, or the time it waits until."""
+
+_WALK_POLL_SECONDS = 0.5
 
 _clock: Callable[[], float] = time.monotonic
 _sleep: Callable[[float], None] = wait
@@ -40,6 +44,36 @@ def pause(seconds: object) -> Generator[float, None, None]:
     deadline = _clock() + number(seconds, "seconds")
     while _clock() < deadline:
         yield deadline
+
+
+def walk_to(entity: Entity, x: object, y: object, z: object) -> Script:
+    """Send an entity walking and wait until it gets there, while the other scripts go on.
+
+    For the "walk to and wait" block. It is not ``entity.move_to(..., wait=True)``: that waits
+    with the blocking ``mc.wait`` and would hold up every script, while this one pauses
+    with ``yield from pause`` and lets the others run.
+
+    Args:
+        entity: The entity to send.
+        x: X coordinate; rounded down to a whole block.
+        y: Y coordinate; rounded down to a whole block.
+        z: Z coordinate; rounded down to a whole block.
+
+    Yields:
+        The same values as ``pause``, until the entity has arrived.
+
+    Raises:
+        NoPathError: The entity cannot walk, there is no way to the place (code ``"no_path"``),
+            or it got stuck on the way (code ``"entity_stuck"``).
+    """
+    entity.move_to(x, y, z)  # type: ignore[arg-type]
+    while True:
+        yield from pause(_WALK_POLL_SECONDS)
+        movement = _movement(entity)
+        if movement == "stuck":
+            raise NoPathError("The entity got stuck on the way", code="entity_stuck", field=None)
+        if movement != "walking":
+            return
 
 
 def run_scripts(scripts: Iterable[Callable[[], Script]]) -> None:

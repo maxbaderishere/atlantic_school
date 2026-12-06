@@ -38,6 +38,8 @@ export { default as sound } from "./world/sound.ts";
 
 export { default as entity } from "./entities/entity.ts";
 export { default as spawnEntity } from "./entities/spawn-entity.ts";
+export { default as entityMoveTo } from "./entities/entity-move-to.ts";
+export { default as entityWalkTo } from "./entities/entity-walk-to.ts";
 
 export { default as message } from "./other/message.ts";
 

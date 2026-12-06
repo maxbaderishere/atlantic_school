@@ -38,6 +38,8 @@ export { default as sound } from "./world/sound.js";
 
 export { default as entity } from "./entities/entity.js";
 export { default as spawnEntity } from "./entities/spawn-entity.js";
+export { default as entityMoveTo } from "./entities/entity-move-to.js";
+export { default as entityWalkTo } from "./entities/entity-walk-to.js";
 
 export { default as message } from "./other/message.js";
 

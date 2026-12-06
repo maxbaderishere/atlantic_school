@@ -45,7 +45,7 @@ function mcNames() {
     }
     // Methods of the public classes: `Entity.move_to` for `def move_to(self` inside `class Entity`
     const source = readFileSync(path.join(dir, file), "utf-8");
-    for (const [, cls, body] of source.matchAll(/^class (\w+)\b[^\n]*:\r?\n((?:(?:[ \t]+[^\n]*)?\n)*)/gm)) {
+    for (const [, cls, body] of source.matchAll(/^class (\w+)\b[^\n]*:\r?\n((?:(?:[ \t]+[^\n]*|\r)?\n)*)/gm)) {
       for (const [, method] of body.matchAll(/^[ \t]+def (\w+)\(self/gm)) {
         names.add(`${cls}.${method}`);
       }

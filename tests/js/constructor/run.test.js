@@ -221,6 +221,50 @@ describe("programs from blocks send the right commands", { skip: SKIP }, () => {
     assert.match(code, /существо = spawn_entity\(5\.5, 64, -3, "pig"\)/);
   });
 
+  test("walk to and wait: the walk starts, the status is asked, no wait=True in the code", () => {
+    const spawn = {
+      type: "mc_spawn_entity",
+      inputs: { ENTITY: shadowEntity("pig"), X: shadowNumber(0), Y: shadowNumber(64), Z: shadowNumber(0) },
+    };
+    const walk = (type) => ({
+      type,
+      inputs: { ENTITY: variable("существо"), X: shadowNumber(5.5), Y: shadowNumber(64), Z: shadowNumber(-3) },
+    });
+    const { requests, error, code } = runBlocks([spawn, walk("mc_entity_move_to"), walk("mc_entity_walk_to")], {
+      "world.spawn_entity": { data: { uuid: "123e4567-e89b-42d3-a456-426614174000" } },
+      "world.entity_status": { data: { movement: "arrived" } },
+    });
+
+    assert.equal(error, null);
+    assert.deepEqual(requests.map((request) => request.name), [
+      "spawn_entity", "entity_move_to", "entity_move_to", "entity_status",
+    ]);
+    assert.deepEqual(requests[2].args, { uuid: "123e4567-e89b-42d3-a456-426614174000", x: 5, y: 64, z: -3 });
+    assert.match(code, /существо\.move_to\(5\.5, 64, -3\)/);
+    assert.match(code, /yield from walk_to\(существо, 5\.5, 64, -3\)/);
+    assert.doesNotMatch(code, /wait=True/);
+  });
+
+  test("walk to and wait: a stuck entity is an entity_stuck error at that block", () => {
+    const result = runBlocks([
+      {
+        type: "mc_spawn_entity",
+        inputs: { ENTITY: shadowEntity("pig"), X: shadowNumber(0), Y: shadowNumber(64), Z: shadowNumber(0) },
+      },
+      {
+        type: "mc_entity_walk_to",
+        id: "walk",
+        inputs: { ENTITY: variable("существо"), X: shadowNumber(5), Y: shadowNumber(64), Z: shadowNumber(5) },
+      },
+    ], {
+      "world.spawn_entity": { data: { uuid: "123e4567-e89b-42d3-a456-426614174000" } },
+      "world.entity_status": { data: { movement: "stuck" } },
+    });
+
+    assert.equal(result.error.code, "entity_stuck");
+    assert.equal(result.blockId, "walk");
+  });
+
   test("a sound with a pitch, then an unknown one explained at its block", () => {
     const sound = (id, blockId) => ({
       type: "mc_play_sound",
