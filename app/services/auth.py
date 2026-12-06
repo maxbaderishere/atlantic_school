@@ -168,7 +168,7 @@ class AuthService:
 
     async def _issue(self, user: UserModel, family: str) -> TokenPair:
         """Create an access token and store a new refresh token of the family."""
-        principal = User(id=str(user.id), nick=user.mc_nick)
+        principal = User(id=str(user.id), nick=user.mc_nick, public_id=str(user.public_id))
         access_lifetime = timedelta(minutes=self._settings.access_token_minutes)
         refresh_lifetime = timedelta(days=self._settings.refresh_token_days)
 

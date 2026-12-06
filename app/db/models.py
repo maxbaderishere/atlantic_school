@@ -1,9 +1,10 @@
 """Tables of the school database."""
 
+import uuid
 from datetime import datetime
 from typing import Any
 
-from sqlalchemy import JSON, DateTime, ForeignKey, String, UniqueConstraint, func
+from sqlalchemy import JSON, DateTime, ForeignKey, String, UniqueConstraint, Uuid, func
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -15,6 +16,9 @@ class UserModel(Base):
 
     Attributes:
         id: Primary key; the ``sub`` of the user's access tokens.
+        public_id: Random id the Minecraft side knows the user by: the plugin's
+            queues and the owners of the user's entities. Unlike ``id`` it does
+            not reveal the order of sign-ups, and it never changes.
         username: Login, stored in lower case.
         password_hash: Argon2 hash of the password.
         mc_nick: Minecraft nick; player commands act on this player.
@@ -25,6 +29,7 @@ class UserModel(Base):
     __tablename__ = "users"
 
     id: Mapped[int] = mapped_column(primary_key=True)
+    public_id: Mapped[uuid.UUID] = mapped_column(Uuid, unique=True, default=uuid.uuid4)
     username: Mapped[str] = mapped_column(String(32), unique=True)
     password_hash: Mapped[str] = mapped_column(String(255))
     mc_nick: Mapped[str] = mapped_column(String(16), unique=True)

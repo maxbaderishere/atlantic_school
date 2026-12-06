@@ -58,8 +58,8 @@ class McClient:
         Args:
             action: Action name, for example ``world.get_block``.
             args: Action arguments.
-            owner: Id of the user the action runs for: the plugin keeps a
-                queue per owner and serves the queues round robin.
+            owner: Public id of the user the action runs for: the plugin keeps
+                a queue per owner and serves the queues round robin.
             player: Minecraft nick of that user: the plugin marks the blocks
                 their code places as theirs.
 

@@ -9,7 +9,7 @@ from httpx import AsyncClient
 
 from app.auth.tokens import TokenService, User
 from src.exceptions import PluginActionError, PluginConnectionError
-from tests.conftest import QUEUE_SIZE, FakePlugin
+from tests.conftest import QUEUE_SIZE, STEVE_PUBLIC_ID, FakePlugin
 
 PLACE = {"type": "world", "name": "place", "args": {"x": 1, "y": 64, "z": -2, "block": "stone"}}
 POSITION = {"type": "player", "name": "position", "args": {}}
@@ -69,7 +69,7 @@ async def test_runs_a_world_command_for_the_caller(
     assert response.status_code == 200
     assert response.json() == {"ok": True, "data": {"changed": True}, "error": None}
     # Unset optional arguments are left out; world has a default
-    assert plugin.calls == [("world.place", {"world": "world", "x": 1, "y": 64, "z": -2, "block": "stone"}, "7")]
+    assert plugin.calls == [("world.place", {"world": "world", "x": 1, "y": 64, "z": -2, "block": "stone"}, STEVE_PUBLIC_ID)]
     # The plugin marks the blocks the caller's code places as the caller's
     assert plugin.players == ["Steve"]
 
@@ -85,8 +85,8 @@ async def test_player_commands_act_on_the_callers_own_player(
     )
 
     assert plugin.calls == [
-        ("player.position", {"player": "Steve"}, "7"),
-        ("player.teleport", {"x": 1, "y": 2, "z": 3, "player": "Steve"}, "7"),
+        ("player.position", {"player": "Steve"}, STEVE_PUBLIC_ID),
+        ("player.teleport", {"x": 1, "y": 2, "z": 3, "player": "Steve"}, STEVE_PUBLIC_ID),
     ]
 
 
@@ -97,8 +97,8 @@ async def test_set_time_without_time_sends_no_time(
         await client.post("/api/execute", json={"type": "player", "name": "set_time", "args": args}, headers=auth)
 
     assert plugin.calls == [
-        ("player.set_time", {"time": 18000, "player": "Steve"}, "7"),
-        ("player.set_time", {"player": "Steve"}, "7"),
+        ("player.set_time", {"time": 18000, "player": "Steve"}, STEVE_PUBLIC_ID),
+        ("player.set_time", {"player": "Steve"}, STEVE_PUBLIC_ID),
     ]
 
 
@@ -216,7 +216,7 @@ async def test_the_queue_limit_is_per_user(
     client: AsyncClient, tokens: TokenService, plugin: FakePlugin, redis: FakeRedis,
 ) -> None:
     await redis.zadd("mcide:queue:7", {f"busy-{i}": time.time() for i in range(QUEUE_SIZE)})
-    other = tokens.issue(User(id="8", nick="Alex"), timedelta(hours=1))
+    other = tokens.issue(User(id="8", nick="Alex", public_id="9a3c5e7f-1b2d-4f60-8e4a-6c8b0d2f4e61"), timedelta(hours=1))
 
     response = await client.post("/api/execute", json=PLACE, headers={"Authorization": f"Bearer {other}"})
 

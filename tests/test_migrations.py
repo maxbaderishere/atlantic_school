@@ -7,7 +7,7 @@ from alembic import command
 from alembic.autogenerate import compare_metadata
 from alembic.config import Config
 from alembic.migration import MigrationContext
-from sqlalchemy import create_engine, inspect
+from sqlalchemy import create_engine, inspect, text
 
 from app.db.base import Base
 
@@ -47,3 +47,27 @@ def test_downgrade_removes_everything(alembic_config: tuple[Config, str]) -> Non
         assert set(inspect(engine).get_table_names()) == {"alembic_version"}
     finally:
         engine.dispose()
+
+
+def test_users_from_before_public_ids_get_their_own(alembic_config: tuple[Config, str]) -> None:
+    config, sync_url = alembic_config
+    command.upgrade(config, "6cd648f96eec")
+    engine = create_engine(sync_url)
+    try:
+        with engine.begin() as connection:
+            for name, nick in (("maks", "Steve"), ("alex", "Alex")):
+                connection.execute(
+                    text("INSERT INTO users (username, password_hash, mc_nick, is_active) VALUES (:u, 'x', :n, 1)"),
+                    {"u": name, "n": nick},
+                )
+
+        command.upgrade(config, "head")
+
+        with engine.connect() as connection:
+            public_ids = connection.execute(text("SELECT public_id FROM users")).scalars().all()
+    finally:
+        engine.dispose()
+
+    assert len(public_ids) == 2
+    assert None not in public_ids
+    assert public_ids[0] != public_ids[1]

@@ -20,7 +20,7 @@
 ```
 IDE: Pyodide-воркер ──sync XHR + Bearer JWT──▶ POST /api/execute ──▶ проверка токена ──▶ слот в очереди (Redis)
   ──▶ CommandDispatcher ──▶ WorldService/PlayerService (player = ник из токена)
-  ──▶ McClient (WebSocket, owner = id пользователя) ──▶ McIde: RequestHandler ──▶ очередь владельца
+  ──▶ McClient (WebSocket, owner = публичный id пользователя) ──▶ McIde: RequestHandler ──▶ очередь владельца
   ──▶ TaskScheduler: round robin, бюджет блоков на тик ──▶ Action.start → Task.step в главном потоке
 ```
 
@@ -105,7 +105,7 @@ cd web && npm run gen                       # после правки API: opena
 
 - Код, комментарии, docstring-и (Google style) и сообщения коммитов — на английском. Документация в `docs/` и `plugin/README.md` — на русском.
 - **Плагины.** McIde — код учеников в мире, Classroom — правила школы. Classroom зависит от McIde и общается с ним только через интерфейсы `plugin/api` в `ServicesManager`, не через классы McIde; McIde о Classroom не знает.
-- **Кто вызывает.** Каждая команда выполняется от имени пользователя из JWT. Player-команды не принимают `player` от клиента: `PlayerService` подставляет ник из токена. В плагин запрос уходит с `owner` = id пользователя.
+- **Кто вызывает.** Каждая команда выполняется от имени пользователя из JWT. Player-команды не принимают `player` от клиента: `PlayerService` подставляет ник из токена. В плагин запрос уходит с `owner` = `public_id` пользователя (случайный UUID из `users`, claim `pid` в access JWT): порядковый `users.id` в мир не попадает.
 - **Новая команда:**
   1. Плагин: класс `Action` в `plugin/mcide/.../actions/<type>/`. Его `start(Args)` возвращает `Task`: `Task.instant(...)` или свой многошаговый `Task`. Зарегистрировать в `ActionRegistry.defaults()` под `"<type>.<name>"`.
   2. API: `<Name>Args` в `app/schemas/args/<type>.py` и команда с `name: Literal["<name>"]` в `app/schemas/commands/<type>.py`, плюс в union в `__init__.py`.
