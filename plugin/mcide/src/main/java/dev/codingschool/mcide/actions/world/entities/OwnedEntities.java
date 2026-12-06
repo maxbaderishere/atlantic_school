@@ -22,7 +22,7 @@ public final class OwnedEntities {
     public static final NamespacedKey OWNER = new NamespacedKey("mcide", "owner");
 
     /** Persistent data key holding the target a walking entity goes to, as {@code "x,y,z"}. */
-    static final NamespacedKey TARGET = new NamespacedKey("mcide", "target");
+    public static final NamespacedKey TARGET = new NamespacedKey("mcide", "target");
 
     private OwnedEntities() {
     }

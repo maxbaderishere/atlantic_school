@@ -5,8 +5,10 @@ from typing import Literal
 from app.schemas.args.world import (
     EntityFreezeArgs,
     EntityGlowArgs,
+    EntityMoveToArgs,
     EntityPositionArgs,
     EntitySetNameArgs,
+    EntityStatusArgs,
     EntityTeleportArgs,
     SpawnEntityArgs,
 )
@@ -55,7 +57,21 @@ class EntityFreeze(BaseWorldCommand):
     args: EntityFreezeArgs
 
 
+class EntityMoveTo(BaseWorldCommand):
+    """Send one of the caller's entities walking to a block; answers at once, no path is no_path."""
+
+    name: Literal["entity_move_to"]
+    args: EntityMoveToArgs
+
+
+class EntityStatus(BaseWorldCommand):
+    """Tell how the walk of one of the caller's entities is going."""
+
+    name: Literal["entity_status"]
+    args: EntityStatusArgs
+
+
 ENTITY_COMMANDS: tuple[type[BaseWorldCommand], ...] = (
-    SpawnEntity, EntityPosition, EntityTeleport, EntitySetName, EntityGlow, EntityFreeze,
+    SpawnEntity, EntityPosition, EntityTeleport, EntitySetName, EntityGlow, EntityFreeze, EntityMoveTo, EntityStatus,
 )
 """Entity commands: a new command of the area is added here."""

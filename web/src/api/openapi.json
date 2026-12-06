@@ -444,6 +444,62 @@
         "title": "EntityGlowArgs",
         "type": "object"
       },
+      "EntityMoveTo": {
+        "description": "Send one of the caller's entities walking to a block; answers at once, no path is no_path.",
+        "properties": {
+          "args": {
+            "$ref": "#/components/schemas/EntityMoveToArgs"
+          },
+          "name": {
+            "const": "entity_move_to",
+            "title": "Name",
+            "type": "string"
+          },
+          "type": {
+            "const": "world",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "name",
+          "args"
+        ],
+        "title": "EntityMoveTo",
+        "type": "object"
+      },
+      "EntityMoveToArgs": {
+        "additionalProperties": false,
+        "description": "Arguments for sending an entity walking (``entity_move_to``).\n\nAttributes:\n    x: X coordinate of the block to walk to.\n    y: Y coordinate of the block to walk to.\n    z: Z coordinate of the block to walk to.",
+        "properties": {
+          "uuid": {
+            "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+            "title": "Uuid",
+            "type": "string"
+          },
+          "x": {
+            "title": "X",
+            "type": "integer"
+          },
+          "y": {
+            "title": "Y",
+            "type": "integer"
+          },
+          "z": {
+            "title": "Z",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "uuid",
+          "x",
+          "y",
+          "z"
+        ],
+        "title": "EntityMoveToArgs",
+        "type": "object"
+      },
       "EntityPosition": {
         "description": "Read where one of the caller's entities is.",
         "properties": {
@@ -537,6 +593,47 @@
           "uuid"
         ],
         "title": "EntitySetNameArgs",
+        "type": "object"
+      },
+      "EntityStatus": {
+        "description": "Tell how the walk of one of the caller's entities is going.",
+        "properties": {
+          "args": {
+            "$ref": "#/components/schemas/EntityStatusArgs"
+          },
+          "name": {
+            "const": "entity_status",
+            "title": "Name",
+            "type": "string"
+          },
+          "type": {
+            "const": "world",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "name",
+          "args"
+        ],
+        "title": "EntityStatus",
+        "type": "object"
+      },
+      "EntityStatusArgs": {
+        "additionalProperties": false,
+        "description": "Arguments for asking how an entity's walk is going (``entity_status``).",
+        "properties": {
+          "uuid": {
+            "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+            "title": "Uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "uuid"
+        ],
+        "title": "EntityStatusArgs",
         "type": "object"
       },
       "EntityTeleport": {
@@ -2364,6 +2461,20 @@
                     "type": "world"
                   }
                 },
+                "world.entity_move_to": {
+                  "description": "Существо идёт к центру блока, ответ приходит сразу. Пути нет или существо не ходит — no_path.",
+                  "summary": "world.entity_move_to: отправить своё существо к блоку",
+                  "value": {
+                    "args": {
+                      "uuid": "0b4e7d1c-3f2a-4c5e-9a8b-1d2e3f4a5b6c",
+                      "x": 4,
+                      "y": -60,
+                      "z": 4
+                    },
+                    "name": "entity_move_to",
+                    "type": "world"
+                  }
+                },
                 "world.entity_position": {
                   "description": "uuid возвращает world.spawn_entity. Чужое существо — not_your_entity, исчезнувшее — entity_gone.",
                   "summary": "world.entity_position: где стоит своё существо",
@@ -2384,6 +2495,17 @@
                       "uuid": "0b4e7d1c-3f2a-4c5e-9a8b-1d2e3f4a5b6c"
                     },
                     "name": "entity_set_name",
+                    "type": "world"
+                  }
+                },
+                "world.entity_status": {
+                  "description": "movement: walking (идёт), arrived (дошло), stuck (остановилось не дойдя), idle (цели нет). Дошло и застряло сообщаются один раз.",
+                  "summary": "world.entity_status: как идёт путь существа",
+                  "value": {
+                    "args": {
+                      "uuid": "0b4e7d1c-3f2a-4c5e-9a8b-1d2e3f4a5b6c"
+                    },
+                    "name": "entity_status",
                     "type": "world"
                   }
                 },
@@ -2560,8 +2682,10 @@
                         "drop_item": "#/components/schemas/DropItem",
                         "entity_freeze": "#/components/schemas/EntityFreeze",
                         "entity_glow": "#/components/schemas/EntityGlow",
+                        "entity_move_to": "#/components/schemas/EntityMoveTo",
                         "entity_position": "#/components/schemas/EntityPosition",
                         "entity_set_name": "#/components/schemas/EntitySetName",
+                        "entity_status": "#/components/schemas/EntityStatus",
                         "entity_teleport": "#/components/schemas/EntityTeleport",
                         "fill": "#/components/schemas/Fill",
                         "get_block": "#/components/schemas/GetBlock",
@@ -2599,6 +2723,12 @@
                       },
                       {
                         "$ref": "#/components/schemas/EntityFreeze"
+                      },
+                      {
+                        "$ref": "#/components/schemas/EntityMoveTo"
+                      },
+                      {
+                        "$ref": "#/components/schemas/EntityStatus"
                       },
                       {
                         "$ref": "#/components/schemas/DropItem"

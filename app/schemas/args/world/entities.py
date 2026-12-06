@@ -79,6 +79,24 @@ class EntityFreezeArgs(EntityArg):
     on: bool = True
 
 
+class EntityMoveToArgs(EntityArg):
+    """Arguments for sending an entity walking (``entity_move_to``).
+
+    Attributes:
+        x: X coordinate of the block to walk to.
+        y: Y coordinate of the block to walk to.
+        z: Z coordinate of the block to walk to.
+    """
+
+    x: int
+    y: int
+    z: int
+
+
+class EntityStatusArgs(EntityArg):
+    """Arguments for asking how an entity's walk is going (``entity_status``)."""
+
+
 class EntityTeleportArgs(EntityArg):
     """Arguments for moving an entity (``entity_teleport``).
 

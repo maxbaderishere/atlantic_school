@@ -409,6 +409,68 @@ def test_an_entity_glows_and_freezes_on_by_default(mc: types.ModuleType) -> None
     ]
 
 
+UUID = "0b4e7d1c-3f2a-4c5e-9a8b-1d2e3f4a5b6c"
+
+
+def status(movement: str) -> tuple[str, int, dict[str, Any], dict[str, str]]:
+    return ("/api/execute", 200, ok({"movement": movement}), {})
+
+
+def test_an_entity_walks_without_waiting_by_default(mc: types.ModuleType) -> None:
+    FakeXhr.script = [("/api/execute", 200, ok({}), {})]
+
+    assert mc.Entity(UUID).move_to(5.9, 64, 5) is None
+    assert [json.loads(sent["body"]) for sent in FakeXhr.sent] == [
+        {"type": "world", "name": "entity_move_to", "args": {"uuid": UUID, "x": 5, "y": 64, "z": 5}}]
+    assert mc.waits == []
+
+
+def test_an_entity_waits_until_it_arrives(mc: types.ModuleType) -> None:
+    FakeXhr.script = [("/api/execute", 200, ok({}), {}), status("walking"), status("walking"), status("arrived")]
+
+    mc.Entity(UUID).move_to(5, 64, 5, wait=True)
+
+    assert [json.loads(sent["body"])["name"] for sent in FakeXhr.sent] == [
+        "entity_move_to", "entity_status", "entity_status", "entity_status"]
+    assert mc.waits == [500, 500, 500]
+
+
+def test_an_entity_that_stops_being_tracked_ends_the_wait(mc: types.ModuleType) -> None:
+    FakeXhr.script = [("/api/execute", 200, ok({}), {}), status("idle")]
+
+    mc.Entity(UUID).move_to(5, 64, 5, wait=True)
+
+    assert mc.waits == [500]
+
+
+def test_a_stuck_entity_raises_no_path_error(mc: types.ModuleType) -> None:
+    FakeXhr.script = [("/api/execute", 200, ok({}), {}), status("stuck")]
+
+    with pytest.raises(mc.errors.NoPathError) as error:
+        mc.Entity(UUID).move_to(5, 64, 5, wait=True)
+
+    assert error.value.code == "entity_stuck"
+    assert error.value.field is None
+
+
+def test_no_path_from_the_server_is_a_no_path_error(mc: types.ModuleType) -> None:
+    FakeXhr.script = [("/api/execute", 400, {"ok": False, "error": "No way", "data": {"code": "no_path"}}, {})]
+
+    with pytest.raises(mc.errors.NoPathError) as error:
+        mc.Entity(UUID).move_to(5, 64, 5, wait=True)
+
+    assert error.value.code == "no_path"
+    assert mc.waits == []
+
+
+def test_move_to_refuses_a_wrong_wait_before_sending(mc: types.ModuleType) -> None:
+    with pytest.raises(mc.errors.WrongTypeError) as error:
+        mc.Entity(UUID).move_to(5, 64, 5, wait="yes")
+
+    assert error.value.field == "wait"
+    assert FakeXhr.sent == []
+
+
 @pytest.mark.parametrize("call", ["glow('yes')", "freeze(1)", "set_name(5)"])
 def test_an_entity_refuses_a_wrong_type_before_sending(mc: types.ModuleType, call: str) -> None:
     pig = mc.Entity("0b4e7d1c-3f2a-4c5e-9a8b-1d2e3f4a5b6c")

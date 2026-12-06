@@ -520,6 +520,42 @@ export interface components {
             uuid: string;
         };
         /**
+         * EntityMoveTo
+         * @description Send one of the caller's entities walking to a block; answers at once, no path is no_path.
+         */
+        EntityMoveTo: {
+            args: components["schemas"]["EntityMoveToArgs"];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            name: "entity_move_to";
+            /**
+             * Type
+             * @constant
+             */
+            type: "world";
+        };
+        /**
+         * EntityMoveToArgs
+         * @description Arguments for sending an entity walking (``entity_move_to``).
+         *
+         *     Attributes:
+         *         x: X coordinate of the block to walk to.
+         *         y: Y coordinate of the block to walk to.
+         *         z: Z coordinate of the block to walk to.
+         */
+        EntityMoveToArgs: {
+            /** Uuid */
+            uuid: string;
+            /** X */
+            x: number;
+            /** Y */
+            y: number;
+            /** Z */
+            z: number;
+        };
+        /**
          * EntityPosition
          * @description Read where one of the caller's entities is.
          */
@@ -572,6 +608,31 @@ export interface components {
         EntitySetNameArgs: {
             /** Name */
             name?: string | null;
+            /** Uuid */
+            uuid: string;
+        };
+        /**
+         * EntityStatus
+         * @description Tell how the walk of one of the caller's entities is going.
+         */
+        EntityStatus: {
+            args: components["schemas"]["EntityStatusArgs"];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            name: "entity_status";
+            /**
+             * Type
+             * @constant
+             */
+            type: "world";
+        };
+        /**
+         * EntityStatusArgs
+         * @description Arguments for asking how an entity's walk is going (``entity_status``).
+         */
+        EntityStatusArgs: {
             /** Uuid */
             uuid: string;
         };
@@ -1691,7 +1752,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": (components["schemas"]["Place"] | components["schemas"]["Fill"] | components["schemas"]["GetBlock"] | components["schemas"]["SpawnEntity"] | components["schemas"]["EntityPosition"] | components["schemas"]["EntityTeleport"] | components["schemas"]["EntitySetName"] | components["schemas"]["EntityGlow"] | components["schemas"]["EntityFreeze"] | components["schemas"]["DropItem"] | components["schemas"]["SpawnParticle"] | components["schemas"]["PlaySound"]) | (components["schemas"]["Position"] | components["schemas"]["Teleport"] | components["schemas"]["Message"] | components["schemas"]["SetTime"] | components["schemas"]["SetWeather"] | components["schemas"]["Give"] | components["schemas"]["ClearInventory"] | components["schemas"]["GetInventory"] | components["schemas"]["GetXp"] | components["schemas"]["AddXp"] | components["schemas"]["Effect"] | components["schemas"]["ClearEffects"]);
+                "application/json": (components["schemas"]["Place"] | components["schemas"]["Fill"] | components["schemas"]["GetBlock"] | components["schemas"]["SpawnEntity"] | components["schemas"]["EntityPosition"] | components["schemas"]["EntityTeleport"] | components["schemas"]["EntitySetName"] | components["schemas"]["EntityGlow"] | components["schemas"]["EntityFreeze"] | components["schemas"]["EntityMoveTo"] | components["schemas"]["EntityStatus"] | components["schemas"]["DropItem"] | components["schemas"]["SpawnParticle"] | components["schemas"]["PlaySound"]) | (components["schemas"]["Position"] | components["schemas"]["Teleport"] | components["schemas"]["Message"] | components["schemas"]["SetTime"] | components["schemas"]["SetWeather"] | components["schemas"]["Give"] | components["schemas"]["ClearInventory"] | components["schemas"]["GetInventory"] | components["schemas"]["GetXp"] | components["schemas"]["AddXp"] | components["schemas"]["Effect"] | components["schemas"]["ClearEffects"]);
             };
         };
         responses: {

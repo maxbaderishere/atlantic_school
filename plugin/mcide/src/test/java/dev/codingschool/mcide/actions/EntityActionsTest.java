@@ -11,9 +11,12 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import dev.codingschool.mcide.actions.world.entities.EntityFreezeAction;
 import dev.codingschool.mcide.actions.world.entities.EntityGlowAction;
+import dev.codingschool.mcide.actions.world.entities.EntityMoveToAction;
 import dev.codingschool.mcide.actions.world.entities.EntityPositionAction;
 import dev.codingschool.mcide.actions.world.entities.EntitySetNameAction;
+import dev.codingschool.mcide.actions.world.entities.EntityStatusAction;
 import dev.codingschool.mcide.actions.world.entities.EntityTeleportAction;
+import dev.codingschool.mcide.actions.world.entities.Navigator;
 import dev.codingschool.mcide.actions.world.entities.OwnedEntities;
 import dev.codingschool.mcide.actions.world.entities.SpawnEntityAction;
 import dev.codingschool.mcide.marks.BlockMarker;
@@ -22,13 +25,17 @@ import dev.codingschool.mcide.protocol.ErrorCode;
 import dev.codingschool.mcide.tasks.Budget;
 import dev.codingschool.mcide.tasks.Task;
 import dev.codingschool.mcide.workspace.WholeWorld;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
+import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.LivingEntity;
+import org.bukkit.entity.Mob;
 import org.bukkit.persistence.PersistentDataType;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -269,5 +276,134 @@ class EntityActionsTest {
 
         assertEquals(ErrorCode.NOT_YOUR_ENTITY, error.code());
         assertTrue(((LivingEntity) pig).hasAI());
+    }
+
+    /** A navigator that answers from its fields and remembers where it was sent. */
+    private static final class FakeNavigator implements Navigator {
+        boolean reachable = true;
+        boolean walking = false;
+        final List<Location> targets = new ArrayList<>();
+
+        @Override
+        public boolean start(Mob mob, Location target) {
+            targets.add(target);
+            return reachable;
+        }
+
+        @Override
+        public boolean walking(Mob mob) {
+            return walking;
+        }
+    }
+
+    private static String target(Entity entity) {
+        return entity.getPersistentDataContainer().get(OwnedEntities.TARGET, PersistentDataType.STRING);
+    }
+
+    private static String movement(Entity entity, FakeNavigator navigator) throws ActionException {
+        return run(new EntityStatusAction(navigator), owned(uuidOf(entity), "7")).get("movement").getAsString();
+    }
+
+    @Test
+    void moveToStartsWalkingToTheCentreOfTheBlockAndRemembersTheTarget() throws ActionException {
+        Entity pig = spawnAs("7");
+        FakeNavigator navigator = new FakeNavigator();
+
+        JsonObject result = run(new EntityMoveToAction(navigator),
+                owned(withUuid(pig, ", \"x\": 5, \"y\": 64, \"z\": -3"), "7"));
+
+        assertEquals(0, result.size());
+        assertEquals(1, navigator.targets.size());
+        assertEquals(5.5, navigator.targets.get(0).getX());
+        assertEquals(64.0, navigator.targets.get(0).getY());
+        assertEquals(-2.5, navigator.targets.get(0).getZ());
+        assertEquals("5.5,64.0,-2.5", target(pig));
+    }
+
+    @Test
+    void moveToWithoutAWayIsNoPathAndRemembersNothing() throws ActionException {
+        Entity pig = spawnAs("7");
+        FakeNavigator navigator = new FakeNavigator();
+        navigator.reachable = false;
+
+        ActionException error = assertThrows(ActionException.class, () -> run(new EntityMoveToAction(navigator),
+                owned(withUuid(pig, ", \"x\": 5, \"y\": 64, \"z\": 5"), "7")));
+
+        assertEquals(ErrorCode.NO_PATH, error.code());
+        assertNull(target(pig));
+    }
+
+    @Test
+    void moveToAnEntityThatCannotWalkIsNoPath() throws ActionException {
+        ArmorStand stand = Bukkit.getWorld("world").spawn(new Location(Bukkit.getWorld("world"), 0, 64, 0),
+                ArmorStand.class);
+        stand.getPersistentDataContainer().set(OwnedEntities.OWNER, PersistentDataType.STRING, "7");
+        FakeNavigator navigator = new FakeNavigator();
+
+        ActionException error = assertThrows(ActionException.class, () -> run(new EntityMoveToAction(navigator),
+                owned(withUuid(stand, ", \"x\": 5, \"y\": 64, \"z\": 5"), "7")));
+
+        assertEquals(ErrorCode.NO_PATH, error.code());
+        assertTrue(navigator.targets.isEmpty());
+    }
+
+    @Test
+    void moveToRefusesAnEntityOfSomeoneElse() throws ActionException {
+        Entity pig = spawnAs("7");
+        FakeNavigator navigator = new FakeNavigator();
+
+        ActionException error = assertThrows(ActionException.class, () -> run(new EntityMoveToAction(navigator),
+                owned(withUuid(pig, ", \"x\": 5, \"y\": 64, \"z\": 5"), "8")));
+
+        assertEquals(ErrorCode.NOT_YOUR_ENTITY, error.code());
+        assertTrue(navigator.targets.isEmpty());
+    }
+
+    @Test
+    void statusIsWalkingWhileThePathIsFollowed() throws ActionException {
+        Entity pig = spawnAs("7");
+        FakeNavigator navigator = new FakeNavigator();
+        navigator.walking = true;
+
+        assertEquals("walking", movement(pig, navigator));
+    }
+
+    @Test
+    void statusIsArrivedNearTheTargetAndForgetsIt() throws ActionException {
+        Entity pig = spawnAs("7");
+        FakeNavigator navigator = new FakeNavigator();
+        run(new EntityMoveToAction(navigator), owned(withUuid(pig, ", \"x\": 5, \"y\": 64, \"z\": 5"), "7"));
+        pig.teleport(new Location(pig.getWorld(), 6.5, 65, 5.5));
+
+        assertEquals("arrived", movement(pig, navigator));
+        assertNull(target(pig));
+        assertEquals("idle", movement(pig, navigator));
+    }
+
+    @Test
+    void statusIsStuckAwayFromTheTargetAndForgetsIt() throws ActionException {
+        Entity pig = spawnAs("7");
+        FakeNavigator navigator = new FakeNavigator();
+        run(new EntityMoveToAction(navigator), owned(withUuid(pig, ", \"x\": 5, \"y\": 64, \"z\": 5"), "7"));
+
+        assertEquals("stuck", movement(pig, navigator));
+        assertNull(target(pig));
+    }
+
+    @Test
+    void statusIsIdleWithoutATarget() throws ActionException {
+        Entity pig = spawnAs("7");
+
+        assertEquals("idle", movement(pig, new FakeNavigator()));
+    }
+
+    @Test
+    void statusRefusesAnEntityOfSomeoneElse() throws ActionException {
+        Entity pig = spawnAs("7");
+
+        ActionException error = assertThrows(ActionException.class,
+                () -> run(new EntityStatusAction(new FakeNavigator()), owned(uuidOf(pig), "8")));
+
+        assertEquals(ErrorCode.NOT_YOUR_ENTITY, error.code());
     }
 }

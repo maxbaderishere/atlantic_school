@@ -70,6 +70,8 @@ export const MC_DOCS: Readonly<Record<Locale, Record<string, NameDoc>>> = Object
           "Даёт существу имя, которое всегда видно над ним; None убирает имя. Пиши так: pig.set_name('Хрюша')",
         glow: "Подсвечивает существо, чтобы его было видно; glow(False) выключает. Пиши так: pig.glow()",
         freeze: "Существо стоит на месте; freeze(False) снова отпускает его. Пиши так: pig.freeze()",
+        move_to:
+          "Отправляет существо идти к точке (x, y, z); с wait=True программа ждёт, пока оно дойдёт. Пиши так: pig.move_to(x, y, z, wait=True)",
       },
     },
     Pos: {
@@ -310,6 +312,8 @@ export const MC_DOCS: Readonly<Record<Locale, Record<string, NameDoc>>> = Object
         glow: "Faz a criatura brilhar para ser fácil de ver; glow(False) desliga. Escreva assim: pig.glow()",
         freeze:
           "A criatura fica parada; freeze(False) deixa que ela se mova de novo. Escreva assim: pig.freeze()",
+        move_to:
+          "Manda a criatura andar até o ponto (x, y, z); com wait=True o programa espera ela chegar. Escreva assim: pig.move_to(x, y, z, wait=True)",
       },
     },
     Pos: {
