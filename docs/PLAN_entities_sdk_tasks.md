@@ -276,11 +276,11 @@
 - **Проверка:** `npm test`; `cd web && npm run typecheck && npm run lint && npm run format:check && npm test`; `cd plugin && ./gradlew build`
 - **Коммит:** `Explain entity_stuck in the constructor and tidy OwnedEntities`
 
-## Группа E. Команды существ
+## Группа E. Команды существ ✅
 
 Каждое задание — по правилу 3, набор файлов перечислен. Базовая схема `EntityArg` и проверка обёрток-методов появляются в E1.
 
-### E1. `entity_position` и `entity_teleport`
+### E1. `entity_position` и `entity_teleport` ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** D1, C2, B2
 - **Файлы:** `.../actions/world/entities/EntityPositionAction.java`, `.../actions/world/entities/EntityTeleportAction.java` (новые), `.../actions/ActionRegistry.java`, `EntityActionsTest.java`, `plugin/README.md`, `app/schemas/args/world/entities.py`, `app/schemas/commands/world/entities.py`, `app/schemas/command_examples.json`, `pylib/atlantic_school/world/entities.py`, `tests/test_pylib_client.py`, `tests/test_command_wrappers.py`, `static/js/ide/mc-docs.js`, `web/src/core/ide/mc-docs.ts`, `web/src/api/openapi.json`, `web/src/api/schema.ts`
@@ -294,7 +294,7 @@
 - **Проверка:** `cd plugin && ./gradlew build`; `uv run pytest`; `npm test`; проверка `web/`
 - **Коммит:** `Add Entity.position and Entity.teleport for the student's own entities`
 
-### E2. `entity_set_name`, `entity_glow`, `entity_freeze`
+### E2. `entity_set_name`, `entity_glow`, `entity_freeze` ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** E1
 - **Файлы:** `.../actions/world/entities/EntitySetNameAction.java`, `EntityGlowAction.java`, `EntityFreezeAction.java` (новые), `.../actions/world/entities/SpawnEntityAction.java` (вынести проверку имени в общий статический метод, без смены поведения), `.../actions/ActionRegistry.java`, `EntityActionsTest.java`, `plugin/README.md`, `app/schemas/args/world/entities.py`, `app/schemas/commands/world/entities.py`, `app/schemas/command_examples.json`, `pylib/atlantic_school/world/entities.py`, `pylib/atlantic_school/_checks.py`, `tests/test_pylib_client.py`, `tests/test_execute.py`, `static/js/ide/mc-docs.js`, `web/src/core/ide/mc-docs.ts`, `web/src/api/openapi.json`, `web/src/api/schema.ts`
@@ -303,7 +303,8 @@
 - **Проверка:** `cd plugin && ./gradlew build`; `uv run pytest`; `npm test`; проверка `web/`
 - **Коммит:** `Name, light up and freeze the student's own entities`
 
-### E3. `entity_move_to` и `entity_status`, ожидание в пакете
+### E3. `entity_move_to` и `entity_status`, ожидание в пакете ✅
+- **Итог (`e372e45`):** блокер исполнителя — `test_wrappers_are_public` требовал `_movement` в `__all__`. Решение оркестратора: служебная функция на `_` допустима, если её вызывает публичная функция или метод модуля (правка теста в E3). `OwnedEntities.TARGET` остался `public` (нужен тестам). Поиск пути — встроенный `Pathfinder` Paper через `PaperNavigator`; `Navigator` — шов для тестов.
 - **Исполнитель:** sonnet
 - **Зависит от:** E2
 - **Файлы:** `.../actions/world/entities/Navigator.java`, `PaperNavigator.java`, `EntityMoveToAction.java`, `EntityStatusAction.java` (новые), `.../actions/world/entities/OwnedEntities.java`, `.../actions/ActionRegistry.java`, `EntityActionsTest.java`, `plugin/README.md`, `app/schemas/args/world/entities.py`, `app/schemas/commands/world/entities.py`, `app/schemas/command_examples.json`, `pylib/atlantic_school/world/entities.py`, `tests/test_pylib_client.py`, `static/js/ide/mc-docs.js`, `web/src/core/ide/mc-docs.ts`, `web/src/api/openapi.json`, `web/src/api/schema.ts`
@@ -316,7 +317,7 @@
 - **Проверка:** `cd plugin && ./gradlew build`; `uv run pytest`; `npm test`; проверка `web/`
 - **Коммит:** `Walk the student's own entities to a block with Entity.move_to`
 
-### E4. `entity_remove` и `Entity.is_alive`
+### E4. `entity_remove` и `Entity.is_alive` ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** E3
 - **Файлы:** `.../actions/world/entities/EntityRemoveAction.java` (новый), `.../actions/ActionRegistry.java`, `EntityActionsTest.java`, `plugin/README.md`, `app/schemas/args/world/entities.py`, `app/schemas/commands/world/entities.py`, `app/schemas/command_examples.json`, `pylib/atlantic_school/world/entities.py`, `tests/test_pylib_client.py`, `static/js/ide/mc-docs.js`, `web/src/core/ide/mc-docs.ts`, `web/src/api/openapi.json`, `web/src/api/schema.ts`
@@ -325,7 +326,8 @@
 - **Проверка:** `cd plugin && ./gradlew build`; `uv run pytest`; `npm test`; проверка `web/`
 - **Коммит:** `Remove the student's own entities and tell whether one is alive`
 
-### E5. `entity_nearby` и `MAX_ENTITY_RADIUS`
+### E5. `entity_nearby` и `MAX_ENTITY_RADIUS` ✅
+- **Итог (`89be3f7`):** первый исполнитель оборвался на лимите API, второй доделал. Блокер — проверка `mc.world.entities == {Entity, spawn_entity}` в `test_mcide_hints.py` (из B2); оркестратор заменил равенство на «содержит».
 - **Исполнитель:** sonnet
 - **Зависит от:** E4
 - **Файлы:** `.../actions/world/entities/EntityNearbyAction.java` (новый), `.../actions/ActionRegistry.java`, `.../McIdeConfig.java`, `plugin/mcide/src/main/resources/config.yml`, `EntityActionsTest.java`, `plugin/README.md`, `app/config.py`, `.env.example`, `docker-compose.yml`, `app/schemas/args/world/entities.py`, `app/schemas/commands/world/entities.py`, `app/schemas/command_examples.json`, `pylib/atlantic_school/world/entities.py`, `tests/test_pylib_client.py`, `tests/test_execute.py`, `static/js/ide/mc-docs.js`, `web/src/core/ide/mc-docs.ts`, `web/src/api/openapi.json`, `web/src/api/schema.ts`
@@ -334,7 +336,8 @@
 - **Проверка:** `cd plugin && ./gradlew build`; `uv run pytest`; `npm test`; проверка `web/`
 - **Коммит:** `Find the student's own entities nearby with entities_near`
 
-### E6. Сценарий: `move_to(..., wait=True)` ждёт, пока существо дойдёт
+### E6. Сценарий: `move_to(..., wait=True)` ждёт, пока существо дойдёт ✅ (покрыт в E3)
+- **Не выполнялось отдельно:** `test_an_entity_waits_until_it_arrives` из E3 проверяет то же (три опроса, `mc.waits`).
 - **Исполнитель:** haiku
 - **Зависит от:** E3
 - **Файлы:** `tests/test_pylib_client.py`
@@ -347,7 +350,8 @@
 - **Проверка:** `uv run pytest tests/test_pylib_client.py::test_move_to_with_wait_polls_until_the_entity_arrives -v`
 - **Коммит:** `Test that move_to with wait polls until the entity arrives`
 
-### E7. Сценарий: застрявшее существо — `NoPathError`
+### E7. Сценарий: застрявшее существо — `NoPathError` ✅ (покрыт в E3)
+- **Не выполнялось отдельно:** `test_a_stuck_entity_raises_no_path_error` из E3 (`code == "entity_stuck"`, `field is None`).
 - **Исполнитель:** haiku
 - **Зависит от:** E6
 - **Файлы:** `tests/test_pylib_client.py`
@@ -360,7 +364,8 @@
 - **Проверка:** `uv run pytest tests/test_pylib_client.py::test_move_to_with_wait_raises_when_the_entity_is_stuck -v`
 - **Коммит:** `Test that move_to with wait raises when the entity is stuck`
 
-### E8. Сценарий: `is_alive` — `False`, когда существа нет
+### E8. Сценарий: `is_alive` — `False`, когда существа нет ✅ (покрыт в E4)
+- **Не выполнялось отдельно:** `test_an_entity_that_is_gone_is_not_alive` из E4.
 - **Исполнитель:** haiku
 - **Зависит от:** E4
 - **Файлы:** `tests/test_pylib_client.py`

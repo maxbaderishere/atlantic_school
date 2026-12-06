@@ -343,7 +343,7 @@
 - ✅ Подпакеты `world/{blocks,entities,effects}`; манифест подсказок, проверка IDE и тесты читают подпакеты
 - ✅ Бэкенд и плагин по областям: `WorldService` — фасад над `BlockService`/`EntityService`/`EffectsService`, схемы и действия `world/{blocks,entities,effects}` (без изменения поведения)
 - ✅ Свои существа: владелец в PDC, `not_your_entity`, `entity_gone`, `no_path`, `entity_stuck`
-- ⬜ Команды `world.entity_*`: позиция, телепорт, имя, свечение, заморозка, `move_to` (+ ожидание опросом `entity_status`), удалить, `is_alive`, `entities_near` (`MAX_ENTITY_RADIUS`)
+- ✅ Команды `world.entity_*` (2026-12-06): позиция, телепорт, имя, свечение, заморозка, `move_to` (+ ожидание опросом `entity_status`), удалить, `is_alive`, `entities_near` (`MAX_ENTITY_RADIUS`)
 - ⬜ Блоки McConstructor для существ, «иди к и жди» через `walk_to` в `_scripts.py`; проверка в игре
 - ⬜ Подсказки IDE для `import atlantic_school as mc` и подпакетов любой глубины (📝, Q19)
 - ⬜ События существ (📝, Q20)
@@ -485,7 +485,7 @@
 🟡 Фазы 0–2 готовы (2026-12-04): чек-лист `docs/manual-test-checklist.md`, тег `frontend-vanilla-baseline`; единый `ErrorCode` (`app/schemas/errors.py`) в OpenAPI, тесты команд ⇄ обёрток `mc`; каркас `web/` (Vite + React + TS, Vitest, ESLint), типы API из OpenAPI, сборка в Docker и по `/next/`. Фаза 3 готова (2026-12-05): ядро без React в `web/src/core/` (протокол, воркеры, runner, вход, проекты, подсказки IDE, McConstructor без UI) с тестами на Vitest, перенос 1-в-1, проверено в браузере. Группа G после фазы 3 (исправления из `docs/bugs-found.md`): G1, G2, G7 готовы, G3–G6 впереди. Дальше — каркас интерфейса (фаза 4). План — `docs/PLAN_react_migration.md`, задания — `docs/PLAN_react_phase3_tasks.md`.
 
 ### Сущности и SDK (фаза S)
-🟡 План по заданиям — `docs/PLAN_entities_sdk_tasks.md` (2026-12-05): переименование в `atlantic_school`, подпакеты, слои бэкенда и плагина по областям, свои существа и команды `world.entity_*`, блоки для существ; подсказки IDE и события — заглушки. Готово (2026-12-05): переименование в `atlantic_school` с псевдонимом `import mc` (A), бэкенд и плагин по областям (C), владелец существ и коды ошибок (D), подпакеты `world/{blocks,entities,effects}` (B). Дальше — команды существ (E). SDK `game` Максим делает сам, агенты его не берут.
+🟡 План по заданиям — `docs/PLAN_entities_sdk_tasks.md` (2026-12-05): переименование в `atlantic_school`, подпакеты, слои бэкенда и плагина по областям, свои существа и команды `world.entity_*`, блоки для существ; подсказки IDE и события — заглушки. Готово (2026-12-05): переименование в `atlantic_school` с псевдонимом `import mc` (A), бэкенд и плагин по областям (C), владелец существ и коды ошибок (D), подпакеты `world/{blocks,entities,effects}` (B), команды существ `Entity.position/teleport/set_name/glow/freeze/move_to/remove/is_alive` и `entities_near` (E, 2026-12-06). Дальше — блоки McConstructor для существ (F). SDK `game` Максим делает сам, агенты его не берут.
 
 ### Desktop-клиент `atlantic-school` (фаза D)
 ⬜ План по заданиям — `docs/PLAN_desktop_client_tasks.md` (2026-12-05): транспорт пакета за интерфейсом, device flow в API, файл входа и команда `atlantic`, пакет PyPI. Начинается после фазы S. Q13, Q14, Q17, Q18 решены (2026-12-05): device flow, страница `/next/device` в React, файловая блокировка, без переводов (группа G отменена). Перед группой API Максим утверждает контракт; публикация ждёт Q15–Q16.
