@@ -2,10 +2,10 @@ package dev.codingschool.mcide.actions.player;
 
 import com.google.gson.JsonObject;
 import dev.codingschool.mcide.actions.Action;
-import dev.codingschool.mcide.actions.Args;
 import dev.codingschool.mcide.actions.Call;
-import dev.codingschool.mcide.actions.Effects;
 import dev.codingschool.mcide.protocol.ActionException;
+import dev.codingschool.mcide.protocol.Args;
+import dev.codingschool.mcide.rules.Effects;
 import dev.codingschool.mcide.tasks.Task;
 import java.util.List;
 import java.util.Optional;

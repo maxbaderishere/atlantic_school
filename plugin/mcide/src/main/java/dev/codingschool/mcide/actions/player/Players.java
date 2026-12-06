@@ -1,7 +1,7 @@
 package dev.codingschool.mcide.actions.player;
 
-import dev.codingschool.mcide.actions.Args;
 import dev.codingschool.mcide.protocol.ActionException;
+import dev.codingschool.mcide.protocol.Args;
 import dev.codingschool.mcide.protocol.ErrorCode;
 import org.bukkit.Bukkit;
 import org.bukkit.entity.Player;

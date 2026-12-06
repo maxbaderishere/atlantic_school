@@ -2,10 +2,10 @@ package dev.codingschool.mcide.actions.player;
 
 import com.google.gson.JsonObject;
 import dev.codingschool.mcide.actions.Action;
-import dev.codingschool.mcide.actions.Args;
 import dev.codingschool.mcide.actions.Call;
-import dev.codingschool.mcide.actions.world.Blocks;
 import dev.codingschool.mcide.protocol.ActionException;
+import dev.codingschool.mcide.protocol.Args;
+import dev.codingschool.mcide.rules.Heights;
 import dev.codingschool.mcide.tasks.Task;
 import dev.codingschool.mcide.workspace.Vec3;
 import org.bukkit.Location;
@@ -26,7 +26,7 @@ public final class PlayerTeleportAction implements Action {
         double y = args.getDouble("y");
         double z = args.getDouble("z");
         Vec3 target = call.workspace().toWorld(new Vec3(x, y, z));
-        Blocks.checkHeight(player.getWorld(), (int) Math.floor(y));
+        Heights.check(player.getWorld(), (int) Math.floor(y));
 
         return Task.instant(() -> {
             Location current = player.getLocation();

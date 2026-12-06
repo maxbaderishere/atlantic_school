@@ -1,4 +1,4 @@
-package dev.codingschool.mcide.actions;
+package dev.codingschool.mcide.rules;
 
 import dev.codingschool.mcide.protocol.ActionException;
 import dev.codingschool.mcide.protocol.ErrorCode;

@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import com.google.gson.JsonObject;
 import dev.codingschool.mcide.marks.BlockMarker;
+import dev.codingschool.mcide.protocol.Args;
 import dev.codingschool.mcide.workspace.WholeWorld;
 import org.junit.jupiter.api.Test;
 

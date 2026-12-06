@@ -1,8 +1,8 @@
-package dev.codingschool.mcide.actions;
+package dev.codingschool.mcide.rules;
 
 import dev.codingschool.mcide.protocol.ActionException;
+import dev.codingschool.mcide.protocol.Args;
 import dev.codingschool.mcide.protocol.ErrorCode;
-import dev.codingschool.mcide.rules.Ids;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;

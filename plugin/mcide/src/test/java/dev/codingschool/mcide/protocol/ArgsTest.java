@@ -1,4 +1,4 @@
-package dev.codingschool.mcide.actions;
+package dev.codingschool.mcide.protocol;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;

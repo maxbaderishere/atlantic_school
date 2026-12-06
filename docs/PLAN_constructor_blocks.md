@@ -106,7 +106,7 @@
 
   `nether_portal`, `end_portal`, `end_gateway` в 1.21.4 и так не предметы (их отсечёт
   `Material.isItem()` с `unknown_item`), но в списке они явно: на случай, если ваниль это поменяет.
-- Общий помощник `actions/Items.java`: разбор id (`diamond` / `minecraft:diamond`) через
+- Общий помощник `rules/Items.java`: разбор id (`diamond` / `minecraft:diamond`) через
   `Registry.MATERIAL`, `Material.isItem()`, проверка запретов. Ошибки: `unknown_item` (нет такого
   предмета или это не предмет, например `water`) → `UnknownItemError`; `forbidden_item` (запрещён) →
   своя `ForbiddenItemError` («этот предмет нельзя получить кодом»), обе — `MinecraftError`.
@@ -131,7 +131,7 @@
 
 ### 3.3 ✅ `world.drop_item` — выбросить предмет
 - Args: `x, y, z`, `item: str`, `count: int = 1` (1–`MAX_ITEM_COUNT`).
-- Плагин: `Items.parse` + запреты, `checkHeight`, `World.dropItem(центр блока, ItemStack)` без
+- Плагин: `Items.parse` + запреты, `Heights.check`, `World.dropItem(центр блока, ItemStack)` без
   разлёта (`dropItem`, не `dropItemNaturally`). Стаки больше `maxStackSize` делятся на несколько.
   Ответ: `{world, x, y, z, item, count}`.
 - Блок «Мир»: «выбросить ⟨N⟩ ⟨предмет⟩ в x y z». Вход `ITEM` принимает и блок «материал» —

@@ -1,4 +1,4 @@
-package dev.codingschool.mcide.actions;
+package dev.codingschool.mcide.protocol;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;

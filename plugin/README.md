@@ -242,7 +242,7 @@ API должно использовать этот же токен.
 | `count` | int | нет | сколько, от 1 до `MAX_ITEM_COUNT` (64); по умолчанию 1 |
 
 Предметы ложатся в центр блока стопками своего размера и не разлетаются (`World.dropItem`, без
-случайного броска `dropItemNaturally`). Запреты те же, что у `player.give` (`actions/Items.java`):
+случайного броска `dropItemNaturally`). Запреты те же, что у `player.give` (`rules/Items.java`):
 `unknown_item`, `forbidden_item`. Вне высоты мира — `out_of_world`, вне рабочей области — `out_of_workspace`.
 
 Ответ:
@@ -382,7 +382,7 @@ API должно использовать этот же токен.
 что не влезло — падает под ноги игрока. Блок, который нельзя держать в руках (`water`), — это
 `unknown_item`. Предметы из `FORBIDDEN_ITEMS` и все яйца призыва — `forbidden_item`: командные и
 служебные блоки, порталы Ада и Энда и око Эндера, бедрок, спаунеры. Мобов создаёт код через
-`world.spawn_entity`. Проверку делает `actions/Items.java`, её же зовёт `world.drop_item`.
+`world.spawn_entity`. Проверку делает `rules/Items.java`, её же зовёт `world.drop_item`.
 
 Ответ:
 ```json

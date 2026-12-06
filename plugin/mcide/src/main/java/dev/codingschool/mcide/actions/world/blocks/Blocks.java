@@ -1,4 +1,4 @@
-package dev.codingschool.mcide.actions.world;
+package dev.codingschool.mcide.actions.world.blocks;
 
 import com.google.gson.JsonObject;
 import dev.codingschool.mcide.actions.Results;
@@ -12,7 +12,7 @@ import org.bukkit.World;
 import org.bukkit.block.Block;
 import org.bukkit.block.data.BlockData;
 
-/** Helpers shared by the world actions of all areas: blocks, entities and effects. */
+/** Reading, setting and describing blocks: the work of {@code world.place}, {@code world.fill} and {@code world.get_block}. */
 public final class Blocks {
     private Blocks() {
     }
@@ -26,13 +26,6 @@ public final class Blocks {
             return Bukkit.createBlockData(id);
         } catch (IllegalArgumentException e) {
             throw new ActionException(ErrorCode.UNKNOWN_BLOCK, "Unknown block '" + id + "'");
-        }
-    }
-
-    public static void checkHeight(World world, int y) throws ActionException {
-        if (y < world.getMinHeight() || y >= world.getMaxHeight()) {
-            throw new ActionException(ErrorCode.OUT_OF_WORLD, "y must be from " + world.getMinHeight()
-                    + " to " + (world.getMaxHeight() - 1) + " in world '" + world.getName() + "'");
         }
     }
 

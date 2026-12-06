@@ -1,11 +1,11 @@
 package dev.codingschool.mcide.actions.world.blocks;
 
-import dev.codingschool.mcide.actions.world.Blocks;
 import com.google.gson.JsonObject;
 import dev.codingschool.mcide.actions.Action;
-import dev.codingschool.mcide.actions.Args;
 import dev.codingschool.mcide.actions.Call;
 import dev.codingschool.mcide.protocol.ActionException;
+import dev.codingschool.mcide.protocol.Args;
+import dev.codingschool.mcide.rules.Heights;
 import dev.codingschool.mcide.tasks.Task;
 import dev.codingschool.mcide.workspace.BlockPos;
 import java.util.Set;
@@ -21,7 +21,7 @@ public final class PlaceAction implements Action {
         Args args = call.args();
         World world = call.world();
         BlockPos pos = call.blockPos("x", "y", "z");
-        Blocks.checkHeight(world, pos.y());
+        Heights.check(world, pos.y());
         BlockData data = Blocks.parse(args.getString("block"));
         String mode = args.optChoice("mode", "replace", MODES);
 

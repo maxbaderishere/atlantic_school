@@ -2,12 +2,12 @@ package dev.codingschool.mcide.actions.world.effects;
 
 import com.google.gson.JsonObject;
 import dev.codingschool.mcide.actions.Action;
-import dev.codingschool.mcide.actions.Args;
 import dev.codingschool.mcide.actions.Call;
 import dev.codingschool.mcide.actions.Results;
-import dev.codingschool.mcide.actions.world.Blocks;
 import dev.codingschool.mcide.protocol.ActionException;
+import dev.codingschool.mcide.protocol.Args;
 import dev.codingschool.mcide.protocol.ErrorCode;
+import dev.codingschool.mcide.rules.Heights;
 import dev.codingschool.mcide.rules.Ids;
 import dev.codingschool.mcide.tasks.Task;
 import dev.codingschool.mcide.workspace.BlockPos;
@@ -42,7 +42,7 @@ public final class SpawnParticleAction implements Action {
         Args args = call.args();
         World world = call.world();
         BlockPos pos = call.blockPos("x", "y", "z");
-        Blocks.checkHeight(world, pos.y());
+        Heights.check(world, pos.y());
         Particle particle = parse(args.getString("particle"));
         int count = args.optIntIn("count", 1, maxCount).orElse(1);
         double spread = args.optDoubleIn("spread", 0, MAX_SPREAD).orElse(DEFAULT_SPREAD);

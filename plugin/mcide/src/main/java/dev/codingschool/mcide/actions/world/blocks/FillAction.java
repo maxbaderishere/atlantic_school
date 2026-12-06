@@ -1,13 +1,13 @@
 package dev.codingschool.mcide.actions.world.blocks;
 
-import dev.codingschool.mcide.actions.world.Blocks;
 import com.google.gson.JsonObject;
 import dev.codingschool.mcide.actions.Action;
-import dev.codingschool.mcide.actions.Args;
 import dev.codingschool.mcide.actions.Call;
 import dev.codingschool.mcide.marks.BlockMarker;
 import dev.codingschool.mcide.protocol.ActionException;
+import dev.codingschool.mcide.protocol.Args;
 import dev.codingschool.mcide.protocol.ErrorCode;
+import dev.codingschool.mcide.rules.Heights;
 import dev.codingschool.mcide.tasks.Budget;
 import dev.codingschool.mcide.tasks.Task;
 import dev.codingschool.mcide.workspace.BlockPos;
@@ -41,8 +41,8 @@ public final class FillAction implements Action {
 
         BlockPos min = new BlockPos(Math.min(a.x(), b.x()), Math.min(a.y(), b.y()), Math.min(a.z(), b.z()));
         BlockPos max = new BlockPos(Math.max(a.x(), b.x()), Math.max(a.y(), b.y()), Math.max(a.z(), b.z()));
-        Blocks.checkHeight(world, min.y());
-        Blocks.checkHeight(world, max.y());
+        Heights.check(world, min.y());
+        Heights.check(world, max.y());
 
         long volume = (long) (max.x() - min.x() + 1) * (max.y() - min.y() + 1) * (max.z() - min.z() + 1);
         if (volume > maxBlocks) {

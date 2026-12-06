@@ -1,9 +1,9 @@
 package dev.codingschool.mcide;
 
-import dev.codingschool.mcide.actions.ActionRegistry;
 import dev.codingschool.api.audit.AuditLog;
 import dev.codingschool.api.audit.JsonLinesAuditLog;
 import dev.codingschool.api.blocks.BlockOwners;
+import dev.codingschool.mcide.actions.ActionRegistry;
 import dev.codingschool.mcide.inspect.InspectCommand;
 import dev.codingschool.mcide.inspect.InspectorListener;
 import dev.codingschool.mcide.inspect.InspectorSettings;
@@ -18,8 +18,8 @@ import dev.codingschool.mcide.workspace.Workspaces;
 import java.net.InetSocketAddress;
 import java.time.Clock;
 import org.bukkit.NamespacedKey;
-import org.bukkit.plugin.ServicePriority;
 import org.bukkit.command.PluginCommand;
+import org.bukkit.plugin.ServicePriority;
 import org.bukkit.plugin.java.JavaPlugin;
 
 /**
