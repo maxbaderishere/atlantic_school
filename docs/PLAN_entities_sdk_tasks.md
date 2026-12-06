@@ -424,7 +424,7 @@
 - **Проверка:** `npm test`; проверка `web/`
 - **Коммит:** `Add blocks to teleport, remove and check an entity`
 
-### F4. Блоки «светиться», «замереть», «имя существа»
+### F4. Блоки «светиться», «замереть», «имя существа» ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** F1
 - **Файлы:** `static/js/constructor/blocks/entities/entity-glow.js`, `entity-freeze.js`, `entity-name.js` и пары `.ts` (новые), `static/js/constructor/blocks/index.js`, `web/src/core/constructor/blocks/index.ts`, `tests/js/constructor/run.test.js`, `web/tests/core/constructor/run.test.ts`
