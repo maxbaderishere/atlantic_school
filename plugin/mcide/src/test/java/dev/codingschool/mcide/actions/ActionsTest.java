@@ -237,6 +237,18 @@ class ActionsTest {
     }
 
     @Test
+    void teleportStaysWithinTheWorldsHeight() {
+        PlayerMock steve = server.addPlayer("Steve");
+        steve.teleport(new Location(world, 0, 10, 0));
+
+        for (String y : new String[] {"-65", "320", "100000"}) {
+            assertEquals(ErrorCode.OUT_OF_WORLD, failure(new PlayerTeleportAction(),
+                    args("{\"player\": \"Steve\", \"x\": 5, \"y\": " + y + ", \"z\": 6}")), "y = " + y);
+        }
+        assertEquals(10.0, steve.getLocation().getY());
+    }
+
+    @Test
     void messageReachesOnlyThePlayerAsPlainText() throws ActionException {
         PlayerMock steve = server.addPlayer("Steve");
 

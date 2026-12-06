@@ -3,6 +3,7 @@ package dev.codingschool.mcide.actions.player;
 import com.google.gson.JsonObject;
 import dev.codingschool.mcide.actions.Action;
 import dev.codingschool.mcide.actions.Args;
+import dev.codingschool.mcide.actions.world.Blocks;
 import dev.codingschool.mcide.protocol.ActionException;
 import dev.codingschool.mcide.tasks.Task;
 import org.bukkit.Location;
@@ -10,7 +11,8 @@ import org.bukkit.entity.Player;
 
 /**
  * {@code player.teleport}: moves the player to coordinates of their workspace, in the world they are
- * in. The target must be inside the workspace.
+ * in. The target must be inside the workspace and within the world's height, so code cannot drop
+ * the player into the void or high enough to fall to death.
  */
 public final class PlayerTeleportAction implements Action {
 
@@ -21,6 +23,7 @@ public final class PlayerTeleportAction implements Action {
         double y = args.getDouble("y");
         double z = args.getDouble("z");
         double[] world = args.workspace().toWorld(x, y, z);
+        Blocks.checkHeight(player.getWorld(), (int) Math.floor(y));
 
         return Task.instant(() -> {
             Location current = player.getLocation();
