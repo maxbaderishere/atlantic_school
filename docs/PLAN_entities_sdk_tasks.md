@@ -133,11 +133,11 @@
 
 ---
 
-## Группа B. Подпакеты `atlantic_school`
+## Группа B. Подпакеты `atlantic_school` ✅
 
 После группы манифест для IDE **того же формата**: у функций и классов `module` — подмодуль верхнего уровня (`"world"`, `"player"`), список модулей — верхнего уровня. Подсказки `mc.world.blocks.` — группа G.
 
-### B1. Манифест, проверка IDE и тесты читают подпакеты
+### B1. Манифест, проверка IDE и тесты читают подпакеты ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** A1
 - **Файлы:** `app/assets/mc_api.py`, `pylib/mcide_check.py`, `tests/test_assets_mc_api.py`, `tests/test_mcide_check.py`, `tests/test_command_wrappers.py`, `tests/test_error_codes.py`, `tests/js/constructor/contract.test.js`, `web/tests/core/constructor/contract.test.ts`
@@ -152,7 +152,8 @@
 - **Проверка:** `uv run pytest`; `npm test`; проверка `web/`
 - **Коммит:** `Read subpackages of atlantic_school in the hints manifest, the IDE check and the tests`
 
-### B2. `world/` — пакет: `blocks`, `entities`, `effects`
+### B2. `world/` — пакет: `blocks`, `entities`, `effects` ✅
+- **Итог (2026-12-05, `deff6a4`):** `__all__` пакета тот же (сверено скриптом на `HEAD` до и после). `mc-docs` не менялись: `Entity` описан по имени класса, текст `world` уже про существ. Тесты подсказок поправлены только в порядке и модуле `Entity`: статическое меню `mc.world.` идёт в порядке манифеста (блоки → существа → эффекты, затем `Entity`), а не по алфавиту (`completion.test.js/ts`); Jedi после `mc.world.` предлагает ещё `blocks`, `effects`, `entities` и даёт `full_name` по месту определения — `mc.world.blocks.place` (`test_mcide_hints.py`). Это тема группы G.
 - **Исполнитель:** sonnet
 - **Зависит от:** B1
 - **Файлы:** `pylib/atlantic_school/world.py` → `pylib/atlantic_school/world/blocks.py` (`git mv`), `pylib/atlantic_school/world/__init__.py`, `pylib/atlantic_school/world/entities.py`, `pylib/atlantic_school/world/effects.py` (новые), `pylib/atlantic_school/models.py`, `pylib/atlantic_school/__init__.py` (только docstring), `tests/test_mcide_hints.py`, `tests/test_assets.py` (путь `world.py`), `static/js/ide/mc-docs.js`, `web/src/core/ide/mc-docs.ts`, `tests/js/ide/completion.test.js`, `web/tests/core/ide/completion.test.ts` (только если сверяют порядок или модуль `Entity`)
@@ -168,7 +169,7 @@
 - **Проверка:** `uv run pytest`; `npm test`; проверка `web/`
 - **Коммит:** `Split atlantic_school.world into blocks, entities and effects`
 
-### B3. Сценарий: короткие и длинные имена — одно и то же
+### B3. Сценарий: короткие и длинные имена — одно и то же ✅
 - **Исполнитель:** haiku
 - **Зависит от:** B2
 - **Файлы:** `tests/test_pylib_client.py`
