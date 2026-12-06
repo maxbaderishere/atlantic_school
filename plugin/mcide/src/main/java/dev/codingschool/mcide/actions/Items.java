@@ -64,11 +64,7 @@ public final class Items {
 
     /** Reads {@code count}: 1 if absent, at most {@code MAX_ITEM_COUNT}. */
     public int count(Args args) throws ActionException {
-        int count = args.optInt("count").orElse(1);
-        if (count < 1 || count > maxCount) {
-            throw new ActionException(ErrorCode.BAD_REQUEST, "'count' must be from 1 to " + maxCount);
-        }
-        return count;
+        return args.optIntIn("count", 1, maxCount).orElse(1);
     }
 
     /** So many items as stacks no bigger than the item's own stack size (16 ender pearls, 1 sword). */

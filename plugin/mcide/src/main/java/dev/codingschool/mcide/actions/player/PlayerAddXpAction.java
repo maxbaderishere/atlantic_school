@@ -5,7 +5,6 @@ import dev.codingschool.mcide.actions.Action;
 import dev.codingschool.mcide.actions.Args;
 import dev.codingschool.mcide.actions.Call;
 import dev.codingschool.mcide.protocol.ActionException;
-import dev.codingschool.mcide.protocol.ErrorCode;
 import dev.codingschool.mcide.tasks.Task;
 import org.bukkit.entity.Player;
 
@@ -25,10 +24,7 @@ public final class PlayerAddXpAction implements Action {
     public Task start(Call call) throws ActionException {
         Args args = call.args();
         Player player = Players.find(args);
-        int levels = args.getInt("levels");
-        if (Math.abs(levels) > maxLevels) {
-            throw new ActionException(ErrorCode.BAD_REQUEST, "'levels' must be from -" + maxLevels + " to " + maxLevels);
-        }
+        int levels = args.intIn("levels", -maxLevels, maxLevels);
 
         return Task.instant(() -> {
             // giveExpLevels plays the level-up sound like /xp; the clamp keeps the level at 0 or more

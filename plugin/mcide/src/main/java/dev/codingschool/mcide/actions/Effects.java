@@ -55,19 +55,11 @@ public final class Effects {
 
     /** Reads {@code seconds}: from 1 to {@code MAX_EFFECT_SECONDS}. */
     public int seconds(Args args) throws ActionException {
-        int seconds = args.getInt("seconds");
-        if (seconds < 1 || seconds > maxSeconds) {
-            throw new ActionException(ErrorCode.BAD_REQUEST, "'seconds' must be from 1 to " + maxSeconds);
-        }
-        return seconds;
+        return args.intIn("seconds", 1, maxSeconds);
     }
 
     /** Reads {@code level}: 1 if absent, at most {@code MAX_EFFECT_LEVEL}. */
     public int level(Args args) throws ActionException {
-        int level = args.optInt("level").orElse(1);
-        if (level < 1 || level > maxLevel) {
-            throw new ActionException(ErrorCode.BAD_REQUEST, "'level' must be from 1 to " + maxLevel);
-        }
-        return level;
+        return args.optIntIn("level", 1, maxLevel).orElse(1);
     }
 }

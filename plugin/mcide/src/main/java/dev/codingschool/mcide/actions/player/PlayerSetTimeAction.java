@@ -6,7 +6,6 @@ import dev.codingschool.mcide.actions.Action;
 import dev.codingschool.mcide.actions.Args;
 import dev.codingschool.mcide.actions.Call;
 import dev.codingschool.mcide.protocol.ActionException;
-import dev.codingschool.mcide.protocol.ErrorCode;
 import dev.codingschool.mcide.tasks.Task;
 import java.util.OptionalInt;
 import org.bukkit.entity.Player;
@@ -27,11 +26,7 @@ public final class PlayerSetTimeAction implements Action {
     public Task start(Call call) throws ActionException {
         Args args = call.args();
         Player player = Players.find(args);
-        OptionalInt time = args.optInt("time");
-        if (time.isPresent() && (time.getAsInt() < 0 || time.getAsInt() >= TICKS_PER_DAY)) {
-            throw new ActionException(ErrorCode.BAD_REQUEST,
-                    "'time' must be from 0 to " + (TICKS_PER_DAY - 1));
-        }
+        OptionalInt time = args.optIntIn("time", 0, TICKS_PER_DAY - 1);
 
         return Task.instant(() -> {
             JsonObject result = new JsonObject();

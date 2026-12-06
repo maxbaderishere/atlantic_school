@@ -43,14 +43,8 @@ public final class SpawnParticleAction implements Action {
         BlockPos pos = call.blockPos("x", "y", "z");
         Blocks.checkHeight(world, pos.y());
         Particle particle = parse(args.getString("particle"));
-        int count = args.optInt("count").orElse(1);
-        if (count < 1 || count > maxCount) {
-            throw new ActionException(ErrorCode.BAD_REQUEST, "'count' must be from 1 to " + maxCount);
-        }
-        double spread = args.optDouble("spread").orElse(DEFAULT_SPREAD);
-        if (spread < 0 || spread > MAX_SPREAD) {
-            throw new ActionException(ErrorCode.BAD_REQUEST, "'spread' must be from 0 to " + MAX_SPREAD);
-        }
+        int count = args.optIntIn("count", 1, maxCount).orElse(1);
+        double spread = args.optDoubleIn("spread", 0, MAX_SPREAD).orElse(DEFAULT_SPREAD);
 
         return Task.instant(() -> {
             Location centre = new Location(world, pos.x() + 0.5, pos.y() + 0.5, pos.z() + 0.5);

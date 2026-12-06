@@ -92,6 +92,33 @@ public final class Args {
         return Optional.of(value.getAsBoolean());
     }
 
+    /** An integer argument from {@code min} to {@code max}. */
+    public int intIn(String name, int min, int max) throws ActionException {
+        int value = getInt(name);
+        if (value < min || value > max) {
+            throw outOfRange(name, min, max);
+        }
+        return value;
+    }
+
+    /** An integer argument that may be absent or null; when present, from {@code min} to {@code max}. */
+    public OptionalInt optIntIn(String name, int min, int max) throws ActionException {
+        OptionalInt value = optInt(name);
+        if (value.isPresent() && (value.getAsInt() < min || value.getAsInt() > max)) {
+            throw outOfRange(name, min, max);
+        }
+        return value;
+    }
+
+    /** A number argument that may be absent or null; when present, from {@code min} to {@code max}. */
+    public OptionalDouble optDoubleIn(String name, double min, double max) throws ActionException {
+        OptionalDouble value = optDouble(name);
+        if (value.isPresent() && (value.getAsDouble() < min || value.getAsDouble() > max)) {
+            throw outOfRange(name, min, max);
+        }
+        return value;
+    }
+
     /** Returns one of {@code allowed}, or {@code fallback} if the argument is absent. */
     public String optChoice(String name, String fallback, Set<String> allowed) throws ActionException {
         String value = optString(name).orElse(fallback);
@@ -110,6 +137,10 @@ public final class Args {
             throw badRequest("'" + name + "' has the wrong type");
         }
         return value.getAsJsonPrimitive();
+    }
+
+    private static ActionException outOfRange(String name, Object min, Object max) {
+        return badRequest("'" + name + "' must be from " + min + " to " + max);
     }
 
     private static ActionException badRequest(String message) {

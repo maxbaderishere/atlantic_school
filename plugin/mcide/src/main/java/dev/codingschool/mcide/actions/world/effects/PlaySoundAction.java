@@ -37,14 +37,8 @@ public final class PlaySoundAction implements Action {
         Blocks.checkHeight(world, pos.y());
         NamespacedKey key = key(args.getString("sound"));
         Sound sound = Registry.SOUNDS.getOrThrow(key);
-        double volume = args.optDouble("volume").orElse(MAX_VOLUME);
-        if (volume < 0 || volume > MAX_VOLUME) {
-            throw new ActionException(ErrorCode.BAD_REQUEST, "'volume' must be from 0 to " + MAX_VOLUME);
-        }
-        double pitch = args.optDouble("pitch").orElse(1.0);
-        if (pitch < MIN_PITCH || pitch > MAX_PITCH) {
-            throw new ActionException(ErrorCode.BAD_REQUEST, "'pitch' must be from " + MIN_PITCH + " to " + MAX_PITCH);
-        }
+        double volume = args.optDoubleIn("volume", 0, MAX_VOLUME).orElse(MAX_VOLUME);
+        double pitch = args.optDoubleIn("pitch", MIN_PITCH, MAX_PITCH).orElse(1.0);
 
         return Task.instant(() -> {
             Location centre = new Location(world, pos.x() + 0.5, pos.y() + 0.5, pos.z() + 0.5);
