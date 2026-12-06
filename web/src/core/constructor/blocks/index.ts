@@ -40,6 +40,9 @@ export { default as entity } from "./entities/entity.ts";
 export { default as spawnEntity } from "./entities/spawn-entity.ts";
 export { default as entityMoveTo } from "./entities/entity-move-to.ts";
 export { default as entityWalkTo } from "./entities/entity-walk-to.ts";
+export { default as entityTeleport } from "./entities/entity-teleport.ts";
+export { default as entityRemove } from "./entities/entity-remove.ts";
+export { default as entityAlive } from "./entities/entity-alive.ts";
 
 export { default as message } from "./other/message.ts";
 

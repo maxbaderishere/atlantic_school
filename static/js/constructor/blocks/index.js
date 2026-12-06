@@ -40,6 +40,9 @@ export { default as entity } from "./entities/entity.js";
 export { default as spawnEntity } from "./entities/spawn-entity.js";
 export { default as entityMoveTo } from "./entities/entity-move-to.js";
 export { default as entityWalkTo } from "./entities/entity-walk-to.js";
+export { default as entityTeleport } from "./entities/entity-teleport.js";
+export { default as entityRemove } from "./entities/entity-remove.js";
+export { default as entityAlive } from "./entities/entity-alive.js";
 
 export { default as message } from "./other/message.js";
 

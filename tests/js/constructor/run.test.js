@@ -265,6 +265,63 @@ describe("programs from blocks send the right commands", { skip: SKIP }, () => {
     assert.equal(result.blockId, "walk");
   });
 
+  test("teleport, then remove: one request each with the entity's uuid", () => {
+    const { requests, error, code } = runBlocks([
+      {
+        type: "mc_spawn_entity",
+        inputs: { ENTITY: shadowEntity("pig"), X: shadowNumber(0), Y: shadowNumber(64), Z: shadowNumber(0) },
+      },
+      {
+        type: "mc_entity_teleport",
+        inputs: { ENTITY: variable("существо"), X: shadowNumber(5.5), Y: shadowNumber(65), Z: shadowNumber(-3) },
+      },
+      { type: "mc_entity_remove", inputs: { ENTITY: variable("существо") } },
+    ], {
+      "world.spawn_entity": { data: { uuid: "123e4567-e89b-42d3-a456-426614174000" } },
+    });
+
+    assert.equal(error, null);
+    assert.deepEqual(requests.slice(1), [
+      { type: "world", name: "entity_teleport", args: { uuid: "123e4567-e89b-42d3-a456-426614174000", x: 5, y: 65, z: -3 } },
+      { type: "world", name: "entity_remove", args: { uuid: "123e4567-e89b-42d3-a456-426614174000" } },
+    ]);
+    assert.match(code, /существо\.teleport\(5\.5, 65, -3\)/);
+    assert.match(code, /существо\.remove\(\)/);
+  });
+
+  test("entity alive?: a position makes it true, entity_gone makes it false without an error", () => {
+    const program = () => [
+      {
+        type: "mc_spawn_entity",
+        inputs: { ENTITY: shadowEntity("pig"), X: shadowNumber(0), Y: shadowNumber(64), Z: shadowNumber(0) },
+      },
+      {
+        type: "controls_if",
+        inputs: {
+          IF0: plug({ type: "mc_entity_alive", inputs: { ENTITY: variable("существо") } }),
+          DO0: plug({ type: "mc_message", inputs: { TEXT: shadowText("alive") } }),
+        },
+      },
+    ];
+    const spawn = { "world.spawn_entity": { data: { uuid: "123e4567-e89b-42d3-a456-426614174000" } } };
+
+    const alive = runBlocks(program(), {
+      ...spawn,
+      "world.entity_position": { data: { x: 1, y: 64, z: 1, yaw: 0, pitch: 0, world: "world" } },
+    });
+    assert.equal(alive.error, null);
+    assert.deepEqual(alive.requests.map((r) => r.name), ["spawn_entity", "entity_position", "message"]);
+    assert.deepEqual(alive.requests[1].args, { uuid: "123e4567-e89b-42d3-a456-426614174000" });
+    assert.match(alive.code, /существо\.is_alive\(\)/);
+
+    const gone = runBlocks(program(), {
+      ...spawn,
+      "world.entity_position": { status: 404, code: "entity_gone", error: "Entity is gone" },
+    });
+    assert.equal(gone.error, null);
+    assert.deepEqual(gone.requests.map((r) => r.name), ["spawn_entity", "entity_position"]);
+  });
+
   test("a sound with a pitch, then an unknown one explained at its block", () => {
     const sound = (id, blockId) => ({
       type: "mc_play_sound",
