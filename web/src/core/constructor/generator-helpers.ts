@@ -35,6 +35,16 @@ export interface Helpers {
    */
   waitUntil: (condition: string) => string;
   /**
+   * Indented code of a loop's body statement input; for every loop block: the other scripts
+   * run at the start of each pass.
+   */
+  loopBody: (block: BlocklyModule.Block, name: string) => string;
+  /**
+   * A module of the standard library the block's code uses: `addImport("math")` puts
+   * `import math` at the top.
+   */
+  addImport: (module: string) => void;
+  /**
    * Blockly's own generator of this block:
    * for a built-in block that only changes some cases.
    */
@@ -84,5 +94,12 @@ export function createHelpers(
     pause: (seconds) => `yield from pause(${seconds})\n`,
     waitUntil: (condition) =>
       `while not ${condition}:\n${generator.INDENT}yield from pause(${WAIT_UNTIL_CHECK})\n`,
+    loopBody: (block, name) =>
+      generator.addLoopTrap(generator.statementToCode(block, name), block) || generator.PASS,
+    addImport: (module) => {
+      // `definitions_` is protected in Blockly's typings.
+      const internals = generator as unknown as { definitions_: Record<string, string> };
+      internals.definitions_[`import_${module}`] = `import ${module}`;
+    },
   });
 }

@@ -21,6 +21,10 @@
  *   scripts go on (atlantic_school._scripts.pause); for the "wait" block.
  * @property {(condition: string) => string} waitUntil A statement that waits, the other scripts
  *   going on, until the condition is true; it checks it every WAIT_UNTIL_CHECK seconds.
+ * @property {(block: any, name: string) => string} loopBody Indented code of a loop's body
+ *   statement input; for every loop block: the other scripts run at the start of each pass.
+ * @property {(module: string) => void} addImport A module of the standard library the block's
+ *   code uses: `addImport("math")` puts `import math` at the top.
  * @property {() => string | [string, number]} builtin Blockly's own generator of this block:
  *   for a built-in block that only changes some cases.
  */
@@ -68,5 +72,10 @@ export function createHelpers(generator, Order) {
     pause: (seconds) => `yield from pause(${seconds})\n`,
     waitUntil: (condition) =>
       `while not ${condition}:\n${generator.INDENT}yield from pause(${WAIT_UNTIL_CHECK})\n`,
+    loopBody: (block, name) =>
+      generator.addLoopTrap(generator.statementToCode(block, name), block) || generator.PASS,
+    addImport: (module) => {
+      generator.definitions_[`import_${module}`] = `import ${module}`;
+    },
   });
 }
