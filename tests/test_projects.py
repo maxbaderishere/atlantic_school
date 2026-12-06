@@ -32,7 +32,7 @@ async def alex(session: AsyncSession) -> UserModel:
 
 
 def headers_of(tokens: TokenService, user: UserModel) -> dict[str, str]:
-    return {"Authorization": f"Bearer {tokens.issue(User(id=str(user.id), nick=user.mc_nick), timedelta(hours=1))}"}
+    return {"Authorization": f"Bearer {tokens.issue(User(id=str(user.id), nick=user.mc_nick, public_id=str(user.public_id)), timedelta(hours=1))}"}
 
 
 @pytest.fixture

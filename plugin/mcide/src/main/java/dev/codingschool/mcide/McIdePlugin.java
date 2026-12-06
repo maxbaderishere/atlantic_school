@@ -1,9 +1,11 @@
 package dev.codingschool.mcide;
 
-import dev.codingschool.mcide.actions.ActionRegistry;
 import dev.codingschool.api.audit.AuditLog;
 import dev.codingschool.api.audit.JsonLinesAuditLog;
 import dev.codingschool.api.blocks.BlockOwners;
+import dev.codingschool.mcide.actions.ActionRegistry;
+import dev.codingschool.mcide.config.Env;
+import dev.codingschool.mcide.config.McIdeConfig;
 import dev.codingschool.mcide.inspect.InspectCommand;
 import dev.codingschool.mcide.inspect.InspectorListener;
 import dev.codingschool.mcide.inspect.InspectorSettings;
@@ -18,8 +20,8 @@ import dev.codingschool.mcide.workspace.Workspaces;
 import java.net.InetSocketAddress;
 import java.time.Clock;
 import org.bukkit.NamespacedKey;
-import org.bukkit.plugin.ServicePriority;
 import org.bukkit.command.PluginCommand;
+import org.bukkit.plugin.ServicePriority;
 import org.bukkit.plugin.java.JavaPlugin;
 
 /**
@@ -54,23 +56,23 @@ public class McIdePlugin extends JavaPlugin {
 
         McIdeConfig config;
         try {
-            config = McIdeConfig.load(getConfig());
+            config = McIdeConfig.load(getConfig(), Env.system());
         } catch (IllegalArgumentException e) {
             getLogger().severe("Bad config: " + e.getMessage() + ". McIde not started.");
             return;
         }
-        if (config.token().isBlank()) {
+        if (config.server().token().isBlank()) {
             getLogger().severe("No API token: set PLUGIN_TOKEN or 'token' in config.yml. McIde not started.");
             return;
         }
 
-        scheduler = new TaskScheduler(config.maxQueueSize(), config.maxBlocksPerTick(),
-                config.blocksPerTurn(), getLogger());
+        scheduler = new TaskScheduler(config.queue().maxQueueSize(), config.queue().maxBlocksPerTick(),
+                config.queue().blocksPerTurn(), getLogger());
         getServer().getScheduler().runTaskTimer(this, scheduler::tick, 1L, 1L);
 
-        RequestHandler handler = new RequestHandler(config.token(), ActionRegistry.defaults(config),
+        RequestHandler handler = new RequestHandler(config.server().token(), ActionRegistry.defaults(config.limits()),
                 scheduler, Workspaces.wholeWorld(), marks, audit, Clock.systemUTC(), getLogger());
-        server = new ApiServer(new InetSocketAddress(config.host(), config.port()), handler, getLogger());
+        server = new ApiServer(new InetSocketAddress(config.server().host(), config.server().port()), handler, getLogger());
         server.start();
     }
 

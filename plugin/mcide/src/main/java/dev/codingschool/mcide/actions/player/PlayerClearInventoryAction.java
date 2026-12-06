@@ -2,9 +2,10 @@ package dev.codingschool.mcide.actions.player;
 
 import com.google.gson.JsonObject;
 import dev.codingschool.mcide.actions.Action;
-import dev.codingschool.mcide.actions.Args;
-import dev.codingschool.mcide.actions.Items;
+import dev.codingschool.mcide.actions.Call;
 import dev.codingschool.mcide.protocol.ActionException;
+import dev.codingschool.mcide.protocol.Args;
+import dev.codingschool.mcide.rules.Items;
 import dev.codingschool.mcide.tasks.Task;
 import java.util.Optional;
 import org.bukkit.Material;
@@ -20,7 +21,8 @@ import org.bukkit.inventory.PlayerInventory;
 public final class PlayerClearInventoryAction implements Action {
 
     @Override
-    public Task start(Args args) throws ActionException {
+    public Task start(Call call) throws ActionException {
+        Args args = call.args();
         Player player = Players.find(args);
         Optional<String> id = args.optString("item");
         Optional<Material> only = id.isPresent() ? Optional.of(Items.parse(id.get())) : Optional.empty();

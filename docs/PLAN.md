@@ -47,15 +47,15 @@
 - ✅ **Paper-сервер поднят.** Paper 1.21.4 в Docker (`itzg/minecraft-server`), данные в `./mc`, `ONLINE_MODE: "FALSE"`, плюс LuckPerms 5.5.93 и WorldEdit 7.4.2 (`docker-compose.yml`). Папка `server/` — старый локальный сервер (там `online-mode=true`), почти весь в `.gitignore`.
 - ✅ **Плагин McIde** (`plugin/`, пакет `dev.codingschool.mcide`):
   - API подключается по WebSocket (`server/ApiServer.java`), первым сообщением идёт `auth` с токеном.
-  - **Интерпретатор** `server/RequestHandler.java` разбирает запрос `{"id","action","args","owner"}`, находит действие в `ActionRegistry` и ставит задание (`tasks/Job`) в очередь владельца.
-  - **Таски:** `Action.start(Args)` возвращает `tasks/Task`, а `Task.step(Budget)` делает работу частями.
+  - **Интерпретатор** `server/RequestHandler.java` разбирает запрос `{"id","action","args","owner","player"}`, находит действие в `ActionRegistry` и ставит задание (`tasks/Job`) в очередь владельца. `owner` — публичный id пользователя (`users.public_id`), не id из БД.
+  - **Таски:** `Action.start(Call)` возвращает `tasks/Task`, а `Task.step(Budget)` делает работу частями. `Call` — запрос: аргументы (`protocol/Args`), владелец, рабочая область, метки блоков.
   - **Очереди:** `tasks/TaskScheduler` каждый тик обходит очереди учеников по кругу (round robin). Бюджеты: `max-blocks-per-tick` (4096) на тик и `blocks-per-turn` (512) на ход. Лимит `max-queue-size` (8) → `queue_full`. Большой `world.fill` растягивается на несколько тиков.
   - Геттеры называются `world.get_block` и `player.position` (по решению Максима имена остаются нашими).
-  - Действия: `world.place`, `world.fill`, `world.get_block`, `world.spawn_entity`, `world.drop_item`, `world.spawn_particle`, `world.play_sound`, `player.position`, `player.teleport`, `player.message`, `player.set_time`, `player.set_weather`, `player.give`, `player.clear_inventory`, `player.get_inventory`, `player.get_xp`, `player.add_xp`, `player.effect`, `player.clear_effects` (`actions/ActionRegistry.java`).
+  - Действия (27), по областям, как команды API: блоки `world.place`, `world.fill`, `world.get_block` (`BlockActions`); существа `world.spawn_entity`, `world.entity_position`, `world.entity_teleport`, `world.entity_set_name`, `world.entity_glow`, `world.entity_freeze`, `world.entity_move_to`, `world.entity_status`, `world.entity_remove` (`EntityActions`); эффекты `world.drop_item`, `world.spawn_particle`, `world.play_sound` (`EffectActions`); игрок `player.position`, `player.teleport`, `player.message`, `player.set_time`, `player.set_weather`, `player.give`, `player.clear_inventory`, `player.get_inventory`, `player.get_xp`, `player.add_xp`, `player.effect`, `player.clear_effects` (`PlayerActions`). Тест `tests/test_plugin_actions.py` сверяет их с командами API.
 - ✅ **Бэкенд на FastAPI.** Путь «диспетчер → сервис → плагин» и асинхронность совпадают с планом. Имена отличаются от плана, и по решению Максима они остаются нашими:
   - Ручка называется `POST /api/execute` (`app/routers/commands_router.py`), тело `{"type", "name", "args"}`. Pydantic выбирает модель по дискриминаторам `type`, затем `name` (`app/schemas/commands/__init__.py`).
   - Команды называются как действия плагина: `world.place|fill|get_block|spawn_entity`, `player.position|teleport|message`. `setCuboid` и `placeBlock` нигде нет.
-  - `CommandDispatcher` → `WorldService`/`PlayerService` → `PluginService._run` → `McClient.request("<type>.<name>", args, owner=user.id)` (`app/services/`, `app/infrastructure/mc_client.py`). Всё `async`.
+  - `CommandDispatcher` → `WorldService`/`PlayerService` → `PluginService._run` → `McClient.request("<type>.<name>", args, owner=user.public_id, player=user.nick)` (`app/services/`, `app/infrastructure/mc_client.py`). Всё `async`.
   - Перед этим проверяется JWT (`app/dependencies.py` `get_current_user`) и занимается место в очереди пользователя (`app/infrastructure/queue_limiter.py`).
 - ✅ **Веб-IDE.** Pyodide в module-воркере (`static/js/worker/py-worker.js`). Наружу уходят только вызовы `mc.*`: синхронный XHR из `pylib/mc/_client.py`. Код ученика пишется без `await`, «Стоп» и `wait()` работают через `SharedArrayBuffer` и `Atomics`. Подробности — в `docs/architecture.md`.
 
@@ -63,7 +63,7 @@
 
 **Безопасность и границы**
 - ✅ ~~`/api/execute` никак не защищён~~ (2026-12-03).
-  - Ручка требует `Authorization: Bearer <JWT>`: HS256, ключ `JWT_SECRET`, claims `sub` (id) и `nick`, `app/auth/tokens.py`. Без токена — 401.
+  - Ручка требует `Authorization: Bearer <JWT>`: HS256, ключ `JWT_SECRET`, claims `sub` (id), `nick` и `pid` (`public_id`, с 2026-12-06), `app/auth/tokens.py`. Без токена — 401.
   - Player-команды действуют только на своего игрока: `player` подставляет `PlayerService`, а `BaseArg` с `extra="forbid"` не даёт клиенту прислать свой.
   - ✅ Вход по логину и паролю (2026-12-03): `/login`, `POST /api/auth/login`, access JWT на 15 минут + refresh-токен в HttpOnly-куке с ротацией (`app/services/auth.py`). Обновление страницы не разлогинивает. Swagger авторизуется логином и паролем. Пользователей создаёт `python -m app.cli create-user`.
   - ✅ Регистрация (2026-12-03): `POST /api/auth/register` и форма на `/login#register`; сразу входит. Логин и ник уникальны (ник без учёта регистра), занятый — 409. Регистрация открытая: любой может занять любой ник, пока нет привязки (Q1) и лимита регистраций с одного адреса. Ник в игре пока ничем не подтверждён — это привязка (Q1, фаза 2).
@@ -72,13 +72,19 @@
   - 🟡 «Где строить» пока не ограничено: все в одном мире (Q10), а ограничение плотом заложено в `Workspace`.
 - ✅ ~~Rate limit — пустая заглушка~~ (2026-12-03). Rate limit ограничивает **размер очереди пользователя** и хранит её в Redis: `RedisQueueLimiter`, sorted set `mcide:queue:<id>`, `MAX_QUEUE_SIZE=8`. Сверх лимита — 429 + `Retry-After`. Модуль `mc` ждёт и повторяет. Если Redis лежит, команда проходит: тот же лимит держит плагин. Заглушка `app/middleware/rate_limit.py` удалена.
 - ⚠ Порт 25565 опубликован наружу (`docker-compose.yml`), что расходится с 2.1 («без открытого порта»). **Решение Максима: пока пропускаем.** RCON включён, хотя API им больше не пользуется (`.env.example`), опубликован только на `127.0.0.1`.
-- Лимиты для учеников берутся из `.env` и одинаково проверяются API и плагином. `MAX_MESSAGE_LENGTH`, `MAX_ENTITY_NAME_LENGTH` и `MAX_QUEUE_SIZE` есть у обоих (`app/config.py` `Limits`, `plugin/.../McIdeConfig.java`). `MAX_ITEM_COUNT` и `MAX_PLACE_MANY_BLOCKS` тоже у обоих. `MAX_FILL_BLOCKS`, `FORBIDDEN_ENTITIES`, `FORBIDDEN_ITEMS`, `MAX_BLOCKS_PER_TICK` и `BLOCKS_PER_TURN` — только у плагина. Синхронизация ручная, через переменные окружения, а не через схему.
-- Текст, который видят игроки, очищается от `§`-кодов и управляющих символов одинаково с двух сторон (`app/schemas/args/text.py` ↔ `actions/Texts.java`). Спавнить можно только живых мобов, Wither и Ender Dragon запрещены по умолчанию.
+- Лимиты для учеников берутся из `.env` и одинаково проверяются API и плагином. `MAX_MESSAGE_LENGTH`, `MAX_ENTITY_NAME_LENGTH` и `MAX_QUEUE_SIZE` есть у обоих (`app/config.py` `Limits`, `plugin/.../config/Limits.java`). `MAX_ITEM_COUNT` и `MAX_PLACE_MANY_BLOCKS` тоже у обоих. `MAX_FILL_BLOCKS`, `FORBIDDEN_ENTITIES`, `FORBIDDEN_ITEMS`, `MAX_BLOCKS_PER_TICK` и `BLOCKS_PER_TURN` — только у плагина. Синхронизация ручная, через переменные окружения, а не через схему.
+- Текст, который видят игроки, очищается от `§`-кодов и управляющих символов одинаково с двух сторон (`app/schemas/args/text.py` ↔ `rules/Texts.java`). Спавнить можно только живых мобов, Wither и Ender Dragon запрещены по умолчанию.
 
 **Протокол и ошибки**
 - Канал событий «плагин → API» уже заложен: сообщения `{"event", "data"}` без `id` принимает `McClient._on_event`, но пока только пишет их в лог. Это готовая точка для «Вася запустил код», `/stopcode` и уведомлений учителю.
 - Коды ошибок плагина (`protocol/ErrorCode.java`) переводятся в HTTP-статусы в `app/exception_handlers.py`: ошибки ученика → 400/404, `queue_full` → 429, расхождение API и плагина → 502, плагин недоступен → 503, нет или плохой токен → 401. Тело ответа всегда `CommandResult {ok, data, error}`.
 - Все сообщения об ошибках, которые видит ученик, сейчас **на английском** (плагин, API, `MCError`). Для ребёнка это барьер, особенно для блочного языка.
+- ✅ `[2026-12-06]` **Рефакторинг McIde** (`docs/PLAN_mcide_refactor.md`, R0–R3 и R5):
+  - каркас и правила разделены: `actions/` — `Action`, `Call`, `ActionRegistry`, `Results` и действия по областям; `rules/` — `Ids`, `Items`, `Effects`, `Texts`, `Heights`; `protocol/Args` только читает JSON; `config/` — `ServerSettings`, `Limits`, `QueueSettings`;
+  - общие правила вместо копий: разбор id (`Ids`), границы чисел (`Args.intIn` и др.), видимый текст (`Texts.visible`), координаты в ответах (`Results`);
+  - id сущности принимается только маленькими буквами и без пробелов (`Ids.findExact`, решение Максима);
+  - плагин знает пользователя по случайному `users.public_id` (миграция `3f8a1d2c9e47`, claim `pid`), порядковый id в данные мира не попадает;
+  - открыто: R4 (рабочая область отвечает за мир) — до плотов; один ключ ученика для меток блоков и плотов — вместе с фазой 2.
 
 **Веб-IDE**
 - «Стоп» сейчас работает только через interrupt buffer в воркере, `worker.terminate()` не вызывается. Если в этот момент идёт XHR, остановка ждёт его ответа, до 15 с (`_TIMEOUT_MS`). `run_id` нет. Очередь в плагине уже есть, но отмены по владельцу (`/stopcode`) пока нет, только `cancelAll` при выключении.
@@ -90,14 +96,15 @@
 - ✅ Функции называются `place`, `fill`, `get_block`, `spawn_entity`, `get_player_pos`, `teleport`, `message`, `wait`. `architecture.md` и docstring-и приведены к этим именам (2026-12-03).
 - `[2026-12-03]` Player-функции больше не принимают ник: `get_player_pos()`, `teleport(x, y, z)`, `message(text)`. Это удобно и для блочного языка.
 - `get_player_pos` возвращает 5-кортеж `(x, y, z, yaw, pitch)`, а не `Pos`, хотя `Pos` экспортируется.
-- Координаты `teleport`: в pylib округляются вниз (`math.floor`), в API это `int`, а плагин принимает дробные (`getDouble`).
+- Координаты `teleport`: в pylib округляются вниз (`math.floor`), в API это `int`, а плагин принимает дробные (`getDouble`). `[2026-12-06]` Плагин не пускает за высоту мира: `out_of_world`, как у телепорта существа.
 - У команд мира есть аргумент `world` (по умолчанию `"world"`), то есть мир можно указать уже сейчас. Для плотов это поле придётся скрыть от ученика.
-- `[2026-12-03]` Все координаты в плагине проходят через рабочую область ученика (`workspace/Workspace`): `Args.blockPos(...)` на входе, `toLocal(...)` в ответе. Сейчас у всех `WholeWorld`, то есть координаты не меняются. Плот — это `Area(gx*128, gz*128, 128, 128)`, его остаётся только выдать (`Workspaces`).
+- `[2026-12-03]` Все координаты в плагине проходят через рабочую область ученика (`workspace/Workspace`): `call.blockPos(...)` на входе, `Results` / `toLocal(...)` в ответе. Сейчас у всех `WholeWorld`, то есть координаты не меняются. Плот — это `Area(gx*128, gz*128, 128, 128)`, его остаётся только выдать (`Workspaces`).
 
 **Инфраструктура разработки**
 - ✅ ~~Тестов нет~~ (2026-12-03).
   - API: `uv run pytest`, 54 теста в `tests/`: ручка, токены, лимитер на fakeredis, `McClient` против WebSocket-сервера, CLI.
   - Плагин: `./gradlew test`, 52 теста: `TaskScheduler`, `Workspace`, `RequestHandler`, `Request`, `Texts` на чистом JUnit, действия на MockBukkit 4.45.1.
+  - `[2026-12-06]` API — 351 тест; плагин — 166 тестов McIde без пропущенных (частицы и звук идут на `RecordingWorld`), 53 Classroom, 4 api; конфиг плагина покрыт `McIdeConfigTest`.
   - Линтеров (ruff, mypy) в dev-зависимостях по-прежнему нет.
 - `sqlalchemy` есть в зависимостях, но нигде не используется. `src/coding_school_api/__init__.py` — заглушка из шаблона `uv`, а `src/exceptions.py` лежит вне пакета.
 - Сборка плагина: Gradle + shadow, Java 21, Java-WebSocket перепакован (`plugin/mcide/build.gradle.kts`). Проект `plugin/` делится на `api`, `mcide`, `classroom`; jar-ы плагинов собираются в `plugin/build/libs`, она монтируется в контейнер `mc`.
@@ -128,8 +135,9 @@
 - ⬜ Несколько измерений (спавн с паркуром, отдельный мир плотов) — позже.
 
 ### 2.4 Архитектура плагинов
-- 🟡 2–3 плагина: **MC-IDE**, **Classroom** и при необходимости **Core**, с модулями внутри. Никакого «объекта бога». Плагин **McIde** есть: модули `server`, `tasks`, `actions`, `workspace`, `protocol`, `marks`. `[2026-12-04]` Есть **Classroom** (`/build`); `plugin/` — Gradle multi-project `api` / `mcide` / `classroom`. Core нет.
+- 🟡 2–3 плагина: **MC-IDE**, **Classroom** и при необходимости **Core**, с модулями внутри. Никакого «объекта бога». Плагин **McIde** есть: модули `config`, `server`, `tasks`, `actions`, `rules`, `workspace`, `protocol`, `marks`, `inspect`. `[2026-12-04]` Есть **Classroom** (`/build`); `plugin/` — Gradle multi-project `api` / `mcide` / `classroom`. Core нет.
 - 🟡 Плагины общаются через события Bukkit и `ServicesManager`: McIde даёт сервисы `AuditLog` и `BlockOwners` из `plugin/api` (2026-12-04).
+- 🟡 `[2026-12-06]` Рефакторинг McIde (R0–R3 и R5 сделаны 2026-12-06, R4 — до плотов): `Args` → `Args` + `Call`, общие правила вместо копий в действиях, реестр по областям, рабочая область отвечает за мир; баг `player.teleport` без проверки высоты. Шаги R0–R3 — до задания E2 плана существ. План — `docs/PLAN_mcide_refactor.md`. Решение Максима (2026-12-06): главный ключ ученика в плагине — пользователь API под псевдонимом, а не `users.id` — случайный `users.public_id` (R5 сделан 2026-12-06).
 - 🟡 `[2026-12-04]` Решение Максима: `/build` уезжает из McIde во второй плагин **Classroom**, главная сущность которого — урок. При `allow` ставить и ломать руками можно на своём плоту и плотах `/union` (пока — везде), при `deny` ставить только кодом, а ломать только своё и участников `/union`. `/build` — команда администрации, учитель управляет стройкой через `/lesson build`; урок стартует с изоляцией и `deny`. Журнал аудита — общий для всех плагинов (в `api`). План — `docs/PLAN_classroom.md`. Шаги 1–6 сделаны (2026-12-04), урок — потом, вживую не проверено.
 - ⬜ Почти всё привязано к сущности **«урок»**. Муты, задания, разрешения на стройку и изоляция действуют только во время урока. `/lesson end` снимает их все, а модули узнают о конце урока через `LessonEndEvent`.
 - ⬜ Активные уроки плагин держит **в памяти**, без Redis.
@@ -206,7 +214,7 @@
 ### 2.13 Тесты
 - ✅ **Плагины:** MockBukkit (`server.addPlayer()`). На этом уровне основная масса тестов: mute, stopcode, union, isolate, запрет стройки. Перевод координат и интерпретатор тестируются чистым JUnit. Каркас готов: MockBukkit 4.45.1 + JUnit 5. Действия, игроки, перевод координат (`WorkspaceTest`), интерпретатор (`RequestHandlerTest`) и очереди (`TaskSchedulerTest`) покрыты. Тесты mute, stopcode и т. п. появятся вместе с этими командами.
 - ✅ **Бэкенд:** pytest + httpx, плагин подменяется фейком через `dependency_overrides` (`tests/conftest.py`, `FakePlugin`). Redis — `fakeredis`.
-- 🟡 **Контракт:** команды описаны в Pydantic, из них выгружается JSON Schema, и Java-тесты проверяют плагин по этой схеме. Pydantic-модели есть (`app/schemas/`), имена полей совпадают с аргументами плагина по соглашению (`plugin/README.md`). Выгрузки схемы и Java-тестов нет.
+- 🟡 **Контракт:** команды описаны в Pydantic, из них выгружается JSON Schema, и Java-тесты проверяют плагин по этой схеме. Pydantic-модели есть (`app/schemas/`), имена полей совпадают с аргументами плагина по соглашению (`plugin/README.md`). Выгрузки схемы и Java-тестов нет; имена действий сверяет `tests/test_plugin_actions.py` (2026-12-06).
 - ⬜ **E2E:** Mineflayer из Python (пакет `javascript`) против тестового Paper в Docker (`online-mode=false`). Только 5–10 ключевых сценариев.
 
 ### 2.14 Блочный язык (перенесено из «Дальше», приоритет)

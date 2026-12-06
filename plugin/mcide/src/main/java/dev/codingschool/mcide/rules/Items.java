@@ -1,10 +1,10 @@
-package dev.codingschool.mcide.actions;
+package dev.codingschool.mcide.rules;
 
 import dev.codingschool.mcide.protocol.ActionException;
+import dev.codingschool.mcide.protocol.Args;
 import dev.codingschool.mcide.protocol.ErrorCode;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.Set;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
@@ -55,21 +55,16 @@ public final class Items {
      * @throws ActionException {@code unknown_item} if there is no such item
      */
     public static Material parse(String id) throws ActionException {
-        NamespacedKey key = NamespacedKey.fromString(id.strip().toLowerCase(Locale.ROOT));
-        Material material = key == null ? null : Registry.MATERIAL.get(key);
-        if (material == null || !material.isItem() || material.isAir()) {
-            throw new ActionException(ErrorCode.UNKNOWN_ITEM, "Unknown item '" + id + "'");
+        Material material = Ids.find(Registry.MATERIAL, id, ErrorCode.UNKNOWN_ITEM, "item");
+        if (!material.isItem() || material.isAir()) {
+            throw Ids.unknown(ErrorCode.UNKNOWN_ITEM, "item", id);
         }
         return material;
     }
 
     /** Reads {@code count}: 1 if absent, at most {@code MAX_ITEM_COUNT}. */
     public int count(Args args) throws ActionException {
-        int count = args.optInt("count").orElse(1);
-        if (count < 1 || count > maxCount) {
-            throw new ActionException(ErrorCode.BAD_REQUEST, "'count' must be from 1 to " + maxCount);
-        }
-        return count;
+        return args.optIntIn("count", 1, maxCount).orElse(1);
     }
 
     /** So many items as stacks no bigger than the item's own stack size (16 ender pearls, 1 sword). */

@@ -65,14 +65,15 @@ class RequestHandlerTest {
         }
     }
 
-    /** test.echo: answers with its "value" argument and the x it read through the workspace. */
-    private static final Action ECHO = args -> {
-        String value = args.getString("value");
-        int worldX = args.blockPos("x", "y", "z").x();
+    /** test.echo: answers with its "value" argument, the x it read through the workspace and its owner. */
+    private static final Action ECHO = call -> {
+        String value = call.args().getString("value");
+        int worldX = call.blockPos("x", "y", "z").x();
         return Task.instant(() -> {
             JsonObject data = new JsonObject();
             data.addProperty("value", value);
             data.addProperty("world_x", worldX);
+            data.addProperty("owner", call.owner());
             return data;
         });
     };
@@ -172,6 +173,8 @@ class RequestHandlerTest {
         assertEquals(7, response.get("id").getAsLong());
         assertTrue(response.get("ok").getAsBoolean());
         assertEquals("hi", response.getAsJsonObject("data").get("value").getAsString());
+        // The action runs for the request's owner: entities it spawns are theirs
+        assertEquals("42", response.getAsJsonObject("data").get("owner").getAsString());
         assertEquals(List.of("42"), owners);
     }
 

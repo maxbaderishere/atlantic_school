@@ -1,14 +1,16 @@
 package dev.codingschool.mcide.actions.world.effects;
 
-import dev.codingschool.mcide.actions.world.Blocks;
 import com.google.gson.JsonObject;
 import dev.codingschool.mcide.actions.Action;
-import dev.codingschool.mcide.actions.Args;
+import dev.codingschool.mcide.actions.Call;
+import dev.codingschool.mcide.actions.Results;
 import dev.codingschool.mcide.protocol.ActionException;
+import dev.codingschool.mcide.protocol.Args;
 import dev.codingschool.mcide.protocol.ErrorCode;
+import dev.codingschool.mcide.rules.Heights;
+import dev.codingschool.mcide.rules.Ids;
 import dev.codingschool.mcide.tasks.Task;
 import dev.codingschool.mcide.workspace.BlockPos;
-import java.util.Locale;
 import org.bukkit.Location;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Registry;
@@ -29,42 +31,32 @@ public final class PlaySoundAction implements Action {
     public static final double MAX_PITCH = 2.0;
 
     @Override
-    public Task start(Args args) throws ActionException {
-        World world = args.world();
-        BlockPos pos = args.blockPos("x", "y", "z");
-        Blocks.checkHeight(world, pos.y());
-        Sound sound = parse(args.getString("sound"));
-        double volume = args.optDouble("volume").orElse(MAX_VOLUME);
-        if (volume < 0 || volume > MAX_VOLUME) {
-            throw new ActionException(ErrorCode.BAD_REQUEST, "'volume' must be from 0 to " + MAX_VOLUME);
-        }
-        double pitch = args.optDouble("pitch").orElse(1.0);
-        if (pitch < MIN_PITCH || pitch > MAX_PITCH) {
-            throw new ActionException(ErrorCode.BAD_REQUEST, "'pitch' must be from " + MIN_PITCH + " to " + MAX_PITCH);
-        }
+    public Task start(Call call) throws ActionException {
+        Args args = call.args();
+        World world = call.world();
+        BlockPos pos = call.blockPos("x", "y", "z");
+        Heights.check(world, pos.y());
+        NamespacedKey key = key(args.getString("sound"));
+        Sound sound = Registry.SOUNDS.getOrThrow(key);
+        double volume = args.optDoubleIn("volume", 0, MAX_VOLUME).orElse(MAX_VOLUME);
+        double pitch = args.optDoubleIn("pitch", MIN_PITCH, MAX_PITCH).orElse(1.0);
 
         return Task.instant(() -> {
             Location centre = new Location(world, pos.x() + 0.5, pos.y() + 0.5, pos.z() + 0.5);
             world.playSound(centre, sound, SoundCategory.MASTER, (float) volume, (float) pitch);
 
             JsonObject result = new JsonObject();
-            result.addProperty("world", world.getName());
-            BlockPos local = args.workspace().toLocal(pos);
-            result.addProperty("x", local.x());
-            result.addProperty("y", local.y());
-            result.addProperty("z", local.z());
-            result.addProperty("sound", Registry.SOUNDS.getKeyOrThrow(sound).toString());
+            Results.block(result, call.workspace(), world, pos);
+            result.addProperty("sound", key.toString());
             return result;
         });
     }
 
-    /** Parses a sound id: {@code entity.cat.ambient} or {@code minecraft:entity.cat.ambient}. */
-    public static Sound parse(String id) throws ActionException {
-        NamespacedKey key = NamespacedKey.fromString(id.strip().toLowerCase(Locale.ROOT));
-        Sound sound = key == null ? null : Registry.SOUNDS.get(key);
-        if (sound == null) {
-            throw new ActionException(ErrorCode.UNKNOWN_SOUND, "Unknown sound '" + id + "'");
-        }
-        return sound;
+    /**
+     * The key of a known sound, from {@code entity.cat.ambient} or {@code minecraft:entity.cat.ambient}.
+     * The answer names the sound by this key: it is the one the sound was found by.
+     */
+    public static NamespacedKey key(String id) throws ActionException {
+        return Ids.keyOf(Registry.SOUNDS, id, ErrorCode.UNKNOWN_SOUND, "sound");
     }
 }

@@ -3,7 +3,7 @@ package dev.codingschool.mcide.actions.world.entities;
 import com.google.gson.JsonNull;
 import com.google.gson.JsonObject;
 import dev.codingschool.mcide.actions.Action;
-import dev.codingschool.mcide.actions.Args;
+import dev.codingschool.mcide.actions.Call;
 import dev.codingschool.mcide.protocol.ActionException;
 import dev.codingschool.mcide.tasks.Task;
 import java.util.Optional;
@@ -24,9 +24,9 @@ public final class EntitySetNameAction implements Action {
     }
 
     @Override
-    public Task start(Args args) throws ActionException {
-        Entity entity = OwnedEntities.find(args);
-        Optional<String> name = SpawnEntityAction.visibleName(args, maxNameLength);
+    public Task start(Call call) throws ActionException {
+        Entity entity = OwnedEntities.find(call);
+        Optional<String> name = SpawnEntityAction.visibleName(call.args(), maxNameLength);
         return Task.instant(() -> {
             JsonObject result = new JsonObject();
             if (name.isPresent()) {

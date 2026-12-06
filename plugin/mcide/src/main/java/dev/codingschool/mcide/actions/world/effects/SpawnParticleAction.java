@@ -1,16 +1,17 @@
 package dev.codingschool.mcide.actions.world.effects;
 
-import dev.codingschool.mcide.actions.world.Blocks;
 import com.google.gson.JsonObject;
 import dev.codingschool.mcide.actions.Action;
-import dev.codingschool.mcide.actions.Args;
+import dev.codingschool.mcide.actions.Call;
+import dev.codingschool.mcide.actions.Results;
 import dev.codingschool.mcide.protocol.ActionException;
+import dev.codingschool.mcide.protocol.Args;
 import dev.codingschool.mcide.protocol.ErrorCode;
+import dev.codingschool.mcide.rules.Heights;
+import dev.codingschool.mcide.rules.Ids;
 import dev.codingschool.mcide.tasks.Task;
 import dev.codingschool.mcide.workspace.BlockPos;
-import java.util.Locale;
 import org.bukkit.Location;
-import org.bukkit.NamespacedKey;
 import org.bukkit.Particle;
 import org.bukkit.Registry;
 import org.bukkit.World;
@@ -37,30 +38,21 @@ public final class SpawnParticleAction implements Action {
     }
 
     @Override
-    public Task start(Args args) throws ActionException {
-        World world = args.world();
-        BlockPos pos = args.blockPos("x", "y", "z");
-        Blocks.checkHeight(world, pos.y());
+    public Task start(Call call) throws ActionException {
+        Args args = call.args();
+        World world = call.world();
+        BlockPos pos = call.blockPos("x", "y", "z");
+        Heights.check(world, pos.y());
         Particle particle = parse(args.getString("particle"));
-        int count = args.optInt("count").orElse(1);
-        if (count < 1 || count > maxCount) {
-            throw new ActionException(ErrorCode.BAD_REQUEST, "'count' must be from 1 to " + maxCount);
-        }
-        double spread = args.optDouble("spread").orElse(DEFAULT_SPREAD);
-        if (spread < 0 || spread > MAX_SPREAD) {
-            throw new ActionException(ErrorCode.BAD_REQUEST, "'spread' must be from 0 to " + MAX_SPREAD);
-        }
+        int count = args.optIntIn("count", 1, maxCount).orElse(1);
+        double spread = args.optDoubleIn("spread", 0, MAX_SPREAD).orElse(DEFAULT_SPREAD);
 
         return Task.instant(() -> {
             Location centre = new Location(world, pos.x() + 0.5, pos.y() + 0.5, pos.z() + 0.5);
             world.spawnParticle(particle, centre, count, spread, spread, spread, 0);
 
             JsonObject result = new JsonObject();
-            result.addProperty("world", world.getName());
-            BlockPos local = args.workspace().toLocal(pos);
-            result.addProperty("x", local.x());
-            result.addProperty("y", local.y());
-            result.addProperty("z", local.z());
+            Results.block(result, call.workspace(), world, pos);
             result.addProperty("particle", particle.getKey().toString());
             result.addProperty("count", count);
             return result;
@@ -69,11 +61,7 @@ public final class SpawnParticleAction implements Action {
 
     /** Parses a particle id, {@code heart} or {@code minecraft:heart}; only particles without data. */
     public static Particle parse(String id) throws ActionException {
-        NamespacedKey key = NamespacedKey.fromString(id.strip().toLowerCase(Locale.ROOT));
-        Particle particle = key == null ? null : Registry.PARTICLE_TYPE.get(key);
-        if (particle == null) {
-            throw new ActionException(ErrorCode.UNKNOWN_PARTICLE, "Unknown particle '" + id + "'");
-        }
+        Particle particle = Ids.find(Registry.PARTICLE_TYPE, id, ErrorCode.UNKNOWN_PARTICLE, "particle");
         if (particle.getDataType() != Void.class) {
             throw new ActionException(ErrorCode.UNKNOWN_PARTICLE, "Particle '" + id + "' needs data and cannot be shown");
         }

@@ -2,10 +2,10 @@ package dev.codingschool.mcide.actions.player;
 
 import com.google.gson.JsonObject;
 import dev.codingschool.mcide.actions.Action;
-import dev.codingschool.mcide.actions.Args;
-import dev.codingschool.mcide.actions.Texts;
+import dev.codingschool.mcide.actions.Call;
 import dev.codingschool.mcide.protocol.ActionException;
-import dev.codingschool.mcide.protocol.ErrorCode;
+import dev.codingschool.mcide.protocol.Args;
+import dev.codingschool.mcide.rules.Texts;
 import dev.codingschool.mcide.tasks.Task;
 import net.kyori.adventure.text.Component;
 import org.bukkit.entity.Player;
@@ -26,19 +26,11 @@ public final class PlayerMessageAction implements Action {
     }
 
     @Override
-    public Task start(Args args) throws ActionException {
-        String text = args.getString("text");
-        if (text.length() > maxLength) {
-            throw new ActionException(ErrorCode.BAD_REQUEST,
-                    "'text' must be at most " + maxLength + " characters");
-        }
-
+    public Task start(Call call) throws ActionException {
+        Args args = call.args();
+        String plain = Texts.visible(args.getString("text"), "text", maxLength);
         Player player = Players.find(args);
 
-        String plain = Texts.plain(text);
-        if (plain.isBlank()) {
-            throw new ActionException(ErrorCode.BAD_REQUEST, "'text' has no visible characters");
-        }
         return Task.instant(() -> {
             player.sendMessage(Component.text(plain));
             JsonObject result = new JsonObject();

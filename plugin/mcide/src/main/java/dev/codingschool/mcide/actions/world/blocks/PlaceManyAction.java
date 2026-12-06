@@ -4,11 +4,12 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import dev.codingschool.mcide.actions.Action;
-import dev.codingschool.mcide.actions.Args;
-import dev.codingschool.mcide.actions.world.Blocks;
+import dev.codingschool.mcide.actions.Call;
 import dev.codingschool.mcide.marks.BlockMarker;
 import dev.codingschool.mcide.protocol.ActionException;
+import dev.codingschool.mcide.protocol.Args;
 import dev.codingschool.mcide.protocol.ErrorCode;
+import dev.codingschool.mcide.rules.Heights;
 import dev.codingschool.mcide.tasks.Budget;
 import dev.codingschool.mcide.tasks.Task;
 import dev.codingschool.mcide.workspace.BlockPos;
@@ -35,8 +36,9 @@ public final class PlaceManyAction implements Action {
     }
 
     @Override
-    public Task start(Args args) throws ActionException {
-        World world = args.world();
+    public Task start(Call call) throws ActionException {
+        Args args = call.args();
+        World world = call.world();
         String mode = args.optChoice("mode", "replace", MODES);
         JsonArray list = blocks(args);
         if (list.size() > maxBlocks) {
@@ -49,12 +51,12 @@ public final class PlaceManyAction implements Action {
         List<Entry> entries = new ArrayList<>(list.size());
         for (int i = 0; i < list.size(); i++) {
             try {
-                entries.add(entry(list.get(i), args, world, parsed));
+                entries.add(entry(list.get(i), call, world, parsed));
             } catch (ActionException e) {
                 throw new ActionException(e.code(), "blocks[" + i + "]: " + e.getMessage());
             }
         }
-        return new PlaceManyTask(world, entries, mode, args.marker());
+        return new PlaceManyTask(world, entries, mode, call.marker());
     }
 
     private static JsonArray blocks(Args args) throws ActionException {
@@ -65,8 +67,8 @@ public final class PlaceManyAction implements Action {
         return value.getAsJsonArray();
     }
 
-    /** Reads one {@code [x, y, z, block]} through {@link Args}, so it is checked like the arguments of {@code place}. */
-    private static Entry entry(JsonElement element, Args args, World world, Map<String, BlockData> parsed)
+    /** Reads one {@code [x, y, z, block]} through {@link Call}, so it is checked like the arguments of {@code place}. */
+    private static Entry entry(JsonElement element, Call call, World world, Map<String, BlockData> parsed)
             throws ActionException {
         if (!element.isJsonArray() || element.getAsJsonArray().size() != 4) {
             throw new ActionException(ErrorCode.BAD_REQUEST, "must be [x, y, z, block]");
@@ -77,11 +79,11 @@ public final class PlaceManyAction implements Action {
         named.add("y", array.get(1));
         named.add("z", array.get(2));
         named.add("block", array.get(3));
-        Args one = args.with(named);
+        Call one = new Call(new Args(named), call.owner(), call.workspace(), call.marker());
 
         BlockPos pos = one.blockPos("x", "y", "z");
-        Blocks.checkHeight(world, pos.y());
-        String id = one.getString("block");
+        Heights.check(world, pos.y());
+        String id = one.args().getString("block");
         BlockData data = parsed.get(id);
         if (data == null) {
             data = Blocks.parse(id);

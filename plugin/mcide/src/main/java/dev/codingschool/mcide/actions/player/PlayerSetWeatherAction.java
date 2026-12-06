@@ -3,8 +3,9 @@ package dev.codingschool.mcide.actions.player;
 import com.google.gson.JsonNull;
 import com.google.gson.JsonObject;
 import dev.codingschool.mcide.actions.Action;
-import dev.codingschool.mcide.actions.Args;
+import dev.codingschool.mcide.actions.Call;
 import dev.codingschool.mcide.protocol.ActionException;
+import dev.codingschool.mcide.protocol.Args;
 import dev.codingschool.mcide.protocol.ErrorCode;
 import dev.codingschool.mcide.tasks.Task;
 import java.util.Map;
@@ -26,7 +27,8 @@ public final class PlayerSetWeatherAction implements Action {
             "rain", WeatherType.DOWNFALL);
 
     @Override
-    public Task start(Args args) throws ActionException {
+    public Task start(Call call) throws ActionException {
+        Args args = call.args();
         Player player = Players.find(args);
         Optional<String> name = args.optString("weather");
         if (name.isPresent() && !WEATHER.containsKey(name.get())) {

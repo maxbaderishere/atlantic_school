@@ -2,7 +2,7 @@ package dev.codingschool.mcide.actions.player;
 
 import com.google.gson.JsonObject;
 import dev.codingschool.mcide.actions.Action;
-import dev.codingschool.mcide.actions.Args;
+import dev.codingschool.mcide.actions.Call;
 import dev.codingschool.mcide.protocol.ActionException;
 import dev.codingschool.mcide.tasks.Task;
 import org.bukkit.entity.Player;
@@ -14,8 +14,8 @@ import org.bukkit.entity.Player;
 public final class PlayerGetXpAction implements Action {
 
     @Override
-    public Task start(Args args) throws ActionException {
-        Player player = Players.find(args);
+    public Task start(Call call) throws ActionException {
+        Player player = Players.find(call.args());
 
         return Task.instant(() -> {
             JsonObject result = new JsonObject();

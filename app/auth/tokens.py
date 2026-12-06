@@ -3,7 +3,7 @@
 The user gets one by signing in (``app/services/auth.py``) and a new one with the
 refresh token. The IDE is bound to one user. Every command runs on behalf of that user: player
 commands act on the user's own player, and the plugin queues the command under
-the user's id.
+the user's public id.
 """
 
 import re
@@ -21,6 +21,7 @@ NICK_PATTERN = re.compile(r"[A-Za-z0-9_]{3,16}")
 """A Minecraft nick: 3 to 16 letters, digits or underscores."""
 
 _NICK_CLAIM = "nick"
+_PUBLIC_ID_CLAIM = "pid"
 _TYPE_CLAIM = "type"
 _ACCESS = "access"
 
@@ -30,21 +31,27 @@ class User:
     """The user a token belongs to.
 
     Attributes:
-        id: Stable id of the user; the plugin queues the user's commands under it.
+        id: Id of the user in the school database.
         nick: The user's Minecraft nick; player commands act on this player.
+        public_id: Id the Minecraft side knows the user by: the plugin queues the
+            user's commands and marks the user's entities with it. Random, so the
+            world's data does not carry the database id.
     """
 
     id: str
     nick: str
+    public_id: str
 
     def __post_init__(self) -> None:
         """Check the fields, so a token can never name an invalid player.
 
         Raises:
-            ValueError: The id is empty or the nick is not a Minecraft nick.
+            ValueError: An id is empty or the nick is not a Minecraft nick.
         """
         if not self.id:
             raise ValueError("user id must not be empty")
+        if not self.public_id:
+            raise ValueError("public id must not be empty")
         if not NICK_PATTERN.fullmatch(self.nick):
             raise ValueError(f"'{self.nick}' is not a Minecraft nick (3-16 letters, digits or _)")
 
@@ -75,6 +82,7 @@ class TokenService:
         claims = {
             "sub": user.id,
             _NICK_CLAIM: user.nick,
+            _PUBLIC_ID_CLAIM: user.public_id,
             _TYPE_CLAIM: _ACCESS,
             "iat": issued,
             "exp": issued + lifetime,
@@ -99,7 +107,9 @@ class TokenService:
                 token,
                 self._secret,
                 algorithms=[ALGORITHM],
-                options={"require": ["sub", "exp", _NICK_CLAIM, _TYPE_CLAIM]},
+                # A token issued before public ids existed has no pid: it is refused,
+                # and the IDE gets a new one with the refresh cookie
+                options={"require": ["sub", "exp", _NICK_CLAIM, _PUBLIC_ID_CLAIM, _TYPE_CLAIM]},
             )
         except jwt.ExpiredSignatureError as err:
             raise AuthenticationError("Access token has expired") from err
@@ -109,6 +119,10 @@ class TokenService:
         if claims[_TYPE_CLAIM] != _ACCESS:
             raise AuthenticationError("Invalid access token")
         try:
-            return User(id=str(claims["sub"]), nick=str(claims[_NICK_CLAIM]))
+            return User(
+                id=str(claims["sub"]),
+                nick=str(claims[_NICK_CLAIM]),
+                public_id=str(claims[_PUBLIC_ID_CLAIM]),
+            )
         except ValueError as err:
             raise AuthenticationError("Invalid access token") from err

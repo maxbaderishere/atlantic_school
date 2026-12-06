@@ -58,7 +58,7 @@ async def test_the_access_token_runs_commands_for_the_users_nick(
     response = await client.post("/api/execute", json=POSITION, headers=bearer(await login(client)))
 
     assert response.status_code == 200
-    assert plugin.calls == [("player.position", {"player": "Steve"}, str(maks.id))]
+    assert plugin.calls == [("player.position", {"player": "Steve"}, str(maks.public_id))]
 
 
 async def test_me_names_the_signed_in_user(client: AsyncClient, maks: UserModel) -> None:

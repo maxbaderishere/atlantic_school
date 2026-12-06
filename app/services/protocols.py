@@ -21,8 +21,8 @@ class Mc(Protocol):
         Args:
             action: Action name, for example ``world.get_block``.
             args: Action arguments.
-            owner: Id of the user the action runs for; the plugin queues the
-                action under it. None for actions of the API itself.
+            owner: Public id of the user the action runs for; the plugin queues
+                the action under it. None for actions of the API itself.
             player: Minecraft nick of that user, whose blocks the plugin
                 marks; None for actions of the API itself.
 

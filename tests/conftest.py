@@ -30,6 +30,7 @@ from app.services.world import WorldService
 
 SECRET = "test-secret-that-is-long-enough-for-hs256"
 QUEUE_SIZE = 2
+STEVE_PUBLIC_ID = "1d6f0a52-7c3e-4b8a-9f21-5e0c4d3b2a19"
 LOGIN_MAX_FAILURES = 3
 
 
@@ -157,7 +158,7 @@ async def client(app: FastAPI) -> AsyncIterator[AsyncClient]:
 
 @pytest.fixture
 def user() -> User:
-    return User(id="7", nick="Steve")
+    return User(id="7", nick="Steve", public_id=STEVE_PUBLIC_ID)
 
 
 @pytest.fixture

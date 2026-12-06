@@ -3,14 +3,16 @@ package dev.codingschool.mcide.actions.world.entities;
 import com.google.gson.JsonNull;
 import com.google.gson.JsonObject;
 import dev.codingschool.mcide.actions.Action;
-import dev.codingschool.mcide.actions.Args;
-import dev.codingschool.mcide.actions.Texts;
-import dev.codingschool.mcide.actions.world.Blocks;
+import dev.codingschool.mcide.actions.Call;
+import dev.codingschool.mcide.actions.Results;
 import dev.codingschool.mcide.protocol.ActionException;
+import dev.codingschool.mcide.protocol.Args;
 import dev.codingschool.mcide.protocol.ErrorCode;
+import dev.codingschool.mcide.rules.Heights;
+import dev.codingschool.mcide.rules.Ids;
+import dev.codingschool.mcide.rules.Texts;
 import dev.codingschool.mcide.tasks.Task;
 import dev.codingschool.mcide.workspace.BlockPos;
-import java.util.Locale;
 import java.util.Optional;
 import java.util.Set;
 import net.kyori.adventure.text.Component;
@@ -45,19 +47,20 @@ public final class SpawnEntityAction implements Action {
     }
 
     @Override
-    public Task start(Args args) throws ActionException {
-        World world = args.world();
-        BlockPos pos = args.blockPos("x", "y", "z");
-        Blocks.checkHeight(world, pos.y());
+    public Task start(Call call) throws ActionException {
+        Args args = call.args();
+        World world = call.world();
+        BlockPos pos = call.blockPos("x", "y", "z");
+        Heights.check(world, pos.y());
         EntityType type = parse(args.getString("entity"));
         Optional<String> name = visibleName(args, maxNameLength);
-        return Task.instant(() -> spawn(world, pos, type, name, args));
+        return Task.instant(() -> spawn(world, pos, type, name, call));
     }
 
-    private static JsonObject spawn(World world, BlockPos pos, EntityType type, Optional<String> name, Args args) {
+    private static JsonObject spawn(World world, BlockPos pos, EntityType type, Optional<String> name, Call call) {
         Location location = new Location(world, pos.x() + 0.5, pos.y(), pos.z() + 0.5);
         Entity entity = world.spawnEntity(location, type);
-        args.owner().ifPresent(owner -> OwnedEntities.mark(entity, owner));
+        OwnedEntities.mark(entity, call.owner());
         name.ifPresent(text -> {
             entity.customName(Component.text(text));
             if (entity instanceof LivingEntity living) {
@@ -74,43 +77,28 @@ public final class SpawnEntityAction implements Action {
             result.add("name", JsonNull.INSTANCE);
         }
         result.addProperty("world", world.getName());
-        double[] local = args.workspace().toLocal(location.getX(), location.getY(), location.getZ());
-        result.addProperty("x", local[0]);
-        result.addProperty("y", local[1]);
-        result.addProperty("z", local[2]);
+        Results.exact(result, call.workspace(), location);
         return result;
     }
 
     /**
-     * Reads the optional {@code name} and turns it into plain text.
+     * Reads the optional {@code name} of an entity and turns it into plain text; {@code world.entity_set_name}
+     * reads it the same way.
      *
-     * @param args          arguments of the command
      * @param maxNameLength longest name accepted ({@code MAX_ENTITY_NAME_LENGTH})
      * @return the plain name, or empty if the argument is absent or null
      * @throws ActionException {@code bad_request} if the name is too long or has no visible characters
      */
     static Optional<String> visibleName(Args args, int maxNameLength) throws ActionException {
         Optional<String> raw = args.optString("name");
-        if (raw.isEmpty()) {
-            return Optional.empty();
-        }
-        if (raw.get().length() > maxNameLength) {
-            throw new ActionException(ErrorCode.BAD_REQUEST,
-                    "'name' must be at most " + maxNameLength + " characters");
-        }
-        String plain = Texts.plain(raw.get());
-        if (plain.isBlank()) {
-            throw new ActionException(ErrorCode.BAD_REQUEST, "'name' has no visible characters");
-        }
-        return Optional.of(plain);
+        return raw.isEmpty() ? Optional.empty() : Optional.of(Texts.visible(raw.get(), "name", maxNameLength));
     }
 
-    /** Parses an entity id: {@code pig} or {@code minecraft:pig}. */
+    /** Parses an entity id, in lower case and without spaces: {@code pig} or {@code minecraft:pig}. */
     private EntityType parse(String id) throws ActionException {
-        NamespacedKey key = NamespacedKey.fromString(id.toLowerCase(Locale.ROOT));
-        EntityType type = key == null ? null : Registry.ENTITY_TYPE.get(key);
-        if (type == null || type == EntityType.UNKNOWN) {
-            throw new ActionException(ErrorCode.UNKNOWN_ENTITY, "Unknown entity '" + id + "'");
+        EntityType type = Ids.findExact(Registry.ENTITY_TYPE, id, ErrorCode.UNKNOWN_ENTITY, "entity");
+        if (type == EntityType.UNKNOWN) {
+            throw Ids.unknown(ErrorCode.UNKNOWN_ENTITY, "entity", id);
         }
         if (!type.isSpawnable() || !type.isAlive() || type == EntityType.PLAYER || forbidden.contains(type.getKey())) {
             throw new ActionException(ErrorCode.UNKNOWN_ENTITY, "Entity '" + id + "' cannot be spawned");

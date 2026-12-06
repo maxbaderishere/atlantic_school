@@ -44,7 +44,7 @@ async def test_commands_go_to_the_service_of_their_area() -> None:
 
     adapter = TypeAdapter(WorldCommand)
     examples = load_command_examples()
-    caller = User(id="1", nick="Steve")
+    caller = User(id="1", nick="Steve", public_id="3b9d1f2a-5c7e-4a8b-b6d4-0e2f4a6c8d10")
     for example_id in ("world.place", "world.spawn_entity", "world.play_sound"):
         await world.execute(adapter.validate_python(examples[example_id]["value"]), caller)
 

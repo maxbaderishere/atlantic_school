@@ -1,8 +1,8 @@
-package dev.codingschool.mcide.actions;
+package dev.codingschool.mcide.rules;
 
 import dev.codingschool.mcide.protocol.ActionException;
+import dev.codingschool.mcide.protocol.Args;
 import dev.codingschool.mcide.protocol.ErrorCode;
-import java.util.Locale;
 import java.util.Set;
 import org.bukkit.NamespacedKey;
 import org.bukkit.Registry;
@@ -50,29 +50,16 @@ public final class Effects {
      * @throws ActionException {@code unknown_effect} if there is no such effect
      */
     public static PotionEffectType parse(String id) throws ActionException {
-        NamespacedKey key = NamespacedKey.fromString(id.strip().toLowerCase(Locale.ROOT));
-        PotionEffectType type = key == null ? null : Registry.EFFECT.get(key);
-        if (type == null) {
-            throw new ActionException(ErrorCode.UNKNOWN_EFFECT, "Unknown effect '" + id + "'");
-        }
-        return type;
+        return Ids.find(Registry.EFFECT, id, ErrorCode.UNKNOWN_EFFECT, "effect");
     }
 
     /** Reads {@code seconds}: from 1 to {@code MAX_EFFECT_SECONDS}. */
     public int seconds(Args args) throws ActionException {
-        int seconds = args.getInt("seconds");
-        if (seconds < 1 || seconds > maxSeconds) {
-            throw new ActionException(ErrorCode.BAD_REQUEST, "'seconds' must be from 1 to " + maxSeconds);
-        }
-        return seconds;
+        return args.intIn("seconds", 1, maxSeconds);
     }
 
     /** Reads {@code level}: 1 if absent, at most {@code MAX_EFFECT_LEVEL}. */
     public int level(Args args) throws ActionException {
-        int level = args.optInt("level").orElse(1);
-        if (level < 1 || level > maxLevel) {
-            throw new ActionException(ErrorCode.BAD_REQUEST, "'level' must be from 1 to " + maxLevel);
-        }
-        return level;
+        return args.optIntIn("level", 1, maxLevel).orElse(1);
     }
 }

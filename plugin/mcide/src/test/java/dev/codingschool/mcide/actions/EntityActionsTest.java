@@ -9,7 +9,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
-import com.google.gson.JsonParser;
 import dev.codingschool.mcide.actions.world.entities.EntityFreezeAction;
 import dev.codingschool.mcide.actions.world.entities.EntityGlowAction;
 import dev.codingschool.mcide.actions.world.entities.EntityMoveToAction;
@@ -35,8 +34,10 @@ import java.util.UUID;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
+import org.bukkit.World;
 import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.Entity;
+import org.bukkit.entity.EntityType;
 import org.bukkit.entity.LivingEntity;
 import org.bukkit.entity.Mob;
 import org.bukkit.persistence.PersistentDataType;
@@ -49,8 +50,8 @@ import org.mockbukkit.mockbukkit.ServerMock;
 /** Entity ownership against a mocked server: who may reach an entity spawned by code. */
 class EntityActionsTest {
     /** Finds the entity named in {@code uuid} and answers its UUID. */
-    private static final Action FIND = args -> {
-        Entity found = OwnedEntities.find(args);
+    private static final Action FIND = call -> {
+        Entity found = OwnedEntities.find(call);
         return Task.instant(() -> {
             JsonObject result = new JsonObject();
             result.addProperty("uuid", found.getUniqueId().toString());
@@ -69,27 +70,33 @@ class EntityActionsTest {
         MockBukkit.unmock();
     }
 
-    private static Args owned(String json, String owner) {
-        return new Args(JsonParser.parseString(json).getAsJsonObject(), WholeWorld.INSTANCE, BlockMarker.NONE, owner);
+    private static Call owned(String json, String owner) {
+        return Calls.call(json, owner, WholeWorld.INSTANCE, BlockMarker.NONE);
     }
 
-    private static JsonObject run(Action action, Args args) throws ActionException {
-        Task task = action.start(args);
+    private static JsonObject run(Action action, Call call) throws ActionException {
+        Task task = action.start(call);
         while (!task.step(new Budget(1_000_000))) {
             // a big budget finishes any task in one step; the loop is only a guard
         }
         return task.result();
     }
 
-    private static ErrorCode failure(Args args) {
-        return assertThrows(ActionException.class, () -> run(FIND, args)).code();
+    private static ErrorCode failure(Call call) {
+        return assertThrows(ActionException.class, () -> run(FIND, call)).code();
     }
 
-    /** Spawns a pig for {@code owner}; a null owner spawns one without an owner. */
+    /** Spawns a pig by code for {@code owner}. */
     private Entity spawnAs(String owner) throws ActionException {
         JsonObject result = run(new SpawnEntityAction(50, Set.of()),
                 owned("{\"x\": 0, \"y\": 64, \"z\": 0, \"entity\": \"pig\"}", owner));
         return Bukkit.getEntity(UUID.fromString(result.get("uuid").getAsString()));
+    }
+
+    /** Spawns a pig past the code, as the world does: it has no owner. */
+    private Entity spawnWild() {
+        World world = Bukkit.getWorlds().get(0);
+        return world.spawnEntity(new Location(world, 0.5, 64, 0.5), EntityType.PIG);
     }
 
     private static String uuidOf(Entity entity) {
@@ -101,13 +108,6 @@ class EntityActionsTest {
         Entity pig = spawnAs("7");
 
         assertEquals("7", pig.getPersistentDataContainer().get(OwnedEntities.OWNER, PersistentDataType.STRING));
-    }
-
-    @Test
-    void anEntitySpawnedWithoutAnOwnerHasNone() throws ActionException {
-        Entity pig = spawnAs(null);
-
-        assertNull(pig.getPersistentDataContainer().get(OwnedEntities.OWNER, PersistentDataType.STRING));
     }
 
     @Test
@@ -127,8 +127,8 @@ class EntityActionsTest {
     }
 
     @Test
-    void findRefusesAnEntityWithoutAnOwner() throws ActionException {
-        Entity pig = spawnAs(null);
+    void findRefusesAnEntityWithoutAnOwner() {
+        Entity pig = spawnWild();
 
         assertEquals(ErrorCode.NOT_YOUR_ENTITY, failure(owned(uuidOf(pig), "7")));
     }
@@ -202,9 +202,9 @@ class EntityActionsTest {
     @Test
     void teleportAboveTheWorldIsOutOfWorld() throws ActionException {
         Entity pig = spawnAs("7");
-        Args args = owned("{\"uuid\": \"" + pig.getUniqueId() + "\", \"x\": 0, \"y\": 100000, \"z\": 0}", "7");
+        Call call = owned("{\"uuid\": \"" + pig.getUniqueId() + "\", \"x\": 0, \"y\": 100000, \"z\": 0}", "7");
 
-        ActionException error = assertThrows(ActionException.class, () -> run(new EntityTeleportAction(), args));
+        ActionException error = assertThrows(ActionException.class, () -> run(new EntityTeleportAction(), call));
 
         assertEquals(ErrorCode.OUT_OF_WORLD, error.code());
         assertEquals(64.0, pig.getLocation().getY());
@@ -434,13 +434,17 @@ class EntityActionsTest {
     }
 
     /** Spawns a pig for {@code owner} and moves it to (x, 64, z). */
+    /** A pig at the point; {@code owner} {@code null} for one nobody owns. */
     private Entity pigAt(String owner, double x, double z) throws ActionException {
-        Entity pig = spawnAs(owner);
+        Entity pig = spawnAs(owner == null ? "nobody" : owner);
+        if (owner == null) {
+            pig.getPersistentDataContainer().remove(OwnedEntities.OWNER);
+        }
         pig.teleport(new Location(Bukkit.getWorld("world"), x, 64, z));
         return pig;
     }
 
-    private static Args nearby(String owner, int radius) {
+    private static Call nearby(String owner, int radius) {
         return owned("{\"x\": 0, \"y\": 64, \"z\": 0, \"radius\": " + radius + "}", owner);
     }
 
@@ -472,10 +476,11 @@ class EntityActionsTest {
     }
 
     @Test
-    void nearbyAnswersNothingWithoutAnOwner() throws ActionException {
+    void nearbyAnswersNothingToAStudentWithoutEntities() throws ActionException {
         pigAt("7", 1.5, 0.5);
+        pigAt(null, 1.5, 0.5);
 
-        assertEquals(0, run(new EntityNearbyAction(32), nearby(null, 10)).getAsJsonArray("entities").size());
+        assertEquals(0, run(new EntityNearbyAction(32), nearby("9", 10)).getAsJsonArray("entities").size());
     }
 
     @Test

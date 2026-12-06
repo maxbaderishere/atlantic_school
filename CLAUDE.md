@@ -21,7 +21,7 @@
 ```
 IDE: Pyodide-воркер ──sync XHR + Bearer JWT──▶ POST /api/execute ──▶ проверка токена ──▶ слот в очереди (Redis)
   ──▶ CommandDispatcher ──▶ WorldService/PlayerService (player = ник из токена)
-  ──▶ McClient (WebSocket, owner = id пользователя) ──▶ McIde: RequestHandler ──▶ очередь владельца
+  ──▶ McClient (WebSocket, owner = публичный id пользователя) ──▶ McIde: RequestHandler ──▶ очередь владельца
   ──▶ TaskScheduler: round robin, бюджет блоков на тик ──▶ Action.start → Task.step в главном потоке
 ```
 
@@ -69,7 +69,8 @@ web/                    React-фронт: src/api (openapi.json, schema.ts — �
                         scripts/vitest.mjs — запуск vitest (Windows: регистр буквы диска)
 plugin/                 Gradle multi-project, jar-ы в plugin/build/libs; тесты каждой части в <часть>/src/test:
   api/                  общее для плагинов (dev.codingschool.api): сервисы, журнал аудита (audit/), Locales; вшит в jar McIde
-  mcide/                McIde: server/, tasks/, actions/<type>/, workspace/, protocol/
+  mcide/                McIde: config/, server/, tasks/, actions/ (каркас; world/{blocks,entities,effects}/, player/),
+                        rules/ (правила игры), workspace/, protocol/
   classroom/            Classroom: правила школы в игре (/build, потом урок), depend McIde; план — docs/PLAN_classroom.md
 docs/                   PLAN.md, architecture.md, deploy.md, adding-a-block.md, mc-ide-summaries.md, orchestration.md;
                         audits/ (отчёты аудитора), plans/done/ (готовые планы тем и файлы заданий)
@@ -107,18 +108,18 @@ cd web && npm run gen                       # после правки API: opena
 
 - Код, комментарии, docstring-и (Google style) и сообщения коммитов — на английском. Документация в `docs/` и `plugin/README.md` — на русском.
 - **Плагины.** McIde — код учеников в мире, Classroom — правила школы. Classroom зависит от McIde и общается с ним только через интерфейсы `plugin/api` в `ServicesManager`, не через классы McIde; McIde о Classroom не знает.
-- **Кто вызывает.** Каждая команда выполняется от имени пользователя из JWT. Player-команды не принимают `player` от клиента: `PlayerService` подставляет ник из токена. В плагин запрос уходит с `owner` = id пользователя.
+- **Кто вызывает.** Каждая команда выполняется от имени пользователя из JWT. Player-команды не принимают `player` от клиента: `PlayerService` подставляет ник из токена. В плагин запрос уходит с `owner` = `public_id` пользователя (случайный UUID из `users`, claim `pid` в access JWT): порядковый `users.id` в мир не попадает.
 - **Новая команда:**
-  1. Плагин: класс `Action` в `plugin/mcide/.../actions/<type>/`. Его `start(Args)` возвращает `Task`: `Task.instant(...)` или свой многошаговый `Task`. Зарегистрировать в `ActionRegistry.defaults()` под `"<type>.<name>"`.
+  1. Плагин: класс `Action` в `plugin/mcide/.../actions/<type>/` (у `world` — в папке области: `world/{blocks,entities,effects}/`). Его `start(Call)` (аргументы в `call.args()`, владелец, рабочая область, метки блоков) возвращает `Task`: `Task.instant(...)` или свой многошаговый `Task`. Зарегистрировать в `register` своей области (`BlockActions`, `EntityActions`, `EffectActions`, `PlayerActions`) под `"<type>.<name>"`.
   2. API: `<Name>Args` в `app/schemas/args/<type>.py` и команда с `name: Literal["<name>"]` в `app/schemas/commands/<type>.py`, плюс в union в `__init__.py`.
   3. pylib: обёртка в `pylib/atlantic_school/<type>.py` и её имя в `__all__` (тест `test_command_wrappers.py`). Подсказки IDE увидят её сами; первая строка docstring и `Args:` — их текст, пока нет перевода в `mc-docs.js`.
   4. `cd web && npm run gen`.
   5. По желанию блок McConstructor: `docs/adding-a-block.md`.
 
   Поля `args` передаются плагину как есть, поэтому имена должны совпадать.
-- **Координаты** в плагине читаются через `Args.blockPos(...)` и пишутся в ответ через `args.workspace().toLocal(...)`: это точка расширения под плоты (`workspace/`). Сейчас у всех `WholeWorld`.
+- **Координаты** в плагине читаются через `call.blockPos(...)` и пишутся в ответ через `call.workspace().toLocal(...)`: это точка расширения под плоты (`workspace/`). Сейчас у всех `WholeWorld`.
 - **Очередь.** Работа в плагине идёт только через `TaskScheduler`: `Task.step` тратит не меньше одной единицы `Budget`. Блок, который задание читает или меняет, — одна единица. Если `step` вернул false, бюджет должен быть исчерпан. Лимит очереди (`MAX_QUEUE_SIZE`) проверяют и API (Redis, 429), и плагин (`queue_full`).
-- Лимиты для учеников задаются в `.env` и проверяются с двух сторон: в API (`Limits`) и в плагине (`McIdeConfig`). Очистка видимого текста должна совпадать: `app/schemas/args/text.py` ↔ `Texts.java` (тесты `test_text.py` ↔ `TextsTest`).
+- Лимиты для учеников задаются в `.env` и проверяются с двух сторон: в API (`Limits`) и в плагине (`config/Limits`, читает `McIdeConfig`, тест `McIdeConfigTest`). Очистка видимого текста должна совпадать: `app/schemas/args/text.py` ↔ `Texts.java` (тесты `test_text.py` ↔ `TextsTest`).
 - Новый код ошибки (плагина, API или `mc`) — сначала в `ErrorCode` (`app/schemas/errors.py`), тест `test_error_codes.py` сверяет его с `ErrorCode.java`, `src/exceptions.py` и `pylib/atlantic_school`. Код плагина, который вызван учеником, нужно ещё добавить в `_CLIENT_ERROR_STATUS` в `app/exception_handlers.py`, иначе он станет 502, и в `STUDENT_ERRORS` в `pylib/atlantic_school/_errors.py` (какую ошибку `mc.errors` получит ученик), иначе он станет просто `MinecraftError`.
 - `pylib/atlantic_school`: ученик пишет `import atlantic_school as mc`, в браузере прелюдия делает это сама, а `import mc` старых проектов — псевдоним воркера (`_legacy.py`). Функции синхронные, без `await`. Имена не перекрывают builtins. В каждом модуле есть `__all__` без служебных имён. Аргументы проверяются через `_checks.py`. **Ошибки:** ученик получает и ловит ошибки `mc.errors` (`WrongTypeError`, `OutOfWorldError`…, все — `MinecraftError` с `code` и `field`). Служебный `atlantic_school._errors.MCError` несёт код от API и плагина и не выходит наружу: `_client.execute` превращает его в ошибку ученика по `STUDENT_ERRORS` (`raise ... from None`). `mc.zip` и манифест подсказок сервер строит из `pylib/atlantic_school` на старте (`app/assets/`): новая функция в `__all__` сразу видна в подсказках IDE с текстом из docstring, ничего не генерируется руками. Ничего про `mc` не хардкодить во фронте — только читать манифест. Тексты на языке ученика — в `static/js/ide/mc-docs.js` (тест напомнит, но подсказки работают и без них), поэтому docstring-и `pylib/atlantic_school`: первая строка и `Args:` — то, что увидит ученик.
 - Главный поток IDE никогда не блокируется: Python и синхронные XHR работают только в воркере. Контракт «страница ⇄ воркер» описан только в `static/js/protocol.js`. Вывод ученика вставляется через text nodes, не через `innerHTML`.

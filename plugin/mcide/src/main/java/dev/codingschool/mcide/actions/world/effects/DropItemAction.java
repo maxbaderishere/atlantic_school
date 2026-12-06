@@ -1,11 +1,13 @@
 package dev.codingschool.mcide.actions.world.effects;
 
-import dev.codingschool.mcide.actions.world.Blocks;
 import com.google.gson.JsonObject;
 import dev.codingschool.mcide.actions.Action;
-import dev.codingschool.mcide.actions.Args;
-import dev.codingschool.mcide.actions.Items;
+import dev.codingschool.mcide.actions.Call;
+import dev.codingschool.mcide.actions.Results;
 import dev.codingschool.mcide.protocol.ActionException;
+import dev.codingschool.mcide.protocol.Args;
+import dev.codingschool.mcide.rules.Heights;
+import dev.codingschool.mcide.rules.Items;
 import dev.codingschool.mcide.tasks.Task;
 import dev.codingschool.mcide.workspace.BlockPos;
 import org.bukkit.Location;
@@ -26,10 +28,11 @@ public final class DropItemAction implements Action {
     }
 
     @Override
-    public Task start(Args args) throws ActionException {
-        World world = args.world();
-        BlockPos pos = args.blockPos("x", "y", "z");
-        Blocks.checkHeight(world, pos.y());
+    public Task start(Call call) throws ActionException {
+        Args args = call.args();
+        World world = call.world();
+        BlockPos pos = call.blockPos("x", "y", "z");
+        Heights.check(world, pos.y());
         Material material = items.item(args);
         int count = items.count(args);
 
@@ -40,11 +43,7 @@ public final class DropItemAction implements Action {
             }
 
             JsonObject result = new JsonObject();
-            result.addProperty("world", world.getName());
-            BlockPos local = args.workspace().toLocal(pos);
-            result.addProperty("x", local.x());
-            result.addProperty("y", local.y());
-            result.addProperty("z", local.z());
+            Results.block(result, call.workspace(), world, pos);
             result.addProperty("item", material.getKey().toString());
             result.addProperty("count", count);
             return result;

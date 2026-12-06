@@ -2,7 +2,7 @@ package dev.codingschool.mcide.actions.world.entities;
 
 import com.google.gson.JsonObject;
 import dev.codingschool.mcide.actions.Action;
-import dev.codingschool.mcide.actions.Args;
+import dev.codingschool.mcide.actions.Call;
 import dev.codingschool.mcide.protocol.ActionException;
 import dev.codingschool.mcide.tasks.Task;
 import org.bukkit.entity.Entity;
@@ -11,8 +11,8 @@ import org.bukkit.entity.Entity;
 public final class EntityRemoveAction implements Action {
 
     @Override
-    public Task start(Args args) throws ActionException {
-        Entity entity = OwnedEntities.find(args);
+    public Task start(Call call) throws ActionException {
+        Entity entity = OwnedEntities.find(call);
         return Task.instant(() -> {
             entity.remove();
             return new JsonObject();
