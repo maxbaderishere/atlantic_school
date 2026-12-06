@@ -16,13 +16,15 @@
   box-sizing: border-box;
 }
 
+/* "html > body", not "body": Blockly puts its own <body> into comment bubbles (foreignObject),
+   and the page's grid and dark background would squash the comment's text area. */
 html,
-body {
+html > body {
   height: 100%;
   margin: 0;
 }
 
-body {
+html > body {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) minmax(120px, 35%);
   background: var(--bg);
