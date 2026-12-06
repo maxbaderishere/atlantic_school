@@ -32,91 +32,85 @@
 Попутно (мелочи): импорты не по алфавиту (аудит C, находка 4); ключ `mcide:owner` создаётся как
 `new NamespacedKey("mcide", ...)`, а `mcide:block_owners` — через плагин.
 
-## Целевая структура
+## Структура после R0–R3
 
 ```
 mcide/
   McIdePlugin, McIdeAudit
   config/            McIdeConfig = ServerSettings + Limits + QueueSettings; Env — шов вместо System.getenv
-  server/            ApiServer, RequestHandler, Session            (меняется только сборка Call)
-  protocol/          Request, Responses, ErrorCode, ActionException
+  server/            ApiServer, RequestHandler, Session
+  protocol/          Request, Args (чтение аргументов, без Bukkit), Responses, ErrorCode, ActionException
   tasks/             Task, Budget, Job, TaskScheduler                (без изменений)
-  actions/           каркас: Action, Args (только JSON), Call (аргументы + владелец, ник, рабочая
-                     область, метки), ActionRegistry (+ Builder), Results (world/x/y/z в ответе)
-    world/blocks/    BlockActions (регистрация области), Place, Fill, GetBlock, Blocks (set, describe)
+  actions/           каркас: Action, Call (аргументы, владелец, рабочая область, метки), ActionRegistry
+                     (+ Builder), Results (позиции в ответах)
+    world/blocks/    BlockActions (регистрация области), Place, Fill, GetBlock, Blocks (parse, set, describe)
     world/entities/  EntityActions, SpawnEntity, EntityPosition, EntityTeleport, OwnedEntities
     world/effects/   EffectActions, DropItem, SpawnParticle, PlaySound
     player/          PlayerActions, Player*Action, Players
-  rules/             правила игры без запроса: Ids (id из реестра), Items, Effects, EntityTypes, Texts, Heights
-  workspace/         Workspace (+ мир), WholeWorld, Area, Workspaces, PlayerWorkspaces, BlockPos, Vec3
+  rules/             правила игры без запроса: Ids (id из реестров), Items, Effects, Texts, Heights
+  workspace/         Workspace, WholeWorld, Area, Workspaces, PlayerWorkspaces, BlockPos, Vec3
   marks/, inspect/   без изменений
 ```
 
-`Action.start(Call call)`:
-- `call.args()` — типизированное чтение JSON: `getInt`, `intIn`, `optIntIn`, …, без Bukkit. Тем же
-  `Args` `RequestHandler` читает токен.
-- `call.world()`, `call.blockPos(...)`, `call.toLocal(...)`, `call.marker()`.
-- `call.owner()` — не `Optional`: у собственных запросов API владелец `"api"`.
+Зависимости пакетов без циклов: `rules` и `server` зависят от `protocol`, а не от `actions`.
 
-Тесты собирают `Call` одной фабрикой.
+`Action.start(Call call)`:
+- `call.args()` — типизированное чтение JSON: `getInt`, `intIn`, `optIntIn`, `optDoubleIn`, …, без
+  Bukkit. Тем же `Args` `RequestHandler` читает токен.
+- `call.world()`, `call.blockPos(...)`, `call.workspace()`, `call.marker()`.
+- `call.owner()` — не `Optional`: `Call` без владельца не создаётся, у собственных запросов API он `"api"`.
+
+Тесты собирают `Call` одной фабрикой (`Calls` в тестах `actions`).
 
 ## Шаги
 
-Исполнители указаны как предложение, окончательно их назначит planner.
+### R0. Страховка и баги ✅ (2026-12-06)
 
-### R0. Страховка и баги — до любых переносов
+- **R0.1 Контракт имён действий** ✅ `1d15f9d`. `tests/test_plugin_actions.py` читает регистрации
+  (`"<type>.<name>", new ...Action(`) из исходников плагина и сверяет их с командами API, плюс проверяет,
+  что имя не зарегистрировано дважды.
+- **R0.2 Частицы и звук под тестом** ✅ `f57b167`. Частицы — `RecordingWorld extends WorldMock`
+  в тестах. У звука MockBukkit не умел `Registry.SOUNDS.getKeyOrThrow`: ответ `play_sound` теперь берёт
+  ключ, по которому звук нашли (тот же самый). Строка в `docs/bugs-found.md` удалена.
+- **R0.3 `player.teleport` только в пределах высоты мира** ✅ `3490548` — *меняет поведение*:
+  `out_of_world`, как у `entity_teleport`. Docstring `teleport` и `mc-docs` ошибок не перечисляют,
+  их не трогали.
 
-- **R0.1 Контракт имён действий** (sonnet). pytest `tests/test_plugin_actions.py`: строки
-  `"<type>.<name>"` из регистрации действий в `plugin/mcide/src/main/java/**` дают то же множество,
-  что и команды API (из union команд, как в `test_world_service.py`). Образец — `test_error_codes.py`.
-- **R0.2 Частицы и звук под тестом** (sonnet). В тестах — `RecordingWorld extends WorldMock`, который
-  записывает вызовы `spawnParticle` и `playSound`. Два skipped-теста переходят на него; строка в
-  `docs/bugs-found.md` удаляется.
-- **R0.3 `player.teleport` только в пределах высоты мира** — *меняет поведение* (sonnet). Плагин:
-  `Blocks.checkHeight(player.getWorld(), floor(y))` → `out_of_world`, как у `entity_teleport`, плюс
-  тест. API не трогаем: высота зависит от мира. В пакете `OutOfWorldError` уже есть; дописать его в
-  docstring `teleport` и в `mc-docs`, если там перечислены ошибки.
+### R1. `Args` делится на `Args` и `Call` ✅ `5a57bf4`
 
-Готово, когда: `./gradlew build` проходит без skipped-тестов, `uv run pytest` зелёный.
+`Action.start(Call)`, `OwnedEntities.find(Call)`; `Players.find` осталась на `Args` (ей нужен только
+ник). Тест «существо, созданное без владельца» удалён: такого запроса больше не бывает. Вместо него —
+`CallTest` (у `Call` всегда есть владелец), а «ничьё существо не найти» проверяется на существе,
+созданном миром. `RequestHandlerTest` проверяет, что действие получает владельца запроса.
 
-### R1. `Args` делится на `Args` и `Call` (поведение не меняется)
+### R2. Общие правила вместо копий ✅
 
-- **R1.1** (sonnet; если упадёт — оркестратор). Появляются `Call` и владелец запроса. `Args`
-  оставляет себе только JSON: без `Bukkit`, `Workspace`, `BlockMarker` и `owner`. Сигнатура
-  `Action.start(Call)`. Правятся все 21 действие, `OwnedEntities.find(Call)` и `Players.find(Call)`.
-  `RequestHandler` собирает `Call`, а токен читает через `Args`. Тесты переходят на фабрику
-  механически.
-- **R1.2** (sonnet). Документы: в `plugin/README.md` — «Как добавить действие», в `CLAUDE.md` —
-  «Новая команда», п. 1, и «Координаты» (`call.blockPos`, `call.toLocal`).
+- **R2.1** ✅ `e12fffd`. `rules/Ids`: `key`, `find`, `keyOf` (для звуков), `unknown`. Через него идут
+  `Items`, `Effects`, `PlaySound`, `SpawnParticle`, `SpawnEntity` и списки конфига. Отличие от прежнего
+  поведения — `strip()` у id сущности (`" Pig "` спавнит свинью).
+- **R2.2** ✅ `4c990f3`. `Args.intIn`, `optIntIn`, `optDoubleIn` (значение по умолчанию — `.orElse(...)`
+  у вызывающего). Тексты целых границ прежние; у `volume` и `spread` нижняя граница теперь пишется
+  `0.0` вместо `0` — это видно, только если API перестанет проверять их первым.
+- **R2.3** ✅ `ff87b90`. `Texts.visible(text, name, maxLength)`. У `player.message` невидимый текст
+  теперь отклоняется до поиска игрока, как слишком длинный.
+- **R2.4** ✅ `ecb038b`. `Vec3` в `Workspace.toWorld/toLocal`; `Results.block` и `Results.exact`.
 
-### R2. Общие правила вместо копий (поведение не меняется)
+### R3. Пакеты и реестр по областям ✅
 
-- **R2.1** `rules/Ids.parse(registry, id, code, what)` — единственное место разбора id. Через него
-  идут `Items`, `Effects`, `PlaySound`, `SpawnParticle`, `SpawnEntity` и `McIdeConfig.keys`.
-  Единственное отличие от нынешнего поведения — `strip()` у id сущности; тест на `" pig "`.
-- **R2.2** `Args.intIn(name, min, max)`, `optIntIn(name, fallback, min, max)`, `optDoubleIn(...)` с
-  нынешним текстом `'<name>' must be from <min> to <max>`. На них переходят все 10 проверок.
-- **R2.3** `Texts.visible(args, name, maxLength)`: длина → `plain` → не пусто. Через него идут
-  `SpawnEntity.name` и `PlayerMessage.text`; задание E2 потом возьмёт его же.
-- **R2.4** `Vec3` вместо `double[]` в `Workspace.toWorld/toLocal`. Ответы собираются через
-  `Results.block(json, world, local)` и `Results.exact(json, local)` (8 файлов).
+- **R3.1** ✅ `9ed5ad6`. `Items`, `Effects`, `Texts` → `rules/`, `Blocks.checkHeight` →
+  `rules/Heights.check`, `Blocks` → `actions/world/blocks/`. **Отличия от плана:** `Args` переехал в
+  `protocol/` — иначе `rules` (читают аргументы) и `actions` зависели бы друг от друга по кругу.
+  `rules/EntityTypes` не делали: проверка «можно ли спавнить» нужна только `SpawnEntityAction`, задания E
+  её не используют.
+- **R3.2** ✅ `1aec00e`. `ActionRegistry.Builder` и `register` у `BlockActions`, `EntityActions`,
+  `EffectActions`, `PlayerActions`; повтор имени — исключение при старте (`ActionRegistryTest`).
+- **R3.3** ✅ `0b9ae56`. Пакет `config/`: `McIdeConfig` = `ServerSettings` + `Limits` + `QueueSettings`,
+  `Env`. Области получают только `Limits`. `McIdeConfigTest` (6 тестов) идёт поверх настоящего
+  `config.yml` из jar.
+- **R3.4** ✅. `plugin/README.md`, `CLAUDE.md`, `docs/PLAN.md`; задания E2–E5 в
+  `PLAN_entities_sdk_tasks.md` переведены на `Call`, `EntityActions`, `Texts.visible`, `config/Limits`.
 
-### R3. Пакеты и реестр по областям (поведение не меняется)
-
-- **R3.1** Переносы через `git mv`: `Items`, `Effects`, `Texts` → `rules/`; `Blocks.checkHeight` →
-  `rules/Heights`; `Blocks` (set, describe) → `actions/world/blocks/`; проверка «можно ли спавнить» из
-  `SpawnEntityAction` → `rules/EntityTypes`, чтобы задания E могли её использовать. Импорты — по
-  алфавиту.
-- **R3.2** Реестр по областям: `ActionRegistry.Builder`; `BlockActions.register(builder, limits)`, а
-  также `EntityActions`, `EffectActions` и `PlayerActions`. `defaults` только вызывает эти четыре.
-  Повторное имя действия — исключение при старте, плюс тест на это. Если формат строк регистрации
-  поменялся, R0.1 обновляет регулярное выражение.
-- **R3.3** `McIdeConfig` делится на `ServerSettings`, `Limits` и `QueueSettings`. Значения читаются
-  через шов `Env` (функция «имя → значение») вместо `System.getenv`. Новый `McIdeConfigTest`:
-  переменная важнее файла, пустая переменная → значение из файла, `none`, плохой id, неположительное
-  число. `config.yml` и имена переменных не меняются.
-- **R3.4** Документы: `plugin/README.md` (таблица пакетов, «Как добавить действие»), `CLAUDE.md`
-  (структура `plugin/`, «Новая команда», п. 1), `docs/PLAN.md` 2.4.
+Тесты McIde: было 131 (2 пропущено), стало 149 (0 пропущено).
 
 ### R4. Рабочая область отвечает за мир — до плотов
 
@@ -184,10 +178,6 @@ mcide/
 
 ## Порядок относительно плана существ
 
-E1 уже сделано (`9224449`), R5 — тоже. R0–R3 нужно сделать **до E2**, чтобы E2–E5 сразу
-писались на `Call`, `Ids`, `Texts.visible` и `EntityActions`, а E5 добавлял лимит в `Limits`. После R3 оркестратор обновляет
-«Файлы» и «Сделать» в заданиях E2–E5: `Args` → `Call`, `ActionRegistry` → `EntityActions`, а
-«вынести проверку имени» уже сделано (`Texts.visible`). R4 — после группы E, до фазы 3 (плоты).
-Перевод меток блоков и рабочих областей на псевдоним — вместе с плотами и фазой 2.
-
-Следующий шаг: planner в режиме «Тема» превращает этот план в `docs/PLAN_mcide_refactor_tasks.md`.
+E1 (`9224449`), R0–R3 и R5 сделаны. Задания E2–E5 уже переведены на новый каркас (`Call`,
+`EntityActions`, `Texts.visible`, `config/Limits`), группу E можно продолжать. R4 — после группы E,
+до фазы 3 (плоты). Перевод меток блоков и рабочих областей на псевдоним — вместе с плотами и фазой 2.

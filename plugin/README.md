@@ -19,11 +19,13 @@ IDE ученика ──HTTP + JWT──▶ coding_school_api ──WebSocket�
 
 | Пакет | Что внутри |
 |---|---|
+| `config` | `McIdeConfig`: `ServerSettings` (адрес, порт, токен), `Limits` (лимиты учеников, как `Limits` в API), `QueueSettings`; переменные окружения читаются через `Env` |
 | `server` | `ApiServer` (WebSocket) и `RequestHandler` — интерпретатор протокола: проверяет токен, находит действие, ставит задание в очередь |
 | `tasks` | `Task`, `Budget`, `Job`, `TaskScheduler` — очереди учеников и их выполнение по тикам |
-| `actions` | действия `world.*` и `player.*`: каждое превращает запрос в `Task` |
-| `workspace` | перевод координат ученика в мировые: сейчас весь мир (`WholeWorld`), потом плоты (`Area`); `Workspaces` — по пользователю API, `PlayerWorkspaces` — по игроку |
-| `protocol` | формат запросов, ответов и коды ошибок |
+| `actions` | каркас действий: `Action`, `Call` (запрос: аргументы, владелец, рабочая область, метки блоков), `ActionRegistry`, `Results` (координаты в ответах). Действия — по областям, как команды API: `world/blocks`, `world/entities`, `world/effects`, `player`; у каждой области свой `register` (`BlockActions`, `EntityActions`, `EffectActions`, `PlayerActions`) |
+| `rules` | правила игры без запроса: `Ids` (id из реестров игры), `Items`, `Effects` (запреты и лимиты), `Texts` (текст, который видят игроки), `Heights` (высота мира) |
+| `workspace` | перевод координат ученика в мировые: сейчас весь мир (`WholeWorld`), потом плоты (`Area`); `Workspaces` — по пользователю API, `PlayerWorkspaces` — по игроку; `BlockPos` и `Vec3` |
+| `protocol` | формат запросов (`Request`, `Args` — чтение аргументов), ответов и коды ошибок |
 | `inspect` | инспектор блоков: ПКМ пустой рукой показывает над хотбаром id и координаты блока, `/inspect` |
 | `marks` | метки «кто поставил блок»: код помечает свои блоки, сервис `BlockOwners` для других плагинов (раздел «Метки блоков») |
 
@@ -652,10 +654,12 @@ audit.record(new AuditEntry(clock.instant(), "classroom", AuditEntry.Party.of(se
 1. **Плагин.** Создайте класс, реализующий `Action`, в `actions/<тип>/`. Метод `start(Call call)` получает
    запрос: аргументы (`call.args()`), владельца (`call.owner()`), его рабочую область и метки блоков.
    Аргументы читайте и проверяйте через `Args`: `getInt`, `getDouble`, `getString`, `optString`,
-   `optChoice`. Мир — `call.world()`. Координаты блоков читайте через `call.blockPos("x", "y", "z")`: так
-   они пройдут через рабочую область ученика. Координаты в ответе переводите обратно через
-   `call.workspace().toLocal(...)`. Блоки меняйте через `Blocks.set(..., call.marker())`: так код помечает их
-   как блоки игрока.
+   `optChoice`, а числа с границами — `intIn`, `optIntIn`, `optDoubleIn`. Id из реестров игры —
+   через `Ids`, текст, который увидят игроки, — через `Texts.visible`, высоту — через
+   `Heights.check`. Мир — `call.world()`. Координаты блоков читайте через
+   `call.blockPos("x", "y", "z")`: так они пройдут через рабочую область ученика. Координаты в ответе
+   пишите через `Results.block` / `Results.exact` или переводите сами через `call.workspace().toLocal(...)`.
+   Блоки меняйте через `Blocks.set(..., call.marker())`: так код помечает их как блоки игрока.
    Чтобы вернуть ошибку, бросьте `ActionException(ErrorCode.X, "...")`.
    `start` возвращает `Task`. Для работы в один приём подходит `Task.instant(() -> {...})`. Если работа
    большая, напишите свой `Task`: он тратит по единице `Budget` на блок и продолжает на следующем ходу
