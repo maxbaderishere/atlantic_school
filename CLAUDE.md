@@ -107,7 +107,7 @@ cd web && npm run gen                       # после правки API: opena
 - **Плагины.** McIde — код учеников в мире, Classroom — правила школы. Classroom зависит от McIde и общается с ним только через интерфейсы `plugin/api` в `ServicesManager`, не через классы McIde; McIde о Classroom не знает.
 - **Кто вызывает.** Каждая команда выполняется от имени пользователя из JWT. Player-команды не принимают `player` от клиента: `PlayerService` подставляет ник из токена. В плагин запрос уходит с `owner` = `public_id` пользователя (случайный UUID из `users`, claim `pid` в access JWT): порядковый `users.id` в мир не попадает.
 - **Новая команда:**
-  1. Плагин: класс `Action` в `plugin/mcide/.../actions/<type>/`. Его `start(Call)` (аргументы в `call.args()`, владелец, рабочая область, метки блоков) возвращает `Task`: `Task.instant(...)` или свой многошаговый `Task`. Зарегистрировать в `ActionRegistry.defaults()` под `"<type>.<name>"`.
+  1. Плагин: класс `Action` в `plugin/mcide/.../actions/<type>/` (у `world` — в папке области: `world/{blocks,entities,effects}/`). Его `start(Call)` (аргументы в `call.args()`, владелец, рабочая область, метки блоков) возвращает `Task`: `Task.instant(...)` или свой многошаговый `Task`. Зарегистрировать в `register` своей области (`BlockActions`, `EntityActions`, `EffectActions`, `PlayerActions`) под `"<type>.<name>"`.
   2. API: `<Name>Args` в `app/schemas/args/<type>.py` и команда с `name: Literal["<name>"]` в `app/schemas/commands/<type>.py`, плюс в union в `__init__.py`.
   3. pylib: обёртка в `pylib/atlantic_school/<type>.py` и её имя в `__all__` (тест `test_command_wrappers.py`). Подсказки IDE увидят её сами; первая строка docstring и `Args:` — их текст, пока нет перевода в `mc-docs.js`.
   4. `cd web && npm run gen`.

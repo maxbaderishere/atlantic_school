@@ -1,29 +1,11 @@
 package dev.codingschool.mcide.actions;
 
 import dev.codingschool.mcide.McIdeConfig;
-import dev.codingschool.mcide.actions.player.PlayerAddXpAction;
-import dev.codingschool.mcide.actions.player.PlayerClearEffectsAction;
-import dev.codingschool.mcide.actions.player.PlayerClearInventoryAction;
-import dev.codingschool.mcide.actions.player.PlayerEffectAction;
-import dev.codingschool.mcide.actions.player.PlayerGetInventoryAction;
-import dev.codingschool.mcide.actions.player.PlayerGetXpAction;
-import dev.codingschool.mcide.actions.player.PlayerGiveAction;
-import dev.codingschool.mcide.actions.player.PlayerMessageAction;
-import dev.codingschool.mcide.actions.player.PlayerPositionAction;
-import dev.codingschool.mcide.actions.player.PlayerSetTimeAction;
-import dev.codingschool.mcide.actions.player.PlayerSetWeatherAction;
-import dev.codingschool.mcide.actions.player.PlayerTeleportAction;
-import dev.codingschool.mcide.actions.world.blocks.FillAction;
-import dev.codingschool.mcide.actions.world.blocks.GetBlockAction;
-import dev.codingschool.mcide.actions.world.blocks.PlaceAction;
-import dev.codingschool.mcide.actions.world.effects.DropItemAction;
-import dev.codingschool.mcide.actions.world.effects.PlaySoundAction;
-import dev.codingschool.mcide.actions.world.effects.SpawnParticleAction;
-import dev.codingschool.mcide.actions.world.entities.EntityPositionAction;
-import dev.codingschool.mcide.actions.world.entities.EntityTeleportAction;
-import dev.codingschool.mcide.actions.world.entities.SpawnEntityAction;
-import dev.codingschool.mcide.rules.Effects;
-import dev.codingschool.mcide.rules.Items;
+import dev.codingschool.mcide.actions.player.PlayerActions;
+import dev.codingschool.mcide.actions.world.blocks.BlockActions;
+import dev.codingschool.mcide.actions.world.effects.EffectActions;
+import dev.codingschool.mcide.actions.world.entities.EntityActions;
+import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
 
@@ -38,37 +20,39 @@ public final class ActionRegistry {
         this.actions = Map.copyOf(actions);
     }
 
-    /** The actions the plugin ships with. To add one, write an {@link Action} and register it here. */
+    /**
+     * The actions the plugin ships with, area by area, as the API groups its commands. To add one,
+     * write an {@link Action} and register it in the {@code register} of its area.
+     */
     public static ActionRegistry defaults(McIdeConfig config) {
-        Items items = new Items(config.forbiddenItems(), config.maxItemCount());
-        Effects effects = new Effects(config.forbiddenEffects(), config.maxEffectSeconds(), config.maxEffectLevel());
-        return new ActionRegistry(Map.ofEntries(
-                Map.entry("world.place", new PlaceAction()),
-                Map.entry("world.fill", new FillAction(config.maxFillBlocks())),
-                Map.entry("world.get_block", new GetBlockAction()),
-                Map.entry("world.spawn_entity",
-                        new SpawnEntityAction(config.maxEntityNameLength(), config.forbiddenEntities())),
-                Map.entry("world.entity_position", new EntityPositionAction()),
-                Map.entry("world.entity_teleport", new EntityTeleportAction()),
-                Map.entry("world.drop_item", new DropItemAction(items)),
-                Map.entry("world.spawn_particle", new SpawnParticleAction(config.maxParticles())),
-                Map.entry("world.play_sound", new PlaySoundAction()),
-                Map.entry("player.position", new PlayerPositionAction()),
-                Map.entry("player.teleport", new PlayerTeleportAction()),
-                Map.entry("player.message", new PlayerMessageAction(config.maxMessageLength())),
-                Map.entry("player.set_time", new PlayerSetTimeAction()),
-                Map.entry("player.set_weather", new PlayerSetWeatherAction()),
-                Map.entry("player.give", new PlayerGiveAction(items)),
-                Map.entry("player.clear_inventory", new PlayerClearInventoryAction()),
-                Map.entry("player.get_inventory", new PlayerGetInventoryAction()),
-                Map.entry("player.get_xp", new PlayerGetXpAction()),
-                Map.entry("player.add_xp", new PlayerAddXpAction(config.maxXpLevels())),
-                Map.entry("player.effect", new PlayerEffectAction(effects)),
-                Map.entry("player.clear_effects", new PlayerClearEffectsAction())
-        ));
+        Builder builder = new Builder();
+        BlockActions.register(builder, config);
+        EntityActions.register(builder, config);
+        EffectActions.register(builder, config);
+        PlayerActions.register(builder, config);
+        return builder.build();
     }
 
     public Optional<Action> find(String name) {
         return Optional.ofNullable(actions.get(name));
+    }
+
+    /** Collects the actions of the areas; a name registered twice stops the plugin from starting. */
+    public static final class Builder {
+        private final Map<String, Action> actions = new LinkedHashMap<>();
+
+        /**
+         * @throws IllegalArgumentException if an action is already registered under this name
+         */
+        public Builder add(String name, Action action) {
+            if (actions.putIfAbsent(name, action) != null) {
+                throw new IllegalArgumentException("Action '" + name + "' is registered twice");
+            }
+            return this;
+        }
+
+        public ActionRegistry build() {
+            return new ActionRegistry(actions);
+        }
     }
 }
