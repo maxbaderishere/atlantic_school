@@ -37,6 +37,7 @@ import java.util.Set;
 import org.bukkit.Location;
 import org.bukkit.Material;
 import org.bukkit.NamespacedKey;
+import org.bukkit.Particle;
 import org.bukkit.WeatherType;
 import org.bukkit.World;
 import org.junit.jupiter.api.AfterEach;
@@ -543,13 +544,19 @@ class ActionsTest {
     }
 
     @Test
-    void spawnParticleAnswersTheParticleInLocalCoordinates() throws ActionException {
-        JsonObject result = run(new SpawnParticleAction(100),
-                args("{\"x\": 3, \"y\": 10, \"z\": 4, \"particle\": \"Heart\", \"count\": 20}", new Area(100, 0, 128, 128)));
+    void spawnParticleShowsTheParticlesAndAnswersInLocalCoordinates() throws ActionException {
+        RecordingWorld recording = new RecordingWorld("recording");
+        server.addWorld(recording);
+
+        JsonObject result = run(new SpawnParticleAction(100), args(
+                "{\"world\": \"recording\", \"x\": 3, \"y\": 10, \"z\": 4, \"particle\": \"Heart\", \"count\": 20}",
+                new Area(100, 0, 128, 128)));
 
         assertEquals("minecraft:heart", result.get("particle").getAsString());
         assertEquals(20, result.get("count").getAsInt());
         assertEquals(3, result.get("x").getAsInt());
+        assertEquals(java.util.List.of(new RecordingWorld.Particles(
+                Particle.HEART, new Location(recording, 103.5, 10.5, 4.5), 20, 0.5, 0.5, 0.5, 0)), recording.particles);
     }
 
     @Test
@@ -593,7 +600,8 @@ class ActionsTest {
         assertEquals("minecraft:entity.cat.ambient", result.get("sound").getAsString());
         var heard = steve.getHeardSounds();
         assertEquals(1, heard.size());
-        assertEquals("minecraft:entity.cat.ambient", heard.get(0).getSound());
+        // MockBukkit records the sound without its namespace
+        assertEquals(NamespacedKey.minecraft("entity.cat.ambient"), NamespacedKey.fromString(heard.get(0).getSound()));
         assertEquals(2.0f, heard.get(0).getPitch());
     }
 
@@ -613,7 +621,7 @@ class ActionsTest {
         java.util.List<String> ids = idsIn("sounds.js");
         assertFalse(ids.isEmpty());
         for (String id : ids) {
-            PlaySoundAction.parse(id);  // throws for an unknown sound
+            PlaySoundAction.key(id);  // throws for an unknown sound
         }
     }
 }

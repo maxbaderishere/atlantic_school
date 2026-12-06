@@ -33,7 +33,8 @@ public final class PlaySoundAction implements Action {
         World world = args.world();
         BlockPos pos = args.blockPos("x", "y", "z");
         Blocks.checkHeight(world, pos.y());
-        Sound sound = parse(args.getString("sound"));
+        NamespacedKey key = key(args.getString("sound"));
+        Sound sound = Registry.SOUNDS.getOrThrow(key);
         double volume = args.optDouble("volume").orElse(MAX_VOLUME);
         if (volume < 0 || volume > MAX_VOLUME) {
             throw new ActionException(ErrorCode.BAD_REQUEST, "'volume' must be from 0 to " + MAX_VOLUME);
@@ -53,18 +54,20 @@ public final class PlaySoundAction implements Action {
             result.addProperty("x", local.x());
             result.addProperty("y", local.y());
             result.addProperty("z", local.z());
-            result.addProperty("sound", Registry.SOUNDS.getKeyOrThrow(sound).toString());
+            result.addProperty("sound", key.toString());
             return result;
         });
     }
 
-    /** Parses a sound id: {@code entity.cat.ambient} or {@code minecraft:entity.cat.ambient}. */
-    public static Sound parse(String id) throws ActionException {
+    /**
+     * The key of a known sound, from {@code entity.cat.ambient} or {@code minecraft:entity.cat.ambient}.
+     * The answer names the sound by this key: it is the one the sound was found by.
+     */
+    public static NamespacedKey key(String id) throws ActionException {
         NamespacedKey key = NamespacedKey.fromString(id.strip().toLowerCase(Locale.ROOT));
-        Sound sound = key == null ? null : Registry.SOUNDS.get(key);
-        if (sound == null) {
+        if (key == null || Registry.SOUNDS.get(key) == null) {
             throw new ActionException(ErrorCode.UNKNOWN_SOUND, "Unknown sound '" + id + "'");
         }
-        return sound;
+        return key;
     }
 }
