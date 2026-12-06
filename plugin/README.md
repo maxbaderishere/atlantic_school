@@ -658,7 +658,8 @@ audit.record(new AuditEntry(clock.instant(), "classroom", AuditEntry.Party.of(se
    большая, напишите свой `Task`: он тратит по единице `Budget` на блок и продолжает на следующем ходу
    (пример — `FillAction`). И `start`, и `step` выполняются в главном потоке сервера, поэтому Bukkit API
    в них можно вызывать без опасений.
-2. Зарегистрируйте действие в `ActionRegistry.defaults()` под именем `"<type>.<name>"`.
+2. Зарегистрируйте действие в `ActionRegistry.defaults()` под именем `"<type>.<name>"`. Тест API
+   `tests/test_plugin_actions.py` сверяет имена действий плагина с командами API.
 3. **API.** Добавьте `<Name>Args` в `app/schemas/args/<type>.py` и команду в
    `app/schemas/commands/<type>.py`, у которой `name: Literal["<name>"]`. Если это новый `type`,
    нужен ещё сервис.
