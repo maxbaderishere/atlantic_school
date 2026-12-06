@@ -382,17 +382,19 @@
 
 ## Группа F. Блоки McConstructor для существ
 
+**Решения Q21/Q22 (Максим, 2026-12-06):** у блоков существ своя категория тулбокса «Существа» (`id: "entities"`, ru «Существа», pt-br «Criaturas», `order: 26` — сразу после «Мир», цвет `#ff8c1a`), модули блоков — в `constructor/blocks/entities/` (`blocks/<категория>/`); в списке «создать существо» — черновик из 15 мобов (F1 п. 2) без изменений. Блок «создать существо» делает эта тема (F1), не фаза 3.
+
 Приоритет — брат Максима: группа идёт сразу после E, раньше подсказок IDE. Все блоки — в обоих фронтах (правило 2), тексты ru и pt-br, образцы: `player/where-am-i.js` (переменные), `world/spawn-particle.js` + `world/particle.js` (координаты и список с shadow-хелпером), `events/wait.js` (`g.pause`).
 
 ### F1. Существа в контракте блоков и блок «создать существо»
 - **Исполнитель:** sonnet
 - **Зависит от:** E5, A2
-- **Файлы:** `static/js/shared/entities.js`, `web/src/core/shared/entities.ts` (новые), `static/js/constructor/blocks/world/entity.js`, `static/js/constructor/blocks/world/spawn-entity.js` и пары в `web/src/core/constructor/blocks/world/*.ts` (новые), `static/js/constructor/blocks/index.js`, `web/src/core/constructor/blocks/index.ts`, `static/js/constructor/registry.js`, `web/src/core/constructor/registry.ts`, `tests/js/constructor/contract.test.js`, `web/tests/core/constructor/contract.test.ts`, `tests/js/constructor/run.test.js`, `web/tests/core/constructor/run.test.ts`, `static/js/constructor/categories.js`, `web/src/core/constructor/categories.ts` (только если нужна категория «Существа» — см. Q21)
+- **Файлы:** `static/js/shared/entities.js`, `web/src/core/shared/entities.ts` (новые), `static/js/constructor/blocks/entities/entity.js`, `static/js/constructor/blocks/entities/spawn-entity.js` и пары в `web/src/core/constructor/blocks/entities/*.ts` (новые), `static/js/constructor/blocks/index.js`, `web/src/core/constructor/blocks/index.ts`, `static/js/constructor/registry.js`, `web/src/core/constructor/registry.ts`, `static/js/constructor/categories.js`, `web/src/core/constructor/categories.ts`, `tests/js/constructor/contract.test.js`, `web/tests/core/constructor/contract.test.ts`, `tests/js/constructor/run.test.js`, `web/tests/core/constructor/run.test.ts`, `static/js/constructor/categories.js`, `web/src/core/constructor/categories.ts` (только если нужна категория «Существа» — см. Q21)
 - **Сделать:**
   1. Контракт `python` у блока: имя функции из `__all__` **или** `Entity.<метод>` (метод публичного класса из `__all__`). `mcNames()` в `contract.test.*` читает ещё методы классов (`def <имя>(self` внутри `class <Класс>` модулей пакета) как `<Класс>.<имя>`. `registry.*`: в зарезервированные имена генератора идут только имена без точки.
-  2. `shared/entities.*`: справочник существ для выпадающего списка по образцу `shared/particles.*` (`id`, `name: {ru, pt-br}`), ~15 мирных и обычных мобов (`pig`, `cow`, `sheep`, `chicken`, `horse`, `wolf`, `cat`, `fox`, `rabbit`, `parrot`, `villager`, `iron_golem`, `zombie`, `skeleton`, `creeper`; окончательный список — Q21). Ни одного из `FORBIDDEN_ENTITIES` по умолчанию.
-  3. Блок-значение `mc_entity` («существо ▼», `world/entity.js`) и хелпер `shadowEntity(id)` (в `web/` — на `shadowOption`, если G3 фазы 3 сделан).
-  4. Блок `mc_spawn_entity` (`world/spawn-entity.js`, категория «Мир» или «Существа» — Q21): «создать [существо] в x y z и запомнить в [переменная]», `python: ["spawn_entity"]`, генератор `<переменная> = spawn_entity(x, y, z, <существо>)\n`; входы `X`, `Y`, `Z`, `ENTITY` (имена как аргументы, `CLAUDE.md`), поле `VAR` — `field_variable` с переменной по умолчанию `существо` (ru) / `criatura` (pt-br), как `VARIABLES` в `where-am-i`. Пример в `examples`.
+  2. `shared/entities.*`: справочник существ для выпадающего списка по образцу `shared/particles.*` (`id`, `name: {ru, pt-br}`), ~15 мирных и обычных мобов (`pig`, `cow`, `sheep`, `chicken`, `horse`, `wolf`, `cat`, `fox`, `rabbit`, `parrot`, `villager`, `iron_golem`, `zombie`, `skeleton`, `creeper`; список утверждён — Q21). Ни одного из `FORBIDDEN_ENTITIES` по умолчанию.
+  3. Блок-значение `mc_entity` («существо ▼», `entities/entity.js`) и хелпер `shadowEntity(id)` (в `web/` — на `shadowOption`, если G3 фазы 3 сделан).
+  4. Блок `mc_spawn_entity` (`entities/spawn-entity.js`, категория «Существа» — Q21): «создать [существо] в x y z и запомнить в [переменная]», `python: ["spawn_entity"]`, генератор `<переменная> = spawn_entity(x, y, z, <существо>)\n`; входы `X`, `Y`, `Z`, `ENTITY` (имена как аргументы, `CLAUDE.md`), поле `VAR` — `field_variable` с переменной по умолчанию `существо` (ru) / `criatura` (pt-br), как `VARIABLES` в `where-am-i`. Пример в `examples`.
   5. `run.test.*`: программа «создать свинью и запомнить» — запрос `world.spawn_entity` с аргументами, ответ `{"uuid": "<UUID>"}`, ошибки нет.
   6. Если параллельная сессия (F0 фазы 3) уже добавила блок спавна существа — не дублировать: остановиться и спросить оркестратора (Q22).
 - **Готово, когда:** `npm test` и проверка `web/` зелёные; числа тестов выросли ровно на новые блоки (contract: +2 × 7, examples: +число примеров, run: +1).
@@ -402,7 +404,7 @@
 ### F2. Блоки «идти к» и «идти к и ждать»
 - **Исполнитель:** sonnet
 - **Зависит от:** F1
-- **Файлы:** `pylib/atlantic_school/_scripts.py`, `tests/test_pylib_scripts.py`, `static/js/constructor/program.js`, `web/src/core/constructor/program.ts`, `static/js/constructor/blocks/world/entity-move-to.js`, `static/js/constructor/blocks/world/entity-walk-to.js` и пары `.ts` (новые), `static/js/constructor/blocks/index.js`, `web/src/core/constructor/blocks/index.ts`, `tests/js/constructor/run.test.js`, `web/tests/core/constructor/run.test.ts`, `tests/js/constructor/program-map.test.js`, `web/tests/core/constructor/program-map.test.ts`, `tests/js/constructor/programs.test.js.snapshot`
+- **Файлы:** `pylib/atlantic_school/_scripts.py`, `tests/test_pylib_scripts.py`, `static/js/constructor/program.js`, `web/src/core/constructor/program.ts`, `static/js/constructor/blocks/entities/entity-move-to.js`, `static/js/constructor/blocks/entities/entity-walk-to.js` и пары `.ts` (новые), `static/js/constructor/blocks/index.js`, `web/src/core/constructor/blocks/index.ts`, `tests/js/constructor/run.test.js`, `web/tests/core/constructor/run.test.ts`, `tests/js/constructor/program-map.test.js`, `web/tests/core/constructor/program-map.test.ts`, `tests/js/constructor/programs.test.js.snapshot`
 - **Сделать:**
   1. `_scripts.walk_to(entity, x, y, z) -> Script`: генератор для блоков: `entity.move_to(x, y, z)` (без `wait`), затем цикл `yield from pause(0.5)` → `_movement(entity)` (`atlantic_school.world.entities`) → `arrived`/`idle` — конец, `stuck` — `NoPathError(code="entity_stuck")`. Docstring: почему не `move_to(wait=True)` (он остановил бы все скрипты). Тест в `test_pylib_scripts.py`: два скрипта, один идёт (`walking`, `arrived`), второй за это время делает шаги (по образцу соседних тестов с поддельными часами).
   2. `RUNTIME_IMPORT` → `from atlantic_school._scripts import pause, run_scripts, walk_to`; `walk_to` — в `RUNTIME_NAMES`. `npm run test:update`, diff снапшота — только эта строка импорта; `program-map.test.*` — тоже.
@@ -415,7 +417,7 @@
 ### F3. Блоки «телепорт существа», «убрать существо», «существо живо?»
 - **Исполнитель:** sonnet
 - **Зависит от:** F1
-- **Файлы:** `static/js/constructor/blocks/world/entity-teleport.js`, `entity-remove.js`, `entity-alive.js` и пары `.ts` в `web/src/core/constructor/blocks/world/` (новые), `static/js/constructor/blocks/index.js`, `web/src/core/constructor/blocks/index.ts`, `tests/js/constructor/run.test.js`, `web/tests/core/constructor/run.test.ts`
+- **Файлы:** `static/js/constructor/blocks/entities/entity-teleport.js`, `entity-remove.js`, `entity-alive.js` и пары `.ts` в `web/src/core/constructor/blocks/entities/` (новые), `static/js/constructor/blocks/index.js`, `web/src/core/constructor/blocks/index.ts`, `tests/js/constructor/run.test.js`, `web/tests/core/constructor/run.test.ts`
 - **Сделать:** три блока: команды `<ENTITY>.teleport(x, y, z)\n`, `<ENTITY>.remove()\n` (`python`: `Entity.teleport`, `Entity.remove`) и значение-условие `<ENTITY>.is_alive()` (`python: ["Entity.is_alive"]`, выход `Boolean`, как блоки-условия в `logic/`). По тесту в `run.test.*` на каждый блок (запросы и аргументы).
 - **Готово, когда:** все проверки зелёные.
 - **Проверка:** `npm test`; проверка `web/`
@@ -424,7 +426,7 @@
 ### F4. Блоки «светиться», «замереть», «имя существа»
 - **Исполнитель:** sonnet
 - **Зависит от:** F1
-- **Файлы:** `static/js/constructor/blocks/world/entity-glow.js`, `entity-freeze.js`, `entity-name.js` и пары `.ts` (новые), `static/js/constructor/blocks/index.js`, `web/src/core/constructor/blocks/index.ts`, `tests/js/constructor/run.test.js`, `web/tests/core/constructor/run.test.ts`
+- **Файлы:** `static/js/constructor/blocks/entities/entity-glow.js`, `entity-freeze.js`, `entity-name.js` и пары `.ts` (новые), `static/js/constructor/blocks/index.js`, `web/src/core/constructor/blocks/index.ts`, `tests/js/constructor/run.test.js`, `web/tests/core/constructor/run.test.ts`
 - **Сделать:** «[существо] светиться [вкл ▼]» → `.glow(True|False)`, «[существо] замереть [вкл ▼]» → `.freeze(True|False)` (выпадающее поле самого блока, как `set-weather`, без shadow), «[существо] имя [текст]» → `.set_name(<NAME>)`. По тесту в `run.test.*` на блок.
 - **Готово, когда:** все проверки зелёные.
 - **Проверка:** `npm test`; проверка `web/`
