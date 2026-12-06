@@ -8,6 +8,7 @@ from fakeredis.aioredis import FakeRedis
 from httpx import AsyncClient
 
 from app.auth.tokens import TokenService, User
+from app.config import limits
 from src.exceptions import PluginActionError, PluginConnectionError
 from tests.conftest import QUEUE_SIZE, FakePlugin
 
@@ -74,6 +75,22 @@ async def test_runs_a_world_command_for_the_caller(
     assert plugin.players == ["Steve"]
 
 
+async def test_place_many_sends_the_list_as_it_is(
+    client: AsyncClient, auth: dict[str, str], plugin: FakePlugin,
+) -> None:
+    plugin.data = {"changed": 2, "count": 2}
+    command = {"type": "world", "name": "place_many",
+               "args": {"blocks": [[0, 64, 0, "stone"], [1, 64, 0, "glass"]], "mode": "keep"}}
+
+    response = await client.post("/api/execute", json=command, headers=auth)
+
+    assert response.status_code == 200
+    # Tuples here; the JSON to the plugin has them as arrays again
+    assert plugin.calls == [("world.place_many", {
+        "world": "world", "blocks": [(0, 64, 0, "stone"), (1, 64, 0, "glass")], "mode": "keep",
+    }, "7")]
+
+
 async def test_player_commands_act_on_the_callers_own_player(
     client: AsyncClient, auth: dict[str, str], plugin: FakePlugin,
 ) -> None:
@@ -123,6 +140,12 @@ async def test_a_client_cannot_choose_the_player(
     {"type": "player", "name": "message", "args": {"text": "§c"}},
     {"type": "world", "name": "entity_set_name", "args": {"uuid": "0b4e7d1c-3f2a-4c5e-9a8b-1d2e3f4a5b6c", "name": "§c"}},
     {"type": "world", "name": "place", "args": {**PLACE["args"], "mode": "smash"}},
+    {"type": "world", "name": "place_many", "args": {"blocks": [[0, 64, 0]]}},
+    {"type": "world", "name": "place_many", "args": {"blocks": [[0, 64, 0, "stone", "extra"]]}},
+    {"type": "world", "name": "place_many", "args": {"blocks": [[0.5, 64, 0, "stone"]]}},
+    {"type": "world", "name": "place_many", "args": {"blocks": [[0, 64, 0, "stone"]], "mode": "hollow"}},
+    {"type": "world", "name": "place_many",
+     "args": {"blocks": [[0, 64, 0, "stone"]] * (limits.max_place_many_blocks + 1)}},
     {"type": "player", "name": "set_time", "args": {"time": 24000}},
     {"type": "player", "name": "set_time", "args": {"time": -1}},
     {"type": "player", "name": "set_weather", "args": {"weather": "thunder"}},

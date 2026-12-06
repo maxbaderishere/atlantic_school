@@ -8,7 +8,7 @@ from app.schemas.commands.world import BLOCK_COMMANDS
 from app.services.plugin_service import PluginService
 
 BlockCommand = Union[*BLOCK_COMMANDS]  # noqa: UP007
-"""Any block command: ``place``, ``fill`` or ``get_block``."""
+"""Any block command: ``place``, ``fill``, ``place_many`` or ``get_block``."""
 
 
 class BlockService(PluginService):
@@ -23,7 +23,8 @@ class BlockService(PluginService):
 
         Returns:
             The result with the plugin's data: ``changed`` for ``place``,
-            ``changed`` and ``volume`` for ``fill``, the block for ``get_block``.
+            ``changed`` and ``volume`` for ``fill``, ``changed`` and ``count`` for
+            ``place_many``, the block for ``get_block``.
 
         Raises:
             PluginError: The plugin could not be reached or could not carry

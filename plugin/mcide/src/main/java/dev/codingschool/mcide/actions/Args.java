@@ -50,6 +50,19 @@ public final class Args {
         this(json, workspace, BlockMarker.NONE);
     }
 
+    /**
+     * Other arguments of the same request: the same workspace, marker and owner. Lets an action
+     * read the parts of a list argument, such as the entries of {@code world.place_many}, like arguments.
+     */
+    public Args with(JsonObject other) {
+        return new Args(other, workspace, marker, owner);
+    }
+
+    /** The argument as it came, for a list or an object; {@code null} if it is absent. */
+    public JsonElement raw(String name) {
+        return json.get(name);
+    }
+
     /** Id of the user the request runs for, if it has one. */
     public Optional<String> owner() {
         return Optional.ofNullable(owner);

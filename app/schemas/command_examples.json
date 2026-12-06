@@ -18,6 +18,11 @@
     "description": "hollow: стенки из блока, внутри воздух. outline: только стенки, внутри не трогает.",
     "value": {"type": "world", "name": "fill", "args": {"x1": 10, "y1": -60, "z1": 10, "x2": 16, "y2": -55, "z2": 16, "block": "oak_planks", "mode": "hollow"}}
   },
+  "world.place_many": {
+    "summary": "world.place_many: много блоков за раз",
+    "description": "Ставит список блоков [x, y, z, блок] одним запросом. Сначала проверяет весь список: при ошибке не ставит ничего, а сообщение начинается с номера элемента (blocks[3]: ...).",
+    "value": {"type": "world", "name": "place_many", "args": {"blocks": [[0, -60, 0, "stone"], [1, -60, 0, "oak_planks"], [2, -60, 0, "glass"]]}}
+  },
   "world.get_block": {
     "summary": "world.get_block: какой блок стоит",
     "value": {"type": "world", "name": "get_block", "args": {"x": 0, "y": -61, "z": 0}}

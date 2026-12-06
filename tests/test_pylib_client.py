@@ -336,6 +336,36 @@ def test_get_block_returns_the_short_id(mc: types.ModuleType) -> None:
     assert json.loads(FakeXhr.sent[0]["body"])["args"] == {"x": 0, "y": 64, "z": -1}
 
 
+def test_place_many_sends_one_request_with_whole_coordinates(mc: types.ModuleType) -> None:
+    FakeXhr.script = [("/api/execute", 200, ok({"changed": 3, "count": 3}), {})]
+
+    # Tuples and a generator are fine too: any list of [x, y, z, block]
+    mc.place_many(((x + 0.5, 64, -0.5, "stone") for x in range(2)), mode="keep")
+
+    assert len(FakeXhr.sent) == 1
+    assert json.loads(FakeXhr.sent[0]["body"])["args"] == {
+        "blocks": [[0, 64, -1, "stone"], [1, 64, -1, "stone"]], "mode": "keep",
+    }
+
+
+@pytest.mark.parametrize(("blocks", "kind", "code", "message"), [
+    ("stone", "WrongTypeError", "invalid_argument", "blocks must be a list"),
+    ([[0, 64, 0, "stone"], 5], "WrongTypeError", "invalid_argument", "blocks[1] must be [x, y, z, block]"),
+    ([[0, 64, 0]], "WrongValueError", "invalid_argument", "blocks[0] must be [x, y, z, block]"),
+    ([[0, "up", 0, "stone"]], "WrongTypeError", "not_a_number", "blocks[0] y must be a number"),
+    ([[0, 64, 0, 1]], "WrongTypeError", "not_a_text", "blocks[0] block must be a text"),
+])
+def test_place_many_names_the_wrong_block_before_sending(
+    mc: types.ModuleType, blocks: object, kind: str, code: str, message: str,
+) -> None:
+    with pytest.raises(getattr(mc.errors, kind)) as caught:
+        mc.place_many(blocks)
+
+    assert (caught.value.code, caught.value.field) == (code, "blocks")
+    assert str(caught.value).startswith(message)
+    assert FakeXhr.sent == []
+
+
 def test_spawn_entity_returns_the_uuid_of_the_mob(mc: types.ModuleType) -> None:
     uuid = "0b4e7d1c-3f2a-4c5e-9a8b-1d2e3f4a5b6c"
     FakeXhr.script = [("/api/execute", 200, ok({"uuid": uuid, "entity": "minecraft:pig", "name": None,

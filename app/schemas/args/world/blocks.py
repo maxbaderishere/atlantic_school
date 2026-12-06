@@ -2,7 +2,13 @@
 
 from typing import Literal
 
+from pydantic import Field
+
+from app.config import limits
 from app.schemas.args.world.base import BaseWorldArg
+
+BlockEntry = tuple[int, int, int, str]
+"""One block of ``world.place_many``: ``[x, y, z, block]``."""
 
 
 class PlaceArgs(BaseWorldArg):
@@ -45,6 +51,19 @@ class FillArgs(BaseWorldArg):
     z2: int
     block: str
     mode: Literal["replace", "destroy", "keep", "hollow", "outline"] | None = None
+
+
+class PlaceManyArgs(BaseWorldArg):
+    """Arguments for placing many blocks in one request (``world.place_many``).
+
+    Attributes:
+        blocks: The blocks as ``[x, y, z, block]``, set in list order; the plugin checks
+            the whole list before it sets the first block.
+        mode: How to treat the blocks already there; ``replace`` if None.
+    """
+
+    blocks: list[BlockEntry] = Field(max_length=limits.max_place_many_blocks)
+    mode: Literal["replace", "destroy", "keep"] | None = None
 
 
 class GetBlockArgs(BaseWorldArg):

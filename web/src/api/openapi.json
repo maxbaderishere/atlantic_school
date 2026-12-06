@@ -1303,6 +1303,87 @@
         "title": "PlaceArgs",
         "type": "object"
       },
+      "PlaceMany": {
+        "description": "Place many blocks in one request.",
+        "properties": {
+          "args": {
+            "$ref": "#/components/schemas/PlaceManyArgs"
+          },
+          "name": {
+            "const": "place_many",
+            "title": "Name",
+            "type": "string"
+          },
+          "type": {
+            "const": "world",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "name",
+          "args"
+        ],
+        "title": "PlaceMany",
+        "type": "object"
+      },
+      "PlaceManyArgs": {
+        "additionalProperties": false,
+        "description": "Arguments for placing many blocks in one request (``world.place_many``).\n\nAttributes:\n    blocks: The blocks as ``[x, y, z, block]``, set in list order; the plugin checks\n        the whole list before it sets the first block.\n    mode: How to treat the blocks already there; ``replace`` if None.",
+        "properties": {
+          "blocks": {
+            "items": {
+              "maxItems": 4,
+              "minItems": 4,
+              "prefixItems": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "string"
+                }
+              ],
+              "type": "array"
+            },
+            "maxItems": 4096,
+            "title": "Blocks",
+            "type": "array"
+          },
+          "mode": {
+            "anyOf": [
+              {
+                "enum": [
+                  "replace",
+                  "destroy",
+                  "keep"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Mode"
+          },
+          "world": {
+            "default": "world",
+            "title": "World",
+            "type": "string"
+          }
+        },
+        "required": [
+          "blocks"
+        ],
+        "title": "PlaceManyArgs",
+        "type": "object"
+      },
       "PlaySound": {
         "description": "Play a sound in the centre of a block.",
         "properties": {
@@ -2740,6 +2821,36 @@
                     "type": "world"
                   }
                 },
+                "world.place_many": {
+                  "description": "Ставит список блоков [x, y, z, блок] одним запросом. Сначала проверяет весь список: при ошибке не ставит ничего, а сообщение начинается с номера элемента (blocks[3]: ...).",
+                  "summary": "world.place_many: много блоков за раз",
+                  "value": {
+                    "args": {
+                      "blocks": [
+                        [
+                          0,
+                          -60,
+                          0,
+                          "stone"
+                        ],
+                        [
+                          1,
+                          -60,
+                          0,
+                          "oak_planks"
+                        ],
+                        [
+                          2,
+                          -60,
+                          0,
+                          "glass"
+                        ]
+                      ]
+                    },
+                    "name": "place_many",
+                    "type": "world"
+                  }
+                },
                 "world.play_sound": {
                   "description": "Как /playsound: слышат игроки рядом, до 16 блоков. volume от 0 до 1, pitch от 0.5 (низко) до 2 (высоко). Неизвестный звук — unknown_sound.",
                   "summary": "world.play_sound: звук",
@@ -2820,6 +2931,7 @@
                         "fill": "#/components/schemas/Fill",
                         "get_block": "#/components/schemas/GetBlock",
                         "place": "#/components/schemas/Place",
+                        "place_many": "#/components/schemas/PlaceMany",
                         "play_sound": "#/components/schemas/PlaySound",
                         "spawn_entity": "#/components/schemas/SpawnEntity",
                         "spawn_particle": "#/components/schemas/SpawnParticle"
@@ -2832,6 +2944,9 @@
                       },
                       {
                         "$ref": "#/components/schemas/Fill"
+                      },
+                      {
+                        "$ref": "#/components/schemas/PlaceMany"
                       },
                       {
                         "$ref": "#/components/schemas/GetBlock"

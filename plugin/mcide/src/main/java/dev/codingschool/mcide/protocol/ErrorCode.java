@@ -32,7 +32,7 @@ public enum ErrorCode {
     OUT_OF_WORLD,
     /** No online player with this name. */
     PLAYER_NOT_FOUND,
-    /** The region is larger than {@code max-fill-blocks}. */
+    /** A fill region is larger than {@code max-fill-blocks}, or a place_many list longer than {@code max-place-many-blocks}. */
     TOO_MANY_BLOCKS,
     /** The coordinates are outside the area the user may work in. */
     OUT_OF_WORKSPACE,

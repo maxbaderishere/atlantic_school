@@ -23,6 +23,7 @@ import dev.codingschool.mcide.actions.world.effects.DropItemAction;
 import dev.codingschool.mcide.actions.world.blocks.FillAction;
 import dev.codingschool.mcide.actions.world.blocks.GetBlockAction;
 import dev.codingschool.mcide.actions.world.blocks.PlaceAction;
+import dev.codingschool.mcide.actions.world.blocks.PlaceManyAction;
 import dev.codingschool.mcide.actions.world.effects.PlaySoundAction;
 import dev.codingschool.mcide.actions.world.entities.SpawnEntityAction;
 import dev.codingschool.mcide.actions.world.effects.SpawnParticleAction;
@@ -119,6 +120,88 @@ class ActionsTest {
         assertEquals(Material.STONE, world.getBlockAt(257, 10, 130).getType());
         assertEquals(ErrorCode.OUT_OF_WORKSPACE,
                 failure(new PlaceAction(), args("{\"x\": 128, \"y\": 10, \"z\": 0, \"block\": \"stone\"}", plot)));
+    }
+
+    @Test
+    void placeManySetsEveryBlockOfTheList() throws ActionException {
+        run(new PlaceAction(), args("{\"x\": 2, \"y\": 10, \"z\": 0, \"block\": \"glass\"}"));
+
+        JsonObject result = run(new PlaceManyAction(100), args(
+                "{\"blocks\": [[0, 10, 0, \"stone\"], [1, 10, 0, \"oak_planks\"], [2, 10, 0, \"glass\"]]}"));
+
+        assertEquals(3, result.get("count").getAsInt());
+        assertEquals(2, result.get("changed").getAsInt());  // the glass was already there
+        assertEquals(Material.STONE, world.getBlockAt(0, 10, 0).getType());
+        assertEquals(Material.OAK_PLANKS, world.getBlockAt(1, 10, 0).getType());
+    }
+
+    @Test
+    void placeManyKeepsWhatIsThereInKeepMode() throws ActionException {
+        world.getBlockAt(0, 10, 0).setType(Material.DIRT);
+
+        run(new PlaceManyAction(100), args(
+                "{\"blocks\": [[0, 10, 0, \"stone\"], [1, 10, 0, \"stone\"]], \"mode\": \"keep\"}"));
+
+        assertEquals(Material.DIRT, world.getBlockAt(0, 10, 0).getType());
+        assertEquals(Material.STONE, world.getBlockAt(1, 10, 0).getType());
+    }
+
+    @Test
+    void placeManyWorksOverSeveralStepsWithinTheBudget() throws ActionException {
+        Task task = new PlaceManyAction(100).start(args("{\"blocks\": ["
+                + "[0, 10, 0, \"stone\"], [1, 10, 0, \"stone\"], [2, 10, 0, \"stone\"], [3, 10, 0, \"stone\"], "
+                + "[4, 10, 0, \"stone\"]]}"));
+
+        int steps = 0;
+        boolean done = false;
+        while (!done) {
+            Budget budget = new Budget(2);
+            done = task.step(budget);
+            assertTrue(budget.used() <= 2, "a step stays within its budget");
+            steps++;
+        }
+
+        assertEquals(3, steps);  // 5 blocks, 2 per step
+        assertEquals(5, task.result().get("changed").getAsInt());
+    }
+
+    @Test
+    void placeManyAcceptsAnEmptyList() throws ActionException {
+        JsonObject result = run(new PlaceManyAction(100), args("{\"blocks\": []}"));
+
+        assertEquals(0, result.get("count").getAsInt());
+    }
+
+    @Test
+    void placeManyChecksTheWholeListBeforeChangingAnything() {
+        ActionException error = assertThrows(ActionException.class, () -> run(new PlaceManyAction(100), args(
+                "{\"blocks\": [[0, 10, 0, \"stone\"], [1, 10, 0, \"not_a_block\"]]}")));
+
+        assertEquals(ErrorCode.UNKNOWN_BLOCK, error.code());
+        assertTrue(error.getMessage().startsWith("blocks[1]: "), error.getMessage());
+        assertTrue(world.getBlockAt(0, 10, 0).getType().isAir(), "the good entry before it is not set");
+    }
+
+    @Test
+    void placeManyRefusesBadInput() {
+        PlaceManyAction action = new PlaceManyAction(2);
+
+        assertEquals(ErrorCode.TOO_MANY_BLOCKS, failure(action,
+                args("{\"blocks\": [[0, 10, 0, \"stone\"], [1, 10, 0, \"stone\"], [2, 10, 0, \"stone\"]]}")));
+        assertEquals(ErrorCode.BAD_REQUEST, failure(action, args("{\"blocks\": \"stone\"}")));
+        assertEquals(ErrorCode.BAD_REQUEST, failure(action, args("{\"blocks\": [[0, 10, 0]]}")));
+        assertEquals(ErrorCode.BAD_REQUEST, failure(action, args("{\"blocks\": [[0.5, 10, 0, \"stone\"]]}")));
+        assertEquals(ErrorCode.OUT_OF_WORLD, failure(action, args("{\"blocks\": [[0, 100000, 0, \"stone\"]]}")));
+    }
+
+    @Test
+    void placeManyUsesTheWorkspaceCoordinates() throws ActionException {
+        Area plot = new Area(256, 128, 128, 128);
+        run(new PlaceManyAction(100), args("{\"blocks\": [[1, 10, 2, \"stone\"]]}", plot));
+
+        assertEquals(Material.STONE, world.getBlockAt(257, 10, 130).getType());
+        assertEquals(ErrorCode.OUT_OF_WORKSPACE,
+                failure(new PlaceManyAction(100), args("{\"blocks\": [[128, 10, 0, \"stone\"]]}", plot)));
     }
 
     @Test

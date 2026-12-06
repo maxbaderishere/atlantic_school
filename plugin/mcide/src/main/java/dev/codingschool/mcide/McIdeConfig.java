@@ -17,6 +17,7 @@ import org.bukkit.configuration.file.FileConfiguration;
  * @param port                 port of the WebSocket server
  * @param token                token the API must send in {@code auth}; blank if not set
  * @param maxFillBlocks        most blocks {@code world.fill} may change in one request
+ * @param maxPlaceManyBlocks   most blocks {@code world.place_many} takes in one request
  * @param maxMessageLength     longest text {@code player.message} accepts
  * @param maxEntityNameLength  longest mob name {@code world.spawn_entity} accepts
  * @param forbiddenEntities    entity ids {@code world.spawn_entity} refuses, as {@code minecraft:wither}
@@ -37,6 +38,7 @@ public record McIdeConfig(
         int port,
         String token,
         int maxFillBlocks,
+        int maxPlaceManyBlocks,
         int maxMessageLength,
         int maxEntityNameLength,
         Set<NamespacedKey> forbiddenEntities,
@@ -59,6 +61,7 @@ public record McIdeConfig(
                 positiveInt(yml, "PLUGIN_PORT", "port"),
                 string(yml, "PLUGIN_TOKEN", "token"),
                 positiveInt(yml, "MAX_FILL_BLOCKS", "max-fill-blocks"),
+                positiveInt(yml, "MAX_PLACE_MANY_BLOCKS", "max-place-many-blocks"),
                 positiveInt(yml, "MAX_MESSAGE_LENGTH", "max-message-length"),
                 positiveInt(yml, "MAX_ENTITY_NAME_LENGTH", "max-entity-name-length"),
                 keys(yml, "FORBIDDEN_ENTITIES", "forbidden-entities"),
