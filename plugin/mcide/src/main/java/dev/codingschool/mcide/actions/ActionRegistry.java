@@ -1,10 +1,10 @@
 package dev.codingschool.mcide.actions;
 
-import dev.codingschool.mcide.McIdeConfig;
 import dev.codingschool.mcide.actions.player.PlayerActions;
 import dev.codingschool.mcide.actions.world.blocks.BlockActions;
 import dev.codingschool.mcide.actions.world.effects.EffectActions;
 import dev.codingschool.mcide.actions.world.entities.EntityActions;
+import dev.codingschool.mcide.config.Limits;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -24,12 +24,12 @@ public final class ActionRegistry {
      * The actions the plugin ships with, area by area, as the API groups its commands. To add one,
      * write an {@link Action} and register it in the {@code register} of its area.
      */
-    public static ActionRegistry defaults(McIdeConfig config) {
+    public static ActionRegistry defaults(Limits limits) {
         Builder builder = new Builder();
-        BlockActions.register(builder, config);
-        EntityActions.register(builder, config);
-        EffectActions.register(builder, config);
-        PlayerActions.register(builder, config);
+        BlockActions.register(builder, limits);
+        EntityActions.register(builder, limits);
+        EffectActions.register(builder, limits);
+        PlayerActions.register(builder, limits);
         return builder.build();
     }
 
