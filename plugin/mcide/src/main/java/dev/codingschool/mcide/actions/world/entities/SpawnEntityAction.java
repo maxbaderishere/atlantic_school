@@ -86,18 +86,7 @@ public final class SpawnEntityAction implements Action {
     /** Reads the optional {@code name} and turns it into plain text. */
     private Optional<String> name(Args args) throws ActionException {
         Optional<String> raw = args.optString("name");
-        if (raw.isEmpty()) {
-            return Optional.empty();
-        }
-        if (raw.get().length() > maxNameLength) {
-            throw new ActionException(ErrorCode.BAD_REQUEST,
-                    "'name' must be at most " + maxNameLength + " characters");
-        }
-        String plain = Texts.plain(raw.get());
-        if (plain.isBlank()) {
-            throw new ActionException(ErrorCode.BAD_REQUEST, "'name' has no visible characters");
-        }
-        return Optional.of(plain);
+        return raw.isEmpty() ? Optional.empty() : Optional.of(Texts.visible(raw.get(), "name", maxNameLength));
     }
 
     /** Parses an entity id: {@code pig} or {@code minecraft:pig}. */
