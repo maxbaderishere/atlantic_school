@@ -121,6 +121,7 @@ async def test_a_client_cannot_choose_the_player(
     {"type": "world", "name": "explode", "args": {}},
     {"type": "world", "name": "place", "args": {"x": 1, "y": 2, "z": 3}},
     {"type": "player", "name": "message", "args": {"text": "§c"}},
+    {"type": "world", "name": "entity_set_name", "args": {"uuid": "0b4e7d1c-3f2a-4c5e-9a8b-1d2e3f4a5b6c", "name": "§c"}},
     {"type": "world", "name": "place", "args": {**PLACE["args"], "mode": "smash"}},
     {"type": "player", "name": "set_time", "args": {"time": 24000}},
     {"type": "player", "name": "set_time", "args": {"time": -1}},

@@ -18,7 +18,10 @@ import dev.codingschool.mcide.actions.world.blocks.FillAction;
 import dev.codingschool.mcide.actions.world.blocks.GetBlockAction;
 import dev.codingschool.mcide.actions.world.blocks.PlaceAction;
 import dev.codingschool.mcide.actions.world.effects.PlaySoundAction;
+import dev.codingschool.mcide.actions.world.entities.EntityFreezeAction;
+import dev.codingschool.mcide.actions.world.entities.EntityGlowAction;
 import dev.codingschool.mcide.actions.world.entities.EntityPositionAction;
+import dev.codingschool.mcide.actions.world.entities.EntitySetNameAction;
 import dev.codingschool.mcide.actions.world.entities.EntityTeleportAction;
 import dev.codingschool.mcide.actions.world.entities.SpawnEntityAction;
 import dev.codingschool.mcide.actions.world.effects.SpawnParticleAction;
@@ -48,6 +51,9 @@ public final class ActionRegistry {
                         new SpawnEntityAction(config.maxEntityNameLength(), config.forbiddenEntities())),
                 Map.entry("world.entity_position", new EntityPositionAction()),
                 Map.entry("world.entity_teleport", new EntityTeleportAction()),
+                Map.entry("world.entity_set_name", new EntitySetNameAction(config.maxEntityNameLength())),
+                Map.entry("world.entity_glow", new EntityGlowAction()),
+                Map.entry("world.entity_freeze", new EntityFreezeAction()),
                 Map.entry("world.drop_item", new DropItemAction(items)),
                 Map.entry("world.spawn_particle", new SpawnParticleAction(config.maxParticles())),
                 Map.entry("world.play_sound", new PlaySoundAction()),

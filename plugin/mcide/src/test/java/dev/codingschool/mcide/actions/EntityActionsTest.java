@@ -1,6 +1,7 @@
 package dev.codingschool.mcide.actions;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -8,7 +9,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import dev.codingschool.mcide.actions.world.entities.EntityFreezeAction;
+import dev.codingschool.mcide.actions.world.entities.EntityGlowAction;
 import dev.codingschool.mcide.actions.world.entities.EntityPositionAction;
+import dev.codingschool.mcide.actions.world.entities.EntitySetNameAction;
 import dev.codingschool.mcide.actions.world.entities.EntityTeleportAction;
 import dev.codingschool.mcide.actions.world.entities.OwnedEntities;
 import dev.codingschool.mcide.actions.world.entities.SpawnEntityAction;
@@ -20,9 +24,11 @@ import dev.codingschool.mcide.tasks.Task;
 import dev.codingschool.mcide.workspace.WholeWorld;
 import java.util.Set;
 import java.util.UUID;
+import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.entity.Entity;
+import org.bukkit.entity.LivingEntity;
 import org.bukkit.persistence.PersistentDataType;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -192,5 +198,76 @@ class EntityActionsTest {
 
         assertEquals(ErrorCode.OUT_OF_WORLD, error.code());
         assertEquals(64.0, pig.getLocation().getY());
+    }
+
+    private static String withUuid(Entity entity, String rest) {
+        return "{\"uuid\": \"" + entity.getUniqueId() + "\"" + rest + "}";
+    }
+
+    @Test
+    void setNameShowsThePlainNameAboveTheEntityAndNullRemovesIt() throws ActionException {
+        Entity pig = spawnAs("7");
+        Action action = new EntitySetNameAction(50);
+
+        JsonObject named = run(action, owned(withUuid(pig, ", \"name\": \"§cRex\""), "7"));
+
+        assertEquals("Rex", named.get("name").getAsString());
+        assertEquals(Component.text("Rex"), pig.customName());
+        assertTrue(pig.isCustomNameVisible());
+
+        JsonObject cleared = run(action, owned(withUuid(pig, ", \"name\": null"), "7"));
+
+        assertTrue(cleared.get("name").isJsonNull());
+        assertNull(pig.customName());
+        assertFalse(pig.isCustomNameVisible());
+    }
+
+    @Test
+    void setNameRefusesATooLongNameAndAnEntityOfSomeoneElse() throws ActionException {
+        Entity pig = spawnAs("7");
+        Action action = new EntitySetNameAction(3);
+
+        ActionException tooLong = assertThrows(ActionException.class,
+                () -> run(action, owned(withUuid(pig, ", \"name\": \"Rexy\""), "7")));
+        ActionException foreign = assertThrows(ActionException.class,
+                () -> run(action, owned(withUuid(pig, ", \"name\": \"Rex\""), "8")));
+
+        assertEquals(ErrorCode.BAD_REQUEST, tooLong.code());
+        assertEquals(ErrorCode.NOT_YOUR_ENTITY, foreign.code());
+        assertNull(pig.customName());
+    }
+
+    @Test
+    void glowSwitchesTheOutlineOnAndOff() throws ActionException {
+        Entity pig = spawnAs("7");
+
+        assertEquals(0, run(new EntityGlowAction(), owned(uuidOf(pig), "7")).size());
+        assertTrue(pig.isGlowing());
+
+        run(new EntityGlowAction(), owned(withUuid(pig, ", \"on\": false"), "7"));
+        assertFalse(pig.isGlowing());
+    }
+
+    @Test
+    void freezeSwitchesTheAiOffAndOn() throws ActionException {
+        Entity pig = spawnAs("7");
+        LivingEntity living = (LivingEntity) pig;
+
+        run(new EntityFreezeAction(), owned(uuidOf(pig), "7"));
+        assertFalse(living.hasAI());
+
+        run(new EntityFreezeAction(), owned(withUuid(pig, ", \"on\": false"), "7"));
+        assertTrue(living.hasAI());
+    }
+
+    @Test
+    void freezeRefusesAnEntityOfSomeoneElse() throws ActionException {
+        Entity pig = spawnAs("7");
+
+        ActionException error = assertThrows(ActionException.class,
+                () -> run(new EntityFreezeAction(), owned(uuidOf(pig), "8")));
+
+        assertEquals(ErrorCode.NOT_YOUR_ENTITY, error.code());
+        assertTrue(((LivingEntity) pig).hasAI());
     }
 }

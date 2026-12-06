@@ -41,6 +41,21 @@
     "description": "Существо встаёт в центр блока и смотрит туда же, куда смотрело.",
     "value": {"type": "world", "name": "entity_teleport", "args": {"uuid": "0b4e7d1c-3f2a-4c5e-9a8b-1d2e3f4a5b6c", "x": 4, "y": -60, "z": 4}}
   },
+  "world.entity_set_name": {
+    "summary": "world.entity_set_name: дать имя своему существу",
+    "description": "Имя видно над существом всегда. Без name (или с null) имя убирается.",
+    "value": {"type": "world", "name": "entity_set_name", "args": {"uuid": "0b4e7d1c-3f2a-4c5e-9a8b-1d2e3f4a5b6c", "name": "Мурка"}}
+  },
+  "world.entity_glow": {
+    "summary": "world.entity_glow: подсветить своё существо",
+    "description": "on = true включает свечение (по умолчанию), false выключает.",
+    "value": {"type": "world", "name": "entity_glow", "args": {"uuid": "0b4e7d1c-3f2a-4c5e-9a8b-1d2e3f4a5b6c", "on": true}}
+  },
+  "world.entity_freeze": {
+    "summary": "world.entity_freeze: остановить своё существо",
+    "description": "on = true: существо стоит на месте, false: снова двигается. Не живое существо — bad_request.",
+    "value": {"type": "world", "name": "entity_freeze", "args": {"uuid": "0b4e7d1c-3f2a-4c5e-9a8b-1d2e3f4a5b6c", "on": true}}
+  },
   "world.drop_item": {
     "summary": "world.drop_item: выбросить предметы",
     "description": "Предметы ложатся в центр блока и не разлетаются. count от 1 до MAX_ITEM_COUNT (64). Запрещённые предметы — как у player.give: forbidden_item.",

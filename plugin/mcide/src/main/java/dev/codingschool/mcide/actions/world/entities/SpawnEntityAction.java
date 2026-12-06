@@ -50,7 +50,7 @@ public final class SpawnEntityAction implements Action {
         BlockPos pos = args.blockPos("x", "y", "z");
         Blocks.checkHeight(world, pos.y());
         EntityType type = parse(args.getString("entity"));
-        Optional<String> name = name(args);
+        Optional<String> name = visibleName(args, maxNameLength);
         return Task.instant(() -> spawn(world, pos, type, name, args));
     }
 
@@ -81,8 +81,15 @@ public final class SpawnEntityAction implements Action {
         return result;
     }
 
-    /** Reads the optional {@code name} and turns it into plain text. */
-    private Optional<String> name(Args args) throws ActionException {
+    /**
+     * Reads the optional {@code name} and turns it into plain text.
+     *
+     * @param args          arguments of the command
+     * @param maxNameLength longest name accepted ({@code MAX_ENTITY_NAME_LENGTH})
+     * @return the plain name, or empty if the argument is absent or null
+     * @throws ActionException {@code bad_request} if the name is too long or has no visible characters
+     */
+    static Optional<String> visibleName(Args args, int maxNameLength) throws ActionException {
         Optional<String> raw = args.optString("name");
         if (raw.isEmpty()) {
             return Optional.empty();

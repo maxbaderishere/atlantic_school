@@ -2,7 +2,14 @@
 
 from typing import Literal
 
-from app.schemas.args.world import EntityPositionArgs, EntityTeleportArgs, SpawnEntityArgs
+from app.schemas.args.world import (
+    EntityFreezeArgs,
+    EntityGlowArgs,
+    EntityPositionArgs,
+    EntitySetNameArgs,
+    EntityTeleportArgs,
+    SpawnEntityArgs,
+)
 from app.schemas.commands.world.base import BaseWorldCommand
 
 
@@ -27,5 +34,28 @@ class EntityTeleport(BaseWorldCommand):
     args: EntityTeleportArgs
 
 
-ENTITY_COMMANDS: tuple[type[BaseWorldCommand], ...] = (SpawnEntity, EntityPosition, EntityTeleport)
+class EntitySetName(BaseWorldCommand):
+    """Name one of the caller's entities, or remove its name."""
+
+    name: Literal["entity_set_name"]
+    args: EntitySetNameArgs
+
+
+class EntityGlow(BaseWorldCommand):
+    """Turn the glowing outline of one of the caller's entities on or off."""
+
+    name: Literal["entity_glow"]
+    args: EntityGlowArgs
+
+
+class EntityFreeze(BaseWorldCommand):
+    """Stop one of the caller's entities from moving, or let it move again."""
+
+    name: Literal["entity_freeze"]
+    args: EntityFreezeArgs
+
+
+ENTITY_COMMANDS: tuple[type[BaseWorldCommand], ...] = (
+    SpawnEntity, EntityPosition, EntityTeleport, EntitySetName, EntityGlow, EntityFreeze,
+)
 """Entity commands: a new command of the area is added here."""

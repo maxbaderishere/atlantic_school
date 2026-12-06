@@ -7,7 +7,7 @@ Coordinates are rounded down to whole blocks; an argument of the wrong type rais
 
 from dataclasses import dataclass
 
-from atlantic_school._checks import text, whole
+from atlantic_school._checks import flag, text, whole
 from atlantic_school._client import execute
 from atlantic_school.models import Model, Pos, PosUnpacked
 
@@ -50,6 +50,31 @@ class Entity(str, Model):
             "z": whole(z, "z"),
         }
         execute("world", "entity_teleport", args)
+
+    def set_name(self, name: str | None) -> None:
+        """Give this entity a name that is always shown above it; ``None`` removes the name.
+
+        Args:
+            name: The new name, plain text; ``None`` for no name.
+        """
+        args: dict[str, str | None] = {"uuid": self.uuid, "name": None if name is None else text(name, "name")}
+        execute("world", "entity_set_name", args)
+
+    def glow(self, on: bool = True) -> None:
+        """Make this entity glow so it is easy to see; ``glow(False)`` turns it off.
+
+        Args:
+            on: ``True`` to glow, ``False`` to stop glowing.
+        """
+        execute("world", "entity_glow", {"uuid": self.uuid, "on": flag(on, "on")})
+
+    def freeze(self, on: bool = True) -> None:
+        """Make this entity stand still; ``freeze(False)`` lets it move again.
+
+        Args:
+            on: ``True`` to freeze, ``False`` to unfreeze.
+        """
+        execute("world", "entity_freeze", {"uuid": self.uuid, "on": flag(on, "on")})
 
 
 def spawn_entity(x: float, y: float, z: float, entity: str,

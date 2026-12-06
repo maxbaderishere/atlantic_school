@@ -48,6 +48,9 @@ export const MC_DOCS = Object.freeze({
         uuid: "UUID существа, тот же текст, что и само существо",
         position: "Где стоит существо и куда смотрит. Пиши так: x, y, z, yaw, pitch = pig.position()",
         teleport: "Переносит существо в точку (x, y, z); смотрит оно туда же, куда смотрело. Пиши так: pig.teleport(x, y, z)",
+        set_name: "Даёт существу имя, которое всегда видно над ним; None убирает имя. Пиши так: pig.set_name('Хрюша')",
+        glow: "Подсвечивает существо, чтобы его было видно; glow(False) выключает. Пиши так: pig.glow()",
+        freeze: "Существо стоит на месте; freeze(False) снова отпускает его. Пиши так: pig.freeze()",
       },
     },
     Pos: {
@@ -209,6 +212,9 @@ export const MC_DOCS = Object.freeze({
         uuid: "UUID da criatura, o mesmo texto que a própria criatura",
         position: "Onde a criatura está e para onde olha. Escreva assim: x, y, z, yaw, pitch = pig.position()",
         teleport: "Leva a criatura para o ponto (x, y, z); ela continua olhando para o mesmo lado. Escreva assim: pig.teleport(x, y, z)",
+        set_name: "Dá à criatura um nome sempre visível acima dela; None remove o nome. Escreva assim: pig.set_name('Porquinho')",
+        glow: "Faz a criatura brilhar para ser fácil de ver; glow(False) desliga. Escreva assim: pig.glow()",
+        freeze: "A criatura fica parada; freeze(False) deixa que ela se mova de novo. Escreva assim: pig.freeze()",
       },
     },
     Pos: {

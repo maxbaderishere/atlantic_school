@@ -352,6 +352,98 @@
         "title": "EffectArgs",
         "type": "object"
       },
+      "EntityFreeze": {
+        "description": "Stop one of the caller's entities from moving, or let it move again.",
+        "properties": {
+          "args": {
+            "$ref": "#/components/schemas/EntityFreezeArgs"
+          },
+          "name": {
+            "const": "entity_freeze",
+            "title": "Name",
+            "type": "string"
+          },
+          "type": {
+            "const": "world",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "name",
+          "args"
+        ],
+        "title": "EntityFreeze",
+        "type": "object"
+      },
+      "EntityFreezeArgs": {
+        "additionalProperties": false,
+        "description": "Arguments for freezing an entity (``entity_freeze``).\n\nAttributes:\n    on: True stops the entity from moving, False lets it move again.",
+        "properties": {
+          "on": {
+            "default": true,
+            "title": "On",
+            "type": "boolean"
+          },
+          "uuid": {
+            "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+            "title": "Uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "uuid"
+        ],
+        "title": "EntityFreezeArgs",
+        "type": "object"
+      },
+      "EntityGlow": {
+        "description": "Turn the glowing outline of one of the caller's entities on or off.",
+        "properties": {
+          "args": {
+            "$ref": "#/components/schemas/EntityGlowArgs"
+          },
+          "name": {
+            "const": "entity_glow",
+            "title": "Name",
+            "type": "string"
+          },
+          "type": {
+            "const": "world",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "name",
+          "args"
+        ],
+        "title": "EntityGlow",
+        "type": "object"
+      },
+      "EntityGlowArgs": {
+        "additionalProperties": false,
+        "description": "Arguments for lighting an entity up (``entity_glow``).\n\nAttributes:\n    on: True turns the glowing outline on, False turns it off.",
+        "properties": {
+          "on": {
+            "default": true,
+            "title": "On",
+            "type": "boolean"
+          },
+          "uuid": {
+            "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+            "title": "Uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "uuid"
+        ],
+        "title": "EntityGlowArgs",
+        "type": "object"
+      },
       "EntityPosition": {
         "description": "Read where one of the caller's entities is.",
         "properties": {
@@ -391,6 +483,60 @@
           "uuid"
         ],
         "title": "EntityPositionArgs",
+        "type": "object"
+      },
+      "EntitySetName": {
+        "description": "Name one of the caller's entities, or remove its name.",
+        "properties": {
+          "args": {
+            "$ref": "#/components/schemas/EntitySetNameArgs"
+          },
+          "name": {
+            "const": "entity_set_name",
+            "title": "Name",
+            "type": "string"
+          },
+          "type": {
+            "const": "world",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "name",
+          "args"
+        ],
+        "title": "EntitySetName",
+        "type": "object"
+      },
+      "EntitySetNameArgs": {
+        "additionalProperties": false,
+        "description": "Arguments for naming an entity (``entity_set_name``).\n\nAttributes:\n    name: Name shown above the entity, always visible. Plain text: the\n        plugin removes formatting codes. No name if None.",
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 50,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "uuid": {
+            "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+            "title": "Uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "uuid"
+        ],
+        "title": "EntitySetNameArgs",
         "type": "object"
       },
       "EntityTeleport": {
@@ -2194,6 +2340,30 @@
                     "type": "world"
                   }
                 },
+                "world.entity_freeze": {
+                  "description": "on = true: существо стоит на месте, false: снова двигается. Не живое существо — bad_request.",
+                  "summary": "world.entity_freeze: остановить своё существо",
+                  "value": {
+                    "args": {
+                      "on": true,
+                      "uuid": "0b4e7d1c-3f2a-4c5e-9a8b-1d2e3f4a5b6c"
+                    },
+                    "name": "entity_freeze",
+                    "type": "world"
+                  }
+                },
+                "world.entity_glow": {
+                  "description": "on = true включает свечение (по умолчанию), false выключает.",
+                  "summary": "world.entity_glow: подсветить своё существо",
+                  "value": {
+                    "args": {
+                      "on": true,
+                      "uuid": "0b4e7d1c-3f2a-4c5e-9a8b-1d2e3f4a5b6c"
+                    },
+                    "name": "entity_glow",
+                    "type": "world"
+                  }
+                },
                 "world.entity_position": {
                   "description": "uuid возвращает world.spawn_entity. Чужое существо — not_your_entity, исчезнувшее — entity_gone.",
                   "summary": "world.entity_position: где стоит своё существо",
@@ -2202,6 +2372,18 @@
                       "uuid": "0b4e7d1c-3f2a-4c5e-9a8b-1d2e3f4a5b6c"
                     },
                     "name": "entity_position",
+                    "type": "world"
+                  }
+                },
+                "world.entity_set_name": {
+                  "description": "Имя видно над существом всегда. Без name (или с null) имя убирается.",
+                  "summary": "world.entity_set_name: дать имя своему существу",
+                  "value": {
+                    "args": {
+                      "name": "Мурка",
+                      "uuid": "0b4e7d1c-3f2a-4c5e-9a8b-1d2e3f4a5b6c"
+                    },
+                    "name": "entity_set_name",
                     "type": "world"
                   }
                 },
@@ -2376,7 +2558,10 @@
                     "discriminator": {
                       "mapping": {
                         "drop_item": "#/components/schemas/DropItem",
+                        "entity_freeze": "#/components/schemas/EntityFreeze",
+                        "entity_glow": "#/components/schemas/EntityGlow",
                         "entity_position": "#/components/schemas/EntityPosition",
+                        "entity_set_name": "#/components/schemas/EntitySetName",
                         "entity_teleport": "#/components/schemas/EntityTeleport",
                         "fill": "#/components/schemas/Fill",
                         "get_block": "#/components/schemas/GetBlock",
@@ -2405,6 +2590,15 @@
                       },
                       {
                         "$ref": "#/components/schemas/EntityTeleport"
+                      },
+                      {
+                        "$ref": "#/components/schemas/EntitySetName"
+                      },
+                      {
+                        "$ref": "#/components/schemas/EntityGlow"
+                      },
+                      {
+                        "$ref": "#/components/schemas/EntityFreeze"
                       },
                       {
                         "$ref": "#/components/schemas/DropItem"
