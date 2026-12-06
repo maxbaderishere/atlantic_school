@@ -71,6 +71,11 @@
     "description": "Существо исчезает из мира. Повторный вызов — entity_gone.",
     "value": {"type": "world", "name": "entity_remove", "args": {"uuid": "0b4e7d1c-3f2a-4c5e-9a8b-1d2e3f4a5b6c"}}
   },
+  "world.entity_nearby": {
+    "summary": "world.entity_nearby: свои существа рядом с блоком",
+    "description": "Только существа, которых создал этот пользователь, от ближнего к дальнему. radius от 1 до MAX_ENTITY_RADIUS (32), по умолчанию 16. Ответ: entities — список {uuid, entity, x, y, z}.",
+    "value": {"type": "world", "name": "entity_nearby", "args": {"x": 0, "y": 64, "z": 0, "radius": 16}}
+  },
   "world.drop_item": {
     "summary": "world.drop_item: выбросить предметы",
     "description": "Предметы ложатся в центр блока и не разлетаются. count от 1 до MAX_ITEM_COUNT (64). Запрещённые предметы — как у player.give: forbidden_item.",

@@ -6,6 +6,7 @@ from app.schemas.args.world import (
     EntityFreezeArgs,
     EntityGlowArgs,
     EntityMoveToArgs,
+    EntityNearbyArgs,
     EntityPositionArgs,
     EntityRemoveArgs,
     EntitySetNameArgs,
@@ -65,6 +66,13 @@ class EntityMoveTo(BaseWorldCommand):
     args: EntityMoveToArgs
 
 
+class EntityNearby(BaseWorldCommand):
+    """List the caller's own entities near a block."""
+
+    name: Literal["entity_nearby"]
+    args: EntityNearbyArgs
+
+
 class EntityRemove(BaseWorldCommand):
     """Remove one of the caller's entities from the world."""
 
@@ -81,6 +89,6 @@ class EntityStatus(BaseWorldCommand):
 
 ENTITY_COMMANDS: tuple[type[BaseWorldCommand], ...] = (
     SpawnEntity, EntityPosition, EntityTeleport, EntitySetName, EntityGlow, EntityFreeze, EntityMoveTo, EntityStatus,
-    EntityRemove,
+    EntityRemove, EntityNearby,
 )
 """Entity commands: a new command of the area is added here."""

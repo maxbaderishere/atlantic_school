@@ -73,7 +73,7 @@ API должно использовать этот же токен.
 
 У каждого ключа есть переменная окружения, и она важнее файла: `PLUGIN_HOST`, `PLUGIN_PORT`,
 `PLUGIN_TOKEN`, `MAX_FILL_BLOCKS`, `MAX_MESSAGE_LENGTH`, `MAX_ENTITY_NAME_LENGTH`,
-`FORBIDDEN_ENTITIES` (через запятую, `none` — разрешить всех), `MAX_ITEM_COUNT`, `MAX_PARTICLES`, `MAX_XP_LEVELS`, `MAX_EFFECT_SECONDS`, `MAX_EFFECT_LEVEL`, `FORBIDDEN_EFFECTS` (через запятую, `none` — разрешить все), `FORBIDDEN_ITEMS`
+`FORBIDDEN_ENTITIES` (через запятую, `none` — разрешить всех), `MAX_ITEM_COUNT`, `MAX_PARTICLES`, `MAX_ENTITY_RADIUS`, `MAX_XP_LEVELS`, `MAX_EFFECT_SECONDS`, `MAX_EFFECT_LEVEL`, `FORBIDDEN_EFFECTS` (через запятую, `none` — разрешить все), `FORBIDDEN_ITEMS`
 (через запятую, `none` — разрешить все; заменяет весь список по умолчанию), `MAX_QUEUE_SIZE`, `MAX_BLOCKS_PER_TICK`,
 `BLOCKS_PER_TURN`. **Лимиты удобнее менять в `.env`**:
 `docker-compose.yml` передаёт их и плагину, и API, поэтому API проверяет те же значения и отвечает
@@ -288,6 +288,19 @@ API должно использовать этот же токен.
 | `uuid` | str | да | UUID существа |
 
 Существо исчезает из мира. Повторный вызов с тем же `uuid` — `entity_gone`. Ответ: `{}`.
+
+### `world.entity_nearby` — свои существа рядом с блоком
+
+| Аргумент | Тип | Обязательный | Описание |
+|---|---|---|---|
+| `x`, `y`, `z` | int | да | Блок в центре |
+| `radius` | int | нет | Радиус в блоках, от 1 до `MAX_ENTITY_RADIUS` (32); по умолчанию 16 |
+| `world` | str | нет | Мир; по умолчанию основной |
+
+Только существа этого пользователя (владелец в PDC), в шаре радиуса от центра блока, от ближнего к дальнему.
+Чужие и существа без владельца не попадают в список. Ответ:
+`{"entities": [{"uuid": "...", "entity": "minecraft:pig", "x": 0.5, "y": 64.0, "z": 0.5}]}`, координаты локальные.
+Радиус вне `1..MAX_ENTITY_RADIUS` — `bad_request`.
 
 ### `world.drop_item` — выбросить предметы
 

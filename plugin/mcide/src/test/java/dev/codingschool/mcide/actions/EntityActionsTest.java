@@ -7,11 +7,13 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import dev.codingschool.mcide.actions.world.entities.EntityFreezeAction;
 import dev.codingschool.mcide.actions.world.entities.EntityGlowAction;
 import dev.codingschool.mcide.actions.world.entities.EntityMoveToAction;
+import dev.codingschool.mcide.actions.world.entities.EntityNearbyAction;
 import dev.codingschool.mcide.actions.world.entities.EntityPositionAction;
 import dev.codingschool.mcide.actions.world.entities.EntityRemoveAction;
 import dev.codingschool.mcide.actions.world.entities.EntitySetNameAction;
@@ -429,5 +431,59 @@ class EntityActionsTest {
 
         assertEquals(ErrorCode.NOT_YOUR_ENTITY, error.code());
         assertTrue(pig.isValid());
+    }
+
+    /** Spawns a pig for {@code owner} and moves it to (x, 64, z). */
+    private Entity pigAt(String owner, double x, double z) throws ActionException {
+        Entity pig = spawnAs(owner);
+        pig.teleport(new Location(Bukkit.getWorld("world"), x, 64, z));
+        return pig;
+    }
+
+    private static Args nearby(String owner, int radius) {
+        return owned("{\"x\": 0, \"y\": 64, \"z\": 0, \"radius\": " + radius + "}", owner);
+    }
+
+    @Test
+    void nearbyListsOnlyTheOwnEntitiesInRadiusNearestFirst() throws ActionException {
+        Entity far = pigAt("7", 8.5, 0.5);
+        Entity near = pigAt("7", 2.5, 0.5);
+        pigAt("8", 1.5, 0.5);
+        pigAt(null, 1.5, 0.5);
+        pigAt("7", 20.5, 0.5);
+
+        JsonArray found = run(new EntityNearbyAction(32), nearby("7", 10)).getAsJsonArray("entities");
+
+        assertEquals(2, found.size());
+        assertEquals(near.getUniqueId().toString(), found.get(0).getAsJsonObject().get("uuid").getAsString());
+        assertEquals(far.getUniqueId().toString(), found.get(1).getAsJsonObject().get("uuid").getAsString());
+        JsonObject first = found.get(0).getAsJsonObject();
+        assertEquals("minecraft:pig", first.get("entity").getAsString());
+        assertEquals(2.5, first.get("x").getAsDouble());
+        assertEquals(64.0, first.get("y").getAsDouble());
+    }
+
+    @Test
+    void nearbyUsesASphereNotABox() throws ActionException {
+        pigAt("7", 5.5, 5.5);
+
+        assertEquals(0, run(new EntityNearbyAction(32), nearby("7", 6)).getAsJsonArray("entities").size());
+        assertEquals(1, run(new EntityNearbyAction(32), nearby("7", 8)).getAsJsonArray("entities").size());
+    }
+
+    @Test
+    void nearbyAnswersNothingWithoutAnOwner() throws ActionException {
+        pigAt("7", 1.5, 0.5);
+
+        assertEquals(0, run(new EntityNearbyAction(32), nearby(null, 10)).getAsJsonArray("entities").size());
+    }
+
+    @Test
+    void nearbyRefusesARadiusOutOfRange() {
+        for (int radius : new int[] {0, 33}) {
+            ActionException error = assertThrows(ActionException.class,
+                    () -> run(new EntityNearbyAction(32), nearby("7", radius)));
+            assertEquals(ErrorCode.BAD_REQUEST, error.code());
+        }
     }
 }

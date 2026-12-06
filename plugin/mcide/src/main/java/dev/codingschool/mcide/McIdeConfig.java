@@ -23,6 +23,7 @@ import org.bukkit.configuration.file.FileConfiguration;
  * @param maxItemCount         most items {@code player.give} and {@code world.drop_item} hand out in one request
  * @param forbiddenItems       item ids no command hands out, as {@code minecraft:command_block}
  * @param maxParticles         most particles {@code world.spawn_particle} shows in one request
+ * @param maxEntityRadius      largest radius of {@code world.entity_nearby}, in blocks
  * @param maxXpLevels          most experience levels {@code player.add_xp} adds or takes away in one request
  * @param maxEffectSeconds     longest potion effect of {@code player.effect}, in seconds
  * @param maxEffectLevel       highest level of a potion effect of {@code player.effect}
@@ -42,6 +43,7 @@ public record McIdeConfig(
         int maxItemCount,
         Set<NamespacedKey> forbiddenItems,
         int maxParticles,
+        int maxEntityRadius,
         int maxXpLevels,
         int maxEffectSeconds,
         int maxEffectLevel,
@@ -63,6 +65,7 @@ public record McIdeConfig(
                 positiveInt(yml, "MAX_ITEM_COUNT", "max-item-count"),
                 keys(yml, "FORBIDDEN_ITEMS", "forbidden-items"),
                 positiveInt(yml, "MAX_PARTICLES", "max-particles"),
+                positiveInt(yml, "MAX_ENTITY_RADIUS", "max-entity-radius"),
                 positiveInt(yml, "MAX_XP_LEVELS", "max-xp-levels"),
                 positiveInt(yml, "MAX_EFFECT_SECONDS", "max-effect-seconds"),
                 positiveInt(yml, "MAX_EFFECT_LEVEL", "max-effect-level"),

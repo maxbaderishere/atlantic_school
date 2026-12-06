@@ -52,7 +52,7 @@ def test_jedi_version_matches_pyodide() -> None:
 def test_public_names_of_mc() -> None:
     public = public_names()
     assert public["mc.world"] == set(WORLD_DOT)
-    assert public["mc.world.entities"] == {"Entity", "spawn_entity"}
+    assert {"Entity", "spawn_entity"} <= public["mc.world.entities"]
     assert {"place", "fill", "get_block"} <= set(WORLD)
     assert {"world", "player", "place", "teleport", "errors", "OutOfWorldError"} <= public["mc"]
     assert not {"execute", "MCError", "_errors"} & public["mc"]

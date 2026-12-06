@@ -141,6 +141,8 @@ async def test_a_client_cannot_choose_the_player(
     {"type": "world", "name": "drop_item", "args": {"x": 0, "y": 64, "z": 0, "item": "apple", "count": 65}},
     {"type": "world", "name": "spawn_particle", "args": {"x": 0, "y": 64, "z": 0, "particle": "heart", "count": 101}},
     {"type": "world", "name": "spawn_particle", "args": {"x": 0, "y": 64, "z": 0, "particle": "heart", "spread": 6}},
+    {"type": "world", "name": "entity_nearby", "args": {"x": 0, "y": 64, "z": 0, "radius": 33}},
+    {"type": "world", "name": "entity_nearby", "args": {"x": 0, "y": 64, "z": 0, "radius": 0}},
     {"type": "world", "name": "play_sound", "args": {"x": 0, "y": 64, "z": 0, "sound": "ui.button.click", "volume": 2}},
     {"type": "world", "name": "play_sound", "args": {"x": 0, "y": 64, "z": 0, "sound": "ui.button.click", "pitch": 0.1}},
 ])

@@ -93,6 +93,24 @@ class EntityMoveToArgs(EntityArg):
     z: int
 
 
+class EntityNearbyArgs(BaseWorldArg):
+    """Arguments for listing the caller's entities near a block (``entity_nearby``).
+
+    Only the entities the caller spawned are listed, nearest first.
+
+    Attributes:
+        x: X coordinate of the centre block.
+        y: Y coordinate of the centre block.
+        z: Z coordinate of the centre block.
+        radius: How far to look, in blocks, from 1 to ``MAX_ENTITY_RADIUS``.
+    """
+
+    x: int
+    y: int
+    z: int
+    radius: int = Field(default=16, ge=1, le=limits.max_entity_radius)
+
+
 class EntityRemoveArgs(EntityArg):
     """Arguments for removing an entity (``entity_remove``)."""
 

@@ -556,6 +556,53 @@ export interface components {
             z: number;
         };
         /**
+         * EntityNearby
+         * @description List the caller's own entities near a block.
+         */
+        EntityNearby: {
+            args: components["schemas"]["EntityNearbyArgs"];
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            name: "entity_nearby";
+            /**
+             * Type
+             * @constant
+             */
+            type: "world";
+        };
+        /**
+         * EntityNearbyArgs
+         * @description Arguments for listing the caller's entities near a block (``entity_nearby``).
+         *
+         *     Only the entities the caller spawned are listed, nearest first.
+         *
+         *     Attributes:
+         *         x: X coordinate of the centre block.
+         *         y: Y coordinate of the centre block.
+         *         z: Z coordinate of the centre block.
+         *         radius: How far to look, in blocks, from 1 to ``MAX_ENTITY_RADIUS``.
+         */
+        EntityNearbyArgs: {
+            /**
+             * Radius
+             * @default 16
+             */
+            radius: number;
+            /**
+             * World
+             * @default world
+             */
+            world: string;
+            /** X */
+            x: number;
+            /** Y */
+            y: number;
+            /** Z */
+            z: number;
+        };
+        /**
          * EntityPosition
          * @description Read where one of the caller's entities is.
          */
@@ -1777,7 +1824,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": (components["schemas"]["Place"] | components["schemas"]["Fill"] | components["schemas"]["GetBlock"] | components["schemas"]["SpawnEntity"] | components["schemas"]["EntityPosition"] | components["schemas"]["EntityTeleport"] | components["schemas"]["EntitySetName"] | components["schemas"]["EntityGlow"] | components["schemas"]["EntityFreeze"] | components["schemas"]["EntityMoveTo"] | components["schemas"]["EntityStatus"] | components["schemas"]["EntityRemove"] | components["schemas"]["DropItem"] | components["schemas"]["SpawnParticle"] | components["schemas"]["PlaySound"]) | (components["schemas"]["Position"] | components["schemas"]["Teleport"] | components["schemas"]["Message"] | components["schemas"]["SetTime"] | components["schemas"]["SetWeather"] | components["schemas"]["Give"] | components["schemas"]["ClearInventory"] | components["schemas"]["GetInventory"] | components["schemas"]["GetXp"] | components["schemas"]["AddXp"] | components["schemas"]["Effect"] | components["schemas"]["ClearEffects"]);
+                "application/json": (components["schemas"]["Place"] | components["schemas"]["Fill"] | components["schemas"]["GetBlock"] | components["schemas"]["SpawnEntity"] | components["schemas"]["EntityPosition"] | components["schemas"]["EntityTeleport"] | components["schemas"]["EntitySetName"] | components["schemas"]["EntityGlow"] | components["schemas"]["EntityFreeze"] | components["schemas"]["EntityMoveTo"] | components["schemas"]["EntityStatus"] | components["schemas"]["EntityRemove"] | components["schemas"]["EntityNearby"] | components["schemas"]["DropItem"] | components["schemas"]["SpawnParticle"] | components["schemas"]["PlaySound"]) | (components["schemas"]["Position"] | components["schemas"]["Teleport"] | components["schemas"]["Message"] | components["schemas"]["SetTime"] | components["schemas"]["SetWeather"] | components["schemas"]["Give"] | components["schemas"]["ClearInventory"] | components["schemas"]["GetInventory"] | components["schemas"]["GetXp"] | components["schemas"]["AddXp"] | components["schemas"]["Effect"] | components["schemas"]["ClearEffects"]);
             };
         };
         responses: {

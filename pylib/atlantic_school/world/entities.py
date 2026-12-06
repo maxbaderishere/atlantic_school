@@ -13,7 +13,7 @@ from atlantic_school.errors import EntityGoneError, NoPathError
 from atlantic_school.models import Model, Pos, PosUnpacked
 from atlantic_school.utils import wait as _wait
 
-__all__: list[str] = ["Entity", "spawn_entity"]
+__all__: list[str] = ["Entity", "entities_near", "spawn_entity"]
 
 _POLL_SECONDS = 0.5
 
@@ -171,3 +171,29 @@ def spawn_entity(x: float, y: float, z: float, entity: str,
     if world is not None:
         args["world"] = world
     return Entity(execute("world", "spawn_entity", args)["uuid"])
+
+
+def entities_near(x: float, y: float, z: float, radius: float = 16, world: str | None = None) -> list[Entity]:
+    """Find your own entities within ``radius`` blocks of (x, y, z), nearest first.
+
+    Only the entities your code spawned are found.
+
+    Args:
+        x: X coordinate of the centre; rounded down to a whole block.
+        y: Y coordinate of the centre; rounded down to a whole block.
+        z: Z coordinate of the centre; rounded down to a whole block.
+        radius: How far to look, in blocks; rounded down to a whole number, from 1 up to the server limit.
+        world: Name of the world; the default world when omitted.
+
+    Returns:
+        A list of entities, the nearest first; empty if there are none.
+    """
+    args: dict[str, int | str] = {
+        "x": whole(x, "x"),
+        "y": whole(y, "y"),
+        "z": whole(z, "z"),
+        "radius": whole(radius, "radius"),
+    }
+    if world is not None:
+        args["world"] = world
+    return [Entity(item["uuid"]) for item in execute("world", "entity_nearby", args)["entities"]]

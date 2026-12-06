@@ -500,6 +500,35 @@ def test_is_alive_lets_other_errors_through(mc: types.ModuleType) -> None:
         mc.Entity(UUID).is_alive()
 
 
+def test_entities_near_returns_the_entities_of_the_answer(mc: types.ModuleType) -> None:
+    other = "1c2d3e4f-0000-4000-8000-000000000001"
+    FakeXhr.script = [("/api/execute", 200, ok({"entities": [
+        {"uuid": UUID, "entity": "minecraft:pig", "x": 1.5, "y": 64.0, "z": 2.5},
+        {"uuid": other, "entity": "minecraft:cow", "x": 4.5, "y": 64.0, "z": 2.5},
+    ]}), {})]
+
+    found = mc.entities_near(1.9, 64, 2, radius=10.7, world="nether")
+
+    assert found == [UUID, other]
+    assert all(isinstance(entity, mc.Entity) for entity in found)
+    assert [json.loads(sent["body"]) for sent in FakeXhr.sent] == [
+        {"type": "world", "name": "entity_nearby",
+         "args": {"x": 1, "y": 64, "z": 2, "radius": 10, "world": "nether"}}]
+
+
+def test_entities_near_looks_16_blocks_around_by_default(mc: types.ModuleType) -> None:
+    FakeXhr.script = [("/api/execute", 200, ok({"entities": []}), {})]
+
+    assert mc.entities_near(0, 64, 0) == []
+    assert json.loads(FakeXhr.sent[0]["body"])["args"] == {"x": 0, "y": 64, "z": 0, "radius": 16}
+
+
+def test_entities_near_refuses_a_wrong_radius_before_sending(mc: types.ModuleType) -> None:
+    with pytest.raises(mc.errors.WrongTypeError):
+        mc.entities_near(0, 64, 0, radius="far")
+    assert FakeXhr.sent == []
+
+
 @pytest.mark.parametrize("call", ["glow('yes')", "freeze(1)", "set_name(5)"])
 def test_an_entity_refuses_a_wrong_type_before_sending(mc: types.ModuleType, call: str) -> None:
     pig = mc.Entity("0b4e7d1c-3f2a-4c5e-9a8b-1d2e3f4a5b6c")

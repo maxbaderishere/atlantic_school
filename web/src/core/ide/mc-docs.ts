@@ -242,6 +242,17 @@ export const MC_DOCS: Readonly<Record<Locale, Record<string, NameDoc>>> = Object
         world: "название мира; без него — основной мир",
       },
     },
+    entities_near: {
+      summary:
+        "Находит твои существа рядом с точкой (x, y, z), ближние первыми. Чужих и тех, что создал не твой код, не видно. Пиши так: for pig in mc.entities_near(x, y, z, 10):",
+      params: {
+        x: "координата x",
+        y: "высота y",
+        z: "координата z",
+        radius: "как далеко искать, в блоках; по умолчанию 16",
+        world: "название мира; без него — основной мир",
+      },
+    },
   },
   "pt-br": {
     MinecraftError: {
@@ -487,6 +498,17 @@ export const MC_DOCS: Readonly<Record<Locale, Record<string, NameDoc>>> = Object
         z: "coordenada z",
         entity: 'qual criatura, por exemplo "pig"',
         name: "nome acima da cabeça; sem ele, sem nome",
+        world: "nome do mundo; sem ele, o mundo principal",
+      },
+    },
+    entities_near: {
+      summary:
+        "Acha as suas criaturas perto do ponto (x, y, z), as mais próximas primeiro. As dos outros e as que o seu código não criou não aparecem. Escreva assim: for pig in mc.entities_near(x, y, z, 10):",
+      params: {
+        x: "coordenada x",
+        y: "altura y",
+        z: "coordenada z",
+        radius: "até que distância procurar, em blocos; por padrão 16",
         world: "nome do mundo; sem ele, o mundo principal",
       },
     },

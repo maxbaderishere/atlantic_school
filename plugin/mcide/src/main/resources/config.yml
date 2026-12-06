@@ -58,6 +58,9 @@ forbidden-items:
 # Most particles world.spawn_particle shows in one request (MAX_PARTICLES).
 max-particles: 100
 
+# Largest radius of world.entity_nearby, in blocks (MAX_ENTITY_RADIUS).
+max-entity-radius: 32
+
 # Most experience levels player.add_xp adds or takes away in one request (MAX_XP_LEVELS).
 max-xp-levels: 100
 

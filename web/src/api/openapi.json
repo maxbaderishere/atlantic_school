@@ -500,6 +500,68 @@
         "title": "EntityMoveToArgs",
         "type": "object"
       },
+      "EntityNearby": {
+        "description": "List the caller's own entities near a block.",
+        "properties": {
+          "args": {
+            "$ref": "#/components/schemas/EntityNearbyArgs"
+          },
+          "name": {
+            "const": "entity_nearby",
+            "title": "Name",
+            "type": "string"
+          },
+          "type": {
+            "const": "world",
+            "title": "Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "name",
+          "args"
+        ],
+        "title": "EntityNearby",
+        "type": "object"
+      },
+      "EntityNearbyArgs": {
+        "additionalProperties": false,
+        "description": "Arguments for listing the caller's entities near a block (``entity_nearby``).\n\nOnly the entities the caller spawned are listed, nearest first.\n\nAttributes:\n    x: X coordinate of the centre block.\n    y: Y coordinate of the centre block.\n    z: Z coordinate of the centre block.\n    radius: How far to look, in blocks, from 1 to ``MAX_ENTITY_RADIUS``.",
+        "properties": {
+          "radius": {
+            "default": 16,
+            "maximum": 32.0,
+            "minimum": 1.0,
+            "title": "Radius",
+            "type": "integer"
+          },
+          "world": {
+            "default": "world",
+            "title": "World",
+            "type": "string"
+          },
+          "x": {
+            "title": "X",
+            "type": "integer"
+          },
+          "y": {
+            "title": "Y",
+            "type": "integer"
+          },
+          "z": {
+            "title": "Z",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "x",
+          "y",
+          "z"
+        ],
+        "title": "EntityNearbyArgs",
+        "type": "object"
+      },
       "EntityPosition": {
         "description": "Read where one of the caller's entities is.",
         "properties": {
@@ -2516,6 +2578,20 @@
                     "type": "world"
                   }
                 },
+                "world.entity_nearby": {
+                  "description": "Только существа, которых создал этот пользователь, от ближнего к дальнему. radius от 1 до MAX_ENTITY_RADIUS (32), по умолчанию 16. Ответ: entities — список {uuid, entity, x, y, z}.",
+                  "summary": "world.entity_nearby: свои существа рядом с блоком",
+                  "value": {
+                    "args": {
+                      "radius": 16,
+                      "x": 0,
+                      "y": 64,
+                      "z": 0
+                    },
+                    "name": "entity_nearby",
+                    "type": "world"
+                  }
+                },
                 "world.entity_position": {
                   "description": "uuid возвращает world.spawn_entity. Чужое существо — not_your_entity, исчезнувшее — entity_gone.",
                   "summary": "world.entity_position: где стоит своё существо",
@@ -2735,6 +2811,7 @@
                         "entity_freeze": "#/components/schemas/EntityFreeze",
                         "entity_glow": "#/components/schemas/EntityGlow",
                         "entity_move_to": "#/components/schemas/EntityMoveTo",
+                        "entity_nearby": "#/components/schemas/EntityNearby",
                         "entity_position": "#/components/schemas/EntityPosition",
                         "entity_remove": "#/components/schemas/EntityRemove",
                         "entity_set_name": "#/components/schemas/EntitySetName",
@@ -2785,6 +2862,9 @@
                       },
                       {
                         "$ref": "#/components/schemas/EntityRemove"
+                      },
+                      {
+                        "$ref": "#/components/schemas/EntityNearby"
                       },
                       {
                         "$ref": "#/components/schemas/DropItem"
