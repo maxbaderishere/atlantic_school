@@ -335,6 +335,7 @@
 **Расширение**
 - 🟡 ✅ Категории по смыслу (События / Игрок / Мир / Прочее), ✅ «ждать пока», ✅ `player.set_time`, ✅ `player.set_weather`, ✅ `player.give` с запретом предметов, ✅ `world.drop_item` (2026-12-04), ✅ `player.clear_inventory`, ✅ `world.spawn_particle`, ✅ `world.play_sound`, ✅ `player.get_inventory`, ✅ `player.get_xp|add_xp`, ✅ `player.effect|clear_effects` (2026-12-05); новые команды с блоками — план `docs/PLAN_constructor_blocks.md` (2026-12-04)
 - ⬜ Звук (2026-12-05): `mc.world.sound` — `play_sound` и `play_note` (25 нот `"F#3"`…`"F#5"`, 16 инструментов), категория «Звук» с блоком «нота»; по заданиям `docs/PLAN_sound_tasks.md`, после B1–B3 фазы S
+- ⬜ Предметы в мире (2026-12-05): `mc.world.items` — сигнатуры всего, что Paper умеет с предметами в мире (`toss_item`, `lay_item`, `show_item`, `frame_item`, контейнеры, раздатчик, костёр), пока `NotImplementedError` и не в `__all__`; связь с API — потом; по заданиям `docs/PLAN_world_items_tasks.md`, после B2–B3 фазы S
 - ⬜ Функции (procedures)
 - ✅ Ошибка Python на блоке (`setWarningText`): по строке `main.py` через карту строк, а не через подсветку (2026-12-04)
 
