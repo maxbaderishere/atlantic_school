@@ -11,6 +11,7 @@ import { describe, test } from "vitest";
 import { plug, shadowMaterial, shadowNumber, shadowText } from "../../../src/core/constructor/define.ts";
 import type { BlocklyJson } from "../../../src/core/constructor/define.ts";
 import { shadowItem } from "../../../src/core/constructor/blocks/world/item.ts";
+import { shadowTimeOfDay } from "../../../src/core/constructor/blocks/player/time-of-day.ts";
 import { explainError, locateError } from "../../../src/core/constructor/errors.ts";
 import { BLOCK_BY_TYPE } from "../../../src/core/constructor/registry.ts";
 import type { ErrorDetails } from "../../../src/core/protocol.ts";
@@ -227,7 +228,7 @@ describe.skipIf(SKIP)("programs from blocks send the right commands", () => {
     const { requests, error } = runBlocks([
       {
         type: "mc_set_time",
-        inputs: { TIME: { shadow: { type: "mc_time_of_day", fields: { TIME: "night" } } } },
+        inputs: { TIME: shadowTimeOfDay("night") },
       },
       { type: "mc_set_time", inputs: { TIME: shadowNumber(30000) } },
       { type: "mc_reset_time" },
@@ -251,7 +252,7 @@ describe.skipIf(SKIP)("programs from blocks send the right commands", () => {
             fields: { OP: "DIVIDE" },
             inputs: { A: shadowNumber(7), B: shadowNumber(2) },
           }),
-          ITEM: { shadow: { type: "mc_item", fields: { ITEM: "apple" } } },
+          ITEM: shadowItem("apple"),
           X: shadowNumber(1.5),
           Y: shadowNumber(64),
           Z: shadowNumber(-0.5),

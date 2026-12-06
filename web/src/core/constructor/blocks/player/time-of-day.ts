@@ -1,6 +1,7 @@
 // "Time of day ▼": a name set_time takes (mc.player.TIMES_OF_DAY), for the "my time" block.
 
-import { defineBlock } from "../../define.ts";
+import { defineBlock, shadowOption } from "../../define.ts";
+import type { BlocklyJson } from "../../define.ts";
 import type { Locale } from "../../../shared/locale.ts";
 
 /** Value -> what the student reads; the order of the dropdown. */
@@ -13,11 +14,19 @@ const TIMES: Record<string, Record<Locale, string>> = {
 
 /**
  * A time of day the student can change in place.
- * @param {keyof typeof TIMES} time
- * @returns {object}
+ * @throws {Error} `time` is not one of the dropdown's options.
  */
-export function shadowTimeOfDay(time: string) {
-  return { shadow: { type: "mc_time_of_day", fields: { TIME: time } } };
+export function shadowTimeOfDay(time: string): BlocklyJson {
+  return shadowOption(
+    {
+      helper: "shadowTimeOfDay",
+      type: "mc_time_of_day",
+      field: "TIME",
+      options: Object.keys(TIMES),
+      source: "TIMES in blocks/player/time-of-day.ts",
+    },
+    time,
+  );
 }
 
 export default defineBlock({

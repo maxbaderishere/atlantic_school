@@ -7,6 +7,7 @@
 
 import type * as BlocklyModule from "blockly";
 import type { Locale } from "../shared/locale.ts";
+import { MATERIALS } from "../shared/materials.ts";
 import type { Helpers } from "./generator-helpers.ts";
 
 /** JSON in Blockly's serialization format (blocks, definitions, toolbox entries, workspaces). */
@@ -93,12 +94,50 @@ export function shadowText(value: string): BlocklyJson {
   return { shadow: { type: "text", fields: { TEXT: value } } };
 }
 
+/** A dropdown block for shadow inputs, and where its options come from. */
+export interface DropdownShadow {
+  /** Name of the shadow function, for the error: "shadowItem". */
+  helper: string;
+  /** Block type with the dropdown: "mc_item". */
+  type: string;
+  /** Name of the dropdown field: "ITEM". */
+  field: string;
+  /** Values of the dropdown, the same list its definition uses. */
+  options: readonly string[];
+  /** Where the options are listed, for the error: "shared/items.ts". */
+  source: string;
+}
+
+/**
+ * A dropdown block the student can change in place, set to `value`. Blockly would keep the
+ * first option for a value the dropdown does not have, so such a value throws instead.
+ * @throws {Error} `value` is not one of `dropdown.options`.
+ */
+export function shadowOption(dropdown: DropdownShadow, value: string): BlocklyJson {
+  if (!dropdown.options.includes(value)) {
+    throw new Error(
+      `${dropdown.helper}(${JSON.stringify(value)}): not an option of the ${dropdown.type} dropdown; ` +
+        `the options are the ids in ${dropdown.source}`,
+    );
+  }
+  return { shadow: { type: dropdown.type, fields: { [dropdown.field]: value } } };
+}
+
 /**
  * A block type picked from the list of materials (blocks/world/material.js).
- * @param id Short id from shared/materials.js.
+ * @throws {Error} `id` is not in shared/materials.js.
  */
 export function shadowMaterial(id: string): BlocklyJson {
-  return { shadow: { type: "mc_material", fields: { MATERIAL: id } } };
+  return shadowOption(
+    {
+      helper: "shadowMaterial",
+      type: "mc_material",
+      field: "MATERIAL",
+      options: MATERIALS.map((m) => m.id),
+      source: "shared/materials.ts",
+    },
+    id,
+  );
 }
 
 /**

@@ -16,7 +16,7 @@ import { ITEMS } from "../../../src/core/shared/items.ts";
 import { MATERIALS } from "../../../src/core/shared/materials.ts";
 import { PARTICLES } from "../../../src/core/shared/particles.ts";
 import { SOUNDS } from "../../../src/core/shared/sounds.ts";
-import { Blockly, pythonGenerator, typesIn } from "./harness.ts";
+import { Blockly, failOnBlocklyWarnings, pythonGenerator, typesIn } from "./harness.ts";
 import { ROOT } from "../../paths.ts";
 import type { BlockDescriptor } from "../../../src/core/constructor/define.ts";
 import type { Locale } from "../../../src/core/shared/locale.ts";
@@ -158,6 +158,22 @@ test("the toolbox only lists defined blocks, in every language", () => {
     const toolbox = buildToolbox(BLOCKS, locale);
     for (const type of typesIn(toolbox)) {
       assert.ok(Blockly.Blocks[type], `${locale}: ${type} is not defined`);
+    }
+  }
+});
+
+test("every toolbox entry loads without Blockly warnings, in every language", () => {
+  for (const locale of LOCALES) {
+    for (const category of buildToolbox(BLOCKS, locale).contents) {
+      for (const entry of category.contents ?? []) {
+        const { kind: _, ...block } = entry;
+        const workspace = new Blockly.Workspace();
+        try {
+          failOnBlocklyWarnings(() => Blockly.serialization.blocks.append(block, workspace));
+        } finally {
+          workspace.dispose();
+        }
+      }
     }
   }
 });

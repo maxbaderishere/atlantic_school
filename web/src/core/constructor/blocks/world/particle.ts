@@ -1,15 +1,24 @@
 // "Particle": particles picked from the list in shared/particles.js, as their short id.
 
-import { defineBlock, shadowNumber } from "../../define.ts";
+import { defineBlock, shadowNumber, shadowOption } from "../../define.ts";
+import type { BlocklyJson } from "../../define.ts";
 import { PARTICLES } from "../../../shared/particles.ts";
 
 /**
  * Particles the student can change in place.
- * @param {string} id Short id from shared/particles.js.
- * @returns {object}
+ * @throws {Error} `id` is not one of the dropdown's options.
  */
-export function shadowParticle(id: string) {
-  return { shadow: { type: "mc_particle", fields: { PARTICLE: id } } };
+export function shadowParticle(id: string): BlocklyJson {
+  return shadowOption(
+    {
+      helper: "shadowParticle",
+      type: "mc_particle",
+      field: "PARTICLE",
+      options: PARTICLES.map((p) => p.id),
+      source: "shared/particles.ts",
+    },
+    id,
+  );
 }
 
 export default defineBlock({

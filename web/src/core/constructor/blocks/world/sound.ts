@@ -1,15 +1,24 @@
 // "Sound": a sound picked from the list in shared/sounds.js, as its id.
 
-import { defineBlock, shadowNumber } from "../../define.ts";
+import { defineBlock, shadowNumber, shadowOption } from "../../define.ts";
+import type { BlocklyJson } from "../../define.ts";
 import { SOUNDS } from "../../../shared/sounds.ts";
 
 /**
  * A sound the student can change in place.
- * @param {string} id Sound id from shared/sounds.js.
- * @returns {object}
+ * @throws {Error} `id` is not one of the dropdown's options.
  */
-export function shadowSound(id: string) {
-  return { shadow: { type: "mc_sound", fields: { SOUND: id } } };
+export function shadowSound(id: string): BlocklyJson {
+  return shadowOption(
+    {
+      helper: "shadowSound",
+      type: "mc_sound",
+      field: "SOUND",
+      options: SOUNDS.map((s) => s.id),
+      source: "shared/sounds.ts",
+    },
+    id,
+  );
 }
 
 export default defineBlock({

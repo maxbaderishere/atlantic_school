@@ -1,9 +1,11 @@
 // Blockly without a browser, with every McConstructor block installed in Russian:
 // builds a workspace from JSON and returns the Python the page would run.
+// A warning from Blockly while loading blocks is an error: it skips what it cannot load.
 
 import * as Blockly from "blockly";
 import { Order, pythonGenerator } from "blockly/python";
 import * as ruMessages from "blockly/msg/ru";
+import { vi } from "vitest";
 
 import {
   installBlocks,
@@ -18,6 +20,28 @@ Blockly.setLocale(messages.default ?? (ruMessages as unknown as Record<string, s
 installBlocks({ Blockly, generator: pythonGenerator, Order }, "ru");
 
 export { Blockly, pythonGenerator };
+
+/**
+ * Runs `action` and throws if Blockly warned meanwhile: Blockly skips what it cannot load
+ * (a dropdown value it does not have, a field or an input the block has not) with a warning.
+ * @param action
+ */
+export function failOnBlocklyWarnings<T>(action: () => T): T {
+  const warnings: string[] = [];
+  const spy = vi.spyOn(console, "warn").mockImplementation((...args: unknown[]) => {
+    warnings.push(args.map(String).join(" "));
+  });
+  let result: T;
+  try {
+    result = action();
+  } finally {
+    spy.mockRestore();
+  }
+  if (warnings.length > 0) {
+    throw new Error(`Blockly warned while loading blocks: ${warnings.join("; ")}`);
+  }
+  return result;
+}
 
 /**
  * A workspace with one "when run" and the blocks stacked under it.
@@ -41,7 +65,7 @@ export function underWhenRun(blocks: BlocklyJson[]): BlocklyJson {
 export function toPython(state: BlocklyJson): string {
   const workspace = new Blockly.Workspace();
   try {
-    Blockly.serialization.workspaces.load(state, workspace);
+    failOnBlocklyWarnings(() => Blockly.serialization.workspaces.load(state, workspace));
     return workspaceToPython(workspace, pythonGenerator);
   } finally {
     workspace.dispose();
@@ -58,7 +82,7 @@ export function openWorkspace(state: BlocklyJson): {
   dispose: () => void;
 } {
   const workspace = new Blockly.Workspace();
-  Blockly.serialization.workspaces.load(state, workspace);
+  failOnBlocklyWarnings(() => Blockly.serialization.workspaces.load(state, workspace));
   return {
     workspace,
     program: workspaceToProgram(workspace, pythonGenerator),

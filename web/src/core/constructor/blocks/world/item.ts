@@ -1,15 +1,24 @@
 // "Item": a popular item picked from the list in shared/items.js, as its short id.
 
-import { defineBlock, shadowNumber } from "../../define.ts";
+import { defineBlock, shadowNumber, shadowOption } from "../../define.ts";
+import type { BlocklyJson } from "../../define.ts";
 import { ITEMS } from "../../../shared/items.ts";
 
 /**
  * An item the student can change in place.
- * @param {string} id Short id from shared/items.js.
- * @returns {object}
+ * @throws {Error} `id` is not one of the dropdown's options.
  */
-export function shadowItem(id: string) {
-  return { shadow: { type: "mc_item", fields: { ITEM: id } } };
+export function shadowItem(id: string): BlocklyJson {
+  return shadowOption(
+    {
+      helper: "shadowItem",
+      type: "mc_item",
+      field: "ITEM",
+      options: ITEMS.map((i) => i.id),
+      source: "shared/items.ts",
+    },
+    id,
+  );
 }
 
 export default defineBlock({

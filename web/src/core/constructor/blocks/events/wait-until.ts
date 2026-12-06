@@ -1,7 +1,7 @@
 // "Wait until": pauses its own script until the condition is true, like Scratch's "wait until";
 // the other scripts go on meanwhile. An empty condition waits until Stop.
 
-import { defineBlock, plug, shadowNumber } from "../../define.ts";
+import { defineBlock, plug, shadowMaterial, shadowNumber } from "../../define.ts";
 
 export default defineBlock({
   type: "mc_wait_until",
@@ -47,7 +47,7 @@ export default defineBlock({
                   type: "mc_get_block",
                   inputs: { X: shadowNumber(0), Y: shadowNumber(64), Z: shadowNumber(0) },
                 }),
-                B: { shadow: { type: "mc_material", fields: { MATERIAL: "air" } } },
+                B: shadowMaterial("air"),
               },
             }),
           },

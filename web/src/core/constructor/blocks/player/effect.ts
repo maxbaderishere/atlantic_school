@@ -1,15 +1,24 @@
 // "Effect": a potion effect picked from the list in shared/effects.js, as its id.
 
-import { defineBlock, shadowNumber } from "../../define.ts";
+import { defineBlock, shadowNumber, shadowOption } from "../../define.ts";
+import type { BlocklyJson } from "../../define.ts";
 import { EFFECTS } from "../../../shared/effects.ts";
 
 /**
  * An effect the student can change in place.
- * @param {string} id Effect id from shared/effects.js.
- * @returns {object}
+ * @throws {Error} `id` is not one of the dropdown's options.
  */
-export function shadowEffect(id: string) {
-  return { shadow: { type: "mc_effect", fields: { EFFECT: id } } };
+export function shadowEffect(id: string): BlocklyJson {
+  return shadowOption(
+    {
+      helper: "shadowEffect",
+      type: "mc_effect",
+      field: "EFFECT",
+      options: EFFECTS.map((e) => e.id),
+      source: "shared/effects.ts",
+    },
+    id,
+  );
 }
 
 export default defineBlock({

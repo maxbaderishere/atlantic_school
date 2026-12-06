@@ -1,6 +1,6 @@
 // Blockly's loops: repeat N times, count with a variable, repeat while / until.
 
-import { defineBlock, plug, shadowNumber, shadowText } from "../../define.ts";
+import { defineBlock, plug, shadowMaterial, shadowNumber, shadowText } from "../../define.ts";
 
 /** message("<text>"), for loop bodies of examples. */
 const say = (text: string) => plug({ type: "mc_message", inputs: { TEXT: shadowText(text) } });
@@ -53,7 +53,7 @@ export default [
               DO: plug({
                 type: "mc_place",
                 inputs: {
-                  BLOCK: { shadow: { type: "mc_material", fields: { MATERIAL: "stone" } } },
+                  BLOCK: shadowMaterial("stone"),
                   X: plug({ type: "variables_get", fields: { VAR: { name: "i" } } }),
                   Y: shadowNumber(64),
                   Z: shadowNumber(0),
@@ -94,7 +94,7 @@ export default [
                     type: "mc_get_block",
                     inputs: { X: shadowNumber(0), Y: shadowNumber(64), Z: shadowNumber(0) },
                   }),
-                  B: { shadow: { type: "mc_material", fields: { MATERIAL: "air" } } },
+                  B: shadowMaterial("air"),
                 },
               }),
               DO: plug({ type: "mc_wait", inputs: { SECONDS: shadowNumber(1) } }),
