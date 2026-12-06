@@ -3,6 +3,7 @@ package dev.codingschool.mcide.actions.player;
 import com.google.gson.JsonObject;
 import dev.codingschool.mcide.actions.Action;
 import dev.codingschool.mcide.actions.Args;
+import dev.codingschool.mcide.actions.Call;
 import dev.codingschool.mcide.actions.Texts;
 import dev.codingschool.mcide.protocol.ActionException;
 import dev.codingschool.mcide.protocol.ErrorCode;
@@ -26,7 +27,8 @@ public final class PlayerMessageAction implements Action {
     }
 
     @Override
-    public Task start(Args args) throws ActionException {
+    public Task start(Call call) throws ActionException {
+        Args args = call.args();
         String text = args.getString("text");
         if (text.length() > maxLength) {
             throw new ActionException(ErrorCode.BAD_REQUEST,

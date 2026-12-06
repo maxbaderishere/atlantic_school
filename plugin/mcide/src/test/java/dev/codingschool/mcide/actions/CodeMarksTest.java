@@ -2,7 +2,6 @@ package dev.codingschool.mcide.actions;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
-import com.google.gson.JsonParser;
 import dev.codingschool.mcide.actions.world.blocks.FillAction;
 import dev.codingschool.mcide.actions.world.blocks.PlaceAction;
 import dev.codingschool.mcide.marks.BlockMarks;
@@ -50,8 +49,7 @@ class CodeMarksTest {
     }
 
     private void run(Action action, String player, String json) throws ActionException {
-        Task task = action.start(new Args(JsonParser.parseString(json).getAsJsonObject(), WholeWorld.INSTANCE,
-                marks.forPlayer(player)));
+        Task task = action.start(Calls.call(json, Calls.OWNER, WholeWorld.INSTANCE, marks.forPlayer(player)));
         while (!task.step(new Budget(1_000_000))) {
             // a big budget finishes any task in one step
         }

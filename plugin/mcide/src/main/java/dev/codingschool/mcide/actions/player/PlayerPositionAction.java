@@ -2,7 +2,7 @@ package dev.codingschool.mcide.actions.player;
 
 import com.google.gson.JsonObject;
 import dev.codingschool.mcide.actions.Action;
-import dev.codingschool.mcide.actions.Args;
+import dev.codingschool.mcide.actions.Call;
 import dev.codingschool.mcide.protocol.ActionException;
 import dev.codingschool.mcide.tasks.Task;
 import dev.codingschool.mcide.workspace.BlockPos;
@@ -13,12 +13,12 @@ import org.bukkit.entity.Player;
 public final class PlayerPositionAction implements Action {
 
     @Override
-    public Task start(Args args) throws ActionException {
-        Player player = Players.find(args);
+    public Task start(Call call) throws ActionException {
+        Player player = Players.find(call.args());
         return Task.instant(() -> {
             Location location = player.getLocation();
-            double[] exact = args.workspace().toLocal(location.getX(), location.getY(), location.getZ());
-            BlockPos block = args.workspace().toLocal(
+            double[] exact = call.workspace().toLocal(location.getX(), location.getY(), location.getZ());
+            BlockPos block = call.workspace().toLocal(
                     new BlockPos(location.getBlockX(), location.getBlockY(), location.getBlockZ()));
 
             JsonObject result = new JsonObject();

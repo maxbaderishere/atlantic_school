@@ -4,6 +4,7 @@ import dev.codingschool.mcide.actions.world.Blocks;
 import com.google.gson.JsonObject;
 import dev.codingschool.mcide.actions.Action;
 import dev.codingschool.mcide.actions.Args;
+import dev.codingschool.mcide.actions.Call;
 import dev.codingschool.mcide.protocol.ActionException;
 import dev.codingschool.mcide.tasks.Task;
 import dev.codingschool.mcide.workspace.BlockPos;
@@ -16,15 +17,16 @@ public final class PlaceAction implements Action {
     private static final Set<String> MODES = Set.of("replace", "destroy", "keep");
 
     @Override
-    public Task start(Args args) throws ActionException {
-        World world = args.world();
-        BlockPos pos = args.blockPos("x", "y", "z");
+    public Task start(Call call) throws ActionException {
+        Args args = call.args();
+        World world = call.world();
+        BlockPos pos = call.blockPos("x", "y", "z");
         Blocks.checkHeight(world, pos.y());
         BlockData data = Blocks.parse(args.getString("block"));
         String mode = args.optChoice("mode", "replace", MODES);
 
         return Task.instant(() -> {
-            boolean changed = Blocks.set(world.getBlockAt(pos.x(), pos.y(), pos.z()), data, mode, true, args.marker());
+            boolean changed = Blocks.set(world.getBlockAt(pos.x(), pos.y(), pos.z()), data, mode, true, call.marker());
             JsonObject result = new JsonObject();
             result.addProperty("changed", changed);
             return result;

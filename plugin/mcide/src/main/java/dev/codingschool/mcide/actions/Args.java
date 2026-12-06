@@ -3,77 +3,23 @@ package dev.codingschool.mcide.actions;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonPrimitive;
-import dev.codingschool.mcide.marks.BlockMarker;
 import dev.codingschool.mcide.protocol.ActionException;
 import dev.codingschool.mcide.protocol.ErrorCode;
-import dev.codingschool.mcide.workspace.BlockPos;
-import dev.codingschool.mcide.workspace.Workspace;
 import java.util.Optional;
 import java.util.OptionalDouble;
 import java.util.OptionalInt;
 import java.util.Set;
-import org.bukkit.Bukkit;
-import org.bukkit.World;
 
 /**
  * Typed access to request arguments; a missing or wrong argument becomes {@code bad_request}.
- * Coordinates are read through the owner's {@link Workspace}, so actions get world coordinates.
- * Blocks the request changes are marked through its {@link BlockMarker}.
+ * Only reads the JSON: who the request runs for and where is in {@link Call}.
  */
 public final class Args {
     private final JsonObject json;
-    private final Workspace workspace;
-    private final BlockMarker marker;
-    private final String owner;
 
-    /**
-     * @param json      the request arguments
-     * @param workspace where the request's owner works; translates their coordinates
-     * @param marker    marks the blocks the request changes as its player's
-     * @param owner     id of the user the request runs for; {@code null} only in tests and for the old
-     *                  constructors; requests from the API always carry one (the API's own use {@code "api"})
-     */
-    public Args(JsonObject json, Workspace workspace, BlockMarker marker, String owner) {
+    /** @param json the request arguments */
+    public Args(JsonObject json) {
         this.json = json;
-        this.workspace = workspace;
-        this.marker = marker;
-        this.owner = owner;
-    }
-
-    /** Arguments of a request without an owner. */
-    public Args(JsonObject json, Workspace workspace, BlockMarker marker) {
-        this(json, workspace, marker, null);
-    }
-
-    /** Arguments of a request whose changed blocks are not marked. */
-    public Args(JsonObject json, Workspace workspace) {
-        this(json, workspace, BlockMarker.NONE);
-    }
-
-    /** Id of the user the request runs for, if it has one. */
-    public Optional<String> owner() {
-        return Optional.ofNullable(owner);
-    }
-
-    /** Marks the blocks the request changes as its player's. */
-    public BlockMarker marker() {
-        return marker;
-    }
-
-    /** The workspace of the request's owner, to turn world coordinates in a response into local ones. */
-    public Workspace workspace() {
-        return workspace;
-    }
-
-    /**
-     * Reads three integer arguments as a block in the owner's coordinates.
-     *
-     * @return the block in world coordinates
-     * @throws ActionException {@code bad_request} for a bad argument, {@code out_of_workspace} if the
-     *                         block is outside the owner's workspace
-     */
-    public BlockPos blockPos(String x, String y, String z) throws ActionException {
-        return workspace.toWorld(new BlockPos(getInt(x), getInt(y), getInt(z)));
     }
 
     public int getInt(String name) throws ActionException {
@@ -153,19 +99,6 @@ public final class Args {
             throw badRequest("'" + name + "' must be one of " + allowed);
         }
         return value;
-    }
-
-    /** Returns the world named in {@code world}, or the main world if the argument is absent. */
-    public World world() throws ActionException {
-        Optional<String> name = optString("world");
-        if (name.isEmpty()) {
-            return Bukkit.getWorlds().get(0);
-        }
-        World world = Bukkit.getWorld(name.get());
-        if (world == null) {
-            throw new ActionException(ErrorCode.WORLD_NOT_FOUND, "No world named '" + name.get() + "'");
-        }
-        return world;
     }
 
     private JsonPrimitive primitive(String name) throws ActionException {

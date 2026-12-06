@@ -7,6 +7,7 @@ import dev.codingschool.mcide.McIdeAudit;
 import dev.codingschool.mcide.actions.Action;
 import dev.codingschool.mcide.actions.ActionRegistry;
 import dev.codingschool.mcide.actions.Args;
+import dev.codingschool.mcide.actions.Call;
 import dev.codingschool.mcide.marks.BlockMarkers;
 import dev.codingschool.mcide.protocol.ActionException;
 import dev.codingschool.mcide.protocol.ErrorCode;
@@ -14,7 +15,6 @@ import dev.codingschool.mcide.protocol.Request;
 import dev.codingschool.mcide.protocol.Responses;
 import dev.codingschool.mcide.tasks.Job;
 import dev.codingschool.mcide.tasks.TaskScheduler;
-import dev.codingschool.mcide.workspace.WholeWorld;
 import dev.codingschool.mcide.workspace.Workspaces;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -84,8 +84,8 @@ public final class RequestHandler {
 
         Job job = new Job(
                 request.owner(),
-                () -> action.get().start(new Args(request.args(), workspaces.forOwner(request.owner()),
-                        markers.forPlayer(request.player()), request.owner())),
+                () -> action.get().start(new Call(new Args(request.args()), request.owner(),
+                        workspaces.forOwner(request.owner()), markers.forPlayer(request.player()))),
                 new Job.Completion() {
                     @Override
                     public void succeeded(JsonObject data) {
@@ -106,7 +106,7 @@ public final class RequestHandler {
     private void authenticate(Session session, Request request) {
         String given;
         try {
-            given = new Args(request.args(), WholeWorld.INSTANCE).getString("token");
+            given = new Args(request.args()).getString("token");
         } catch (ActionException e) {
             given = "";
         }

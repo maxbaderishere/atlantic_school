@@ -4,6 +4,7 @@ import com.google.gson.JsonNull;
 import com.google.gson.JsonObject;
 import dev.codingschool.mcide.actions.Action;
 import dev.codingschool.mcide.actions.Args;
+import dev.codingschool.mcide.actions.Call;
 import dev.codingschool.mcide.actions.Texts;
 import dev.codingschool.mcide.actions.world.Blocks;
 import dev.codingschool.mcide.protocol.ActionException;
@@ -45,19 +46,20 @@ public final class SpawnEntityAction implements Action {
     }
 
     @Override
-    public Task start(Args args) throws ActionException {
-        World world = args.world();
-        BlockPos pos = args.blockPos("x", "y", "z");
+    public Task start(Call call) throws ActionException {
+        Args args = call.args();
+        World world = call.world();
+        BlockPos pos = call.blockPos("x", "y", "z");
         Blocks.checkHeight(world, pos.y());
         EntityType type = parse(args.getString("entity"));
         Optional<String> name = name(args);
-        return Task.instant(() -> spawn(world, pos, type, name, args));
+        return Task.instant(() -> spawn(world, pos, type, name, call));
     }
 
-    private static JsonObject spawn(World world, BlockPos pos, EntityType type, Optional<String> name, Args args) {
+    private static JsonObject spawn(World world, BlockPos pos, EntityType type, Optional<String> name, Call call) {
         Location location = new Location(world, pos.x() + 0.5, pos.y(), pos.z() + 0.5);
         Entity entity = world.spawnEntity(location, type);
-        args.owner().ifPresent(owner -> OwnedEntities.mark(entity, owner));
+        OwnedEntities.mark(entity, call.owner());
         name.ifPresent(text -> {
             entity.customName(Component.text(text));
             if (entity instanceof LivingEntity living) {
@@ -74,7 +76,7 @@ public final class SpawnEntityAction implements Action {
             result.add("name", JsonNull.INSTANCE);
         }
         result.addProperty("world", world.getName());
-        double[] local = args.workspace().toLocal(location.getX(), location.getY(), location.getZ());
+        double[] local = call.workspace().toLocal(location.getX(), location.getY(), location.getZ());
         result.addProperty("x", local[0]);
         result.addProperty("y", local[1]);
         result.addProperty("z", local[2]);

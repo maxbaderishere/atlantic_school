@@ -3,6 +3,7 @@ package dev.codingschool.mcide.actions.player;
 import com.google.gson.JsonObject;
 import dev.codingschool.mcide.actions.Action;
 import dev.codingschool.mcide.actions.Args;
+import dev.codingschool.mcide.actions.Call;
 import dev.codingschool.mcide.actions.world.Blocks;
 import dev.codingschool.mcide.protocol.ActionException;
 import dev.codingschool.mcide.tasks.Task;
@@ -17,12 +18,13 @@ import org.bukkit.entity.Player;
 public final class PlayerTeleportAction implements Action {
 
     @Override
-    public Task start(Args args) throws ActionException {
+    public Task start(Call call) throws ActionException {
+        Args args = call.args();
         Player player = Players.find(args);
         double x = args.getDouble("x");
         double y = args.getDouble("y");
         double z = args.getDouble("z");
-        double[] world = args.workspace().toWorld(x, y, z);
+        double[] world = call.workspace().toWorld(x, y, z);
         Blocks.checkHeight(player.getWorld(), (int) Math.floor(y));
 
         return Task.instant(() -> {

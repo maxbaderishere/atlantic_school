@@ -4,6 +4,7 @@ import dev.codingschool.mcide.actions.world.Blocks;
 import com.google.gson.JsonObject;
 import dev.codingschool.mcide.actions.Action;
 import dev.codingschool.mcide.actions.Args;
+import dev.codingschool.mcide.actions.Call;
 import dev.codingschool.mcide.protocol.ActionException;
 import dev.codingschool.mcide.protocol.ErrorCode;
 import dev.codingschool.mcide.tasks.Task;
@@ -29,9 +30,10 @@ public final class PlaySoundAction implements Action {
     public static final double MAX_PITCH = 2.0;
 
     @Override
-    public Task start(Args args) throws ActionException {
-        World world = args.world();
-        BlockPos pos = args.blockPos("x", "y", "z");
+    public Task start(Call call) throws ActionException {
+        Args args = call.args();
+        World world = call.world();
+        BlockPos pos = call.blockPos("x", "y", "z");
         Blocks.checkHeight(world, pos.y());
         NamespacedKey key = key(args.getString("sound"));
         Sound sound = Registry.SOUNDS.getOrThrow(key);
@@ -50,7 +52,7 @@ public final class PlaySoundAction implements Action {
 
             JsonObject result = new JsonObject();
             result.addProperty("world", world.getName());
-            BlockPos local = args.workspace().toLocal(pos);
+            BlockPos local = call.workspace().toLocal(pos);
             result.addProperty("x", local.x());
             result.addProperty("y", local.y());
             result.addProperty("z", local.z());

@@ -4,6 +4,7 @@ import com.google.gson.JsonNull;
 import com.google.gson.JsonObject;
 import dev.codingschool.mcide.actions.Action;
 import dev.codingschool.mcide.actions.Args;
+import dev.codingschool.mcide.actions.Call;
 import dev.codingschool.mcide.protocol.ActionException;
 import dev.codingschool.mcide.protocol.ErrorCode;
 import dev.codingschool.mcide.tasks.Task;
@@ -23,7 +24,8 @@ public final class PlayerSetTimeAction implements Action {
     public static final int TICKS_PER_DAY = 24_000;
 
     @Override
-    public Task start(Args args) throws ActionException {
+    public Task start(Call call) throws ActionException {
+        Args args = call.args();
         Player player = Players.find(args);
         OptionalInt time = args.optInt("time");
         if (time.isPresent() && (time.getAsInt() < 0 || time.getAsInt() >= TICKS_PER_DAY)) {

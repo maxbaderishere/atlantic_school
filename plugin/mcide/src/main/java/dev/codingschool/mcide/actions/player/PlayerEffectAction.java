@@ -3,6 +3,7 @@ package dev.codingschool.mcide.actions.player;
 import com.google.gson.JsonObject;
 import dev.codingschool.mcide.actions.Action;
 import dev.codingschool.mcide.actions.Args;
+import dev.codingschool.mcide.actions.Call;
 import dev.codingschool.mcide.actions.Effects;
 import dev.codingschool.mcide.protocol.ActionException;
 import dev.codingschool.mcide.tasks.Task;
@@ -24,7 +25,8 @@ public final class PlayerEffectAction implements Action {
     }
 
     @Override
-    public Task start(Args args) throws ActionException {
+    public Task start(Call call) throws ActionException {
+        Args args = call.args();
         Player player = Players.find(args);
         PotionEffectType type = effects.effect(args);
         int seconds = effects.seconds(args);

@@ -4,6 +4,7 @@ import dev.codingschool.mcide.actions.world.Blocks;
 import com.google.gson.JsonObject;
 import dev.codingschool.mcide.actions.Action;
 import dev.codingschool.mcide.actions.Args;
+import dev.codingschool.mcide.actions.Call;
 import dev.codingschool.mcide.marks.BlockMarker;
 import dev.codingschool.mcide.protocol.ActionException;
 import dev.codingschool.mcide.protocol.ErrorCode;
@@ -29,11 +30,12 @@ public final class FillAction implements Action {
     }
 
     @Override
-    public Task start(Args args) throws ActionException {
-        World world = args.world();
+    public Task start(Call call) throws ActionException {
+        Args args = call.args();
+        World world = call.world();
         // Both corners must be in the workspace; it is a rectangle, so the whole box then is
-        BlockPos a = args.blockPos("x1", "y1", "z1");
-        BlockPos b = args.blockPos("x2", "y2", "z2");
+        BlockPos a = call.blockPos("x1", "y1", "z1");
+        BlockPos b = call.blockPos("x2", "y2", "z2");
         BlockData data = Blocks.parse(args.getString("block"));
         String mode = args.optChoice("mode", "replace", MODES);
 
@@ -47,7 +49,7 @@ public final class FillAction implements Action {
             throw new ActionException(ErrorCode.TOO_MANY_BLOCKS,
                     "Region has " + volume + " blocks, the limit is " + maxBlocks);
         }
-        return new FillTask(world, min, max, volume, data, mode, args.marker());
+        return new FillTask(world, min, max, volume, data, mode, call.marker());
     }
 
     /** Walks the box block by block, as far as each step's budget goes. */

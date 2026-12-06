@@ -1,6 +1,6 @@
 package dev.codingschool.mcide.actions.world.entities;
 
-import dev.codingschool.mcide.actions.Args;
+import dev.codingschool.mcide.actions.Call;
 import dev.codingschool.mcide.protocol.ActionException;
 import dev.codingschool.mcide.protocol.ErrorCode;
 import java.util.UUID;
@@ -13,7 +13,7 @@ import org.bukkit.persistence.PersistentDataType;
  * The rule "a student controls only their own entities".
  *
  * <p>{@code world.spawn_entity} writes the id of the user who asked into the entity's persistent data
- * ({@link #OWNER}); every action that works with an existing entity finds it through {@link #find(Args)},
+ * ({@link #OWNER}); every action that works with an existing entity finds it through {@link #find(Call)},
  * which compares that id with the owner of the request. Entities spawned before owners were
  * recorded have none and are not reachable by students.
  */
@@ -39,8 +39,8 @@ public final class OwnedEntities {
      *                         if there is no such valid entity, {@code not_your_entity} if it belongs
      *                         to someone else or to no one
      */
-    public static Entity find(Args args) throws ActionException {
-        String text = args.getString("uuid");
+    public static Entity find(Call call) throws ActionException {
+        String text = call.args().getString("uuid");
         UUID uuid;
         try {
             uuid = UUID.fromString(text);
@@ -52,7 +52,7 @@ public final class OwnedEntities {
             throw new ActionException(ErrorCode.ENTITY_GONE, "The entity is gone: it died, was removed or is far away");
         }
         String owner = entity.getPersistentDataContainer().get(OWNER, PersistentDataType.STRING);
-        if (owner == null || !args.owner().map(owner::equals).orElse(false)) {
+        if (!call.owner().equals(owner)) {
             throw new ActionException(ErrorCode.NOT_YOUR_ENTITY,
                     "This entity is not yours: you can only control the ones your code spawned");
         }
