@@ -183,11 +183,16 @@ class ActionsTest {
     }
 
     @Test
-    void spawnEntityTakesAnIdWithSpacesAndCapitals() throws ActionException {
-        JsonObject result = run(new SpawnEntityAction(50, Set.of()),
-                call("{\"x\": 3, \"y\": 10, \"z\": 4, \"entity\": \" Pig \"}"));
+    void spawnEntityTakesOnlyALowerCaseIdWithoutSpaces() throws ActionException {
+        SpawnEntityAction action = new SpawnEntityAction(50, Set.of());
 
-        assertEquals("minecraft:pig", result.get("entity").getAsString());
+        assertEquals("minecraft:pig", run(action, call("{\"x\": 3, \"y\": 10, \"z\": 4, \"entity\": \"minecraft:pig\"}"))
+                .get("entity").getAsString());
+        for (String id : new String[] {"Pig", " pig ", "PIG"}) {
+            assertEquals(ErrorCode.UNKNOWN_ENTITY,
+                    failure(action, call("{\"x\": 3, \"y\": 10, \"z\": 4, \"entity\": \"" + id + "\"}")), id);
+        }
+        assertEquals(1, world.getEntities().size());
     }
 
     @Test

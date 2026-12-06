@@ -87,9 +87,9 @@ public final class SpawnEntityAction implements Action {
         return raw.isEmpty() ? Optional.empty() : Optional.of(Texts.visible(raw.get(), "name", maxNameLength));
     }
 
-    /** Parses an entity id: {@code pig} or {@code minecraft:pig}. */
+    /** Parses an entity id, in lower case and without spaces: {@code pig} or {@code minecraft:pig}. */
     private EntityType parse(String id) throws ActionException {
-        EntityType type = Ids.find(Registry.ENTITY_TYPE, id, ErrorCode.UNKNOWN_ENTITY, "entity");
+        EntityType type = Ids.findExact(Registry.ENTITY_TYPE, id, ErrorCode.UNKNOWN_ENTITY, "entity");
         if (type == EntityType.UNKNOWN) {
             throw Ids.unknown(ErrorCode.UNKNOWN_ENTITY, "entity", id);
         }

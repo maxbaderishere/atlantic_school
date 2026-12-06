@@ -39,6 +39,23 @@ class IdsTest {
     }
 
     @Test
+    void anExactIdIsInLowerCaseWithoutSpaces() throws ActionException {
+        assertEquals(Material.DIAMOND, Ids.findExact(Registry.MATERIAL, "minecraft:diamond", ErrorCode.UNKNOWN_ITEM, "item"));
+
+        ActionException capitals = assertThrows(ActionException.class,
+                () -> Ids.findExact(Registry.MATERIAL, "Diamond", ErrorCode.UNKNOWN_ITEM, "item"));
+        ActionException spaces = assertThrows(ActionException.class,
+                () -> Ids.findExact(Registry.MATERIAL, " diamond", ErrorCode.UNKNOWN_ITEM, "item"));
+        ActionException unknown = assertThrows(ActionException.class,
+                () -> Ids.findExact(Registry.MATERIAL, "diamnd", ErrorCode.UNKNOWN_ITEM, "item"));
+
+        assertEquals(ErrorCode.UNKNOWN_ITEM, capitals.code());
+        assertEquals("Write the item id in lower case without spaces: 'diamond', not 'Diamond'", capitals.getMessage());
+        assertEquals("Write the item id in lower case without spaces: 'diamond', not ' diamond'", spaces.getMessage());
+        assertEquals("Unknown item 'diamnd'", unknown.getMessage());
+    }
+
+    @Test
     void anIdThatNamesNothingIsUnknown() {
         ActionException error = assertThrows(ActionException.class,
                 () -> Ids.find(Registry.MATERIAL, "diamnd", ErrorCode.UNKNOWN_ITEM, "item"));

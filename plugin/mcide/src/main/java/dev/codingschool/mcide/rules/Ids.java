@@ -38,6 +38,29 @@ public final class Ids {
     }
 
     /**
+     * Finds what an id names, written exactly as the game writes it: in lower case and without
+     * spaces, {@code pig} or {@code minecraft:pig}.
+     *
+     * @throws ActionException {@code unknown} if the registry has nothing under this id; when the id
+     *                         is only written differently, such as {@code "Pig"}, the message shows
+     *                         how to write it
+     */
+    public static <T extends Keyed> T findExact(Registry<T> registry, String id, ErrorCode unknown, String what)
+            throws ActionException {
+        NamespacedKey key = NamespacedKey.fromString(id);
+        T found = key == null ? null : registry.get(key);
+        if (found != null) {
+            return found;
+        }
+        NamespacedKey meant = key(id);
+        if (meant != null && registry.get(meant) != null) {
+            throw new ActionException(unknown, "Write the " + what + " id in lower case without spaces: '"
+                    + meant.getKey() + "', not '" + id + "'");
+        }
+        throw unknown(unknown, what, id);
+    }
+
+    /**
      * The key of an entry of the registry: for things whose answer names them by key, as sounds do.
      *
      * @throws ActionException {@code unknown} if the registry has nothing under this id
