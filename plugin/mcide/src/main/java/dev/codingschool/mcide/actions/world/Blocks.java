@@ -1,8 +1,9 @@
 package dev.codingschool.mcide.actions.world;
 
 import com.google.gson.JsonObject;
-import dev.codingschool.mcide.protocol.ActionException;
+import dev.codingschool.mcide.actions.Results;
 import dev.codingschool.mcide.marks.BlockMarker;
+import dev.codingschool.mcide.protocol.ActionException;
 import dev.codingschool.mcide.protocol.ErrorCode;
 import dev.codingschool.mcide.workspace.BlockPos;
 import dev.codingschool.mcide.workspace.Workspace;
@@ -82,11 +83,7 @@ public final class Blocks {
         }
 
         JsonObject result = new JsonObject();
-        result.addProperty("world", block.getWorld().getName());
-        BlockPos local = workspace.toLocal(new BlockPos(block.getX(), block.getY(), block.getZ()));
-        result.addProperty("x", local.x());
-        result.addProperty("y", local.y());
-        result.addProperty("z", local.z());
+        Results.block(result, workspace, block.getWorld(), new BlockPos(block.getX(), block.getY(), block.getZ()));
         result.addProperty("block", block.getType().getKey().toString());
         result.add("states", states);
         result.addProperty("data", full);

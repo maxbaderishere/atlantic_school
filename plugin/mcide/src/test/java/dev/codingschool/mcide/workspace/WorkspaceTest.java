@@ -1,6 +1,5 @@
 package dev.codingschool.mcide.workspace;
 
-import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
@@ -55,9 +54,9 @@ class WorkspaceTest {
     void exactPositionsAreShiftedAndChecked() throws ActionException {
         Area plot = new Area(128, 0, 128, 128);
 
-        assertArrayEquals(new double[] {138.5, 70.0, 0.25}, plot.toWorld(10.5, 70.0, 0.25));
-        assertArrayEquals(new double[] {10.5, 70.0, 0.25}, plot.toLocal(138.5, 70.0, 0.25));
-        assertThrows(ActionException.class, () -> plot.toWorld(-0.5, 70.0, 0.0));
+        assertEquals(new Vec3(138.5, 70.0, 0.25), plot.toWorld(new Vec3(10.5, 70.0, 0.25)));
+        assertEquals(new Vec3(10.5, 70.0, 0.25), plot.toLocal(new Vec3(138.5, 70.0, 0.25)));
+        assertThrows(ActionException.class, () -> plot.toWorld(new Vec3(-0.5, 70.0, 0.0)));
     }
 
     @Test

@@ -47,21 +47,20 @@ public interface Workspace {
     /**
      * Turns an exact local position, such as a teleport target, into a world one.
      *
-     * @return {@code {x, y, z}} in the world
+     * @return the position in the world
      * @throws ActionException {@code out_of_workspace} if the position is outside the workspace
      */
-    default double[] toWorld(double x, double y, double z) throws ActionException {
-        double worldX = x + originX();
-        double worldZ = z + originZ();
-        if (!contains((int) Math.floor(worldX), (int) Math.floor(worldZ))) {
+    default Vec3 toWorld(Vec3 local) throws ActionException {
+        Vec3 world = new Vec3(local.x() + originX(), local.y(), local.z() + originZ());
+        if (!contains((int) Math.floor(world.x()), (int) Math.floor(world.z()))) {
             throw new ActionException(ErrorCode.OUT_OF_WORKSPACE,
-                    "Position " + x + ", " + z + " is outside your area");
+                    "Position " + local.x() + ", " + local.z() + " is outside your area");
         }
-        return new double[] {worldX, y, worldZ};
+        return world;
     }
 
     /** Turns an exact world position, such as where a player stands, into a local one. */
-    default double[] toLocal(double x, double y, double z) {
-        return new double[] {x - originX(), y, z - originZ()};
+    default Vec3 toLocal(Vec3 world) {
+        return new Vec3(world.x() - originX(), world.y(), world.z() - originZ());
     }
 }

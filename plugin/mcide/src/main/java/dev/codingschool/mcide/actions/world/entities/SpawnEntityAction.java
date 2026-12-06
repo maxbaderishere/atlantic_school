@@ -5,6 +5,7 @@ import com.google.gson.JsonObject;
 import dev.codingschool.mcide.actions.Action;
 import dev.codingschool.mcide.actions.Args;
 import dev.codingschool.mcide.actions.Call;
+import dev.codingschool.mcide.actions.Results;
 import dev.codingschool.mcide.actions.Texts;
 import dev.codingschool.mcide.actions.world.Blocks;
 import dev.codingschool.mcide.protocol.ActionException;
@@ -76,10 +77,7 @@ public final class SpawnEntityAction implements Action {
             result.add("name", JsonNull.INSTANCE);
         }
         result.addProperty("world", world.getName());
-        double[] local = call.workspace().toLocal(location.getX(), location.getY(), location.getZ());
-        result.addProperty("x", local[0]);
-        result.addProperty("y", local[1]);
-        result.addProperty("z", local[2]);
+        Results.exact(result, call.workspace(), location);
         return result;
     }
 

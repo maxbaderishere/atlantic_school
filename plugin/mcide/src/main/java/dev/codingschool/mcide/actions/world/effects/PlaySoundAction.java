@@ -1,10 +1,11 @@
 package dev.codingschool.mcide.actions.world.effects;
 
-import dev.codingschool.mcide.actions.world.Blocks;
 import com.google.gson.JsonObject;
 import dev.codingschool.mcide.actions.Action;
 import dev.codingschool.mcide.actions.Args;
 import dev.codingschool.mcide.actions.Call;
+import dev.codingschool.mcide.actions.Results;
+import dev.codingschool.mcide.actions.world.Blocks;
 import dev.codingschool.mcide.protocol.ActionException;
 import dev.codingschool.mcide.protocol.ErrorCode;
 import dev.codingschool.mcide.rules.Ids;
@@ -45,11 +46,7 @@ public final class PlaySoundAction implements Action {
             world.playSound(centre, sound, SoundCategory.MASTER, (float) volume, (float) pitch);
 
             JsonObject result = new JsonObject();
-            result.addProperty("world", world.getName());
-            BlockPos local = call.workspace().toLocal(pos);
-            result.addProperty("x", local.x());
-            result.addProperty("y", local.y());
-            result.addProperty("z", local.z());
+            Results.block(result, call.workspace(), world, pos);
             result.addProperty("sound", key.toString());
             return result;
         });
