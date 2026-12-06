@@ -57,8 +57,11 @@ services:
     build: .
     container_name: api
     ports:
-      - "8000:8000"
+      # localhost only: from outside the API is reached over HTTPS through caddy
+      - "127.0.0.1:8000:8000"
     environment:
+      # Refresh cookie over HTTPS only; true on a server behind caddy
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
       # Inside the compose network the server is reachable by its service name
       PLUGIN_URL: ws://mc:8765
       PLUGIN_TOKEN: ${PLUGIN_TOKEN:?set PLUGIN_TOKEN in .env}
@@ -109,5 +112,29 @@ services:
       retries: 5
     restart: unless-stopped
 
+  # HTTPS for the site: docker compose --profile proxy up -d (docs/deploy.md)
+  caddy:
+    image: caddy:2-alpine
+    container_name: caddy
+    profiles: ["proxy"]
+    ports:
+      # 80 for the Let's Encrypt challenge and the redirect to https
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    environment:
+      DOMAIN: ${DOMAIN:-localhost}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      # Certificates: without the volume every new container asks for new ones
+      # and soon hits the Let's Encrypt rate limits
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - api
+    restart: unless-stopped
+
 volumes:
   pgdata:
+  caddy_data:
+  caddy_config:

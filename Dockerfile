@@ -35,5 +35,7 @@ ENV PATH="/app/.venv/bin:$PATH"
 
 EXPOSE 8000
 
-# Bring the database schema up to date, then serve
-CMD ["sh", "-c", "alembic upgrade head && exec uvicorn main:app --host 0.0.0.0 --port 8000"]
+# Bring the database schema up to date, then serve. Behind caddy the client address and
+# https come in X-Forwarded-*; trusting any sender is safe while docker-compose.yml publishes
+# port 8000 on localhost only
+CMD ["sh", "-c", "alembic upgrade head && exec uvicorn main:app --host 0.0.0.0 --port 8000 --proxy-headers --forwarded-allow-ips='*'"]

@@ -13,7 +13,8 @@
 - **IDE:** без сборки, ES-модули в `static/js/`; Pyodide, Monaco и Blockly 13 с jsDelivr. Тесты фронтенда — `node --test` (Node 22+), Blockly из npm той же версии (`package.json` ↔ `BLOCKLY_VERSION` в `static/js/config.js`).
 - **Новый фронт** (`web/`, переезд по `docs/PLAN_react_migration.md`): Vite 8 + React 19 + TypeScript 5.9 strict, react-router 8, Vitest 5 + Testing Library, ESLint + Prettier. Типы API — `openapi-typescript` из `web/src/api/openapi.json`. Сборку `web/dist` FastAPI отдаёт по `/next/*` (`app/routers/web_router.py`), пока старые страницы не заменены.
 - **McConstructor** (`/blocks`): блочный язык на Blockly. Блоки → Python → тот же воркер и пакет `atlantic_school` (в коде ученика — `mc`), бэкенд о блоках не знает.
-- **Инфраструктура:** `docker-compose.yml`: `mc` (`itzg/minecraft-server`, Paper 1.21.4, offline-mode, LuckPerms, WorldEdit), `api`, `redis`.
+- **Инфраструктура:** `docker-compose.yml`: `mc` (`itzg/minecraft-server`, Paper 1.21.4, offline-mode, LuckPerms, WorldEdit), `api`, `redis`, `db`;
+  `caddy` (профиль `proxy`, `Caddyfile`) — HTTPS на сервере, без него нет `SharedArrayBuffer`; развёртывание — `docs/deploy.md`.
 
 ## Путь команды
 
@@ -70,7 +71,7 @@ plugin/                 Gradle multi-project, jar-ы в plugin/build/libs; те�
   api/                  общее для плагинов (dev.codingschool.api): сервисы, журнал аудита (audit/), Locales; вшит в jar McIde
   mcide/                McIde: server/, tasks/, actions/<type>/, workspace/, protocol/
   classroom/            Classroom: правила школы в игре (/build, потом урок), depend McIde; план — docs/PLAN_classroom.md
-docs/                   PLAN.md, architecture.md, adding-a-block.md, mc-ide-summaries.md, orchestration.md;
+docs/                   PLAN.md, architecture.md, deploy.md, adding-a-block.md, mc-ide-summaries.md, orchestration.md;
                         audits/ (отчёты аудитора), plans/done/ (готовые планы тем и файлы заданий)
 mc/                     данные сервера в Docker — не трогать, не в git
 server/                 старый локальный Paper — легаси, в работе не используется
@@ -91,6 +92,7 @@ cd plugin && ./gradlew build                # сборка плагинов (McI
 
 docker compose up -d                        # mc + api + redis + db (api сам применяет миграции)
 docker compose restart mc                   # подхватить новый jar плагина
+docker compose --profile proxy up -d --build # на сервере: + caddy с HTTPS (DOMAIN, COOKIE_SECURE=true в .env)
 
 # API локально (mc и redis в Docker)
 uv run uvicorn main:app --reload            # IDE на http://localhost:8000/; mc.zip, mcide.zip и манифест mc
