@@ -195,7 +195,7 @@
 - **Проверка:** `npm test`; проверка `web/`
 - **Коммит:** `Give each arithmetic operator its own block instead of a dropdown`
 
-### C2. Модуль, корень и «минус» — отдельные блоки
+### C2. Модуль, корень и «минус» — отдельные блоки ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** A1, C1 (тот же `math/builtins.*`, `index.*`)
 - **Файлы:** `static/js/constructor/blocks/math/abs.js`, `sqrt.js`, `negate.js` (новые) и пары `.ts`, `static/js/constructor/blocks/index.js`, `web/src/core/constructor/blocks/index.ts`, `tests/js/constructor/run.test.js`, `web/tests/core/constructor/run.test.ts`
