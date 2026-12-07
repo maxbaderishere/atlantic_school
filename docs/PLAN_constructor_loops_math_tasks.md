@@ -86,7 +86,7 @@
 
 ## Группа B. Циклы
 
-### B1. «Повторять, пока», «повторять, пока не», «всегда» вместо `controls_whileUntil`
+### B1. «Повторять, пока», «повторять, пока не», «всегда» вместо `controls_whileUntil` ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** A1, A3 (тот же `loops/builtins.*`)
 - **Файлы:** `static/js/constructor/blocks/loops/repeat-while.js`, `repeat-until.js`, `forever.js` (новые) и пары `web/src/core/constructor/blocks/loops/*.ts`, `static/js/constructor/blocks/loops/builtins.js`, `web/src/core/constructor/blocks/loops/builtins.ts`, `static/js/constructor/blocks/index.js`, `web/src/core/constructor/blocks/index.ts`, `tests/js/constructor/programs.test.js`, `web/tests/core/constructor/programs.test.ts`, `tests/js/constructor/run.test.js`, `web/tests/core/constructor/run.test.ts`
