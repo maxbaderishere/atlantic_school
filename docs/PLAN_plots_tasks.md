@@ -83,7 +83,7 @@
 
 Меняет поведение только `Area`, её пока никому не выдают. Для `WholeWorld` всё как было.
 
-### A1. `Workspace.world()`, `Area` с миром, `Call.world()` и `Call.checkWorld()`
+### ✅ A1. `Workspace.world()`, `Area` с миром, `Call.world()` и `Call.checkWorld()`
 - **Исполнитель:** sonnet
 - **Зависит от:** —
 - **Файлы:** `plugin/mcide/src/main/java/dev/codingschool/mcide/workspace/Workspace.java`, `.../workspace/WholeWorld.java`, `.../workspace/Area.java`, `.../actions/Call.java`, `.../actions/player/PlayerTeleportAction.java`, `.../actions/world/entities/EntityTeleportAction.java`, `.../actions/world/entities/EntityMoveToAction.java`, `plugin/mcide/src/test/java/dev/codingschool/mcide/workspace/WorkspaceTest.java`, `plugin/mcide/src/test/java/dev/codingschool/mcide/actions/ActionsTest.java`, `plugin/mcide/src/test/java/dev/codingschool/mcide/inspect/InspectorTest.java`, `plugin/mcide/src/test/java/dev/codingschool/mcide/server/RequestHandlerTest.java` (все `.../` = `plugin/mcide/src/main/java/dev/codingschool/mcide/`)
