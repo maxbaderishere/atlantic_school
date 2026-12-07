@@ -682,7 +682,7 @@
 - **Проверка:** `cd plugin && ./gradlew build`
 - **Коммит:** `Let the API's own queue in the plugin take any number of jobs`
 
-### D6. Действие `plot.assign` ⚠ контракт
+### ✅ D6. Действие `plot.assign` ⚠ контракт
 - **Исполнитель:** sonnet
 - **Зависит от:** D5 (тот же `McIdePlugin`)
 - **Файлы:** `plugin/mcide/src/main/java/dev/codingschool/mcide/actions/plot/PlotActions.java` (новый), `.../actions/plot/PlotAssignAction.java` (новый), `.../actions/ActionRegistry.java`, `.../McIdePlugin.java`, `plugin/mcide/src/test/java/dev/codingschool/mcide/actions/PlotAssignActionTest.java` (новый), `tests/test_plugin_actions.py`
