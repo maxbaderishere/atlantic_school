@@ -742,7 +742,7 @@
 - **Проверка:** `cd plugin && ./gradlew :mcide:test --tests "dev.codingschool.mcide.actions.PlotAssignActionTest.theSpawnCellIsNeverAssigned"`, затем `./gradlew build`
 - **Коммит:** `Test that the spawn cell is never assigned`
 
-### D9. Тест: игрок не в игре получает плот
+### ✅ D9. Тест: игрок не в игре получает плот
 - **Исполнитель:** haiku
 - **Зависит от:** D8 (тот же файл)
 - **Файлы:** `plugin/mcide/src/test/java/dev/codingschool/mcide/actions/PlotAssignActionTest.java`
