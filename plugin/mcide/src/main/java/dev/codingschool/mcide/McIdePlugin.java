@@ -89,7 +89,7 @@ public class McIdePlugin extends JavaPlugin {
         PlayerJoins joins = new PlayerJoins(this, () -> server == null ? List.of() : server.authenticatedSessions());
         getServer().getPluginManager().registerEvents(joins, this);
 
-        RequestHandler handler = new RequestHandler(config.server().token(), ActionRegistry.defaults(config.limits()),
+        RequestHandler handler = new RequestHandler(config.server().token(), ActionRegistry.defaults(config.limits(), plots, audit, Clock.systemUTC()),
                 scheduler, plots == null ? Workspaces.wholeWorld() : Workspaces.of(plots), marks, audit, joins::greet, Clock.systemUTC(), getLogger());
         server = new ApiServer(new InetSocketAddress(config.server().host(), config.server().port()), handler, getLogger());
         server.start();

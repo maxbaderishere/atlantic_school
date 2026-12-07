@@ -1,10 +1,14 @@
 package dev.codingschool.mcide.actions;
 
+import dev.codingschool.api.audit.AuditLog;
+import dev.codingschool.api.plots.Plots;
 import dev.codingschool.mcide.actions.player.PlayerActions;
+import dev.codingschool.mcide.actions.plot.PlotActions;
 import dev.codingschool.mcide.actions.world.blocks.BlockActions;
 import dev.codingschool.mcide.actions.world.effects.EffectActions;
 import dev.codingschool.mcide.actions.world.entities.EntityActions;
 import dev.codingschool.mcide.config.Limits;
+import java.time.Clock;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -23,13 +27,18 @@ public final class ActionRegistry {
     /**
      * The actions the plugin ships with, area by area, as the API groups its commands. To add one,
      * write an {@link Action} and register it in the {@code register} of its area.
+     *
+     * @param plots the plot registry of Core; {@code null} without Core, then there are no plot actions
      */
-    public static ActionRegistry defaults(Limits limits) {
+    public static ActionRegistry defaults(Limits limits, Plots plots, AuditLog audit, Clock clock) {
         Builder builder = new Builder();
         BlockActions.register(builder, limits);
         EntityActions.register(builder, limits);
         EffectActions.register(builder, limits);
         PlayerActions.register(builder, limits);
+        if (plots != null) {
+            PlotActions.register(builder, plots, audit, clock);
+        }
         return builder.build();
     }
 

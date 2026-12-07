@@ -12,6 +12,10 @@ PLUGIN_SOURCES = ROOT / "plugin/mcide/src/main/java"
 REGISTRATION = re.compile(r'"([a-z]+\.[a-z_]+)"\s*,\s*new\s+[A-Z]\w*Action\b')
 
 
+# Actions the API sends itself, not commands of /api/execute: handing out a plot (later also plot.reset)
+API_OWN_ACTIONS = {"plot.assign"}
+
+
 def plugin_actions() -> list[str]:
     """Names of every action the plugin registers, as written, repeats included."""
     return [name for path in sorted(PLUGIN_SOURCES.rglob("*.java"))
@@ -30,4 +34,9 @@ def test_the_plugin_and_the_api_know_the_same_actions() -> None:
     api = _all_commands()
 
     assert sorted(api - plugin) == [], "API commands the plugin does not know"
-    assert sorted(plugin - api) == [], "plugin actions no API command sends"
+    assert sorted(plugin - api - API_OWN_ACTIONS) == [], "plugin actions no API command sends"
+
+
+def test_the_apis_own_actions_are_no_commands() -> None:
+    assert API_OWN_ACTIONS <= set(plugin_actions())
+    assert API_OWN_ACTIONS & _all_commands() == set()
