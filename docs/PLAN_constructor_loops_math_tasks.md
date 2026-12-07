@@ -295,7 +295,7 @@
 - **Проверка:** `npm test`; проверка `web/`
 - **Коммит:** `Add list blocks to append, insert, replace and remove items`
 
-### D4. Цикл «для каждого элемента списка»
+### D4. Цикл «для каждого элемента списка» ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** A1, D2
 - **Файлы:** `static/js/constructor/blocks/lists/for-each.js` (новый) и пара `.ts`, `static/js/constructor/blocks/index.js`, `web/src/core/constructor/blocks/index.ts`
