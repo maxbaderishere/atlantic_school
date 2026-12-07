@@ -33,6 +33,7 @@ import dev.codingschool.mcide.rules.Effects;
 import dev.codingschool.mcide.rules.Items;
 import dev.codingschool.mcide.tasks.Budget;
 import dev.codingschool.mcide.tasks.Task;
+import dev.codingschool.api.plots.PlotBounds;
 import dev.codingschool.mcide.workspace.Area;
 import java.util.Set;
 import org.bukkit.Location;
@@ -231,6 +232,22 @@ class ActionsTest {
         assertEquals("minecraft:glass", result.get("block").getAsString());
         assertEquals(2, result.get("x").getAsInt());
         assertEquals(5, result.get("z").getAsInt());
+    }
+
+    @Test
+    void getBlockOnAPlotAnswersInPlotCoordinates() throws ActionException {
+        Area plot = Area.of(new PlotBounds("world", 128, 0, 128, 65));  // centre (192, 65, 64)
+        world.getBlockAt(192, 64, 64).setType(Material.GLASS);
+
+        JsonObject result = run(new GetBlockAction(), call("{\"x\": 0, \"y\": -1, \"z\": 0}", plot));
+
+        assertEquals("minecraft:glass", result.get("block").getAsString());
+        assertEquals("world", result.get("world").getAsString());
+        assertEquals(0, result.get("x").getAsInt());
+        assertEquals(-1, result.get("y").getAsInt());
+        assertEquals(0, result.get("z").getAsInt());
+        assertEquals(ErrorCode.OUT_OF_WORKSPACE,
+                failure(new GetBlockAction(), call("{\"x\": 64, \"y\": 0, \"z\": 0}", plot)));
     }
 
     @Test
