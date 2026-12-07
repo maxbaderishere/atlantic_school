@@ -101,6 +101,20 @@ async def test_answers_409_without_a_plot(
     assert (await client.post("/api/execute", json=PLACE, headers=auth)).status_code == 200
 
 
+async def test_no_plot_wins_over_a_full_queue(
+    client: AsyncClient, auth: dict[str, str], plugin: FakePlugin, plots: FakePlots, redis: FakeRedis,
+) -> None:
+    now = time.time()
+    await redis.zadd("mcide:queue:7", {f"busy-{i}": now for i in range(QUEUE_SIZE)})
+    plots.plot = None
+
+    response = await client.post("/api/execute", json=PLACE, headers=auth)
+
+    assert response.status_code == 409
+    assert response.json()["data"]["code"] == "no_plot"
+    assert plugin.calls == []
+
+
 async def test_place_many_sends_the_list_as_it_is(
     client: AsyncClient, auth: dict[str, str], plugin: FakePlugin,
 ) -> None:
