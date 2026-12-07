@@ -378,7 +378,7 @@
 - **Проверка:** `uv run pytest`
 - **Коммит:** `Assign plots along a spiral around the spawn cell`
 
-### C4. Аргумент `world` по умолчанию не передаётся ⚠ контракт
+### ✅ C4. Аргумент `world` по умолчанию не передаётся ⚠ контракт
 - **Исполнитель:** sonnet
 - **Зависит от:** — (вместе с A1 на сервере: до A1 плагин без `world` и так берёт главный мир)
 - **Файлы:** `app/schemas/args/world/base.py`, `tests/test_execute.py`, `web/src/api/openapi.json`, `web/src/api/schema.ts`
@@ -462,7 +462,7 @@
 ---
 
 ## Группа D. Выдача плота: плагины 📝 детализировать
-- **Цель:** McIde шлёт `player.join` (и повтор после `auth`), выполняет `plot.assign` (запись в реестр Core через `Plots`, аудит `plot.assign`), читает `plot` из запроса (`Request`), и рабочая область запроса — `Area` плота (`Plots.bounds` → `new Area(world, originX, originZ, size, size)`); без `plot` и без сервиса `Plots` — `WholeWorld`. `PlayerWorkspaces` инспектора — по `Plots.ofPlayer`. `tests/test_plugin_actions.py` знает «служебные» действия API (`plot.assign`, потом `plot.reset`), которых нет среди команд `/api/execute`. В конце — ручная проверка в игре (opus): новый ученик заходит → получает плот → код строит на плоту в координатах плота; чужой плот, дорога и лобби — `out_of_workspace`.
+- **Цель:** McIde шлёт `player.join` (и повтор после `auth`), выполняет `plot.assign` (запись в реестр Core через `Plots`, аудит `plot.assign`), читает `plot` из запроса (`Request`), и рабочая область запроса — `Area` плота (`Plots.bounds` → `new Area(world, originX, originZ, size, size)`); без `plot` и без сервиса `Plots` — `WholeWorld`. `PlayerWorkspaces` инспектора — по `Plots.ofPlayer` (просьба Максима 2026-12-07: ПКМ пустой рукой показывает координаты **внутри своего плота**, как в коде ученика; дорога, бордюр, спавн, чужой плот и лобби — серым «вне твоего плота»; игрок без плота — мировые координаты). `tests/test_plugin_actions.py` знает «служебные» действия API (`plot.assign`, потом `plot.reset`), которых нет среди команд `/api/execute`. В конце — ручная проверка в игре (opus): новый ученик заходит → получает плот → код строит на плоту в координатах плота; чужой плот, дорога и лобби — `out_of_workspace`; инспектор на своём плоту показывает локальные координаты (угол плота — `x 0 z 0`), за его краем — «вне твоего плота».
 - **Границы:** `plugin/mcide` (`server/`, `protocol/Request`, `workspace/`, новое действие `plot.assign` в своей области), `McIdePlugin`, `tests/test_plugin_actions.py`, `plugin/README.md`. Core — только если нужен метод, которого нет в `Plots` (тогда это правка `plugin/api`, вопрос оркестратору). API (`app/`) не трогать: контракт уже реализован в C.
 - **Зависит от:** A, B, C1
 - **Почему отложено:** опирается на `Plots` и `PlotRegistry` из B и `Area` с миром из A, которых ещё нет; решения 2 и 3 — в разделе «Решения по вопросам».
