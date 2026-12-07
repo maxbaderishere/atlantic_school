@@ -624,7 +624,7 @@
 - **Проверка:** `cd plugin && ./gradlew :mcide:test --tests "dev.codingschool.mcide.inspect.InspectorTest.theInspectorShowsCoordinatesOfThePlayersPlot"`, затем `./gradlew build`
 - **Коммит:** `Test that the inspector shows coordinates of the player's plot`
 
-### D4. Тест: инспектор — игрок без плота видит мировые координаты
+### ✅ D4. Тест: инспектор — игрок без плота видит мировые координаты
 - **Исполнитель:** haiku
 - **Зависит от:** D3 (тот же файл)
 - **Файлы:** `plugin/mcide/src/test/java/dev/codingschool/mcide/inspect/InspectorTest.java`
