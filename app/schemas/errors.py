@@ -54,6 +54,7 @@ ApiErrorCode = Literal[
     "too_many_projects",
     "project_changed",
     "wrong_format",
+    "no_plot",
 ]
 """Codes of the API's own errors (``src/exceptions.py``)."""
 

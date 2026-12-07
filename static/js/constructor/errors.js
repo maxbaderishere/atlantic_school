@@ -234,6 +234,14 @@ export const EXPLANATIONS = Object.freeze([
     },
   },
   {
+    id: "no_plot",
+    when: byCode("no_plot"),
+    text: {
+      ru: "У тебя ещё нет своего плота. Зайди на сервер Minecraft — плот появится, и программа заработает.",
+      "pt-br": "Você ainda não tem um terreno. Entre no servidor de Minecraft — o terreno aparece e o programa vai funcionar.",
+    },
+  },
+  {
     id: "invalid_argument",
     when: byCode("invalid_argument"),
     text: {

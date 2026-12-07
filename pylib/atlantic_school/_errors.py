@@ -75,6 +75,7 @@ STUDENT_ERRORS: dict[str, type[MinecraftError]] = {
     "queue_full": ServerBusyError,
     "signed_out": SignedOutError,
     "unavailable": ServerUnavailableError,
+    "no_plot": NotFoundError,
 }
 """Code -> the error the student gets."""
 

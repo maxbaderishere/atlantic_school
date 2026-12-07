@@ -74,6 +74,12 @@ class LoginThrottledError(TooManyRequestsError):
     code = "too_many_attempts"
 
 
+class NoPlotError(AppError):
+    """The user has no plot yet: they get one on their first join of the server; answered with 409."""
+
+    code = "no_plot"
+
+
 class PluginError(AppError):
     """Error talking to the Minecraft server through the plugin."""
 

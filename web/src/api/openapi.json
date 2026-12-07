@@ -851,6 +851,7 @@
                   "too_many_projects",
                   "project_changed",
                   "wrong_format",
+                  "no_plot",
                   "not_a_number",
                   "not_a_text",
                   "invalid_argument",

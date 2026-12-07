@@ -10,6 +10,7 @@ from app.schemas.commands.base import CommandResult
 from src.exceptions import (
     AppError,
     AuthenticationError,
+    NoPlotError,
     PluginActionError,
     PluginAuthError,
     PluginConnectionError,
@@ -125,6 +126,12 @@ async def _authentication(_: Request, exc: Exception) -> JSONResponse:
     )
 
 
+async def _no_plot(_: Request, exc: Exception) -> JSONResponse:
+    """Answer 409 when the user has no plot yet."""
+    assert isinstance(exc, NoPlotError)
+    return _error(status.HTTP_409_CONFLICT, exc.detail, {"code": exc.code})
+
+
 async def _user_exists(_: Request, exc: Exception) -> JSONResponse:
     """Answer 409 when a new user's login or nick is taken."""
     assert isinstance(exc, UserExistsError)
@@ -182,6 +189,7 @@ def register_exception_handlers(app: FastAPI) -> None:
     app.add_exception_handler(PluginConnectionError, _plugin_connection)
     app.add_exception_handler(PluginAuthError, _plugin_auth)
     app.add_exception_handler(AuthenticationError, _authentication)
+    app.add_exception_handler(NoPlotError, _no_plot)
     app.add_exception_handler(UserExistsError, _user_exists)
     app.add_exception_handler(TooManyRequestsError, _too_many_requests)
     app.add_exception_handler(ProjectError, _project)
