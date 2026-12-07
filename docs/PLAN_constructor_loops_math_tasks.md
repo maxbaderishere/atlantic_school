@@ -351,7 +351,7 @@
 - **Проверка:** команды выше; `npm test`; проверка `web/`
 - **Коммит:** `Test that item number 0 is explained at its block`
 
-### D7. «Преобразовать каждый элемент» (list comprehension)
+### D7. «Преобразовать каждый элемент» (list comprehension) ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** C1, D4
 - **Файлы:** `static/js/constructor/blocks/lists/map.js` (новый) и пара `.ts`, `static/js/constructor/blocks/index.js`, `web/src/core/constructor/blocks/index.ts`, `tests/js/constructor/run.test.js`, `web/tests/core/constructor/run.test.ts`
