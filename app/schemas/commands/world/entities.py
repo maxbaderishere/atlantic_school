@@ -60,7 +60,7 @@ class EntityFreeze(BaseWorldCommand):
 
 
 class EntityMoveTo(BaseWorldCommand):
-    """Send one of the caller's entities walking to a block; answers at once, no path is no_path."""
+    """Send one of the caller's entities walking to a block; answers at once, a refusal names why (too_far...)."""
 
     name: Literal["entity_move_to"]
     args: EntityMoveToArgs

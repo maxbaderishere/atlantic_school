@@ -132,8 +132,12 @@ class NotYourEntityError(MinecraftError):
 
 
 class NoPathError(MinecraftError):
-    """The entity cannot go there: it cannot walk, there is no way to the place, or it got stuck.
-    Codes: ``"no_path"``, ``"entity_stuck"``.
+    """The entity cannot go there; ``code`` says why, and what to change.
+
+    ``"too_far"``: walk in shorter steps; ``"target_blocked"``: a block stands there, aim above it;
+    ``"target_in_air"``: nothing to stand on, aim right above the ground; ``"no_path"``: walls, water
+    or a drop are in the way; ``"cannot_walk"``: this entity does not walk; ``"entity_frozen"``:
+    unfreeze it; ``"entity_stuck"``: something blocked it on the way.
     """
 
 

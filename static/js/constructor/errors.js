@@ -123,10 +123,58 @@ export const EXPLANATIONS = Object.freeze([
   },
   {
     id: "no_path",
-    when: (details) => byCode("no_path")(details) || byCode("entity_stuck")(details),
+    when: byCode("no_path"),
     text: {
-      ru: "Существо не может туда пройти: пути нет, или оно не умеет ходить, или застряло. Выбери другое место.",
-      "pt-br": "A criatura não consegue ir até lá: não há caminho, ela não anda ou ficou presa. Escolha outro lugar.",
+      ru: "Существу туда не пройти: дорогу закрывают стены, вода или обрыв, или обходить слишком далеко. Выбери другое место.",
+      "pt-br": "A criatura não consegue chegar lá: paredes, água ou um buraco bloqueiam o caminho, ou a volta é longa demais. Escolha outro lugar.",
+    },
+  },
+  {
+    id: "too_far",
+    when: byCode("too_far"),
+    text: {
+      ru: "Слишком далеко: за один раз существо уходит недалеко, обычно на 16 блоков. Веди его по шагам, через точки поближе.",
+      "pt-br": "Longe demais: de uma vez a criatura anda pouco, normalmente 16 blocos. Leve-a por etapas, passando por pontos mais perto.",
+    },
+  },
+  {
+    id: "target_blocked",
+    when: byCode("target_blocked"),
+    text: {
+      ru: "В этой точке стоит блок, внутри блока стоять нельзя. Поставь y на один больше, над блоком.",
+      "pt-br": "Nesse ponto há um bloco, e ninguém fica dentro de um bloco. Aumente o y em um, para ficar em cima dele.",
+    },
+  },
+  {
+    id: "target_in_air",
+    when: byCode("target_in_air"),
+    text: {
+      ru: "Эта точка в воздухе: там не на что встать. Выбери y прямо над землёй.",
+      "pt-br": "Esse ponto está no ar: não há onde pisar. Escolha um y logo acima do chão.",
+    },
+  },
+  {
+    id: "cannot_walk",
+    when: byCode("cannot_walk"),
+    text: {
+      ru: "Это существо не умеет ходить. Его можно только телепортировать.",
+      "pt-br": "Essa criatura não sabe andar. Ela só pode ser teletransportada.",
+    },
+  },
+  {
+    id: "entity_frozen",
+    when: byCode("entity_frozen"),
+    text: {
+      ru: "Существо заморожено и не может идти. Сначала разморозь его.",
+      "pt-br": "A criatura está congelada e não pode andar. Primeiro descongele.",
+    },
+  },
+  {
+    id: "entity_stuck",
+    when: byCode("entity_stuck"),
+    text: {
+      ru: "Существо застряло по дороге: что-то мешает пройти, блок или другое существо. Убери преграду или выбери другой путь.",
+      "pt-br": "A criatura ficou presa no caminho: algo atrapalha, um bloco ou outra criatura. Tire o obstáculo ou escolha outro caminho.",
     },
   },
   {

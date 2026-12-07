@@ -14,8 +14,9 @@ import org.bukkit.persistence.PersistentDataType;
 /**
  * {@code world.entity_status}: how the walk of one of the student's mobs is going. Answers
  * {@code {"movement": ...}}: {@code walking} while it follows a path; {@code arrived} once it stopped
- * near the target; {@code stuck} if it stopped elsewhere; {@code idle} if it has no target. Arrived and
- * stuck are reported once: the target is forgotten.
+ * near the target; {@code stuck} if it stopped elsewhere (the game's navigation gives up when something
+ * blocks the mob for a few seconds); {@code frozen} if it was frozen on the way; {@code idle} if it has no
+ * target. Arrived, stuck and frozen are reported once: the target is forgotten.
  */
 public final class EntityStatusAction implements Action {
     /** Longest horizontal distance from the target that still counts as arrived, in blocks. */
@@ -41,11 +42,18 @@ public final class EntityStatusAction implements Action {
     }
 
     private String movement(Entity entity) {
-        if (entity instanceof Mob mob && navigator.walking(mob)) {
-            return "walking";
-        }
         PersistentDataContainer data = entity.getPersistentDataContainer();
         String target = data.get(OwnedEntities.TARGET, PersistentDataType.STRING);
+        if (entity instanceof Mob mob) {
+            // A frozen mob keeps its path but never steps along it: without this it would walk forever
+            if (target != null && !mob.hasAI()) {
+                data.remove(OwnedEntities.TARGET);
+                return "frozen";
+            }
+            if (navigator.walking(mob)) {
+                return "walking";
+            }
+        }
         if (target == null) {
             return "idle";
         }

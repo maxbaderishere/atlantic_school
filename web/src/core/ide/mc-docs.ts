@@ -51,7 +51,10 @@ export const MC_DOCS: Readonly<Record<Locale, Record<string, NameDoc>>> = Object
       summary: "Это существо не твоё: кодом можно управлять только теми, кого создал твой код.",
     },
     EntityGoneError: { summary: "Существа больше нет: оно погибло, исчезло или слишком далеко от игроков." },
-    NoPathError: { summary: "Существо не может туда пройти: оно не ходит, пути нет или оно застряло." },
+    NoPathError: {
+      summary:
+        "Существо не может туда пройти. Почему — в code: too_far, target_blocked, target_in_air, no_path, entity_stuck, entity_frozen, cannot_walk.",
+    },
     OutOfWorldError: { summary: "Координаты за границей: выше или ниже мира или не на твоём участке." },
     NotFoundError: { summary: "Мир или игрок не найден: опечатка в названии мира или игрок вышел из игры." },
     ServerBusyError: { summary: "Слишком много команд сразу. Добавь mc.wait() в цикл." },
@@ -307,7 +310,8 @@ export const MC_DOCS: Readonly<Record<Locale, Record<string, NameDoc>>> = Object
       summary: "A criatura não existe mais: morreu, sumiu ou está longe demais dos jogadores.",
     },
     NoPathError: {
-      summary: "A criatura não consegue ir até lá: ela não anda, não há caminho ou ficou presa.",
+      summary:
+        "A criatura não consegue ir até lá. O motivo está em code: too_far, target_blocked, target_in_air, no_path, entity_stuck, entity_frozen, cannot_walk.",
     },
     OutOfWorldError: {
       summary: "Coordenadas fora do limite: acima ou abaixo do mundo, ou fora do seu terreno.",

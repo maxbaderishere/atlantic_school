@@ -40,8 +40,18 @@ public enum ErrorCode {
     NOT_YOUR_ENTITY,
     /** The entity died, was removed or is not loaded any more. */
     ENTITY_GONE,
-    /** The entity cannot walk, or there is no path to the target. */
+    /** No way to the target: walls, water or a drop are in the way, or the way around is too long. */
     NO_PATH,
+    /** The entity is not a mob that walks, for example an armor stand. */
+    CANNOT_WALK,
+    /** The entity is frozen ({@code entity_freeze}), so it cannot walk. */
+    ENTITY_FROZEN,
+    /** The target is farther than the entity's follow range: it can walk there only in shorter steps. */
+    TOO_FAR,
+    /** The target block is solid: the entity cannot stand inside it. */
+    TARGET_BLOCKED,
+    /** Nothing to stand on at the target: it is in the air. */
+    TARGET_IN_AIR,
     /** The user already has {@code max-queue-size} requests waiting or running. */
     QUEUE_FULL,
     /** The plugin failed; details are in the server log. */

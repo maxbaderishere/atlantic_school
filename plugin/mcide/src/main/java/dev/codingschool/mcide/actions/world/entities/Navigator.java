@@ -25,4 +25,12 @@ public interface Navigator {
      * @return true while the mob has a path to follow
      */
     boolean walking(Mob mob);
+
+    /**
+     * Tells how far the mob can find a way at a time: the path finder gives up on longer ways.
+     *
+     * @param mob the mob to ask about
+     * @return the longest way, in blocks
+     */
+    double range(Mob mob);
 }

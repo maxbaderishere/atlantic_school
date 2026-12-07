@@ -63,7 +63,7 @@
   },
   "world.entity_move_to": {
     "summary": "world.entity_move_to: отправить своё существо к блоку",
-    "description": "Существо идёт к центру блока, ответ приходит сразу. Пути нет или существо не ходит — no_path.",
+    "description": "Существо идёт к центру блока, ответ приходит сразу. Отказы с причиной: too_far, target_blocked, target_in_air, no_path, cannot_walk, entity_frozen.",
     "value": {"type": "world", "name": "entity_move_to", "args": {"uuid": "0b4e7d1c-3f2a-4c5e-9a8b-1d2e3f4a5b6c", "x": 4, "y": -60, "z": 4}}
   },
   "world.entity_status": {

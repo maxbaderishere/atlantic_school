@@ -51,7 +51,7 @@ def _called_names(function: ast.FunctionDef) -> set[str]:
 
 
 def test_wrappers_are_public() -> None:
-    """A wrapper is public; a private module function (``_movement``) is fine if a public one calls it."""
+    """A wrapper is public; a private module function (``_still_walking``) is fine if a public one calls it."""
     for command, wrapper in wrapped_commands().items():
         module, name = wrapper.rsplit(".", 1)
         owner = None

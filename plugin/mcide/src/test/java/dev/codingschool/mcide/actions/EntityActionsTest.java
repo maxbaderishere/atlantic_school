@@ -34,6 +34,7 @@ import java.util.UUID;
 import net.kyori.adventure.text.Component;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
+import org.bukkit.Material;
 import org.bukkit.World;
 import org.bukkit.entity.ArmorStand;
 import org.bukkit.entity.Entity;
@@ -297,6 +298,11 @@ class EntityActionsTest {
         public boolean walking(Mob mob) {
             return walking;
         }
+
+        @Override
+        public double range(Mob mob) {
+            return 16;
+        }
     }
 
     private static String target(Entity entity) {
@@ -323,21 +329,65 @@ class EntityActionsTest {
         assertEquals("5.5,64.0,-2.5", target(pig));
     }
 
+    /** Puts {@code feet} at (x, 64, z) and {@code ground} under it. */
+    private static void place(int x, int z, Material feet, Material ground) {
+        World world = Bukkit.getWorld("world");
+        world.getBlockAt(x, 64, z).setType(feet);
+        world.getBlockAt(x, 63, z).setType(ground);
+    }
+
+    /** Sends the pig to (x, 64, z) with a navigator that finds no way, and answers the error code. */
+    private static ErrorCode unreachable(Entity pig, int x, int z) {
+        FakeNavigator navigator = new FakeNavigator();
+        navigator.reachable = false;
+        String args = ", \"x\": " + x + ", \"y\": 64, \"z\": " + z;
+        return assertThrows(ActionException.class,
+                () -> run(new EntityMoveToAction(navigator), owned(withUuid(pig, args), "7"))).code();
+    }
+
     @Test
     void moveToWithoutAWayIsNoPathAndRemembersNothing() throws ActionException {
         Entity pig = spawnAs("7");
-        FakeNavigator navigator = new FakeNavigator();
-        navigator.reachable = false;
+        place(5, 5, Material.AIR, Material.STONE);
 
-        ActionException error = assertThrows(ActionException.class, () -> run(new EntityMoveToAction(navigator),
-                owned(withUuid(pig, ", \"x\": 5, \"y\": 64, \"z\": 5"), "7")));
-
-        assertEquals(ErrorCode.NO_PATH, error.code());
+        assertEquals(ErrorCode.NO_PATH, unreachable(pig, 5, 5));
         assertNull(target(pig));
     }
 
     @Test
-    void moveToAnEntityThatCannotWalkIsNoPath() throws ActionException {
+    void moveToInsideABlockIsTargetBlocked() throws ActionException {
+        Entity pig = spawnAs("7");
+        place(5, 5, Material.STONE, Material.STONE);
+
+        assertEquals(ErrorCode.TARGET_BLOCKED, unreachable(pig, 5, 5));
+    }
+
+    @Test
+    void moveToThinAirIsTargetInAir() throws ActionException {
+        Entity pig = spawnAs("7");
+        place(5, 5, Material.AIR, Material.AIR);
+
+        assertEquals(ErrorCode.TARGET_IN_AIR, unreachable(pig, 5, 5));
+    }
+
+    @Test
+    void moveIntoWaterIsNotTargetInAir() throws ActionException {
+        Entity pig = spawnAs("7");
+        place(5, 5, Material.WATER, Material.WATER);
+
+        assertEquals(ErrorCode.NO_PATH, unreachable(pig, 5, 5));
+    }
+
+    @Test
+    void moveToBeyondTheFollowRangeIsTooFar() throws ActionException {
+        Entity pig = spawnAs("7");
+        place(200, 0, Material.AIR, Material.STONE);
+
+        assertEquals(ErrorCode.TOO_FAR, unreachable(pig, 200, 0));
+    }
+
+    @Test
+    void moveToAnEntityThatCannotWalkIsCannotWalk() throws ActionException {
         ArmorStand stand = Bukkit.getWorld("world").spawn(new Location(Bukkit.getWorld("world"), 0, 64, 0),
                 ArmorStand.class);
         stand.getPersistentDataContainer().set(OwnedEntities.OWNER, PersistentDataType.STRING, "7");
@@ -346,8 +396,33 @@ class EntityActionsTest {
         ActionException error = assertThrows(ActionException.class, () -> run(new EntityMoveToAction(navigator),
                 owned(withUuid(stand, ", \"x\": 5, \"y\": 64, \"z\": 5"), "7")));
 
-        assertEquals(ErrorCode.NO_PATH, error.code());
+        assertEquals(ErrorCode.CANNOT_WALK, error.code());
         assertTrue(navigator.targets.isEmpty());
+    }
+
+    @Test
+    void moveToAFrozenEntityIsEntityFrozen() throws ActionException {
+        Entity pig = spawnAs("7");
+        ((LivingEntity) pig).setAI(false);
+        FakeNavigator navigator = new FakeNavigator();
+
+        ActionException error = assertThrows(ActionException.class, () -> run(new EntityMoveToAction(navigator),
+                owned(withUuid(pig, ", \"x\": 5, \"y\": 64, \"z\": 5"), "7")));
+
+        assertEquals(ErrorCode.ENTITY_FROZEN, error.code());
+        assertTrue(navigator.targets.isEmpty());
+    }
+
+    @Test
+    void statusIsFrozenWhenFrozenOnTheWayAndForgetsTheTarget() throws ActionException {
+        Entity pig = spawnAs("7");
+        FakeNavigator navigator = new FakeNavigator();
+        run(new EntityMoveToAction(navigator), owned(withUuid(pig, ", \"x\": 5, \"y\": 64, \"z\": 5"), "7"));
+        ((LivingEntity) pig).setAI(false);
+        navigator.walking = true;
+
+        assertEquals("frozen", movement(pig, navigator));
+        assertNull(target(pig));
     }
 
     @Test

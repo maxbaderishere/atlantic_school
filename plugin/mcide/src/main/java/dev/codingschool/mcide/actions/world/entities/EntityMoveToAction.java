@@ -18,6 +18,9 @@ import org.bukkit.persistence.PersistentDataType;
  * {@code world.entity_move_to}: sends one of the student's mobs walking to the centre of a block and
  * answers at once. The target is kept in the mob's persistent data so that {@code world.entity_status}
  * can tell later whether it arrived.
+ * <p>Refusals: {@code cannot_walk} (not a mob), {@code entity_frozen}, and when the path finder finds
+ * no way, the reason from {@link WalkProblems}: {@code target_blocked}, {@code target_in_air},
+ * {@code too_far} or {@code no_path}.
  */
 public final class EntityMoveToAction implements Action {
     private final Navigator navigator;
@@ -34,12 +37,15 @@ public final class EntityMoveToAction implements Action {
         World world = entity.getWorld();
         Heights.check(world, pos.y());
         if (!(entity instanceof Mob mob)) {
-            throw new ActionException(ErrorCode.NO_PATH, "This entity cannot walk");
+            throw new ActionException(ErrorCode.CANNOT_WALK, "This entity cannot walk");
+        }
+        if (!mob.hasAI()) {
+            throw new ActionException(ErrorCode.ENTITY_FROZEN, "The entity is frozen: unfreeze it first");
         }
         Location target = new Location(world, pos.x() + 0.5, pos.y(), pos.z() + 0.5);
         return Task.instant(() -> {
             if (!navigator.start(mob, target)) {
-                throw new ActionException(ErrorCode.NO_PATH, "There is no way to that place");
+                throw WalkProblems.explain(mob, target, navigator.range(mob));
             }
             mob.getPersistentDataContainer().set(OwnedEntities.TARGET, PersistentDataType.STRING,
                     target.getX() + "," + target.getY() + "," + target.getZ());

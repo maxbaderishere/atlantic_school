@@ -157,12 +157,12 @@ def test_walk_to_waits_without_holding_up_other_scripts(
         def move_to(self, x: float, y: float, z: float, wait: bool = False) -> None:
             log.append((f"move_to {x} {y} {z} wait={wait}", clock.now))
 
-    def fake_movement(entity: object) -> str:
+    def fake_still_walking(entity: object) -> bool:
         movement = next(movements)
         log.append((movement, clock.now))
-        return movement
+        return movement == "walking"
 
-    monkeypatch.setattr(scripts, "_movement", fake_movement)
+    monkeypatch.setattr(scripts, "_still_walking", fake_still_walking)
 
     def walker() -> scripts.Script:  # type: ignore[name-defined]
         yield from scripts.walk_to(FakeEntity(), 1, 2, 3)  # type: ignore[arg-type]
@@ -186,16 +186,20 @@ def test_walk_to_waits_without_holding_up_other_scripts(
     ]
 
 
-def test_walk_to_raises_when_the_entity_gets_stuck(
-    scripts: types.ModuleType, monkeypatch: pytest.MonkeyPatch
+@pytest.mark.parametrize(("movement", "code"), [("stuck", "entity_stuck"), ("frozen", "entity_frozen")])
+def test_walk_to_raises_when_the_entity_stops_on_the_way(
+    scripts: types.ModuleType, monkeypatch: pytest.MonkeyPatch, movement: str, code: str
 ) -> None:
     from atlantic_school.errors import NoPathError
 
     class FakeEntity:
+        uuid = "00000000-0000-0000-0000-000000000001"
+
         def move_to(self, x: float, y: float, z: float, wait: bool = False) -> None:
             pass
 
-    monkeypatch.setattr(scripts, "_movement", lambda entity: "stuck")
+    monkeypatch.setattr(sys.modules["atlantic_school.world.entities"], "execute",
+                        lambda kind, name, args: {"movement": movement})
 
     def walker() -> scripts.Script:  # type: ignore[name-defined]
         yield from scripts.walk_to(FakeEntity(), 0, 0, 0)  # type: ignore[arg-type]
@@ -203,7 +207,7 @@ def test_walk_to_raises_when_the_entity_gets_stuck(
     with pytest.raises(NoPathError) as error:
         scripts.run_scripts([walker])
 
-    assert error.value.code == "entity_stuck"
+    assert error.value.code == code
 
 
 def test_an_error_in_one_script_stops_them_all(scripts: types.ModuleType) -> None:

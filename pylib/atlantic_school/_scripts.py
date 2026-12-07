@@ -14,9 +14,8 @@ import time
 from collections.abc import Callable, Generator, Iterable
 
 from atlantic_school._checks import number
-from atlantic_school.errors import NoPathError
 from atlantic_school.utils import wait
-from atlantic_school.world.entities import Entity, _movement
+from atlantic_school.world.entities import Entity, _still_walking
 
 __all__: list[str] = []
 
@@ -63,16 +62,13 @@ def walk_to(entity: Entity, x: object, y: object, z: object) -> Script:
         The same values as ``pause``, until the entity has arrived.
 
     Raises:
-        NoPathError: The entity cannot walk, there is no way to the place (code ``"no_path"``),
-            or it got stuck on the way (code ``"entity_stuck"``).
+        NoPathError: The entity cannot go there, the code says why (see ``Entity.move_to``),
+            or it stopped on the way (codes ``"entity_stuck"``, ``"entity_frozen"``).
     """
     entity.move_to(x, y, z)  # type: ignore[arg-type]
     while True:
         yield from pause(_WALK_POLL_SECONDS)
-        movement = _movement(entity)
-        if movement == "stuck":
-            raise NoPathError("The entity got stuck on the way", code="entity_stuck", field=None)
-        if movement != "walking":
+        if not _still_walking(entity):
             return
 
 

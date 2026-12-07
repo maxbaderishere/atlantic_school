@@ -32,6 +32,11 @@ PluginErrorCode = Literal[
     "not_your_entity",
     "entity_gone",
     "no_path",
+    "cannot_walk",
+    "entity_frozen",
+    "too_far",
+    "target_blocked",
+    "target_in_air",
     "queue_full",
     "internal_error",
 ]

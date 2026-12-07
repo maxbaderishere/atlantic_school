@@ -34,14 +34,15 @@ test("a server code wins over the exception type", () => {
   assert.match(explainError(details({ code: "out_of_world" }), "pt-br"), /−64 a 319/);
 });
 
-test("entity errors have their own explanations, and a stuck entity is explained like no path", () => {
+test("entity errors have their own explanations, one per reason a walk fails", () => {
   const explain = (code) => explainError(details({ code }), "ru");
 
-  for (const code of ["not_your_entity", "entity_gone", "no_path", "entity_stuck"]) {
+  const walk = ["no_path", "entity_stuck", "too_far", "target_blocked", "target_in_air", "cannot_walk", "entity_frozen"];
+  for (const code of ["not_your_entity", "entity_gone", ...walk]) {
     assert.notEqual(explain(code), explainError(details({ code: null }), "ru"), `${code}: fallback text`);
   }
-  assert.equal(explain("entity_stuck"), explain("no_path"));
-  assert.match(explain("entity_stuck"), /^Существо не может туда пройти/);
+  assert.equal(new Set(walk.map(explain)).size, walk.length, "each reason has its own text");
+  assert.match(explain("target_blocked"), /y на один больше/);
 });
 
 test("Python exceptions by type", () => {

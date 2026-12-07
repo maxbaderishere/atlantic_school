@@ -473,14 +473,25 @@ def test_an_entity_that_stops_being_tracked_ends_the_wait(mc: types.ModuleType) 
     assert mc.waits == [500]
 
 
-def test_a_stuck_entity_raises_no_path_error(mc: types.ModuleType) -> None:
-    FakeXhr.script = [("/api/execute", 200, ok({}), {}), status("stuck")]
+@pytest.mark.parametrize(("movement", "code"), [("stuck", "entity_stuck"), ("frozen", "entity_frozen")])
+def test_an_entity_stopped_on_the_way_raises_no_path_error(mc: types.ModuleType, movement: str, code: str) -> None:
+    FakeXhr.script = [("/api/execute", 200, ok({}), {}), status(movement)]
 
     with pytest.raises(mc.errors.NoPathError) as error:
         mc.Entity(UUID).move_to(5, 64, 5, wait=True)
 
-    assert error.value.code == "entity_stuck"
+    assert error.value.code == code
     assert error.value.field is None
+
+
+@pytest.mark.parametrize("code", ["too_far", "target_blocked", "target_in_air", "cannot_walk", "entity_frozen"])
+def test_each_reason_a_walk_is_refused_is_a_no_path_error_with_its_code(mc: types.ModuleType, code: str) -> None:
+    FakeXhr.script = [("/api/execute", 400, {"ok": False, "error": "Cannot go", "data": {"code": code}}, {})]
+
+    with pytest.raises(mc.errors.NoPathError) as error:
+        mc.Entity(UUID).move_to(5, 64, 5)
+
+    assert error.value.code == code
 
 
 def test_no_path_from_the_server_is_a_no_path_error(mc: types.ModuleType) -> None:

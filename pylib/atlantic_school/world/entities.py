@@ -18,16 +18,26 @@ __all__: list[str] = ["Entity", "entities_near", "spawn_entity"]
 _POLL_SECONDS = 0.5
 
 
-def _movement(entity: "Entity") -> str:
-    """Ask how the walk of an entity is going.
+def _still_walking(entity: "Entity") -> bool:
+    """Tell whether a walk the entity was sent on goes on, and fail if it ended short of the target.
 
     Args:
-        entity: The entity to ask about.
+        entity: The entity that walks.
 
     Returns:
-        ``"idle"``, ``"walking"``, ``"arrived"`` or ``"stuck"``; the last two are reported once.
+        True while the entity walks, False once it arrived or has no target.
+
+    Raises:
+        NoPathError: It stopped on the way: something blocked it (code ``"entity_stuck"``) or it was
+            frozen (code ``"entity_frozen"``).
     """
-    return str(execute("world", "entity_status", {"uuid": entity.uuid})["movement"])
+    # "idle", "walking", "arrived", "stuck" or "frozen"; the last three are reported once
+    movement = execute("world", "entity_status", {"uuid": entity.uuid})["movement"]
+    if movement == "stuck":
+        raise NoPathError("The entity got stuck on the way: something blocks it", code="entity_stuck", field=None)
+    if movement == "frozen":
+        raise NoPathError("The entity was frozen on the way", code="entity_frozen", field=None)
+    return movement == "walking"
 
 
 # eq=False keeps str's == and hash, so an Entity still equals its UUID and works as a dict key
@@ -105,7 +115,10 @@ class Entity(str, Model):
             wait: ``True`` to wait until the entity has arrived.
 
         Raises:
-            NoPathError: The entity cannot walk, there is no way to the place, or it got stuck on the way.
+            NoPathError: The entity cannot go there; ``code`` says why: ``"too_far"`` (walk in shorter
+                steps), ``"target_blocked"`` (a block at the place), ``"target_in_air"`` (nothing to
+                stand on), ``"no_path"`` (no way), ``"cannot_walk"``, ``"entity_frozen"``,
+                ``"entity_stuck"`` (blocked on the way).
         """
         args: dict[str, int | str] = {
             "uuid": self.uuid,
@@ -117,10 +130,7 @@ class Entity(str, Model):
         execute("world", "entity_move_to", args)
         while wait_until_there:
             _wait(_POLL_SECONDS)
-            movement = _movement(self)
-            if movement == "stuck":
-                raise NoPathError("The entity got stuck on the way", code="entity_stuck", field=None)
-            if movement != "walking":
+            if not _still_walking(self):
                 return
 
     def remove(self) -> None:

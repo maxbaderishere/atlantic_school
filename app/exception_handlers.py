@@ -44,6 +44,11 @@ _CLIENT_ERROR_STATUS = {
     "not_your_entity": status.HTTP_403_FORBIDDEN,
     "entity_gone": status.HTTP_404_NOT_FOUND,
     "no_path": status.HTTP_400_BAD_REQUEST,
+    "cannot_walk": status.HTTP_400_BAD_REQUEST,
+    "entity_frozen": status.HTTP_400_BAD_REQUEST,
+    "too_far": status.HTTP_400_BAD_REQUEST,
+    "target_blocked": status.HTTP_400_BAD_REQUEST,
+    "target_in_air": status.HTTP_400_BAD_REQUEST,
 }
 
 
