@@ -813,6 +813,7 @@
 - **Открыто для детализации:** имена команд открыть/закрыть.
 - **Зависит от:** D
 ## Группа Z. Закрытие (оркестратор)
+- хвосты аудита D (`docs/audits/plots-D.md`): строки длиннее 120 в `McIdePlugin.java` и `Request.java`, `<p>` в Javadoc `McIdePlugin`, порядок импорта в `InspectorTest`, комментарий в `FakePlots` (числа скопированы с `PlotGrid`, вытеснения нет); по решению Максима — проверка, что клетка плота в мире `plots` (находка 5). Коммит `e74165b` (`from_env()` в настройках) — работа Максима вне темы.
 - хвосты аудита C-fix (`docs/audits/plots-C.md`, находки 7–8): `McClient.close` — сначала закрыть `ws` и дождаться чтения, потом отменить обработчики; в `test_parallel_joins_all_get_plots` проверить, что все вызовы — `plot.assign`;
 - аудит групп и итоговый (`docs/audits/plots-<группа>.md`, `plots-final.md`);
 - статусы: `docs/PLAN.md` (2.3, 2.4, фазы 3–4, шаг 5), `docs/PLAN_plots.md`, R4 в `docs/PLAN_mcide_refactor.md`;
