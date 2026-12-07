@@ -34,12 +34,12 @@ export default defineBlock({
           inputs: {
             BLOCK: plug({ type: "mc_material_id", fields: { ID: " red_bed " } }),
             X: shadowNumber(0),
-            Y: shadowNumber(64),
+            Y: shadowNumber(0),
             Z: shadowNumber(0),
           },
         },
       ],
-      python: 'place(0, 64, 0, "red_bed")\nyield\n',
+      python: 'place(0, 0, 0, "red_bed")\nyield\n',
     },
   ],
 });

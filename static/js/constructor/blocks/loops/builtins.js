@@ -50,13 +50,13 @@ export default [
             inputs: {
               BLOCK: { shadow: { type: "mc_material", fields: { MATERIAL: "stone" } } },
               X: plug({ type: "variables_get", fields: { VAR: { name: "i" } } }),
-              Y: shadowNumber(64),
+              Y: shadowNumber(0),
               Z: shadowNumber(0),
             },
           }),
         },
       }],
-      python: 'for i in range(5):\n    yield\n    place(i, 64, 0, "stone")\n    yield\n',
+      python: 'for i in range(5):\n    yield\n    place(i, 0, 0, "stone")\n    yield\n',
     }],
   }),
 ];

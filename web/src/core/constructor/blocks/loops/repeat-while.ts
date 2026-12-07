@@ -44,7 +44,7 @@ ${g.loopBody(block, "DO")}`,
               inputs: {
                 A: plug({
                   type: "mc_get_block",
-                  inputs: { X: shadowNumber(0), Y: shadowNumber(64), Z: shadowNumber(0) },
+                  inputs: { X: shadowNumber(0), Y: shadowNumber(0), Z: shadowNumber(0) },
                 }),
                 B: shadowMaterial("air"),
               },
@@ -53,7 +53,7 @@ ${g.loopBody(block, "DO")}`,
           },
         },
       ],
-      python: 'while get_block(0, 64, 0) == "air":\n    yield\n    yield from pause(1)\n',
+      python: 'while get_block(0, 0, 0) == "air":\n    yield\n    yield from pause(1)\n',
     },
   ],
 });

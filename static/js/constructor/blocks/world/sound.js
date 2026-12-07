@@ -34,9 +34,9 @@ export default defineBlock({
     {
       blocks: [{
         type: "mc_play_sound",
-        inputs: { SOUND: shadowSound("entity.cow.ambient"), PITCH: shadowNumber(1), X: shadowNumber(0), Y: shadowNumber(64), Z: shadowNumber(0) },
+        inputs: { SOUND: shadowSound("entity.cow.ambient"), PITCH: shadowNumber(1), X: shadowNumber(0), Y: shadowNumber(0), Z: shadowNumber(0) },
       }],
-      python: 'play_sound(0, 64, 0, "entity.cow.ambient", pitch=1)\nyield\n',
+      python: 'play_sound(0, 0, 0, "entity.cow.ambient", pitch=1)\nyield\n',
     },
   ],
 });

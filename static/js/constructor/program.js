@@ -9,7 +9,7 @@
 //
 //     def script():
 //         global счёт
-//         place(0, 64, 0, "stone")
+//         place(0, 0, 0, "stone")
 //         yield                      # after each block that calls `mc` (registry.js)
 //         while True:
 //             yield                  # at the start of each pass of a loop (INFINITE_LOOP_TRAP)

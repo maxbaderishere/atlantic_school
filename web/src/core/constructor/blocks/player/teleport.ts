@@ -24,7 +24,7 @@ export default defineBlock({
     const z = g.value(block, "Z");
     return `teleport(${x}, ${y}, ${z})\n`;
   },
-  toolbox: { inputs: { X: shadowNumber(0), Y: shadowNumber(70), Z: shadowNumber(0) } },
+  toolbox: { inputs: { X: shadowNumber(0), Y: shadowNumber(0), Z: shadowNumber(0) } },
   messages: {
     ru: { MC_TELEPORT: "телепортироваться в x %1 y %2 z %3" },
     "pt-br": { MC_TELEPORT: "teletransportar para x %1 y %2 z %3" },
@@ -42,9 +42,9 @@ export default defineBlock({
   examples: [
     {
       blocks: [
-        { type: "mc_teleport", inputs: { X: shadowNumber(5), Y: shadowNumber(80), Z: shadowNumber(-5) } },
+        { type: "mc_teleport", inputs: { X: shadowNumber(5), Y: shadowNumber(10), Z: shadowNumber(-5) } },
       ],
-      python: "teleport(5, 80, -5)\nyield\n",
+      python: "teleport(5, 10, -5)\nyield\n",
     },
   ],
 });

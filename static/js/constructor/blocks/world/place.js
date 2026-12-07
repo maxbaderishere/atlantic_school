@@ -26,7 +26,7 @@ export default defineBlock({
     return `place(${x}, ${y}, ${z}, ${g.text(block, "BLOCK")})\n`;
   },
   toolbox: {
-    inputs: { BLOCK: shadowMaterial("stone"), X: shadowNumber(0), Y: shadowNumber(64), Z: shadowNumber(0) },
+    inputs: { BLOCK: shadowMaterial("stone"), X: shadowNumber(0), Y: shadowNumber(0), Z: shadowNumber(0) },
   },
   messages: {
     ru: { MC_PLACE: "поставить %1 в x %2 y %3 z %4" },
@@ -46,9 +46,9 @@ export default defineBlock({
     {
       blocks: [{
         type: "mc_place",
-        inputs: { BLOCK: shadowMaterial("oak_planks"), X: shadowNumber(10), Y: shadowNumber(64), Z: shadowNumber(-3) },
+        inputs: { BLOCK: shadowMaterial("oak_planks"), X: shadowNumber(10), Y: shadowNumber(0), Z: shadowNumber(-3) },
       }],
-      python: 'place(10, 64, -3, "oak_planks")\nyield\n',
+      python: 'place(10, 0, -3, "oak_planks")\nyield\n',
     },
     {
       // Division gives a fraction: place() rounds it down itself
@@ -60,11 +60,11 @@ export default defineBlock({
             type: "mc_math_divide",
             inputs: { A: shadowNumber(7), B: shadowNumber(2) },
           }),
-          Y: shadowNumber(64),
+          Y: shadowNumber(0),
           Z: shadowNumber(0),
         },
       }],
-      python: 'place(7 / 2, 64, 0, "glass")\nyield\n',
+      python: 'place(7 / 2, 0, 0, "glass")\nyield\n',
     },
   ],
 });

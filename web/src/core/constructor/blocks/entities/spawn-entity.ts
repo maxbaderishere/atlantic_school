@@ -32,7 +32,7 @@ export default defineBlock({
     return `${g.variable(block, "VAR")} = spawn_entity(${x}, ${y}, ${z}, ${entity})\n`;
   },
   toolbox: {
-    inputs: { ENTITY: shadowEntity("pig"), X: shadowNumber(0), Y: shadowNumber(70), Z: shadowNumber(0) },
+    inputs: { ENTITY: shadowEntity("pig"), X: shadowNumber(0), Y: shadowNumber(0), Z: shadowNumber(0) },
   },
   messages: {
     ru: { MC_SPAWN_ENTITY: "создать %1 в x %2 y %3 z %4 и запомнить в %5" },
@@ -60,12 +60,12 @@ export default defineBlock({
           inputs: {
             ENTITY: shadowEntity("pig"),
             X: shadowNumber(5),
-            Y: shadowNumber(65),
+            Y: shadowNumber(0),
             Z: shadowNumber(-3),
           },
         },
       ],
-      python: 'существо = spawn_entity(5, 65, -3, "pig")\nyield\n',
+      python: 'существо = spawn_entity(5, 0, -3, "pig")\nyield\n',
     },
   ],
 });

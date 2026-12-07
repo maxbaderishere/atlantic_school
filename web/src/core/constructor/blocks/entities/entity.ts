@@ -49,12 +49,12 @@ export default defineBlock({
           inputs: {
             ENTITY: shadowEntity("cow"),
             X: shadowNumber(0),
-            Y: shadowNumber(64),
+            Y: shadowNumber(0),
             Z: shadowNumber(0),
           },
         },
       ],
-      python: 'существо = spawn_entity(0, 64, 0, "cow")\nyield\n',
+      python: 'существо = spawn_entity(0, 0, 0, "cow")\nyield\n',
     },
   ],
 });

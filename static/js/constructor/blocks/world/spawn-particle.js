@@ -30,7 +30,7 @@ export default defineBlock({
     return `spawn_particle(${x}, ${y}, ${z}, ${particle}, ${count})\n`;
   },
   toolbox: {
-    inputs: { PARTICLE: shadowParticle("heart"), COUNT: shadowNumber(10), X: shadowNumber(0), Y: shadowNumber(70), Z: shadowNumber(0) },
+    inputs: { PARTICLE: shadowParticle("heart"), COUNT: shadowNumber(10), X: shadowNumber(0), Y: shadowNumber(1), Z: shadowNumber(0) },
   },
   messages: {
     ru: { MC_SPAWN_PARTICLE: "частицы %1 ×%2 в x %3 y %4 z %5" },
@@ -50,9 +50,9 @@ export default defineBlock({
     {
       blocks: [{
         type: "mc_spawn_particle",
-        inputs: { PARTICLE: shadowParticle("heart"), COUNT: shadowNumber(20), X: shadowNumber(1), Y: shadowNumber(65), Z: shadowNumber(-3) },
+        inputs: { PARTICLE: shadowParticle("heart"), COUNT: shadowNumber(20), X: shadowNumber(1), Y: shadowNumber(1), Z: shadowNumber(-3) },
       }],
-      python: 'spawn_particle(1, 65, -3, "heart", 20)\nyield\n',
+      python: 'spawn_particle(1, 1, -3, "heart", 20)\nyield\n',
     },
   ],
 });

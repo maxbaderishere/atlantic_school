@@ -34,9 +34,9 @@ export default defineBlock({
     {
       blocks: [{
         type: "mc_spawn_entity",
-        inputs: { ENTITY: shadowEntity("cow"), X: shadowNumber(0), Y: shadowNumber(64), Z: shadowNumber(0) },
+        inputs: { ENTITY: shadowEntity("cow"), X: shadowNumber(0), Y: shadowNumber(0), Z: shadowNumber(0) },
       }],
-      python: 'существо = spawn_entity(0, 64, 0, "cow")\nyield\n',
+      python: 'существо = spawn_entity(0, 0, 0, "cow")\nyield\n',
     },
   ],
 });

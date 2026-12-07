@@ -41,7 +41,7 @@ ${g.loopBody(block, "DO")}`,
             BOOL: plug({
               type: "mc_logic_eq",
               inputs: {
-                A: plug({ type: "mc_get_block", inputs: { X: shadowNumber(0), Y: shadowNumber(64), Z: shadowNumber(0) } }),
+                A: plug({ type: "mc_get_block", inputs: { X: shadowNumber(0), Y: shadowNumber(0), Z: shadowNumber(0) } }),
                 B: { shadow: { type: "mc_material", fields: { MATERIAL: "air" } } },
               },
             }),
@@ -49,7 +49,7 @@ ${g.loopBody(block, "DO")}`,
           },
         },
       ],
-      python: 'while not get_block(0, 64, 0) == "air":\n    yield\n    yield from pause(1)\n',
+      python: 'while not get_block(0, 0, 0) == "air":\n    yield\n    yield from pause(1)\n',
     },
   ],
 });

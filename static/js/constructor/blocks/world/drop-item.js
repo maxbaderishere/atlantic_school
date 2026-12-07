@@ -30,7 +30,7 @@ export default defineBlock({
     return `drop_item(${x}, ${y}, ${z}, ${item}, ${count})\n`;
   },
   toolbox: {
-    inputs: { COUNT: shadowNumber(1), ITEM: shadowItem("apple"), X: shadowNumber(0), Y: shadowNumber(70), Z: shadowNumber(0) },
+    inputs: { COUNT: shadowNumber(1), ITEM: shadowItem("apple"), X: shadowNumber(0), Y: shadowNumber(1), Z: shadowNumber(0) },
   },
   messages: {
     ru: { MC_DROP_ITEM: "выбросить %1 шт. %2 в x %3 y %4 z %5" },
@@ -52,9 +52,9 @@ export default defineBlock({
     {
       blocks: [{
         type: "mc_drop_item",
-        inputs: { COUNT: shadowNumber(3), ITEM: shadowItem("cookie"), X: shadowNumber(1), Y: shadowNumber(64), Z: shadowNumber(-2) },
+        inputs: { COUNT: shadowNumber(3), ITEM: shadowItem("cookie"), X: shadowNumber(1), Y: shadowNumber(0), Z: shadowNumber(-2) },
       }],
-      python: 'drop_item(1, 64, -2, "cookie", 3)\nyield\n',
+      python: 'drop_item(1, 0, -2, "cookie", 3)\nyield\n',
     },
   ],
 });

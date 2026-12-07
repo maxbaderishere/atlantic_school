@@ -26,7 +26,7 @@ export default defineBlock({
     const z = g.value(block, "Z");
     return `yield from walk_to(${entity}, ${x}, ${y}, ${z})\n`;
   },
-  toolbox: { inputs: { X: shadowNumber(0), Y: shadowNumber(65), Z: shadowNumber(0) } },
+  toolbox: { inputs: { X: shadowNumber(0), Y: shadowNumber(0), Z: shadowNumber(0) } },
   messages: {
     ru: { MC_ENTITY_WALK_TO: "%1 иди к x %2 y %3 z %4 и жди" },
     "pt-br": { MC_ENTITY_WALK_TO: "%1 ir para x %2 y %3 z %4 e esperar" },
@@ -47,10 +47,10 @@ export default defineBlock({
         type: "mc_entity_walk_to",
         inputs: {
           ENTITY: plug({ type: "variables_get", fields: { VAR: { name: "мобик" } } }),
-          X: shadowNumber(5), Y: shadowNumber(65), Z: shadowNumber(-3),
+          X: shadowNumber(5), Y: shadowNumber(0), Z: shadowNumber(-3),
         },
       }],
-      python: "yield from walk_to(мобик, 5, 65, -3)\nyield\n",
+      python: "yield from walk_to(мобик, 5, 0, -3)\nyield\n",
     },
   ],
 });

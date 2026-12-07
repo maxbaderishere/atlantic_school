@@ -101,7 +101,7 @@ export default defineBlock({
     return `spawn_entity(${x}, ${y}, ${z}, ${g.text(block, "ENTITY")})\n`;
   },
   toolbox: {
-    inputs: { ENTITY: shadowText("pig"), X: shadowNumber(0), Y: shadowNumber(64), Z: shadowNumber(0) },
+    inputs: { ENTITY: shadowText("pig"), X: shadowNumber(0), Y: shadowNumber(0), Z: shadowNumber(0) },
   },
   messages: {
     ru: { MC_SPAWN_ENTITY: "создать %1 в x %2 y %3 z %4" },
@@ -115,9 +115,9 @@ export default defineBlock({
     {
       blocks: [{
         type: "mc_spawn_entity",
-        inputs: { ENTITY: shadowText("cow"), X: shadowNumber(1), Y: shadowNumber(64), Z: shadowNumber(2) },
+        inputs: { ENTITY: shadowText("cow"), X: shadowNumber(1), Y: shadowNumber(0), Z: shadowNumber(2) },
       }],
-      python: 'spawn_entity(1, 64, 2, "cow")\nyield\n',
+      python: 'spawn_entity(1, 0, 2, "cow")\nyield\n',
     },
   ],
 });

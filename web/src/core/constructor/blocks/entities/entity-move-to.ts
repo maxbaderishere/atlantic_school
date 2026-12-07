@@ -26,7 +26,7 @@ export default defineBlock({
     const z = g.value(block, "Z");
     return `${entity}.move_to(${x}, ${y}, ${z})\n`;
   },
-  toolbox: { inputs: { X: shadowNumber(0), Y: shadowNumber(65), Z: shadowNumber(0) } },
+  toolbox: { inputs: { X: shadowNumber(0), Y: shadowNumber(0), Z: shadowNumber(0) } },
   messages: {
     ru: { MC_ENTITY_MOVE_TO: "%1 иди к x %2 y %3 z %4" },
     "pt-br": { MC_ENTITY_MOVE_TO: "%1 ir para x %2 y %3 z %4" },
@@ -51,12 +51,12 @@ export default defineBlock({
           inputs: {
             ENTITY: plug({ type: "variables_get", fields: { VAR: { name: "мобик" } } }),
             X: shadowNumber(5),
-            Y: shadowNumber(65),
+            Y: shadowNumber(0),
             Z: shadowNumber(-3),
           },
         },
       ],
-      python: "мобик.move_to(5, 65, -3)\nyield\n",
+      python: "мобик.move_to(5, 0, -3)\nyield\n",
     },
   ],
 });

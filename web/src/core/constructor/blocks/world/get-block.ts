@@ -23,7 +23,7 @@ export default defineBlock({
     const z = g.value(block, "Z");
     return [`get_block(${x}, ${y}, ${z})`, g.Order.FUNCTION_CALL];
   },
-  toolbox: { inputs: { X: shadowNumber(0), Y: shadowNumber(63), Z: shadowNumber(0) } },
+  toolbox: { inputs: { X: shadowNumber(0), Y: shadowNumber(-1), Z: shadowNumber(0) } },
   messages: {
     ru: { MC_GET_BLOCK: "блок в x %1 y %2 z %3" },
     "pt-br": { MC_GET_BLOCK: "bloco em x %1 y %2 z %3" },
@@ -49,7 +49,7 @@ export default defineBlock({
               inputs: {
                 A: plug({
                   type: "mc_get_block",
-                  inputs: { X: shadowNumber(0), Y: shadowNumber(63), Z: shadowNumber(0) },
+                  inputs: { X: shadowNumber(0), Y: shadowNumber(-1), Z: shadowNumber(0) },
                 }),
                 B: shadowMaterial("grass_block"),
               },
@@ -59,14 +59,14 @@ export default defineBlock({
               inputs: {
                 BLOCK: shadowMaterial("stone"),
                 X: shadowNumber(0),
-                Y: shadowNumber(63),
+                Y: shadowNumber(-1),
                 Z: shadowNumber(0),
               },
             }),
           },
         },
       ],
-      python: 'if get_block(0, 63, 0) == "grass_block":\n    place(0, 63, 0, "stone")\n    yield\n',
+      python: 'if get_block(0, -1, 0) == "grass_block":\n    place(0, -1, 0, "stone")\n    yield\n',
     },
   ],
 });

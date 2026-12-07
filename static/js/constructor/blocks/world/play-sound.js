@@ -30,7 +30,7 @@ export default defineBlock({
     return `play_sound(${x}, ${y}, ${z}, ${sound}, pitch=${pitch})\n`;
   },
   toolbox: {
-    inputs: { SOUND: shadowSound("entity.cat.ambient"), PITCH: shadowNumber(1), X: shadowNumber(0), Y: shadowNumber(70), Z: shadowNumber(0) },
+    inputs: { SOUND: shadowSound("entity.cat.ambient"), PITCH: shadowNumber(1), X: shadowNumber(0), Y: shadowNumber(1), Z: shadowNumber(0) },
   },
   messages: {
     ru: { MC_PLAY_SOUND: "звук %1 тон %2 в x %3 y %4 z %5" },
@@ -54,10 +54,10 @@ export default defineBlock({
         type: "mc_play_sound",
         inputs: {
           SOUND: shadowSound("block.note_block.harp"), PITCH: shadowNumber(1.5),
-          X: shadowNumber(0), Y: shadowNumber(64), Z: shadowNumber(0),
+          X: shadowNumber(0), Y: shadowNumber(0), Z: shadowNumber(0),
         },
       }],
-      python: 'play_sound(0, 64, 0, "block.note_block.harp", pitch=1.5)\nyield\n',
+      python: 'play_sound(0, 0, 0, "block.note_block.harp", pitch=1.5)\nyield\n',
     },
   ],
 });

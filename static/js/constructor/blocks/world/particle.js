@@ -34,9 +34,9 @@ export default defineBlock({
     {
       blocks: [{
         type: "mc_spawn_particle",
-        inputs: { PARTICLE: shadowParticle("note"), COUNT: shadowNumber(5), X: shadowNumber(0), Y: shadowNumber(64), Z: shadowNumber(0) },
+        inputs: { PARTICLE: shadowParticle("note"), COUNT: shadowNumber(5), X: shadowNumber(0), Y: shadowNumber(0), Z: shadowNumber(0) },
       }],
-      python: 'spawn_particle(0, 64, 0, "note", 5)\nyield\n',
+      python: 'spawn_particle(0, 0, 0, "note", 5)\nyield\n',
     },
   ],
 });
