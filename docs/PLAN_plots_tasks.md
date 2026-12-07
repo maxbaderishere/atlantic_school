@@ -1,0 +1,452 @@
+# Плоты и плагин Core по заданиям
+
+Общий план — `docs/PLAN_plots.md` (решения Максима П1–П8, сброс через FAWE). R4 — из
+`docs/PLAN_mcide_refactor.md`. Одно задание = один коммит. Базовый коммит планирования — `90d14a7`.
+
+## Правила (читать перед каждым заданием)
+
+1. **Только файлы задания.** Трогать можно только пути из поля «Файлы». Нужен ещё файл → остановиться и
+   написать в отчёте, какой и зачем. Этот файл заданий исполнитель не меняет (статусы ставит оркестратор).
+2. **Плагины.** Classroom и McIde видят Core только через интерфейсы `plugin/api` из `ServicesManager`, не
+   через классы Core. McIde не знает о Classroom. Код, комментарии и Javadoc — на английском, в стиле
+   соседних файлов (Javadoc у каждого публичного типа, `final` у классов без наследников).
+3. **Протокол и тексты ошибок.** Имена действий, аргументы, коды ошибок и тексты `message` существующих
+   действий не меняются, кроме мест, которые задание называет. Контракт новой части протокола — в разделе
+   «Контракт» ниже; задания, которые его меняют, помечены **⚠ контракт**.
+4. **Новый код ошибки** — по «Соглашениям» `CLAUDE.md`: `ErrorCode` в `app/schemas/errors.py` (тест
+   `tests/test_error_codes.py`), код плагина — ещё `ErrorCode.java`, `_CLIENT_ERROR_STATUS`, `STUDENT_ERRORS`.
+5. **API.** Правка схем или ручек → `cd web && npm run gen` и закоммитить `web/src/api/openapi.json` и
+   `web/src/api/schema.ts` в том же коммите. Тесты подменяют зависимости через `app.dependency_overrides`
+   (`tests/conftest.py`).
+6. **Старый фронт ↔ новый.** Правка `static/js/...`, у которой есть пара в `web/src/core/...`, делается в
+   обоих файлах в одном коммите, тексты символ в символ.
+7. **Тесты.** Число тестов не уменьшается. Старые тесты меняются только механически (новый аргумент
+   конструктора, новая подпись), проверки не ослабляются.
+8. **Проверка перед коммитом** — по частям, которые менялись (`docs/orchestration.md`, «Проверки»):
+   - бэкенд (`app/`, `src/`, `main.py`, `pylib/`, `migrations/`, `tests/*.py`): `uv run pytest`;
+   - старый фронт (`static/js/`, `tests/js/`): `npm test`;
+   - новый фронт (`web/`): `cd web && npm run typecheck && npm run lint && npm run format:check && npm test && npm run build`;
+   - плагины (`plugin/`): `cd plugin && ./gradlew build`.
+   Всё зелёное, иначе не коммитить. Не получается без выхода за задание — остановиться, описать в отчёте.
+9. **Коммит** — по `docs/orchestration.md` («Коммиты»): `git add` и `git commit -m ... -- <пути>` только с
+   путями задания; сообщение на английском, в конце `Co-Authored-By:` модели исполнителя.
+10. **Выкатка.** Пока не закрыта группа D, API с заданием C6 на сервер не выкатывать: без плагинной части
+    выдачи у всех учеников будет `no_plot`. Тема выкатывается целиком после ручной проверки D.
+
+## Контракт (протокол API ⇄ McIde)
+
+Утверждает Максим вместе с этим файлом; C1 записывает его в `plugin/README.md`.
+
+1. **Плот в запросе.** У запроса появляется необязательное поле верхнего уровня `plot`:
+   ```json
+   {"id": 5, "action": "world.place", "args": {...}, "owner": "<public_id>", "player": "Steve",
+    "plot": {"world": "plots", "gx": 1, "gz": 0}}
+   ```
+   API кладёт его в **каждый** запрос `/api/execute`. Рабочая область запроса — `Area` этого плота
+   (мир `plots`, 128×128, начало в `(135·gx + 6, 135·gz + 6)`). Запрос без `plot` (запросы самого API,
+   тесты) работает во всём мире, как сейчас. Плохой `plot` — `bad_request`.
+2. **Аргумент `world`.** По умолчанию его нет (в API `None`, в запросе не передаётся): действие работает в
+   мире рабочей области (у плота — `plots`), без плота — в главном мире. Другой мир у плота —
+   `out_of_workspace` (R4).
+3. **Событие `player.join`** (плагин → API, без `id`):
+   ```json
+   {"event": "player.join", "data": {"uuid": "<UUID игрока>", "nick": "Steve"}}
+   ```
+   Плагин шлёт его всем авторизованным соединениям API при заходе игрока, а сразу после успешного `auth` —
+   по одному на каждого игрока онлайн (заходы, пока API не было на связи, не теряются).
+4. **Действие `plot.assign`** (API → плагин), запрос без `owner` (очередь `api`):
+   ```json
+   {"id": 7, "action": "plot.assign", "args": {"owner": "<public_id>", "uuid": "<UUID игрока>", "world": "plots", "gx": 1, "gz": 0}}
+   ```
+   Ответ — `{}`. Плагин запоминает плот в реестре Core (по `owner` и по `uuid`); повтор с теми же
+   данными ничего не меняет. Запись аудита `plot.assign`.
+5. **Ошибка `no_plot`** — код API (`ApiErrorCode`), HTTP 409: у пользователя нет плота, команда не уходит в
+   плагин. Ученик получает `mc.errors.NotFoundError` с текстом «зайди на сервер, чтобы получить плот».
+6. **`plot.reset`** — в группе F.
+
+## Решения по вопросам (Максим, 2026-12-06)
+
+1. **Бордюр** (B5): над травой — дорога `stone` на y = 64, бордюр `stone` на 64 и нижняя
+   `smooth_stone_slab` на 65.
+2. **Перенос на плот** (D): только когда плот выдан (`plot.assign` для нового плота). Дальше игрок ходит сам.
+3. **`mc.teleport`** (A1): переносит игрока в мир его рабочей области (на плот), где бы он ни стоял,
+   например в лобби. Отказа `out_of_workspace` за «чужой мир игрока» у телепорта игрока нет.
+4. **Лобби** (E): руками в лобби не строят, но это Максим делает сам через роли и права (LuckPerms);
+   `/build` и Classroom для лобби не трогаем. `BuildArea` в E касается только мира `plots`.
+5. **`no_plot`** у ученика — `NotFoundError` с объяснением (как в C5), отдельного класса нет.
+
+Контракт (раздел выше) утверждён вместе с файлом.
+
+---
+
+## Группа A. R4: рабочая область отвечает за мир (McIde)
+
+Меняет поведение только `Area`, её пока никому не выдают. Для `WholeWorld` всё как было.
+
+### A1. `Workspace.world()`, `Area` с миром, `Call.world()` и `Call.checkWorld()`
+- **Исполнитель:** sonnet
+- **Зависит от:** —
+- **Файлы:** `plugin/mcide/src/main/java/dev/codingschool/mcide/workspace/Workspace.java`, `.../workspace/WholeWorld.java`, `.../workspace/Area.java`, `.../actions/Call.java`, `.../actions/player/PlayerTeleportAction.java`, `.../actions/world/entities/EntityTeleportAction.java`, `.../actions/world/entities/EntityMoveToAction.java`, `plugin/mcide/src/test/java/dev/codingschool/mcide/workspace/WorkspaceTest.java`, `plugin/mcide/src/test/java/dev/codingschool/mcide/actions/ActionsTest.java`, `plugin/mcide/src/test/java/dev/codingschool/mcide/inspect/InspectorTest.java` (все `.../` = `plugin/mcide/src/main/java/dev/codingschool/mcide/`)
+- **Сделать:**
+  1. `Workspace`: метод `Optional<String> world()` — имя мира рабочей области; пусто — «любой мир». Javadoc интерфейса: рабочая область — прямоугольник в x/z **одного мира** (или весь мир). Без Bukkit, как сейчас.
+  2. `WholeWorld.world()` → `Optional.empty()`.
+  3. `Area` → `record Area(String world, int originX, int originZ, int sizeX, int sizeZ)`; в компактном конструкторе `world` не `null` и не пустой (`IllegalArgumentException("area world must be named")`). `world()` → `Optional.of(world)`. Javadoc: убрать формулу «`gx * s`» (сетка плотов теперь в Core), описать поле `world`.
+  4. `Call.world()`:
+     - `requested = args.optString("world")`;
+     - если `workspace.world()` есть: `requested` есть и не равен ему → `ActionException(OUT_OF_WORKSPACE, "World '" + requested + "' is outside your area")`; иначе имя = мир рабочей области;
+     - если `workspace.world()` пуст — как сейчас (нет аргумента → `Bukkit.getWorlds().get(0)`);
+     - `Bukkit.getWorld(имя) == null` → `WORLD_NOT_FOUND` с прежним текстом.
+     Javadoc метода обновить.
+  5. `Call.checkWorld(World world) throws ActionException`: если `workspace.world()` есть и не равен `world.getName()` → `OUT_OF_WORKSPACE`, текст `"This is in world '" + world.getName() + "', outside your area"`. Иначе ничего.
+  6. Вызвать `call.checkWorld(...)`:
+     - `PlayerTeleportAction` — **не** `checkWorld` (решение 3): мир назначения = мир рабочей области, если он есть (`call.workspace().world()` → `Bukkit.getWorld`, нет такого — `WORLD_NOT_FOUND`), иначе, как сейчас, мир игрока. `Heights.check` — по миру назначения. В ответе `world` — мир назначения. Javadoc действия: телепорт переносит на плот из любого мира;
+     - `EntityTeleportAction` и `EntityMoveToAction`: `call.checkWorld(entity.getWorld())` сразу после того, как получен `world = entity.getWorld()` (до проверки координат).
+  7. Механически в тестах: каждый `new Area(a, b, c, d)` → `new Area("world", a, b, c, d)` (в `ActionsTest` три места, `WorkspaceTest`, `InspectorTest` — `coordinatesAreLocalToThePlayersWorkspace`).
+  8. В `WorkspaceTest` новый тест `areaKnowsItsWorldAndTheWholeWorldAnyWorld`: `new Area("plots", 0, 0, 128, 128).world()` = `Optional.of("plots")`; `WholeWorld.INSTANCE.world()` = `Optional.empty()`; `new Area(" ", 0, 0, 1, 1)` бросает `IllegalArgumentException`.
+- **Готово, когда:** `./gradlew build` зелёный, тестов McIde на 1 больше, чем до задания. `grep -rn "new Area(" plugin` — у всех первым аргументом мир.
+- **Проверка:** `cd plugin && ./gradlew build`
+- **Коммит:** `Let the workspace own its world: Area refuses other worlds`
+
+### A2. Тест: `Area` не пускает `world.place` в другой мир
+- **Исполнитель:** haiku
+- **Зависит от:** A1
+- **Файлы:** `plugin/mcide/src/test/java/dev/codingschool/mcide/actions/ActionsTest.java`
+- **Сделать:** один тест в `ActionsTest`, после `placeUsesTheWorkspaceCoordinates`.
+  - **Имя:** `placeInAnotherWorldThanTheAreasIsOutOfWorkspace`
+  - **Подготовка:** уже есть поля `server` (`ServerMock`) и `world` (мир `"world"`), хелперы `run(...)`, `failure(...)` и `call(json, workspace)` (из `Calls`, статический импорт уже есть). В тесте: `World nether = server.addSimpleWorld("world_nether");` и `Area plot = new Area("world", 256, 128, 128, 128);`.
+  - **Действие:** `failure(new PlaceAction(), call("{\"x\": 1, \"y\": 10, \"z\": 2, \"block\": \"stone\", \"world\": \"world_nether\"}", plot))`.
+  - **Ожидание:** `assertEquals(ErrorCode.OUT_OF_WORKSPACE, <результат>)`; `assertEquals(Material.AIR, nether.getBlockAt(257, 10, 130).getType())` (блок не поставлен).
+- **Готово, когда:** тест есть и проходит; других изменений нет.
+- **Проверка:** `cd plugin && ./gradlew :mcide:test --tests "dev.codingschool.mcide.actions.ActionsTest.placeInAnotherWorldThanTheAreasIsOutOfWorkspace"`, затем `./gradlew build`
+- **Коммит:** `Test that an area keeps world.place out of other worlds`
+
+### A3. Тест: без аргумента `world` действие идёт в мир `Area`
+- **Исполнитель:** haiku
+- **Зависит от:** A1
+- **Файлы:** `plugin/mcide/src/test/java/dev/codingschool/mcide/actions/ActionsTest.java`
+- **Сделать:** один тест в `ActionsTest`, сразу после теста из A2 (если A2 ещё нет — после `placeUsesTheWorkspaceCoordinates`).
+  - **Имя:** `placeWithoutAWorldGoesToTheAreasWorld`
+  - **Подготовка:** как в A2: `World nether = server.addSimpleWorld("world_nether");`, `Area plot = new Area("world_nether", 0, 0, 128, 128);`.
+  - **Действие:** `run(new PlaceAction(), call("{\"x\": 1, \"y\": 10, \"z\": 2, \"block\": \"stone\"}", plot));`
+  - **Ожидание:** `assertEquals(Material.STONE, nether.getBlockAt(1, 10, 2).getType())`; `assertEquals(Material.AIR, world.getBlockAt(1, 10, 2).getType())` (в главный мир не попало).
+- **Готово, когда:** тест есть и проходит.
+- **Проверка:** `cd plugin && ./gradlew :mcide:test --tests "dev.codingschool.mcide.actions.ActionsTest.placeWithoutAWorldGoesToTheAreasWorld"`, затем `./gradlew build`
+- **Коммит:** `Test that an action without a world works in the area's world`
+
+### A4. Тест: `entity_teleport` существа из чужого мира
+- **Исполнитель:** haiku
+- **Зависит от:** A1
+- **Файлы:** `plugin/mcide/src/test/java/dev/codingschool/mcide/actions/EntityActionsTest.java`
+- **Сделать:** один тест после `teleportAboveTheWorldIsOutOfWorld`.
+  - **Имя:** `teleportOfAnEntityInAnotherWorldIsOutOfWorkspace`
+  - **Подготовка:** в классе уже есть `spawnAs(owner)` (свинья владельца в главном мире `"world"`), `run(...)`, `Calls.call(json, owner, workspace, marker)`. В тесте:
+    ```java
+    World nether = MockBukkit.getMock().addSimpleWorld("world_nether");
+    Entity pig = spawnAs("7");
+    pig.teleport(new Location(nether, 0.5, 64, 0.5));
+    Call call = Calls.call("{\"uuid\": \"" + pig.getUniqueId() + "\", \"x\": 5, \"y\": 70, \"z\": -3}", "7",
+            new Area("world", -64, -64, 128, 128), BlockMarker.NONE);
+    ```
+    Импорты, которых нет: `dev.codingschool.mcide.workspace.Area` (остальные — `World`, `Location`, `Entity`, `BlockMarker`, `MockBukkit` — проверить и добавить, если нет).
+  - **Действие:** `ActionException error = assertThrows(ActionException.class, () -> run(new EntityTeleportAction(), call));`
+  - **Ожидание:** `assertEquals(ErrorCode.OUT_OF_WORKSPACE, error.code())`; `assertEquals(nether, pig.getWorld())`; `assertEquals(0.5, pig.getLocation().getX())`.
+- **Готово, когда:** тест есть и проходит.
+- **Проверка:** `cd plugin && ./gradlew :mcide:test --tests "dev.codingschool.mcide.actions.EntityActionsTest.teleportOfAnEntityInAnotherWorldIsOutOfWorkspace"`, затем `./gradlew build`
+- **Коммит:** `Test that an entity in another world than the area cannot be teleported`
+
+### A5. Инспектор: блок в другом мире — «вне твоего плота»
+- **Исполнитель:** sonnet
+- **Зависит от:** A1
+- **Файлы:** `plugin/mcide/src/main/java/dev/codingschool/mcide/inspect/InspectorListener.java`, `plugin/mcide/src/test/java/dev/codingschool/mcide/inspect/InspectorTest.java`
+- **Сделать:**
+  1. В `InspectorListener.describe` поле `inside` = `workspace.contains(x, z)` **и** (`workspace.world()` пуст или равен `block.getWorld().getName()`).
+  2. Тест в `InspectorTest` после `coordinatesAreLocalToThePlayersWorkspace`, имя `aBlockInAnotherWorldIsOutsideThePlot`: `World nether = server.addSimpleWorld("world_nether")`; `listen(p -> new Area("world", 128, -128, 128, 128))`; блок `nether.getBlockAt(130, 64, -100)` сделать `Material.STONE`; `rightClick(этот блок, EquipmentSlot.HAND)`; ожидание `assertEquals("world_nether: stone  x 2  y 64  z 28  (вне твоего плота)", nextActionBar())`.
+- **Готово, когда:** сборка зелёная, тест проходит. В главном мире поведение прежнее (старые тесты инспектора зелёные).
+- **Проверка:** `cd plugin && ./gradlew build`
+- **Коммит:** `Show blocks of another world as outside the plot in the inspector`
+
+---
+
+## Группа B. Плагин Core: модуль, интерфейсы, сетка, мир `plots`, FAWE
+
+Можно параллельно с A. Внутри группы — по порядку (каждое задание опирается на предыдущее), кроме B8: он не
+зависит от остальных.
+
+### B1. Gradle-модуль `core`, `plugin/api` — в jar Core
+- **Исполнитель:** sonnet
+- **Зависит от:** —
+- **Файлы:** `plugin/settings.gradle.kts`, `plugin/core/build.gradle.kts`, `plugin/core/src/main/java/dev/codingschool/core/CorePlugin.java`, `plugin/core/src/main/resources/plugin.yml`, `plugin/core/src/test/java/dev/codingschool/core/CorePluginTest.java`, `plugin/api/build.gradle.kts`, `plugin/mcide/build.gradle.kts`, `plugin/mcide/src/main/resources/plugin.yml`, `plugin/classroom/build.gradle.kts`, `plugin/classroom/src/main/resources/plugin.yml`, `plugin/README.md`; если понадобится (см. п. 6) — `plugin/mcide/src/test/java/dev/codingschool/mcide/inspect/InspectorTest.java`, `plugin/mcide/src/test/java/dev/codingschool/mcide/marks/BlockMarksTest.java`
+- **Сделать:**
+  1. `settings.gradle.kts`: `include("api", "core", "mcide", "classroom")`; комментарий — четыре части, Core первым.
+  2. `core/build.gradle.kts` — по образцу `mcide/build.gradle.kts`: плагин `com.gradleup.shadow`, `"implementation"(project(":api"))`, `shadowJar` с `archiveBaseName.set("core")`, `archiveClassifier.set("")`, `destinationDirectory` = `rootProject.extra["pluginJars"]`, `jar` выключен, `build` зависит от `shadowJar`. Без relocate (общие классы видят другие плагины). Комментарий в начале: Core — основа мира школы (плоты), вшивает `api`.
+  3. `mcide/build.gradle.kts`: `"implementation"(project(":api"))` → `"compileOnly"(project(":api"))` и `"testImplementation"(project(":api"))`; комментарии: `api` теперь приходит из jar Core. `api/build.gradle.kts`, `classroom/build.gradle.kts`: комментарии «McIde packs it» → «Core packs it».
+  4. `core/src/main/resources/plugin.yml`: `name: Core`, `version: '${version}'`, `main: dev.codingschool.core.CorePlugin`, `api-version: '1.21'`, `description: The school's world: the plot grid, who has which plot. Carries the shared api of the school's plugins.` `mcide/.../plugin.yml`: `depend: [Core]`. `classroom/.../plugin.yml`: `depend: [Core, McIde]`, в `description` — что общий api в jar Core.
+  5. `CorePlugin extends JavaPlugin` (не `final`, Javadoc как у `McIdePlugin`: MockBukkit грузит подклассом), `onEnable` пока пустой с комментарием, что плоты появятся в следующих заданиях. `CorePluginTest`: `MockBukkit.mock()`, `MockBukkit.load(CorePlugin.class)`, `assertTrue(plugin.isEnabled())`, `MockBukkit.unmock()` в `@AfterEach`.
+  6. Если `MockBukkit.load(McIdePlugin.class)` (тесты `InspectorTest.thePluginRegistersTheInspectorEvenWithoutAToken`, `BlockMarksTest`) упадёт из-за `depend: [Core]` или из-за классов `api` — добавить в `mcide/build.gradle.kts` `"testImplementation"(project(":core"))` и в этих тестах перед загрузкой McIde `MockBukkit.load(CorePlugin.class)`. Ничего другого в тестах не менять. (Classroom-тесты уже грузят Classroom без McIde, так что MockBukkit `depend`, скорее всего, не проверяет.)
+  7. `plugin/README.md`: в таблице частей — строка `core/` (Core: плоты, вшивает `api`), у `api/` — «вшит в jar Core», у `classroom/` — зависит от Core и McIde; в «Сборка и установка» — третий jar `core-<версия>.jar`, без Core не загрузятся McIde и Classroom.
+- **Готово, когда:** `./gradlew build` зелёный; в `plugin/build/libs` три jar: `core-0.1.0.jar` (внутри `dev/codingschool/api/...`), `mc-ide-0.1.0.jar` (без `dev/codingschool/api/`, с `dev/codingschool/mcide/libs/websocket/`), `classroom-0.1.0.jar`. Проверить: `unzip -l plugin/build/libs/<jar> | grep codingschool/api | head`.
+- **Проверка:** `cd plugin && ./gradlew build` и команды `unzip -l` выше
+- **Коммит:** `Add the Core plugin module and move the shared api into its jar`
+
+### B2. Интерфейсы плотов в `plugin/api`
+- **Исполнитель:** sonnet
+- **Зависит от:** B1
+- **Файлы:** `plugin/api/src/main/java/dev/codingschool/api/plots/PlotCell.java`, `plugin/api/src/main/java/dev/codingschool/api/plots/PlotBounds.java`, `plugin/api/src/main/java/dev/codingschool/api/plots/Plots.java`, `plugin/api/src/test/java/dev/codingschool/api/plots/PlotBoundsTest.java`
+- **Сделать:** (без Bukkit, кроме `UUID`/`Optional` из JDK)
+  1. `record PlotCell(String world, int gx, int gz)` — клетка сетки плотов в мире; `world` не пустой (`IllegalArgumentException`).
+  2. `record PlotBounds(String world, int originX, int originZ, int size)` — квадрат плота в мировых координатах: x от `originX` до `originX + size - 1`, так же z, вся высота мира. Метод `boolean contains(String world, int x, int z)`. `size >= 1`, `world` не пустой.
+  3. `interface Plots` (Javadoc: сервис Core в `ServicesManager`; главный поток; геометрия — константы Core, реестр — в памяти, заполняется действием `plot.assign`, источник правды — БД API):
+     - `PlotBounds bounds(PlotCell cell)` — квадрат плота клетки;
+     - `Optional<PlotCell> cellAt(String world, int x, int z)` — клетка, в чей квадрат 128×128 попадает точка; пусто на бордюре, дороге и в других мирах; клетку спавна `(0, 0)` возвращает (что это не плот, решает `isSpawn`);
+     - `boolean isSpawn(PlotCell cell)`;
+     - `Optional<PlotCell> ofOwner(String owner)` — плот пользователя API по `public_id`;
+     - `Optional<PlotCell> ofPlayer(UUID player)` — плот игрока;
+     - `void assign(String owner, UUID player, PlotCell cell)` — запомнить плот; `IllegalArgumentException` для клетки спавна.
+  4. `PlotBoundsTest` (JUnit без MockBukkit): `new PlotBounds("plots", 6, 6, 128)` содержит `("plots", 6, 6)` и `("plots", 133, 133)`, не содержит `("plots", 5, 6)`, `("plots", 134, 6)`, `("world", 6, 6)`; `new PlotCell("", 0, 0)` бросает `IllegalArgumentException`.
+- **Готово, когда:** сборка зелёная; новых зависимостей нет.
+- **Проверка:** `cd plugin && ./gradlew build`
+- **Коммит:** `Add the plot interfaces to the shared api`
+
+### B3. Сетка плотов `PlotGrid`
+- **Исполнитель:** sonnet
+- **Зависит от:** B2
+- **Файлы:** `plugin/core/src/main/java/dev/codingschool/core/plots/PlotGrid.java`, `plugin/core/src/test/java/dev/codingschool/core/plots/PlotGridTest.java`
+- **Сделать:** `final class PlotGrid` без Bukkit, только статика (геометрия из `PLAN_plots.md`, «Геометрия»):
+  1. Константы: `WORLD = "plots"`, `PLOT = 128`, `BORDER = 1`, `ROAD = 5`, `STEP = ROAD + BORDER + PLOT + BORDER` (= 135), `OFFSET = ROAD + BORDER` (= 6). Javadoc: менять нельзя после выдачи плотов — сдвинутся постройки.
+  2. `enum Part { ROAD, BORDER, PLOT }` (вложенный) и `static Part partAt(int x, int z)`: по каждой оси `l = Math.floorMod(c, STEP)`: `l < ROAD` → дорога; `l == ROAD` или `l == STEP - 1` → бордюр; иначе плот. Итог: если по одной из осей дорога → `ROAD`; иначе если по одной из осей бордюр → `BORDER`; иначе `PLOT`.
+  3. `static PlotBounds bounds(PlotCell cell)` → `new PlotBounds(cell.world(), STEP * gx + OFFSET, STEP * gz + OFFSET, PLOT)`.
+  4. `static Optional<PlotCell> cellAt(String world, int x, int z)`: не `WORLD` → пусто; `partAt != PLOT` → пусто; иначе `new PlotCell(WORLD, Math.floorDiv(x, STEP), Math.floorDiv(z, STEP))`.
+  5. `static boolean isSpawn(PlotCell cell)`: мир `WORLD` и `gx == 0 && gz == 0`. `static final int SPAWN_X = OFFSET + PLOT / 2` (= 70), `SPAWN_Z` так же, `SPAWN_Y = 65`.
+  6. `PlotGridTest`, точные значения:
+     - `STEP == 135`, `OFFSET == 6`, `SPAWN_X == 70`;
+     - `bounds(new PlotCell("plots", 0, 0))` = `PlotBounds("plots", 6, 6, 128)`; `(1, -1)` → `(141, -129)`; `(-1, 0)` → `(-129, 6)`;
+     - `partAt`: `(0, 70)` ROAD, `(4, 70)` ROAD, `(5, 70)` BORDER, `(6, 70)` PLOT, `(133, 70)` PLOT, `(134, 70)` BORDER, `(135, 70)` ROAD, `(-1, 70)` BORDER, `(-2, 70)` ROAD, `(5, 5)` BORDER, `(5, 0)` ROAD;
+     - `cellAt("plots", 6, 6)` = `(0, 0)`; `cellAt("plots", 133, 133)` = `(0, 0)`; `cellAt("plots", 141, -129)` = `(1, -1)`; `cellAt("plots", -129, 6)` = `(-1, 0)`; `cellAt("plots", 134, 6)` пусто; `cellAt("world", 6, 6)` пусто;
+     - для каждой клетки `gx, gz ∈ {-2..2}`: углы `bounds` (обе пары) дают `cellAt` = эта клетка — `bounds` и `cellAt` согласованы;
+     - `isSpawn((plots, 0, 0))` true, `(1, 0)` false.
+- **Готово, когда:** сборка зелёная, тест проходит.
+- **Проверка:** `cd plugin && ./gradlew build`
+- **Коммит:** `Add the plot grid geometry to Core`
+
+### B4. Реестр плотов `PlotRegistry implements Plots`
+- **Исполнитель:** sonnet
+- **Зависит от:** B3
+- **Файлы:** `plugin/core/src/main/java/dev/codingschool/core/plots/PlotRegistry.java`, `plugin/core/src/test/java/dev/codingschool/core/plots/PlotRegistryTest.java`
+- **Сделать:**
+  1. `final class PlotRegistry implements Plots`: `bounds`, `cellAt`, `isSpawn` — через `PlotGrid`. Реестр — четыре `HashMap` (`owner → cell`, `player → cell`, `cell → owner`, `owner → player`), главный поток (как `BlockMarks`).
+  2. `assign(owner, player, cell)`: клетка спавна → `IllegalArgumentException`; аргументы не `null`. Сначала забыть прежние записи этого `owner`, этого `player` и прежнего хозяина этой `cell`, потом записать. Так смена ника, другой игрок у того же пользователя и переданная клетка дают одну согласованную запись.
+  3. `PlotRegistryTest` (JUnit без MockBukkit), `UUID a = new UUID(0, 1)`, `b = new UUID(0, 2)`, клетки `c1 = ("plots", 1, 0)`, `c2 = ("plots", 1, 1)`:
+     - после `assign("u1", a, c1)`: `ofOwner("u1")` = `c1`, `ofPlayer(a)` = `c1`;
+     - повтор того же — то же;
+     - `assign("u1", b, c1)` (другой игрок): `ofPlayer(a)` пусто, `ofPlayer(b)` = `c1`;
+     - `assign("u1", b, c2)`: `ofOwner("u1")` = `c2`, `ofPlayer(b)` = `c2`;
+     - `assign("u2", a, c2)` (клетку отдали другому): `ofOwner("u1")` пусто, `ofPlayer(b)` пусто, `ofOwner("u2")` = `c2`;
+     - `assign("u3", a, ("plots", 0, 0))` бросает `IllegalArgumentException`;
+     - `cellAt("plots", 141, -129)` = `("plots", 1, -1)` (делегирование в `PlotGrid`).
+- **Готово, когда:** сборка зелёная.
+- **Проверка:** `cd plugin && ./gradlew build`
+- **Коммит:** `Add the in-memory plot registry to Core`
+
+### B5. Земля мира плотов `PlotTerrain`
+- **Исполнитель:** sonnet
+- **Зависит от:** B3
+- **Файлы:** `plugin/core/src/main/java/dev/codingschool/core/world/PlotTerrain.java`, `plugin/core/src/test/java/dev/codingschool/core/world/PlotTerrainTest.java`
+- **Сделать:** `final class PlotTerrain`, один метод `static Material blockAt(PlotGrid.Part part, int y)` (`null` — воздух). Слои по П5 (`PLAN_plots.md`), высоты — константы класса:
+  - `y == -64` → `BEDROCK`; `-63..-1` → `DEEPSLATE`; `0..60` → `STONE`; `61..63` → `DIRT` — у всех частей одинаково;
+  - `y == 64`: `PLOT` → `GRASS_BLOCK`, `ROAD` → `STONE`, `BORDER` → `STONE`;
+  - `y == 65`: `BORDER` → `SMOOTH_STONE_SLAB` (нижняя половина — значение по умолчанию у `Material`), иначе воздух;
+  - выше и ниже мира (`y < -64`, `y > 65`) → `null`.
+  Javadoc: эти блоки — то, что стоит в `default.schem` (группа F); менять только вместе с ней. Блоки дороги и бордюра — значения по умолчанию из «Открытых вопросов», п. 1.
+  `PlotTerrainTest`: по одной проверке на каждую строку списка, включая `y = -65`, `66` и `320` → `null`. Если `Material` не инициализируется без сервера, обернуть тест в `MockBukkit.mock()`/`unmock()`.
+- **Готово, когда:** сборка зелёная.
+- **Проверка:** `cd plugin && ./gradlew build`
+- **Коммит:** `Describe the plot world's ground layers in Core`
+
+### B6. Генератор мира и мир `plots`, сервис `Plots`
+- **Исполнитель:** sonnet
+- **Зависит от:** B4, B5
+- **Файлы:** `plugin/core/src/main/java/dev/codingschool/core/world/PlotChunkGenerator.java`, `plugin/core/src/main/java/dev/codingschool/core/CorePlugin.java`, `plugin/core/src/test/java/dev/codingschool/core/world/PlotChunkGeneratorTest.java`, `plugin/core/src/test/java/dev/codingschool/core/CorePluginTest.java`
+- **Сделать:**
+  1. `PlotChunkGenerator extends ChunkGenerator`: `generateSurface(WorldInfo info, Random random, int chunkX, int chunkZ, ChunkData data)` — для каждой колонки чанка `x = chunkX * 16 + lx`, `z = chunkZ * 16 + lz`, `part = PlotGrid.partAt(x, z)`, для `y` от `info.getMinHeight()` до `66` (не включая) — `PlotTerrain.blockAt(part, y)`, не `null` → `data.setBlock(lx, y, lz, m)`. `shouldGenerateNoise/Surface/Caves/Decorations/Mobs/Structures` → `false`. `getFixedSpawnLocation(World world, Random random)` → `new Location(world, SPAWN_X + 0.5, SPAWN_Y, SPAWN_Z + 0.5)`.
+  2. `CorePlugin.onEnable`: `PlotRegistry plots = new PlotRegistry()`, регистрация `Plots.class` в `ServicesManager` (`ServicePriority.Normal`, как `AuditLog` в `McIdePlugin`); мир: `new WorldCreator(PlotGrid.WORLD).generator(new PlotChunkGenerator()).createWorld()`, затем `world.setSpawnLocation(SPAWN_X, SPAWN_Y, SPAWN_Z)`. Переопределить `getDefaultWorldGenerator(String worldName, String id)`: для `PlotGrid.WORLD` — новый `PlotChunkGenerator`, иначе `null`. `onDisable` — снять сервис. Мир `plots` создаётся пустым при первом старте и дальше загружается с диска; главный мир (лобби) не трогается (П8).
+  3. `PlotChunkGeneratorTest`: без сервера. `ChunkData` и `WorldInfo` — через `java.lang.reflect.Proxy`: `WorldInfo.getMinHeight()` → `-64`, `getMaxHeight()` → `320`; `ChunkData.setBlock` с четвёртым аргументом `Material` (у метода есть перегрузки — различать по `args[3] instanceof Material`, другие перегрузки — `AssertionError`) записывает в `Map<String, Material>` ключ `"lx,y,lz"`, остальные методы → `null`/`0`. Вызвать `generateSurface(info, new Random(0), 0, 0, data)` (чанк 0,0: x, z от 0 до 15). Ожидание: `(0, 64, 0)` (дорога) = `STONE`; `(5, 65, 10)` (бордюр) = `SMOOTH_STONE_SLAB`; `(10, 64, 10)` (плот) = `GRASS_BLOCK`; `(10, 65, 10)` нет в карте; `(10, -64, 10)` = `BEDROCK`; `(10, 62, 10)` = `DIRT`. Плюс `getFixedSpawnLocation(null, …)` — x `70.5`, y `65.0`, z `70.5`.
+  4. `CorePluginTest`: после `MockBukkit.load(CorePlugin.class)` — `server.getServicesManager().load(Plots.class)` не `null`; `server.getWorld("plots")` не `null`. Если MockBukkit не умеет `createWorld(WorldCreator)` — остановиться и описать (не обходить).
+- **Готово, когда:** сборка зелёная.
+- **Проверка:** `cd plugin && ./gradlew build`
+- **Коммит:** `Generate the plots world in Core and offer the Plots service`
+
+### B7. Проверка мира плотов в игре
+- **Исполнитель:** opus
+- **Зависит от:** B6
+- **Файлы:** — (только отчёт; найденное — новые задания)
+- **Сделать:** собрать (`cd plugin && ./gradlew build`), `docker compose restart mc`. В логе: Core, McIde, Classroom загрузились, ошибок нет; появилась папка мира `mc/plots`. В игре (оп): `/execute in minecraft:plots run tp @s 70 66 70`. Проверить по F3: трава на 64, под ней 3 слоя земли, камень, глубинный сланец, бедрок на −64; бордюр в x = 5 и 134 (плита сверху на 65), дорога x = 0..4 шириной 5; соседний плот начинается с x = 141. Пролететь несколько клеток: генерация без задержек. McIde по-прежнему выполняет код (`mc.place` из IDE в главном мире).
+- **Готово, когда:** всё совпало; иначе — задания на исправление.
+- **Коммит:** —
+
+### B8. FastAsyncWorldEdit вместо WorldEdit на сервере
+- **Исполнитель:** sonnet
+- **Зависит от:** —
+- **Файлы:** `docker-compose.yml`, `README.md`, `CLAUDE.md`, `docs/PLAN.md`
+- **Сделать:** решение Максима 2026-12-06 (сброс плота через FAWE, `PLAN_plots.md`, «Сброс»).
+  1. В `docker-compose.yml` (сервис `mc`, `PLUGINS`) строку `worldedit-bukkit-7.4.2.jar` заменить на jar FastAsyncWorldEdit для Paper 1.21.4. Версию и прямой URL найти самому (Modrinth / Hangar / GitHub releases FAWE); в ответе задания назвать версию, URL и где написано, что она поддерживает 1.21.4. Комментарий над строкой: FAWE нужен Core для быстрого сброса плота.
+  2. `README.md` — где перечислены плагины сервера (WorldEdit), `CLAUDE.md` — строка «Инфраструктура» (`LuckPerms, WorldEdit` → `LuckPerms, FastAsyncWorldEdit`), `docs/PLAN.md` — найти упоминания WorldEdit (`grep -n WorldEdit docs/PLAN.md README.md CLAUDE.md`) и поправить только их. Больше в этих файлах ничего не менять.
+  3. Наш код WorldEdit не использует (`grep -rn worldedit plugin app` пусто) — проверить и написать в отчёте.
+- **Готово, когда:** `docker compose config` без ошибок; `grep -rni "worldedit-bukkit" docker-compose.yml` пусто.
+- **Проверка:** `docker compose config >/dev/null && echo ok`
+- **Коммит:** `Replace WorldEdit with FastAsyncWorldEdit on the server`
+
+---
+
+## Группа C. Выдача плота: API
+
+Задания C2–C8 — бэкенд. C1 — запись контракта. C4 не зависит от C2/C3 и может идти параллельно с ними.
+
+### C1. Контракт протокола в `plugin/README.md` ⚠ контракт
+- **Исполнитель:** opus
+- **Зависит от:** — (после «ок» Максима на этот файл)
+- **Файлы:** `plugin/README.md`, `docs/PLAN_plots.md`
+- **Сделать:** раздел «Контракт» этого файла — в `plugin/README.md`, «Протокол»: поле `plot`, события плагина (`player.join`, повтор после `auth`), действие `plot.assign` (запрос без `owner`), `world` по умолчанию — мир рабочей области. В `PLAN_plots.md`, «Выдача плота при заходе» — ссылка на раздел README. Если Максим поменял что-то в контракте — сначала поправить раздел «Контракт» здесь (отдельный коммит статусов оркестратора), потом README.
+- **Готово, когда:** README и раздел «Контракт» совпадают.
+- **Проверка:** —
+- **Коммит:** `Document the plot fields, player.join and plot.assign in the plugin protocol`
+
+### C2. Таблица `plots` и миграция
+- **Исполнитель:** sonnet
+- **Зависит от:** —
+- **Файлы:** `app/db/models.py`, `migrations/versions/2026_12_07_1200-<rev>_plots.py`
+- **Сделать:**
+  1. `PlotModel` (`__tablename__ = "plots"`), Docstring с `Attributes:` по образцу `ProjectModel`: `id` PK; `user_id` — `ForeignKey("users.id", ondelete="CASCADE")`, `unique=True`; `world` — `String(32)`; `gx`, `gz` — `int`; `created_at` — как у других. `__table_args__ = (UniqueConstraint("world", "gx", "gz"),)`. Мировые координаты не хранятся: их считает Core из клетки (`PLAN_plots.md`, П2).
+  2. Миграция: `DATABASE_URL=sqlite+aiosqlite:///plots_tmp.db uv run alembic upgrade head && DATABASE_URL=sqlite+aiosqlite:///plots_tmp.db uv run alembic revision --autogenerate -m "plots"`, переименовать файл по образцу соседних (`2026_12_07_1200-<rev>_plots.py`), `down_revision = '3f8a1d2c9e47'`, проверить `upgrade`/`downgrade` глазами (`batch_alter_table` не нужен для новой таблицы), `plots_tmp.db` удалить и не коммитить.
+- **Готово, когда:** `uv run pytest tests/test_migrations.py` зелёный (`test_upgrade_matches_the_models`, `test_downgrade_removes_everything`), весь `uv run pytest` зелёный.
+- **Проверка:** `uv run pytest`
+- **Коммит:** `Add the plots table`
+
+### C3. Выдача клетки: спираль, репозиторий, `PlotService`
+- **Исполнитель:** sonnet
+- **Зависит от:** C2
+- **Файлы:** `app/repositories/plots.py`, `app/repositories/users.py`, `app/services/plots.py`, `tests/test_plots.py`
+- **Сделать:**
+  1. `app/services/plots.py`:
+     - `PLOTS_WORLD = "plots"` (Docstring: имя мира Core, `PlotGrid.WORLD`);
+     - `@dataclass(frozen=True, slots=True) class Plot: world: str; gx: int; gz: int` и метод `as_args() -> dict[str, Any]` → `{"world": ..., "gx": ..., "gz": ...}` (так плот уходит плагину);
+     - `def spiral() -> Iterator[tuple[int, int]]` — бесконечная квадратная спираль от `(0, 0)` **без** самой `(0, 0)` (спавн): шаги вправо 1, «вверх» (+gz) 1, влево 2, вниз 2, вправо 3, вверх 3, … Первые 12: `(1,0) (1,1) (0,1) (-1,1) (-1,0) (-1,-1) (0,-1) (1,-1) (2,-1) (2,0) (2,1) (2,2)`;
+     - `class PlotService(session)`: `async plot_of(user_id: int) -> Plot | None`; `async assign(user_id: int) -> Plot` — есть плот → он; иначе первая клетка `spiral()`, не занятая в мире `PLOTS_WORLD`, добавить и `flush`. Гонка двух заходов: `IntegrityError` на уникальности клетки → `rollback` вложенной транзакции (`session.begin_nested()`) и следующая попытка, до 3 раз. Коммитит вызывающий (как `ProjectService`/`UserService` — посмотреть, кто там коммитит, и сделать так же).
+  2. `app/repositories/plots.py` — `PlotRepository(session)`: `get_by_user(user_id) -> PlotModel | None`, `taken(world) -> set[tuple[int, int]]`, `add(user_id, world, gx, gz) -> PlotModel` (по образцу `UserRepository.add`).
+  3. `UserRepository.get_by_nick(nick: str) -> UserModel | None` — без учёта регистра (как `nick_taken`).
+  4. `tests/test_plots.py` (фикстура `session` из `conftest.py`, пользователи — `UserService(session).create_user("maks", "secret1", "Steve")` и т. п.):
+     - первые 12 клеток `spiral()` — список выше; среди первых 1000 нет `(0, 0)` и повторов;
+     - первый пользователь получает `Plot("plots", 1, 0)`, второй — `(1, 1)`;
+     - повторный `assign` того же пользователя — тот же плот, в таблице одна строка;
+     - занятая вручную `(1, 0)` (через `PlotRepository.add` для другого пользователя) пропускается: новый получает `(1, 1)`;
+     - `plot_of` пользователя без плота — `None`;
+     - `get_by_nick("STEVE")` находит `Steve`, `get_by_nick("nobody")` — `None`.
+- **Готово, когда:** `uv run pytest` зелёный.
+- **Проверка:** `uv run pytest`
+- **Коммит:** `Assign plots along a spiral around the spawn cell`
+
+### C4. Аргумент `world` по умолчанию не передаётся ⚠ контракт
+- **Исполнитель:** sonnet
+- **Зависит от:** — (вместе с A1 на сервере: до A1 плагин без `world` и так берёт главный мир)
+- **Файлы:** `app/schemas/args/world/base.py`, `tests/test_execute.py`, `web/src/api/openapi.json`, `web/src/api/schema.ts`
+- **Сделать:**
+  1. `BaseWorldArg.world: str | None = None`; Docstring: «World name, for example ``world_nether``; the world of the caller's workspace (their plot) if None». Других правил не добавлять.
+  2. В `tests/test_execute.py` механически убрать `"world": "world"` из ожиданий `plugin.calls` (`test_runs_a_world_command_for_the_caller`, `test_place_many_sends_the_list_as_it_is`) и комментарий «world has a default». Другие тесты, которые упадут, — то же самое, только ожидания `"world": "world"` в запросе к плагину.
+  3. `cd web && npm run gen`.
+- **Готово, когда:** `uv run pytest` и проверки `web/` зелёные; в `schema.ts` у `world` нет `default: "world"`.
+- **Проверка:** `uv run pytest`; `cd web && npm run gen && npm run typecheck && npm run lint && npm run format:check && npm test && npm run build`
+- **Коммит:** `Leave the world argument out by default: the workspace picks the world`
+
+### C5. Код ошибки `no_plot`
+- **Исполнитель:** sonnet
+- **Зависит от:** —
+- **Файлы:** `src/exceptions.py`, `app/schemas/errors.py`, `app/exception_handlers.py`, `pylib/atlantic_school/_errors.py`, `static/js/constructor/errors.js`, `web/src/core/constructor/errors.ts`, `web/src/api/openapi.json`, `web/src/api/schema.ts`
+- **Сделать:**
+  1. `src/exceptions.py`: `class NoPlotError(AppError)` с `code = "no_plot"`, Docstring: у пользователя ещё нет плота — он получит его при первом заходе на сервер; ответ 409.
+  2. `ApiErrorCode` += `"no_plot"`.
+  3. `exception_handlers.py`: обработчик `_no_plot` → `_error(409, exc.detail, {"code": exc.code})`, зарегистрировать до `AppError`.
+  4. `STUDENT_ERRORS["no_plot"] = NotFoundError` (новых классов в `mc.errors` нет).
+  5. Объяснение в конструкторе — запись `id: "no_plot"`, `when: byCode("no_plot")` рядом с `unavailable` в **обоих** файлах (`errors.js` и `errors.ts`), тексты символ в символ:
+     - ru: `У тебя ещё нет своего плота. Зайди на сервер Minecraft — плот появится, и программа заработает.`
+     - pt-br: `Você ainda não tem um terreno. Entre no servidor de Minecraft — o terreno aparece e o programa vai funcionar.`
+  6. `cd web && npm run gen` (новый код в `ErrorCode` нужен `errors.ts`).
+- **Готово, когда:** `uv run pytest` (`tests/test_error_codes.py`), `npm test` и проверки `web/` зелёные.
+- **Проверка:** `uv run pytest`; `npm test`; `cd web && npm run gen && npm run typecheck && npm run lint && npm run format:check && npm test && npm run build`
+- **Коммит:** `Add the no_plot error for users who have not joined the server yet`
+
+### C6. Плот в каждом запросе `/api/execute` ⚠ контракт
+- **Исполнитель:** sonnet
+- **Зависит от:** C3, C5
+- **Файлы:** `app/services/protocols.py`, `app/services/dispatcher.py`, `app/services/plugin_service.py`, `app/services/player.py`, `app/services/world/__init__.py`, `app/services/world/blocks.py`, `app/services/world/effects.py`, `app/services/world/entities.py`, `app/infrastructure/mc_client.py`, `app/routers/commands_router.py`, `app/dependencies.py`, `tests/conftest.py`, `tests/test_execute.py`, `tests/test_world_service.py`, `tests/test_mc_client.py`
+- **Сделать:** (контракт, п. 1 и 5)
+  1. `protocols.py`: `Mc.request(..., plot: dict[str, Any] | None = None)` с описанием в `Args:`; `CommandService.execute(cmd, caller, plot: Plot)`; новый `class PlotLookup(Protocol)`: `async def plot_of(self, user_id: int) -> Plot | None`.
+  2. `McClient.request` и `_call`: параметр `plot`, в сообщение `message["plot"] = plot`, если не `None` (как `owner`).
+  3. `dispatcher.dispatch(cmd, caller, plot)`, все `execute(cmd, caller, plot)` сервисов, `PluginService._run(cmd, caller, plot, **extra)` → `request(..., plot=plot.as_args())`. Docstring-и — с новым аргументом.
+  4. `dependencies.py`: `get_plot_lookup(session: DbDep) -> PlotLookup` (возвращает `PlotService(session)`), `PlotLookupDep`.
+  5. `commands_router.execute`: параметр `plots: PlotLookupDep`; **до** `queue.slot` — `plot = await plots.plot_of(int(user.id))`, `None` → `raise NoPlotError("You have no plot yet: join the Minecraft server to get one")`; дальше `dispatcher.dispatch(cmd, user, plot)`. Docstring ручки: про 409 `no_plot`.
+  6. `conftest.py`: `class FakePlots` (`plot: Plot | None = Plot("plots", 1, 0)`, `asked: list[int]`, `async plot_of`), фикстура `plots`, в `app` — `dependency_overrides[get_plot_lookup] = lambda: plots`. `FakePlugin`: параметр `plot`, список `self.plots` (как `players`). Существующие проверки не менять.
+  7. Новые тесты в `test_execute.py`: `test_sends_the_callers_plot` — после `PLACE` `plugin.plots == [{"world": "plots", "gx": 1, "gz": 0}]`, `plots.asked == [7]`; `test_answers_409_without_a_plot` — `plots.plot = None` → 409, `data.code == "no_plot"`, `plugin.calls == []`, место в очереди не занято (следующий запрос с плотом проходит). `test_world_service.py` — механически передать `Plot("plots", 1, 0)` в `execute`, `FakePlugin.request` с `plot`. `test_mc_client.py` — тест `test_sends_the_plot`: `request(..., plot={"world": "plots", "gx": 1, "gz": 0})` → `data["echo"]["plot"]` равен ему; в `test_leaves_the_owner_out_when_there_is_none` — ещё `"plot" not in echo`.
+  8. `cd web && npm run gen` — если OpenAPI изменился (ожидается: нет, кроме описания ручки); сгенерированное закоммитить, если изменилось (тогда добавить пути `web/src/api/openapi.json`, `web/src/api/schema.ts` и назвать это в отчёте).
+- **Готово, когда:** `uv run pytest` зелёный, тестов больше на 3.
+- **Проверка:** `uv run pytest`; `cd web && npm run gen && git status --short web/src/api`
+- **Коммит:** `Send the caller's plot with every command and refuse commands without one`
+
+### C7. `McClient`: постоянное соединение и события плагина
+- **Исполнитель:** sonnet
+- **Зависит от:** C6 (тот же файл `mc_client.py`)
+- **Файлы:** `app/infrastructure/mc_client.py`, `main.py`, `app/config.py`, `tests/test_mc_client.py`
+- **Сделать:**
+  1. `McClient.set_event_handler(handler: Callable[[str, dict[str, Any]], Awaitable[None]])`. `_on_event`: имя `message["event"]` (строка), `data` (словарь, иначе `{}`); есть обработчик → `asyncio.create_task(handler(name, data))`, задачи держать в `set` до завершения, исключение обработчика — `logger.exception`, соединение не рвётся. Без обработчика — `logger.debug`, как сейчас.
+  2. `async keep_connected(interval: float) -> None`: бесконечно `await self._ensure_connected()` (ошибки `PluginError` — `logger.warning` не чаще одного раза на серию неудач), затем `await asyncio.sleep(interval)`. Так события приходят, даже если учеников с кодом нет.
+  3. `Settings.plugin_reconnect_seconds: PositiveFloat = 5.0` (Docstring `Attributes:`). `main.py` lifespan: после создания `plugin` — `reconnect = asyncio.create_task(plugin.keep_connected(settings.plugin_reconnect_seconds))`; при остановке — `reconnect.cancel()` и дождаться (`contextlib.suppress(asyncio.CancelledError)`) до `plugin.close()`.
+  4. `tests/test_mc_client.py`: `FakePluginServer` получает `events: list[dict]` — что отправить сразу после успешного `auth`. Тесты: `test_hands_events_to_the_handler` (после auth сервер шлёт `{"event": "player.join", "data": {"uuid": "u", "nick": "Steve"}}` → обработчик получает `("player.join", {"uuid": "u", "nick": "Steve"})`, ждать через `asyncio.Event` с `wait_for(..., 2)`); `test_a_failing_handler_keeps_the_connection` (обработчик бросает → следующий `request` проходит); `test_keep_connected_connects_without_requests` (задача `keep_connected(0.05)`, ждать, пока `fake.requests[0]["action"] == "auth"`, отменить задачу).
+- **Готово, когда:** `uv run pytest` зелёный.
+- **Проверка:** `uv run pytest`
+- **Коммит:** `Keep the plugin connection open and hand plugin events to a handler`
+
+### C8. `player.join` → плот в БД → `plot.assign` ⚠ контракт
+- **Исполнитель:** sonnet
+- **Зависит от:** C3, C7
+- **Файлы:** `app/services/plot_assignment.py`, `main.py`, `tests/test_plot_assignment.py`
+- **Сделать:** (контракт, п. 3–4)
+  1. `class PlotAssignment(sessions: async_sessionmaker[AsyncSession], plugin: Mc)`, метод `async handle(event: str, data: dict[str, Any]) -> None`:
+     - не `player.join` → ничего;
+     - `uuid`, `nick` — непустые строки, иначе `logger.warning` и выход;
+     - в новой сессии: `UserRepository.get_by_nick(nick)`; нет или `is_active` ложь → `logger.info` (игрок остаётся в лобби) и выход; `plot = await PlotService(session).assign(user.id)`; `commit`;
+     - `await plugin.request("plot.assign", {"owner": str(user.public_id), "uuid": uuid} | plot.as_args())` без `owner`/`player`/`plot`; `PluginError` → `logger.warning`.
+  2. `main.py`: `plugin.set_event_handler(PlotAssignment(app.state.sessionmaker, plugin).handle)` после создания `sessionmaker`, до `keep_connected`.
+  3. `tests/test_plot_assignment.py` (фикстуры `sessions`, `session`, `FakePlugin` из `tests/conftest.py`; пользователь `UserService(session).create_user("maks", "secret1", "Steve")` + `commit`):
+     - заход `Steve` → в `plots` строка `(plots, 1, 0)`; `plugin.calls == [("plot.assign", {"owner": <public_id>, "uuid": "u-1", "world": "plots", "gx": 1, "gz": 0}, None)]`;
+     - второй заход — тот же плот, второй такой же `plot.assign`, строк в `plots` одна;
+     - ник `steve` (другой регистр) — тот же пользователь;
+     - неизвестный ник — нет строк, `plugin.calls == []`;
+     - другое событие (`"player.quit"`) — ничего;
+     - `plugin.error = PluginConnectionError("down")` — плот всё равно записан, исключение не вылетает.
+- **Готово, когда:** `uv run pytest` зелёный. Плагин пока не знает `plot.assign` (группа D) — это ожидаемо.
+- **Проверка:** `uv run pytest`
+- **Коммит:** `Assign a plot when a known player joins and tell the plugin`
+
+---
+
+## Группа D. Выдача плота: плагины 📝 детализировать
+- **Цель:** McIde шлёт `player.join` (и повтор после `auth`), выполняет `plot.assign` (запись в реестр Core через `Plots`, аудит `plot.assign`), читает `plot` из запроса (`Request`), и рабочая область запроса — `Area` плота (`Plots.bounds` → `new Area(world, originX, originZ, size, size)`); без `plot` и без сервиса `Plots` — `WholeWorld`. `PlayerWorkspaces` инспектора — по `Plots.ofPlayer`. `tests/test_plugin_actions.py` знает «служебные» действия API (`plot.assign`, потом `plot.reset`), которых нет среди команд `/api/execute`. В конце — ручная проверка в игре (opus): новый ученик заходит → получает плот → код строит на плоту в координатах плота; чужой плот, дорога и лобби — `out_of_workspace`.
+- **Границы:** `plugin/mcide` (`server/`, `protocol/Request`, `workspace/`, новое действие `plot.assign` в своей области), `McIdePlugin`, `tests/test_plugin_actions.py`, `plugin/README.md`. Core — только если нужен метод, которого нет в `Plots` (тогда это правка `plugin/api`, вопрос оркестратору). API (`app/`) не трогать: контракт уже реализован в C.
+- **Зависит от:** A, B, C1
+- **Почему отложено:** опирается на `Plots` и `PlotRegistry` из B и `Area` с миром из A, которых ещё нет; решения 2 и 3 — в разделе «Решения по вопросам».
+
+## Группа E. Защита плотов 📝 детализировать
+- **Цель:** Classroom: `BuildArea` = «блок в моём плоту» по `Plots.ofPlayer` + `Plots.bounds` (бордюр, дорога, спавн и чужие плоты закрыты для рук); в лобби и других мирах Classroom ничего не меняет (решение 4: Максим запрещает стройку в лобби правами). Тексты `BuildText.notYourArea` при необходимости — про плот. Ручная проверка в игре (opus).
+- **Границы:** `plugin/classroom` (`build/BuildArea`, `ClassroomPlugin`, тесты), не трогать McIde и Core (только читать `Plots` из `ServicesManager`). Без `/union`.
+- **Зависит от:** D
+- **Почему отложено:** реестр плотов наполняется только после D.
+
+## Группа F. Сброс плота (FAWE) 📝 детализировать
+- **Цель:** кнопка «Сбросить плот» в старых `/ide` и `/blocks` (П7; подтверждение, тексты ru/pt-br в `shared/ui-text.js` и паре в `web/src/core`) → `POST /api/plot/reset` (JWT, лимит частоты в Redis, ответ после окончания сброса; таймаут запроса к плагину — отдельный, длиннее `plugin_timeout`) → `plot.reset` (⚠ контракт) → McIde: стоп очереди владельца (`TaskScheduler`: отмена заданий одного владельца) → Core: асинхронная вставка `plugins/Core/schematics/default.schem` через FastAsyncWorldEdit на весь плот −64..320 → в главном потоке снять метки блоков (`BlockOwners`) в плоту и убрать существ ученика на плоту → аудит `plot.reset`. Вставка — за интерфейсом (шов), MockBukkit-тесты подменяют её без FAWE. Отдельное задание — как получить `default.schem` (сохранить с чистого плота генератора B6 через FAWE или сгенерировать из `PlotTerrain`) и где он лежит в репозитории/на сервере. Ручная проверка скорости сброса в игре (opus): секунды, сервер не замирает.
+- **Границы:** `plugin/core` (сброс, зависимость `compileOnly` на FAWE/WorldEdit API + репозиторий EngineHub/IntellectualSites, `depend` на FastAsyncWorldEdit в `plugin.yml`), `plugin/api` (интерфейс сброса), `plugin/mcide` (`tasks/TaskScheduler`, действие `plot.reset`, `server/RequestHandler`, если `plot.reset` пойдёт мимо очереди), `app/` (ручка, лимит, `McClient` таймаут, `ErrorCode` новых кодов), `static/` (`ide.html`, `blocks.html`, `js/shared/`), `web/src/core` (пара общего кода), `tests/`.
+- **Зависит от:** B8, D
+- **Почему отложено:** сброс берёт плот владельца из реестра D; как McIde ждёт асинхронную вставку (вне `TaskScheduler` или задача-ожидание) и в каком виде придёт схематика, станет ясно после B и D.
+
+## Группа Z. Закрытие (оркестратор)
+- аудит групп и итоговый (`docs/audits/plots-<группа>.md`, `plots-final.md`);
+- статусы: `docs/PLAN.md` (2.3, 2.4, фазы 3–4, шаг 5), `docs/PLAN_plots.md`, R4 в `docs/PLAN_mcide_refactor.md`;
+- `CLAUDE.md` (структура: `plugin/core`, `api` в jar Core, таблица `plots`, `no_plot`), `plugin/README.md` (пакеты Core, рабочая область по плоту, аргумент `world`), `docs/architecture.md`, если затронут путь команды;
+- готовые файлы → `docs/plans/done/`.
