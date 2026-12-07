@@ -59,7 +59,9 @@ static/                 home.html, blocks.html, ide.html, login.html, css, js/ (
   js/constructor/       McConstructor: registry, toolbox, categories, program (генерация + строка → блок), define,
                         generator-helpers, renderer ("mc": значки блока справа), errors (объяснения), error-marker (стрелка), project (шов под сохранение);
                         ученик видит только блоки, Python генерируется при запуске;
-                        blocks/<категория>/<блок>.js — модуль на блок, blocks/index.js — строка на блок
+                        blocks/<категория>/<блок>.js — модуль на блок, blocks/index.js — строка на блок;
+                        операции — отдельные блоки без выпадающего списка; тело цикла — g.loopBody (yield в начале прохода);
+                        списки — с 1 через pylib/atlantic_school/_lists.py (g.lists())
 tests/                  pytest: ручка, токены, лимитер, McClient, CLI, страницы
 tests/js/               node --test: примеры блоков, снапшоты программ, контрактный тест реестра, run.test.js
                         (блоки → Python → настоящий pylib/atlantic_school с подменённым сервером), ошибки, проекты, тексты

@@ -164,7 +164,7 @@ web/
 
 ## Фаза 6. McConstructor (`/next/blocks`) ⬜
 
-1. `BlocklyWorkspace`: `inject` в `useEffect`, `dispose` при размонтировании; toolbox и категории из `registry`; медиа Blockly из npm-пакета (копировать в сборку, не CDN).
+1. `BlocklyWorkspace`: до `inject` — `registerRenderer(Blockly)` из `core/constructor/renderer.ts` и `renderer: "mc"` в опциях (значки блока справа, как в `static/js/constructor/workspace.js`); `inject` в `useEffect`, `dispose` при размонтировании; toolbox и категории из `registry`; медиа Blockly из npm-пакета (копировать в сборку, не CDN).
 2. Запуск блоков, `PythonStatus`, `ErrorMarker` (стрелка на блоке и вход по `field`).
 3. `ProjectAdapter` блоков (`Blockly.serialization.workspaces.save()`, `readProject()` читает старые версии).
 4. `docs/adding-a-block.md` переписать под TS (блок — `defineBlock` в `.ts` + строка в `blocks/index.ts`).

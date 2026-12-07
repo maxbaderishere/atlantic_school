@@ -1,4 +1,5 @@
-// Blockly's logic blocks: if / else if / else, comparisons, and / or, not, true / false.
+// Blockly's logic blocks: if / else if / else, not, true / false. Comparisons and and / or are
+// blocks of their own (eq.js … gte.js, and.js, or.js).
 
 import { defineBlock, plug, shadowNumber, shadowText } from "../../define.js";
 

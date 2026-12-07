@@ -6,16 +6,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 
+import * as jsdom from "jsdom";
+
 import { Blockly } from "./harness.js";
 import { RENDERER_NAME, registerRenderer } from "../../../static/js/constructor/renderer.js";
 
-let jsdom = null;
-try {
-  jsdom = await import("jsdom");
-} catch {
-  // jsdom is a dependency of web/ only: without it these tests are skipped
-}
-const SKIP = jsdom === null;
 
 /** What Blockly asks of the browser to render a block. */
 const BROWSER_GLOBALS = [
@@ -69,13 +64,13 @@ function rowKinds(info) {
   return info.inputRows.map((row) => row.elements.filter((elem) => !Types.isSpacer(elem)).map(kind));
 }
 
-test("registerRenderer twice does not fail", { skip: SKIP }, () => {
+test("registerRenderer twice does not fail", () => {
   registerRenderer(Blockly);
   registerRenderer(Blockly);
   assert.ok(Blockly.registry.hasItem(Blockly.registry.Type.RENDERER, RENDERER_NAME));
 });
 
-test("the icon of 'if' follows its label and condition", { skip: SKIP }, () => {
+test("the icon of 'if' follows its label and condition", () => {
   const { workspace, dispose } = renderedWorkspace();
   try {
     const b = block(workspace, "controls_if", { hasElse: true });
@@ -93,7 +88,7 @@ test("the icon of 'if' follows its label and condition", { skip: SKIP }, () => {
   }
 });
 
-test("a block without icons has the rows of zelos", { skip: SKIP }, () => {
+test("a block without icons has the rows of zelos", () => {
   const { workspace, dispose } = renderedWorkspace();
   try {
     const b = block(workspace, "mc_message");
