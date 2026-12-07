@@ -275,7 +275,7 @@
 - **Проверка:** `npm test`; проверка `web/`
 - **Коммит:** `Add list blocks: a list of items, item number, length, contains`
 
-### D3. «Добавить», «вставить», «заменить», «удалить (по номеру / по значению)»
+### D3. «Добавить», «вставить», «заменить», «удалить (по номеру / по значению)» ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** D2
 - **Файлы:** `static/js/constructor/blocks/lists/append.js`, `insert.js`, `set.js`, `remove.js` (новые) и пары `.ts`, `static/js/constructor/blocks/index.js`, `web/src/core/constructor/blocks/index.ts`, `tests/js/constructor/run.test.js`, `web/tests/core/constructor/run.test.ts`
