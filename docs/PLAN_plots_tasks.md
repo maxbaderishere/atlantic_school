@@ -973,7 +973,7 @@
 - **Проверка:** `cd plugin && ./gradlew :mcide:test --tests "dev.codingschool.mcide.inspect.InspectorTest.theCentreOfThePlotIsZero"`, затем `./gradlew build`
 - **Коммит:** `Test that the inspector shows the centre of the plot as zero`
 
-### K6. Тест: `get_block` на плоту отвечает в координатах плота
+### ✅ K6. Тест: `get_block` на плоту отвечает в координатах плота
 - **Исполнитель:** haiku
 - **Зависит от:** K4
 - **Файлы:** `T/actions/ActionsTest.java`
