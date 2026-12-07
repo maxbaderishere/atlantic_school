@@ -86,7 +86,7 @@
 ### A1. `Workspace.world()`, `Area` с миром, `Call.world()` и `Call.checkWorld()`
 - **Исполнитель:** sonnet
 - **Зависит от:** —
-- **Файлы:** `plugin/mcide/src/main/java/dev/codingschool/mcide/workspace/Workspace.java`, `.../workspace/WholeWorld.java`, `.../workspace/Area.java`, `.../actions/Call.java`, `.../actions/player/PlayerTeleportAction.java`, `.../actions/world/entities/EntityTeleportAction.java`, `.../actions/world/entities/EntityMoveToAction.java`, `plugin/mcide/src/test/java/dev/codingschool/mcide/workspace/WorkspaceTest.java`, `plugin/mcide/src/test/java/dev/codingschool/mcide/actions/ActionsTest.java`, `plugin/mcide/src/test/java/dev/codingschool/mcide/inspect/InspectorTest.java` (все `.../` = `plugin/mcide/src/main/java/dev/codingschool/mcide/`)
+- **Файлы:** `plugin/mcide/src/main/java/dev/codingschool/mcide/workspace/Workspace.java`, `.../workspace/WholeWorld.java`, `.../workspace/Area.java`, `.../actions/Call.java`, `.../actions/player/PlayerTeleportAction.java`, `.../actions/world/entities/EntityTeleportAction.java`, `.../actions/world/entities/EntityMoveToAction.java`, `plugin/mcide/src/test/java/dev/codingschool/mcide/workspace/WorkspaceTest.java`, `plugin/mcide/src/test/java/dev/codingschool/mcide/actions/ActionsTest.java`, `plugin/mcide/src/test/java/dev/codingschool/mcide/inspect/InspectorTest.java`, `plugin/mcide/src/test/java/dev/codingschool/mcide/server/RequestHandlerTest.java` (все `.../` = `plugin/mcide/src/main/java/dev/codingschool/mcide/`)
 - **Сделать:**
   1. `Workspace`: метод `Optional<String> world()` — имя мира рабочей области; пусто — «любой мир». Javadoc интерфейса: рабочая область — прямоугольник в x/z **одного мира** (или весь мир). Без Bukkit, как сейчас.
   2. `WholeWorld.world()` → `Optional.empty()`.
@@ -101,7 +101,7 @@
   6. Вызвать `call.checkWorld(...)`:
      - `PlayerTeleportAction` — **не** `checkWorld` (решение 3): мир назначения = мир рабочей области, если он есть (`call.workspace().world()` → `Bukkit.getWorld`, нет такого — `WORLD_NOT_FOUND`), иначе, как сейчас, мир игрока. `Heights.check` — по миру назначения. В ответе `world` — мир назначения. Javadoc действия: телепорт переносит на плот из любого мира;
      - `EntityTeleportAction` и `EntityMoveToAction`: `call.checkWorld(entity.getWorld())` сразу после того, как получен `world = entity.getWorld()` (до проверки координат).
-  7. Механически в тестах: каждый `new Area(a, b, c, d)` → `new Area("world", a, b, c, d)` (в `ActionsTest` три места, `WorkspaceTest`, `InspectorTest` — `coordinatesAreLocalToThePlayersWorkspace`).
+  7. Механически в тестах: каждый `new Area(a, b, c, d)` → `new Area("world", a, b, c, d)` (в `ActionsTest` три места, `WorkspaceTest`, `InspectorTest` — `coordinatesAreLocalToThePlayersWorkspace`, `RequestHandlerTest` — одно место в подмене `Workspaces`).
   8. В `WorkspaceTest` новый тест `areaKnowsItsWorldAndTheWholeWorldAnyWorld`: `new Area("plots", 0, 0, 128, 128).world()` = `Optional.of("plots")`; `WholeWorld.INSTANCE.world()` = `Optional.empty()`; `new Area(" ", 0, 0, 1, 1)` бросает `IllegalArgumentException`.
 - **Готово, когда:** `./gradlew build` зелёный, тестов McIde на 1 больше, чем до задания. `grep -rn "new Area(" plugin` — у всех первым аргументом мир.
 - **Проверка:** `cd plugin && ./gradlew build`
