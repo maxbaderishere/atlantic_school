@@ -7,7 +7,8 @@ class BaseWorldArg(BaseArg):
     """Base class for the arguments of world commands.
 
     Attributes:
-        world: World name, for example ``world_nether``; the main world if None.
+        world: World name, for example ``world_nether``; the world of the caller's
+            workspace (their plot) if None.
     """
 
-    world: str = "world"
+    world: str | None = None

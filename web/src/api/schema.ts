@@ -402,11 +402,8 @@ export interface components {
             count: number;
             /** Item */
             item: string;
-            /**
-             * World
-             * @default world
-             */
-            world: string;
+            /** World */
+            world?: string | null;
             /** X */
             x: number;
             /** Y */
@@ -590,11 +587,8 @@ export interface components {
              * @default 16
              */
             radius: number;
-            /**
-             * World
-             * @default world
-             */
-            world: string;
+            /** World */
+            world?: string | null;
             /** X */
             x: number;
             /** Y */
@@ -815,11 +809,8 @@ export interface components {
             block: string;
             /** Mode */
             mode?: ("replace" | "destroy" | "keep" | "hollow" | "outline") | null;
-            /**
-             * World
-             * @default world
-             */
-            world: string;
+            /** World */
+            world?: string | null;
             /** X1 */
             x1: number;
             /** X2 */
@@ -860,11 +851,8 @@ export interface components {
          *         z: Z coordinate of the block.
          */
         GetBlockArgs: {
-            /**
-             * World
-             * @default world
-             */
-            world: string;
+            /** World */
+            world?: string | null;
             /** X */
             x: number;
             /** Y */
@@ -1040,11 +1028,8 @@ export interface components {
             block: string;
             /** Mode */
             mode?: ("replace" | "destroy" | "keep") | null;
-            /**
-             * World
-             * @default world
-             */
-            world: string;
+            /** World */
+            world?: string | null;
             /** X */
             x: number;
             /** Y */
@@ -1088,11 +1073,8 @@ export interface components {
             ][];
             /** Mode */
             mode?: ("replace" | "destroy" | "keep") | null;
-            /**
-             * World
-             * @default world
-             */
-            world: string;
+            /** World */
+            world?: string | null;
         };
         /**
          * PlaySound
@@ -1139,11 +1121,8 @@ export interface components {
              * @default 1
              */
             volume: number;
-            /**
-             * World
-             * @default world
-             */
-            world: string;
+            /** World */
+            world?: string | null;
             /** X */
             x: number;
             /** Y */
@@ -1484,11 +1463,8 @@ export interface components {
             entity: string;
             /** Name */
             name?: string | null;
-            /**
-             * World
-             * @default world
-             */
-            world: string;
+            /** World */
+            world?: string | null;
             /** X */
             x: number;
             /** Y */
@@ -1541,11 +1517,8 @@ export interface components {
              * @default 0.5
              */
             spread: number;
-            /**
-             * World
-             * @default world
-             */
-            world: string;
+            /** World */
+            world?: string | null;
             /** X */
             x: number;
             /** Y */

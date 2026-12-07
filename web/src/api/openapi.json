@@ -271,9 +271,15 @@
             "type": "string"
           },
           "world": {
-            "default": "world",
-            "title": "World",
-            "type": "string"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "World"
           },
           "x": {
             "title": "X",
@@ -537,9 +543,15 @@
             "type": "integer"
           },
           "world": {
-            "default": "world",
-            "title": "World",
-            "type": "string"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "World"
           },
           "x": {
             "title": "X",
@@ -954,9 +966,15 @@
             "title": "Mode"
           },
           "world": {
-            "default": "world",
-            "title": "World",
-            "type": "string"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "World"
           },
           "x1": {
             "title": "X1",
@@ -1025,9 +1043,15 @@
         "description": "Arguments for reading the block at a position (``world.get_block``).\n\nAttributes:\n    x: X coordinate of the block.\n    y: Y coordinate of the block.\n    z: Z coordinate of the block.",
         "properties": {
           "world": {
-            "default": "world",
-            "title": "World",
-            "type": "string"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "World"
           },
           "x": {
             "title": "X",
@@ -1282,9 +1306,15 @@
             "title": "Mode"
           },
           "world": {
-            "default": "world",
-            "title": "World",
-            "type": "string"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "World"
           },
           "x": {
             "title": "X",
@@ -1378,9 +1408,15 @@
             "title": "Mode"
           },
           "world": {
-            "default": "world",
-            "title": "World",
-            "type": "string"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "World"
           }
         },
         "required": [
@@ -1438,9 +1474,15 @@
             "type": "number"
           },
           "world": {
-            "default": "world",
-            "title": "World",
-            "type": "string"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "World"
           },
           "x": {
             "title": "X",
@@ -1964,9 +2006,15 @@
             "title": "Name"
           },
           "world": {
-            "default": "world",
-            "title": "World",
-            "type": "string"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "World"
           },
           "x": {
             "title": "X",
@@ -2039,9 +2087,15 @@
             "type": "number"
           },
           "world": {
-            "default": "world",
-            "title": "World",
-            "type": "string"
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "World"
           },
           "x": {
             "title": "X",

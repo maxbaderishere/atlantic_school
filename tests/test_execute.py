@@ -69,8 +69,8 @@ async def test_runs_a_world_command_for_the_caller(
 
     assert response.status_code == 200
     assert response.json() == {"ok": True, "data": {"changed": True}, "error": None}
-    # Unset optional arguments are left out; world has a default
-    assert plugin.calls == [("world.place", {"world": "world", "x": 1, "y": 64, "z": -2, "block": "stone"}, STEVE_PUBLIC_ID)]
+    # Unset optional arguments are left out
+    assert plugin.calls == [("world.place", {"x": 1, "y": 64, "z": -2, "block": "stone"}, STEVE_PUBLIC_ID)]
     # The plugin marks the blocks the caller's code places as the caller's
     assert plugin.players == ["Steve"]
 
@@ -87,7 +87,7 @@ async def test_place_many_sends_the_list_as_it_is(
     assert response.status_code == 200
     # Tuples here; the JSON to the plugin has them as arrays again
     assert plugin.calls == [("world.place_many", {
-        "world": "world", "blocks": [(0, 64, 0, "stone"), (1, 64, 0, "glass")], "mode": "keep",
+        "blocks": [(0, 64, 0, "stone"), (1, 64, 0, "glass")], "mode": "keep",
     }, STEVE_PUBLIC_ID)]
 
 
