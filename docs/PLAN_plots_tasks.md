@@ -390,7 +390,7 @@
 - **Проверка:** `uv run pytest`; `cd web && npm run gen && npm run typecheck && npm run lint && npm run format:check && npm test && npm run build`
 - **Коммит:** `Leave the world argument out by default: the workspace picks the world`
 
-### C5. Код ошибки `no_plot`
+### ✅ C5. Код ошибки `no_plot`
 - **Исполнитель:** sonnet
 - **Зависит от:** —
 - **Файлы:** `src/exceptions.py`, `app/schemas/errors.py`, `app/exception_handlers.py`, `pylib/atlantic_school/_errors.py`, `static/js/constructor/errors.js`, `web/src/core/constructor/errors.ts`, `web/src/api/openapi.json`, `web/src/api/schema.ts`
