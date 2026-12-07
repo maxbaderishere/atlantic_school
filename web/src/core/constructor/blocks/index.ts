@@ -48,6 +48,9 @@ export { default as message } from "./other/message.ts";
 
 export { default as logicBuiltins } from "./logic/builtins.ts";
 export { default as loopBuiltins } from "./loops/builtins.ts";
+export { default as forever } from "./loops/forever.ts";
+export { default as repeatWhile } from "./loops/repeat-while.ts";
+export { default as repeatUntil } from "./loops/repeat-until.ts";
 export { default as mathBuiltins } from "./math/builtins.ts";
 export { default as intDivide } from "./math/int-divide.ts";
 export { default as variableBuiltins } from "./variables/builtins.ts";

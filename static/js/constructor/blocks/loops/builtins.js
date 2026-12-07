@@ -1,4 +1,4 @@
-// Blockly's built-in loops: repeat N times, repeat while / until. `controls_for` (count with a
+// Blockly's built-in loops: repeat N times. `controls_for` (count with a
 // variable) is defined here too but lives in the "lists" category.
 
 import { defineBlock, plug, shadowNumber, shadowText } from "../../define.js";
@@ -57,38 +57,6 @@ export default [
         },
       }],
       python: 'for i in range(5):\n    yield\n    place(i, 64, 0, "stone")\n    yield\n',
-    }],
-  }),
-
-  defineBlock({
-    type: "controls_whileUntil",
-    category: "loops",
-    order: 30,
-    builtin: true,
-    toolbox: { fields: { MODE: "WHILE" } },
-    // Without Blockly's "do" before the inner blocks: the block is shorter
-    messages: { ru: { CONTROLS_WHILEUNTIL_INPUT_DO: "" }, "pt-br": { CONTROLS_WHILEUNTIL_INPUT_DO: "" } },
-    docs: {
-      ru: { description: "Повторяет, пока условие верно («пока») или пока не станет верным («до»)." },
-      "pt-br": { description: "Repete enquanto a condição é verdadeira («enquanto») ou até ficar verdadeira («até»)." },
-    },
-    examples: [{
-      blocks: [{
-        type: "controls_whileUntil",
-        fields: { MODE: "UNTIL" },
-        inputs: {
-          BOOL: plug({
-            type: "logic_compare",
-            fields: { OP: "EQ" },
-            inputs: {
-              A: plug({ type: "mc_get_block", inputs: { X: shadowNumber(0), Y: shadowNumber(64), Z: shadowNumber(0) } }),
-              B: { shadow: { type: "mc_material", fields: { MATERIAL: "air" } } },
-            },
-          }),
-          DO: plug({ type: "mc_wait", inputs: { SECONDS: shadowNumber(1) } }),
-        },
-      }],
-      python: 'while not get_block(0, 64, 0) == "air":\n    yield\n    yield from pause(1)\n',
     }],
   }),
 ];

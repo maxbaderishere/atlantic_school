@@ -910,11 +910,7 @@ describe.skipIf(SKIP)('several "when run" scripts run side by side', () => {
     type: "controls_repeat_ext",
     inputs: { TIMES: shadowNumber(times), DO: plug(body) },
   });
-  const forever = (body: BlocklyJson) => ({
-    type: "controls_whileUntil",
-    fields: { MODE: "WHILE" },
-    inputs: { BOOL: plug({ type: "logic_boolean", fields: { BOOL: "TRUE" } }), DO: plug(body) },
-  });
+  const forever = (body: BlocklyJson) => ({ type: "mc_forever", inputs: { DO: plug(body) } });
   const pause = (seconds: number) => ({ type: "mc_wait", inputs: { SECONDS: shadowNumber(seconds) } });
   const said = (result: RunResult) => result.requests.map((request) => request.args.text);
 

@@ -115,10 +115,8 @@ test("a random pillar, halved", () => {
       },
     },
     {
-      type: "controls_whileUntil",
-      fields: { MODE: "WHILE" },
+      type: "mc_forever",
       inputs: {
-        BOOL: plug({ type: "logic_boolean", fields: { BOOL: "TRUE" } }),
         DO: plug({ type: "mc_message", inputs: { TEXT: variable("размер") } }),
       },
     },

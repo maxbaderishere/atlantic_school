@@ -651,11 +651,7 @@ describe("several \"when run\" scripts run side by side", { skip: SKIP }, () => 
   };
   const say = (text) => ({ type: "mc_message", inputs: { TEXT: text } });
   const repeat = (times, body) => ({ type: "controls_repeat_ext", inputs: { TIMES: shadowNumber(times), DO: plug(body) } });
-  const forever = (body) => ({
-    type: "controls_whileUntil",
-    fields: { MODE: "WHILE" },
-    inputs: { BOOL: plug({ type: "logic_boolean", fields: { BOOL: "TRUE" } }), DO: plug(body) },
-  });
+  const forever = (body) => ({ type: "mc_forever", inputs: { DO: plug(body) } });
   const pause = (seconds) => ({ type: "mc_wait", inputs: { SECONDS: shadowNumber(seconds) } });
   const said = (result) => result.requests.map((request) => request.args.text);
 

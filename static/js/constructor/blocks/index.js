@@ -48,6 +48,9 @@ export { default as message } from "./other/message.js";
 
 export { default as logicBuiltins } from "./logic/builtins.js";
 export { default as loopBuiltins } from "./loops/builtins.js";
+export { default as forever } from "./loops/forever.js";
+export { default as repeatWhile } from "./loops/repeat-while.js";
+export { default as repeatUntil } from "./loops/repeat-until.js";
 export { default as mathBuiltins } from "./math/builtins.js";
 export { default as intDivide } from "./math/int-divide.js";
 export { default as variableBuiltins } from "./variables/builtins.js";
