@@ -1059,7 +1059,7 @@
 - **Проверка:** `npm test`; `cd web && npm run typecheck && npm run lint && npm run format:check && npm test && npm run build`
 - **Коммит:** `Explain out_of_world with the heights of a plot`
 
-### K11. Значения и примеры блоков McConstructor — высоты плота
+### ✅ K11. Значения и примеры блоков McConstructor — высоты плота
 - **Исполнитель:** sonnet
 - **Зависит от:** —
 - **Файлы:** в `static/js/constructor/blocks/` и парой в `web/src/core/constructor/blocks/` (`.js` ↔ `.ts`):
