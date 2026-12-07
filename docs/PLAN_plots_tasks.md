@@ -535,7 +535,7 @@
 - Порядок: D1 → D2 → D5 → D6 → D10 → D11. D3–D4 (тесты инспектора, один файл) — после D2, друг за другом;
   D7–D9 (тесты `plot.assign`, один файл) — после D6, друг за другом.
 
-### D1. `plot` в запросе (`Request`)
+### ✅ D1. `plot` в запросе (`Request`)
 - **Исполнитель:** sonnet
 - **Зависит от:** —
 - **Файлы:** `plugin/mcide/src/main/java/dev/codingschool/mcide/protocol/Request.java`, `plugin/mcide/src/test/java/dev/codingschool/mcide/protocol/RequestTest.java`
