@@ -69,6 +69,11 @@ function runBlocks(blocks, responses) {
 
 const variable = (name, id) => plug({ type: "variables_get", id, fields: { VAR: { name } } });
 const setVariable = (name, value, id) => ({ type: "variables_set", id, fields: { VAR: { name } }, inputs: { VALUE: value } });
+/** Blocks that make variable `name` an empty list and add each number to its end. */
+const filledList = (name, ...items) => [
+  setVariable(name, plug({ type: "mc_list_empty" })),
+  ...items.map((item) => ({ type: "mc_list_append", inputs: { ITEM: shadowNumber(item), LIST: variable(name) } })),
+];
 const add = (a, b) => plug({ type: "mc_math_add", inputs: { A: a, B: b } });
 const placeAt = (id, x, y, z, block = shadowMaterial("stone")) => ({
   type: "mc_place", id, inputs: { BLOCK: block, X: x, Y: y, Z: z },
@@ -461,11 +466,7 @@ describe("programs from blocks send the right commands", { skip: SKIP }, () => {
   test("list blocks: numbers from 1, append, insert, replace, remove", () => {
     const list = () => variable("список");
     const { requests, error } = runBlocks([
-      setVariable("список", plug({
-        type: "lists_create_with",
-        extraState: { itemCount: 3 },
-        inputs: { ADD0: shadowNumber(1), ADD1: shadowNumber(2), ADD2: shadowNumber(3) },
-      })),
+      ...filledList("список", 1, 2, 3),
       { type: "mc_list_append", inputs: { ITEM: shadowNumber(4), LIST: list() } },
       { type: "mc_list_insert", inputs: { ITEM: shadowNumber(0), LIST: list(), INDEX: shadowNumber(1) } },
       { type: "mc_list_set", inputs: { LIST: list(), INDEX: shadowNumber(2), ITEM: shadowNumber(9) } },
@@ -482,13 +483,8 @@ describe("programs from blocks send the right commands", { skip: SKIP }, () => {
   });
 
   test("for each item: the loop goes through the list in order", () => {
-    const list = plug({
-      type: "lists_create_with",
-      extraState: { itemCount: 3 },
-      inputs: { ADD0: shadowNumber(5), ADD1: shadowNumber(7), ADD2: shadowNumber(9) },
-    });
-    const { requests, error } = runBlocks([
-      setVariable("список", list),
+        const { requests, error } = runBlocks([
+      ...filledList("список", 5, 7, 9),
       {
         type: "mc_list_for_each",
         fields: { VAR: { name: "элемент" } },
@@ -502,11 +498,7 @@ describe("programs from blocks send the right commands", { skip: SKIP }, () => {
 
   test("map: a new list, the old one stays", () => {
     const { requests, error } = runBlocks([
-      setVariable("список", plug({
-        type: "lists_create_with",
-        extraState: { itemCount: 3 },
-        inputs: { ADD0: shadowNumber(1), ADD1: shadowNumber(2), ADD2: shadowNumber(3) },
-      })),
+      ...filledList("список", 1, 2, 3),
       setVariable("удвоенный", plug({
         type: "mc_list_map",
         fields: { VAR: { name: "элемент" } },
@@ -693,16 +685,14 @@ describe("errors are explained and point at their block", { skip: SKIP }, () => 
   });
 
   test("item number 0: lists count from 1, explained at the block", () => {
-    const list = plug({
-      type: "lists_create_with",
-      extraState: { itemCount: 3 },
-      inputs: { ADD0: shadowNumber(1), ADD1: shadowNumber(2), ADD2: shadowNumber(3) },
-    });
-    const result = runBlocks([{
-      type: "mc_message",
-      id: "say",
-      inputs: { TEXT: plug({ type: "mc_list_item", inputs: { LIST: list, INDEX: shadowNumber(0) } }) },
-    }]);
+    const result = runBlocks([
+      ...filledList("список", 1, 2, 3),
+      {
+        type: "mc_message",
+        id: "say",
+        inputs: { TEXT: plug({ type: "mc_list_item", inputs: { LIST: variable("список"), INDEX: shadowNumber(0) } }) },
+      },
+    ]);
 
     assert.equal(result.error.type, "IndexError");
     assert.equal(result.blockId, "say");

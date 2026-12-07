@@ -1,6 +1,7 @@
 // "Remove from a list": the item with a number, or the first one equal to a value (atlantic_school._lists).
 
 import { defineBlock, plug, shadowNumber } from "../../define.js";
+import { filledList, filledListPython } from "./empty.js";
 
 /** Value of `BY` -> what the student reads. */
 const BY = {
@@ -8,11 +9,6 @@ const BY = {
   VALUE: { ru: "элемент, равный", "pt-br": "o item igual a" },
 };
 
-const LIST = { type: "variables_set", fields: { VAR: { name: "список" } }, inputs: { VALUE: plug({
-  type: "lists_create_with",
-  extraState: { itemCount: 3 },
-  inputs: { ADD0: shadowNumber(1), ADD1: shadowNumber(2), ADD2: shadowNumber(3) },
-}) } };
 const SHOW = { type: "mc_message", inputs: { TEXT: plug({ type: "variables_get", fields: { VAR: { name: "список" } } }) } };
 const remove = (by, item) => ({
   type: "mc_list_remove",
@@ -63,12 +59,12 @@ export default defineBlock({
   },
   examples: [
     {
-      blocks: [LIST, remove("NUMBER", 2), SHOW],
-      python: "список = [1, 2, 3]\nlist_remove(список, 2)\nmessage(список)\nyield\n",
+      blocks: [...filledList(1, 2, 3), remove("NUMBER", 2), SHOW],
+      python: filledListPython(1, 2, 3) + "list_remove(список, 2)\nmessage(список)\nyield\n",
     },
     {
-      blocks: [LIST, remove("VALUE", 3), SHOW],
-      python: "список = [1, 2, 3]\nlist_remove_value(список, 3)\nmessage(список)\nyield\n",
+      blocks: [...filledList(1, 2, 3), remove("VALUE", 3), SHOW],
+      python: filledListPython(1, 2, 3) + "list_remove_value(список, 3)\nmessage(список)\nyield\n",
     },
   ],
 });

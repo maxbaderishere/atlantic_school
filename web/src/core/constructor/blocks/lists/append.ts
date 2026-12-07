@@ -1,6 +1,7 @@
 // "Add to the end of a list": the list grows by one item (atlantic_school._lists).
 
 import { defineBlock, plug, shadowNumber } from "../../define.ts";
+import { filledList, filledListPython } from "./empty.ts";
 
 export default defineBlock({
   type: "mc_list_append",
@@ -40,17 +41,7 @@ export default defineBlock({
   examples: [
     {
       blocks: [
-        {
-          type: "variables_set",
-          fields: { VAR: { name: "список" } },
-          inputs: {
-            VALUE: plug({
-              type: "lists_create_with",
-              extraState: { itemCount: 3 },
-              inputs: { ADD0: shadowNumber(1), ADD1: shadowNumber(2), ADD2: shadowNumber(3) },
-            }),
-          },
-        },
+        ...filledList(1, 2, 3),
         {
           type: "mc_list_append",
           inputs: {
@@ -63,7 +54,7 @@ export default defineBlock({
           inputs: { TEXT: plug({ type: "variables_get", fields: { VAR: { name: "список" } } }) },
         },
       ],
-      python: "список = [1, 2, 3]\nlist_append(список, 4)\nmessage(список)\nyield\n",
+      python: filledListPython(1, 2, 3) + "list_append(список, 4)\nmessage(список)\nyield\n",
     },
   ],
 });

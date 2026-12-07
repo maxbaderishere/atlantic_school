@@ -1,6 +1,7 @@
 // "Length of a list": len(list).
 
-import { defineBlock, plug, shadowNumber } from "../../define.ts";
+import { defineBlock, plug } from "../../define.ts";
+import { filledList, filledListPython } from "./empty.ts";
 
 export default defineBlock({
   type: "mc_list_length",
@@ -24,17 +25,7 @@ export default defineBlock({
   examples: [
     {
       blocks: [
-        {
-          type: "variables_set",
-          fields: { VAR: { name: "список" } },
-          inputs: {
-            VALUE: plug({
-              type: "lists_create_with",
-              extraState: { itemCount: 3 },
-              inputs: { ADD0: shadowNumber(1), ADD1: shadowNumber(2), ADD2: shadowNumber(3) },
-            }),
-          },
-        },
+        ...filledList(1, 2, 3),
         {
           type: "mc_message",
           inputs: {
@@ -45,7 +36,7 @@ export default defineBlock({
           },
         },
       ],
-      python: "список = [1, 2, 3]\nmessage(len(список))\nyield\n",
+      python: filledListPython(1, 2, 3) + "message(len(список))\nyield\n",
     },
   ],
 });

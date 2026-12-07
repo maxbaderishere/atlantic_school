@@ -74,7 +74,7 @@ export { default as variableBuiltins } from "./variables/builtins.js";
 export { default as entityGlow } from "./entities/entity-glow.js";
 export { default as entityFreeze } from "./entities/entity-freeze.js";
 export { default as entityName } from "./entities/entity-name.js";
-export { default as listBuiltins } from "./lists/builtins.js";
+export { default as listEmpty } from "./lists/empty.js";
 export { default as listItem } from "./lists/item.js";
 export { default as listLength } from "./lists/length.js";
 export { default as listContains } from "./lists/contains.js";

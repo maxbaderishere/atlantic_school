@@ -1,15 +1,11 @@
 // "For each item of a list": for item in list. The body goes through g.loopBody like every loop.
 
-import { defineBlock, plug, shadowNumber } from "../../define.js";
+import { defineBlock, plug } from "../../define.js";
+import { filledList, filledListPython } from "./empty.js";
 
 /** Variable the loop sets, by language; the student may pick another variable. */
 const DEFAULT_VARIABLE = { ru: "элемент", "pt-br": "item" };
 
-const LIST = { type: "variables_set", fields: { VAR: { name: "список" } }, inputs: { VALUE: plug({
-  type: "lists_create_with",
-  extraState: { itemCount: 3 },
-  inputs: { ADD0: shadowNumber(1), ADD1: shadowNumber(2), ADD2: shadowNumber(3) },
-}) } };
 
 export default defineBlock({
   type: "mc_list_for_each",
@@ -45,7 +41,7 @@ export default defineBlock({
   examples: [
     {
       blocks: [
-        LIST,
+        ...filledList(1, 2, 3),
         {
           type: "mc_list_for_each",
           fields: { VAR: { name: "элемент" } },
@@ -55,7 +51,7 @@ export default defineBlock({
           },
         },
       ],
-      python: "список = [1, 2, 3]\nfor элемент in список:\n    yield\n    message(элемент)\n    yield\n",
+      python: filledListPython(1, 2, 3) + "for элемент in список:\n    yield\n    message(элемент)\n    yield\n",
     },
   ],
 });

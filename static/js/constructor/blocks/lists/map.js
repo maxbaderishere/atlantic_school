@@ -1,15 +1,11 @@
 // "Turn each item": a new list made by a rule, [expr for item in list]. The old list stays as it was.
 
 import { defineBlock, plug, shadowNumber } from "../../define.js";
+import { filledList, filledListPython } from "./empty.js";
 
 /** Variable the rule uses, by language; the student may pick another variable. */
 const DEFAULT_VARIABLE = { ru: "элемент", "pt-br": "item" };
 
-const LIST = { type: "variables_set", fields: { VAR: { name: "список" } }, inputs: { VALUE: plug({
-  type: "lists_create_with",
-  extraState: { itemCount: 3 },
-  inputs: { ADD0: shadowNumber(1), ADD1: shadowNumber(2), ADD2: shadowNumber(3) },
-}) } };
 
 export default defineBlock({
   type: "mc_list_map",
@@ -46,7 +42,7 @@ export default defineBlock({
   examples: [
     {
       blocks: [
-        LIST,
+        ...filledList(1, 2, 3),
         {
           type: "mc_message",
           inputs: {
@@ -64,7 +60,7 @@ export default defineBlock({
           },
         },
       ],
-      python: "список = [1, 2, 3]\nmessage([элемент * 2 for элемент in список])\nyield\n",
+      python: filledListPython(1, 2, 3) + "message([элемент * 2 for элемент in список])\nyield\n",
     },
   ],
 });

@@ -74,7 +74,7 @@ export { default as variableBuiltins } from "./variables/builtins.ts";
 export { default as entityGlow } from "./entities/entity-glow.ts";
 export { default as entityFreeze } from "./entities/entity-freeze.ts";
 export { default as entityName } from "./entities/entity-name.ts";
-export { default as listBuiltins } from "./lists/builtins.ts";
+export { default as listEmpty } from "./lists/empty.ts";
 export { default as listItem } from "./lists/item.ts";
 export { default as listLength } from "./lists/length.ts";
 export { default as listContains } from "./lists/contains.ts";

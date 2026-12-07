@@ -1,6 +1,7 @@
 // "List contains an item": item in list.
 
 import { defineBlock, plug, shadowNumber } from "../../define.ts";
+import { filledList, filledListPython } from "./empty.ts";
 
 export default defineBlock({
   type: "mc_list_contains",
@@ -37,17 +38,7 @@ export default defineBlock({
   examples: [
     {
       blocks: [
-        {
-          type: "variables_set",
-          fields: { VAR: { name: "список" } },
-          inputs: {
-            VALUE: plug({
-              type: "lists_create_with",
-              extraState: { itemCount: 3 },
-              inputs: { ADD0: shadowNumber(1), ADD1: shadowNumber(2), ADD2: shadowNumber(3) },
-            }),
-          },
-        },
+        ...filledList(1, 2, 3),
         {
           type: "mc_message",
           inputs: {
@@ -61,7 +52,7 @@ export default defineBlock({
           },
         },
       ],
-      python: "список = [1, 2, 3]\nmessage(2 in список)\nyield\n",
+      python: filledListPython(1, 2, 3) + "message(2 in список)\nyield\n",
     },
   ],
 });

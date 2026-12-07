@@ -93,6 +93,14 @@ const setVariable = (name: string, value: BlocklyJson, id?: string) => ({
   fields: { VAR: { name } },
   inputs: { VALUE: value },
 });
+/** Blocks that make variable `name` an empty list and add each number to its end. */
+const filledList = (name: string, ...items: number[]): BlocklyJson[] => [
+  setVariable(name, plug({ type: "mc_list_empty" })),
+  ...items.map((item) => ({
+    type: "mc_list_append",
+    inputs: { ITEM: shadowNumber(item), LIST: variable(name) },
+  })),
+];
 const add = (a: BlocklyJson, b: BlocklyJson) => plug({ type: "mc_math_add", inputs: { A: a, B: b } });
 const placeAt = (
   id: string,
@@ -650,14 +658,7 @@ describe.skipIf(SKIP)("programs from blocks send the right commands", () => {
   test("list blocks: numbers from 1, append, insert, replace, remove", () => {
     const list = () => variable("список");
     const { requests, error } = runBlocks([
-      setVariable(
-        "список",
-        plug({
-          type: "lists_create_with",
-          extraState: { itemCount: 3 },
-          inputs: { ADD0: shadowNumber(1), ADD1: shadowNumber(2), ADD2: shadowNumber(3) },
-        }),
-      ),
+      ...filledList("список", 1, 2, 3),
       { type: "mc_list_append", inputs: { ITEM: shadowNumber(4), LIST: list() } },
       { type: "mc_list_insert", inputs: { ITEM: shadowNumber(0), LIST: list(), INDEX: shadowNumber(1) } },
       { type: "mc_list_set", inputs: { LIST: list(), INDEX: shadowNumber(2), ITEM: shadowNumber(9) } },
@@ -683,13 +684,8 @@ describe.skipIf(SKIP)("programs from blocks send the right commands", () => {
   });
 
   test("for each item: the loop goes through the list in order", () => {
-    const list = plug({
-      type: "lists_create_with",
-      extraState: { itemCount: 3 },
-      inputs: { ADD0: shadowNumber(5), ADD1: shadowNumber(7), ADD2: shadowNumber(9) },
-    });
     const { requests, error } = runBlocks([
-      setVariable("список", list),
+      ...filledList("список", 5, 7, 9),
       {
         type: "mc_list_for_each",
         fields: { VAR: { name: "элемент" } },
@@ -709,14 +705,7 @@ describe.skipIf(SKIP)("programs from blocks send the right commands", () => {
 
   test("map: a new list, the old one stays", () => {
     const { requests, error } = runBlocks([
-      setVariable(
-        "список",
-        plug({
-          type: "lists_create_with",
-          extraState: { itemCount: 3 },
-          inputs: { ADD0: shadowNumber(1), ADD1: shadowNumber(2), ADD2: shadowNumber(3) },
-        }),
-      ),
+      ...filledList("список", 1, 2, 3),
       setVariable(
         "удвоенный",
         plug({
@@ -990,16 +979,14 @@ describe.skipIf(SKIP)("errors are explained and point at their block", () => {
   });
 
   test("item number 0: lists count from 1, explained at the block", () => {
-    const list = plug({
-      type: "lists_create_with",
-      extraState: { itemCount: 3 },
-      inputs: { ADD0: shadowNumber(1), ADD1: shadowNumber(2), ADD2: shadowNumber(3) },
-    });
     const result = runBlocks([
+      ...filledList("список", 1, 2, 3),
       {
         type: "mc_message",
         id: "say",
-        inputs: { TEXT: plug({ type: "mc_list_item", inputs: { LIST: list, INDEX: shadowNumber(0) } }) },
+        inputs: {
+          TEXT: plug({ type: "mc_list_item", inputs: { LIST: variable("список"), INDEX: shadowNumber(0) } }),
+        },
       },
     ]);
 
