@@ -84,6 +84,27 @@ test("a loop body, and the line after the loop is not the loop's", () => {
   ]);
 });
 
+test("a repeat until loop maps its lines like Blockly's loops", () => {
+  assert.deepEqual(traced([
+    {
+      type: "mc_repeat_until",
+      id: "loop",
+      inputs: {
+        BOOL: plug({ type: "logic_boolean", fields: { BOOL: "TRUE" } }),
+        DO: plug(say("inside", "a")),
+      },
+    },
+    say("after", "c"),
+  ]), [
+    ["while not True:", "loop"],
+    ["    yield", "loop"],
+    ['    message("a")', "inside"],
+    ["    yield", "inside"],
+    ['message("c")', "after"],
+    ["yield", "after"],
+  ]);
+});
+
 test("imports, the function lines and the start of the scripts belong to no block", () => {
   const lines = tracedState(underWhenRun([{
     type: "mc_message",
