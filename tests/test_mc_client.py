@@ -65,6 +65,17 @@ async def test_authenticates_then_sends_the_owner(url: str, fake: FakePluginServ
     assert data["echo"]["player"] == "Steve"
 
 
+async def test_sends_the_plot(url: str) -> None:
+    client = McClient(url, TOKEN, timeout=2)
+    plot = {"world": "plots", "gx": 1, "gz": 0}
+    try:
+        data = await client.request("world.place", {"x": 1}, owner="7", plot=plot)
+    finally:
+        await client.close()
+
+    assert data["echo"]["plot"] == plot
+
+
 async def test_leaves_the_owner_out_when_there_is_none(url: str) -> None:
     client = McClient(url, TOKEN, timeout=2)
     try:
@@ -74,6 +85,7 @@ async def test_leaves_the_owner_out_when_there_is_none(url: str) -> None:
 
     assert "owner" not in data["echo"]
     assert "player" not in data["echo"]
+    assert "plot" not in data["echo"]
 
 
 async def test_raises_the_plugins_error_code(url: str) -> None:

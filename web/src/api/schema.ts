@@ -129,13 +129,15 @@ export interface paths {
          * @description Run a command on the Minecraft server for the signed-in user.
          *
          *     Needs ``Authorization: Bearer <token>``. The command holds a place in the
-         *     user's queue until it ends; with the queue full the answer is 429.
+         *     user's queue until it ends; with the queue full the answer is 429. A user without a plot gets 409 ``no_plot``: they get
+         *     one when they first join the Minecraft server.
          *
          *     Args:
          *         cmd: The command, selected by its ``type`` and ``name`` fields.
          *         user: The user named by the access token.
          *         dispatcher: Routes the command to the service for its ``type``.
          *         queue: Limits how many commands of the user run at once.
+         *         plots: Finds the user's plot.
          *
          *     Returns:
          *         The result of the command.

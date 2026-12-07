@@ -18,6 +18,7 @@ from app.dependencies import (
     get_auth_settings,
     get_dispatcher,
     get_login_guard,
+    get_plot_lookup,
     get_queue_limiter,
     get_db,
     get_token_service,
@@ -25,6 +26,7 @@ from app.dependencies import (
 from app.infrastructure.login_guard import LoginGuard
 from app.infrastructure.queue_limiter import RedisQueueLimiter
 from app.services.dispatcher import CommandDispatcher
+from app.services.plots import Plot
 from app.services.player import PlayerService
 from app.services.world import WorldService
 
@@ -34,12 +36,30 @@ STEVE_PUBLIC_ID = "1d6f0a52-7c3e-4b8a-9f21-5e0c4d3b2a19"
 LOGIN_MAX_FAILURES = 3
 
 
+class FakePlots:
+    """Stands in for ``PlotService``: answers with one plot and records who asked.
+
+    Attributes:
+        plot: The plot every user has; None for users without one.
+        asked: The user ids ``plot_of`` was called with, in order.
+    """
+
+    def __init__(self) -> None:
+        self.plot: Plot | None = Plot("plots", 1, 0)
+        self.asked: list[int] = []
+
+    async def plot_of(self, user_id: int) -> Plot | None:
+        self.asked.append(user_id)
+        return self.plot
+
+
 class FakePlugin:
     """Stands in for ``McClient``: records the requests and answers as told.
 
     Attributes:
         calls: ``(action, args, owner)`` of every request, in order.
         players: The ``player`` (nick) of every request, in the same order.
+        plots: The ``plot`` of every request, in the same order.
         data: What a request returns.
         error: Raised by a request instead of returning, if set.
     """
@@ -47,6 +67,7 @@ class FakePlugin:
     def __init__(self) -> None:
         self.calls: list[tuple[str, dict[str, Any], str | None]] = []
         self.players: list[str | None] = []
+        self.plots: list[dict[str, Any] | None] = []
         self.data: dict[str, Any] = {}
         self.error: Exception | None = None
 
@@ -56,9 +77,11 @@ class FakePlugin:
         args: dict[str, Any] | None = None,
         owner: str | None = None,
         player: str | None = None,
+        plot: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
         self.calls.append((action, args or {}, owner))
         self.players.append(player)
+        self.plots.append(plot)
         if self.error is not None:
             raise self.error
         return self.data
@@ -72,6 +95,11 @@ def tokens() -> TokenService:
 @pytest.fixture
 def plugin() -> FakePlugin:
     return FakePlugin()
+
+
+@pytest.fixture
+def plots() -> FakePlots:
+    return FakePlots()
 
 
 @pytest.fixture
@@ -124,6 +152,7 @@ async def session(sessions: async_sessionmaker[AsyncSession]) -> AsyncIterator[A
 def app(
     tokens: TokenService,
     plugin: FakePlugin,
+    plots: FakePlots,
     limiter: RedisQueueLimiter,
     auth_settings: AuthSettings,
     guard: LoginGuard,
@@ -146,6 +175,7 @@ def app(
     application.dependency_overrides[get_auth_settings] = lambda: auth_settings
     application.dependency_overrides[get_login_guard] = lambda: guard
     application.dependency_overrides[get_db] = session_override
+    application.dependency_overrides[get_plot_lookup] = lambda: plots
     yield application
     application.dependency_overrides.clear()
 

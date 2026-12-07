@@ -17,6 +17,7 @@ from app.schemas.commands.player import (
     SetWeather,
     Teleport,
 )
+from app.services.plots import Plot
 from app.services.plugin_service import PluginService
 
 
@@ -27,12 +28,13 @@ class PlayerService(PluginService):
     service adds the ``player`` argument, the client cannot choose it.
     """
 
-    async def execute(self, cmd: PlayerCommand, caller: User) -> CommandResult:
+    async def execute(self, cmd: PlayerCommand, caller: User, plot: Plot) -> CommandResult:
         """Run a player command on the caller's player.
 
         Args:
             cmd: The player command to run.
             caller: The user who sent the command; their nick names the player.
+            plot: The caller's plot.
 
         Returns:
             The result with the plugin's data; for ``position`` the world,
@@ -57,4 +59,4 @@ class PlayerService(PluginService):
                 Position() | Teleport() | Message() | SetTime() | SetWeather() | Give() | ClearInventory()
                 | GetInventory() | GetXp() | AddXp() | Effect() | ClearEffects()
             ):
-                return await self._run(cmd, caller, player=caller.nick)
+                return await self._run(cmd, caller, plot, player=caller.nick)

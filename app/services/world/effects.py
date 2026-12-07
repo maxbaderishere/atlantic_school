@@ -5,6 +5,7 @@ from typing import Union
 from app.auth.tokens import User
 from app.schemas.commands.base import CommandResult
 from app.schemas.commands.world import EFFECT_COMMANDS
+from app.services.plots import Plot
 from app.services.plugin_service import PluginService
 
 EffectCommand = Union[*EFFECT_COMMANDS]  # noqa: UP007
@@ -14,12 +15,13 @@ EffectCommand = Union[*EFFECT_COMMANDS]  # noqa: UP007
 class EffectsService(PluginService):
     """Drops items, shows particles and plays sounds."""
 
-    async def execute(self, cmd: EffectCommand, caller: User) -> CommandResult:
+    async def execute(self, cmd: EffectCommand, caller: User, plot: Plot) -> CommandResult:
         """Run an effect command.
 
         Args:
             cmd: The effect command to run.
             caller: The user who sent the command; the plugin queues it under their id.
+            plot: The caller's plot.
 
         Returns:
             The result with the plugin's data: the block, item and count for
@@ -29,4 +31,4 @@ class EffectsService(PluginService):
             PluginError: The plugin could not be reached or could not carry
                 out the command.
         """
-        return await self._run(cmd, caller)
+        return await self._run(cmd, caller, plot)

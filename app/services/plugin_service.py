@@ -4,6 +4,7 @@ from typing import Any
 
 from app.auth.tokens import User
 from app.schemas.commands.base import Command, CommandResult
+from app.services.plots import Plot
 from app.services.protocols import Mc
 
 
@@ -25,12 +26,13 @@ class PluginService:
         """
         self._plugin = plugin
 
-    async def _run(self, cmd: Command, caller: User, **extra: Any) -> CommandResult:
+    async def _run(self, cmd: Command, caller: User, plot: Plot, **extra: Any) -> CommandResult:
         """Run the command in the plugin and wrap its data in a result.
 
         Args:
             cmd: A command with ``name`` and ``args``.
             caller: The user who sent the command.
+            plot: The caller's plot; sent with the request as the workspace.
             **extra: Arguments the API adds itself, such as ``player``;
                 they win over the command's own.
 
@@ -46,5 +48,6 @@ class PluginService:
         args = cmd.args.model_dump(exclude_none=True) | extra
         data = await self._plugin.request(
             f"{cmd.type}.{cmd.name}", args, owner=caller.public_id, player=caller.nick,
+            plot=plot.as_args(),
         )
         return CommandResult(ok=True, data=data)

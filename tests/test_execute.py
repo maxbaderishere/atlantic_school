@@ -10,7 +10,8 @@ from httpx import AsyncClient
 from app.auth.tokens import TokenService, User
 from app.config import limits
 from src.exceptions import PluginActionError, PluginConnectionError
-from tests.conftest import QUEUE_SIZE, STEVE_PUBLIC_ID, FakePlugin
+from app.services.plots import Plot
+from tests.conftest import QUEUE_SIZE, STEVE_PUBLIC_ID, FakePlots, FakePlugin
 
 PLACE = {"type": "world", "name": "place", "args": {"x": 1, "y": 64, "z": -2, "block": "stone"}}
 POSITION = {"type": "player", "name": "position", "args": {}}
@@ -73,6 +74,31 @@ async def test_runs_a_world_command_for_the_caller(
     assert plugin.calls == [("world.place", {"x": 1, "y": 64, "z": -2, "block": "stone"}, STEVE_PUBLIC_ID)]
     # The plugin marks the blocks the caller's code places as the caller's
     assert plugin.players == ["Steve"]
+
+
+async def test_sends_the_callers_plot(
+    client: AsyncClient, auth: dict[str, str], plugin: FakePlugin, plots: FakePlots,
+) -> None:
+    response = await client.post("/api/execute", json=PLACE, headers=auth)
+
+    assert response.status_code == 200
+    assert plugin.plots == [{"world": "plots", "gx": 1, "gz": 0}]
+    assert plots.asked == [7]
+
+
+async def test_answers_409_without_a_plot(
+    client: AsyncClient, auth: dict[str, str], plugin: FakePlugin, plots: FakePlots, redis: FakeRedis,
+) -> None:
+    plots.plot = None
+
+    response = await client.post("/api/execute", json=PLACE, headers=auth)
+
+    assert response.status_code == 409
+    assert response.json()["data"]["code"] == "no_plot"
+    assert plugin.calls == []
+    assert await redis.zcard("mcide:queue:7") == 0
+    plots.plot = Plot("plots", 1, 0)
+    assert (await client.post("/api/execute", json=PLACE, headers=auth)).status_code == 200
 
 
 async def test_place_many_sends_the_list_as_it_is(

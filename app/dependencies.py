@@ -17,6 +17,8 @@ from app.infrastructure.login_guard import LoginGuard
 from app.infrastructure.queue_limiter import QueueLimiter
 from app.services.auth import AuthService
 from app.services.dispatcher import CommandDispatcher
+from app.services.plots import PlotService
+from app.services.protocols import PlotLookup
 from app.services.projects import ProjectService
 from src.exceptions import AuthenticationError
 
@@ -141,3 +143,11 @@ def get_project_service(user: CurrentUserDep, session: DbDep) -> ProjectService:
 
 
 ProjectServiceDep = Annotated[ProjectService, Depends(get_project_service)]
+
+
+def get_plot_lookup(session: DbDep) -> PlotLookup:
+    """Return the lookup of users' plots for the request's session."""
+    return PlotService(session)
+
+
+PlotLookupDep = Annotated[PlotLookup, Depends(get_plot_lookup)]
