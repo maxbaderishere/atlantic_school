@@ -370,7 +370,7 @@
 
 ## Группа E. Документы и проверка вручную
 
-### E1. Документы: новые хелперы, категория «Списки», чек-лист
+### E1. Документы: новые хелперы, категория «Списки», чек-лист ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** D7, B1, F1
 - **Файлы:** `docs/adding-a-block.md`, `docs/architecture.md`, `docs/manual-test-checklist.md`
@@ -384,11 +384,12 @@
 
 ### E2. Проверка вручную в браузере
 - **Исполнитель:** opus
-- **Зависит от:** E1
+- **Зависит от:** E1, G1, G2, G3
 - **Файлы:** `docs/manual-test-checklist.md` (только отметки в колонке old для 4.10–4.13)
 - **Сделать:** `uv run uvicorn main:app --reload`, `/blocks` на ru и pt-br:
   - все новые блоки есть в своих категориях («Циклы», «Математика», «Списки»), в «Циклах» нет `controls_for` и «пока/до ▼», в «Математике» нет «+ ▼», а `math_single` («модуль ▼», ln и т. д.) остался (Q27); «всегда» не принимает блок снизу; шестерёнка «список из» добавляет и убирает входы;
   - программы из чек-листа 4.10–4.12 в игре: `while`, `while not`, `while True` вместе со вторым стеком (оба работают), «Стоп» останавливает «всегда»; списки дают ожидаемое в чате; номер 0 и удаление несуществующего значения — пузырь с объяснением на нужном блоке;
+  - группа G: «округлить» (2.5 → 3), шесть блоков сравнения и отдельные «и»/«или» в «Логике», выпадающих списков операций там нет;
   - «если» и «если / иначе» (F1): шестерёнка справа в строке «если», «если», «иначе если» и «иначе» начинаются с одного края; значок комментария «?» тоже справа и открывает пузырь; шестерёнка добавляет «иначе если»/«иначе»;
   - комментарий к блоку (фикс `30949fc`): виден целиком, текст набирается, после перезагрузки страницы (черновик) на месте;
   - старый проект (если есть сохранённый с «+ ▼» или «пока ▼»): открывается или даёт понятную ошибку в панели проектов, страница при этом работает. Результат — в отчёт, не баг.
@@ -414,6 +415,47 @@
 - **Готово, когда:** `npm test` и проверка `web/` зелёные; на странице `/blocks` блоки рисует `mc` (проверка глазами — в E2).
 - **Проверка:** `npm test`; проверка `web/`
 - **Коммит:** `Draw block icons at the end of the first row so if and else line up`
+
+---
+
+## Группа G. Округление, сравнения и «и»/«или» отдельными блоками (решение Максима 2026-12-06)
+
+Каждая операция — свой блок без выпадающего списка операции, как C1. Python, который генерируют старые примеры и тесты, не меняется: diff снапшота `programs.test.js.snapshot` должен быть пустым. Генераторы повторяют встроенные генераторы Blockly 13.5.0 для `logic_compare` и `logic_operation` (исходник — `sourcesContent` в `node_modules/blockly/python_compressed.js.map` или `blockly_compressed.js.map`): те же `Order` для операндов и результата, те же значения для пустых входов. Образец модуля блока — `math/abs.js` (C2), образец замены встроенного блока своими — C1 (`198edcd`). Правило 2: оба фронта. После G2 и G3 — проверить `npm run test:update` → diff снапшота пустой.
+
+### G1. Блок «округлить»
+- **Исполнитель:** sonnet
+- **Зависит от:** C2
+- **Файлы:** `static/js/constructor/blocks/math/round.js` (новый) и пара `web/src/core/constructor/blocks/math/round.ts`, `static/js/constructor/blocks/index.js`, `web/src/core/constructor/blocks/index.ts`, `tests/js/constructor/run.test.js`, `web/tests/core/constructor/run.test.ts`
+- **Сделать:**
+  1. `mc_math_round`, категория `math`, `order` — первый свободный после блоков C2 (сверить по `math/*.js`), вход `NUM` (`check: "Number"`), выход `Number`, toolbox `shadowNumber(2.5)`. Тексты: ru `округлить %1`, pt-br `arredondar %1`; docs: «Округляет до ближайшего целого: 2.5 → 3, 2.4 → 2» / pt-br так же.
+  2. Половинки — вверх, как в Scratch (`Math.round`), а не «банковское» `round()` Python (`round(2.5) == 2`, ребёнок ждёт 3). Генератор: `g.addImport("math")`, `[`math.floor(${g.value(block, "NUM", g.Order.ADDITIVE)} + 0.5)`, g.Order.FUNCTION_CALL]` (`math.floor` в Python 3 возвращает `int`). Пример: `message(math.floor(2.5 + 0.5))\nyield\n` (сверить точный текст с тем, что даёт генератор, импорт — как у других блоков с `addImport`).
+  3. `run.test.*`: тест `"round: halves go up, the result is whole"`: `message` от округлить 2.5, 2.4, −2.5 → тексты `["3", "2", "-2"]`, ошибки нет.
+- **Готово, когда:** `npm test` и проверка `web/` зелёные; diff снапшота пустой.
+- **Проверка:** `npm test`; проверка `web/`
+- **Коммит:** `Add a round block that rounds halves up`
+
+### G2. Шесть блоков сравнения вместо `logic_compare`
+- **Исполнитель:** sonnet
+- **Зависит от:** B1, C1
+- **Файлы:** `static/js/constructor/blocks/logic/eq.js`, `neq.js`, `lt.js`, `lte.js`, `gt.js`, `gte.js` (новые) и пары `.ts`, `static/js/constructor/blocks/logic/builtins.js` и `.ts`, все блоки с `logic_compare` в примерах (`events/wait-until`, `loops/repeat-until`, `loops/repeat-while`, `player/item-count`, `player/xp-level`, `world/get-block` — `grep -rln logic_compare static/js web/src`) в обоих фронтах, `static/js/constructor/blocks/index.js`, `web/src/core/constructor/blocks/index.ts`, `tests/js/constructor/programs.test.js`, `web/tests/core/constructor/programs.test.ts`, `tests/js/constructor/run.test.js`, `web/tests/core/constructor/run.test.ts`, `tests/js/constructor/program-map.test.js` и пара (если там есть `logic_compare`)
+- **Сделать:**
+  1. Блоки `mc_logic_eq` (`=`, Python `==`), `mc_logic_neq` (`≠`, `!=`), `mc_logic_lt` (`<`), `mc_logic_lte` (`≤`, `<=`), `mc_logic_gt` (`>`), `mc_logic_gte` (`≥`, `>=`); категория `logic`, `order` 20–25 (на месте `logic_compare`), входы `A` и `B` без `check` (как у `logic_compare`: сравнивают и числа, и текст — `get_block(...) == "air"`), `inputsInline: true`, выход `Boolean`. Сообщение — `%1 = %2` и т. п., одинаковое для ru и pt-br. Генератор — как у Blockly для `logic_compare`: операнды и результат с `Order.RELATIONAL`, пустой вход — `"0"`.
+  2. Убрать `logic_compare` из `logic/builtins.*`; хелпер `compare(op, a, b)` в примерах `logic/builtins.*` строит новые блоки (тип по `op`). Во всех примерах и тестах `logic_compare` с `OP` заменить на соответствующий новый блок; ожидаемый Python не менять.
+  3. Пример на каждый блок; docs ru/pt-br: что сравнивает («равно — и для чисел, и для текста»).
+- **Готово, когда:** все проверки зелёные; `grep -rn logic_compare static tests/js web/src web/tests` пусто; diff снапшота пустой.
+- **Проверка:** `npm test`; проверка `web/`
+- **Коммит:** `Give each comparison its own block instead of a dropdown`
+
+### G3. «И» и «или» — отдельные блоки вместо `logic_operation`
+- **Исполнитель:** sonnet
+- **Зависит от:** G2
+- **Файлы:** `static/js/constructor/blocks/logic/and.js`, `or.js` (новые) и пары `.ts`, `static/js/constructor/blocks/logic/builtins.js` и `.ts`, `static/js/constructor/blocks/index.js`, `web/src/core/constructor/blocks/index.ts`, файлы тестов и блоков, где есть `logic_operation` (`grep -rln logic_operation static/js tests/js web/src web/tests`)
+- **Сделать:**
+  1. `mc_logic_and` (`%1 и %2` / `%1 e %2`, Python `and`) и `mc_logic_or` (`%1 или %2` / `%1 ou %2`, `or`), `order` 30 и 31, входы `A`, `B` с `check: "Boolean"`, выход `Boolean`, `inputsInline: true`. Генератор — как у Blockly для `logic_operation`: `Order.LOGICAL_AND` / `Order.LOGICAL_OR`, пустые входы — те же значения, что у Blockly (сверить: один пустой → `False`/`True` по правилу Blockly).
+  2. Убрать `logic_operation` из `logic/builtins.*`, пример `logic_operation` переписать на `mc_logic_or`, ожидаемый Python тот же (`if 1 > 0 or 2 <= 0:`). Docs ru/pt-br.
+- **Готово, когда:** все проверки зелёные; `grep -rn logic_operation static tests/js web/src web/tests` пусто; diff снапшота пустой.
+- **Проверка:** `npm test`; проверка `web/`
+- **Коммит:** `Give and and or their own blocks instead of a dropdown`
 
 ---
 
