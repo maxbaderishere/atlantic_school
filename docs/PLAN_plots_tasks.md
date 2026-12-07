@@ -290,7 +290,7 @@
 - **Проверка:** `cd plugin && ./gradlew build`
 - **Коммит:** `Describe the plot world's ground layers in Core`
 
-### B6. Генератор мира и мир `plots`, сервис `Plots`
+### ✅ B6. Генератор мира и мир `plots`, сервис `Plots`
 - **Исполнитель:** sonnet
 - **Зависит от:** B4, B5
 - **Файлы:** `plugin/core/src/main/java/dev/codingschool/core/world/PlotChunkGenerator.java`, `plugin/core/src/main/java/dev/codingschool/core/CorePlugin.java`, `plugin/core/src/test/java/dev/codingschool/core/world/PlotChunkGeneratorTest.java`, `plugin/core/src/test/java/dev/codingschool/core/CorePluginTest.java`
