@@ -422,7 +422,7 @@
 
 Каждая операция — свой блок без выпадающего списка операции, как C1. Python, который генерируют старые примеры и тесты, не меняется: diff снапшота `programs.test.js.snapshot` должен быть пустым. Генераторы повторяют встроенные генераторы Blockly 13.5.0 для `logic_compare` и `logic_operation` (исходник — `sourcesContent` в `node_modules/blockly/python_compressed.js.map` или `blockly_compressed.js.map`): те же `Order` для операндов и результата, те же значения для пустых входов. Образец модуля блока — `math/abs.js` (C2), образец замены встроенного блока своими — C1 (`198edcd`). Правило 2: оба фронта. После G2 и G3 — проверить `npm run test:update` → diff снапшота пустой.
 
-### G1. Блок «округлить»
+### G1. Блок «округлить» ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** C2
 - **Файлы:** `static/js/constructor/blocks/math/round.js` (новый) и пара `web/src/core/constructor/blocks/math/round.ts`, `static/js/constructor/blocks/index.js`, `web/src/core/constructor/blocks/index.ts`, `tests/js/constructor/run.test.js`, `web/tests/core/constructor/run.test.ts`
