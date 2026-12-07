@@ -56,6 +56,9 @@ export function installBlocks({ Blockly, generator, Order }, locale) {
         type: block.type,
       }]);
     }
+    else if (block.builtin) {
+      recolourBuiltin(Blockly, block.type, colours.get(block.category));
+    }
     if (block.generator) {
       const builtin = generator.forBlock[block.type];
       const steps = isCommand(block, definition);
@@ -66,6 +69,29 @@ export function installBlocks({ Blockly, generator, Order }, locale) {
     }
   }
   configureGenerator(Blockly, generator, BLOCKS.flatMap((block) => block.python ?? []).filter((name) => !name.includes(".")));
+}
+
+/** @type {WeakSet<Function>} `init` functions already wrapped by recolourBuiltin. */
+const recoloured = new WeakSet();
+
+/**
+ * A Blockly block in a category with its own colour (not a "%{BKY_...}" reference) takes the
+ * category's colour: Blockly's definition sets its own hue, so `init` is wrapped.
+ * @param {any} Blockly
+ * @param {string} type
+ * @param {string | undefined} colour The category's colour.
+ */
+function recolourBuiltin(Blockly, type, colour) {
+  const definition = Blockly.Blocks[type];
+  if (!colour || colour.startsWith("%{") || !definition || recoloured.has(definition.init)) {
+    return;
+  }
+  const original = definition.init;
+  definition.init = function init() {
+    original.call(this);
+    this.setColour(colour);
+  };
+  recoloured.add(definition.init);
 }
 
 /**

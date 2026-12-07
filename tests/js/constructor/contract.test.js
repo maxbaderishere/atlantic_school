@@ -156,6 +156,28 @@ test("the toolbox only lists defined blocks, in every language", () => {
   }
 });
 
+test("every block of the lists category has the category colour, the loops keep theirs", () => {
+  const colour = CATEGORIES.find((category) => category.id === "lists")?.colour;
+  assert.equal(colour, "#900020");
+  const colourOf = (entry) => {
+    const { kind: _kind, ...block } = entry;
+    const workspace = new Blockly.Workspace();
+    try {
+      return Blockly.serialization.blocks.append(block, workspace).getColour();
+    } finally {
+      workspace.dispose();
+    }
+  };
+  const toolbox = buildToolbox(BLOCKS, "ru");
+  const lists = toolbox.contents.find((category) => category.name === "Списки");
+  assert.ok(lists.contents.some((entry) => entry.type === "controls_for"), "the counting loop is in the category");
+  for (const entry of lists.contents) {
+    assert.equal(colourOf(entry).toLowerCase(), "#900020", entry.type);
+  }
+  const repeat = { kind: "block", type: "controls_repeat_ext" };
+  assert.notEqual(colourOf(repeat).toLowerCase(), "#900020");
+});
+
 for (const [name, list] of [["materials", MATERIALS], ["items", ITEMS], ["particles", PARTICLES], ["sounds", SOUNDS], ["effects", EFFECTS], ["entities", ENTITIES]]) {
   test(`${name} have short ids and names in every language`, () => {
     const ids = list.map((entry) => entry.id);
