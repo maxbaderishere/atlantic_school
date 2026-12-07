@@ -81,6 +81,7 @@ public final class InspectorListener implements Listener {
                 BlockInfo.shortId(block.getType().getKey().toString()),
                 mainWorld ? null : block.getWorld().getName(),
                 workspace.toLocal(new BlockPos(block.getX(), block.getY(), block.getZ())),
-                workspace.contains(block.getX(), block.getZ()));
+                workspace.contains(block.getX(), block.getZ())
+                        && workspace.world().map(block.getWorld().getName()::equals).orElse(true));
     }
 }

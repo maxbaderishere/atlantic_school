@@ -98,6 +98,17 @@ class InspectorTest {
     }
 
     @Test
+    void aBlockInAnotherWorldIsOutsideThePlot() {
+        World nether = server.addSimpleWorld("world_nether");
+        listen(p -> new Area("world", 128, -128, 128, 128));
+        Block block = nether.getBlockAt(130, 64, -100);
+        block.setType(Material.STONE);
+
+        rightClick(block, EquipmentSlot.HAND);
+        assertEquals("world_nether: stone  x 2  y 64  z 28  (вне твоего плота)", nextActionBar());
+    }
+
+    @Test
     void nothingIsShownWithAnItemInHandOrForTheOffHand() {
         listen(PlayerWorkspaces.wholeWorld());
         Block block = stoneAt(0, 64, 0);
