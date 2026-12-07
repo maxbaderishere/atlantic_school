@@ -854,7 +854,7 @@
 - **Проверка:** `cd plugin && ./gradlew build`
 - **Коммит:** `Give plot bounds the floor height and the centre of the plot`
 
-### K2. `Workspace.originY`, `Area` с отдельным началом координат
+### ✅ K2. `Workspace.originY`, `Area` с отдельным началом координат
 - **Исполнитель:** sonnet
 - **Зависит от:** K1 (тот же `WorkspaceTest`)
 - **Файлы:** `.../workspace/Workspace.java`, `.../workspace/WholeWorld.java`, `.../workspace/Area.java`, `T/workspace/WorkspaceTest.java`
