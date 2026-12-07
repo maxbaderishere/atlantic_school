@@ -111,7 +111,7 @@
 - **Проверка:** `npm test`; проверка `web/`
 - **Коммит:** `Split the while/until loop into repeat while, repeat until and forever blocks`
 
-### B2. Сценарий: «повторять, пока не» считает до трёх
+### B2. Сценарий: «повторять, пока не» считает до трёх ✅
 - **Исполнитель:** haiku
 - **Зависит от:** B1
 - **Файлы:** `tests/js/constructor/run.test.js`, `web/tests/core/constructor/run.test.ts`
