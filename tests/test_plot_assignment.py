@@ -1,5 +1,7 @@
 """PlotAssignment: a known player joins, gets a plot and the plugin is told."""
 
+import asyncio
+
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
@@ -71,6 +73,19 @@ async def test_other_events_are_ignored(
     await PlotAssignment(sessions, plugin).handle("player.quit", {"uuid": "u-1", "nick": "Steve"})
     assert await _rows(session) == []
     assert plugin.calls == []
+
+
+async def test_parallel_joins_all_get_plots(
+    sessions: async_sessionmaker[AsyncSession], session: AsyncSession, plugin: FakePlugin
+) -> None:
+    for n in range(1, 6):
+        await UserService(session).create_user(f"user{n}", "secret1", f"Pl{n}")
+    await session.commit()
+    handler = PlotAssignment(sessions, plugin)
+    await asyncio.gather(*(handler.handle(*_join(f"Pl{n}", f"u-{n}")) for n in range(1, 6)))
+    assert len(set(await _rows(session))) == 5
+    assert len(plugin.calls) == 5
+    assert len({call[1]["owner"] for call in plugin.calls}) == 5
 
 
 async def test_plugin_failure_keeps_the_plot(
