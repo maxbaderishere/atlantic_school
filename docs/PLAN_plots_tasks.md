@@ -437,7 +437,7 @@
 - **Проверка:** `uv run pytest`
 - **Коммит:** `Keep the plugin connection open and hand plugin events to a handler`
 
-### C8. `player.join` → плот в БД → `plot.assign` ⚠ контракт
+### ✅ C8. `player.join` → плот в БД → `plot.assign` ⚠ контракт
 - **Исполнитель:** sonnet
 - **Зависит от:** C3, C7
 - **Файлы:** `app/services/plot_assignment.py`, `main.py`, `tests/test_plot_assignment.py`
