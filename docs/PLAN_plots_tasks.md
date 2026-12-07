@@ -597,7 +597,7 @@
 - **Проверка:** `cd plugin && ./gradlew build`
 - **Коммит:** `Work in the request's plot and show players their own plot`
 
-### D3. Тест: инспектор — координаты своего плота
+### ✅ D3. Тест: инспектор — координаты своего плота
 - **Исполнитель:** haiku
 - **Зависит от:** D2
 - **Файлы:** `plugin/mcide/src/test/java/dev/codingschool/mcide/inspect/InspectorTest.java`
