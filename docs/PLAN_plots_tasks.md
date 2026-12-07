@@ -407,7 +407,7 @@
 - **Проверка:** `uv run pytest`; `npm test`; `cd web && npm run gen && npm run typecheck && npm run lint && npm run format:check && npm test && npm run build`
 - **Коммит:** `Add the no_plot error for users who have not joined the server yet`
 
-### C6. Плот в каждом запросе `/api/execute` ⚠ контракт
+### ✅ C6. Плот в каждом запросе `/api/execute` ⚠ контракт
 - **Исполнитель:** sonnet
 - **Зависит от:** C3, C5
 - **Файлы:** `app/services/protocols.py`, `app/services/dispatcher.py`, `app/services/plugin_service.py`, `app/services/player.py`, `app/services/world/__init__.py`, `app/services/world/blocks.py`, `app/services/world/effects.py`, `app/services/world/entities.py`, `app/infrastructure/mc_client.py`, `app/routers/commands_router.py`, `app/dependencies.py`, `tests/conftest.py`, `tests/test_execute.py`, `tests/test_world_service.py`, `tests/test_mc_client.py`
