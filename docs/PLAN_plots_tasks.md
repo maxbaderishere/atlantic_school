@@ -477,7 +477,7 @@
 - **Проверка:** `uv run pytest`
 - **Коммит:** `Serialize plot assignment so players joining together all get plots`
 
-### C10. Тест: `no_plot` важнее полной очереди
+### ✅ C10. Тест: `no_plot` важнее полной очереди
 - **Исполнитель:** haiku
 - **Зависит от:** —
 - **Файлы:** `tests/test_execute.py`
