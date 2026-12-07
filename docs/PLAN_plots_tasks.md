@@ -199,7 +199,7 @@
 Можно параллельно с A. Внутри группы — по порядку (каждое задание опирается на предыдущее), кроме B8: он не
 зависит от остальных.
 
-### B1. Gradle-модуль `core`, `plugin/api` — в jar Core
+### ✅ B1. Gradle-модуль `core`, `plugin/api` — в jar Core
 - **Исполнитель:** sonnet
 - **Зависит от:** —
 - **Файлы:** `plugin/settings.gradle.kts`, `plugin/core/build.gradle.kts`, `plugin/core/src/main/java/dev/codingschool/core/CorePlugin.java`, `plugin/core/src/main/resources/plugin.yml`, `plugin/core/src/test/java/dev/codingschool/core/CorePluginTest.java`, `plugin/api/build.gradle.kts`, `plugin/mcide/build.gradle.kts`, `plugin/mcide/src/main/resources/plugin.yml`, `plugin/classroom/build.gradle.kts`, `plugin/classroom/src/main/resources/plugin.yml`, `plugin/README.md`; если понадобится (см. п. 6) — `plugin/mcide/src/test/java/dev/codingschool/mcide/inspect/InspectorTest.java`, `plugin/mcide/src/test/java/dev/codingschool/mcide/marks/BlockMarksTest.java`
