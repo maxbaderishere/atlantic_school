@@ -82,7 +82,7 @@ public final class PlaceManyAction implements Action {
         Call one = new Call(new Args(named), call.owner(), call.workspace(), call.marker());
 
         BlockPos pos = one.blockPos("x", "y", "z");
-        Heights.check(world, pos.y());
+        Heights.check(world, one.workspace(), pos.y());
         String id = one.args().getString("block");
         BlockData data = parsed.get(id);
         if (data == null) {

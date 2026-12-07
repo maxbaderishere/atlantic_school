@@ -39,7 +39,7 @@ public final class PlayerTeleportAction implements Action {
             }
         }
         World destinationWorld = targetWorld;
-        Heights.check(destinationWorld, (int) Math.floor(y));
+        Heights.check(destinationWorld, call.workspace(), (int) Math.floor(target.y()));
 
         return Task.instant(() -> {
             Location current = player.getLocation();

@@ -42,7 +42,7 @@ public final class SpawnParticleAction implements Action {
         Args args = call.args();
         World world = call.world();
         BlockPos pos = call.blockPos("x", "y", "z");
-        Heights.check(world, pos.y());
+        Heights.check(world, call.workspace(), pos.y());
         Particle particle = parse(args.getString("particle"));
         int count = args.optIntIn("count", 1, maxCount).orElse(1);
         double spread = args.optDoubleIn("spread", 0, MAX_SPREAD).orElse(DEFAULT_SPREAD);

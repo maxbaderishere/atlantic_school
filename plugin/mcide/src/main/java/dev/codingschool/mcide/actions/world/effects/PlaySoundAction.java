@@ -35,7 +35,7 @@ public final class PlaySoundAction implements Action {
         Args args = call.args();
         World world = call.world();
         BlockPos pos = call.blockPos("x", "y", "z");
-        Heights.check(world, pos.y());
+        Heights.check(world, call.workspace(), pos.y());
         NamespacedKey key = key(args.getString("sound"));
         Sound sound = Registry.SOUNDS.getOrThrow(key);
         double volume = args.optDoubleIn("volume", 0, MAX_VOLUME).orElse(MAX_VOLUME);

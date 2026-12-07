@@ -41,8 +41,8 @@ public final class FillAction implements Action {
 
         BlockPos min = new BlockPos(Math.min(a.x(), b.x()), Math.min(a.y(), b.y()), Math.min(a.z(), b.z()));
         BlockPos max = new BlockPos(Math.max(a.x(), b.x()), Math.max(a.y(), b.y()), Math.max(a.z(), b.z()));
-        Heights.check(world, min.y());
-        Heights.check(world, max.y());
+        Heights.check(world, call.workspace(), min.y());
+        Heights.check(world, call.workspace(), max.y());
 
         long volume = (long) (max.x() - min.x() + 1) * (max.y() - min.y() + 1) * (max.z() - min.z() + 1);
         if (volume > maxBlocks) {

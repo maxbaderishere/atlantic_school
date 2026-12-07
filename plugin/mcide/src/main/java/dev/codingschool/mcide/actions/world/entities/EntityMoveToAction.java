@@ -36,7 +36,7 @@ public final class EntityMoveToAction implements Action {
         BlockPos pos = call.blockPos("x", "y", "z");
         World world = entity.getWorld();
         call.checkWorld(world);
-        Heights.check(world, pos.y());
+        Heights.check(world, call.workspace(), pos.y());
         if (!(entity instanceof Mob mob)) {
             throw new ActionException(ErrorCode.CANNOT_WALK, "This entity cannot walk");
         }

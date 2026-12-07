@@ -32,7 +32,7 @@ public final class DropItemAction implements Action {
         Args args = call.args();
         World world = call.world();
         BlockPos pos = call.blockPos("x", "y", "z");
-        Heights.check(world, pos.y());
+        Heights.check(world, call.workspace(), pos.y());
         Material material = items.item(args);
         int count = items.count(args);
 

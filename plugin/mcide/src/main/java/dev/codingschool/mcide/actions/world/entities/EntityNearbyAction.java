@@ -36,7 +36,7 @@ public final class EntityNearbyAction implements Action {
     public Task start(Call call) throws ActionException {
         World world = call.world();
         BlockPos pos = call.blockPos("x", "y", "z");
-        Heights.check(world, pos.y());
+        Heights.check(world, call.workspace(), pos.y());
         int radius = call.args().optInt("radius").orElse(DEFAULT_RADIUS);
         if (radius < 1 || radius > maxRadius) {
             throw new ActionException(ErrorCode.BAD_REQUEST, "'radius' must be from 1 to " + maxRadius);

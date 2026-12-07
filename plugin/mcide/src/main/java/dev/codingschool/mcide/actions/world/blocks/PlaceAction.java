@@ -21,7 +21,7 @@ public final class PlaceAction implements Action {
         Args args = call.args();
         World world = call.world();
         BlockPos pos = call.blockPos("x", "y", "z");
-        Heights.check(world, pos.y());
+        Heights.check(world, call.workspace(), pos.y());
         BlockData data = Blocks.parse(args.getString("block"));
         String mode = args.optChoice("mode", "replace", MODES);
 

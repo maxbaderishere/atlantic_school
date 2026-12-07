@@ -51,7 +51,7 @@ public final class SpawnEntityAction implements Action {
         Args args = call.args();
         World world = call.world();
         BlockPos pos = call.blockPos("x", "y", "z");
-        Heights.check(world, pos.y());
+        Heights.check(world, call.workspace(), pos.y());
         EntityType type = parse(args.getString("entity"));
         Optional<String> name = visibleName(args, maxNameLength);
         return Task.instant(() -> spawn(world, pos, type, name, call));

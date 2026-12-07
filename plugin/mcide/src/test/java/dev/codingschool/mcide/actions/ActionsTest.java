@@ -47,6 +47,7 @@ import org.junit.jupiter.api.Test;
 import org.mockbukkit.mockbukkit.MockBukkit;
 import org.mockbukkit.mockbukkit.ServerMock;
 import org.mockbukkit.mockbukkit.entity.PlayerMock;
+import org.mockbukkit.mockbukkit.world.WorldMock;
 
 /** The actions against a mocked server: what they change in the world and what they answer. */
 class ActionsTest {
@@ -56,7 +57,10 @@ class ActionsTest {
     @BeforeEach
     void setUp() {
         server = MockBukkit.mock();
-        world = server.addSimpleWorld("world");
+        WorldMock tall = new WorldMock(Material.GRASS_BLOCK, -64, 320, 4);
+        tall.setName("world");
+        server.addWorld(tall);
+        world = tall;
     }
 
     @AfterEach
@@ -371,6 +375,47 @@ class ActionsTest {
                     call("{\"player\": \"Steve\", \"x\": 5, \"y\": " + y + ", \"z\": 6}")), "y = " + y);
         }
         assertEquals(10.0, steve.getLocation().getY());
+    }
+
+    @Test
+    void heightIsCheckedInTheWorldAndToldInLocalNumbers() throws ActionException {
+        Area plot = new Area("world", 0, 0, 128, 128, 64, 65, 64);
+
+        run(new PlaceAction(), call("{\"x\": 0, \"y\": 254, \"z\": 0, \"block\": \"stone\"}", plot));
+        run(new PlaceAction(), call("{\"x\": 0, \"y\": -129, \"z\": 0, \"block\": \"stone\"}", plot));
+        assertEquals(Material.STONE, world.getBlockAt(64, 319, 64).getType());
+        assertEquals(Material.STONE, world.getBlockAt(64, -64, 64).getType());
+
+        for (String y : new String[] {"255", "-130"}) {
+            ActionException e = assertThrows(ActionException.class, () -> run(new PlaceAction(),
+                    call("{\"x\": 0, \"y\": " + y + ", \"z\": 0, \"block\": \"stone\"}", plot)));
+            assertEquals(ErrorCode.OUT_OF_WORLD, e.code(), "y = " + y);
+            assertEquals("y must be from -129 to 254 in world 'world'", e.getMessage());
+        }
+
+        ActionException whole = assertThrows(ActionException.class, () -> run(new PlaceAction(),
+                call("{\"x\": 0, \"y\": 320, \"z\": 0, \"block\": \"stone\"}")));
+        assertEquals("y must be from -64 to 319 in world 'world'", whole.getMessage());
+    }
+
+    @Test
+    void teleportOnAShiftedAreaChecksTheWorldsHeight() throws ActionException {
+        PlayerMock steve = server.addPlayer("Steve");
+        steve.teleport(new Location(world, 0, 10, 0));
+        Area plot = new Area("world", 0, 0, 128, 128, 64, 65, 64);
+
+        JsonObject result = run(new PlayerTeleportAction(),
+                call("{\"player\": \"Steve\", \"x\": 0.5, \"y\": 0, \"z\": -0.5}", plot));
+        assertEquals(64.5, steve.getLocation().getX());
+        assertEquals(65.0, steve.getLocation().getY());
+        assertEquals(63.5, steve.getLocation().getZ());
+        assertEquals(0.0, result.get("y").getAsDouble());
+
+        for (String y : new String[] {"255", "-130"}) {
+            assertEquals(ErrorCode.OUT_OF_WORLD, failure(new PlayerTeleportAction(),
+                    call("{\"player\": \"Steve\", \"x\": 0.5, \"y\": " + y + ", \"z\": -0.5}", plot)), "y = " + y);
+        }
+        assertEquals(65.0, steve.getLocation().getY());
     }
 
     @Test

@@ -15,7 +15,7 @@ public final class GetBlockAction implements Action {
     public Task start(Call call) throws ActionException {
         World world = call.world();
         BlockPos pos = call.blockPos("x", "y", "z");
-        Heights.check(world, pos.y());
+        Heights.check(world, call.workspace(), pos.y());
         return Task.instant(() -> Blocks.describe(world.getBlockAt(pos.x(), pos.y(), pos.z()), call.workspace()));
     }
 }
