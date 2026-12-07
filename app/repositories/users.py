@@ -38,6 +38,11 @@ class UserRepository:
         )
         return result.first() is not None
 
+    async def get_by_nick(self, nick: str) -> UserModel | None:
+        """Return the user with this Minecraft nick, in any letter case, or None."""
+        result = await self._session.execute(select(UserModel).where(func.lower(UserModel.mc_nick) == nick.lower()))
+        return result.scalar_one_or_none()
+
     async def add(self, username: str, password_hash: str, mc_nick: str) -> UserModel:
         """Add a user; it gets its id when the session flushes.
 
