@@ -17,8 +17,8 @@ import org.bukkit.entity.Player;
 /**
  * {@code player.teleport}: moves the player to coordinates of their workspace, in the workspace's
  * world (onto their plot) from whatever world they stand in; with the whole world as workspace, in
- * the world they are in. The target must be inside the workspace and within the world's height, so code cannot drop
- * the player into the void or high enough to fall to death.
+ * the world they are in. The target must be inside the workspace and within the world's height, so
+ * code cannot drop the player into the void or high enough to fall to death.
  */
 public final class PlayerTeleportAction implements Action {
 

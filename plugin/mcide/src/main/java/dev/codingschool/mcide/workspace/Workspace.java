@@ -12,8 +12,8 @@ import java.util.Optional;
  * request with {@link #toWorld} and back into the response with {@link #toLocal}, so a plot later
  * only needs a new implementation of this interface.
  *
- * <p>A workspace is a rectangle in x/z of <b>one world</b> (or the whole world): if two corners of a box are inside,
- * the whole box is, which {@code world.fill} relies on. Pure Java, no Bukkit.
+ * <p>A workspace is a rectangle in x/z of <b>one world</b> (or the whole world): if two corners
+ * of a box are inside, the whole box is, which {@code world.fill} relies on. Pure Java, no Bukkit.
  */
 public interface Workspace {
 
