@@ -523,6 +523,17 @@ describe("programs from blocks send the right commands", { skip: SKIP }, () => {
     assert.equal(error, null);
     assert.deepEqual(requests.map((request) => request.args.text), ["[2, 4, 6]", "[1, 2, 3]"]);
   });
+
+  test("abs, square root and minus: whole numbers stay whole, math is imported", () => {
+    const { requests, error } = runBlocks([
+      { type: "mc_message", inputs: { TEXT: plug({ type: "mc_math_abs", inputs: { NUM: shadowNumber(-5) } }) } },
+      { type: "mc_message", inputs: { TEXT: plug({ type: "mc_math_sqrt", inputs: { NUM: shadowNumber(9) } }) } },
+      { type: "mc_message", inputs: { TEXT: plug({ type: "mc_math_negate", inputs: { NUM: shadowNumber(2) } }) } },
+    ]);
+
+    assert.equal(error, null);
+    assert.deepEqual(requests.map((request) => request.args.text), ["5", "3.0", "-2"]);
+  });
 });
 
 describe("errors are explained and point at their block", { skip: SKIP }, () => {
