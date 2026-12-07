@@ -671,6 +671,17 @@
 - **Проверка:** `cd plugin && ./gradlew build`
 - **Коммит:** `Tell the API who joins the server, and who is online after it connects`
 
+### D5a. Очередь самого API без лимита
+- **Исполнитель:** sonnet
+- **Зависит от:** —
+- **Файлы:** `plugin/mcide/src/main/java/dev/codingschool/mcide/tasks/TaskScheduler.java`, `plugin/mcide/src/test/java/dev/codingschool/mcide/tasks/TaskSchedulerTest.java`
+- **Сделать:** (решение Максима 2026-12-07) после переподключения API или при заходе целого класса `plot.assign` идут в очередь `api` разом, и лимит `max-queue-size` (8) отказал бы части из них (`queue_full`).
+  1. `TaskScheduler.submit`: работы владельца `Request.API_OWNER` лимит не проверяет (счётчик `size` ведётся как у всех). Javadoc `submit` и параметра `maxQueueSize`: лимит — для очередей учеников; очередь самого API (`Request.API_OWNER`) не ограничена — это запросы API, а не код учеников.
+  2. `TaskSchedulerTest`, тест после `refusesJobsPastTheQueueLimitAndFreesPlacesWhenDone`: `theApisOwnQueueHasNoLimit` — `new TaskScheduler(2, 100, 100, LOG)`; 5 раз `submit(job(Request.API_OWNER, "api" + n, 1))` → все `true`; `scheduler.size(Request.API_OWNER)` = 5; ученику `"a"` по-прежнему третья работа — `false`.
+- **Готово, когда:** `./gradlew build` зелёный, тестов на 1 больше.
+- **Проверка:** `cd plugin && ./gradlew build`
+- **Коммит:** `Let the API's own queue in the plugin take any number of jobs`
+
 ### D6. Действие `plot.assign` ⚠ контракт
 - **Исполнитель:** sonnet
 - **Зависит от:** D5 (тот же `McIdePlugin`)
@@ -786,10 +797,15 @@
 - **Почему отложено:** сброс берёт плот владельца из реестра D; как McIde ждёт асинхронную вставку (вне `TaskScheduler` или задача-ожидание) и в каком виде придёт схематика, станет ясно после B и D.
 
 ## Группа G. Команды `/plot` 📝 детализировать
-- **Цель (Максим, 2026-12-07):** игрок попадает на плоты и работает с ними командами, а не автоматическим переносом: `/plot home` (на свой плот), `/plot tp <игрок>` (на плот игрока), `/plot claim`, `/plot union` и т. д. Плагин — Core (плоты); `/union` связан с Classroom (2.5 `PLAN.md`, Q7).
-- **Почему отложено:** нужны ответы Максима: что делает `/plot claim`, если плот и так выдаётся при заходе; права (`/plot tp` к чужому плоту — всем или учителю); `/plot union` — здесь или в Classroom.
+- **Цель:** игрок попадает на плоты и работает с ними командами, а не автоматическим переносом. Всё про плоты — в Core.
+- **Решения Максима (2026-12-07):**
+  - `/plot claim` **не делаем**: плот выдаётся сразу, при заходе (C8, D6).
+  - `/plot home` — на свой плот.
+  - `/plot tp <игрок>` — на плот другого игрока, если плот **открыт**; учителя тпшатся всегда (право).
+  - Плот **закрыт**, если хозяин пометил его закрытым (команда, вроде `/plot close` / `/plot open`) или идёт урок (`lesson`) с флагом `isolate` (фаза 5 `PLAN.md`, Classroom сообщает Core через интерфейс в `plugin/api`).
+  - `/plot union` и всё остальное про плоты — тоже в Core.
+- **Открыто для детализации:** где хранится «закрыт» (данные Core на диске или БД API), имена команд открыть/закрыть, право учителя (LuckPerms-узел), куда на плоту ставить игрока (середина, верхний блок), как `/plot union` сочетается с `/build` Classroom (общий `Crew`).
 - **Зависит от:** D
-
 ## Группа Z. Закрытие (оркестратор)
 - хвосты аудита C-fix (`docs/audits/plots-C.md`, находки 7–8): `McClient.close` — сначала закрыть `ws` и дождаться чтения, потом отменить обработчики; в `test_parallel_joins_all_get_plots` проверить, что все вызовы — `plot.assign`;
 - аудит групп и итоговый (`docs/audits/plots-<группа>.md`, `plots-final.md`);
