@@ -446,7 +446,7 @@
 - **Проверка:** `npm test`; проверка `web/`
 - **Коммит:** `Give each comparison its own block instead of a dropdown`
 
-### G3. «И» и «или» — отдельные блоки вместо `logic_operation`
+### G3. «И» и «или» — отдельные блоки вместо `logic_operation` ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** G2
 - **Файлы:** `static/js/constructor/blocks/logic/and.js`, `or.js` (новые) и пары `.ts`, `static/js/constructor/blocks/logic/builtins.js` и `.ts`, `static/js/constructor/blocks/index.js`, `web/src/core/constructor/blocks/index.ts`, файлы тестов и блоков, где есть `logic_operation` (`grep -rln logic_operation static/js tests/js web/src web/tests`)
