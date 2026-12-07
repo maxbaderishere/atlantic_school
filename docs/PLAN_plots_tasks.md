@@ -185,7 +185,7 @@
 - **Проверка:** `cd plugin && ./gradlew :mcide:test --tests "dev.codingschool.mcide.actions.ActionsTest.teleportMovesThePlayerIntoTheAreasWorld"`, затем `./gradlew build`
 - **Коммит:** `Test that teleporting moves the player into the area's world`
 
-### A7. Перенести длинные строки Javadoc
+### ✅ A7. Перенести длинные строки Javadoc
 - **Исполнитель:** haiku
 - **Зависит от:** A6
 - **Файлы:** `plugin/mcide/src/main/java/dev/codingschool/mcide/workspace/Workspace.java`, `plugin/mcide/src/main/java/dev/codingschool/mcide/actions/player/PlayerTeleportAction.java`
