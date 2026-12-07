@@ -349,7 +349,7 @@
 - **Проверка:** `uv run pytest`
 - **Коммит:** `Add the plots table`
 
-### C3. Выдача клетки: спираль, репозиторий, `PlotService`
+### ✅ C3. Выдача клетки: спираль, репозиторий, `PlotService`
 - **Исполнитель:** sonnet
 - **Зависит от:** C2
 - **Файлы:** `app/repositories/plots.py`, `app/repositories/users.py`, `app/services/plots.py`, `tests/test_plots.py`
