@@ -2,6 +2,7 @@ package dev.codingschool.mcide.actions;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.google.gson.JsonObject;
 import dev.codingschool.api.audit.AuditEntry;
@@ -105,5 +106,18 @@ class PlotAssignActionTest {
 
         assertEquals(ErrorCode.BAD_REQUEST, error.code());
         assertEquals(Optional.empty(), plots.ofOwner("u1"));
+    }
+
+    @Test
+    void onlyTheApiItselfAssignsPlots() {
+        UUID player = new UUID(0, 1);
+        Call call = Calls.call("{\"owner\": \"u1\", \"uuid\": \"" + player + "\", \"world\": \"plots\", \"gx\": 1, \"gz\": 0}",
+                "u1", WholeWorld.INSTANCE, BlockMarker.NONE);
+
+        ActionException error = assertThrows(ActionException.class, () -> run(action, call));
+
+        assertEquals(ErrorCode.BAD_REQUEST, error.code());
+        assertEquals(Optional.empty(), plots.ofOwner("u1"));
+        assertTrue(audit.isEmpty());
     }
 }
