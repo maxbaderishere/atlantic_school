@@ -96,6 +96,9 @@ plugin/classroom depend: [Core, McIde]; BuildArea = «точка в моём п�
 
 ## Выдача плота при заходе
 
+Сообщения протокола (поле `plot`, `player.join`, `plot.assign`) описаны в `plugin/README.md`, раздел
+«Плоты в протоколе».
+
 Пока нет лимбо и привязки по коду (фаза 2), игрок узнаётся по нику, как и сейчас (offline-mode).
 
 ```
