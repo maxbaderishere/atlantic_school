@@ -27,8 +27,7 @@ export default defineBlock({
           type: "controls_if",
           inputs: {
             IF0: plug({
-              type: "logic_compare",
-              fields: { OP: "GTE" },
+              type: "mc_logic_gte",
               inputs: { A: plug({ type: "mc_xp_level" }), B: shadowNumber(10) },
             }),
             DO0: plug({ type: "mc_add_xp", inputs: { LEVELS: shadowNumber(-10) } }),

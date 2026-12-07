@@ -44,8 +44,7 @@ export default defineBlock({
         type: "controls_if",
         inputs: {
           IF0: plug({
-            type: "logic_compare",
-            fields: { OP: "EQ" },
+            type: "mc_logic_eq",
             inputs: {
               A: plug({
                 type: "mc_get_block",

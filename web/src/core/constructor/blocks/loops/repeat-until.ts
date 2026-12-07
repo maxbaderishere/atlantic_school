@@ -41,8 +41,7 @@ ${g.loopBody(block, "DO")}`,
           type: "mc_repeat_until",
           inputs: {
             BOOL: plug({
-              type: "logic_compare",
-              fields: { OP: "EQ" },
+              type: "mc_logic_eq",
               inputs: {
                 A: plug({
                   type: "mc_get_block",

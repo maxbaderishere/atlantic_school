@@ -42,8 +42,7 @@ test("a tower next to the player", (t) => {
 
 test("a checkerboard floor", (t) => {
   const even = plug({
-    type: "logic_compare",
-    fields: { OP: "EQ" },
+    type: "mc_logic_eq",
     inputs: {
       A: plug({ type: "math_modulo", inputs: { DIVIDEND: add(variable("i"), variable("j")), DIVISOR: shadowNumber(2) } }),
       B: shadowNumber(0),

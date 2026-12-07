@@ -47,6 +47,12 @@ export { default as entityAlive } from "./entities/entity-alive.ts";
 export { default as message } from "./other/message.ts";
 
 export { default as logicBuiltins } from "./logic/builtins.ts";
+export { default as logicEq } from "./logic/eq.ts";
+export { default as logicNeq } from "./logic/neq.ts";
+export { default as logicLt } from "./logic/lt.ts";
+export { default as logicLte } from "./logic/lte.ts";
+export { default as logicGt } from "./logic/gt.ts";
+export { default as logicGte } from "./logic/gte.ts";
 export { default as loopBuiltins } from "./loops/builtins.ts";
 export { default as forever } from "./loops/forever.ts";
 export { default as repeatWhile } from "./loops/repeat-while.ts";

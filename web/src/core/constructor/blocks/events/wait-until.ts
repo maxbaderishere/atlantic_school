@@ -40,8 +40,7 @@ export default defineBlock({
           type: "mc_wait_until",
           inputs: {
             CONDITION: plug({
-              type: "logic_compare",
-              fields: { OP: "EQ" },
+              type: "mc_logic_eq",
               inputs: {
                 A: plug({
                   type: "mc_get_block",

@@ -7,8 +7,7 @@ const say = (text) => plug({ type: "mc_message", inputs: { TEXT: shadowText(text
 
 /** A comparison of two numbers, for the conditions of examples. */
 const compare = (op, a, b) => plug({
-  type: "logic_compare",
-  fields: { OP: op },
+  type: `mc_logic_${op.toLowerCase()}`,
   inputs: { A: shadowNumber(a), B: shadowNumber(b) },
 });
 
@@ -42,22 +41,6 @@ export default [
         },
       }],
       python: 'if 1 < 2:\n    message("a")\n    yield\nelif 1 >= 2:\n    message("b")\n    yield\nelse:\n    message("c")\n    yield\n',
-    }],
-  }),
-
-  defineBlock({
-    type: "logic_compare",
-    category: "logic",
-    order: 20,
-    builtin: true,
-    toolbox: { fields: { OP: "EQ" } },
-    docs: {
-      ru: { description: "Сравнивает два значения: =, ≠, <, ≤, >, ≥." },
-      "pt-br": { description: "Compara dois valores: =, ≠, <, ≤, >, ≥." },
-    },
-    examples: [{
-      blocks: [{ type: "controls_if", inputs: { IF0: compare("NEQ", 3, 4), DO0: say("yes") } }],
-      python: 'if 3 != 4:\n    message("yes")\n    yield\n',
     }],
   }),
 

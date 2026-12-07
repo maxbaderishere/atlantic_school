@@ -172,8 +172,7 @@ describe.skipIf(SKIP)("programs from blocks send the right commands", () => {
           type: "controls_if",
           inputs: {
             IF0: plug({
-              type: "logic_compare",
-              fields: { OP: "EQ" },
+              type: "mc_logic_eq",
               inputs: {
                 A: plug({
                   type: "mc_get_block",
@@ -793,8 +792,7 @@ describe.skipIf(SKIP)("programs from blocks send the right commands", () => {
         type: "mc_repeat_until",
         inputs: {
           BOOL: plug({
-            type: "logic_compare",
-            fields: { OP: "EQ" },
+            type: "mc_logic_eq",
             inputs: { A: variable("счёт"), B: shadowNumber(3) },
           }),
           DO: plug({
@@ -1078,8 +1076,7 @@ describe.skipIf(SKIP)('several "when run" scripts run side by side', () => {
             type: "mc_wait_until",
             inputs: {
               CONDITION: plug({
-                type: "logic_compare",
-                fields: { OP: "GTE" },
+                type: "mc_logic_gte",
                 inputs: { A: counter(), B: shadowNumber(3) },
               }),
             },

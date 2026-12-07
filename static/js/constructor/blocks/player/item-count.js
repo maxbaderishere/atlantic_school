@@ -39,8 +39,7 @@ export default defineBlock({
         type: "controls_if",
         inputs: {
           IF0: plug({
-            type: "logic_compare",
-            fields: { OP: "LT" },
+            type: "mc_logic_lt",
             inputs: {
               A: plug({ type: "mc_item_count", inputs: { ITEM: shadowMaterial("torch") } }),
               B: shadowNumber(10),

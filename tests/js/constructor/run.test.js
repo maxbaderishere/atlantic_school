@@ -119,8 +119,7 @@ describe("programs from blocks send the right commands", { skip: SKIP }, () => {
       type: "controls_if",
       inputs: {
         IF0: plug({
-          type: "logic_compare",
-          fields: { OP: "EQ" },
+          type: "mc_logic_eq",
           inputs: {
             A: plug({ type: "mc_get_block", inputs: { X: shadowNumber(0), Y: shadowNumber(63), Z: shadowNumber(0) } }),
             B: shadowMaterial("grass_block"),
@@ -552,7 +551,7 @@ describe("programs from blocks send the right commands", { skip: SKIP }, () => {
       {
         type: "mc_repeat_until",
         inputs: {
-          BOOL: plug({ type: "logic_compare", fields: { OP: "EQ" }, inputs: { A: variable("счёт"), B: shadowNumber(3) } }),
+          BOOL: plug({ type: "mc_logic_eq", inputs: { A: variable("счёт"), B: shadowNumber(3) } }),
           DO: plug({
             type: "mc_message",
             inputs: { TEXT: variable("счёт") },
@@ -768,7 +767,8 @@ describe("several \"when run\" scripts run side by side", { skip: SKIP }, () => 
           type: "mc_wait_until",
           inputs: {
             CONDITION: plug({
-              type: "logic_compare", fields: { OP: "GTE" }, inputs: { A: counter(), B: shadowNumber(3) },
+              type: "mc_logic_gte",
+              inputs: { A: counter(), B: shadowNumber(3) },
             }),
           },
         },

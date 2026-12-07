@@ -47,6 +47,12 @@ export { default as entityAlive } from "./entities/entity-alive.js";
 export { default as message } from "./other/message.js";
 
 export { default as logicBuiltins } from "./logic/builtins.js";
+export { default as logicEq } from "./logic/eq.js";
+export { default as logicNeq } from "./logic/neq.js";
+export { default as logicLt } from "./logic/lt.js";
+export { default as logicLte } from "./logic/lte.js";
+export { default as logicGt } from "./logic/gt.js";
+export { default as logicGte } from "./logic/gte.js";
 export { default as loopBuiltins } from "./loops/builtins.js";
 export { default as forever } from "./loops/forever.js";
 export { default as repeatWhile } from "./loops/repeat-while.js";
