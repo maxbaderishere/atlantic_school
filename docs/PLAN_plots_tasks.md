@@ -502,7 +502,7 @@
 - **Проверка:** `uv run pytest`; `npm test`; `cd web && npm run typecheck && npm run lint && npm run format:check && npm test`
 - **Коммит:** `Mention the missing plot in NotFoundError`
 
-### C12. `McClient.close` отменяет обработчики событий
+### ✅ C12. `McClient.close` отменяет обработчики событий
 - **Исполнитель:** sonnet
 - **Зависит от:** C9
 - **Файлы:** `app/infrastructure/mc_client.py`, `tests/test_mc_client.py`

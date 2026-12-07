@@ -24,8 +24,9 @@ async def execute(
     """Run a command on the Minecraft server for the signed-in user.
 
     Needs ``Authorization: Bearer <token>``. The command holds a place in the
-    user's queue until it ends; with the queue full the answer is 429. A user without a plot gets 409 ``no_plot``: they get
-    one when they first join the Minecraft server.
+    user's queue until it ends; with the queue full the answer is 429. A user
+    without a plot gets 409 ``no_plot``: they get one when they first join the
+    Minecraft server.
 
     Args:
         cmd: The command, selected by its ``type`` and ``name`` fields.

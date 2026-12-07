@@ -33,17 +33,18 @@ app/
   config.py             Settings (PLUGIN_*, REDIS_URL), DatabaseSettings, AuthSettings (JWT_SECRET, сроки токенов), Limits
   cli.py                python -m app.cli create-user / set-password
   auth/                 tokens.py (access JWT HS256, User = id + ник), passwords.py (Argon2id)
-  db/                   Base, модели users и refresh_tokens, engine, sessionmaker, init_db (create_all на старте)
-  repositories/         запросы к users, refresh_tokens и projects
-  dependencies.py       get_db (DbDep), get_current_user, get_auth_service, get_dispatcher, get_queue_limiter
+  db/                   Base, модели users, refresh_tokens, projects и plots, engine, sessionmaker, init_db (create_all на старте)
+  repositories/         запросы к users, refresh_tokens, projects и plots
+  dependencies.py       get_db (DbDep), get_current_user, get_auth_service, get_dispatcher, get_queue_limiter, get_plot_lookup
   routers/              /api/auth (register, login, refresh, logout, me), POST /api/execute, /api/projects,
                         страницы / (выбор режима), /blocks, /ide, /login
   schemas/              args|commands: дискриминаторы type → name, extra="forbid"; auth.py; projects.py (конверт данных);
                         errors.py: ErrorCode — все коды data.code (API, плагин, mc), тело ошибок в OpenAPI;
                         command_examples.json: JSON-примеры всех команд (Swagger, тест покрытия)
-  services/             auth (вход, ротация refresh), users, projects, dispatcher, PluginService, world/player
+  services/             auth (вход, ротация refresh), users, projects, dispatcher, PluginService, world/player;
+                        plots (клетка по спирали, PlotService), plot_assignment (player.join → плот → plot.assign)
   assets/               mc.zip, mcide.zip и манифест mc (mc_api.py) из pylib/ на старте сервера; отдаёт routers/assets_router.py
-  infrastructure/       McClient (WebSocket к плагину), RedisQueueLimiter, LoginGuard (попытки входа)
+  infrastructure/       McClient (WebSocket к плагину: держит соединение, события плагина → обработчик), RedisQueueLimiter, LoginGuard (попытки входа)
   middleware/           isolation.py (COOP/COEP)
   exception_handlers.py ошибки → HTTP-статусы, тело CommandResult
 src/exceptions.py       иерархия AppError (AuthenticationError, QueueFullError, Plugin*Error)

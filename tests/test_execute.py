@@ -9,8 +9,8 @@ from httpx import AsyncClient
 
 from app.auth.tokens import TokenService, User
 from app.config import limits
-from src.exceptions import PluginActionError, PluginConnectionError
 from app.services.plots import Plot
+from src.exceptions import PluginActionError, PluginConnectionError
 from tests.conftest import QUEUE_SIZE, STEVE_PUBLIC_ID, FakePlots, FakePlugin
 
 PLACE = {"type": "world", "name": "place", "args": {"x": 1, "y": 64, "z": -2, "block": "stone"}}

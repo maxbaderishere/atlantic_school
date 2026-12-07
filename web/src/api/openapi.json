@@ -2505,7 +2505,7 @@
     },
     "/api/execute": {
       "post": {
-        "description": "Run a command on the Minecraft server for the signed-in user.\n\nNeeds ``Authorization: Bearer <token>``. The command holds a place in the\nuser's queue until it ends; with the queue full the answer is 429. A user without a plot gets 409 ``no_plot``: they get\none when they first join the Minecraft server.\n\nArgs:\n    cmd: The command, selected by its ``type`` and ``name`` fields.\n    user: The user named by the access token.\n    dispatcher: Routes the command to the service for its ``type``.\n    queue: Limits how many commands of the user run at once.\n    plots: Finds the user's plot.\n\nReturns:\n    The result of the command.",
+        "description": "Run a command on the Minecraft server for the signed-in user.\n\nNeeds ``Authorization: Bearer <token>``. The command holds a place in the\nuser's queue until it ends; with the queue full the answer is 429. A user\nwithout a plot gets 409 ``no_plot``: they get one when they first join the\nMinecraft server.\n\nArgs:\n    cmd: The command, selected by its ``type`` and ``name`` fields.\n    user: The user named by the access token.\n    dispatcher: Routes the command to the service for its ``type``.\n    queue: Limits how many commands of the user run at once.\n    plots: Finds the user's plot.\n\nReturns:\n    The result of the command.",
         "operationId": "execute_api_execute_post",
         "requestBody": {
           "content": {
