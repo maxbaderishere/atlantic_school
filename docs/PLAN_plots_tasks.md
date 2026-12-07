@@ -1124,7 +1124,7 @@
 - **Проверка:** `uv run pytest`; `cd web && npm run gen && npm run typecheck && npm run lint && npm run format:check && npm test && npm run build`
 - **Коммит:** `Use plot heights in the command examples`
 
-### K14. `plugin/README.md`: координаты плота от центра ⚠ контракт
+### ✅ K14. `plugin/README.md`: координаты плота от центра ⚠ контракт
 - **Исполнитель:** sonnet
 - **Зависит от:** K4
 - **Файлы:** `plugin/README.md`
