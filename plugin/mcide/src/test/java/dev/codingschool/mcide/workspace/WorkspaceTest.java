@@ -107,4 +107,40 @@ class WorkspaceTest {
         assertEquals(Optional.empty(), WholeWorld.INSTANCE.world());
         assertThrows(IllegalArgumentException.class, () -> new Area(" ", 0, 0, 1, 1));
     }
+
+    @Test
+    void aFiveNumberAreaCountsFromItsCorner() {
+        assertEquals(new Area("world", 128, -128, 128, 128, 128, 0, -128), new Area("world", 128, -128, 128, 128));
+        assertEquals(0, new Area("world", 128, -128, 128, 128).originY());
+    }
+
+    @Test
+    void areaShiftsHeightAndCountsFromItsOrigin() throws ActionException {
+        Area plot = new Area("plots", 141, 6, 128, 128, 205, 65, 70);
+        assertEquals(new BlockPos(205, 65, 70), plot.toWorld(new BlockPos(0, 0, 0)));
+        assertEquals(new BlockPos(141, 64, 6), plot.toWorld(new BlockPos(-64, -1, -64)));
+        assertEquals(new BlockPos(268, 319, 133), plot.toWorld(new BlockPos(63, 254, 63)));
+        assertEquals(new BlockPos(-64, -1, -64), plot.toLocal(new BlockPos(141, 64, 6)));
+        for (BlockPos out : new BlockPos[] {
+                new BlockPos(-65, 0, 0), new BlockPos(64, 0, 0), new BlockPos(0, 0, -65), new BlockPos(0, 0, 64)}) {
+            ActionException e = assertThrows(ActionException.class, () -> plot.toWorld(out));
+            assertEquals(ErrorCode.OUT_OF_WORKSPACE, e.code());
+        }
+    }
+
+    @Test
+    void exactPositionsAreShiftedInHeightToo() throws ActionException {
+        Area plot = new Area("plots", 141, 6, 128, 128, 205, 65, 70);
+        assertEquals(new Vec3(205.5, 65.0, 69.5), plot.toWorld(new Vec3(0.5, 0.0, -0.5)));
+        assertEquals(new Vec3(0.5, 0.0, -0.5), plot.toLocal(new Vec3(205.5, 65.0, 69.5)));
+        assertThrows(ActionException.class, () -> plot.toWorld(new Vec3(64.0, 0.0, 0.0)));
+    }
+
+    @Test
+    void wholeWorldKeepsExactPositionsAndHeight() throws ActionException {
+        assertEquals(0, WholeWorld.INSTANCE.originY());
+        Vec3 pos = new Vec3(-30_000.5, -64.0, 12_345.25);
+        assertEquals(pos, WholeWorld.INSTANCE.toWorld(pos));
+        assertEquals(pos, WholeWorld.INSTANCE.toLocal(pos));
+    }
 }

@@ -8,12 +8,16 @@ import java.util.Optional;
  * to Core's plot grid.
  *
  * @param worldName name of the world the area lies in; actions refuse other worlds
- * @param originX world x of the area's local x = 0, its west edge
- * @param originZ world z of the area's local z = 0, its north edge
- * @param sizeX   width along x, in blocks
- * @param sizeZ   depth along z, in blocks
+ * @param minX      the smallest world x of the area, its west edge
+ * @param minZ      the smallest world z of the area, its north edge
+ * @param sizeX     width along x, in blocks
+ * @param sizeZ     depth along z, in blocks
+ * @param originX   world x of local x = 0
+ * @param originY   world y of local y = 0
+ * @param originZ   world z of local z = 0
  */
-public record Area(String worldName, int originX, int originZ, int sizeX, int sizeZ) implements Workspace {
+public record Area(String worldName, int minX, int minZ, int sizeX, int sizeZ,
+                   int originX, int originY, int originZ) implements Workspace {
 
     public Area {
         if (worldName == null || worldName.isBlank()) {
@@ -22,6 +26,11 @@ public record Area(String worldName, int originX, int originZ, int sizeX, int si
         if (sizeX < 1 || sizeZ < 1) {
             throw new IllegalArgumentException("area size must be positive: " + sizeX + "x" + sizeZ);
         }
+    }
+
+    /** An area whose local (0, y, 0) is its north-west corner, with height not shifted. */
+    public Area(String worldName, int minX, int minZ, int sizeX, int sizeZ) {
+        this(worldName, minX, minZ, sizeX, sizeZ, minX, 0, minZ);
     }
 
     /** The square of a plot from Core as a workspace. */
@@ -36,7 +45,7 @@ public record Area(String worldName, int originX, int originZ, int sizeX, int si
 
     @Override
     public boolean contains(int worldX, int worldZ) {
-        return worldX >= originX && worldX < originX + sizeX
-                && worldZ >= originZ && worldZ < originZ + sizeZ;
+        return worldX >= minX && worldX < minX + sizeX
+                && worldZ >= minZ && worldZ < minZ + sizeZ;
     }
 }

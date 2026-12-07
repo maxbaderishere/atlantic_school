@@ -17,6 +17,11 @@ public enum WholeWorld implements Workspace {
     }
 
     @Override
+    public int originY() {
+        return 0;
+    }
+
+    @Override
     public int originZ() {
         return 0;
     }
