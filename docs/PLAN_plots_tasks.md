@@ -277,7 +277,8 @@
 ### B5. Земля мира плотов `PlotTerrain`
 - **Исполнитель:** sonnet
 - **Зависит от:** B3
-- **Файлы:** `plugin/core/src/main/java/dev/codingschool/core/world/PlotTerrain.java`, `plugin/core/src/test/java/dev/codingschool/core/world/PlotTerrainTest.java`
+- **Файлы:** `plugin/core/src/main/java/dev/codingschool/core/world/PlotTerrain.java`, `plugin/core/src/test/java/dev/codingschool/core/world/PlotTerrainTest.java`, `plugin/core/src/main/java/dev/codingschool/core/plots/PlotGrid.java`, `plugin/core/src/main/java/dev/codingschool/core/plots/PlotRegistry.java`
+- **Сначала (видимость, B3/B4 сделали классы package-private):** `PlotGrid`, вложенный `Part`, все константы и методы `partAt`, `bounds`, `cellAt`, `isSpawn` — `public` (нужны `core.world` в B5/B6); `PlotRegistry` и его конструктор и `assign` — `public` (`CorePlugin` в B6). Только модификаторы, логику не менять. `axis` остаётся `private`.
 - **Сделать:** `final class PlotTerrain`, один метод `static Material blockAt(PlotGrid.Part part, int y)` (`null` — воздух). Слои по П5 (`PLAN_plots.md`), высоты — константы класса:
   - `y == -64` → `BEDROCK`; `-63..-1` → `DEEPSLATE`; `0..60` → `STONE`; `61..63` → `DIRT` — у всех частей одинаково;
   - `y == 64`: `PLOT` → `GRASS_BLOCK`, `ROAD` → `STONE`, `BORDER` → `STONE`;
