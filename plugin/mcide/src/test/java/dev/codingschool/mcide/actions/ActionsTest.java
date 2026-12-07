@@ -350,6 +350,22 @@ class ActionsTest {
     }
 
     @Test
+    void positionOnAPlotIsCountedFromItsCentre() throws ActionException {
+        Area plot = Area.of(new PlotBounds("world", 128, 0, 128, 65));  // centre (192, 65, 64)
+        PlayerMock steve = server.addPlayer("Steve");
+        steve.teleport(new Location(world, 192.5, 65.0, 63.25, 90f, 0f));
+
+        JsonObject result = run(new PlayerPositionAction(), call("{\"player\": \"Steve\"}", plot));
+
+        assertEquals(0.5, result.get("x").getAsDouble());
+        assertEquals(0.0, result.get("y").getAsDouble());
+        assertEquals(-0.75, result.get("z").getAsDouble());
+        assertEquals(0, result.get("block_x").getAsInt());
+        assertEquals(0, result.get("block_y").getAsInt());
+        assertEquals(-1, result.get("block_z").getAsInt());
+    }
+
+    @Test
     void playerActionsNeedAnOnlinePlayer() {
         assertEquals(ErrorCode.PLAYER_NOT_FOUND, failure(new PlayerPositionAction(), call("{\"player\": \"Ghost\"}")));
     }
