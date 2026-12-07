@@ -994,7 +994,7 @@
 - **Проверка:** `cd plugin && ./gradlew :mcide:test --tests "dev.codingschool.mcide.actions.ActionsTest.getBlockOnAPlotAnswersInPlotCoordinates"`, затем `./gradlew build`
 - **Коммит:** `Test that get_block on a plot answers in plot coordinates`
 
-### K7. Тест: `player.position` на плоту — от центра
+### ✅ K7. Тест: `player.position` на плоту — от центра
 - **Исполнитель:** haiku
 - **Зависит от:** K6 (тот же файл)
 - **Файлы:** `T/actions/ActionsTest.java`
