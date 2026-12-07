@@ -132,4 +132,16 @@ class PlotAssignActionTest {
         assertTrue(audit.isEmpty());
         assertEquals("world", steve.getWorld().getName());
     }
+
+    @Test
+    void aPlayerWhoIsNotOnlineGetsThePlot() throws ActionException {
+        UUID offline = new UUID(0, 9);
+
+        JsonObject result = run(action, assign("u9", offline, 2, -1));
+
+        assertEquals(new JsonObject(), result);
+        assertEquals(Optional.of(new PlotCell("plots", 2, -1)), plots.ofPlayer(offline));
+        assertEquals(1, audit.size());
+        assertEquals(new AuditEntry.Party(offline.toString(), offline.toString()), audit.get(0).target());
+    }
 }
