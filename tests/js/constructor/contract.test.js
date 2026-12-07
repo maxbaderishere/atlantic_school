@@ -158,7 +158,7 @@ test("the toolbox only lists defined blocks, in every language", () => {
 
 test("every block of the lists category has the category colour, the loops keep theirs", () => {
   const colour = CATEGORIES.find((category) => category.id === "lists")?.colour;
-  assert.equal(colour, "#900020");
+  assert.equal(colour, "#ff7878");
   const colourOf = (entry) => {
     const { kind: _kind, ...block } = entry;
     const workspace = new Blockly.Workspace();
@@ -172,10 +172,10 @@ test("every block of the lists category has the category colour, the loops keep 
   const lists = toolbox.contents.find((category) => category.name === "Списки");
   assert.ok(lists.contents.some((entry) => entry.type === "controls_for"), "the counting loop is in the category");
   for (const entry of lists.contents) {
-    assert.equal(colourOf(entry).toLowerCase(), "#900020", entry.type);
+    assert.equal(colourOf(entry).toLowerCase(), "#ff7878", entry.type);
   }
   const repeat = { kind: "block", type: "controls_repeat_ext" };
-  assert.notEqual(colourOf(repeat).toLowerCase(), "#900020");
+  assert.notEqual(colourOf(repeat).toLowerCase(), "#ff7878");
 });
 
 for (const [name, list] of [["materials", MATERIALS], ["items", ITEMS], ["particles", PARTICLES], ["sounds", SOUNDS], ["effects", EFFECTS], ["entities", ENTITIES]]) {
