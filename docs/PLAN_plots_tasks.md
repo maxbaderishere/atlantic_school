@@ -274,7 +274,7 @@
 - **Проверка:** `cd plugin && ./gradlew build`
 - **Коммит:** `Add the in-memory plot registry to Core`
 
-### B5. Земля мира плотов `PlotTerrain`
+### ✅ B5. Земля мира плотов `PlotTerrain`
 - **Исполнитель:** sonnet
 - **Зависит от:** B3
 - **Файлы:** `plugin/core/src/main/java/dev/codingschool/core/world/PlotTerrain.java`, `plugin/core/src/test/java/dev/codingschool/core/world/PlotTerrainTest.java`, `plugin/core/src/main/java/dev/codingschool/core/plots/PlotGrid.java`, `plugin/core/src/main/java/dev/codingschool/core/plots/PlotRegistry.java`
