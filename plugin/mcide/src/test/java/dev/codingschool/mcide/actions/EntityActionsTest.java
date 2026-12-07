@@ -28,6 +28,7 @@ import dev.codingschool.mcide.protocol.ActionException;
 import dev.codingschool.mcide.protocol.ErrorCode;
 import dev.codingschool.mcide.tasks.Budget;
 import dev.codingschool.mcide.tasks.Task;
+import dev.codingschool.mcide.workspace.Area;
 import dev.codingschool.mcide.workspace.WholeWorld;
 import java.util.ArrayList;
 import java.util.List;
@@ -211,6 +212,21 @@ class EntityActionsTest {
 
         assertEquals(ErrorCode.OUT_OF_WORLD, error.code());
         assertEquals(64.0, pig.getLocation().getY());
+    }
+
+    @Test
+    void teleportOfAnEntityInAnotherWorldIsOutOfWorkspace() throws ActionException {
+        World nether = MockBukkit.getMock().addSimpleWorld("world_nether");
+        Entity pig = spawnAs("7");
+        pig.teleport(new Location(nether, 0.5, 64, 0.5));
+        Call call = Calls.call("{\"uuid\": \"" + pig.getUniqueId() + "\", \"x\": 5, \"y\": 70, \"z\": -3}", "7",
+                new Area("world", -64, -64, 128, 128), BlockMarker.NONE);
+
+        ActionException error = assertThrows(ActionException.class, () -> run(new EntityTeleportAction(), call));
+
+        assertEquals(ErrorCode.OUT_OF_WORKSPACE, error.code());
+        assertEquals(nether, pig.getWorld());
+        assertEquals(0.5, pig.getLocation().getX());
     }
 
     private static String withUuid(Entity entity, String rest) {
