@@ -43,8 +43,7 @@ export default defineBlock({
             type: "mc_int_divide",
             inputs: {
               A: plug({
-                type: "math_arithmetic",
-                fields: { OP: "ADD" },
+                type: "mc_math_add",
                 inputs: { A: shadowNumber(10), B: shadowNumber(5) },
               }),
               B: shadowNumber(2),

@@ -47,8 +47,7 @@ export default defineBlock({
           inputs: {
             X: plug({ type: "variables_get", fields: { VAR: { name: "x" } } }),
             Y: plug({
-              type: "math_arithmetic",
-              fields: { OP: "ADD" },
+              type: "mc_math_add",
               inputs: {
                 A: plug({ type: "variables_get", fields: { VAR: { name: "y" } } }),
                 B: shadowNumber(10),

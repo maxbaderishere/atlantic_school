@@ -43,8 +43,7 @@ export default defineBlock({
           type: "mc_message",
           inputs: {
             TEXT: plug({
-              type: "math_arithmetic",
-              fields: { OP: "ADD" },
+              type: "mc_math_add",
               inputs: { A: shadowNumber(2), B: shadowNumber(3) },
             }),
           },

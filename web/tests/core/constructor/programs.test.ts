@@ -15,8 +15,7 @@ import { readOldSnapshots } from "./old-snapshots.ts";
 const OLD = readOldSnapshots(path.join(ROOT, "tests/js/constructor/programs.test.js.snapshot"));
 
 const variable = (name: string) => plug({ type: "variables_get", fields: { VAR: { name } } });
-const add = (a: BlocklyJson, b: BlocklyJson) =>
-  plug({ type: "math_arithmetic", fields: { OP: "ADD" }, inputs: { A: a, B: b } });
+const add = (a: BlocklyJson, b: BlocklyJson) => plug({ type: "mc_math_add", inputs: { A: a, B: b } });
 
 test("a tower next to the player", () => {
   const program = underWhenRun([

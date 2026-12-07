@@ -11,7 +11,7 @@ import { toPython, underWhenRun } from "./harness.js";
 const AS_TEXT = { serializers: [(code) => code] };
 
 const variable = (name) => plug({ type: "variables_get", fields: { VAR: { name } } });
-const add = (a, b) => plug({ type: "math_arithmetic", fields: { OP: "ADD" }, inputs: { A: a, B: b } });
+const add = (a, b) => plug({ type: "mc_math_add", inputs: { A: a, B: b } });
 
 test("a tower next to the player", (t) => {
   const program = underWhenRun([

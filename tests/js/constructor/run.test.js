@@ -69,7 +69,7 @@ function runBlocks(blocks, responses) {
 
 const variable = (name, id) => plug({ type: "variables_get", id, fields: { VAR: { name } } });
 const setVariable = (name, value, id) => ({ type: "variables_set", id, fields: { VAR: { name } }, inputs: { VALUE: value } });
-const add = (a, b) => plug({ type: "math_arithmetic", fields: { OP: "ADD" }, inputs: { A: a, B: b } });
+const add = (a, b) => plug({ type: "mc_math_add", inputs: { A: a, B: b } });
 const placeAt = (id, x, y, z, block = shadowMaterial("stone")) => ({
   type: "mc_place", id, inputs: { BLOCK: block, X: x, Y: y, Z: z },
 });
@@ -103,8 +103,8 @@ describe("programs from blocks send the right commands", { skip: SKIP }, () => {
   });
 
   test("a fraction from ÷ is rounded down by the module, and // gives a whole number", () => {
-    const divide = (op, a, b) => plug({ type: op === "//" ? "mc_int_divide" : "math_arithmetic",
-      ...(op === "//" ? {} : { fields: { OP: "DIVIDE" } }), inputs: { A: shadowNumber(a), B: shadowNumber(b) } });
+    const divide = (op, a, b) => plug({ type: op === "//" ? "mc_int_divide" : "mc_math_divide",
+      inputs: { A: shadowNumber(a), B: shadowNumber(b) } });
     const { requests, error } = runBlocks([
       placeAt("p", divide("/", 7, 2), shadowNumber(64), divide("//", -7, 2)),
       { type: "mc_wait", inputs: { SECONDS: divide("/", 1, 4) } },
@@ -166,7 +166,7 @@ describe("programs from blocks send the right commands", { skip: SKIP }, () => {
     const { requests, error } = runBlocks([{
       type: "mc_drop_item",
       inputs: {
-        COUNT: plug({ type: "math_arithmetic", fields: { OP: "DIVIDE" }, inputs: { A: shadowNumber(7), B: shadowNumber(2) } }),
+        COUNT: plug({ type: "mc_math_divide", inputs: { A: shadowNumber(7), B: shadowNumber(2) } }),
         ITEM: { shadow: { type: "mc_item", fields: { ITEM: "apple" } } },
         X: shadowNumber(1.5), Y: shadowNumber(64), Z: shadowNumber(-0.5),
       },

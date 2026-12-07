@@ -1,4 +1,4 @@
-// Blockly's math blocks: numbers, + − × ÷ ^, remainder, absolute value, random whole number.
+// Blockly's math blocks: numbers, remainder, absolute value, random whole number.
 
 import { defineBlock, plug, shadowNumber } from "../../define.js";
 
@@ -21,31 +21,6 @@ export default [
       "pt-br": { description: "Um número. Pode ser fracionado: 2.5." },
     },
     examples: [{ blocks: show({ type: "math_number", fields: { NUM: -2.5 } }), python: "message(-2.5)\nyield\n" }],
-  }),
-
-  defineBlock({
-    type: "math_arithmetic",
-    category: "math",
-    order: 20,
-    builtin: true,
-    toolbox: { fields: { OP: "ADD" }, inputs: { A: shadowNumber(1), B: shadowNumber(1) } },
-    docs: {
-      ru: { description: "Сложение, вычитание, умножение, деление и степень. Деление даёт дробь: 7 ÷ 2 = 3.5." },
-      "pt-br": { description: "Soma, subtração, multiplicação, divisão e potência. A divisão dá fração: 7 ÷ 2 = 3.5." },
-    },
-    examples: [
-      {
-        blocks: show({
-          type: "math_arithmetic",
-          fields: { OP: "MULTIPLY" },
-          inputs: {
-            A: plug({ type: "math_arithmetic", fields: { OP: "MINUS" }, inputs: { A: shadowNumber(5), B: shadowNumber(1) } }),
-            B: plug({ type: "math_arithmetic", fields: { OP: "POWER" }, inputs: { A: shadowNumber(2), B: shadowNumber(3) } }),
-          },
-        }),
-        python: "message((5 - 1) * 2 ** 3)\nyield\n",
-      },
-    ],
   }),
 
   defineBlock({

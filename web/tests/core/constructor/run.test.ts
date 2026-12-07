@@ -93,8 +93,7 @@ const setVariable = (name: string, value: BlocklyJson, id?: string) => ({
   fields: { VAR: { name } },
   inputs: { VALUE: value },
 });
-const add = (a: BlocklyJson, b: BlocklyJson) =>
-  plug({ type: "math_arithmetic", fields: { OP: "ADD" }, inputs: { A: a, B: b } });
+const add = (a: BlocklyJson, b: BlocklyJson) => plug({ type: "mc_math_add", inputs: { A: a, B: b } });
 const placeAt = (
   id: string,
   x: BlocklyJson,
@@ -152,8 +151,7 @@ describe.skipIf(SKIP)("programs from blocks send the right commands", () => {
   test("a fraction from ÷ is rounded down by the module, and // gives a whole number", () => {
     const divide = (op: string, a: number, b: number) =>
       plug({
-        type: op === "//" ? "mc_int_divide" : "math_arithmetic",
-        ...(op === "//" ? {} : { fields: { OP: "DIVIDE" } }),
+        type: op === "//" ? "mc_int_divide" : "mc_math_divide",
         inputs: { A: shadowNumber(a), B: shadowNumber(b) },
       });
     const { requests, error } = runBlocks([
@@ -249,8 +247,7 @@ describe.skipIf(SKIP)("programs from blocks send the right commands", () => {
         type: "mc_drop_item",
         inputs: {
           COUNT: plug({
-            type: "math_arithmetic",
-            fields: { OP: "DIVIDE" },
+            type: "mc_math_divide",
             inputs: { A: shadowNumber(7), B: shadowNumber(2) },
           }),
           ITEM: shadowItem("apple"),

@@ -57,8 +57,7 @@ export default defineBlock({
         inputs: {
           BLOCK: shadowMaterial("glass"),
           X: plug({
-            type: "math_arithmetic",
-            fields: { OP: "DIVIDE" },
+            type: "mc_math_divide",
             inputs: { A: shadowNumber(7), B: shadowNumber(2) },
           }),
           Y: shadowNumber(64),
