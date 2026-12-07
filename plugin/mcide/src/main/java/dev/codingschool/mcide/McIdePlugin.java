@@ -16,12 +16,14 @@ import dev.codingschool.mcide.marks.BlockMarks;
 import dev.codingschool.mcide.marks.BlockMarksListener;
 import dev.codingschool.mcide.protocol.ErrorCode;
 import dev.codingschool.mcide.server.ApiServer;
+import dev.codingschool.mcide.server.PlayerJoins;
 import dev.codingschool.mcide.server.RequestHandler;
 import dev.codingschool.mcide.tasks.TaskScheduler;
 import dev.codingschool.mcide.workspace.PlayerWorkspaces;
 import dev.codingschool.mcide.workspace.Workspaces;
 import java.net.InetSocketAddress;
 import java.time.Clock;
+import java.util.List;
 import org.bukkit.NamespacedKey;
 import org.bukkit.command.PluginCommand;
 import org.bukkit.plugin.ServicePriority;
@@ -35,6 +37,8 @@ import org.bukkit.plugin.java.JavaPlugin;
  * The block inspector shows players the ids and coordinates of blocks for their code. McIde marks
  * the blocks code places as its player's and keeps the audit log of all the school's plugins; it
  * offers both to other plugins (Classroom) as services of the shared api.
+ *
+ * McIde also tells the API who joins the server.
  *
  * <p>The workspace of the code is the student's plot (the {@code Plots} service from Core).
  *
@@ -82,8 +86,11 @@ public class McIdePlugin extends JavaPlugin {
                 config.queue().blocksPerTurn(), getLogger());
         getServer().getScheduler().runTaskTimer(this, scheduler::tick, 1L, 1L);
 
+        PlayerJoins joins = new PlayerJoins(this, () -> server == null ? List.of() : server.authenticatedSessions());
+        getServer().getPluginManager().registerEvents(joins, this);
+
         RequestHandler handler = new RequestHandler(config.server().token(), ActionRegistry.defaults(config.limits()),
-                scheduler, plots == null ? Workspaces.wholeWorld() : Workspaces.of(plots), marks, audit, Clock.systemUTC(), getLogger());
+                scheduler, plots == null ? Workspaces.wholeWorld() : Workspaces.of(plots), marks, audit, joins::greet, Clock.systemUTC(), getLogger());
         server = new ApiServer(new InetSocketAddress(config.server().host(), config.server().port()), handler, getLogger());
         server.start();
     }

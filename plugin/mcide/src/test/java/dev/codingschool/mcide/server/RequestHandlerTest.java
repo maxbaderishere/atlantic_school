@@ -85,6 +85,7 @@ class RequestHandlerTest {
     private final List<PlotCell> plots = new ArrayList<>();
     private final List<AuditEntry> audit = new ArrayList<>();
     private final List<String> players = new ArrayList<>();
+    private final List<Integer> sentBeforeGreeting = new ArrayList<>();
     private TaskScheduler scheduler;
     private RequestHandler handler;
     private FakeSession session;
@@ -101,7 +102,8 @@ class RequestHandlerTest {
                     players.add(player);
                     return BlockMarker.NONE;
                 },
-                audit::add, Clock.fixed(NOW, ZoneOffset.UTC), Logger.getLogger("test"));
+                audit::add, s -> sentBeforeGreeting.add(((FakeSession) s).sent.size()),
+                Clock.fixed(NOW, ZoneOffset.UTC), Logger.getLogger("test"));
         session = new FakeSession();
     }
 
@@ -113,6 +115,16 @@ class RequestHandlerTest {
     private static String echo(long id, String owner) {
         return "{\"id\": " + id + ", \"action\": \"test.echo\", \"owner\": \"" + owner + "\","
                 + " \"args\": {\"value\": \"hi\", \"x\": 5, \"y\": 64, \"z\": 0}}";
+    }
+
+    @Test
+    void greetsTheApiOnlyAfterTheRightToken() {
+        FakeSession wrong = new FakeSession();
+        handler.handle(wrong, "{\"id\": 1, \"action\": \"auth\", \"args\": {\"token\": \"wrong\"}}");
+        assertTrue(sentBeforeGreeting.isEmpty());
+
+        handler.handle(session, "{\"id\": 2, \"action\": \"auth\", \"args\": {\"token\": \"" + TOKEN + "\"}}");
+        assertEquals(List.of(1), sentBeforeGreeting);
     }
 
     @Test

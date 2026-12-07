@@ -21,6 +21,7 @@ import java.security.MessageDigest;
 import java.time.Clock;
 import java.util.Map;
 import java.util.Optional;
+import java.util.function.Consumer;
 import java.util.logging.Logger;
 
 /**
@@ -43,17 +44,26 @@ public final class RequestHandler {
     private final Workspaces workspaces;
     private final BlockMarkers markers;
     private final AuditLog audit;
+    private final Consumer<Session> onAuthenticated;
     private final Clock clock;
     private final Logger log;
 
+    /**
+     * Creates the handler.
+     *
+     * @param onAuthenticated called on the socket thread after a right token, for example to tell
+     *                        the API who is already in the game
+     */
     public RequestHandler(String token, ActionRegistry actions, TaskScheduler scheduler,
-                          Workspaces workspaces, BlockMarkers markers, AuditLog audit, Clock clock, Logger log) {
+                          Workspaces workspaces, BlockMarkers markers, AuditLog audit,
+                          Consumer<Session> onAuthenticated, Clock clock, Logger log) {
         this.token = token.getBytes(StandardCharsets.UTF_8);
         this.actions = actions;
         this.scheduler = scheduler;
         this.workspaces = workspaces;
         this.markers = markers;
         this.audit = audit;
+        this.onAuthenticated = onAuthenticated;
         this.clock = clock;
         this.log = log;
     }
@@ -116,6 +126,7 @@ public final class RequestHandler {
             session.authenticate();
             recordConnection("api.connect", session);
             session.send(Responses.ok(request.id(), new JsonObject()));
+            onAuthenticated.accept(session);
         } else {
             log.warning("API connection from " + session.remote() + " sent a wrong token");
             recordConnection("api.auth_failed", session);

@@ -1,6 +1,7 @@
 package dev.codingschool.mcide.server;
 
 import java.net.InetSocketAddress;
+import java.util.List;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import org.java_websocket.WebSocket;
@@ -38,6 +39,14 @@ public final class ApiServer extends WebSocketServer {
     @Override
     public void onClose(WebSocket conn, int code, String reason, boolean remote) {
         log.info("API disconnected from " + conn.getRemoteSocketAddress());
+    }
+
+    /** The connections that have sent the right token; may be called from any thread. */
+    public List<Session> authenticatedSessions() {
+        return getConnections().stream()
+                .filter(conn -> Boolean.TRUE.equals(conn.getAttachment()))
+                .<Session>map(SocketSession::new)
+                .toList();
     }
 
     @Override
