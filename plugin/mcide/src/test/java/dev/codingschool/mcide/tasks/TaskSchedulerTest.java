@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.google.gson.JsonObject;
 import dev.codingschool.mcide.protocol.ActionException;
 import dev.codingschool.mcide.protocol.ErrorCode;
+import dev.codingschool.mcide.protocol.Request;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
@@ -136,6 +137,19 @@ class TaskSchedulerTest {
 
         assertEquals(0, scheduler.size("a"));
         assertTrue(scheduler.submit(job("a", "a4", 1)));
+    }
+
+    @Test
+    void theApisOwnQueueHasNoLimit() {
+        TaskScheduler scheduler = new TaskScheduler(2, 100, 100, LOG);
+        for (int n = 1; n <= 5; n++) {
+            assertTrue(scheduler.submit(job(Request.API_OWNER, "api" + n, 1)));
+        }
+
+        assertEquals(5, scheduler.size(Request.API_OWNER));
+        assertTrue(scheduler.submit(job("a", "a1", 1)));
+        assertTrue(scheduler.submit(job("a", "a2", 1)));
+        assertFalse(scheduler.submit(job("a", "a3", 1)));
     }
 
     @Test

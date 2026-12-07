@@ -2,6 +2,7 @@ package dev.codingschool.mcide.tasks;
 
 import dev.codingschool.mcide.protocol.ActionException;
 import dev.codingschool.mcide.protocol.ErrorCode;
+import dev.codingschool.mcide.protocol.Request;
 import java.util.ArrayDeque;
 import java.util.HashMap;
 import java.util.Map;
@@ -41,7 +42,8 @@ public final class TaskScheduler {
     private final Map<String, Task> started = new HashMap<>();
 
     /**
-     * @param maxQueueSize  most jobs of one owner at once; more are refused by {@link #submit}
+     * @param maxQueueSize  most jobs of one student at once; more are refused by {@link #submit}
+     *                      (the API's own queue, {@link Request#API_OWNER}, is not limited)
      * @param blocksPerTick units all owners together may use in one tick
      * @param blocksPerTurn units one owner may use before the next owner's turn
      */
@@ -58,11 +60,14 @@ public final class TaskScheduler {
     /**
      * Puts a job at the end of its owner's queue; it starts on a later {@link #tick}.
      *
+     * <p>The queue limit is for the students' queues; the API's own queue ({@link
+     * Request#API_OWNER}) is unlimited, as those are API requests, not students' code.
+     *
      * @return false if the owner's queue is full; the job is then dropped and never completed
      */
     public boolean submit(Job job) {
         AtomicInteger size = sizes.computeIfAbsent(job.owner(), owner -> new AtomicInteger());
-        if (size.incrementAndGet() > maxQueueSize) {
+        if (size.incrementAndGet() > maxQueueSize && !Request.API_OWNER.equals(job.owner())) {
             size.decrementAndGet();
             return false;
         }
