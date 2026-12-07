@@ -238,7 +238,7 @@
 
 Общее для группы: категория `lists`. Вход списка называется `LIST`, `check: "Array"`, fallback пустого входа — `"[]"`; номер — `INDEX` (`check: "Number"`, toolbox `shadowNumber(1)`); элемент — `ITEM` (без `check`, toolbox `shadowNumber(1)`), fallback — `"None"`. У `LIST` в toolbox нет shadow: туда кладут переменную или «список из». В примерах переменная — `список`. Сначала `setVariable("список", <lists_create_with 1 2 3>)`, потом блок. Если блок — инструкция без `mc`, за ним идёт `mc_message`, чтобы конец тела был однозначным. JSON `lists_create_with`: `{ type: "lists_create_with", extraState: { itemCount: 3 }, inputs: { ADD0: shadowNumber(1), ADD1: shadowNumber(2), ADD2: shadowNumber(3) } }`.
 
-### D1. Понятные ошибки списков в `constructor/errors`
+### D1. Понятные ошибки списков в `constructor/errors` ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** A2
 - **Файлы:** `static/js/constructor/errors.js`, `web/src/core/constructor/errors.ts`, `tests/js/constructor/errors.test.js`, `web/tests/core/constructor/errors.test.ts`
