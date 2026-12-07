@@ -107,7 +107,7 @@ class ActionsTest {
 
     @Test
     void placeUsesTheWorkspaceCoordinates() throws ActionException {
-        Area plot = new Area(256, 128, 128, 128);
+        Area plot = new Area("world", 256, 128, 128, 128);
         run(new PlaceAction(), call("{\"x\": 1, \"y\": 10, \"z\": 2, \"block\": \"stone\"}", plot));
 
         assertEquals(Material.STONE, world.getBlockAt(257, 10, 130).getType());
@@ -189,7 +189,7 @@ class ActionsTest {
 
     @Test
     void placeManyUsesTheWorkspaceCoordinates() throws ActionException {
-        Area plot = new Area(256, 128, 128, 128);
+        Area plot = new Area("world", 256, 128, 128, 128);
         run(new PlaceManyAction(100), call("{\"blocks\": [[1, 10, 2, \"stone\"]]}", plot));
 
         assertEquals(Material.STONE, world.getBlockAt(257, 10, 130).getType());
@@ -201,7 +201,7 @@ class ActionsTest {
     void getBlockDescribesTheBlockInLocalCoordinates() throws ActionException {
         world.getBlockAt(130, 10, 5).setType(Material.GLASS);
 
-        JsonObject result = run(new GetBlockAction(), call("{\"x\": 2, \"y\": 10, \"z\": 5}", new Area(128, 0, 128, 128)));
+        JsonObject result = run(new GetBlockAction(), call("{\"x\": 2, \"y\": 10, \"z\": 5}", new Area("world", 128, 0, 128, 128)));
 
         assertEquals("minecraft:glass", result.get("block").getAsString());
         assertEquals(2, result.get("x").getAsInt());
@@ -298,7 +298,7 @@ class ActionsTest {
         PlayerMock steve = server.addPlayer("Steve");
         steve.teleport(new Location(world, 140.5, 20.0, -3.25, 90f, 0f));
 
-        JsonObject result = run(new PlayerPositionAction(), call("{\"player\": \"Steve\"}", new Area(128, -128, 128, 128)));
+        JsonObject result = run(new PlayerPositionAction(), call("{\"player\": \"Steve\"}", new Area("world", 128, -128, 128, 128)));
 
         assertEquals(12.5, result.get("x").getAsDouble());
         assertEquals(124.75, result.get("z").getAsDouble());
@@ -317,12 +317,12 @@ class ActionsTest {
         PlayerMock steve = server.addPlayer("Steve");
         steve.teleport(new Location(world, 0, 10, 0));
 
-        run(new PlayerTeleportAction(), call("{\"player\": \"Steve\", \"x\": 5, \"y\": 20, \"z\": 6}", new Area(100, 0, 128, 128)));
+        run(new PlayerTeleportAction(), call("{\"player\": \"Steve\", \"x\": 5, \"y\": 20, \"z\": 6}", new Area("world", 100, 0, 128, 128)));
 
         assertEquals(105.0, steve.getLocation().getX());
         assertEquals(20.0, steve.getLocation().getY());
         assertEquals(ErrorCode.OUT_OF_WORKSPACE, failure(new PlayerTeleportAction(),
-                call("{\"player\": \"Steve\", \"x\": -5, \"y\": 20, \"z\": 6}", new Area(100, 0, 128, 128))));
+                call("{\"player\": \"Steve\", \"x\": -5, \"y\": 20, \"z\": 6}", new Area("world", 100, 0, 128, 128))));
     }
 
     @Test
@@ -462,7 +462,7 @@ class ActionsTest {
     @Test
     void dropItemDropsStacksInTheCentreOfTheBlockInLocalCoordinates() throws ActionException {
         JsonObject result = run(new DropItemAction(items()),
-                call("{\"x\": 3, \"y\": 10, \"z\": 4, \"item\": \"ender_pearl\", \"count\": 20}", new Area(100, 0, 128, 128)));
+                call("{\"x\": 3, \"y\": 10, \"z\": 4, \"item\": \"ender_pearl\", \"count\": 20}", new Area("world", 100, 0, 128, 128)));
 
         assertEquals(3, result.get("x").getAsInt());
         assertEquals(20, result.get("count").getAsInt());
@@ -482,7 +482,7 @@ class ActionsTest {
         assertEquals(ErrorCode.UNKNOWN_ITEM, failure(drop, call("{\"x\": 0, \"y\": 10, \"z\": 0, \"item\": \"lava\"}")));
         assertEquals(ErrorCode.OUT_OF_WORLD, failure(drop, call("{\"x\": 0, \"y\": 9999, \"z\": 0, \"item\": \"diamond\"}")));
         assertEquals(ErrorCode.OUT_OF_WORKSPACE, failure(drop,
-                call("{\"x\": -1, \"y\": 10, \"z\": 0, \"item\": \"diamond\"}", new Area(100, 0, 128, 128))));
+                call("{\"x\": -1, \"y\": 10, \"z\": 0, \"item\": \"diamond\"}", new Area("world", 100, 0, 128, 128))));
         assertTrue(world.getEntities().isEmpty());
     }
 
@@ -638,7 +638,7 @@ class ActionsTest {
 
         JsonObject result = run(new SpawnParticleAction(100), call(
                 "{\"world\": \"recording\", \"x\": 3, \"y\": 10, \"z\": 4, \"particle\": \"Heart\", \"count\": 20}",
-                new Area(100, 0, 128, 128)));
+                new Area("recording", 100, 0, 128, 128)));
 
         assertEquals("minecraft:heart", result.get("particle").getAsString());
         assertEquals(20, result.get("count").getAsInt());

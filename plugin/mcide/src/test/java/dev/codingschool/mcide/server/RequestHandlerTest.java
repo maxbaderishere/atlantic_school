@@ -93,7 +93,7 @@ class RequestHandlerTest {
         handler = new RequestHandler(TOKEN, new ActionRegistry(Map.of("test.echo", ECHO)), scheduler,
                 owner -> {
                     owners.add(owner);
-                    return owner.equals("plot-owner") ? new Area(1000, 0, 128, 128) : WholeWorld.INSTANCE;
+                    return owner.equals("plot-owner") ? new Area("world", 1000, 0, 128, 128) : WholeWorld.INSTANCE;
                 },
                 player -> {
                     players.add(player);

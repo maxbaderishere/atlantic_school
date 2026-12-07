@@ -42,19 +42,45 @@ public record Call(Args args, String owner, Workspace workspace, BlockMarker mar
     }
 
     /**
-     * Returns the world named in {@code world}, or the main world if the argument is absent.
+     * Returns the world the action works in: the world of the owner's workspace, or, for the whole
+     * world, the one named in {@code world} (the main world if the argument is absent).
      *
-     * @throws ActionException {@code world_not_found} if there is no such world
+     * @throws ActionException {@code out_of_workspace} if the workspace has a world and
+     *                         {@code world} names another one, {@code world_not_found} if there is no
+     *                         such world
      */
     public World world() throws ActionException {
-        Optional<String> name = args.optString("world");
-        if (name.isEmpty()) {
+        Optional<String> requested = args.optString("world");
+        Optional<String> own = workspace.world();
+        String name;
+        if (own.isPresent()) {
+            if (requested.isPresent() && !requested.get().equals(own.get())) {
+                throw new ActionException(ErrorCode.OUT_OF_WORKSPACE,
+                        "World '" + requested.get() + "' is outside your area");
+            }
+            name = own.get();
+        } else if (requested.isPresent()) {
+            name = requested.get();
+        } else {
             return Bukkit.getWorlds().get(0);
         }
-        World world = Bukkit.getWorld(name.get());
+        World world = Bukkit.getWorld(name);
         if (world == null) {
-            throw new ActionException(ErrorCode.WORLD_NOT_FOUND, "No world named '" + name.get() + "'");
+            throw new ActionException(ErrorCode.WORLD_NOT_FOUND, "No world named '" + name + "'");
         }
         return world;
+    }
+
+    /**
+     * Checks that a world, such as the one an entity stands in, is the world of the owner's workspace.
+     *
+     * @throws ActionException {@code out_of_workspace} if the workspace has a world and it is another
+     */
+    public void checkWorld(World world) throws ActionException {
+        Optional<String> own = workspace.world();
+        if (own.isPresent() && !own.get().equals(world.getName())) {
+            throw new ActionException(ErrorCode.OUT_OF_WORKSPACE,
+                    "This is in world '" + world.getName() + "', outside your area");
+        }
     }
 }

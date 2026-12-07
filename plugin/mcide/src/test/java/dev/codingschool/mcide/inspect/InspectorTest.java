@@ -88,7 +88,7 @@ class InspectorTest {
 
     @Test
     void coordinatesAreLocalToThePlayersWorkspace() {
-        listen(p -> new Area(128, -128, 128, 128));
+        listen(p -> new Area("world", 128, -128, 128, 128));
 
         rightClick(stoneAt(130, 64, -100), EquipmentSlot.HAND);
         assertEquals("stone  x 2  y 64  z 28", nextActionBar());

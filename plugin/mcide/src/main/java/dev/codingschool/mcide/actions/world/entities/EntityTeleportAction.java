@@ -22,6 +22,7 @@ public final class EntityTeleportAction implements Action {
         Entity entity = OwnedEntities.find(call);
         BlockPos pos = call.blockPos("x", "y", "z");
         World world = entity.getWorld();
+        call.checkWorld(world);
         Heights.check(world, pos.y());
         return Task.instant(() -> {
             Location current = entity.getLocation();

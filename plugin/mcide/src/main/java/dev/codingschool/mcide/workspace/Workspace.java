@@ -2,6 +2,7 @@ package dev.codingschool.mcide.workspace;
 
 import dev.codingschool.mcide.protocol.ActionException;
 import dev.codingschool.mcide.protocol.ErrorCode;
+import java.util.Optional;
 
 /**
  * The part of the world a user's code works in, and its own coordinates.
@@ -11,10 +12,13 @@ import dev.codingschool.mcide.protocol.ErrorCode;
  * request with {@link #toWorld} and back into the response with {@link #toLocal}, so a plot later
  * only needs a new implementation of this interface.
  *
- * <p>A workspace is a rectangle in x/z (or the whole world): if two corners of a box are inside,
+ * <p>A workspace is a rectangle in x/z of <b>one world</b> (or the whole world): if two corners of a box are inside,
  * the whole box is, which {@code world.fill} relies on. Pure Java, no Bukkit.
  */
 public interface Workspace {
+
+    /** The name of the world this workspace lies in; empty means any world. */
+    Optional<String> world();
 
     /** World x of local x = 0. */
     int originX();
