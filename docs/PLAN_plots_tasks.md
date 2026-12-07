@@ -646,7 +646,7 @@
 - **Проверка:** `cd plugin && ./gradlew :mcide:test --tests "dev.codingschool.mcide.inspect.InspectorTest.aPlayerWithoutAPlotSeesWorldCoordinates"`, затем `./gradlew build`
 - **Коммит:** `Test that a player without a plot sees world coordinates`
 
-### D5. Событие `player.join` и повтор после `auth`
+### ✅ D5. Событие `player.join` и повтор после `auth`
 - **Исполнитель:** sonnet
 - **Зависит от:** D2 (те же `RequestHandler`, `RequestHandlerTest`, `McIdePlugin`)
 - **Файлы:** `plugin/mcide/src/main/java/dev/codingschool/mcide/protocol/Events.java` (новый), `.../server/PlayerJoins.java` (новый), `.../server/ApiServer.java`, `.../server/RequestHandler.java`, `.../McIdePlugin.java`, `plugin/mcide/src/test/java/dev/codingschool/mcide/protocol/EventsTest.java` (новый), `plugin/mcide/src/test/java/dev/codingschool/mcide/server/PlayerJoinsTest.java` (новый), `plugin/mcide/src/test/java/dev/codingschool/mcide/server/RequestHandlerTest.java`
