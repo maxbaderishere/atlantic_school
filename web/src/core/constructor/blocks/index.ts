@@ -58,3 +58,7 @@ export { default as listBuiltins } from "./lists/builtins.ts";
 export { default as listItem } from "./lists/item.ts";
 export { default as listLength } from "./lists/length.ts";
 export { default as listContains } from "./lists/contains.ts";
+export { default as listAppend } from "./lists/append.ts";
+export { default as listInsert } from "./lists/insert.ts";
+export { default as listSet } from "./lists/set.ts";
+export { default as listRemove } from "./lists/remove.ts";

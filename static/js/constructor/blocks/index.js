@@ -58,3 +58,7 @@ export { default as listBuiltins } from "./lists/builtins.js";
 export { default as listItem } from "./lists/item.js";
 export { default as listLength } from "./lists/length.js";
 export { default as listContains } from "./lists/contains.js";
+export { default as listAppend } from "./lists/append.js";
+export { default as listInsert } from "./lists/insert.js";
+export { default as listSet } from "./lists/set.js";
+export { default as listRemove } from "./lists/remove.js";

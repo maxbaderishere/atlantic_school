@@ -458,6 +458,29 @@ describe("programs from blocks send the right commands", { skip: SKIP }, () => {
       { type: "player", name: "set_weather", args: {} },
     ]);
   });
+
+  test("list blocks: numbers from 1, append, insert, replace, remove", () => {
+    const list = () => variable("список");
+    const { requests, error } = runBlocks([
+      setVariable("список", plug({
+        type: "lists_create_with",
+        extraState: { itemCount: 3 },
+        inputs: { ADD0: shadowNumber(1), ADD1: shadowNumber(2), ADD2: shadowNumber(3) },
+      })),
+      { type: "mc_list_append", inputs: { ITEM: shadowNumber(4), LIST: list() } },
+      { type: "mc_list_insert", inputs: { ITEM: shadowNumber(0), LIST: list(), INDEX: shadowNumber(1) } },
+      { type: "mc_list_set", inputs: { LIST: list(), INDEX: shadowNumber(2), ITEM: shadowNumber(9) } },
+      { type: "mc_list_remove", fields: { BY: "NUMBER" }, inputs: { LIST: list(), ITEM: shadowNumber(5) } },
+      { type: "mc_list_remove", fields: { BY: "VALUE" }, inputs: { LIST: list(), ITEM: shadowNumber(3) } },
+      { type: "mc_message", inputs: { TEXT: list() } },
+      { type: "mc_message", inputs: { TEXT: plug({ type: "mc_list_item", inputs: { INDEX: shadowNumber(2), LIST: list() } }) } },
+      { type: "mc_message", inputs: { TEXT: plug({ type: "mc_list_length", inputs: { LIST: list() } }) } },
+      { type: "mc_message", inputs: { TEXT: plug({ type: "mc_list_contains", inputs: { LIST: list(), ITEM: shadowNumber(9) } }) } },
+    ]);
+
+    assert.equal(error, null);
+    assert.deepEqual(requests.map((r) => r.args.text), ["[0, 9, 2]", "9", "3", "True"]);
+  });
 });
 
 describe("errors are explained and point at their block", { skip: SKIP }, () => {
