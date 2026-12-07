@@ -2,39 +2,39 @@
   "world.place": {
     "summary": "world.place: поставить блок",
     "description": "Ставит один блок, как /setblock. mode: replace (по умолчанию), destroy (старый блок выпадает предметом), keep (только на место воздуха).",
-    "value": {"type": "world", "name": "place", "args": {"x": 0, "y": -60, "z": 0, "block": "stone"}}
+    "value": {"type": "world", "name": "place", "args": {"x": 0, "y": 0, "z": 0, "block": "stone"}}
   },
   "world.place.states": {
     "summary": "world.place: блок с состояниями, только в воздух",
-    "value": {"type": "world", "name": "place", "args": {"x": 1, "y": -60, "z": 0, "block": "minecraft:oak_log[axis=x]", "mode": "keep"}}
+    "value": {"type": "world", "name": "place", "args": {"x": 1, "y": 0, "z": 0, "block": "minecraft:oak_log[axis=x]", "mode": "keep"}}
   },
   "world.fill": {
     "summary": "world.fill: заполнить область",
     "description": "Заполняет куб между двумя углами, как /fill. Большая область заполняется за несколько тиков.",
-    "value": {"type": "world", "name": "fill", "args": {"x1": 0, "y1": -60, "z1": 0, "x2": 4, "y2": -56, "z2": 4, "block": "glass"}}
+    "value": {"type": "world", "name": "fill", "args": {"x1": 0, "y1": 0, "z1": 0, "x2": 4, "y2": 4, "z2": 4, "block": "glass"}}
   },
   "world.fill.hollow": {
     "summary": "world.fill: пустая коробка",
     "description": "hollow: стенки из блока, внутри воздух. outline: только стенки, внутри не трогает.",
-    "value": {"type": "world", "name": "fill", "args": {"x1": 10, "y1": -60, "z1": 10, "x2": 16, "y2": -55, "z2": 16, "block": "oak_planks", "mode": "hollow"}}
+    "value": {"type": "world", "name": "fill", "args": {"x1": 10, "y1": 0, "z1": 10, "x2": 16, "y2": 5, "z2": 16, "block": "oak_planks", "mode": "hollow"}}
   },
   "world.place_many": {
     "summary": "world.place_many: много блоков за раз",
     "description": "Ставит список блоков [x, y, z, блок] одним запросом. Сначала проверяет весь список: при ошибке не ставит ничего, а сообщение начинается с номера элемента (blocks[3]: ...).",
-    "value": {"type": "world", "name": "place_many", "args": {"blocks": [[0, -60, 0, "stone"], [1, -60, 0, "oak_planks"], [2, -60, 0, "glass"]]}}
+    "value": {"type": "world", "name": "place_many", "args": {"blocks": [[0, 0, 0, "stone"], [1, 0, 0, "oak_planks"], [2, 0, 0, "glass"]]}}
   },
   "world.get_block": {
     "summary": "world.get_block: какой блок стоит",
-    "value": {"type": "world", "name": "get_block", "args": {"x": 0, "y": -61, "z": 0}}
+    "value": {"type": "world", "name": "get_block", "args": {"x": 0, "y": -1, "z": 0}}
   },
   "world.spawn_entity": {
     "summary": "world.spawn_entity: заспавнить моба",
-    "value": {"type": "world", "name": "spawn_entity", "args": {"x": 2, "y": -60, "z": 2, "entity": "pig"}}
+    "value": {"type": "world", "name": "spawn_entity", "args": {"x": 2, "y": 0, "z": 2, "entity": "pig"}}
   },
   "world.spawn_entity.named": {
     "summary": "world.spawn_entity: моб с именем",
     "description": "Имя видно над мобом, как от бирки; такой моб не исчезает.",
-    "value": {"type": "world", "name": "spawn_entity", "args": {"x": 2, "y": -60, "z": 4, "entity": "minecraft:cat", "name": "Мурка"}}
+    "value": {"type": "world", "name": "spawn_entity", "args": {"x": 2, "y": 0, "z": 4, "entity": "minecraft:cat", "name": "Мурка"}}
   },
   "world.entity_position": {
     "summary": "world.entity_position: где стоит своё существо",
@@ -44,7 +44,7 @@
   "world.entity_teleport": {
     "summary": "world.entity_teleport: переместить своё существо",
     "description": "Существо встаёт в центр блока и смотрит туда же, куда смотрело.",
-    "value": {"type": "world", "name": "entity_teleport", "args": {"uuid": "0b4e7d1c-3f2a-4c5e-9a8b-1d2e3f4a5b6c", "x": 4, "y": -60, "z": 4}}
+    "value": {"type": "world", "name": "entity_teleport", "args": {"uuid": "0b4e7d1c-3f2a-4c5e-9a8b-1d2e3f4a5b6c", "x": 4, "y": 0, "z": 4}}
   },
   "world.entity_set_name": {
     "summary": "world.entity_set_name: дать имя своему существу",
@@ -64,7 +64,7 @@
   "world.entity_move_to": {
     "summary": "world.entity_move_to: отправить своё существо к блоку",
     "description": "Существо идёт к центру блока, ответ приходит сразу. Отказы с причиной: too_far, target_blocked, target_in_air, no_path, cannot_walk, entity_frozen.",
-    "value": {"type": "world", "name": "entity_move_to", "args": {"uuid": "0b4e7d1c-3f2a-4c5e-9a8b-1d2e3f4a5b6c", "x": 4, "y": -60, "z": 4}}
+    "value": {"type": "world", "name": "entity_move_to", "args": {"uuid": "0b4e7d1c-3f2a-4c5e-9a8b-1d2e3f4a5b6c", "x": 4, "y": 0, "z": 4}}
   },
   "world.entity_status": {
     "summary": "world.entity_status: как идёт путь существа",
@@ -79,26 +79,22 @@
   "world.entity_nearby": {
     "summary": "world.entity_nearby: свои существа рядом с блоком",
     "description": "Только существа, которых создал этот пользователь, от ближнего к дальнему. radius от 1 до MAX_ENTITY_RADIUS (32), по умолчанию 16. Ответ: entities — список {uuid, entity, x, y, z}.",
-    "value": {"type": "world", "name": "entity_nearby", "args": {"x": 0, "y": 64, "z": 0, "radius": 16}}
+    "value": {"type": "world", "name": "entity_nearby", "args": {"x": 0, "y": 0, "z": 0, "radius": 16}}
   },
   "world.drop_item": {
     "summary": "world.drop_item: выбросить предметы",
     "description": "Предметы ложатся в центр блока и не разлетаются. count от 1 до MAX_ITEM_COUNT (64). Запрещённые предметы — как у player.give: forbidden_item.",
-    "value": {"type": "world", "name": "drop_item", "args": {"x": 0, "y": -60, "z": 2, "item": "apple", "count": 3}}
+    "value": {"type": "world", "name": "drop_item", "args": {"x": 0, "y": 0, "z": 2, "item": "apple", "count": 3}}
   },
   "world.spawn_particle": {
     "summary": "world.spawn_particle: частицы",
     "description": "Как /particle: видят все рядом. count от 1 до MAX_PARTICLES (100), spread — разброс в блоках от 0 до 5 (по умолчанию 0.5). Частицы с данными (dust, block) пока нельзя: unknown_particle.",
-    "value": {"type": "world", "name": "spawn_particle", "args": {"x": 0, "y": -59, "z": 0, "particle": "heart", "count": 10}}
+    "value": {"type": "world", "name": "spawn_particle", "args": {"x": 0, "y": 1, "z": 0, "particle": "heart", "count": 10}}
   },
   "world.play_sound": {
     "summary": "world.play_sound: звук",
     "description": "Как /playsound: слышат игроки рядом, до 16 блоков. volume от 0 до 1, pitch от 0.5 (низко) до 2 (высоко). Неизвестный звук — unknown_sound.",
-    "value": {"type": "world", "name": "play_sound", "args": {"x": 0, "y": -59, "z": 0, "sound": "entity.cat.ambient", "pitch": 1.5}}
-  },
-  "world.place.nether": {
-    "summary": "world.place: в другом мире",
-    "value": {"type": "world", "name": "place", "args": {"x": 0, "y": 70, "z": 0, "block": "netherrack", "world": "world_nether"}}
+    "value": {"type": "world", "name": "play_sound", "args": {"x": 0, "y": 1, "z": 0, "sound": "entity.cat.ambient", "pitch": 1.5}}
   },
   "player.position": {
     "summary": "player.position: где мой игрок",
@@ -107,7 +103,7 @@
   },
   "player.teleport": {
     "summary": "player.teleport: переместить моего игрока",
-    "value": {"type": "player", "name": "teleport", "args": {"x": 0, "y": -59, "z": 0}}
+    "value": {"type": "player", "name": "teleport", "args": {"x": 0, "y": 1, "z": 0}}
   },
   "player.message": {
     "summary": "player.message: сообщение моему игроку",

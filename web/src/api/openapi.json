@@ -2659,7 +2659,7 @@
                   "value": {
                     "args": {
                       "x": 0,
-                      "y": -59,
+                      "y": 1,
                       "z": 0
                     },
                     "name": "teleport",
@@ -2674,7 +2674,7 @@
                       "count": 3,
                       "item": "apple",
                       "x": 0,
-                      "y": -60,
+                      "y": 0,
                       "z": 2
                     },
                     "name": "drop_item",
@@ -2712,7 +2712,7 @@
                     "args": {
                       "uuid": "0b4e7d1c-3f2a-4c5e-9a8b-1d2e3f4a5b6c",
                       "x": 4,
-                      "y": -60,
+                      "y": 0,
                       "z": 4
                     },
                     "name": "entity_move_to",
@@ -2726,7 +2726,7 @@
                     "args": {
                       "radius": 16,
                       "x": 0,
-                      "y": 64,
+                      "y": 0,
                       "z": 0
                     },
                     "name": "entity_nearby",
@@ -2785,7 +2785,7 @@
                     "args": {
                       "uuid": "0b4e7d1c-3f2a-4c5e-9a8b-1d2e3f4a5b6c",
                       "x": 4,
-                      "y": -60,
+                      "y": 0,
                       "z": 4
                     },
                     "name": "entity_teleport",
@@ -2800,8 +2800,8 @@
                       "block": "glass",
                       "x1": 0,
                       "x2": 4,
-                      "y1": -60,
-                      "y2": -56,
+                      "y1": 0,
+                      "y2": 4,
                       "z1": 0,
                       "z2": 4
                     },
@@ -2818,8 +2818,8 @@
                       "mode": "hollow",
                       "x1": 10,
                       "x2": 16,
-                      "y1": -60,
-                      "y2": -55,
+                      "y1": 0,
+                      "y2": 5,
                       "z1": 10,
                       "z2": 16
                     },
@@ -2832,7 +2832,7 @@
                   "value": {
                     "args": {
                       "x": 0,
-                      "y": -61,
+                      "y": -1,
                       "z": 0
                     },
                     "name": "get_block",
@@ -2846,21 +2846,7 @@
                     "args": {
                       "block": "stone",
                       "x": 0,
-                      "y": -60,
-                      "z": 0
-                    },
-                    "name": "place",
-                    "type": "world"
-                  }
-                },
-                "world.place.nether": {
-                  "summary": "world.place: в другом мире",
-                  "value": {
-                    "args": {
-                      "block": "netherrack",
-                      "world": "world_nether",
-                      "x": 0,
-                      "y": 70,
+                      "y": 0,
                       "z": 0
                     },
                     "name": "place",
@@ -2874,7 +2860,7 @@
                       "block": "minecraft:oak_log[axis=x]",
                       "mode": "keep",
                       "x": 1,
-                      "y": -60,
+                      "y": 0,
                       "z": 0
                     },
                     "name": "place",
@@ -2889,19 +2875,19 @@
                       "blocks": [
                         [
                           0,
-                          -60,
+                          0,
                           0,
                           "stone"
                         ],
                         [
                           1,
-                          -60,
+                          0,
                           0,
                           "oak_planks"
                         ],
                         [
                           2,
-                          -60,
+                          0,
                           0,
                           "glass"
                         ]
@@ -2919,7 +2905,7 @@
                       "pitch": 1.5,
                       "sound": "entity.cat.ambient",
                       "x": 0,
-                      "y": -59,
+                      "y": 1,
                       "z": 0
                     },
                     "name": "play_sound",
@@ -2932,7 +2918,7 @@
                     "args": {
                       "entity": "pig",
                       "x": 2,
-                      "y": -60,
+                      "y": 0,
                       "z": 2
                     },
                     "name": "spawn_entity",
@@ -2947,7 +2933,7 @@
                       "entity": "minecraft:cat",
                       "name": "Мурка",
                       "x": 2,
-                      "y": -60,
+                      "y": 0,
                       "z": 4
                     },
                     "name": "spawn_entity",
@@ -2962,7 +2948,7 @@
                       "count": 10,
                       "particle": "heart",
                       "x": 0,
-                      "y": -59,
+                      "y": 1,
                       "z": 0
                     },
                     "name": "spawn_particle",
