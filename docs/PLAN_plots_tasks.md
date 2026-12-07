@@ -489,7 +489,7 @@
 - **Проверка:** `uv run pytest tests/test_execute.py`
 - **Коммит:** `Test that a missing plot is reported before a full queue`
 
-### C11. `NotFoundError` упоминает `no_plot`
+### ✅ C11. `NotFoundError` упоминает `no_plot`
 - **Исполнитель:** sonnet
 - **Зависит от:** —
 - **Файлы:** `pylib/atlantic_school/errors.py`, `static/js/ide/mc-docs.js`, `web/src/core/ide/mc-docs.ts`
