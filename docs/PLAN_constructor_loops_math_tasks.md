@@ -141,7 +141,7 @@
 - **Проверка:** команды выше; `npm test`; проверка `web/`
 - **Коммит:** `Test that repeat until stops once its condition is true`
 
-### B3. Сценарий: строки «повторять, пока не» привязаны к блокам
+### B3. Сценарий: строки «повторять, пока не» привязаны к блокам ✅
 - **Исполнитель:** haiku
 - **Зависит от:** B1
 - **Файлы:** `tests/js/constructor/program-map.test.js`, `web/tests/core/constructor/program-map.test.ts`
