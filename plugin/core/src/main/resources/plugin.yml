@@ -1,0 +1,5 @@
+name: Core
+version: '${version}'
+main: dev.codingschool.core.CorePlugin
+api-version: '1.21'
+description: 'The school''s world: the plot grid, who has which plot. Carries the shared api of the school''s plugins.'

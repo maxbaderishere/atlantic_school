@@ -7,13 +7,14 @@
 IDE ученика ──HTTP + JWT──▶ coding_school_api ──WebSocket──▶ McIde ──очереди, round robin──▶ мир
 ```
 
-Проект `plugin/` — Gradle multi-project из трёх частей:
+Проект `plugin/` — Gradle multi-project из четырёх частей:
 
 | Часть | Что это |
 |---|---|
-| `api/` | общий код плагинов школы (`dev.codingschool.api`): интерфейсы сервисов, общий журнал аудита, `Locales`. Отдельным плагином не ставится: McIde вшивает его в свой jar без relocate |
+| `core/` | Core (`dev.codingschool.core`): основа мира школы, плоты. Вшивает `api` в свой jar, без него McIde и Classroom не загрузятся |
+| `api/` | общий код плагинов школы (`dev.codingschool.api`): интерфейсы сервисов, общий журнал аудита, `Locales`. Отдельным плагином не ставится: вшит в jar Core без relocate |
 | `mcide/` | McIde, о нём этот README |
-| `classroom/` | Classroom (`dev.codingschool.classroom`): правила школы в игре: `/build` (раздел «Classroom: `/build`»), потом — урок. Зависит от McIde (`depend`), с ним общается только через сервисы `api` (`ServicesManager`). План — `docs/PLAN_classroom.md` |
+| `classroom/` | Classroom (`dev.codingschool.classroom`): правила школы в игре: `/build` (раздел «Classroom: `/build`»), потом — урок. Зависит от Core и McIde (`depend`), с ними общается только через сервисы `api` (`ServicesManager`). План — `docs/PLAN_classroom.md` |
 
 Пакеты McIde (`dev.codingschool.mcide`, `mcide/src`):
 
@@ -43,10 +44,10 @@ docker run --rm -v "$PWD:/home/gradle/project" -w /home/gradle/project gradle:jd
 Тесты (JUnit 5 + MockBukkit 4.45, последняя линия на paper-api 1.21.4) запускаются при сборке, отдельно —
 `./gradlew test` (все части) или `./gradlew :mcide:test`.
 
-Готовые файлы — `build/libs/mc-ide-<версия>.jar` и `build/libs/classroom-<версия>.jar`. Папка
+Готовые файлы — `build/libs/core-<версия>.jar`, `build/libs/mc-ide-<версия>.jar` и `build/libs/classroom-<версия>.jar`. Папка
 `build/libs` подключена в `docker-compose.yml`, и при старте контейнер `mc` сам копирует jar-ы в
 `/data/plugins`. Поэтому после сборки достаточно перезапустить сервер: `docker compose restart mc`.
-Classroom без McIde не загрузится.
+Без Core не загрузятся McIde и Classroom, Classroom без McIde тоже.
 
 Токен задаётся в `.env` рядом с `docker-compose.yml`, например `PLUGIN_TOKEN=длинная-случайная-строка`.
 API должно использовать этот же токен.

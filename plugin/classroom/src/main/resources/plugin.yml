@@ -2,8 +2,8 @@ name: Classroom
 version: '${version}'
 main: dev.codingschool.classroom.ClassroomPlugin
 api-version: '1.21'
-description: The school's rules in the game (/build, later lessons). Works on top of McIde, whose jar carries the shared api.
-depend: [McIde]
+description: The school's rules in the game (/build, later lessons). Works on top of McIde; the shared api comes from the jar of Core.
+depend: [Core, McIde]
 
 commands:
   build:

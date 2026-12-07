@@ -1,3 +1,4 @@
 rootProject.name = "codingschool-plugins"
 
-include("api", "mcide", "classroom")
+// Four parts, Core first: it carries the shared api, McIde and Classroom depend on it
+include("api", "core", "mcide", "classroom")

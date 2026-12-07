@@ -1,5 +1,5 @@
-// Classroom: the school's rules in the game (/build, later lessons). Needs McIde on the server:
-// the shared api comes from McIde's jar, so it is not packed here.
+// Classroom: the school's rules in the game (/build, later lessons). Needs Core and McIde on the server:
+// the shared api comes from Core's jar, so it is not packed here.
 dependencies {
     "compileOnly"(project(":api"))
     "testImplementation"(project(":api"))

@@ -3,6 +3,7 @@ version: '${version}'
 main: dev.codingschool.mcide.McIdePlugin
 api-version: '1.21'
 description: Runs the students' code commands from coding_school_api in the world, queued per student.
+depend: [Core]
 
 commands:
   inspect:
