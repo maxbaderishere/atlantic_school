@@ -5,8 +5,11 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import dev.codingschool.api.plots.PlotCell;
+import dev.codingschool.api.plots.Plots;
 import dev.codingschool.mcide.McIdePlugin;
 import dev.codingschool.mcide.workspace.Area;
+import dev.codingschool.mcide.testing.FakePlots;
 import dev.codingschool.mcide.workspace.PlayerWorkspaces;
 import java.util.List;
 import java.util.Locale;
@@ -25,6 +28,7 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.permissions.Permission;
 import org.bukkit.permissions.PermissionDefault;
 import org.bukkit.plugin.Plugin;
+import org.bukkit.plugin.ServicePriority;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.BeforeEach;
@@ -185,5 +189,21 @@ class InspectorTest {
         rightClick(stoneAt(3, 64, 4), EquipmentSlot.HAND);
 
         assertEquals("stone  x 3  y 64  z 4", nextActionBar());
+    }
+
+    @Test
+    void thePluginShowsCoordinatesOfThePlayersPlot() {
+        Assumptions.assumeTrue(System.getenv("PLUGIN_TOKEN") == null || System.getenv("PLUGIN_TOKEN").isBlank());
+        World plots = server.addSimpleWorld("plots");
+        FakePlots fake = new FakePlots();
+        fake.assign("u1", player.getUniqueId(), new PlotCell("plots", 1, 0));
+        server.getServicesManager().register(Plots.class, fake, MockBukkit.createMockPlugin(), ServicePriority.Normal);
+        MockBukkit.load(McIdePlugin.class);
+        Block block = plots.getBlockAt(141, 64, 6);
+        block.setType(Material.STONE);
+
+        rightClick(block, EquipmentSlot.HAND);
+
+        assertEquals("plots: stone  x 0  y 64  z 0", nextActionBar());
     }
 }

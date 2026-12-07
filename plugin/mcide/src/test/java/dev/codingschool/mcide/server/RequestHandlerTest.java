@@ -7,6 +7,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import dev.codingschool.api.audit.AuditEntry;
+import dev.codingschool.api.plots.PlotCell;
 import dev.codingschool.mcide.McIdeAudit;
 import dev.codingschool.mcide.actions.Action;
 import dev.codingschool.mcide.actions.ActionRegistry;
@@ -20,6 +21,7 @@ import java.time.Instant;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import java.util.logging.Logger;
@@ -80,7 +82,7 @@ class RequestHandlerTest {
 
     private static final Instant NOW = Instant.parse("2026-12-04T10:15:30Z");
 
-    private final List<String> owners = new ArrayList<>();
+    private final List<PlotCell> plots = new ArrayList<>();
     private final List<AuditEntry> audit = new ArrayList<>();
     private final List<String> players = new ArrayList<>();
     private TaskScheduler scheduler;
@@ -91,9 +93,9 @@ class RequestHandlerTest {
     void setUp() {
         scheduler = new TaskScheduler(2, 100, 100, Logger.getLogger("test"));
         handler = new RequestHandler(TOKEN, new ActionRegistry(Map.of("test.echo", ECHO)), scheduler,
-                owner -> {
-                    owners.add(owner);
-                    return owner.equals("plot-owner") ? new Area("world", 1000, 0, 128, 128) : WholeWorld.INSTANCE;
+                plot -> {
+                    plots.add(plot);
+                    return plot == null ? WholeWorld.INSTANCE : new Area("world", 1000, 0, 128, 128);
                 },
                 player -> {
                     players.add(player);
@@ -175,16 +177,30 @@ class RequestHandlerTest {
         assertEquals("hi", response.getAsJsonObject("data").get("value").getAsString());
         // The action runs for the request's owner: entities it spawns are theirs
         assertEquals("42", response.getAsJsonObject("data").get("owner").getAsString());
-        assertEquals(List.of("42"), owners);
+        assertEquals(Collections.singletonList(null), plots);
     }
 
     @Test
-    void readsCoordinatesThroughTheOwnersWorkspace() {
+    void readsCoordinatesThroughTheRequestsPlot() {
         signIn();
-        handler.handle(session, echo(8, "plot-owner"));
+        handler.handle(session, "{\"id\": 8, \"action\": \"test.echo\", \"owner\": \"42\","
+                + " \"plot\": {\"world\": \"world\", \"gx\": 1, \"gz\": 0},"
+                + " \"args\": {\"value\": \"hi\", \"x\": 5, \"y\": 64, \"z\": 0}}");
         scheduler.tick();
 
         assertEquals(1005, session.last().getAsJsonObject("data").get("world_x").getAsInt());
+        assertEquals(List.of(new PlotCell("world", 1, 0)), plots);
+    }
+
+    @Test
+    void aBadPlotIsABadRequest() {
+        signIn();
+        handler.handle(session, "{\"id\": 15, \"action\": \"test.echo\", \"owner\": \"42\","
+                + " \"plot\": {\"world\": \"plots\", \"gx\": \"x\", \"gz\": 0}, \"args\": {}}");
+
+        assertEquals("bad_request", errorCode(session.last()));
+        assertEquals(15, session.last().get("id").getAsLong());
+        assertEquals(0, scheduler.size("42"));
     }
 
     @Test

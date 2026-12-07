@@ -27,7 +27,8 @@ import java.util.logging.Logger;
  * Turns messages from the API into jobs: the interpreter of the protocol.
  *
  * <p>Runs on the socket threads. It checks the token, finds the action and puts a {@link Job} into
- * the owner's queue; the scheduler starts the action on the main thread and the job's completion
+ * the owner's queue; the workspace is the request's {@code plot};
+ * the scheduler starts the action on the main thread and the job's completion
  * sends the response. No Bukkit calls here, so it is tested without a server.
  *
  * <p>Connections of the API go to the audit log: {@code api.connect} for a right token,
@@ -85,7 +86,7 @@ public final class RequestHandler {
         Job job = new Job(
                 request.owner(),
                 () -> action.get().start(new Call(new Args(request.args()), request.owner(),
-                        workspaces.forOwner(request.owner()), markers.forPlayer(request.player()))),
+                        workspaces.forPlot(request.plot()), markers.forPlayer(request.player()))),
                 new Job.Completion() {
                     @Override
                     public void succeeded(JsonObject data) {

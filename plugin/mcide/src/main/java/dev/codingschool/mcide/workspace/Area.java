@@ -1,5 +1,6 @@
 package dev.codingschool.mcide.workspace;
 
+import dev.codingschool.api.plots.PlotBounds;
 import java.util.Optional;
 
 /**
@@ -21,6 +22,11 @@ public record Area(String worldName, int originX, int originZ, int sizeX, int si
         if (sizeX < 1 || sizeZ < 1) {
             throw new IllegalArgumentException("area size must be positive: " + sizeX + "x" + sizeZ);
         }
+    }
+
+    /** The square of a plot from Core as a workspace. */
+    public static Area of(PlotBounds bounds) {
+        return new Area(bounds.world(), bounds.originX(), bounds.originZ(), bounds.size(), bounds.size());
     }
 
     @Override

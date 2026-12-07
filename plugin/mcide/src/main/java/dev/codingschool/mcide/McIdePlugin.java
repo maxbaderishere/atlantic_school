@@ -3,6 +3,7 @@ package dev.codingschool.mcide;
 import dev.codingschool.api.audit.AuditLog;
 import dev.codingschool.api.audit.JsonLinesAuditLog;
 import dev.codingschool.api.blocks.BlockOwners;
+import dev.codingschool.api.plots.Plots;
 import dev.codingschool.mcide.actions.ActionRegistry;
 import dev.codingschool.mcide.actions.world.entities.CommandedWalkListener;
 import dev.codingschool.mcide.actions.world.entities.PaperNavigator;
@@ -35,6 +36,8 @@ import org.bukkit.plugin.java.JavaPlugin;
  * the blocks code places as its player's and keeps the audit log of all the school's plugins; it
  * offers both to other plugins (Classroom) as services of the shared api.
  *
+ * <p>The workspace of the code is the student's plot (the {@code Plots} service from Core).
+ *
  * <p>Not final: MockBukkit loads the plugin in tests through a subclass.
  */
 public class McIdePlugin extends JavaPlugin {
@@ -45,16 +48,21 @@ public class McIdePlugin extends JavaPlugin {
     private TaskScheduler scheduler;
     private JsonLinesAuditLog audit;
     private BlockMarks marks;
+    private Plots plots;
 
     @Override
     public void onEnable() {
         saveDefaultConfig();
+        plots = getServer().getServicesManager().load(Plots.class);
+        if (plots == null) {
+            getLogger().warning("No Plots service from Core: code and the inspector work in the whole world");
+        }
         // The audit log of all the school's plugins: others take it from the ServicesManager
         audit = new JsonLinesAuditLog(getDataFolder().toPath().resolve("audit.log"), getLogger());
         getServer().getServicesManager().register(AuditLog.class, audit, this, ServicePriority.Normal);
         // Need neither the API nor the token, so they work even if the WebSocket server does not start
         startBlockMarks();
-        startInspector();
+        startInspector(plots == null ? PlayerWorkspaces.wholeWorld() : PlayerWorkspaces.of(plots));
         // The mobs the students sent walking keep to their walk instead of their own AI
         getServer().getPluginManager().registerEvents(new CommandedWalkListener(new PaperNavigator()), this);
 
@@ -75,7 +83,7 @@ public class McIdePlugin extends JavaPlugin {
         getServer().getScheduler().runTaskTimer(this, scheduler::tick, 1L, 1L);
 
         RequestHandler handler = new RequestHandler(config.server().token(), ActionRegistry.defaults(config.limits()),
-                scheduler, Workspaces.wholeWorld(), marks, audit, Clock.systemUTC(), getLogger());
+                scheduler, plots == null ? Workspaces.wholeWorld() : Workspaces.of(plots), marks, audit, Clock.systemUTC(), getLogger());
         server = new ApiServer(new InetSocketAddress(config.server().host(), config.server().port()), handler, getLogger());
         server.start();
     }
@@ -88,10 +96,10 @@ public class McIdePlugin extends JavaPlugin {
         getServer().getServicesManager().register(BlockOwners.class, marks, this, ServicePriority.Normal);
     }
 
-    private void startInspector() {
+    private void startInspector(PlayerWorkspaces workspaces) {
         InspectorSettings settings = new InspectorSettings(new NamespacedKey(this, "inspector_off"));
         getServer().getPluginManager().registerEvents(
-                new InspectorListener(settings, PlayerWorkspaces.wholeWorld(), System::currentTimeMillis), this);
+                new InspectorListener(settings, workspaces, System::currentTimeMillis), this);
         PluginCommand command = getCommand("inspect");
         if (command != null) {
             InspectCommand executor = new InspectCommand(settings);
