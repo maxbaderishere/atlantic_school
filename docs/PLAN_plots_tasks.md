@@ -341,7 +341,7 @@
 ### C2. Таблица `plots` и миграция
 - **Исполнитель:** sonnet
 - **Зависит от:** —
-- **Файлы:** `app/db/models.py`, `migrations/versions/2026_12_07_1200-<rev>_plots.py`
+- **Файлы:** `app/db/models.py`, `migrations/versions/2026_12_07_1200-<rev>_plots.py`, `tests/test_init_db.py` (механически: `"plots"` в ожидаемый набор таблиц)
 - **Сделать:**
   1. `PlotModel` (`__tablename__ = "plots"`), Docstring с `Attributes:` по образцу `ProjectModel`: `id` PK; `user_id` — `ForeignKey("users.id", ondelete="CASCADE")`, `unique=True`; `world` — `String(32)`; `gx`, `gz` — `int`; `created_at` — как у других. `__table_args__ = (UniqueConstraint("world", "gx", "gz"),)`. Мировые координаты не хранятся: их считает Core из клетки (`PLAN_plots.md`, П2).
   2. Миграция: `DATABASE_URL=sqlite+aiosqlite:///plots_tmp.db uv run alembic upgrade head && DATABASE_URL=sqlite+aiosqlite:///plots_tmp.db uv run alembic revision --autogenerate -m "plots"`, переименовать файл по образцу соседних (`2026_12_07_1200-<rev>_plots.py`), `down_revision = '3f8a1d2c9e47'`, проверить `upgrade`/`downgrade` глазами (`batch_alter_table` не нужен для новой таблицы), `plots_tmp.db` удалить и не коммитить.
