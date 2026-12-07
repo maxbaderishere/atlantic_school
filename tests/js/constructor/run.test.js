@@ -535,6 +535,17 @@ describe("programs from blocks send the right commands", { skip: SKIP }, () => {
     assert.deepEqual(requests.map((request) => request.args.text), ["5", "3.0", "-2"]);
   });
 
+  test("round: halves go up, the result is whole", () => {
+    const { requests, error } = runBlocks([
+      { type: "mc_message", inputs: { TEXT: plug({ type: "mc_math_round", inputs: { NUM: shadowNumber(2.5) } }) } },
+      { type: "mc_message", inputs: { TEXT: plug({ type: "mc_math_round", inputs: { NUM: shadowNumber(2.4) } }) } },
+      { type: "mc_message", inputs: { TEXT: plug({ type: "mc_math_round", inputs: { NUM: shadowNumber(-2.5) } }) } },
+    ]);
+
+    assert.equal(error, null);
+    assert.deepEqual(requests.map((request) => request.args.text), ["3", "2", "-2"]);
+  });
+
   test("repeat until: the loop stops once the condition is true", () => {
     const { requests, error } = runBlocks([
       setVariable("счёт", shadowNumber(0)),

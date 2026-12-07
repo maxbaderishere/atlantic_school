@@ -60,6 +60,7 @@ export { default as mathPower } from "./math/power.ts";
 export { default as mathAbs } from "./math/abs.ts";
 export { default as mathSqrt } from "./math/sqrt.ts";
 export { default as mathNegate } from "./math/negate.ts";
+export { default as mathRound } from "./math/round.ts";
 export { default as intDivide } from "./math/int-divide.ts";
 export { default as variableBuiltins } from "./variables/builtins.ts";
 export { default as entityGlow } from "./entities/entity-glow.ts";

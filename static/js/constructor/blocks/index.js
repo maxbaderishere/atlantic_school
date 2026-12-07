@@ -60,6 +60,7 @@ export { default as mathPower } from "./math/power.js";
 export { default as mathAbs } from "./math/abs.js";
 export { default as mathSqrt } from "./math/sqrt.js";
 export { default as mathNegate } from "./math/negate.js";
+export { default as mathRound } from "./math/round.js";
 export { default as intDivide } from "./math/int-divide.js";
 export { default as variableBuiltins } from "./variables/builtins.js";
 export { default as entityGlow } from "./entities/entity-glow.js";
