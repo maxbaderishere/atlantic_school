@@ -558,7 +558,7 @@
 - **Проверка:** `cd plugin && ./gradlew build`
 - **Коммит:** `Read the plot cell of a request`
 
-### D2. Рабочая область запроса и игрока — по плоту
+### ✅ D2. Рабочая область запроса и игрока — по плоту
 - **Исполнитель:** sonnet
 - **Зависит от:** D1
 - **Файлы:** `plugin/mcide/src/main/java/dev/codingschool/mcide/workspace/Area.java`, `.../workspace/Workspaces.java`, `.../workspace/PlayerWorkspaces.java`, `.../server/RequestHandler.java`, `.../McIdePlugin.java`, `plugin/mcide/src/test/java/dev/codingschool/mcide/testing/FakePlots.java` (новый), `plugin/mcide/src/test/java/dev/codingschool/mcide/workspace/WorkspaceTest.java`, `plugin/mcide/src/test/java/dev/codingschool/mcide/server/RequestHandlerTest.java`, `plugin/mcide/src/test/java/dev/codingschool/mcide/inspect/InspectorTest.java`
