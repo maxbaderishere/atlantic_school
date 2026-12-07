@@ -14,6 +14,8 @@ class Settings(BaseSettings):
         plugin_url: WebSocket address of the McIde plugin.
         plugin_token: Token the plugin expects in the ``auth`` action.
         plugin_timeout: Seconds to wait for the connection and each response.
+        plugin_reconnect_seconds: Seconds between checks that the plugin
+            connection is still open (it is reopened if not).
         redis_url: Address of Redis, which holds the users' command queues.
         queue_retry_after: Seconds a client with a full queue is told to wait.
     """
@@ -23,6 +25,7 @@ class Settings(BaseSettings):
     plugin_url: str = "ws://localhost:8765"
     plugin_token: SecretStr
     plugin_timeout: PositiveFloat = 10.0
+    plugin_reconnect_seconds: PositiveFloat = 5.0
     redis_url: str = "redis://localhost:6379/0"
     queue_retry_after: PositiveInt = 1
 

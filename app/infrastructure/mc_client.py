@@ -4,6 +4,7 @@ import asyncio
 import itertools
 import json
 import logging
+from collections.abc import Awaitable, Callable
 from typing import Any
 
 from websockets.asyncio.client import ClientConnection, connect
@@ -13,9 +14,13 @@ from src.exceptions import (
     PluginActionError,
     PluginAuthError,
     PluginConnectionError,
+    PluginError,
 )
 
 logger = logging.getLogger(__name__)
+
+EventHandler = Callable[[str, dict[str, Any]], Awaitable[None]]
+"""Receives the name and the data of an event the plugin sent on its own."""
 
 _AUTH_ACTION = "auth"
 
@@ -45,6 +50,8 @@ class McClient:
         self._pending: dict[int, asyncio.Future[dict[str, Any]]] = {}
         self._connect_lock = asyncio.Lock()
         self._ids = itertools.count(1)
+        self._event_handler: EventHandler | None = None
+        self._event_tasks: set[asyncio.Task[None]] = set()
 
     async def request(
         self,
@@ -192,12 +199,54 @@ class McClient:
         else:
             logger.warning("Plugin sent a message with neither id nor event")
 
-    def _on_event(self, message: dict[str, Any]) -> None:
-        """Handle an event the plugin sent on its own.
+    def set_event_handler(self, handler: EventHandler) -> None:
+        """Set the coroutine that receives the events the plugin sends on its own.
 
-        Events are not used yet; this is where they will be routed.
+        Args:
+            handler: Called with the event name and its data; one task per event.
         """
-        logger.debug("Plugin event ignored: %s", message.get("event"))
+        self._event_handler = handler
+
+    async def keep_connected(self, interval: float) -> None:
+        """Keep the connection open so plugin events arrive without any requests.
+
+        Runs until cancelled. A failed attempt is logged once per series of failures.
+
+        Args:
+            interval: Seconds between two checks of the connection.
+        """
+        failing = False
+        while True:
+            try:
+                await self._ensure_connected()
+                failing = False
+            except PluginError as err:
+                if not failing:
+                    logger.warning("Cannot keep the plugin connection: %s", err)
+                failing = True
+            await asyncio.sleep(interval)
+
+    def _on_event(self, message: dict[str, Any]) -> None:
+        """Hand an event the plugin sent on its own to the event handler."""
+        name = message.get("event")
+        if not isinstance(name, str):
+            logger.warning("Plugin sent an event without a name")
+            return
+        data = message.get("data")
+        if self._event_handler is None:
+            logger.debug("Plugin event ignored: %s", name)
+            return
+        task = asyncio.create_task(self._run_handler(self._event_handler, name, data if isinstance(data, dict) else {}))
+        self._event_tasks.add(task)
+        task.add_done_callback(self._event_tasks.discard)
+
+    @staticmethod
+    async def _run_handler(handler: EventHandler, name: str, data: dict[str, Any]) -> None:
+        """Run the event handler; its failure must not break the connection."""
+        try:
+            await handler(name, data)
+        except Exception:
+            logger.exception("Handler of the plugin event '%s' failed", name)
 
     @staticmethod
     async def _discard(ws: ClientConnection, reader: asyncio.Task[None]) -> None:

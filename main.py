@@ -1,5 +1,7 @@
 """FastAPI application that controls a Minecraft server through the McIde plugin."""
 
+import asyncio
+import contextlib
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
@@ -72,7 +74,11 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
             "world": WorldService(plugin),
             "player": PlayerService(plugin),
         })
+    reconnect = asyncio.create_task(plugin.keep_connected(settings.plugin_reconnect_seconds))
     yield
+    reconnect.cancel()
+    with contextlib.suppress(asyncio.CancelledError):
+        await reconnect
     await plugin.close()
     await redis.aclose()
     await engine.dispose()

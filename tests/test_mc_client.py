@@ -1,5 +1,7 @@
 """McClient against a small WebSocket server that speaks the plugin protocol."""
 
+import asyncio
+import contextlib
 import json
 from collections.abc import AsyncIterator
 from typing import Any
@@ -18,6 +20,8 @@ class FakePluginServer:
 
     def __init__(self) -> None:
         self.requests: list[dict[str, Any]] = []
+        self.events: list[dict[str, Any]] = []
+        """Messages sent right after a successful ``auth``."""
 
     async def handle(self, ws: ServerConnection) -> None:
         async for raw in ws:
@@ -30,6 +34,8 @@ class FakePluginServer:
                     await ws.close()
                     return
                 await ws.send(json.dumps({"id": request["id"], "ok": True, "data": {}, "error": None}))
+                for event in self.events:
+                    await ws.send(json.dumps(event))
             elif request["action"] == "world.fail":
                 await ws.send(json.dumps({"id": request["id"], "ok": False, "data": None,
                                           "error": {"code": "unknown_block", "message": "Unknown block 'x'"}}))
@@ -106,6 +112,62 @@ async def test_a_wrong_token_is_an_auth_error(url: str) -> None:
             await client.request("world.place", {})
     finally:
         await client.close()
+
+
+async def test_hands_events_to_the_handler(url: str, fake: FakePluginServer) -> None:
+    fake.events.append({"event": "player.join", "data": {"uuid": "u", "nick": "Steve"}})
+    received: list[tuple[str, dict[str, Any]]] = []
+    arrived = asyncio.Event()
+
+    async def handler(name: str, data: dict[str, Any]) -> None:
+        received.append((name, data))
+        arrived.set()
+
+    client = McClient(url, TOKEN, timeout=2)
+    client.set_event_handler(handler)
+    try:
+        await client.request("world.place", {})
+        await asyncio.wait_for(arrived.wait(), 2)
+    finally:
+        await client.close()
+
+    assert received == [("player.join", {"uuid": "u", "nick": "Steve"})]
+
+
+async def test_a_failing_handler_keeps_the_connection(url: str, fake: FakePluginServer) -> None:
+    fake.events.append({"event": "player.join", "data": {}})
+    called = asyncio.Event()
+
+    async def handler(name: str, data: dict[str, Any]) -> None:
+        called.set()
+        raise RuntimeError("boom")
+
+    client = McClient(url, TOKEN, timeout=2)
+    client.set_event_handler(handler)
+    try:
+        await client.request("world.place", {})
+        await asyncio.wait_for(called.wait(), 2)
+        data = await client.request("world.place", {"x": 1})
+    finally:
+        await client.close()
+
+    assert data["echo"]["args"] == {"x": 1}
+
+
+async def test_keep_connected_connects_without_requests(url: str, fake: FakePluginServer) -> None:
+    client = McClient(url, TOKEN, timeout=2)
+    task = asyncio.create_task(client.keep_connected(0.05))
+    try:
+        async with asyncio.timeout(2):
+            while not fake.requests:
+                await asyncio.sleep(0.01)
+    finally:
+        task.cancel()
+        with contextlib.suppress(asyncio.CancelledError):
+            await task
+        await client.close()
+
+    assert fake.requests[0]["action"] == "auth"
 
 
 async def test_an_unreachable_plugin_is_a_connection_error() -> None:
