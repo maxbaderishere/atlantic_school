@@ -1046,7 +1046,7 @@
 - **Проверка:** `cd plugin && ./gradlew :mcide:test --tests "dev.codingschool.mcide.actions.ActionsTest.theWholeWorldKeepsWorldCoordinates"`, затем `./gradlew build`
 - **Коммит:** `Test that the whole world keeps world coordinates`
 
-### K10. Объяснение `out_of_world` в McConstructor — высоты плота
+### ✅ K10. Объяснение `out_of_world` в McConstructor — высоты плота
 - **Исполнитель:** sonnet
 - **Зависит от:** —
 - **Файлы:** `static/js/constructor/errors.js`, `web/src/core/constructor/errors.ts`, `tests/js/constructor/errors.test.js`, `web/tests/core/constructor/errors.test.ts`
