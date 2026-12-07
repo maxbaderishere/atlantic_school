@@ -671,7 +671,7 @@
 - **Проверка:** `cd plugin && ./gradlew build`
 - **Коммит:** `Tell the API who joins the server, and who is online after it connects`
 
-### D5a. Очередь самого API без лимита
+### ✅ D5a. Очередь самого API без лимита
 - **Исполнитель:** sonnet
 - **Зависит от:** —
 - **Файлы:** `plugin/mcide/src/main/java/dev/codingschool/mcide/tasks/TaskScheduler.java`, `plugin/mcide/src/test/java/dev/codingschool/mcide/tasks/TaskSchedulerTest.java`
