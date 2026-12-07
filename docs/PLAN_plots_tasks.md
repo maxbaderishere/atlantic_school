@@ -710,7 +710,7 @@
 - **Проверка:** `cd plugin && ./gradlew build`; `uv run pytest tests/test_plugin_actions.py`, затем `uv run pytest`
 - **Коммит:** `Add the plot.assign action: remember the plot in Core`
 
-### D7. Тест: `plot.assign` только от API
+### ✅ D7. Тест: `plot.assign` только от API
 - **Исполнитель:** haiku
 - **Зависит от:** D6
 - **Файлы:** `plugin/mcide/src/test/java/dev/codingschool/mcide/actions/PlotAssignActionTest.java`
