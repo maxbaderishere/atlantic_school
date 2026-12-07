@@ -54,7 +54,7 @@
 - **Проверка:** `npm test`; проверка `web/`
 - **Коммит:** `Give block generators the loop body and import helpers`
 
-### A2. Служебный модуль списков `atlantic_school._lists` и `g.lists()`
+### A2. Служебный модуль списков `atlantic_school._lists` и `g.lists()` ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** A1 (те же файлы хелперов)
 - **Файлы:** `pylib/atlantic_school/_lists.py` (новый), `tests/test_pylib_lists.py` (новый), `static/js/constructor/generator-helpers.js`, `web/src/core/constructor/generator-helpers.ts`, `static/js/constructor/program.js`, `web/src/core/constructor/program.ts`
