@@ -16,7 +16,7 @@ Plugins are listed in `PLUGINS` in `docker-compose.yml` and downloaded on contai
 | Plugin | Version | Source |
 |---|---|---|
 | LuckPerms (Bukkit) | 5.5.93 | https://luckperms.net/download |
-| WorldEdit (Bukkit) | 7.4.2 | https://modrinth.com/plugin/worldedit |
+| FastAsyncWorldEdit (Paper) | 2.16.3 | https://modrinth.com/plugin/fastasyncworldedit |
 
 ### McIde
 

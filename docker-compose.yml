@@ -41,10 +41,11 @@ services:
       VERSION: "1.21.4"
       ONLINE_MODE: "FALSE"
       MEMORY: "4G"
-      # Plugins downloaded into /data/plugins on startup (one URL per line)
+      # Plugins downloaded into /data/plugins on startup (one URL per line).
+      # FastAsyncWorldEdit is needed by Core for fast plot reset.
       PLUGINS: |
         https://download.luckperms.net/1680/bukkit/loader/LuckPerms-Bukkit-5.5.93.jar
-        https://cdn.modrinth.com/data/1u6JkXh5/versions/p8T2aZ8U/worldedit-bukkit-7.4.2.jar
+        https://cdn.modrinth.com/data/z4HZZnLr/versions/lmHhJ4ZF/FastAsyncWorldEdit-Paper-2.16.3.jar
     volumes:
       - ./mc:/data
       # Jars here are copied into /data/plugins on start; build with plugin/README.md
