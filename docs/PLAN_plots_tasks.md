@@ -255,7 +255,7 @@
 - **Проверка:** `cd plugin && ./gradlew build`
 - **Коммит:** `Add the plot grid geometry to Core`
 
-### B4. Реестр плотов `PlotRegistry implements Plots`
+### ✅ B4. Реестр плотов `PlotRegistry implements Plots`
 - **Исполнитель:** sonnet
 - **Зависит от:** B3
 - **Файлы:** `plugin/core/src/main/java/dev/codingschool/core/plots/PlotRegistry.java`, `plugin/core/src/test/java/dev/codingschool/core/plots/PlotRegistryTest.java`
