@@ -921,7 +921,7 @@
 - **Проверка:** `cd plugin && ./gradlew :mcide:test --tests "dev.codingschool.mcide.actions.ActionsTest"`, затем `./gradlew build`
 - **Коммит:** `Check the world height and name the limits in the student's coordinates`
 
-### K4. Плот считает координаты от центра над травой ⚠ контракт
+### ✅ K4. Плот считает координаты от центра над травой ⚠ контракт
 - **Исполнитель:** sonnet
 - **Зависит от:** K1, K3
 - **Файлы:** `.../workspace/Area.java`, `T/workspace/WorkspaceTest.java`, `T/inspect/InspectorTest.java`
