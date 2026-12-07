@@ -33,9 +33,14 @@ public record Area(String worldName, int minX, int minZ, int sizeX, int sizeZ,
         this(worldName, minX, minZ, sizeX, sizeZ, minX, 0, minZ);
     }
 
-    /** The square of a plot from Core as a workspace. */
+    /**
+     * The square of a plot from Core as a workspace. Local {@code (0, 0, 0)} is the plot's centre
+     * column, the first block above its ground ({@code PlotBounds.floorY}), so x and z go from
+     * -size/2 to size/2 - 1.
+     */
     public static Area of(PlotBounds bounds) {
-        return new Area(bounds.world(), bounds.originX(), bounds.originZ(), bounds.size(), bounds.size());
+        return new Area(bounds.world(), bounds.originX(), bounds.originZ(), bounds.size(), bounds.size(),
+                bounds.centerX(), bounds.floorY(), bounds.centerZ());
     }
 
     @Override

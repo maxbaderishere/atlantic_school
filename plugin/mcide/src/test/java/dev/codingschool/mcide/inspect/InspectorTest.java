@@ -125,13 +125,13 @@ class InspectorTest {
         border.setType(Material.STONE);
 
         rightClick(corner, EquipmentSlot.HAND);
-        assertEquals("plots: stone  x 0  y 64  z 0", nextActionBar());
+        assertEquals("plots: stone  x -64  y -1  z -64", nextActionBar());
 
         rightClick(border, EquipmentSlot.HAND);
-        assertEquals("plots: stone  x -1  y 64  z 0  (вне твоего плота)", nextActionBar());
+        assertEquals("plots: stone  x -65  y -1  z -64  (вне твоего плота)", nextActionBar());
 
         rightClick(stoneAt(5, 64, 5), EquipmentSlot.HAND);
-        assertEquals("stone  x -136  y 64  z -1  (вне твоего плота)", nextActionBar());
+        assertEquals("stone  x -200  y -1  z -65  (вне твоего плота)", nextActionBar());
     }
 
     @Test
@@ -240,6 +240,6 @@ class InspectorTest {
 
         rightClick(block, EquipmentSlot.HAND);
 
-        assertEquals("plots: stone  x 0  y 64  z 0", nextActionBar());
+        assertEquals("plots: stone  x -64  y -1  z -64", nextActionBar());
     }
 }

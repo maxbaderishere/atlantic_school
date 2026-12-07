@@ -29,14 +29,14 @@ class WorkspaceTest {
 
     @Test
     void areaOfPlotBounds() {
-        assertEquals(new Area("plots", 6, 6, 128, 128), Area.of(new PlotBounds("plots", 6, 6, 128, 65)));
+        assertEquals(new Area("plots", 6, 6, 128, 128, 70, 65, 70), Area.of(new PlotBounds("plots", 6, 6, 128, 65)));
     }
 
     @Test
     void aRequestsPlotIsItsWorkspace() throws ActionException {
         Workspaces workspaces = Workspaces.of(new FakePlots());
 
-        assertEquals(new Area("plots", 141, -129, 128, 128), workspaces.forPlot(new PlotCell("plots", 1, -1)));
+        assertEquals(new Area("plots", 141, -129, 128, 128, 205, 65, -65), workspaces.forPlot(new PlotCell("plots", 1, -1)));
         assertEquals(WholeWorld.INSTANCE, workspaces.forPlot(null));
     }
 
@@ -55,8 +55,21 @@ class WorkspaceTest {
         plots.assign("u1", new UUID(0, 1), new PlotCell("plots", 1, 0));
         PlayerWorkspaces workspaces = PlayerWorkspaces.of(plots);
 
-        assertEquals(new Area("plots", 141, 6, 128, 128), workspaces.forPlayer(new UUID(0, 1)));
+        assertEquals(new Area("plots", 141, 6, 128, 128, 205, 65, 70), workspaces.forPlayer(new UUID(0, 1)));
         assertEquals(WholeWorld.INSTANCE, workspaces.forPlayer(new UUID(0, 2)));
+    }
+
+    @Test
+    void aPlotCountsFromItsCentreAboveTheGrass() throws ActionException {
+        Area plot = Area.of(new FakePlots().bounds(new PlotCell("plots", 1, 0)));
+
+        assertEquals(new BlockPos(205, 65, 70), plot.toWorld(new BlockPos(0, 0, 0)));
+        assertEquals(new BlockPos(141, 64, 6), plot.toWorld(new BlockPos(-64, -1, -64)));
+        assertEquals(new BlockPos(268, 319, 133), plot.toWorld(new BlockPos(63, 254, 63)));
+        for (BlockPos outside : new BlockPos[] {new BlockPos(64, 0, 0), new BlockPos(-65, 0, 0)}) {
+            ActionException error = assertThrows(ActionException.class, () -> plot.toWorld(outside));
+            assertEquals(ErrorCode.OUT_OF_WORKSPACE, error.code());
+        }
     }
 
     @Test
