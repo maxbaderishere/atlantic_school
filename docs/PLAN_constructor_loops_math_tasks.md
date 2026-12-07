@@ -384,7 +384,7 @@
 
 ### E2. Проверка вручную в браузере
 - **Исполнитель:** opus
-- **Зависит от:** E1, G1, G2, G3
+- **Зависит от:** E1, G1, G2, G3, H1, H2
 - **Файлы:** `docs/manual-test-checklist.md` (только отметки в колонке old для 4.10–4.13)
 - **Сделать:** `uv run uvicorn main:app --reload`, `/blocks` на ru и pt-br:
   - все новые блоки есть в своих категориях («Циклы», «Математика», «Списки»), в «Циклах» нет `controls_for` и «пока/до ▼», в «Математике» нет «+ ▼», а `math_single` («модуль ▼», ln и т. д.) остался (Q27); «всегда» не принимает блок снизу; шестерёнка «список из» добавляет и убирает входы;
@@ -456,6 +456,37 @@
 - **Готово, когда:** все проверки зелёные; `grep -rn logic_operation static tests/js web/src web/tests` пусто; diff снапшота пустой.
 - **Проверка:** `npm test`; проверка `web/`
 - **Коммит:** `Give and and or their own blocks instead of a dropdown`
+
+---
+
+## Группа H. Цвет «Списков» и только пустой список (решение Максима 2026-12-06)
+
+Правило 2: оба фронта. Python существующих программ (снапшот `programs.test.js.snapshot`) не меняется, если в них нет списков.
+
+### H1. Цвет #900020 у категории «Списки» и всех её блоков, включая цикл со счётчиком
+- **Исполнитель:** sonnet
+- **Зависит от:** G3
+- **Файлы:** `static/js/constructor/categories.js`, `web/src/core/constructor/categories.ts`, `static/js/constructor/registry.js`, `web/src/core/constructor/registry.ts` (если нужно для встроенных блоков), `static/js/constructor/blocks/loops/builtins.js` и `.ts` (где `controls_for`), `tests/js/constructor/contract.test.js` и пара
+- **Сделать:**
+  1. `lists` в `CATEGORIES`: `colour: "#900020"` вместо `%{BKY_LISTS_HUE}`. Свои блоки категории (`mc_list_*`) берут цвет категории сами (`registry`, `colours.get(block.category)`).
+  2. Встроенный `controls_for` лежит в «Списках», но цвет ему задаёт определение Blockly (`%{BKY_LOOPS_HUE}`, зелёный). Сделать так, чтобы встроенный блок в категории со своим цветом (не `%{BKY_...}`) получал цвет категории: в `registry.*` после установки блоков для таких встроенных типов обернуть `Blockly.Blocks[type].init` (вызвать исходный `init`, затем `this.setColour(<цвет категории>)`). Общего `switch` по типам нет: правило — по категории. Встроенные блоки в категориях с `%{BKY_...}` (логика, циклы, математика, переменные) не трогать.
+  3. Тест в `contract.test.*`: у каждого блока из тулбокса категории `lists` (созданного в харнессе) `getColour()` равен `#900020` (сравнивать без учёта регистра); у `controls_repeat_ext` цвет не изменился.
+- **Готово, когда:** `npm test` и проверка `web/` зелёные; в тулбоксе «Списки» и все их блоки, включая «цикл по i от … до …», одного цвета #900020 (глазами — в E2).
+- **Проверка:** `npm test`; проверка `web/`
+- **Коммит:** `Colour the Lists category and all its blocks, the counting loop too, #900020`
+
+### H2. Только «создать пустой список», без шестерёнки; «создать список из» убран
+- **Исполнитель:** sonnet
+- **Зависит от:** H1
+- **Файлы:** `static/js/constructor/blocks/lists/empty.js` (новый) и пара `.ts`, `static/js/constructor/blocks/lists/builtins.js` и `.ts` (удалить: модуль больше не нужен — тогда и его строку в `blocks/index.*`), `static/js/constructor/blocks/index.js`, `web/src/core/constructor/blocks/index.ts`, все блоки `lists/*` с `lists_create_with` в примерах (`append`, `contains`, `for-each`, `insert`, `item`, `length`, `map`, `remove`, `set` — `grep -rln lists_create_with static/js web/src`) в обоих фронтах, `tests/js/constructor/run.test.js`, `web/tests/core/constructor/run.test.ts`, `docs/manual-test-checklist.md` (4.12), `docs/adding-a-block.md`/`docs/architecture.md`, если там упомянут `lists_create_with`
+- **Сделать:**
+  1. Свой блок `mc_list_empty`: «создать пустой список» / pt-br «criar lista vazia», без входов и без мутатора (шестерёнки нет), `output: "Array"`, категория `lists`, `order: 20`, генератор `["[]", g.Order.ATOMIC]`. Docs: «Пустой список. Элементы добавляет блок «добавить».»
+  2. `lists_create_with` убрать из реестра и тулбокса совсем (ученик не может создать заполненный список сразу).
+  3. Примеры блоков списков и тесты `run.test.*`, где список строился из `lists_create_with`, переписать: переменная `список` = «создать пустой список», затем нужные элементы блоками «добавить … в конец» (`list_append`). Ожидаемый Python и ожидаемые тексты в чате пересчитать по факту генерации и честно обновить; поведение блоков (номера с 1, ошибки) не менять. Если в каком-то тесте без заполненного списка смысл теряется — не выкидывать тест, а собрать список добавлениями.
+  4. `grep -rn lists_create_with static/js tests/js web/src web/tests` — пусто.
+- **Готово, когда:** все проверки зелёные; снапшот программ без изменений (в нём нет списков; если есть — diff прочитать и описать в отчёте).
+- **Проверка:** `npm test`; проверка `web/`
+- **Коммит:** `Keep only an empty list block in the constructor, without a gear`
 
 ---
 
