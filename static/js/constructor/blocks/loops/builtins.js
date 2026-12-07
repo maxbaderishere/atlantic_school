@@ -1,4 +1,5 @@
-// Blockly's loops: repeat N times, count with a variable, repeat while / until.
+// Blockly's built-in loops: repeat N times, repeat while / until. `controls_for` (count with a
+// variable) is defined here too but lives in the "lists" category.
 
 import { defineBlock, plug, shadowNumber, shadowText } from "../../define.js";
 
@@ -26,8 +27,8 @@ export default [
 
   defineBlock({
     type: "controls_for",
-    category: "loops",
-    order: 20,
+    category: "lists",
+    order: 10,
     builtin: true,
     toolbox: { inputs: { FROM: shadowNumber(1), TO: shadowNumber(10), BY: shadowNumber(1) } },
     // Without Blockly's "do" before the inner blocks: the block is shorter
