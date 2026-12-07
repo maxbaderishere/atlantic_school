@@ -133,7 +133,7 @@
 - **Проверка:** `cd plugin && ./gradlew :mcide:test --tests "dev.codingschool.mcide.actions.ActionsTest.placeWithoutAWorldGoesToTheAreasWorld"`, затем `./gradlew build`
 - **Коммит:** `Test that an action without a world works in the area's world`
 
-### A4. Тест: `entity_teleport` существа из чужого мира
+### ✅ A4. Тест: `entity_teleport` существа из чужого мира
 - **Исполнитель:** haiku
 - **Зависит от:** A1
 - **Файлы:** `plugin/mcide/src/test/java/dev/codingschool/mcide/actions/EntityActionsTest.java`
