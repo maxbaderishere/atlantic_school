@@ -256,7 +256,7 @@
 - **Проверка:** `npm test`; проверка `web/`
 - **Коммит:** `Explain list errors to the student: no such number, no such item, not a list`
 
-### D2. «Список из», «элемент номер», «длина», «содержит»
+### D2. «Список из», «элемент номер», «длина», «содержит» ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** A2, A3
 - **Файлы:** `static/js/constructor/blocks/lists/builtins.js`, `item.js`, `length.js`, `contains.js` (новые) и пары `web/src/core/constructor/blocks/lists/*.ts`, `static/js/constructor/blocks/index.js`, `web/src/core/constructor/blocks/index.ts`
