@@ -755,7 +755,7 @@
 - **Проверка:** `cd plugin && ./gradlew :mcide:test --tests "dev.codingschool.mcide.actions.PlotAssignActionTest.aPlayerWhoIsNotOnlineGetsThePlot"`, затем `./gradlew build`
 - **Коммит:** `Test that a player who is not online gets the plot`
 
-### D10. `plugin/README.md`: плоты в McIde
+### ✅ D10. `plugin/README.md`: плоты в McIde
 - **Исполнитель:** sonnet
 - **Зависит от:** D6
 - **Файлы:** `plugin/README.md`
