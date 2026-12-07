@@ -475,7 +475,7 @@
 - **Проверка:** `npm test`; проверка `web/`
 - **Коммит:** `Colour the Lists category and all its blocks, the counting loop too, #900020`
 
-### H2. Только «создать пустой список», без шестерёнки; «создать список из» убран
+### H2. Только «создать пустой список», без шестерёнки; «создать список из» убран ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** H1
 - **Файлы:** `static/js/constructor/blocks/lists/empty.js` (новый) и пара `.ts`, `static/js/constructor/blocks/lists/builtins.js` и `.ts` (удалить: модуль больше не нужен — тогда и его строку в `blocks/index.*`), `static/js/constructor/blocks/index.js`, `web/src/core/constructor/blocks/index.ts`, все блоки `lists/*` с `lists_create_with` в примерах (`append`, `contains`, `for-each`, `insert`, `item`, `length`, `map`, `remove`, `set` — `grep -rln lists_create_with static/js web/src`) в обоих фронтах, `tests/js/constructor/run.test.js`, `web/tests/core/constructor/run.test.ts`, `docs/manual-test-checklist.md` (4.12), `docs/adding-a-block.md`/`docs/architecture.md`, если там упомянут `lists_create_with`
