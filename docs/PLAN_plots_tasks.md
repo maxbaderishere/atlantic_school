@@ -790,7 +790,7 @@
 - **Ход (2026-12-07, оркестратор):** образ `api` собран (`docker compose build` падает на entitlement `fs.read` у bake — собран `docker build -t coding_school_api-api .`), `mc` пересоздан с jar после D9. API не стартовал: в `alembic_version` стояла `d3e8cdce4f73` — ревизия отменённой первой попытки C2, применённая к базе раньше (контейнер собирался, пока её файл лежал в рабочей папке). Таблица `plots` совпадала с `4a0cfbe547ca` и была пуста → `alembic_version` переставлен на `4a0cfbe547ca`, API поднялся. Core, McIde, Classroom, FAWE включились (у FAWE только ошибка проверки обновлений — GitHub 403). Повтор после `auth` сработал: игрок онлайн `helloisthatracky` получил плот `(1, 0)`, в `audit.log` — `api.connect` и `plot.assign`. Осталось: пункты 2, 3, 5 — в игре и из IDE, с Максимом.
 - **Коммит:** —
 
-## Группа K. Координаты плота от центра
+## ✅ Группа K. Координаты плота от центра
 
 **Решение Максима (2026-12-07):** у плота локальные `(0, 0, 0)` — **центр плота, первый блок над травой**. x и z
 ученика — от −64 до 63 (`x = 0` — мировая `135·gx + 70`); высота сдвинута на 65: мировая `y = локальная + 65`
@@ -1026,7 +1026,7 @@
 - **Проверка:** `cd plugin && ./gradlew :mcide:test --tests "dev.codingschool.mcide.actions.ActionsTest.spawnEntityOnAPlotAnswersInPlotCoordinates"`, затем `./gradlew build`
 - **Коммит:** `Test that spawn_entity on a plot answers in plot coordinates`
 
-### K9. Тест: «весь мир» отвечает мировыми координатами
+### ✅ K9. Тест: «весь мир» отвечает мировыми координатами
 - **Исполнитель:** haiku
 - **Зависит от:** K8 (тот же файл)
 - **Файлы:** `T/actions/ActionsTest.java`
