@@ -424,7 +424,7 @@
 - **Проверка:** `uv run pytest`; `cd web && npm run gen && git status --short web/src/api`
 - **Коммит:** `Send the caller's plot with every command and refuse commands without one`
 
-### C7. `McClient`: постоянное соединение и события плагина
+### ✅ C7. `McClient`: постоянное соединение и события плагина
 - **Исполнитель:** sonnet
 - **Зависит от:** C6 (тот же файл `mc_client.py`)
 - **Файлы:** `app/infrastructure/mc_client.py`, `main.py`, `app/config.py`, `tests/test_mc_client.py`
