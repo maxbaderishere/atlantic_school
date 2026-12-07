@@ -167,6 +167,33 @@
 
 ---
 
+## Группа A-fix. Исправления после аудита A (`docs/audits/plots-A.md`)
+
+Примечание к A1: компонент `record Area` называется `worldName`, а не `world`. Иначе аксессор записи
+`String world()` сталкивается с `Optional<String> world()` из `Workspace`. Конструктор позиционный:
+`new Area("plots", x, z, sx, sz)`, как в заданиях B и D.
+
+### A6. Тест: телепорт игрока переносит в мир рабочей области
+- **Исполнитель:** haiku
+- **Зависит от:** —
+- **Файлы:** `plugin/mcide/src/test/java/dev/codingschool/mcide/actions/ActionsTest.java`
+- **Сделать:** один тест рядом с другими тестами `PlayerTeleportAction`.
+  - **Имя:** `teleportMovesThePlayerIntoTheAreasWorld`
+  - **Подготовка:** `World nether = server.addSimpleWorld("world_nether");` Steve стоит в главном мире `world` (как в соседних тестах телепорта); рабочая область `new Area("world_nether", 100, 0, 128, 128)`.
+  - **Действие:** `run(new PlayerTeleportAction(), call("{\"player\": \"Steve\", \"x\": 5, \"y\": 20, \"z\": 6}", area))`, результат сохранить.
+  - **Ожидание:** мир Steve — `world_nether`; `x` = 105.0, `z` = 6.0 (мировые); в ответе `world` = `"world_nether"`.
+- **Проверка:** `cd plugin && ./gradlew :mcide:test --tests "dev.codingschool.mcide.actions.ActionsTest.teleportMovesThePlayerIntoTheAreasWorld"`, затем `./gradlew build`
+- **Коммит:** `Test that teleporting moves the player into the area's world`
+
+### A7. Перенести длинные строки Javadoc
+- **Исполнитель:** haiku
+- **Зависит от:** A6
+- **Файлы:** `plugin/mcide/src/main/java/dev/codingschool/mcide/workspace/Workspace.java`, `plugin/mcide/src/main/java/dev/codingschool/mcide/actions/player/PlayerTeleportAction.java`
+- **Сделать:** строки Javadoc длиннее 110 символов (`Workspace.java:15`, `PlayerTeleportAction.java:20`) перенести так, чтобы все были не длиннее 100–108, как соседние. Текст не менять, код не трогать.
+- **Готово, когда:** `awk 'length>110' <оба файла>` ничего не выводит.
+- **Проверка:** `cd plugin && ./gradlew build`
+- **Коммит:** `Wrap long Javadoc lines in Workspace and PlayerTeleportAction`
+
 ## Группа B. Плагин Core: модуль, интерфейсы, сетка, мир `plots`, FAWE
 
 Можно параллельно с A. Внутри группы — по порядку (каждое задание опирается на предыдущее), кроме B8: он не

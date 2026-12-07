@@ -1,0 +1,33 @@
+# Аудит: plots, группа A (64ec122..d64a037)
+
+Итог: ✅ можно закрывать
+
+## Прогон
+- `cd plugin && ./gradlew build` — BUILD SUCCESSFUL; тесты (по `build/test-results`): api 4, mcide 192, classroom 53 — все прошли, 0 упало, 0 пропущено. `@Test` в McIde: 187 → 192 (+5: A1–A5 по одному).
+- `uv run pytest` — 395 прошло, 0 упало, 0 пропущено.
+- `npm test` — 833 прошло, 0 упало, 0 пропущено (в рабочем дереве чужие незакоммиченные правки `static/js/constructor/blocks/math/builtins.js`; к группе не относятся).
+- `web/` и API группа не трогала: `npm run gen` не нужен.
+
+## Объём
+- A1 `1173b59`, A2 `fd76600`, A3 `79cf8a5`, A4 `293fdef`, A5 `6f6e265` — по коммиту на задание, в каждом только файлы из «Файлы», сообщения как в плане, `Co-Authored-By:` есть. Статусы ✅ A1–A5 в `docs/PLAN_plots_tasks.md` совпадают с коммитами (служебные `3ffb11d`, `e3459a9`, `ef00bb8`, `1584345`, `d64a037`).
+- В диапазоне ещё `3d126e8` и `1faa172` — задание H2 другого плана (`docs/PLAN_constructor_loops_math_tasks.md`, списки конструктора). К группе A не относятся, здесь не проверялись.
+- `grep -rn "new Area(" plugin` — у всех вызовов первым аргументом мир.
+
+## Проверка по пунктам «на что обратить внимание»
+- **Решение 3** (`PlayerTeleportAction.java:33-48`): `checkWorld` не вызывается. Мир назначения — мир рабочей области (`Bukkit.getWorld`, если такого нет — `WORLD_NOT_FOUND` с тем же текстом, что в `Call.world()`), без мира у рабочей области — мир игрока. `Heights.check` проверяет по миру назначения, в ответе `world` — `destination.getWorld()`. Javadoc обновлён. Сделано по плану. Теста на перенос из другого мира нет (план его не просил), см. nit 1.
+- **Отступление A1, `Area.worldName`**: по-другому было нельзя. У компонента record `world` был бы метод доступа `String world()`, а он конфликтует с `Optional<String> world()` из `Workspace`, и код не скомпилируется. Позиционный конструктор `new Area(world, ...)` остался таким, каким его ждут задания B и D (`PLAN_plots_tasks.md:431`). В тексте A1 (`PLAN_plots_tasks.md:93`) всё ещё написано `record Area(String world, ...)`, см. nit 2.
+- **Ещё одно отступление A1, без последствий:** в `ActionsTest` (тест частиц в мире `"recording"`) написано `new Area("recording", 100, 0, 128, 128)`, а механическая замена дала бы `new Area("world", ...)`. Иначе запрос с `"world": "recording"` теперь получал бы `out_of_workspace`. Тест проверяет то же, что и раньше, так что правка верная.
+
+## Смысл
+- `Call.world()` / `Call.checkWorld()` (`Call.java:52-85`) написаны по пунктам 4–5 задания. Тексты ошибок те же, что в плане. Для `WholeWorld` поведение прежнее: нет аргумента → `getWorlds().get(0)`, текст `world_not_found` не изменился.
+- `checkWorld` в `EntityTeleportAction:25` и `EntityMoveToAction:38` вызывается до `Heights.check`, как требует план.
+- Инспектор (`InspectorListener.java:84-85`): `inside` = `contains && (world() пуст || совпадает)`.
+- Новые тесты проверяют поведение, а не реализацию. Без A1 тесты A2/A4 упали бы: блок был бы поставлен в `world_nether`, свинья была бы телепортирована. Без правки инспектора тест A5 упал бы: у строки не было бы «(вне твоего плота)». A3 проверяет, что блок оказался в мире плота, а в главный мир ничего не попало. `skip`, `@Disabled` и ослабленных проверок нет. `Assumptions.assumeTrue` в `InspectorTest:180` и `BlockMarksTest:220` были и раньше.
+- Протокол (имена действий, аргументы, коды и тексты существующих ошибок) не изменился. API, pylib и фронт группа не трогала.
+
+## Находки
+| # | Уровень | Задание | Где | Что не так | Как проверить | Предлагаемое задание для исправления |
+|---|---|---|---|---|---|---|
+| 1 | nit | A1 | `plugin/mcide/src/test/java/dev/codingschool/mcide/actions/ActionsTest.java` (рядом с `teleportUsesTheWorkspaceCoordinates`) | Решение 3 ничем не закреплено: нет теста, что `player.teleport` с `Area` мира `X` переносит игрока, который стоит в другом мире, в мир `X` и возвращает `world` = `X`. Если по ошибке вернуть `checkWorld` или `player.getWorld()`, все тесты останутся зелёными. | `grep -n "PlayerTeleportAction" plugin/mcide/src/test -r`: все тесты телепорта ставят игрока в мир `"world"` и дают `Area("world", ...)` или `WholeWorld`. | haiku, `ActionsTest.java`: тест `teleportMovesThePlayerIntoTheAreasWorld`: `World nether = server.addSimpleWorld("world_nether")`; Steve в `world` (0, 10, 0); `run(new PlayerTeleportAction(), call("{\"player\": \"Steve\", \"x\": 5, \"y\": 20, \"z\": 6}", new Area("world_nether", 100, 0, 128, 128)))`; ожидать `nether == steve.getWorld()`, `105.0 == x`, `"world_nether"` в `result.get("world")`. |
+| 2 | nit | A1 | `docs/PLAN_plots_tasks.md:93` | В тексте задания `record Area(String world, ...)`, а в коде `worldName`, причина в плане не записана. Кто будет читать B и D, может подумать, что `area.world()` возвращает `String`. | `grep -n "worldName" plugin/mcide/src/main/java/dev/codingschool/mcide/workspace/Area.java docs/PLAN_plots_tasks.md` | opus (оркестратор), `docs/PLAN_plots_tasks.md`: дописать в A1, что компонент называется `worldName`, потому что `world()` занят методом `Optional<String>` из `Workspace`. |
+| 3 | nit | A1 | `workspace/Workspace.java:15` (117 символов), `actions/player/PlayerTeleportAction.java:20` (116) | Javadoc-строки заметно длиннее соседних (обычно до ~100–108): при правке не перенесли строки. Форматтера в сборке нет, на работу это не влияет. | `awk 'length>110' plugin/mcide/src/main/java/dev/codingschool/mcide/workspace/Workspace.java plugin/mcide/src/main/java/dev/codingschool/mcide/actions/player/PlayerTeleportAction.java` | haiku, эти два файла: перенести строки Javadoc, текст не менять. Можно сделать попутно с ближайшим заданием, которое трогает эти файлы. |
