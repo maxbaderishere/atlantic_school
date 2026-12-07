@@ -172,7 +172,7 @@
 
 ## Группа C. Математика
 
-### C1. Пять блоков операторов вместо `math_arithmetic`
+### C1. Пять блоков операторов вместо `math_arithmetic` ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** B1 (те же `programs.test.*`, `run.test.*`)
 - **Файлы:** `static/js/constructor/blocks/math/add.js`, `subtract.js`, `multiply.js`, `divide.js`, `power.js` (новые) и пары `web/src/core/constructor/blocks/math/*.ts`, `static/js/constructor/blocks/math/builtins.js`, `web/src/core/constructor/blocks/math/builtins.ts`, `static/js/constructor/blocks/math/int-divide.js`, `web/src/core/constructor/blocks/math/int-divide.ts`, `static/js/constructor/blocks/other/message.js`, `web/src/core/constructor/blocks/other/message.ts`, `static/js/constructor/blocks/player/where-am-i.js`, `web/src/core/constructor/blocks/player/where-am-i.ts`, `static/js/constructor/blocks/world/place.js`, `web/src/core/constructor/blocks/world/place.ts`, `static/js/constructor/blocks/index.js`, `web/src/core/constructor/blocks/index.ts`, `tests/js/constructor/programs.test.js`, `web/tests/core/constructor/programs.test.ts`, `tests/js/constructor/run.test.js`, `web/tests/core/constructor/run.test.ts`
