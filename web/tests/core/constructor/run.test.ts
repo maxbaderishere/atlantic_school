@@ -762,6 +762,39 @@ describe.skipIf(SKIP)("programs from blocks send the right commands", () => {
       ["5", "3.0", "-2"],
     );
   });
+
+  test("repeat until: the loop stops once the condition is true", () => {
+    const { requests, error } = runBlocks([
+      setVariable("счёт", shadowNumber(0)),
+      {
+        type: "mc_repeat_until",
+        inputs: {
+          BOOL: plug({
+            type: "logic_compare",
+            fields: { OP: "EQ" },
+            inputs: { A: variable("счёт"), B: shadowNumber(3) },
+          }),
+          DO: plug({
+            type: "mc_message",
+            inputs: { TEXT: variable("счёт") },
+            next: {
+              block: {
+                type: "math_change",
+                fields: { VAR: { name: "счёт" } },
+                inputs: { DELTA: shadowNumber(1) },
+              },
+            },
+          }),
+        },
+      },
+    ]);
+
+    assert.equal(error, null);
+    assert.deepEqual(
+      requests.map((request) => request.args.text),
+      ["0", "1", "2"],
+    );
+  });
 });
 
 describe.skipIf(SKIP)("errors are explained and point at their block", () => {
