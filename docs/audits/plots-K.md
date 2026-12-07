@@ -1,0 +1,33 @@
+# Аудит: plots, группа K (b2368a5..e642f69)
+
+Итог: ❌ есть important (одна находка: устаревший текст ручной проверки D11; код группы K в порядке)
+
+## Прогон
+- `cd plugin && ./gradlew build`: BUILD SUCCESSFUL. По отчётам JUnit: api 7, core 24, mcide 227, classroom 53 — все прошли, 0 упало, 0 пропущено.
+- `uv run pytest`: 417 прошло, 0 упало, 0 пропущено. В рабочей папке лежали незакоммиченные правки пользователя (`app/db/session.py`, `pylib/atlantic_school/world/entities.py`), в аудит они не входят.
+- `npm test`: 833 прошло, 0 упало, 0 пропущено.
+- `cd web && npm run typecheck`: без ошибок. `npm run lint`: без ошибок. `npm run format:check`: все файлы по Prettier. `npm test`: 859 прошло. `npm run build`: собрано.
+- `cd web && npm run gen`: в `web/src/api/*` нет diff, сгенерированное совпадает с бэкендом.
+- Все команды из «Готово, когда» K1–K14 (`grep` на `new PlotBounds(`, `Heights.check(`, `Math.floor(y)`, `Height is not shifted`, `shadowNumber(6x|70|80)`, `python:` с высотами, `0, 64, 0` / `y} + 64`, `−64 до 319`, высоты и `nether` в `command_examples.json`, README) дают ожидаемый результат. Снапшоты `tests/js` не менялись. В diff нет новых `@Disabled`, `.only`, `skip`, `ts-ignore`, `any`.
+
+## Механика
+- 14 заданий: у каждого свой коммит, плюс коммит статуса. В каждом коммите только файлы из «Файлов» его задания. Сообщения на английском, у всех есть `Co-Authored-By:` (про K5 с трейлером Opus оркестратор уже знает).
+- Пары `.js` ↔ `.ts` (K10, K11, K12): входы `Y`/`Y1`/`Y2` и строки `python` во всех 19 парах блоков совпадают (проверено скриптом). Тексты `errors` и `mc-docs` совпадают символ в символ, с U+2212.
+- Статусы в файле заданий: K1–K14 и группа K стоят ✅ и сходятся с коммитами.
+
+## Смысл
+- K1–K4: код совпадает с заданием дословно. `Workspace.toWorld/toLocal` сдвигают `y` для обоих типов (`BlockPos`, `Vec3`), `contains` и тексты `out_of_workspace` прежние. `Heights.check` проверяет мировую `y`, а пределы в тексте называет в координатах рабочей области. У `WholeWorld` текст прежний, это проверяет тест. В `PlayerTeleportAction` проверка идёт по `target.y()`, ответ остался локальным. Тест `teleportOnAShiftedAreaChecksTheWorldsHeight` ловит прежнюю ошибку: при `y 255` старый код пропустил бы проверку.
+- Я поискал в `plugin/mcide/src/main` места, где мировая `y` попадает в ответ без `toLocal`. Таких нет. `Results.block/exact`, `PlayerPositionAction` (`block_*`) и `InspectorListener` переводят через рабочую область. Координаты в метаданных `EntityMoveTo/EntityStatus` остаются мировыми с обеих сторон, это согласовано. Других пользователей `originX/originZ` у `Area` вне `workspace/` нет. Classroom `PlotBounds` не использует.
+- API, pylib и фронт не хардкодят высоты мира (`grep 319|320|-64` пусто), значит API не отсечёт `y −129..254` на плоту раньше плагина.
+- **Отступление K3 (`ActionsTest.setUp`: `WorldMock(GRASS_BLOCK, -64, 320, 4)` вместо `addSimpleWorld`) обосновано.** В MockBukkit 4.45.1 `addSimpleWorld` даёт `new WorldMock()` с высотой 0..127 (`WorldMock.java:300-309`). На ней `world.getBlockAt(64, 319, 64)` из теста K3 бросает `ArrayIndexOutOfBoundsException` (`createBlock`, `y >= maxHeight`), так что посылка задания «мир от −64 до 319» была неверна. Новый мир совпадает с настоящим верхним миром Paper. Старые тесты от этого не ослабли: `teleportStaysWithinTheWorldsHeight` (`-65`, `320`) теперь проверяет ровно границы мира, раньше значения были далеко за ними. Остальные проверки `OUT_OF_WORLD` берут `9999` / `100000`. Меняется только земля: бедрок на −64, трава −63..4 вместо бедрока на 0 и травы 1..4. Все 227 тестов McIde проходят. Можно было бы вместо этого добавить отдельный высокий мир только в два новых теста и не трогать `setUp`, но и текущее решение корректно.
+- K4: новые числа в `WorkspaceTest` / `InspectorTest` — решение Максима, названное в K4. Я пересчитал их вручную: лобби `(5, 64, 5)` при центре `(205, 65, 70)` даёт `x −200 y −1 z −65`. Остальные изменения в старых тестах — только пятый аргумент `PlotBounds` (K1).
+- K13: сдвиг +60, `entity_nearby` 64 → 0, пример `nether` удалён, `openapi.json` перегенерирован. `schema.ts` не изменился, и это верно: примеры в типы не попадают.
+- K14: README не противоречит коду. Пример запроса без `plot` в «Протоколе» (`"y": -61`) оставлен, как требует задание.
+
+## Находки
+| # | Уровень | Задание | Где | Что не так | Как проверить | Предлагаемое задание для исправления |
+|---|---|---|---|---|---|---|
+| 1 | important | K (группа), D11 | `docs/PLAN_plots_tasks.md:785-786` (D11, п. 2–3) | D11 идёт после K, но в её тексте старые координаты от угла без сдвига высоты. «`mc.place(0, 65, 0)` — камень в углу плота (x 141, z 6)» после K ставит камень в центр, на мировую `y` 130. «`mc.get_block(0, 64, 0)` → `grass_block`» теперь читает воздух на `y` 129. «`mc.place(-1, 65, 0)` → `out_of_workspace`» теперь проходит (`x −1` внутри плота). Инспектор «по углу — `x 0 y 64 z 0`» теперь покажет `x −64 y −1 z −64`. Если проверять по этому тексту, выйдут ложные «баги». | Прочитать D11 и сравнить с `Area.of` (`Area.java:41-44`) и тестами `WorkspaceTest.aPlotCountsFromItsCentreAboveTheGrass`, `InspectorTest.theCentreOfThePlotIsZero`. | opus, `docs/PLAN_plots_tasks.md` (D11): п. 2 — `mc.place(0, 0, 0, "stone")` → камень в центре (F3 x 205, y 65, z 70); `mc.get_block(0, -1, 0)` → `grass_block`; `mc.place(-64, 0, -64, …)` проходит (угол, F3 x 141, z 6); `mc.place(-65, 0, 0, …)` и `mc.place(64, 0, 0, …)` → `out_of_workspace`; `mc.place(0, 255, 0, …)` → `out_of_world` с «from -129 to 254»; `world="world"` → `out_of_workspace`. П. 3 — центр `x 0 y 0 z 0`, трава под ним `y -1`, угол `x -64 y -1 z -64`. |
+| 2 | nit | K1 | `plugin/core/src/test/java/dev/codingschool/core/plots/PlotGridTest.java:29-30` | Нет пробела после запятой: `65),PlotGrid.bounds(`. | `git show d8f36c7 -- plugin/core/src/test` | haiku, тот же файл: добавить пробелы (можно сделать вместе с ближайшей правкой). |
+| 3 | nit | K6 | `plugin/mcide/src/test/java/dev/codingschool/mcide/actions/ActionsTest.java:36` | Импорт `dev.codingschool.api.plots.PlotBounds` вставлен между импортами `dev.codingschool.mcide.*`, порядок не алфавитный. | `sed -n 30,40p` этого файла | haiku, тот же файл: перенести импорт к остальным `dev.codingschool.api.*` (вместе с ближайшей правкой). |
+| 4 | nit | K1/K2 | `PlotBounds.originX/originZ` и `Area.originX/originZ` | Имя одно, смысл разный: у `PlotBounds` это северо-западный угол, у `Area` после K4 это центр (локальный 0). Так задумано в плане, Javadoc у обоих верный, но читать путано. | Сравнить `@param` в `PlotBounds.java:8-9` и `Area.java:11-17`. | По желанию, opus: в группе E/F, когда будут трогать `PlotBounds`, переименовать в `minX/minZ` (меняет API `plugin/api`, отдельное задание). |

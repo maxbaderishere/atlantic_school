@@ -782,8 +782,8 @@
 - **Файлы:** — (только отчёт; найденное — новые задания)
 - **Сделать:** `cd plugin && ./gradlew build`, `docker compose up -d --build api` (API с группой C, применит миграцию `plots`), `docker compose restart mc`. В логе mc: Core, McIde, Classroom включились; McIde не пишет `No Plots service`. Через `uv run python -m app.cli create-user` — новый ученик с ником, которого ещё нет на сервере (или `docker compose exec api ...`).
   1. Ученик заходит → в логе api `plot.assign`, в `plugins/McIde/audit.log` запись `plot.assign`; игрок остаётся в лобби (не переносится). `/execute in minecraft:plots run tp @s 205 66 70` — середина его плота `(1, 0)`.
-  2. Из IDE ученика: `mc.place(0, 65, 0, "stone")` — камень в углу плота (по F3 x 141, z 6); `mc.get_block(0, 64, 0)` → `grass_block`; `mc.place(-1, 65, 0, "stone")`, `mc.place(128, 65, 0, "stone")` — ошибка `out_of_workspace` (бордюр/дорога/соседний плот); `mc.place(0, 65, 0, "stone", world="world")` — `out_of_workspace` (лобби).
-  3. Инспектор: ПКМ пустой рукой по углу плота — `plots: grass_block  x 0  y 64  z 0`; по бордюру — серым «вне твоего плота»; в лобби — тоже «вне твоего плота». Игрок без учётной записи (другой ник) — мировые координаты, плота не получает, остаётся в лобби.
+  2. Из IDE ученика (координаты от центра плота, после K): `mc.place(0, 0, 0, "stone")` — камень в центре плота (по F3 x 205, y 65, z 70); `mc.get_block(0, -1, 0)` → `grass_block`; `mc.place(-64, 0, -64, "stone")` — проходит (угол, F3 x 141, z 6); `mc.place(-65, 0, 0, "stone")`, `mc.place(64, 0, 0, "stone")` — `out_of_workspace` (бордюр/дорога); `mc.place(0, 255, 0, "stone")` — `out_of_world` «from -129 to 254»; `mc.place(0, 0, 0, "stone", world="world")` — `out_of_workspace` (лобби).
+  3. Инспектор: ПКМ пустой рукой по траве в центре плота — `plots: grass_block  x 0  y -1  z 0`; по углу — `x -64  y -1  z -64`; по бордюру — серым «вне твоего плота»; в лобби — тоже «вне твоего плота». Игрок без учётной записи (другой ник) — мировые координаты, плота не получает, остаётся в лобби.
   4. `docker compose restart api` при игроке онлайн → после переподключения в логе api снова `plot.assign` (повтор после `auth`).
   5. Ученик без захода на сервер (третий пользователь) запускает код → «зайди на сервер, чтобы получить плот» (`no_plot`).
 - **Готово, когда:** всё совпало; иначе — задания на исправление. Итог записать в это задание (как в B7).
@@ -1184,4 +1184,5 @@
 - Незер и Энд (решение 7): отключить на сервере (`ALLOW_NETHER=false` у `mc` в `docker-compose.yml`, Энд — `allow-end: false` в `bukkit.yml`; данные `mc/` — только с разрешения Максима), примеры с `world_nether` в docstring `BaseWorldArg.world` и `mc-docs` заменить; тесты плагина с `world_nether` — просто второй мир, их не трогать;
 - `mc-docs` (строка ~162): «world: без него — основной мир» устарело после C4 — «без него — мир твоего плота»;
 - раздел «Контракт», п. 1 и заглушка G (`/plot home`: «угол, y 65») — после K это центр плота, `y 0`;
+- хвосты аудита K (`docs/audits/plots-K.md`, находки 2–4): пробел после запятой в `PlotGridTest` (`65),PlotGrid`), порядок импорта `PlotBounds` в `ActionsTest`; по желанию — `PlotBounds.originX/originZ` → `minX/minZ` (у `Area` origin — центр);
 - готовые файлы → `docs/plans/done/`.
