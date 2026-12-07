@@ -463,7 +463,7 @@
 
 Правило 2: оба фронта. Python существующих программ (снапшот `programs.test.js.snapshot`) не меняется, если в них нет списков.
 
-### H1. Цвет #900020 у категории «Списки» и всех её блоков, включая цикл со счётчиком
+### H1. Цвет #900020 у категории «Списки» и всех её блоков, включая цикл со счётчиком ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** G3
 - **Файлы:** `static/js/constructor/categories.js`, `web/src/core/constructor/categories.ts`, `static/js/constructor/registry.js`, `web/src/core/constructor/registry.ts` (если нужно для встроенных блоков), `static/js/constructor/blocks/loops/builtins.js` и `.ts` (где `controls_for`), `tests/js/constructor/contract.test.js` и пара
