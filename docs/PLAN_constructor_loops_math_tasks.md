@@ -304,7 +304,7 @@
 - **Проверка:** `npm test`; проверка `web/`
 - **Коммит:** `Add a for each item of a list loop block`
 
-### D5. Сценарий: «для каждого» проходит список по порядку
+### D5. Сценарий: «для каждого» проходит список по порядку ✅
 - **Исполнитель:** haiku
 - **Зависит от:** D4
 - **Файлы:** `tests/js/constructor/run.test.js`, `web/tests/core/constructor/run.test.ts`
