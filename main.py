@@ -28,6 +28,7 @@ from app.routers.web_router import web_router
 from app.schemas.errors import ERROR_RESPONSES
 from app.services.dispatcher import CommandDispatcher
 from app.services.player import PlayerService
+from app.services.plot_assignment import PlotAssignment
 from app.services.world import WorldService
 
 QUEUE_ENTRY_TTL_FACTOR = 2
@@ -74,6 +75,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
             "world": WorldService(plugin),
             "player": PlayerService(plugin),
         })
+    plugin.set_event_handler(PlotAssignment(app.state.sessionmaker, plugin).handle)
     reconnect = asyncio.create_task(plugin.keep_connected(settings.plugin_reconnect_seconds))
     yield
     reconnect.cancel()
