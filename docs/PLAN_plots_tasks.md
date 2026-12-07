@@ -154,7 +154,7 @@
 - **Проверка:** `cd plugin && ./gradlew :mcide:test --tests "dev.codingschool.mcide.actions.EntityActionsTest.teleportOfAnEntityInAnotherWorldIsOutOfWorkspace"`, затем `./gradlew build`
 - **Коммит:** `Test that an entity in another world than the area cannot be teleported`
 
-### A5. Инспектор: блок в другом мире — «вне твоего плота»
+### ✅ A5. Инспектор: блок в другом мире — «вне твоего плота»
 - **Исполнитель:** sonnet
 - **Зависит от:** A1
 - **Файлы:** `plugin/mcide/src/main/java/dev/codingschool/mcide/inspect/InspectorListener.java`, `plugin/mcide/src/test/java/dev/codingschool/mcide/inspect/InspectorTest.java`
