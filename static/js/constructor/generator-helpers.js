@@ -25,6 +25,8 @@
  *   statement input; for every loop block: the other scripts run at the start of each pass.
  * @property {(module: string) => void} addImport A module of the standard library the block's
  *   code uses: `addImport("math")` puts `import math` at the top.
+ * @property {() => void} lists Imports the list functions of atlantic_school._lists that the list
+ *   blocks' code calls (LIST_HELPERS).
  * @property {() => string | [string, number]} builtin Blockly's own generator of this block:
  *   for a built-in block that only changes some cases.
  */
@@ -34,6 +36,16 @@
  * would spin the worker while the condition waits on a variable another script changes.
  */
 export const WAIT_UNTIL_CHECK = 0.05;
+
+/** Functions of atlantic_school._lists: students' variables never take these names. */
+export const LIST_HELPERS = [
+  "list_append",
+  "list_insert",
+  "list_item",
+  "list_remove",
+  "list_remove_value",
+  "list_set",
+];
 
 /**
  * A Python string literal in double quotes, or in single quotes when the text has double ones
@@ -76,6 +88,9 @@ export function createHelpers(generator, Order) {
       generator.addLoopTrap(generator.statementToCode(block, name), block) || generator.PASS,
     addImport: (module) => {
       generator.definitions_[`import_${module}`] = `import ${module}`;
+    },
+    lists: () => {
+      generator.definitions_.import_mc_lists = `from atlantic_school._lists import ${LIST_HELPERS.join(", ")}`;
     },
   });
 }

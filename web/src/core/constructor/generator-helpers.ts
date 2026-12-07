@@ -45,6 +45,11 @@ export interface Helpers {
    */
   addImport: (module: string) => void;
   /**
+   * Imports the list functions of atlantic_school._lists that the list blocks' code calls
+   * (LIST_HELPERS).
+   */
+  lists: () => void;
+  /**
    * Blockly's own generator of this block:
    * for a built-in block that only changes some cases.
    */
@@ -56,6 +61,16 @@ export interface Helpers {
  * would spin the worker while the condition waits on a variable another script changes.
  */
 export const WAIT_UNTIL_CHECK = 0.05;
+
+/** Functions of atlantic_school._lists: students' variables never take these names. */
+export const LIST_HELPERS = [
+  "list_append",
+  "list_insert",
+  "list_item",
+  "list_remove",
+  "list_remove_value",
+  "list_set",
+] as const;
 
 /**
  * A Python string literal in double quotes, or in single quotes when the text has double ones
@@ -100,6 +115,10 @@ export function createHelpers(
       // `definitions_` is protected in Blockly's typings.
       const internals = generator as unknown as { definitions_: Record<string, string> };
       internals.definitions_[`import_${module}`] = `import ${module}`;
+    },
+    lists: () => {
+      const internals = generator as unknown as { definitions_: Record<string, string> };
+      internals.definitions_.import_mc_lists = `from atlantic_school._lists import ${LIST_HELPERS.join(", ")}`;
     },
   });
 }

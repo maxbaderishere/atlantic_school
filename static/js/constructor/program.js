@@ -21,6 +21,7 @@
 //
 //     run_scripts([script, script2])
 //
+// The list blocks also import atlantic_school._lists (g.lists()), only in programs that use them.
 // Each script is a generator function; atlantic_school._scripts steps them in turn, one yield at a time.
 // Variables are global, shared by all scripts like Scratch's variables "for all sprites".
 // The generator is tuned once (configureGenerator):
@@ -28,7 +29,7 @@
 //   - variable names keep their letters: Blockly would turn "счёт" into "_D1_81_D1_87...";
 //   - no "x = None" line per variable at the top.
 
-import { pythonQuote } from "./generator-helpers.js";
+import { LIST_HELPERS, pythonQuote } from "./generator-helpers.js";
 
 /** Blockly's generator keeps the variable declarations under this key of `definitions_`. */
 const VARIABLE_DEFINITIONS = "variables";
@@ -36,7 +37,7 @@ const VARIABLE_DEFINITIONS = "variables";
 const INDENT = "    ";
 
 /** Names the program uses besides `mc`'s functions: students' variables never take them. */
-const RUNTIME_NAMES = ["pause", "run_scripts", "walk_to", "mc", "atlantic_school"];
+const RUNTIME_NAMES = ["pause", "run_scripts", "walk_to", "mc", "atlantic_school", ...LIST_HELPERS];
 /** The worker's prelude imports only `mc`: block generators call its names bare, so import them. */
 const RUNTIME_IMPORT = "from atlantic_school import *\nfrom atlantic_school._scripts import pause, run_scripts, walk_to";
 const SCRIPT_NAME = "script";
