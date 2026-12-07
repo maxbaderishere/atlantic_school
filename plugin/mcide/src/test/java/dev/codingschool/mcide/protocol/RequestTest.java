@@ -5,6 +5,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import dev.codingschool.api.plots.PlotCell;
 import org.junit.jupiter.api.Test;
 
 class RequestTest {
@@ -44,6 +45,39 @@ class RequestTest {
                 () -> Request.parse("{\"id\": 5, \"action\": \"world.place\", \"owner\": 42}"));
 
         assertEquals(5L, error.id());
+    }
+
+    @Test
+    void parsesThePlot() throws Request.Malformed {
+        Request request = Request.parse(
+                "{\"id\": 4, \"action\": \"world.place\", \"owner\": \"42\","
+                        + " \"plot\": {\"world\": \"plots\", \"gx\": 1, \"gz\": -2}}");
+
+        assertEquals(new PlotCell("plots", 1, -2), request.plot());
+    }
+
+    @Test
+    void aRequestWithoutAPlotHasNone() throws Request.Malformed {
+        assertNull(Request.parse("{\"id\": 1, \"action\": \"auth\"}").plot());
+        assertNull(Request.parse("{\"id\": 2, \"action\": \"world.place\", \"plot\": null}").plot());
+    }
+
+    @Test
+    void refusesABadPlotAndKeepsTheId() {
+        String[] bad = {
+            "5",
+            "{\"gx\": 1, \"gz\": 0}",
+            "{\"world\": \" \", \"gx\": 1, \"gz\": 0}",
+            "{\"world\": \"plots\", \"gx\": 1.5, \"gz\": 0}",
+            "{\"world\": \"plots\", \"gx\": \"1\", \"gz\": 0}",
+            "{\"world\": \"plots\", \"gx\": 1}",
+        };
+        for (String plot : bad) {
+            Request.Malformed error = assertThrows(Request.Malformed.class,
+                    () -> Request.parse("{\"id\": 7, \"action\": \"world.place\", \"plot\": " + plot + "}"), plot);
+
+            assertEquals(7L, error.id(), plot);
+        }
     }
 
     @Test

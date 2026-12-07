@@ -4,10 +4,12 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonParser;
+import dev.codingschool.api.plots.PlotCell;
 
 /**
  * A request from the API:
- * {@code {"id": 1, "action": "world.get_block", "args": {...}, "owner": "42", "player": "Steve"}}.
+ * {@code {"id": 1, "action": "world.get_block", "args": {...}, "owner": "42", "player": "Steve",
+ * "plot": {"world": "plots", "gx": 1, "gz": 0}}}.
  *
  * @param id     number the response must echo
  * @param action action name
@@ -16,8 +18,10 @@ import com.google.gson.JsonParser;
  *               {@link #API_OWNER} if the request has none
  * @param player Minecraft nick of that user, whose code the blocks it places belong to;
  *               {@code null} if the request has none (requests of the API itself)
+ * @param plot   cell of the plot the request works in; {@code null} if the request has none
+ *               (requests of the API itself, tests), then it works in the whole world
  */
-public record Request(long id, String action, JsonObject args, String owner, String player) {
+public record Request(long id, String action, JsonObject args, String owner, String player, PlotCell plot) {
 
     /** Owner of requests sent by the API on its own behalf, without a user. */
     public static final String API_OWNER = "api";
@@ -85,6 +89,36 @@ public record Request(long id, String action, JsonObject args, String owner, Str
         } else {
             throw new Malformed(requestId, "'player' must be a non-empty string");
         }
-        return new Request(requestId, action.getAsString(), args.getAsJsonObject(), requestOwner, requestPlayer);
+        return new Request(requestId, action.getAsString(), args.getAsJsonObject(), requestOwner, requestPlayer,
+                plot(json.get("plot"), requestId));
+    }
+
+    private static PlotCell plot(JsonElement element, long requestId) throws Malformed {
+        if (element == null || element.isJsonNull()) {
+            return null;
+        }
+        Malformed bad = new Malformed(requestId,
+                "'plot' must be an object with a world name and integer gx and gz");
+        if (!element.isJsonObject()) {
+            throw bad;
+        }
+        JsonObject plot = element.getAsJsonObject();
+        JsonElement world = plot.get("world");
+        if (world == null || !world.isJsonPrimitive() || !world.getAsJsonPrimitive().isString()
+                || world.getAsString().isBlank()) {
+            throw bad;
+        }
+        return new PlotCell(world.getAsString(), cellCoordinate(plot.get("gx"), bad), cellCoordinate(plot.get("gz"), bad));
+    }
+
+    private static int cellCoordinate(JsonElement element, Malformed bad) throws Malformed {
+        if (element == null || !element.isJsonPrimitive() || !element.getAsJsonPrimitive().isNumber()) {
+            throw bad;
+        }
+        double value = element.getAsDouble();
+        if (value != Math.rint(value) || value < Integer.MIN_VALUE || value > Integer.MAX_VALUE) {
+            throw bad;
+        }
+        return (int) value;
     }
 }
