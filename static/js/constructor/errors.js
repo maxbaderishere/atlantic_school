@@ -181,8 +181,8 @@ export const EXPLANATIONS = Object.freeze([
     id: "out_of_world",
     when: byCode("out_of_world"),
     text: {
-      ru: "Слишком высоко или слишком низко: здесь y можно от −64 до 319.",
-      "pt-br": "Alto ou baixo demais: aqui o y pode ir de −64 a 319.",
+      ru: "Слишком высоко или слишком низко: на плоту y можно от −129 до 254, а 0 — сразу над травой.",
+      "pt-br": "Alto ou baixo demais: no terreno o y pode ir de −129 a 254, e 0 fica logo acima da grama.",
     },
   },
   {

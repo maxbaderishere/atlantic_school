@@ -31,7 +31,7 @@ test("the argument is named as the block's docs name it, in the student's langua
 
 test("a server code wins over the exception type", () => {
   assert.match(explainError(details({ code: "queue_full" }), "ru"), /ждать/);
-  assert.match(explainError(details({ code: "out_of_world" }), "pt-br"), /−64 a 319/);
+  assert.match(explainError(details({ code: "out_of_world" }), "pt-br"), /−129 a 254/);
 });
 
 test("entity errors have their own explanations, one per reason a walk fails", () => {
