@@ -1108,7 +1108,7 @@
 - **Проверка:** `uv run pytest`; `npm test`; `cd web && npm run typecheck && npm run lint && npm run format:check && npm test && npm run build`
 - **Коммит:** `Use plot heights in the examples of the IDE hints`
 
-### K13. `command_examples.json` — высоты плота
+### ✅ K13. `command_examples.json` — высоты плота
 - **Исполнитель:** sonnet
 - **Зависит от:** —
 - **Файлы:** `app/schemas/command_examples.json`, `web/src/api/openapi.json`, `web/src/api/schema.ts`
