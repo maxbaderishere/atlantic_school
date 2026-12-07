@@ -862,6 +862,26 @@ describe.skipIf(SKIP)("errors are explained and point at their block", () => {
     assert.equal(result.blockId, "tp");
     assert.equal(result.message, "Делить на ноль нельзя. Проверь, что делитель не равен 0.");
   });
+
+  test("item number 0: lists count from 1, explained at the block", () => {
+    const list = plug({
+      type: "lists_create_with",
+      extraState: { itemCount: 3 },
+      inputs: { ADD0: shadowNumber(1), ADD1: shadowNumber(2), ADD2: shadowNumber(3) },
+    });
+    const result = runBlocks([
+      {
+        type: "mc_message",
+        id: "say",
+        inputs: { TEXT: plug({ type: "mc_list_item", inputs: { LIST: list, INDEX: shadowNumber(0) } }) },
+      },
+    ]);
+
+    assert.equal(result.error!.type, "IndexError");
+    assert.equal(result.blockId, "say");
+    assert.equal(result.message, "В списке нет элемента с таким номером. Номера идут от 1 до длины списка.");
+    assert.deepEqual(result.requests, []);
+  });
 });
 
 describe.skipIf(SKIP)('several "when run" scripts run side by side', () => {
