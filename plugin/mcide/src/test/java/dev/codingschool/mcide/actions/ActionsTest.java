@@ -347,6 +347,21 @@ class ActionsTest {
     }
 
     @Test
+    void teleportMovesThePlayerIntoTheAreasWorld() throws ActionException {
+        World nether = server.addSimpleWorld("world_nether");
+        PlayerMock steve = server.addPlayer("Steve");
+        steve.teleport(new Location(world, 0, 10, 0));
+
+        JsonObject result = run(new PlayerTeleportAction(),
+                call("{\"player\": \"Steve\", \"x\": 5, \"y\": 20, \"z\": 6}", new Area("world_nether", 100, 0, 128, 128)));
+
+        assertEquals(nether, steve.getWorld());
+        assertEquals(105.0, steve.getLocation().getX());
+        assertEquals(6.0, steve.getLocation().getZ());
+        assertEquals("world_nether", result.get("world").getAsString());
+    }
+
+    @Test
     void teleportStaysWithinTheWorldsHeight() {
         PlayerMock steve = server.addPlayer("Steve");
         steve.teleport(new Location(world, 0, 10, 0));
