@@ -1,6 +1,7 @@
 // The Blockly workspace of the page: where the student builds the program.
 
 import { BLOCKLY_URL } from "../config.js";
+import { RENDERER_NAME, registerRenderer } from "./renderer.js";
 
 /** A new program: one "when run", for the student to stack blocks under. */
 export const STARTER = { blocks: { languageVersion: 0, blocks: [{ type: "mc_when_run", x: 40, y: 40 }] } };
@@ -15,11 +16,12 @@ export const STARTER = { blocks: { languageVersion: 0, blocks: [{ type: "mc_when
  * @returns {any} The workspace.
  */
 export function createWorkspace(Blockly, container, { toolbox, state = STARTER }) {
+  registerRenderer(Blockly);
   const workspace = Blockly.inject(container, {
     toolbox,
     // Blockly's sprites and sounds from the same CDN: under COEP they need CORP headers
     media: `${BLOCKLY_URL}media/`,
-    renderer: "zelos",
+    renderer: RENDERER_NAME,
     trashcan: true,
     zoom: { controls: true, wheel: true, startScale: 0.9 },
     grid: { spacing: 24, length: 3, colour: "#d8d8d8", snap: true },
