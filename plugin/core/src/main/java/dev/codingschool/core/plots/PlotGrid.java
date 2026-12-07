@@ -8,7 +8,8 @@ import java.util.Optional;
 /**
  * Geometry of the plot grid in the {@code plots} world. Pure arithmetic, no Bukkit.
  *
- * <p>Along each axis the grid repeats every {@link #STEP} blocks: a road, a border, the plot itself, a border.
+ * <p>Along each axis the grid repeats every {@link #STEP} blocks: a road, a border, the plot itself,
+ * a border.
  * The constants must not change once plots are handed out: buildings would shift.
  */
 public final class PlotGrid {
