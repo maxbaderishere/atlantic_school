@@ -42,16 +42,17 @@ export default [
   defineBlock({
     type: "math_single",
     category: "math",
-    order: 40,
+    // After the blocks of their own (abs, sqrt, minus, round): only ln, log10, e^, 10^ are left here
+    order: 48,
     builtin: true,
     // Blockly writes math.fabs(x), which turns whole numbers into 3.0; abs() keeps them whole
     generator: (block, g) => (block.getFieldValue("OP") === "ABS"
       ? [`abs(${g.value(block, "NUM")})`, g.Order.FUNCTION_CALL]
       : g.builtin()),
-    toolbox: { fields: { OP: "ABS" }, inputs: { NUM: shadowNumber(-5) } },
+    toolbox: { fields: { OP: "LN" }, inputs: { NUM: shadowNumber(1) } },
     docs: {
-      ru: { description: "Модуль числа (без минуса) и другие функции: корень, степень десяти…" },
-      "pt-br": { description: "Valor absoluto (sem o sinal de menos) e outras funções: raiz, potência de dez…" },
+      ru: { description: "Другие функции числа: ln, log10, e в степени, 10 в степени. Выбираются в списке." },
+      "pt-br": { description: "Outras funções de um número: ln, log10, e elevado a, 10 elevado a. Escolha na lista." },
     },
     examples: [
       {
