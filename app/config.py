@@ -7,6 +7,23 @@ MIN_SECRET_LENGTH = 32
 """Shortest JWT secret accepted: HS256 needs a key of at least 256 bits."""
 
 
+def from_env[S: BaseSettings](settings_class: type[S]) -> S:
+    """Load settings whose required fields come only from the environment.
+
+    Type checkers see required fields such as ``plugin_token`` as constructor
+    arguments, so ``Settings()`` looks like a call with a missing argument.
+    Called through ``type[S]``, it is checked against ``BaseSettings``, which
+    takes no required arguments.
+
+    Args:
+        settings_class: The settings class to load.
+
+    Returns:
+        The settings read from the environment and the .env file.
+    """
+    return settings_class()
+
+
 class Settings(BaseSettings):
     """Application settings read from environment variables and the .env file.
 

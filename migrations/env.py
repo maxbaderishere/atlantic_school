@@ -6,7 +6,7 @@ from sqlalchemy import pool
 from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import async_engine_from_config
 
-from app.config import DatabaseSettings
+from app.config import DatabaseSettings, from_env
 from app.db import models  # noqa: F401  (registers the tables)
 from app.db.base import Base
 
@@ -24,8 +24,7 @@ target_metadata = Base.metadata
 
 # The URL comes from DATABASE_URL unless the caller (a test) set sqlalchemy.url
 if not config.get_main_option("sqlalchemy.url"):
-    # DATABASE_URL is read from the environment, which pyright cannot see
-    settings = DatabaseSettings()  # pyright: ignore[reportCallIssue]
+    settings = from_env(DatabaseSettings)
     config.set_main_option("sqlalchemy.url", settings.database_url.get_secret_value())
 
 # other values from the config, defined by the needs of env.py,

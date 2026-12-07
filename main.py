@@ -11,7 +11,7 @@ from redis.asyncio import Redis
 
 from app.assets.bundle import pylib_assets
 from app.auth.tokens import TokenService
-from app.config import AuthSettings, DatabaseSettings, Settings, limits
+from app.config import AuthSettings, DatabaseSettings, Settings, from_env, limits
 from app.db.session import create_engine, create_sessionmaker, init_db
 from app.exception_handlers import register_exception_handlers
 from app.infrastructure.login_guard import LoginGuard
@@ -46,8 +46,8 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     Args:
         app: The FastAPI application; the services are stored in its state.
     """
-    settings = Settings()
-    auth = AuthSettings()
+    settings = from_env(Settings)
+    auth = from_env(AuthSettings)
     # mc.zip, mcide.zip and the mc manifest from pylib/: a broken module stops the start, not a page
     pylib_assets()
 
@@ -57,7 +57,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         timeout=settings.plugin_timeout,
     )
     redis = Redis.from_url(settings.redis_url)
-    engine = create_engine(DatabaseSettings().database_url.get_secret_value())
+    engine = create_engine(from_env(DatabaseSettings).database_url.get_secret_value())
     await init_db(engine)
     app.state.sessionmaker = create_sessionmaker(engine)
 

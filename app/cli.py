@@ -18,7 +18,7 @@ import getpass
 import sys
 from collections.abc import Awaitable, Callable
 
-from app.config import DatabaseSettings
+from app.config import DatabaseSettings, from_env
 from app.db.session import create_engine, create_sessionmaker
 from app.services.users import UserService
 from src.exceptions import AppError
@@ -40,7 +40,7 @@ def _ask_password(given: str | None) -> str:
 
 async def _with_users[T](action: Callable[[UserService], Awaitable[T]]) -> T:
     """Run ``action(UserService)`` in a session of the configured database."""
-    engine = create_engine(DatabaseSettings().database_url.get_secret_value())
+    engine = create_engine(from_env(DatabaseSettings).database_url.get_secret_value())
     try:
         async with create_sessionmaker(engine)() as session:
             return await action(UserService(session))
