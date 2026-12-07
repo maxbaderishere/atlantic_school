@@ -434,7 +434,7 @@
 - **Проверка:** `npm test`; проверка `web/`
 - **Коммит:** `Add a round block that rounds halves up`
 
-### G2. Шесть блоков сравнения вместо `logic_compare`
+### G2. Шесть блоков сравнения вместо `logic_compare` ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** B1, C1
 - **Файлы:** `static/js/constructor/blocks/logic/eq.js`, `neq.js`, `lt.js`, `lte.js`, `gt.js`, `gte.js` (новые) и пары `.ts`, `static/js/constructor/blocks/logic/builtins.js` и `.ts`, все блоки с `logic_compare` в примерах (`events/wait-until`, `loops/repeat-until`, `loops/repeat-while`, `player/item-count`, `player/xp-level`, `world/get-block` — `grep -rln logic_compare static/js web/src`) в обоих фронтах, `static/js/constructor/blocks/index.js`, `web/src/core/constructor/blocks/index.ts`, `tests/js/constructor/programs.test.js`, `web/tests/core/constructor/programs.test.ts`, `tests/js/constructor/run.test.js`, `web/tests/core/constructor/run.test.ts`, `tests/js/constructor/program-map.test.js` и пара (если там есть `logic_compare`)
