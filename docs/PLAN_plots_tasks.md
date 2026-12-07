@@ -338,7 +338,7 @@
 - **Проверка:** —
 - **Коммит:** `Document the plot fields, player.join and plot.assign in the plugin protocol`
 
-### C2. Таблица `plots` и миграция
+### ✅ C2. Таблица `plots` и миграция
 - **Исполнитель:** sonnet
 - **Зависит от:** —
 - **Файлы:** `app/db/models.py`, `migrations/versions/2026_12_07_1200-<rev>_plots.py`, `tests/test_init_db.py` (механически: `"plots"` в ожидаемый набор таблиц)
