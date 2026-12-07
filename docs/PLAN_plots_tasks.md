@@ -513,11 +513,268 @@
 
 Находки 5 (импорты, длинная строка docstring) и 6 (`CLAUDE.md`, «Структура») — оркестратор при закрытии группы.
 
-## Группа D. Выдача плота: плагины 📝 детализировать
-- **Цель:** McIde шлёт `player.join` (и повтор после `auth`), выполняет `plot.assign` (запись в реестр Core через `Plots`, аудит `plot.assign`), читает `plot` из запроса (`Request`), и рабочая область запроса — `Area` плота (`Plots.bounds` → `new Area(world, originX, originZ, size, size)`); без `plot` и без сервиса `Plots` — `WholeWorld`. `PlayerWorkspaces` инспектора — по `Plots.ofPlayer` (просьба Максима 2026-12-07: ПКМ пустой рукой показывает координаты **внутри своего плота**, как в коде ученика; дорога, бордюр, спавн, чужой плот и лобби — серым «вне твоего плота»; игрок без плота — мировые координаты). `tests/test_plugin_actions.py` знает «служебные» действия API (`plot.assign`, потом `plot.reset`), которых нет среди команд `/api/execute`. В конце — ручная проверка в игре (opus): новый ученик заходит → получает плот → код строит на плоту в координатах плота; чужой плот, дорога и лобби — `out_of_workspace`; инспектор на своём плоту показывает локальные координаты (угол плота — `x 0 z 0`), за его краем — «вне твоего плота».
-- **Границы:** `plugin/mcide` (`server/`, `protocol/Request`, `workspace/`, новое действие `plot.assign` в своей области), `McIdePlugin`, `tests/test_plugin_actions.py`, `plugin/README.md`. Core — только если нужен метод, которого нет в `Plots` (тогда это правка `plugin/api`, вопрос оркестратору). API (`app/`) не трогать: контракт уже реализован в C.
-- **Зависит от:** A, B, C1
-- **Почему отложено:** опирается на `Plots` и `PlotRegistry` из B и `Area` с миром из A, которых ещё нет; решения 2 и 3 — в разделе «Решения по вопросам».
+## Группа D. Выдача плота: плагины
+
+Цель: McIde читает `plot` из запроса, и рабочая область запроса — `Area` плота; шлёт `player.join` (и
+повтор после `auth`); выполняет `plot.assign` (реестр Core через `Plots`, аудит, перенос на новый плот);
+инспектор показывает координаты своего плота. Контракт — раздел «Контракт» выше и `plugin/README.md`,
+«Плоты в протоколе»; API (`app/`) не меняется. Базовый коммит детализации — `3c5cf50`.
+
+Общее для группы (в «Файлах» `.../` = `plugin/mcide/src/main/java/dev/codingschool/mcide/`; короткие имена в
+«Сделать» — классы McIde из этого же дерева, тесты — из `plugin/mcide/src/test/java/dev/codingschool/mcide/`):
+
+- **McIde видит Core только через `plugin/api`:** `Plots`, `PlotCell`, `PlotBounds` (`dev.codingschool.api.plots`).
+  Классы `dev.codingschool.core.*` в McIde (и в его тестах) не импортировать. Сервис `Plots` McIde берёт из
+  `ServicesManager` в `onEnable`; его нет (тесты, которые грузят McIde без Core) — всё как раньше: `WholeWorld`,
+  без `plot.assign`.
+- **Фейк `Plots` для тестов** — `testing/FakePlots.java` (создаёт D2): те же числа, что у сетки Core (шаг 135,
+  отступ 6, плот 128), поэтому клетка `("plots", 1, 0)` — квадрат с началом `(141, 6)`, `("plots", 1, -1)` —
+  `(141, -129)`; клетка `(0, 0)` в мире `plots` — спавн.
+- **«Плот выдан впервые»** (решение 2): API шлёт `plot.assign` на каждый заход, флага «новый» в контракте нет,
+  а реестр Core после перезапуска сервера пуст. Поэтому McIde помнит, на какой плот игрок уже перенесён, в данных
+  игрока (`PersistentDataContainer`, ключ `mcide:plot_arrived`, строка `"<world>:<gx>:<gz>"`, как
+  `InspectorSettings` хранит `inspector_off`): переносит, только если там другая клетка или пусто.
+- Порядок: D1 → D2 → D5 → D6 → D10 → D11. D3–D4 (тесты инспектора, один файл) — после D2, друг за другом;
+  D7–D9 (тесты `plot.assign`, один файл) — после D6, друг за другом.
+
+### D1. `plot` в запросе (`Request`)
+- **Исполнитель:** sonnet
+- **Зависит от:** —
+- **Файлы:** `plugin/mcide/src/main/java/dev/codingschool/mcide/protocol/Request.java`, `plugin/mcide/src/test/java/dev/codingschool/mcide/protocol/RequestTest.java`
+- **Сделать:** (контракт, п. 1)
+  1. `Request` — шестой компонент записи `PlotCell plot` (`dev.codingschool.api.plots.PlotCell`), после `player`.
+     Javadoc `@param plot`: клетка плота, в котором работает запрос; `null`, если поля нет (запросы самого API,
+     тесты) — тогда весь мир. В Javadoc записи пример запроса дополнить полем
+     `"plot": {"world": "plots", "gx": 1, "gz": 0}`.
+  2. `parse`: поле `plot` отсутствует или `null` → `null`. Иначе это должен быть объект, где `world` — непустая
+     строка, `gx` и `gz` — целые числа в пределах `int` (число без дробной части, проверка как в
+     `Args.getInt`: `value != Math.rint(value)` или вне `Integer.MIN_VALUE..MAX_VALUE` — ошибка). Иначе
+     `throw new Malformed(requestId, "'plot' must be an object with a world name and integer gx and gz")`.
+     Разбор — в `private static PlotCell plot(JsonElement, long)`, по стилю соседних проверок.
+     Единственный `new Request(...)` в коде — в `parse` (`grep -rn "new Request(" plugin` — проверить).
+  3. Новые тесты в `RequestTest`:
+     - `parsesThePlot`: `{"id": 4, "action": "world.place", "owner": "42", "plot": {"world": "plots", "gx": 1, "gz": -2}}` → `assertEquals(new PlotCell("plots", 1, -2), request.plot())`;
+     - `aRequestWithoutAPlotHasNone`: `{"id": 1, "action": "auth"}` и `{"id": 2, "action": "world.place", "plot": null}` → `plot()` = `null` у обоих;
+     - `refusesABadPlotAndKeepsTheId`: для каждого значения `plot` из списка `5`, `{"gx": 1, "gz": 0}`, `{"world": " ", "gx": 1, "gz": 0}`, `{"world": "plots", "gx": 1.5, "gz": 0}`, `{"world": "plots", "gx": "1", "gz": 0}`, `{"world": "plots", "gx": 1}` запрос `{"id": 7, "action": "world.place", "plot": <значение>}` бросает `Request.Malformed` с `id()` = `7L`.
+- **Готово, когда:** сборка зелёная, в `RequestTest` на 3 теста больше; старые тесты не менялись.
+- **Проверка:** `cd plugin && ./gradlew build`
+- **Коммит:** `Read the plot cell of a request`
+
+### D2. Рабочая область запроса и игрока — по плоту
+- **Исполнитель:** sonnet
+- **Зависит от:** D1
+- **Файлы:** `plugin/mcide/src/main/java/dev/codingschool/mcide/workspace/Area.java`, `.../workspace/Workspaces.java`, `.../workspace/PlayerWorkspaces.java`, `.../server/RequestHandler.java`, `.../McIdePlugin.java`, `plugin/mcide/src/test/java/dev/codingschool/mcide/testing/FakePlots.java` (новый), `plugin/mcide/src/test/java/dev/codingschool/mcide/workspace/WorkspaceTest.java`, `plugin/mcide/src/test/java/dev/codingschool/mcide/server/RequestHandlerTest.java`, `plugin/mcide/src/test/java/dev/codingschool/mcide/inspect/InspectorTest.java`
+- **Сделать:**
+  1. `Area`: `public static Area of(PlotBounds bounds)` → `new Area(bounds.world(), bounds.originX(), bounds.originZ(), bounds.size(), bounds.size())`. Javadoc: квадрат плота из Core как рабочая область. В Javadoc записи «Which area a plot gets is up to Core's plot grid» — оставить.
+  2. `Workspaces` — ключ теперь плот запроса, не владелец:
+     ```java
+     /** ... @param plot the plot cell the request names; {@code null} for a request without one
+      *  @throws ActionException {@code bad_request} for the spawn cell, which is nobody's plot */
+     Workspace forPlot(PlotCell plot) throws ActionException;
+     ```
+     `forOwner` удалить. `wholeWorld()` → `plot -> WholeWorld.INSTANCE`. Новый `static Workspaces of(Plots plots)`:
+     `plot == null` → `WholeWorld.INSTANCE`; `plots.isSpawn(plot)` → `new ActionException(ErrorCode.BAD_REQUEST, "The spawn cell is nobody's plot")`; иначе `Area.of(plots.bounds(plot))`. Javadoc интерфейса: вызывается в главном потоке, когда запрос стартует (`Plots` — только главный поток); рабочая область запроса — плот из поля `plot` (контракт), без него — весь мир.
+  3. `PlayerWorkspaces`: новый `static PlayerWorkspaces of(Plots plots)`: `plots.ofPlayer(player)` → `Area.of(plots.bounds(cell))`, нет плота → `WholeWorld.INSTANCE`. Javadoc интерфейса: убрать «Once plots exist, one plot registry implements both», написать, что плот игрока берётся из реестра Core (`Plots.ofPlayer`), а игрок без плота видит мировые координаты.
+  4. `RequestHandler`: `workspaces.forOwner(request.owner())` → `workspaces.forPlot(request.plot())` (внутри того же стартера задания: главный поток; `ActionException` стартера уже превращается в ответ-ошибку). В Javadoc класса — фраза, что рабочая область берётся из `plot` запроса.
+  5. `McIdePlugin.onEnable`: первой строкой после `saveDefaultConfig()` — `Plots plots = getServer().getServicesManager().load(Plots.class);`, если `null` — `getLogger().warning("No Plots service from Core: code and the inspector work in the whole world")`. `startInspector` получает параметр `PlayerWorkspaces` и передаёт его в `InspectorListener` вместо `PlayerWorkspaces.wholeWorld()`: `plots == null ? PlayerWorkspaces.wholeWorld() : PlayerWorkspaces.of(plots)`. В `new RequestHandler(...)`: `plots == null ? Workspaces.wholeWorld() : Workspaces.of(plots)`. Сохранить `plots` в поле `private Plots plots;` (нужно D6). Javadoc класса: рабочая область кода — плот ученика (сервис `Plots` из Core).
+  6. `testing/FakePlots.java` — `public final class FakePlots implements Plots` (Javadoc: `Plots` для тестов McIde, числа как у сетки Core, реестр — две карты):
+     - `bounds(cell)` → `new PlotBounds(cell.world(), 135 * cell.gx() + 6, 135 * cell.gz() + 6, 128)`;
+     - `cellAt(...)` → `Optional.empty()` (тестам McIde не нужен; комментарий);
+     - `isSpawn(cell)` → `"plots".equals(cell.world()) && cell.gx() == 0 && cell.gz() == 0`;
+     - `ofOwner`/`ofPlayer` — из `HashMap<String, PlotCell>` и `HashMap<UUID, PlotCell>`;
+     - `assign(owner, player, cell)`: `isSpawn` → `IllegalArgumentException`; иначе положить в обе карты.
+  7. `WorkspaceTest`:
+     - механически: `everyoneGetsTheWholeWorldForNow` → `Workspaces.wholeWorld().forPlot(null)`, у метода `throws ActionException`;
+     - `areaOfPlotBounds`: `Area.of(new PlotBounds("plots", 6, 6, 128))` = `new Area("plots", 6, 6, 128, 128)`;
+     - `aRequestsPlotIsItsWorkspace`: `Workspaces.of(new FakePlots())`: `forPlot(new PlotCell("plots", 1, -1))` = `new Area("plots", 141, -129, 128, 128)`, `forPlot(null)` = `WholeWorld.INSTANCE`;
+     - `theSpawnCellIsNobodysWorkspace`: `forPlot(new PlotCell("plots", 0, 0))` бросает `ActionException` с `ErrorCode.BAD_REQUEST`;
+     - `aPlayerSeesTheirPlotOrTheWholeWorld`: `FakePlots plots = new FakePlots(); plots.assign("u1", new UUID(0, 1), new PlotCell("plots", 1, 0));` → `PlayerWorkspaces.of(plots).forPlayer(new UUID(0, 1))` = `new Area("plots", 141, 6, 128, 128)`, `forPlayer(new UUID(0, 2))` = `WholeWorld.INSTANCE`.
+  8. `RequestHandlerTest` (механически + один новый тест):
+     - поле `owners` → `private final List<PlotCell> plots = new ArrayList<>();`, подмена `Workspaces` → `plot -> { plots.add(plot); return plot == null ? WholeWorld.INSTANCE : new Area("world", 1000, 0, 128, 128); }`;
+     - в `queuesTheActionAndAnswersAfterTheTick` `assertEquals(List.of("42"), owners)` → `assertEquals(Collections.singletonList(null), plots)` (запрос без `plot` — весь мир);
+     - `readsCoordinatesThroughTheOwnersWorkspace` → `readsCoordinatesThroughTheRequestsPlot`, запрос `{"id": 8, "action": "test.echo", "owner": "42", "plot": {"world": "world", "gx": 1, "gz": 0}, "args": {"value": "hi", "x": 5, "y": 64, "z": 0}}`; ожидание `world_x` = 1005 (как было) и `plots` = `List.of(new PlotCell("world", 1, 0))`;
+     - новый `aBadPlotIsABadRequest`: после `signIn()` запрос `{"id": 15, "action": "test.echo", "owner": "42", "plot": {"world": "plots", "gx": "x", "gz": 0}, "args": {}}` → `errorCode(session.last())` = `"bad_request"`, `id` ответа = 15, `scheduler.size("42")` = 0.
+  9. `InspectorTest`, новый тест после `thePluginRegistersTheInspectorEvenWithoutAToken` — `thePluginShowsCoordinatesOfThePlayersPlot`: та же `Assumptions.assumeTrue(...)` про `PLUGIN_TOKEN`, что у соседа; `World plots = server.addSimpleWorld("plots");` `FakePlots fake = new FakePlots(); fake.assign("u1", player.getUniqueId(), new PlotCell("plots", 1, 0));` `server.getServicesManager().register(Plots.class, fake, MockBukkit.createMockPlugin(), ServicePriority.Normal);` затем `MockBukkit.load(McIdePlugin.class)`; блок `plots.getBlockAt(141, 64, 6)` → `Material.STONE`; `rightClick(этот блок, EquipmentSlot.HAND)` → `assertEquals("plots: stone  x 0  y 64  z 0", nextActionBar())`.
+- **Готово, когда:** сборка зелёная; тестов McIde на 6 больше (4 в `WorkspaceTest`, 1 в `RequestHandlerTest`, 1 в `InspectorTest`); `grep -rn "forOwner" plugin/mcide` пусто; `grep -rn "dev.codingschool.core" plugin/mcide` пусто.
+- **Проверка:** `cd plugin && ./gradlew build`
+- **Коммит:** `Work in the request's plot and show players their own plot`
+
+### D3. Тест: инспектор — координаты своего плота
+- **Исполнитель:** haiku
+- **Зависит от:** D2
+- **Файлы:** `plugin/mcide/src/test/java/dev/codingschool/mcide/inspect/InspectorTest.java`
+- **Сделать:** один тест в `InspectorTest`, сразу после `aBlockInAnotherWorldIsOutsideThePlot`.
+  - **Имя:** `theInspectorShowsCoordinatesOfThePlayersPlot`
+  - **Подготовка (уже есть):** поля `server`, `world` (главный мир `"world"`), `player` (язык `ru-RU`); хелперы `listen(PlayerWorkspaces)`, `stoneAt(x, y, z)` (камень в главном мире), `rightClick(block, hand)`, `nextActionBar()`. Фейк `dev.codingschool.mcide.testing.FakePlots` (D2): клетка `("plots", 1, 0)` — квадрат с началом `(141, 6)`, 128×128. В тесте:
+    ```java
+    World plots = server.addSimpleWorld("plots");
+    FakePlots fake = new FakePlots();
+    fake.assign("u1", player.getUniqueId(), new PlotCell("plots", 1, 0));
+    listen(PlayerWorkspaces.of(fake));
+    Block corner = plots.getBlockAt(141, 64, 6);
+    corner.setType(Material.STONE);
+    Block border = plots.getBlockAt(140, 64, 6);
+    border.setType(Material.STONE);
+    ```
+    Импорты добавить, если их нет: `dev.codingschool.mcide.testing.FakePlots`, `dev.codingschool.api.plots.PlotCell`.
+  - **Действие и ожидание** (по очереди):
+    1. `rightClick(corner, EquipmentSlot.HAND);` → `assertEquals("plots: stone  x 0  y 64  z 0", nextActionBar());`
+    2. `rightClick(border, EquipmentSlot.HAND);` → `assertEquals("plots: stone  x -1  y 64  z 0  (вне твоего плота)", nextActionBar());`
+    3. `rightClick(stoneAt(5, 64, 5), EquipmentSlot.HAND);` → `assertEquals("stone  x -136  y 64  z -1  (вне твоего плота)", nextActionBar());` (лобби — главный мир).
+  - Между пробелами в строках — по два пробела, как в соседних тестах.
+- **Готово, когда:** тест есть и проходит; других изменений нет.
+- **Проверка:** `cd plugin && ./gradlew :mcide:test --tests "dev.codingschool.mcide.inspect.InspectorTest.theInspectorShowsCoordinatesOfThePlayersPlot"`, затем `./gradlew build`
+- **Коммит:** `Test that the inspector shows coordinates of the player's plot`
+
+### D4. Тест: инспектор — игрок без плота видит мировые координаты
+- **Исполнитель:** haiku
+- **Зависит от:** D3 (тот же файл)
+- **Файлы:** `plugin/mcide/src/test/java/dev/codingschool/mcide/inspect/InspectorTest.java`
+- **Сделать:** один тест сразу после `theInspectorShowsCoordinatesOfThePlayersPlot`.
+  - **Имя:** `aPlayerWithoutAPlotSeesWorldCoordinates`
+  - **Подготовка:** как в D3, но плот выдан **другому** игроку:
+    ```java
+    World plots = server.addSimpleWorld("plots");
+    FakePlots fake = new FakePlots();
+    fake.assign("u2", new UUID(0, 2), new PlotCell("plots", 1, 0));
+    listen(PlayerWorkspaces.of(fake));
+    Block block = plots.getBlockAt(141, 64, 6);
+    block.setType(Material.STONE);
+    ```
+    Импорт `java.util.UUID` добавить, если его нет.
+  - **Действие:** `rightClick(block, EquipmentSlot.HAND);`
+  - **Ожидание:** `assertEquals("plots: stone  x 141  y 64  z 6", nextActionBar());` (без пометки «вне твоего плота»).
+- **Готово, когда:** тест есть и проходит.
+- **Проверка:** `cd plugin && ./gradlew :mcide:test --tests "dev.codingschool.mcide.inspect.InspectorTest.aPlayerWithoutAPlotSeesWorldCoordinates"`, затем `./gradlew build`
+- **Коммит:** `Test that a player without a plot sees world coordinates`
+
+### D5. Событие `player.join` и повтор после `auth`
+- **Исполнитель:** sonnet
+- **Зависит от:** D2 (те же `RequestHandler`, `RequestHandlerTest`, `McIdePlugin`)
+- **Файлы:** `plugin/mcide/src/main/java/dev/codingschool/mcide/protocol/Events.java` (новый), `.../server/PlayerJoins.java` (новый), `.../server/ApiServer.java`, `.../server/RequestHandler.java`, `.../McIdePlugin.java`, `plugin/mcide/src/test/java/dev/codingschool/mcide/protocol/EventsTest.java` (новый), `plugin/mcide/src/test/java/dev/codingschool/mcide/server/PlayerJoinsTest.java` (новый), `plugin/mcide/src/test/java/dev/codingschool/mcide/server/RequestHandlerTest.java`
+- **Сделать:** (контракт, п. 3)
+  1. `protocol/Events` — `final class`, приватный конструктор, по образцу `Responses`: `public static final String PLAYER_JOIN = "player.join";` и `public static String playerJoin(UUID player, String nick)` → `{"event": "player.join", "data": {"uuid": "<player>", "nick": "<nick>"}}` (Gson `JsonObject`, `toString()`). Javadoc: события плагин шлёт сам, без `id`.
+  2. `RequestHandler`: новый параметр конструктора `Consumer<Session> onAuthenticated` — сразу после `AuditLog audit` (перед `Clock clock`). В `authenticate` при верном токене — **после** `session.send(Responses.ok(...))` вызвать `onAuthenticated.accept(session)`. Javadoc параметра: вызывается в потоке сокета после принятого токена, например чтобы рассказать API, кто уже в игре.
+  3. `ApiServer`: `public List<Session> authenticatedSessions()` — `getConnections()`, у которых `Boolean.TRUE.equals(conn.getAttachment())`, обёрнутые в `SocketSession`. Javadoc: из любого потока.
+  4. `server/PlayerJoins` — `public final class PlayerJoins implements Listener`:
+     - конструктор `(Plugin plugin, Supplier<? extends Collection<? extends Session>> sessions)`;
+     - `@EventHandler(priority = EventPriority.MONITOR) public void onJoin(PlayerJoinEvent event)` → каждой сессии из `sessions.get()` — `send(Events.playerJoin(player.getUniqueId(), player.getName()))`;
+     - `public void greet(Session session)` — из любого потока: `plugin.getServer().getScheduler().runTask(plugin, () -> ...)` — в главном потоке по одному `player.join` на каждого из `getOnlinePlayers()` в эту сессию.
+     Javadoc класса: контракт п. 3 — заходы, пока API не было на связи, не теряются.
+  5. `McIdePlugin.onEnable`, в части после проверки токена: до `new RequestHandler` — `PlayerJoins joins = new PlayerJoins(this, () -> server == null ? List.of() : server.authenticatedSessions());` и `getServer().getPluginManager().registerEvents(joins, this);`; в `new RequestHandler(...)` передать `joins::greet`. Javadoc класса: McIde сообщает API, кто зашёл.
+  6. `RequestHandlerTest`:
+     - механически: поле `private final List<Integer> sentBeforeGreeting = new ArrayList<>();`, в `setUp` в конструктор (перед `Clock.fixed(...)`) передать `s -> sentBeforeGreeting.add(((FakeSession) s).sent.size())`;
+     - новый тест `greetsTheApiOnlyAfterTheRightToken`: `FakeSession wrong = new FakeSession();` `handler.handle(wrong, "{\"id\": 1, \"action\": \"auth\", \"args\": {\"token\": \"wrong\"}}")` → `sentBeforeGreeting` пуст; затем `handler.handle(session, "{\"id\": 2, \"action\": \"auth\", \"args\": {\"token\": \"" + TOKEN + "\"}}")` → `sentBeforeGreeting` = `List.of(1)` (ответ `ok` ушёл раньше вызова).
+  7. `EventsTest` (JUnit без MockBukkit): `JsonParser.parseString(Events.playerJoin(new UUID(0, 1), "Steve"))` равен `JsonParser.parseString("{\"event\": \"player.join\", \"data\": {\"uuid\": \"00000000-0000-0000-0000-000000000001\", \"nick\": \"Steve\"}}")`.
+  8. `PlayerJoinsTest` (MockBukkit, `mock()`/`unmock()` как в `InspectorTest`): вложенный `RecordingSession implements Session` (`authenticated()` → `true`, `send` кладёт `JsonParser.parseString(message).getAsJsonObject()` в список, остальное — пусто); `Plugin plugin = MockBukkit.createMockPlugin()`.
+     - `aJoiningPlayerIsAnnouncedToTheApi`: `PlayerJoins joins = new PlayerJoins(plugin, () -> List.of(session))`, `server.getPluginManager().registerEvents(joins, plugin)`, `PlayerMock steve = server.addPlayer("Steve")` (MockBukkit сам вызывает `PlayerJoinEvent`) → `session.sent` = `[parse(Events.playerJoin(steve.getUniqueId(), "Steve"))]`;
+     - `theApiLearnsWhoIsOnlineAfterAuth`: `server.addPlayer("Steve")`, `server.addPlayer("Alex")` до создания `PlayerJoins` (сессий нет), затем `joins.greet(session)` → `session.sent` пуст; `server.getScheduler().performOneTick()` → два события, ники `{"Steve", "Alex"}` (сравнить множества `data.nick`), `event` у обоих — `"player.join"`.
+- **Готово, когда:** сборка зелёная; новых тестов 4 (1 `EventsTest`, 2 `PlayerJoinsTest`, 1 `RequestHandlerTest`).
+- **Проверка:** `cd plugin && ./gradlew build`
+- **Коммит:** `Tell the API who joins the server, and who is online after it connects`
+
+### D6. Действие `plot.assign` ⚠ контракт
+- **Исполнитель:** sonnet
+- **Зависит от:** D5 (тот же `McIdePlugin`)
+- **Файлы:** `plugin/mcide/src/main/java/dev/codingschool/mcide/actions/plot/PlotActions.java` (новый), `.../actions/plot/PlotAssignAction.java` (новый), `.../actions/ActionRegistry.java`, `.../McIdePlugin.java`, `plugin/mcide/src/test/java/dev/codingschool/mcide/actions/PlotAssignActionTest.java` (новый), `tests/test_plugin_actions.py`
+- **Сделать:** (контракт, п. 4; решение 2)
+  1. `PlotAssignAction implements Action`, конструктор `(Plots plots, AuditLog audit, Clock clock, NamespacedKey arrivedKey)`. `start(call)`:
+     - `call.owner()` не `Request.API_OWNER` → `ActionException(BAD_REQUEST, "plot.assign is the API's own request: send it without an owner")`;
+     - аргументы: `owner` (`getString`), `uuid` (`getString` → `UUID.fromString`; `IllegalArgumentException` → `BAD_REQUEST`, `"'uuid' must be a UUID"`), `world` (`getString`), `gx`, `gz` (`getInt`) → `PlotCell cell`;
+     - `plots.isSpawn(cell)` → `BAD_REQUEST`, `"The spawn cell is nobody's plot"`;
+     - `Task.instant(...)`, в нём по порядку:
+       1. `boolean known = plots.ofOwner(owner).equals(Optional.of(cell)) && plots.ofPlayer(uuid).equals(Optional.of(cell));`
+       2. `plots.assign(owner, uuid, cell);`
+       3. `Player online = Bukkit.getPlayer(uuid);`
+       4. если `!known` — `audit.record(new AuditEntry(clock.instant(), McIdeAudit.SOURCE, AuditEntry.Party.API, "plot.assign", new AuditEntry.Party(uuid.toString(), online != null ? online.getName() : uuid.toString()), Map.of("owner", owner, "world", cell.world(), "gx", String.valueOf(cell.gx()), "gz", String.valueOf(cell.gz()))))` (повтор того же плота журнал не засоряет; после перезапуска сервера реестр пуст — запись будет снова);
+       5. если `online != null` — перенос на плот, если он новый для игрока: `String key = cell.world() + ":" + cell.gx() + ":" + cell.gz();` значение `online.getPersistentDataContainer().get(arrivedKey, PersistentDataType.STRING)` равно `key` → ничего; иначе `World world = Bukkit.getWorld(cell.world())`, `null` → ничего (ключ не ставить); иначе `PlotBounds b = plots.bounds(cell)`, `int x = b.originX() + b.size() / 2`, `int z = b.originZ() + b.size() / 2`, `int y = world.getHighestBlockYAt(x, z) + 1`, `online.teleport(new Location(world, x + 0.5, y, z + 0.5))` и `set(arrivedKey, PersistentDataType.STRING, key)`;
+       6. вернуть `new JsonObject()`.
+     Javadoc класса: что делает, почему перенос по данным игрока (раздел «Общее для группы»), главный поток.
+  2. `PlotActions` — `final class`, приватный конструктор, по образцу `PlayerActions`: `public static void register(ActionRegistry.Builder actions, Plots plots, AuditLog audit, Clock clock, NamespacedKey arrivedKey)` → `actions.add("plot.assign", new PlotAssignAction(plots, audit, clock, arrivedKey));` (строкой `"plot.assign", new PlotAssignAction(` — так её найдёт `tests/test_plugin_actions.py`). Javadoc: служебные действия API про плоты, не команды учеников.
+  3. `ActionRegistry.defaults(Limits limits, Plots plots, AuditLog audit, Clock clock, NamespacedKey arrivedKey)`: после `PlayerActions.register` — `if (plots != null) PlotActions.register(...)`. Javadoc: `plots` — `null` без Core, тогда действий плотов нет.
+  4. `McIdePlugin`: `ActionRegistry.defaults(config.limits(), plots, audit, Clock.systemUTC(), new NamespacedKey(this, "plot_arrived"))` (поле `plots` — из D2).
+  5. `tests/test_plugin_actions.py`: константа `API_OWN_ACTIONS = {"plot.assign"}` с комментарием (действия, которые API шлёт само, не команды `/api/execute`: выдача плота, потом `plot.reset`); в `test_the_plugin_and_the_api_know_the_same_actions` — `assert sorted(plugin - api - API_OWN_ACTIONS) == []`; новый тест `test_the_apis_own_actions_are_no_commands`: `API_OWN_ACTIONS <= set(plugin_actions())` и `API_OWN_ACTIONS & _all_commands() == set()`.
+  6. `PlotAssignActionTest` (пакет `dev.codingschool.mcide.actions`, чтобы был доступен `Calls`): `MockBukkit.mock()`/`unmock()`; `World world = server.addSimpleWorld("world")`, `World plotsWorld = server.addSimpleWorld("plots")`; `FakePlots plots = new FakePlots()`; `List<AuditEntry> audit = new ArrayList<>()`; `Instant NOW = Instant.parse("2026-12-07T10:00:00Z")`; `PlotAssignAction action = new PlotAssignAction(plots, audit::add, Clock.fixed(NOW, ZoneOffset.UTC), new NamespacedKey("mcide", "plot_arrived"))`. Хелперы: `run(Action, Call)` — копия из `ActionsTest`; `private static Call assign(String owner, UUID player, int gx, int gz)` → `Calls.call("{\"owner\": \"" + owner + "\", \"uuid\": \"" + player + "\", \"world\": \"plots\", \"gx\": " + gx + ", \"gz\": " + gz + "}", Request.API_OWNER, WholeWorld.INSTANCE, BlockMarker.NONE)`. Тесты:
+     - `assignsThePlotAndRecordsIt`: `PlayerMock steve = server.addPlayer("Steve")`; `run(action, assign("u1", steve.getUniqueId(), 1, 0))` = `new JsonObject()`; `plots.ofOwner("u1")` и `plots.ofPlayer(steve.getUniqueId())` = `Optional.of(new PlotCell("plots", 1, 0))`; `audit` = `List.of(new AuditEntry(NOW, McIdeAudit.SOURCE, AuditEntry.Party.API, "plot.assign", new AuditEntry.Party(steve.getUniqueId().toString(), "Steve"), Map.of("owner", "u1", "world", "plots", "gx", "1", "gz", "0")))`;
+     - `movesThePlayerOntoANewPlotOnce`: Steve в `world`; первый `run` → мир Steve `"plots"`, `x` = 205.5, `z` = 70.5; `steve.teleport(new Location(world, 0.5, 10, 0.5))`; второй такой же `run` → Steve по-прежнему в `"world"`, `x` = 0.5; `audit.size()` = 1;
+     - `refusesABadUuid`: `uuid` = `"nope"` (собрать JSON вручную) → `ActionException` с `BAD_REQUEST`; `plots.ofOwner("u1")` пуст.
+- **Готово, когда:** `./gradlew build` и `uv run pytest` зелёные; в Java 3 новых теста, в pytest 1.
+- **Проверка:** `cd plugin && ./gradlew build`; `uv run pytest tests/test_plugin_actions.py`, затем `uv run pytest`
+- **Коммит:** `Add the plot.assign action: remember the plot in Core and move the player onto a new one`
+
+### D7. Тест: `plot.assign` только от API
+- **Исполнитель:** haiku
+- **Зависит от:** D6
+- **Файлы:** `plugin/mcide/src/test/java/dev/codingschool/mcide/actions/PlotAssignActionTest.java`
+- **Сделать:** один тест в конце класса.
+  - **Имя:** `onlyTheApiItselfAssignsPlots`
+  - **Подготовка (уже есть в классе, D6):** поля `plots` (`FakePlots`), `audit`, `action`; хелпер `run(Action, Call)`; `Calls.call(json, owner, workspace, marker)`. В тесте: `UUID player = new UUID(0, 1);` и
+    ```java
+    Call call = Calls.call("{\"owner\": \"u1\", \"uuid\": \"" + player + "\", \"world\": \"plots\", \"gx\": 1, \"gz\": 0}",
+            "u1", WholeWorld.INSTANCE, BlockMarker.NONE);
+    ```
+    (владелец запроса — ученик `"u1"`, а не `Request.API_OWNER`).
+  - **Действие:** `ActionException error = assertThrows(ActionException.class, () -> run(action, call));`
+  - **Ожидание:** `assertEquals(ErrorCode.BAD_REQUEST, error.code())`; `assertEquals(Optional.empty(), plots.ofOwner("u1"))`; `assertTrue(audit.isEmpty())`.
+  - Импорты, которых нет, добавить (`assertThrows`, `assertTrue`, `ErrorCode`, `ActionException`, `Optional`, `UUID`).
+- **Готово, когда:** тест есть и проходит.
+- **Проверка:** `cd plugin && ./gradlew :mcide:test --tests "dev.codingschool.mcide.actions.PlotAssignActionTest.onlyTheApiItselfAssignsPlots"`, затем `./gradlew build`
+- **Коммит:** `Test that only the API's own request assigns plots`
+
+### D8. Тест: клетку спавна не выдают
+- **Исполнитель:** haiku
+- **Зависит от:** D7 (тот же файл)
+- **Файлы:** `plugin/mcide/src/test/java/dev/codingschool/mcide/actions/PlotAssignActionTest.java`
+- **Сделать:** один тест в конце класса.
+  - **Имя:** `theSpawnCellIsNeverAssigned`
+  - **Подготовка:** `PlayerMock steve = server.addPlayer("Steve");` (поле `server` и хелпер `assign(owner, player, gx, gz)` есть в классе, D6).
+  - **Действие:** `ActionException error = assertThrows(ActionException.class, () -> run(action, assign("u1", steve.getUniqueId(), 0, 0)));`
+  - **Ожидание:** `assertEquals(ErrorCode.BAD_REQUEST, error.code())`; `assertEquals(Optional.empty(), plots.ofPlayer(steve.getUniqueId()))`; `assertTrue(audit.isEmpty())`; Steve не перенесён: `assertEquals("world", steve.getWorld().getName())`.
+- **Готово, когда:** тест есть и проходит.
+- **Проверка:** `cd plugin && ./gradlew :mcide:test --tests "dev.codingschool.mcide.actions.PlotAssignActionTest.theSpawnCellIsNeverAssigned"`, затем `./gradlew build`
+- **Коммит:** `Test that the spawn cell is never assigned`
+
+### D9. Тест: игрок не в игре получает плот без переноса
+- **Исполнитель:** haiku
+- **Зависит от:** D8 (тот же файл)
+- **Файлы:** `plugin/mcide/src/test/java/dev/codingschool/mcide/actions/PlotAssignActionTest.java`
+- **Сделать:** один тест в конце класса.
+  - **Имя:** `aPlayerWhoIsNotOnlineGetsThePlotWithoutAMove`
+  - **Подготовка:** `UUID offline = new UUID(0, 9);` (такого игрока на сервере нет; игроков не добавлять).
+  - **Действие:** `JsonObject result = run(action, assign("u9", offline, 2, -1));`
+  - **Ожидание:** `assertEquals(new JsonObject(), result)`; `assertEquals(Optional.of(new PlotCell("plots", 2, -1)), plots.ofPlayer(offline))`; `assertEquals(1, audit.size())`; `assertEquals(new AuditEntry.Party(offline.toString(), offline.toString()), audit.get(0).target())` (имени игрока не в игре нет — вместо него UUID).
+- **Готово, когда:** тест есть и проходит.
+- **Проверка:** `cd plugin && ./gradlew :mcide:test --tests "dev.codingschool.mcide.actions.PlotAssignActionTest.aPlayerWhoIsNotOnlineGetsThePlotWithoutAMove"`, затем `./gradlew build`
+- **Коммит:** `Test that a player who is not online gets the plot without a move`
+
+### D10. `plugin/README.md`: плоты в McIde
+- **Исполнитель:** sonnet
+- **Зависит от:** D6
+- **Файлы:** `plugin/README.md`
+- **Сделать:** только места про то, что сделала группа D; остальной текст не трогать.
+  1. Таблица пакетов McIde: `server` — ещё `PlayerJoins` (событие `player.join`); `actions` — область `plot` (`PlotActions`: служебные действия API, не команды учеников); `workspace` — `Workspaces` по плоту запроса (`Workspaces.of(Plots)`), `PlayerWorkspaces` по плоту игрока, `Area.of(PlotBounds)`; `protocol` — ещё `Events`.
+  2. «Плоты в протоколе»: дописать после абзаца о `plot.assign` — как McIde узнаёт «плот выдан впервые» (данные игрока, ключ `mcide:plot_arrived`, раздел «Общее для группы» группы D), куда переносит (середина плота, на верхний блок), что `plot.assign` от ученика (запрос с `owner`) и клетка спавна — `bad_request`, что запись аудита `plot.assign` пишется, когда реестр изменился. Про `plot` в запросе: клетка спавна — `bad_request`; без сервиса `Plots` (Core) поле `plot` не действует.
+  3. «Действия, которые уже есть»: абзац «Сейчас у всех рабочая область — весь мир… Когда появятся плоты…» переписать: у запроса с `plot` — плот (`(0, y, 0)` — его северо-западный угол, блоки вне плота — `out_of_workspace`), без `plot` — весь мир.
+  4. «Инспектор блоков»: «Сейчас это мировые координаты. С плотами это будут…» → координаты своего плота, блок вне плота (дорога, бордюр, спавн, чужой плот, лобби) — серым «вне твоего плота»; игрок без плота видит мировые.
+  5. «Журнал аудита», «Что пишут плагины»: McIde — ещё `plot.assign` (`target` — игрок, в `details` `owner`, `world`, `gx`, `gz`).
+  6. «События: плагин сам сообщает API»: `player.join` уже есть (`PlayerJoins`); в таблице кандидатов строку `player.join / player.quit` оставить только про `player.quit`.
+  7. «Как добавить действие», п. 2: служебные действия API (не команды `/api/execute`) — в `API_OWN_ACTIONS` теста `tests/test_plugin_actions.py`.
+- **Готово, когда:** `grep -n "Когда появятся плоты\|С плотами это будут" plugin/README.md` пусто; README не противоречит коду D1–D6.
+- **Проверка:** —
+- **Коммит:** `Describe plots in McIde in the plugin README`
+
+### D11. Ручная проверка в игре
+- **Исполнитель:** opus
+- **Зависит от:** D1–D10
+- **Файлы:** — (только отчёт; найденное — новые задания)
+- **Сделать:** `cd plugin && ./gradlew build`, `docker compose up -d --build api` (API с группой C, применит миграцию `plots`), `docker compose restart mc`. В логе mc: Core, McIde, Classroom включились; McIde не пишет `No Plots service`. Через `uv run python -m app.cli create-user` — новый ученик с ником, которого ещё нет на сервере (или `docker compose exec api ...`).
+  1. Ученик заходит → в логе api `plot.assign`, в `plugins/McIde/audit.log` запись `plot.assign`; игрок перенесён в мир `plots`, в середину плота `(1, 0)` (по F3 x ≈ 205, z ≈ 70). Выйти, зайти → **не** переносит.
+  2. Из IDE ученика: `mc.place(0, 65, 0, "stone")` — камень в углу плота (по F3 x 141, z 6); `mc.get_block(0, 64, 0)` → `grass_block`; `mc.place(-1, 65, 0, "stone")`, `mc.place(128, 65, 0, "stone")` — ошибка `out_of_workspace` (бордюр/дорога/соседний плот); `mc.place(0, 65, 0, "stone", world="world")` — `out_of_workspace` (лобби).
+  3. Инспектор: ПКМ пустой рукой по углу плота — `plots: grass_block  x 0  y 64  z 0`; по бордюру — серым «вне твоего плота»; в лобби — тоже «вне твоего плота». Игрок без учётной записи (другой ник) — мировые координаты, плота не получает, остаётся в лобби.
+  4. `docker compose restart api` при игроке онлайн → после переподключения в логе api снова `plot.assign` (повтор после `auth`), игрока не переносит.
+  5. Ученик без захода на сервер (третий пользователь) запускает код → «зайди на сервер, чтобы получить плот» (`no_plot`).
+- **Готово, когда:** всё совпало; иначе — задания на исправление. Итог записать в это задание (как в B7).
+- **Коммит:** —
 
 ## Группа E. Защита плотов 📝 детализировать
 - **Цель:** Classroom: `BuildArea` = «блок в моём плоту» по `Plots.ofPlayer` + `Plots.bounds` (бордюр, дорога, спавн и чужие плоты закрыты для рук); в лобби и других мирах Classroom ничего не меняет (решение 4: Максим запрещает стройку в лобби правами). Тексты `BuildText.notYourArea` при необходимости — про плот. Ручная проверка в игре (opus).
