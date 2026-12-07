@@ -126,6 +126,17 @@ class ActionsTest {
     }
 
     @Test
+    void placeWithoutAWorldGoesToTheAreasWorld() throws ActionException {
+        World nether = server.addSimpleWorld("world_nether");
+        Area plot = new Area("world_nether", 0, 0, 128, 128);
+
+        run(new PlaceAction(), call("{\"x\": 1, \"y\": 10, \"z\": 2, \"block\": \"stone\"}", plot));
+
+        assertEquals(Material.STONE, nether.getBlockAt(1, 10, 2).getType());
+        assertEquals(Material.AIR, world.getBlockAt(1, 10, 2).getType());
+    }
+
+    @Test
     void placeManySetsEveryBlockOfTheList() throws ActionException {
         run(new PlaceAction(), call("{\"x\": 2, \"y\": 10, \"z\": 0, \"block\": \"glass\"}"));
 
