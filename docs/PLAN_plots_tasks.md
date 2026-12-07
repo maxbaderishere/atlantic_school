@@ -461,6 +461,58 @@
 
 ---
 
+## Группа C-fix. Исправления после аудита C (`docs/audits/plots-C.md`)
+
+Порядок: C9 → C10 → C11 → C12 (C9 и C10 трогают разные файлы, но оба гоняют `uv run pytest` — по очереди).
+
+### C9. Одновременные заходы: каждый получает плот
+- **Исполнитель:** sonnet
+- **Зависит от:** —
+- **Файлы:** `app/services/plot_assignment.py`, `tests/test_plot_assignment.py`
+- **Сделать:** (находка 1 аудита C) несколько `player.join` одновременно (повтор после `auth`, класс в начале урока) читают одни и те же занятые клетки, и после 3 попыток часть игроков остаётся без плота.
+  1. В `PlotAssignment` — `asyncio.Lock` (поле экземпляра); под ним — `get_by_nick`, `PlotService.assign` (вся работа с БД). `plot.assign` плагину шлётся **после** выхода из-под блокировки (ожидание плагина не держит других).
+  2. Docstring класса: блокировка работает в одном процессе API (uvicorn в `Dockerfile` без `--workers`); при нескольких процессах заменить на `pg_advisory_xact_lock`.
+  3. Тест `test_parallel_joins_all_get_plots`: 5 пользователей (`create_user` с разными логинами и никами `P1`…`P5`, `commit`), `asyncio.gather` из 5 `handle("player.join", {"uuid": f"u-{n}", "nick": f"P{n}"})` → в `plots` 5 строк с 5 разными клетками, у `plugin.calls` 5 вызовов `plot.assign` с разными `owner`.
+- **Готово, когда:** `uv run pytest` зелёный, тестов на 1 больше.
+- **Проверка:** `uv run pytest`
+- **Коммит:** `Serialize plot assignment so players joining together all get plots`
+
+### C10. Тест: `no_plot` важнее полной очереди
+- **Исполнитель:** haiku
+- **Зависит от:** —
+- **Файлы:** `tests/test_execute.py`
+- **Сделать:** один тест рядом с `test_answers_409_without_a_plot`.
+  - **Имя:** `test_no_plot_wins_over_a_full_queue`
+  - **Подготовка:** очередь пользователя заполнена до предела так же, как в существующем тесте на 429 в этом файле (повторить его подготовку); `plots.plot = None`.
+  - **Действие:** запрос `PLACE`, как в соседних тестах.
+  - **Ожидание:** статус 409, `data.code == "no_plot"` (не 429 `queue_full`); `plugin.calls` пуст.
+- **Проверка:** `uv run pytest tests/test_execute.py`
+- **Коммит:** `Test that a missing plot is reported before a full queue`
+
+### C11. `NotFoundError` упоминает `no_plot`
+- **Исполнитель:** sonnet
+- **Зависит от:** —
+- **Файлы:** `pylib/atlantic_school/errors.py`, `static/js/ide/mc-docs.js`, `web/src/core/ide/mc-docs.ts`
+- **Сделать:** первую строку docstring ученик видит в подсказках.
+  1. `NotFoundError`: первая строка — `The world, the player or your plot is not there: a world name with a typo, the player is offline, or you have no plot yet.` (перенести по ширине, как соседние); `Codes:` += ``"no_plot"``.
+  2. `mc-docs.js` и пара `mc-docs.ts`, `NotFoundError.summary`, символ в символ в обоих:
+     - ru: `Мир, игрок или твой плот не найден: опечатка в названии мира, игрок вышел из игры или у тебя ещё нет плота.`
+     - pt-br: `Mundo, jogador ou seu terreno não encontrado: erro no nome do mundo, o jogador saiu do jogo ou você ainda não tem um terreno.`
+- **Готово, когда:** `uv run pytest`, `npm test`, проверки `web/` зелёные.
+- **Проверка:** `uv run pytest`; `npm test`; `cd web && npm run typecheck && npm run lint && npm run format:check && npm test`
+- **Коммит:** `Mention the missing plot in NotFoundError`
+
+### C12. `McClient.close` отменяет обработчики событий
+- **Исполнитель:** sonnet
+- **Зависит от:** C9
+- **Файлы:** `app/infrastructure/mc_client.py`, `tests/test_mc_client.py`
+- **Сделать:** в `close()` до закрытия соединения отменить все задачи из `_event_tasks` и дождаться их (`asyncio.gather(*tasks, return_exceptions=True)`), чтобы обработчик не работал после `engine.dispose()`. Тест `test_close_cancels_running_handlers`: обработчик ждёт `asyncio.Event`, который никто не ставит; после события `player.join` от фейкового сервера (как в `test_hands_events_to_the_handler`) и `close()` задача обработчика отменена (`CancelledError` поймана в обработчике — флаг).
+- **Готово, когда:** `uv run pytest` зелёный.
+- **Проверка:** `uv run pytest`
+- **Коммит:** `Cancel running event handlers when the plugin client closes`
+
+Находки 5 (импорты, длинная строка docstring) и 6 (`CLAUDE.md`, «Структура») — оркестратор при закрытии группы.
+
 ## Группа D. Выдача плота: плагины 📝 детализировать
 - **Цель:** McIde шлёт `player.join` (и повтор после `auth`), выполняет `plot.assign` (запись в реестр Core через `Plots`, аудит `plot.assign`), читает `plot` из запроса (`Request`), и рабочая область запроса — `Area` плота (`Plots.bounds` → `new Area(world, originX, originZ, size, size)`); без `plot` и без сервиса `Plots` — `WholeWorld`. `PlayerWorkspaces` инспектора — по `Plots.ofPlayer` (просьба Максима 2026-12-07: ПКМ пустой рукой показывает координаты **внутри своего плота**, как в коде ученика; дорога, бордюр, спавн, чужой плот и лобби — серым «вне твоего плота»; игрок без плота — мировые координаты). `tests/test_plugin_actions.py` знает «служебные» действия API (`plot.assign`, потом `plot.reset`), которых нет среди команд `/api/execute`. В конце — ручная проверка в игре (opus): новый ученик заходит → получает плот → код строит на плоту в координатах плота; чужой плот, дорога и лобби — `out_of_workspace`; инспектор на своём плоту показывает локальные координаты (угол плота — `x 0 z 0`), за его краем — «вне твоего плота».
 - **Границы:** `plugin/mcide` (`server/`, `protocol/Request`, `workspace/`, новое действие `plot.assign` в своей области), `McIdePlugin`, `tests/test_plugin_actions.py`, `plugin/README.md`. Core — только если нужен метод, которого нет в `Plots` (тогда это правка `plugin/api`, вопрос оркестратору). API (`app/`) не трогать: контракт уже реализован в C.
