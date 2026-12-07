@@ -310,7 +310,7 @@
 - **Готово, когда:** всё совпало; иначе — задания на исправление.
 - **Коммит:** —
 
-### B8. FastAsyncWorldEdit вместо WorldEdit на сервере
+### ✅ B8. FastAsyncWorldEdit вместо WorldEdit на сервере
 - **Исполнитель:** sonnet
 - **Зависит от:** —
 - **Файлы:** `docker-compose.yml`, `README.md`, `CLAUDE.md`, `docs/PLAN.md`
