@@ -1012,7 +1012,7 @@
 - **Проверка:** `cd plugin && ./gradlew :mcide:test --tests "dev.codingschool.mcide.actions.ActionsTest.positionOnAPlotIsCountedFromItsCentre"`, затем `./gradlew build`
 - **Коммит:** `Test that the player's position on a plot counts from its centre`
 
-### K8. Тест: `spawn_entity` на плоту — мировая точка и ответ
+### ✅ K8. Тест: `spawn_entity` на плоту — мировая точка и ответ
 - **Исполнитель:** haiku
 - **Зависит от:** K7 (тот же файл)
 - **Файлы:** `T/actions/ActionsTest.java`
