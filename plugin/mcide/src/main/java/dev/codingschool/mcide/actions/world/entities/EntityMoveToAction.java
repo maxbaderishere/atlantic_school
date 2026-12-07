@@ -44,6 +44,8 @@ public final class EntityMoveToAction implements Action {
         }
         Location target = new Location(world, pos.x() + 0.5, pos.y(), pos.z() + 0.5);
         return Task.instant(() -> {
+            // The old walk is over: else CommandedWalkListener would cancel the path finding below
+            mob.getPersistentDataContainer().remove(OwnedEntities.TARGET);
             if (!navigator.start(mob, target)) {
                 throw WalkProblems.explain(mob, target, navigator.range(mob));
             }

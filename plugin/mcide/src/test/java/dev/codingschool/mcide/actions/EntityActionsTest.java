@@ -7,8 +7,10 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import com.destroystokyo.paper.event.entity.EntityPathfindEvent;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonObject;
+import dev.codingschool.mcide.actions.world.entities.CommandedWalkListener;
 import dev.codingschool.mcide.actions.world.entities.EntityFreezeAction;
 import dev.codingschool.mcide.actions.world.entities.EntityGlowAction;
 import dev.codingschool.mcide.actions.world.entities.EntityMoveToAction;
@@ -287,10 +289,13 @@ class EntityActionsTest {
         boolean reachable = true;
         boolean walking = false;
         final List<Location> targets = new ArrayList<>();
+        /** The target in the mob's data at each start: null if the old one was forgotten first. */
+        final List<String> remembered = new ArrayList<>();
 
         @Override
         public boolean start(Mob mob, Location target) {
             targets.add(target);
+            remembered.add(target(mob));
             return reachable;
         }
 
@@ -435,6 +440,53 @@ class EntityActionsTest {
 
         assertEquals(ErrorCode.NOT_YOUR_ENTITY, error.code());
         assertTrue(navigator.targets.isEmpty());
+    }
+
+    @Test
+    void moveToForgetsTheOldTargetBeforeFindingTheNewPath() throws ActionException {
+        Entity pig = spawnAs("7");
+        FakeNavigator navigator = new FakeNavigator();
+        run(new EntityMoveToAction(navigator), owned(withUuid(pig, ", \"x\": 5, \"y\": 64, \"z\": 5"), "7"));
+
+        run(new EntityMoveToAction(navigator), owned(withUuid(pig, ", \"x\": 8, \"y\": 64, \"z\": 8"), "7"));
+
+        assertEquals(java.util.Arrays.asList(null, null), navigator.remembered);
+        assertEquals("8.5,64.0,8.5", target(pig));
+    }
+
+    /** Whether the listener cancels the pig's own path finding. */
+    private static boolean ownPathCancelled(Entity pig, FakeNavigator navigator) {
+        EntityPathfindEvent event = new EntityPathfindEvent(pig, pig.getLocation().add(3, 0, 0), null);
+        new CommandedWalkListener(navigator).onPathfind(event);
+        return event.isCancelled();
+    }
+
+    @Test
+    void aMobWalkingForTheStudentKeepsToTheWalk() throws ActionException {
+        Entity pig = spawnAs("7");
+        FakeNavigator navigator = new FakeNavigator();
+        run(new EntityMoveToAction(navigator), owned(withUuid(pig, ", \"x\": 5, \"y\": 64, \"z\": 5"), "7"));
+        navigator.walking = true;
+
+        assertTrue(ownPathCancelled(pig, navigator));
+    }
+
+    @Test
+    void aMobIsFreeOnceTheWalkIsOver() throws ActionException {
+        Entity pig = spawnAs("7");
+        FakeNavigator navigator = new FakeNavigator();
+        run(new EntityMoveToAction(navigator), owned(withUuid(pig, ", \"x\": 5, \"y\": 64, \"z\": 5"), "7"));
+
+        assertFalse(ownPathCancelled(pig, navigator));
+    }
+
+    @Test
+    void aMobNotSentWalkingIsFree() throws ActionException {
+        Entity pig = spawnAs("7");
+        FakeNavigator navigator = new FakeNavigator();
+        navigator.walking = true;
+
+        assertFalse(ownPathCancelled(pig, navigator));
     }
 
     @Test

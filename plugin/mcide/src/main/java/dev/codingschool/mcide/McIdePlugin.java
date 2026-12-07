@@ -4,6 +4,8 @@ import dev.codingschool.api.audit.AuditLog;
 import dev.codingschool.api.audit.JsonLinesAuditLog;
 import dev.codingschool.api.blocks.BlockOwners;
 import dev.codingschool.mcide.actions.ActionRegistry;
+import dev.codingschool.mcide.actions.world.entities.CommandedWalkListener;
+import dev.codingschool.mcide.actions.world.entities.PaperNavigator;
 import dev.codingschool.mcide.config.Env;
 import dev.codingschool.mcide.config.McIdeConfig;
 import dev.codingschool.mcide.inspect.InspectCommand;
@@ -53,6 +55,8 @@ public class McIdePlugin extends JavaPlugin {
         // Need neither the API nor the token, so they work even if the WebSocket server does not start
         startBlockMarks();
         startInspector();
+        // The mobs the students sent walking keep to their walk instead of their own AI
+        getServer().getPluginManager().registerEvents(new CommandedWalkListener(new PaperNavigator()), this);
 
         McIdeConfig config;
         try {
