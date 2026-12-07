@@ -71,3 +71,4 @@ export { default as listInsert } from "./lists/insert.js";
 export { default as listSet } from "./lists/set.js";
 export { default as listRemove } from "./lists/remove.js";
 export { default as listForEach } from "./lists/for-each.js";
+export { default as listMap } from "./lists/map.js";

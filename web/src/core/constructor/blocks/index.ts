@@ -71,3 +71,4 @@ export { default as listInsert } from "./lists/insert.ts";
 export { default as listSet } from "./lists/set.ts";
 export { default as listRemove } from "./lists/remove.ts";
 export { default as listForEach } from "./lists/for-each.ts";
+export { default as listMap } from "./lists/map.ts";

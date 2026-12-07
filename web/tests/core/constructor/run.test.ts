@@ -707,6 +707,38 @@ describe.skipIf(SKIP)("programs from blocks send the right commands", () => {
       ["5", "7", "9"],
     );
   });
+
+  test("map: a new list, the old one stays", () => {
+    const { requests, error } = runBlocks([
+      setVariable(
+        "список",
+        plug({
+          type: "lists_create_with",
+          extraState: { itemCount: 3 },
+          inputs: { ADD0: shadowNumber(1), ADD1: shadowNumber(2), ADD2: shadowNumber(3) },
+        }),
+      ),
+      setVariable(
+        "удвоенный",
+        plug({
+          type: "mc_list_map",
+          fields: { VAR: { name: "элемент" } },
+          inputs: {
+            LIST: variable("список"),
+            EXPR: plug({ type: "mc_math_multiply", inputs: { A: variable("элемент"), B: shadowNumber(2) } }),
+          },
+        }),
+      ),
+      { type: "mc_message", inputs: { TEXT: variable("удвоенный") } },
+      { type: "mc_message", inputs: { TEXT: variable("список") } },
+    ]);
+
+    assert.equal(error, null);
+    assert.deepEqual(
+      requests.map((request) => request.args.text),
+      ["[2, 4, 6]", "[1, 2, 3]"],
+    );
+  });
 });
 
 describe.skipIf(SKIP)("errors are explained and point at their block", () => {
