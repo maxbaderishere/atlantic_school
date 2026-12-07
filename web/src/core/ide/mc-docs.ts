@@ -240,7 +240,7 @@ export const MC_DOCS: Readonly<Record<Locale, Record<string, NameDoc>>> = Object
       summary:
         "Ставит много блоков за один раз — намного быстрее, чем place в цикле. Сначала проверяет весь список: если хоть один блок неверный, не ставит ничего, а в ошибке будет его номер, например blocks[3].",
       params: {
-        blocks: 'список блоков [x, y, z, блок], например [[0, 64, 0, "stone"], [1, 64, 0, "glass"]]',
+        blocks: 'список блоков [x, y, z, блок], например [[0, 0, 0, "stone"], [1, 0, 0, "glass"]]',
         mode: '"replace" — заменить; "destroy" — сломать старые блоки; "keep" — ставить только в воздух',
         world: "название мира; без него — основной мир",
       },
@@ -510,7 +510,7 @@ export const MC_DOCS: Readonly<Record<Locale, Record<string, NameDoc>>> = Object
       summary:
         "Coloca muitos blocos de uma vez — bem mais rápido que place num laço. Primeiro confere a lista inteira: se um bloco estiver errado, não coloca nenhum, e o erro diz o número dele, por exemplo blocks[3].",
       params: {
-        blocks: 'lista de blocos [x, y, z, bloco], por exemplo [[0, 64, 0, "stone"], [1, 64, 0, "glass"]]',
+        blocks: 'lista de blocos [x, y, z, bloco], por exemplo [[0, 0, 0, "stone"], [1, 0, 0, "glass"]]',
         mode: '"replace" — trocar; "destroy" — quebrar os blocos antigos; "keep" — colocar só no ar',
         world: "nome do mundo; sem ele, o mundo principal",
       },
@@ -679,7 +679,7 @@ export const SNIPPETS = Object.freeze({
   },
   wall: {
     prefix: "wall",
-    body: 'for ${1:x} in range(${2:10}):\n    for ${3:y} in range(${4:5}):\n        mc.world.place(${1:x}, ${3:y} + 64, 0, "${5:stone}")',
+    body: 'for ${1:x} in range(${2:10}):\n    for ${3:y} in range(${4:5}):\n        mc.world.place(${1:x}, ${3:y}, 0, "${5:stone}")',
   },
 });
 

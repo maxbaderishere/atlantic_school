@@ -58,7 +58,7 @@ def place_many(blocks: Iterable[Sequence[float | str]],
 
     Args:
         blocks: A list of blocks, each ``[x, y, z, block]``,
-            e.g. ``[[0, 64, 0, "stone"], [1, 64, 0, "glass"]]``. Coordinates are rounded down
+            e.g. ``[[0, 0, 0, "stone"], [1, 0, 0, "glass"]]``. Coordinates are rounded down
             to whole blocks; blocks are placed in list order.
         mode: How to treat the blocks already there: ``"replace"``,
             ``"destroy"`` (drop them as items) or ``"keep"`` (only fill air).
