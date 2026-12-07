@@ -329,7 +329,7 @@
 - **Проверка:** команды выше; `npm test`; проверка `web/`
 - **Коммит:** `Test that for each goes through a list in order`
 
-### D6. Сценарий: элемент номер 0 — понятная ошибка на блоке
+### D6. Сценарий: элемент номер 0 — понятная ошибка на блоке ✅
 - **Исполнитель:** haiku
 - **Зависит от:** D1, D2
 - **Файлы:** `tests/js/constructor/run.test.js`, `web/tests/core/constructor/run.test.ts`
