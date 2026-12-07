@@ -53,6 +53,8 @@ export { default as logicLt } from "./logic/lt.ts";
 export { default as logicLte } from "./logic/lte.ts";
 export { default as logicGt } from "./logic/gt.ts";
 export { default as logicGte } from "./logic/gte.ts";
+export { default as logicAnd } from "./logic/and.ts";
+export { default as logicOr } from "./logic/or.ts";
 export { default as loopBuiltins } from "./loops/builtins.ts";
 export { default as forever } from "./loops/forever.ts";
 export { default as repeatWhile } from "./loops/repeat-while.ts";

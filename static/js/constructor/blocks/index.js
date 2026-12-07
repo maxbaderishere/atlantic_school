@@ -53,6 +53,8 @@ export { default as logicLt } from "./logic/lt.js";
 export { default as logicLte } from "./logic/lte.js";
 export { default as logicGt } from "./logic/gt.js";
 export { default as logicGte } from "./logic/gte.js";
+export { default as logicAnd } from "./logic/and.js";
+export { default as logicOr } from "./logic/or.js";
 export { default as loopBuiltins } from "./loops/builtins.js";
 export { default as forever } from "./loops/forever.js";
 export { default as repeatWhile } from "./loops/repeat-while.js";

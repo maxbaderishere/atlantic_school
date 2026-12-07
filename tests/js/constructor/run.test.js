@@ -545,6 +545,23 @@ describe("programs from blocks send the right commands", { skip: SKIP }, () => {
     assert.deepEqual(requests.map((request) => request.args.text), ["3", "2", "-2"]);
   });
 
+  test("and / or: an empty input is the neutral value, both empty are False", () => {
+    const bool = (value) => plug({ type: "logic_boolean", fields: { BOOL: value } });
+    const show = (type, inputs) => ({
+      type: "mc_message",
+      inputs: { TEXT: plug({ type, inputs }) },
+    });
+    const { requests, error } = runBlocks([
+      show("mc_logic_and", { B: bool("TRUE") }),
+      show("mc_logic_and", {}),
+      show("mc_logic_or", { B: bool("FALSE") }),
+      show("mc_logic_or", {}),
+    ]);
+
+    assert.equal(error, null);
+    assert.deepEqual(requests.map((request) => request.args.text), ["True", "False", "False", "False"]);
+  });
+
   test("repeat until: the loop stops once the condition is true", () => {
     const { requests, error } = runBlocks([
       setVariable("счёт", shadowNumber(0)),

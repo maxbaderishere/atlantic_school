@@ -45,28 +45,6 @@ export default [
   }),
 
   defineBlock({
-    type: "logic_operation",
-    category: "logic",
-    order: 30,
-    builtin: true,
-    toolbox: { fields: { OP: "AND" } },
-    docs: {
-      ru: { description: "«и» — верно, когда верны оба условия. «или» — когда верно хотя бы одно." },
-      "pt-br": { description: "«e» — verdadeiro quando as duas condições são. «ou» — quando pelo menos uma é." },
-    },
-    examples: [{
-      blocks: [{
-        type: "controls_if",
-        inputs: {
-          IF0: plug({ type: "logic_operation", fields: { OP: "OR" }, inputs: { A: compare("GT", 1, 0), B: compare("LTE", 2, 0) } }),
-          DO0: say("ok"),
-        },
-      }],
-      python: 'if 1 > 0 or 2 <= 0:\n    message("ok")\n    yield\n',
-    }],
-  }),
-
-  defineBlock({
     type: "logic_negate",
     category: "logic",
     order: 40,
