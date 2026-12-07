@@ -215,7 +215,7 @@
 - **Проверка:** `cd plugin && ./gradlew build` и команды `unzip -l` выше
 - **Коммит:** `Add the Core plugin module and move the shared api into its jar`
 
-### B2. Интерфейсы плотов в `plugin/api`
+### ✅ B2. Интерфейсы плотов в `plugin/api`
 - **Исполнитель:** sonnet
 - **Зависит от:** B1
 - **Файлы:** `plugin/api/src/main/java/dev/codingschool/api/plots/PlotCell.java`, `plugin/api/src/main/java/dev/codingschool/api/plots/PlotBounds.java`, `plugin/api/src/main/java/dev/codingschool/api/plots/Plots.java`, `plugin/api/src/test/java/dev/codingschool/api/plots/PlotBoundsTest.java`
