@@ -247,7 +247,7 @@
   6. `PlotGridTest`, точные значения:
      - `STEP == 135`, `OFFSET == 6`, `SPAWN_X == 70`;
      - `bounds(new PlotCell("plots", 0, 0))` = `PlotBounds("plots", 6, 6, 128)`; `(1, -1)` → `(141, -129)`; `(-1, 0)` → `(-129, 6)`;
-     - `partAt`: `(0, 70)` ROAD, `(4, 70)` ROAD, `(5, 70)` BORDER, `(6, 70)` PLOT, `(133, 70)` PLOT, `(134, 70)` BORDER, `(135, 70)` ROAD, `(-1, 70)` BORDER, `(-2, 70)` ROAD, `(5, 5)` BORDER, `(5, 0)` ROAD;
+     - `partAt`: `(0, 70)` ROAD, `(4, 70)` ROAD, `(5, 70)` BORDER, `(6, 70)` PLOT, `(133, 70)` PLOT, `(134, 70)` BORDER, `(135, 70)` ROAD, `(-1, 70)` BORDER, `(-2, 70)` PLOT (плот клетки −1: −129..−2), `(-130, 70)` BORDER, `(-131, 70)` ROAD, `(5, 5)` BORDER, `(5, 0)` ROAD;
      - `cellAt("plots", 6, 6)` = `(0, 0)`; `cellAt("plots", 133, 133)` = `(0, 0)`; `cellAt("plots", 141, -129)` = `(1, -1)`; `cellAt("plots", -129, 6)` = `(-1, 0)`; `cellAt("plots", 134, 6)` пусто; `cellAt("world", 6, 6)` пусто;
      - для каждой клетки `gx, gz ∈ {-2..2}`: углы `bounds` (обе пары) дают `cellAt` = эта клетка — `bounds` и `cellAt` согласованы;
      - `isSpawn((plots, 0, 0))` true, `(1, 0)` false.
