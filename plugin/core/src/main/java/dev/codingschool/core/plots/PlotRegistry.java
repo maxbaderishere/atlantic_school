@@ -14,7 +14,11 @@ import java.util.UUID;
  * The in-memory registry of plots: geometry comes from {@link PlotGrid}, owners from
  * {@link #assign}. Main thread only, like the other registries of the school's plugins.
  */
-final class PlotRegistry implements Plots {
+public final class PlotRegistry implements Plots {
+
+    /** Creates an empty registry. */
+    public PlotRegistry() {
+    }
 
     private final Map<String, PlotCell> cellByOwner = new HashMap<>();
     private final Map<UUID, PlotCell> cellByPlayer = new HashMap<>();
