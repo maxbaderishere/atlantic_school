@@ -481,6 +481,25 @@ describe("programs from blocks send the right commands", { skip: SKIP }, () => {
     assert.equal(error, null);
     assert.deepEqual(requests.map((r) => r.args.text), ["[0, 9, 2]", "9", "3", "True"]);
   });
+
+  test("for each item: the loop goes through the list in order", () => {
+    const list = plug({
+      type: "lists_create_with",
+      extraState: { itemCount: 3 },
+      inputs: { ADD0: shadowNumber(5), ADD1: shadowNumber(7), ADD2: shadowNumber(9) },
+    });
+    const { requests, error } = runBlocks([
+      setVariable("список", list),
+      {
+        type: "mc_list_for_each",
+        fields: { VAR: { name: "элемент" } },
+        inputs: { LIST: variable("список"), DO: plug({ type: "mc_message", inputs: { TEXT: variable("элемент") } }) },
+      },
+    ]);
+
+    assert.equal(error, null);
+    assert.deepEqual(requests.map((request) => request.args.text), ["5", "7", "9"]);
+  });
 });
 
 describe("errors are explained and point at their block", { skip: SKIP }, () => {
