@@ -358,7 +358,7 @@
      - `PLOTS_WORLD = "plots"` (Docstring: имя мира Core, `PlotGrid.WORLD`);
      - `@dataclass(frozen=True, slots=True) class Plot: world: str; gx: int; gz: int` и метод `as_args() -> dict[str, Any]` → `{"world": ..., "gx": ..., "gz": ...}` (так плот уходит плагину);
      - `def spiral() -> Iterator[tuple[int, int]]` — бесконечная квадратная спираль от `(0, 0)` **без** самой `(0, 0)` (спавн): шаги вправо 1, «вверх» (+gz) 1, влево 2, вниз 2, вправо 3, вверх 3, … Первые 12: `(1,0) (1,1) (0,1) (-1,1) (-1,0) (-1,-1) (0,-1) (1,-1) (2,-1) (2,0) (2,1) (2,2)`;
-     - `class PlotService(session)`: `async plot_of(user_id: int) -> Plot | None`; `async assign(user_id: int) -> Plot` — есть плот → он; иначе первая клетка `spiral()`, не занятая в мире `PLOTS_WORLD`, добавить и `flush`. Гонка двух заходов: `IntegrityError` на уникальности клетки → `rollback` вложенной транзакции (`session.begin_nested()`) и следующая попытка, до 3 раз. Коммитит вызывающий (как `ProjectService`/`UserService` — посмотреть, кто там коммитит, и сделать так же).
+     - `class PlotService(session)`: `async plot_of(user_id: int) -> Plot | None`; `async assign(user_id: int) -> Plot` — есть плот → он; иначе первая клетка `spiral()`, не занятая в мире `PLOTS_WORLD`, добавить и `flush`. Гонка двух заходов: `IntegrityError` на уникальности клетки → `rollback` вложенной транзакции (`session.begin_nested()`) и следующая попытка, до 3 раз. `assign` коммитит сам после успешной записи, как `ProjectService`/`UserService` (репозиторий только `flush`).
   2. `app/repositories/plots.py` — `PlotRepository(session)`: `get_by_user(user_id) -> PlotModel | None`, `taken(world) -> set[tuple[int, int]]`, `add(user_id, world, gx, gz) -> PlotModel` (по образцу `UserRepository.add`).
   3. `UserRepository.get_by_nick(nick: str) -> UserModel | None` — без учёта регистра (как `nick_taken`).
   4. `tests/test_plots.py` (фикстура `session` из `conftest.py`, пользователи — `UserService(session).create_user("maks", "secret1", "Steve")` и т. п.):
@@ -439,7 +439,7 @@
   1. `class PlotAssignment(sessions: async_sessionmaker[AsyncSession], plugin: Mc)`, метод `async handle(event: str, data: dict[str, Any]) -> None`:
      - не `player.join` → ничего;
      - `uuid`, `nick` — непустые строки, иначе `logger.warning` и выход;
-     - в новой сессии: `UserRepository.get_by_nick(nick)`; нет или `is_active` ложь → `logger.info` (игрок остаётся в лобби) и выход; `plot = await PlotService(session).assign(user.id)`; `commit`;
+     - в новой сессии: `UserRepository.get_by_nick(nick)`; нет или `is_active` ложь → `logger.info` (игрок остаётся в лобби) и выход; `plot = await PlotService(session).assign(user.id)` (коммитит сам);
      - `await plugin.request("plot.assign", {"owner": str(user.public_id), "uuid": uuid} | plot.as_args())` без `owner`/`player`/`plot`; `PluginError` → `logger.warning`.
   2. `main.py`: `plugin.set_event_handler(PlotAssignment(app.state.sessionmaker, plugin).handle)` после создания `sessionmaker`, до `keep_connected`.
   3. `tests/test_plot_assignment.py` (фикстуры `sessions`, `session`, `FakePlugin` из `tests/conftest.py`; пользователь `UserService(session).create_user("maks", "secret1", "Steve")` + `commit`):
