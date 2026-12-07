@@ -74,6 +74,11 @@
 4. **Лобби** (E): руками в лобби не строят, но это Максим делает сам через роли и права (LuckPerms);
    `/build` и Classroom для лобби не трогаем. `BuildArea` в E касается только мира `plots`.
 5. **`no_plot`** у ученика — `NotFoundError` с объяснением (как в C5), отдельного класса нет.
+6. **Группа K** (Максим, 2026-12-07): высота 65 — в `PlotBounds.floorY` от Core; значения блоков конструктора — как
+   предложил planner (на траве `0`, трава `−1`, звук/частицы/выброс `1`, игрок и существа `0`, `spawn-entity` `0`);
+   числа −129..254 в объяснении `out_of_world` конструктора остаются; миграции старых проектов нет.
+7. **Незер и Энд** (Максим, 2026-12-07): убрать с сервера совсем, чтобы ученики не отвлекались на порталы.
+   Пример `world.place.nether` удаляется в K13; отключение измерений на сервере — в группе Z.
 
 Контракт (раздел выше) утверждён вместе с файлом.
 
@@ -785,10 +790,362 @@
 - **Ход (2026-12-07, оркестратор):** образ `api` собран (`docker compose build` падает на entitlement `fs.read` у bake — собран `docker build -t coding_school_api-api .`), `mc` пересоздан с jar после D9. API не стартовал: в `alembic_version` стояла `d3e8cdce4f73` — ревизия отменённой первой попытки C2, применённая к базе раньше (контейнер собирался, пока её файл лежал в рабочей папке). Таблица `plots` совпадала с `4a0cfbe547ca` и была пуста → `alembic_version` переставлен на `4a0cfbe547ca`, API поднялся. Core, McIde, Classroom, FAWE включились (у FAWE только ошибка проверки обновлений — GitHub 403). Повтор после `auth` сработал: игрок онлайн `helloisthatracky` получил плот `(1, 0)`, в `audit.log` — `api.connect` и `plot.assign`. Осталось: пункты 2, 3, 5 — в игре и из IDE, с Максимом.
 - **Коммит:** —
 
-## Группа K. Координаты плота от центра 📝 детализировать
-- **Решение Максима (2026-12-07):** у плота локальные `(0, 0, 0)` — **центр плота, блок над травой**. x и z ученика — от −64 до 63 (`x = 0` — мировая `135·gx + 70`); высота сдвинута на 65: мировая `y = локальная + 65` (трава — `y −1`, низ мира — `y −129`, верх — `y 254`). У рабочей области «весь мир» (без плота) координаты не меняются.
-- **Что затронуто (найдено оркестратором):** `Workspace` (начало по x/z и сдвиг по высоте; сейчас «Height is not shifted»), `Area` (границы отдельно от начала координат), `Area.of(PlotBounds)`; `Heights.check` в 13 действиях вызывается с локальной высотой — проверять мировую; `Results`/`toLocal` в ответах (высота тоже); `PlayerPositionAction`, сущности, инспектор (показывает локальную высоту); тесты McIde с ожиданиями координат; `plugin/README.md` и примеры; значения по умолчанию `Y = 65` в блоках конструктора (`entity-*`: стали бы 0) и снапшоты; примеры в `mc-docs`, `command_examples.json`, docstring-и `pylib` с высотами вроде 64/65.
-- **Зависит от:** D1–D10. **До** D11 (ручная проверка ждёт K).
+## Группа K. Координаты плота от центра
+
+**Решение Максима (2026-12-07):** у плота локальные `(0, 0, 0)` — **центр плота, первый блок над травой**. x и z
+ученика — от −64 до 63 (`x = 0` — мировая `135·gx + 70`); высота сдвинута на 65: мировая `y = локальная + 65`
+(трава — `y −1`, низ мира — `y −129`, верх — `y 254`). У рабочей области «весь мир» (`WholeWorld`, запрос без
+`plot`) координаты не меняются. Базовый коммит детализации — `b6329fb`. Зависит от D1–D10; D11 (ручная проверка)
+идёт **после** K.
+
+Общее для группы (в «Файлах» `.../` = `plugin/mcide/src/main/java/dev/codingschool/mcide/`,
+`T/` = `plugin/mcide/src/test/java/dev/codingschool/mcide/`):
+
+- **Откуда 65.** Высота травы — знание Core (`PlotTerrain.SURFACE_Y = 64`). Поэтому `PlotBounds` (`plugin/api`)
+  получает пятый компонент `floorY` — мировая `y` первого блока над землёй плота, а Core заполняет его константой
+  `PlotGrid.FLOOR_Y = 65` (K1). McIde число 65 не хардкодит: `Area.of(PlotBounds)` берёт центр и `floorY` из
+  `PlotBounds` (K4).
+- **`Area` = границы + начало координат.** Канонический конструктор записи —
+  `Area(worldName, minX, minZ, sizeX, sizeZ, originX, originY, originZ)`; старый конструктор из пяти чисел
+  остаётся и значит «начало в северо-западном углу, высота не сдвинута» (`originX = minX`, `originY = 0`,
+  `originZ = minZ`). Поэтому тесты, которые строят `new Area("world", 256, 128, 128, 128)`, не меняются (K2).
+- **Высота.** `Call.blockPos` уже переводит координаты через `Workspace.toWorld`, так что после K2 в
+  `Heights.check` приходит мировая `y`. Исключение — `PlayerTeleportAction`: он проверяет локальную `y` из
+  аргументов (ошибка проявится, как только `y` сдвинется; чинит K3). Текст `out_of_world` называет пределы
+  в координатах ученика (K3, единственное изменение текста существующей ошибки в этой группе, правило 3).
+- **Тесты с координатами плота** (`FakePlots` и `Area.of`) в K4 меняют ожидаемые числа — это и есть решение
+  Максима, а не ослабление (исключение из правила 7, названо в K4). Тесты с `WholeWorld` и с `Area` из пяти
+  чисел не меняются: они и проверяют, что «весь мир» остался как был.
+- **Фронт и примеры** (K10–K13): ученик всегда работает на плоту (без плота — `no_plot`), поэтому значения и
+  примеры с высотами переводятся в координаты плота: «на траве» = `y 0`, «трава под ногами» = `y −1`.
+  Генераторы блоков не меняются; снапшоты `tests/js/constructor/programs.test.js.snapshot` строятся из
+  программ теста, а не из значений блоков, и меняться не должны.
+- Порядок: K1 → K2 → K3 → K4 → (K5) и (K6 → K7 → K8 → K9), K14 — после K4. K10, K11, K12, K13 ни от чего не
+  зависят и не пересекаются по файлам ни друг с другом, ни с плагинной частью.
+
+### K1. `PlotBounds.floorY` и центр плота (`plugin/api`, Core)
+- **Исполнитель:** sonnet
+- **Зависит от:** —
+- **Файлы:** `plugin/api/src/main/java/dev/codingschool/api/plots/PlotBounds.java`, `plugin/api/src/test/java/dev/codingschool/api/plots/PlotBoundsTest.java`, `plugin/core/src/main/java/dev/codingschool/core/plots/PlotGrid.java`, `plugin/core/src/test/java/dev/codingschool/core/plots/PlotGridTest.java`, `plugin/core/src/test/java/dev/codingschool/core/world/PlotTerrainTest.java`, `T/testing/FakePlots.java`, `T/workspace/WorkspaceTest.java`
+- **Сделать:**
+  1. `PlotBounds`: пятый компонент `int floorY` после `size`. Javadoc `@param floorY`: the world y of the first
+     block above the plot's ground, where a student's local y = 0 is. Проверок для `floorY` нет. Два метода:
+     `public int centerX()` → `originX + size / 2` и `public int centerZ()` → `originZ + size / 2`; Javadoc: the x
+     (z) of the plot's centre column, where a student's local x (z) = 0 is; for an even size, the east (south)
+     one of the two middle columns. В Javadoc записи (первый абзац) ничего не убирать.
+  2. `PlotGrid`: новая константа перед `SPAWN_X`:
+     `/** The y of the first block above the grass: a student's local y = 0 on a plot. */ public static final int FLOOR_Y = 65;`
+     `SPAWN_Y` = `FLOOR_Y` (Javadoc `SPAWN_Y` не менять). `bounds(cell)` → `new PlotBounds(cell.world(), STEP * cell.gx() + OFFSET, STEP * cell.gz() + OFFSET, PLOT, FLOOR_Y)`.
+  3. Механически дописать пятый аргумент: `PlotBoundsTest` — `new PlotBounds("plots", 6, 6, 128)` →
+     `(..., 128, 65)`, `new PlotBounds("", 0, 0, 1)` → `(..., 1, 0)`, `new PlotBounds("plots", 0, 0, 0)` → `(..., 0, 0)`;
+     `PlotGridTest.boundsStartAtTheGridOffset` — у трёх ожидаемых `PlotBounds` пятый аргумент `65`;
+     `FakePlots.bounds` → `new PlotBounds(cell.world(), 135 * cell.gx() + 6, 135 * cell.gz() + 6, 128, 65)`;
+     `WorkspaceTest.areaOfPlotBounds` — `Area.of(new PlotBounds("plots", 6, 6, 128, 65))`, ожидание то же
+     (`new Area("plots", 6, 6, 128, 128)`: `Area.of` пока не трогаем).
+  4. Новые проверки:
+     - `PlotGridTest.constantsMatchTheGeometry`: ещё строка `assertEquals(65, PlotGrid.FLOOR_Y);`;
+     - `PlotBoundsTest.theCentreAndTheFloorOfAPlot`: `PlotBounds bounds = new PlotBounds("plots", 141, 6, 128, 65);` →
+       `assertEquals(205, bounds.centerX())`, `assertEquals(70, bounds.centerZ())`, `assertEquals(65, bounds.floorY())`;
+     - `PlotTerrainTest.theFloorIsTheFirstAirAboveTheGrass` (пакет `dev.codingschool.core.world`, `SURFACE_Y` виден):
+       `assertEquals(PlotTerrain.SURFACE_Y + 1, PlotGrid.FLOOR_Y)`; `assertEquals(Material.GRASS_BLOCK, PlotTerrain.blockAt(Part.PLOT, PlotGrid.FLOOR_Y - 1))`;
+       `assertNull(PlotTerrain.blockAt(Part.PLOT, PlotGrid.FLOOR_Y))`. Импорт `dev.codingschool.core.plots.PlotGrid` добавить.
+- **Готово, когда:** `./gradlew build` зелёный; новых тестов 2 (`PlotBoundsTest`, `PlotTerrainTest`) и одна
+  проверка в `PlotGridTest`; `grep -rn "new PlotBounds(" plugin --include=*.java` — везде пять аргументов.
+- **Проверка:** `cd plugin && ./gradlew build`
+- **Коммит:** `Give plot bounds the floor height and the centre of the plot`
+
+### K2. `Workspace.originY`, `Area` с отдельным началом координат
+- **Исполнитель:** sonnet
+- **Зависит от:** K1 (тот же `WorkspaceTest`)
+- **Файлы:** `.../workspace/Workspace.java`, `.../workspace/WholeWorld.java`, `.../workspace/Area.java`, `T/workspace/WorkspaceTest.java`
+- **Сделать:**
+  1. `Workspace`: новый метод `/** World y of local y = 0. */ int originY();` после `originX()`. `toWorld(BlockPos)`:
+     `new BlockPos(local.x() + originX(), local.y() + originY(), local.z() + originZ())`; `toLocal(BlockPos)`:
+     `y - originY()`; так же оба `Vec3`-метода. Проверка `contains` и тексты `out_of_workspace` — без изменений.
+     Javadoc интерфейса: вместо «local `(0, y, 0)` is the world column `(originX, originZ)`. Height is not
+     shifted.» — «local `(0, 0, 0)` is the world block `(originX, originY, originZ)`: a plot counts from its
+     centre, one block above the grass; the whole world keeps world coordinates.» Остальной текст оставить.
+  2. `WholeWorld`: `originY()` → `0`.
+  3. `Area` — компоненты записи `(String worldName, int minX, int minZ, int sizeX, int sizeZ, int originX, int originY, int originZ)`.
+     Javadoc `@param`: `minX` — the smallest world x of the area, its west edge; `minZ` — the smallest world z,
+     its north edge; `originX`/`originY`/`originZ` — world x/y/z of local 0. Компактный конструктор — те же
+     проверки. Второй конструктор:
+     ```java
+     /** An area whose local (0, y, 0) is its north-west corner, with height not shifted. */
+     public Area(String worldName, int minX, int minZ, int sizeX, int sizeZ) {
+         this(worldName, minX, minZ, sizeX, sizeZ, minX, 0, minZ);
+     }
+     ```
+     `contains` → по `minX`/`minZ`. `Area.of(PlotBounds)` в этом задании не меняется по смыслу:
+     `new Area(bounds.world(), bounds.originX(), bounds.originZ(), bounds.size(), bounds.size())` (угол, высота как есть).
+  4. `WorkspaceTest`, новые тесты (существующие не трогать):
+     - `aFiveNumberAreaCountsFromItsCorner`: `assertEquals(new Area("world", 128, -128, 128, 128, 128, 0, -128), new Area("world", 128, -128, 128, 128))`; `assertEquals(0, new Area("world", 128, -128, 128, 128).originY())`;
+     - `areaShiftsHeightAndCountsFromItsOrigin`: `Area plot = new Area("plots", 141, 6, 128, 128, 205, 65, 70);` →
+       `toWorld(new BlockPos(0, 0, 0))` = `new BlockPos(205, 65, 70)`; `toWorld(new BlockPos(-64, -1, -64))` = `(141, 64, 6)`;
+       `toWorld(new BlockPos(63, 254, 63))` = `(268, 319, 133)`; `toLocal(new BlockPos(141, 64, 6))` = `(-64, -1, -64)`;
+       для `(-65, 0, 0)`, `(64, 0, 0)`, `(0, 0, -65)`, `(0, 0, 64)` — `ActionException` с `ErrorCode.OUT_OF_WORKSPACE`;
+     - `exactPositionsAreShiftedInHeightToo`: тот же `plot`; `toWorld(new Vec3(0.5, 0.0, -0.5))` = `new Vec3(205.5, 65.0, 69.5)`;
+       `toLocal(new Vec3(205.5, 65.0, 69.5))` = `new Vec3(0.5, 0.0, -0.5)`; `toWorld(new Vec3(64.0, 0.0, 0.0))` бросает `ActionException`;
+     - `wholeWorldKeepsExactPositionsAndHeight`: `assertEquals(0, WholeWorld.INSTANCE.originY())`;
+       `Vec3 pos = new Vec3(-30_000.5, -64.0, 12_345.25);` → `toWorld(pos)` и `toLocal(pos)` равны `pos`.
+- **Готово, когда:** `./gradlew build` зелёный; в `WorkspaceTest` на 4 теста больше, старые не менялись;
+  `grep -rn "Height is not shifted" plugin` пусто.
+- **Проверка:** `cd plugin && ./gradlew build`
+- **Коммит:** `Let a workspace shift height and count from its own origin`
+
+### K3. Высота: проверять мировую, называть пределы в координатах ученика
+- **Исполнитель:** sonnet
+- **Зависит от:** K2
+- **Файлы:** `.../rules/Heights.java`, `.../actions/world/blocks/FillAction.java`, `.../actions/world/blocks/GetBlockAction.java`, `.../actions/world/blocks/PlaceAction.java`, `.../actions/world/blocks/PlaceManyAction.java`, `.../actions/world/effects/DropItemAction.java`, `.../actions/world/effects/PlaySoundAction.java`, `.../actions/world/effects/SpawnParticleAction.java`, `.../actions/world/entities/EntityMoveToAction.java`, `.../actions/world/entities/EntityNearbyAction.java`, `.../actions/world/entities/EntityTeleportAction.java`, `.../actions/world/entities/SpawnEntityAction.java`, `.../actions/player/PlayerTeleportAction.java`, `T/actions/ActionsTest.java`
+- **Сделать:**
+  1. `Heights.check(World world, Workspace workspace, int worldY)` вместо `check(World, int)` (старую подпись
+     удалить). Проверка — как была, по мировой `worldY`. Текст: `"y must be from " + (world.getMinHeight() - workspace.originY()) + " to " + (world.getMaxHeight() - 1 - workspace.originY()) + " in world '" + world.getName() + "'"`
+     (у `WholeWorld` текст прежний). Javadoc: проверяет мировую высоту; пределы в тексте — в координатах
+     рабочей области, как их пишет ученик.
+  2. 13 вызовов (`grep -rn "Heights.check" plugin/mcide/src/main`): вторым аргументом `call.workspace()`
+     (в `PlaceManyAction` — `one.workspace()`). В `PlayerTeleportAction`: `Heights.check(destinationWorld, call.workspace(), (int) Math.floor(target.y()))`
+     — мировая `y` из `target`, а не локальная `y` из аргументов. Ответ `PlayerTeleportAction` (локальные `x`, `y`, `z` из аргументов) не менять.
+  3. `ActionsTest`, два теста после `teleportStaysWithinTheWorldsHeight` (мир `"world"` в MockBukkit — от −64 до 319):
+     - `heightIsCheckedInTheWorldAndToldInLocalNumbers`: `Area plot = new Area("world", 0, 0, 128, 128, 64, 65, 64);`
+       `run(new PlaceAction(), call("{\"x\": 0, \"y\": 254, \"z\": 0, \"block\": \"stone\"}", plot))` и то же с `"y": -129`
+       → `Material.STONE` в `world.getBlockAt(64, 319, 64)` и в `world.getBlockAt(64, -64, 64)`; для `"y": 255` и
+       `"y": -130` — `ActionException` с `OUT_OF_WORLD` и `getMessage()` = `"y must be from -129 to 254 in world 'world'"`;
+       в «весь мир» `call("{\"x\": 0, \"y\": 320, \"z\": 0, \"block\": \"stone\"}")` — `getMessage()` = `"y must be from -64 to 319 in world 'world'"`;
+     - `teleportOnAShiftedAreaChecksTheWorldsHeight`: `PlayerMock steve = server.addPlayer("Steve"); steve.teleport(new Location(world, 0, 10, 0));`
+       тот же `plot`; `JsonObject result = run(new PlayerTeleportAction(), call("{\"player\": \"Steve\", \"x\": 0.5, \"y\": 0, \"z\": -0.5}", plot));`
+       → у Steve `x` 64.5, `y` 65.0, `z` 63.5; `result.get("y").getAsDouble()` = 0.0. Затем для `"y": 255` и `"y": -130`
+       (x 0.5, z -0.5) — `OUT_OF_WORLD`, Steve остался на `y` 65.0 (без исправления п. 2 `y 255` прошёл бы проверку).
+- **Готово, когда:** `./gradlew build` зелёный; в `ActionsTest` на 2 теста больше, старые не менялись;
+  `grep -rn "Heights.check(" plugin/mcide/src/main | grep -v "workspace()"` находит только объявление в `Heights.java`;
+  `grep -rn "Math.floor(y)" plugin/mcide/src/main` пусто.
+- **Проверка:** `cd plugin && ./gradlew :mcide:test --tests "dev.codingschool.mcide.actions.ActionsTest"`, затем `./gradlew build`
+- **Коммит:** `Check the world height and name the limits in the student's coordinates`
+
+### K4. Плот считает координаты от центра над травой ⚠ контракт
+- **Исполнитель:** sonnet
+- **Зависит от:** K1, K3
+- **Файлы:** `.../workspace/Area.java`, `T/workspace/WorkspaceTest.java`, `T/inspect/InspectorTest.java`
+- **Сделать:** (смысл координат в запросе с `plot` — решение Максима 2026-12-07; формат протокола не меняется)
+  1. `Area.of(PlotBounds bounds)` → `new Area(bounds.world(), bounds.originX(), bounds.originZ(), bounds.size(), bounds.size(), bounds.centerX(), bounds.floorY(), bounds.centerZ())`.
+     Javadoc: the square of a plot from Core as a workspace; local `(0, 0, 0)` is the plot's centre column, the
+     first block above its ground (`PlotBounds.floorY`), so x and z go from −size/2 to size/2 − 1.
+  2. Ожидания с плотом (новые числа — решение Максима, правило 7 тут не нарушается):
+     - `WorkspaceTest.areaOfPlotBounds`: `Area.of(new PlotBounds("plots", 6, 6, 128, 65))` = `new Area("plots", 6, 6, 128, 128, 70, 65, 70)`;
+     - `WorkspaceTest.aRequestsPlotIsItsWorkspace`: ожидание `new Area("plots", 141, -129, 128, 128, 205, 65, -65)`;
+     - `WorkspaceTest.aPlayerSeesTheirPlotOrTheWholeWorld`: ожидание `new Area("plots", 141, 6, 128, 128, 205, 65, 70)`;
+     - `InspectorTest.theInspectorShowsCoordinatesOfThePlayersPlot`: угол → `"plots: stone  x -64  y -1  z -64"`;
+       бордюр → `"plots: stone  x -65  y -1  z -64  (вне твоего плота)"`; лобби → `"stone  x -200  y -1  z -65  (вне твоего плота)"`;
+     - `InspectorTest.thePluginShowsCoordinatesOfThePlayersPlot`: `"plots: stone  x -64  y -1  z -64"`.
+     `aPlayerWithoutAPlotSeesWorldCoordinates` и тесты с `Area` из пяти чисел не менять.
+  3. Новый `WorkspaceTest.aPlotCountsFromItsCentreAboveTheGrass`: `Area plot = Area.of(new FakePlots().bounds(new PlotCell("plots", 1, 0)));`
+     → `toWorld(new BlockPos(0, 0, 0))` = `(205, 65, 70)`; `toWorld(new BlockPos(-64, -1, -64))` = `(141, 64, 6)`;
+     `toWorld(new BlockPos(63, 254, 63))` = `(268, 319, 133)`; `(64, 0, 0)` и `(-65, 0, 0)` — `OUT_OF_WORKSPACE`.
+- **Готово, когда:** `./gradlew build` зелёный; тестов McIde на 1 больше; в изменённых старых тестах поменялись
+  только ожидаемые числа из п. 2.
+- **Проверка:** `cd plugin && ./gradlew build`
+- **Коммит:** `Count plot coordinates from the centre, one block above the grass`
+
+### K5. Тест: инспектор — центр плота и трава под ним
+- **Исполнитель:** haiku
+- **Зависит от:** K4
+- **Файлы:** `T/inspect/InspectorTest.java`
+- **Сделать:** один тест сразу после `aPlayerWithoutAPlotSeesWorldCoordinates`.
+  - **Имя:** `theCentreOfThePlotIsZero`
+  - **Подготовка (уже есть):** поля `server`, `player` (язык `ru-RU`); хелперы `listen(PlayerWorkspaces)`,
+    `rightClick(block, hand)`, `nextActionBar()`; импорты `FakePlots`, `PlotCell`, `PlayerWorkspaces`, `World`,
+    `Block`, `Material`, `EquipmentSlot` уже есть. Клетка `("plots", 1, 0)` у `FakePlots` — центр в мировых
+    `(205, 65, 70)`. В тесте:
+    ```java
+    World plots = server.addSimpleWorld("plots");
+    FakePlots fake = new FakePlots();
+    fake.assign("u1", player.getUniqueId(), new PlotCell("plots", 1, 0));
+    listen(PlayerWorkspaces.of(fake));
+    Block centre = plots.getBlockAt(205, 65, 70);
+    centre.setType(Material.STONE);
+    Block grass = plots.getBlockAt(205, 64, 70);
+    grass.setType(Material.GRASS_BLOCK);
+    ```
+  - **Действие и ожидание** (по очереди):
+    1. `rightClick(centre, EquipmentSlot.HAND);` → `assertEquals("plots: stone  x 0  y 0  z 0", nextActionBar());`
+    2. `rightClick(grass, EquipmentSlot.HAND);` → `assertEquals("plots: grass_block  x 0  y -1  z 0", nextActionBar());`
+  - Между частями строки — по два пробела, как в соседних тестах.
+- **Готово, когда:** тест есть и проходит; других изменений нет.
+- **Проверка:** `cd plugin && ./gradlew :mcide:test --tests "dev.codingschool.mcide.inspect.InspectorTest.theCentreOfThePlotIsZero"`, затем `./gradlew build`
+- **Коммит:** `Test that the inspector shows the centre of the plot as zero`
+
+### K6. Тест: `get_block` на плоту отвечает в координатах плота
+- **Исполнитель:** haiku
+- **Зависит от:** K4
+- **Файлы:** `T/actions/ActionsTest.java`
+- **Сделать:** один тест сразу после `getBlockDescribesTheBlockInLocalCoordinates`.
+  - **Имя:** `getBlockOnAPlotAnswersInPlotCoordinates`
+  - **Подготовка (уже есть):** поля `server`, `world` (мир `"world"`); хелперы `run(action, call)`,
+    `failure(action, call)`, `call(json, workspace)` (статический импорт из `Calls`); импорты `Area`, `Material`,
+    `JsonObject`, `GetBlockAction`, `ErrorCode`. Добавить импорт `dev.codingschool.api.plots.PlotBounds`. В тесте:
+    ```java
+    Area plot = Area.of(new PlotBounds("world", 128, 0, 128, 65));  // centre (192, 65, 64)
+    world.getBlockAt(192, 64, 64).setType(Material.GLASS);
+    ```
+  - **Действие:** `JsonObject result = run(new GetBlockAction(), call("{\"x\": 0, \"y\": -1, \"z\": 0}", plot));`
+  - **Ожидание:** `assertEquals("minecraft:glass", result.get("block").getAsString())`; `assertEquals("world", result.get("world").getAsString())`;
+    `assertEquals(0, result.get("x").getAsInt())`; `assertEquals(-1, result.get("y").getAsInt())`; `assertEquals(0, result.get("z").getAsInt())`;
+    и `assertEquals(ErrorCode.OUT_OF_WORKSPACE, failure(new GetBlockAction(), call("{\"x\": 64, \"y\": 0, \"z\": 0}", plot)))`.
+- **Готово, когда:** тест есть и проходит.
+- **Проверка:** `cd plugin && ./gradlew :mcide:test --tests "dev.codingschool.mcide.actions.ActionsTest.getBlockOnAPlotAnswersInPlotCoordinates"`, затем `./gradlew build`
+- **Коммит:** `Test that get_block on a plot answers in plot coordinates`
+
+### K7. Тест: `player.position` на плоту — от центра
+- **Исполнитель:** haiku
+- **Зависит от:** K6 (тот же файл)
+- **Файлы:** `T/actions/ActionsTest.java`
+- **Сделать:** один тест сразу после `positionReportsWhereThePlayerIs`.
+  - **Имя:** `positionOnAPlotIsCountedFromItsCentre`
+  - **Подготовка:** как в K6 (импорт `PlotBounds` уже добавлен K6; `PlayerMock`, `Location`, `PlayerPositionAction` импортированы):
+    ```java
+    Area plot = Area.of(new PlotBounds("world", 128, 0, 128, 65));  // centre (192, 65, 64)
+    PlayerMock steve = server.addPlayer("Steve");
+    steve.teleport(new Location(world, 192.5, 65.0, 63.25, 90f, 0f));
+    ```
+  - **Действие:** `JsonObject result = run(new PlayerPositionAction(), call("{\"player\": \"Steve\"}", plot));`
+  - **Ожидание:** `x` = 0.5, `y` = 0.0, `z` = -0.75 (`getAsDouble()`); `block_x` = 0, `block_y` = 0, `block_z` = -1 (`getAsInt()`).
+- **Готово, когда:** тест есть и проходит.
+- **Проверка:** `cd plugin && ./gradlew :mcide:test --tests "dev.codingschool.mcide.actions.ActionsTest.positionOnAPlotIsCountedFromItsCentre"`, затем `./gradlew build`
+- **Коммит:** `Test that the player's position on a plot counts from its centre`
+
+### K8. Тест: `spawn_entity` на плоту — мировая точка и ответ
+- **Исполнитель:** haiku
+- **Зависит от:** K7 (тот же файл)
+- **Файлы:** `T/actions/ActionsTest.java`
+- **Сделать:** один тест сразу после `spawnEntitySpawnsAMobInTheCentreOfTheBlock`.
+  - **Имя:** `spawnEntityOnAPlotAnswersInPlotCoordinates`
+  - **Подготовка:** `Area plot = Area.of(new PlotBounds("world", 128, 0, 128, 65));` (импорты `SpawnEntityAction`, `Set`, `Location` уже есть).
+  - **Действие:** `JsonObject result = run(new SpawnEntityAction(50, Set.of()), call("{\"x\": 0, \"y\": 0, \"z\": -64, \"entity\": \"pig\"}", plot));`
+  - **Ожидание:** `result` — `x` 0.5, `y` 0.0, `z` -63.5 (`getAsDouble()`); `assertEquals(1, world.getEntities().size())`;
+    `Location at = world.getEntities().get(0).getLocation();` → `at.getX()` = 192.5, `at.getY()` = 65.0, `at.getZ()` = 0.5.
+- **Готово, когда:** тест есть и проходит.
+- **Проверка:** `cd plugin && ./gradlew :mcide:test --tests "dev.codingschool.mcide.actions.ActionsTest.spawnEntityOnAPlotAnswersInPlotCoordinates"`, затем `./gradlew build`
+- **Коммит:** `Test that spawn_entity on a plot answers in plot coordinates`
+
+### K9. Тест: «весь мир» отвечает мировыми координатами
+- **Исполнитель:** haiku
+- **Зависит от:** K8 (тот же файл)
+- **Файлы:** `T/actions/ActionsTest.java`
+- **Сделать:** один тест в конце класса.
+  - **Имя:** `theWholeWorldKeepsWorldCoordinates`
+  - **Подготовка:** `call(json)` из `Calls` без рабочей области — это `WholeWorld`. В тесте:
+    ```java
+    world.getBlockAt(5, 64, -7).setType(Material.GLASS);
+    PlayerMock steve = server.addPlayer("Steve");
+    steve.teleport(new Location(world, 140.5, 20.0, -3.25));
+    ```
+  - **Действие:** `JsonObject block = run(new GetBlockAction(), call("{\"x\": 5, \"y\": 64, \"z\": -7}"));` и
+    `JsonObject position = run(new PlayerPositionAction(), call("{\"player\": \"Steve\"}"));`
+  - **Ожидание:** `block`: `"minecraft:glass"` в `block`, `x` 5, `y` 64, `z` -7 (`getAsInt()`); `position`: `x` 140.5,
+    `y` 20.0, `z` -3.25 (`getAsDouble()`), `block_y` 20 (`getAsInt()`).
+- **Готово, когда:** тест есть и проходит.
+- **Проверка:** `cd plugin && ./gradlew :mcide:test --tests "dev.codingschool.mcide.actions.ActionsTest.theWholeWorldKeepsWorldCoordinates"`, затем `./gradlew build`
+- **Коммит:** `Test that the whole world keeps world coordinates`
+
+### K10. Объяснение `out_of_world` в McConstructor — высоты плота
+- **Исполнитель:** sonnet
+- **Зависит от:** —
+- **Файлы:** `static/js/constructor/errors.js`, `web/src/core/constructor/errors.ts`, `tests/js/constructor/errors.test.js`, `web/tests/core/constructor/errors.test.ts`
+- **Сделать:** (пара старый ↔ новый фронт, тексты символ в символ; минус — `−`, U+2212, как сейчас)
+  1. Запись `out_of_world` в `EXPLANATIONS` (оба файла):
+     - ru: `Слишком высоко или слишком низко: на плоту y можно от −129 до 254, а 0 — сразу над травой.`
+     - pt-br: `Alto ou baixo demais: no terreno o y pode ir de −129 a 254, e 0 fica logo acima da grama.`
+  2. В обоих тестах проверку `/−64 a 319/` заменить на `/−129 a 254/`.
+- **Готово, когда:** `grep -rn "−64 до 319\|−64 a 319" static web/src tests/js web/tests` пусто; проверки зелёные.
+- **Проверка:** `npm test`; `cd web && npm run typecheck && npm run lint && npm run format:check && npm test && npm run build`
+- **Коммит:** `Explain out_of_world with the heights of a plot`
+
+### K11. Значения и примеры блоков McConstructor — высоты плота
+- **Исполнитель:** sonnet
+- **Зависит от:** —
+- **Файлы:** в `static/js/constructor/blocks/` и парой в `web/src/core/constructor/blocks/` (`.js` ↔ `.ts`):
+  `entities/entity-move-to`, `entities/entity-teleport`, `entities/entity-walk-to`, `entities/entity`,
+  `entities/spawn-entity`, `events/wait-until`, `loops/builtins`, `loops/repeat-until`, `loops/repeat-while`,
+  `player/teleport`, `world/drop-item`, `world/fill`, `world/get-block`, `world/material-id`, `world/particle`,
+  `world/place`, `world/play-sound`, `world/sound`, `world/spawn-particle` (38 файлов); ещё
+  `static/js/constructor/program.js`, `web/src/core/constructor/program.ts`, `docs/adding-a-block.md`
+- **Сделать:** меняются только числа входа `Y`/`Y1`/`Y2` в `toolbox` и `examples` и те же числа в `python`
+  примеров; генераторы, тексты и остальные входы не трогать. В каждом `.ts` — то же, что в паре `.js`.
+  | файл | toolbox | примеры (вход и `python`) |
+  |---|---|---|
+  | `world/place` | 64 → 0 | 64 → 0 (оба: `place(10, 0, -3, …)`, `place(7 / 2, 0, 0, …)`) |
+  | `world/get-block` | 63 → -1 | 63 → -1 (все три: `get_block(0, -1, 0)`, `place(0, -1, 0, …)`) |
+  | `world/fill` | Y1 64 → 0, Y2 66 → 2 | Y1 64 → 0, Y2 64 → 0 (`fill(0, 0, 0, 5, 0, 5, "stone")`) |
+  | `world/material-id`, `world/particle`, `world/sound` | — | 64 → 0 |
+  | `world/play-sound`, `world/drop-item` | 70 → 1 | 64 → 0 |
+  | `world/spawn-particle` | 70 → 1 | 65 → 1 |
+  | `entities/spawn-entity` | 70 → 0 | 65 → 0 |
+  | `entities/entity` | — | 64 → 0 |
+  | `entities/entity-move-to`, `entity-teleport`, `entity-walk-to` | 65 → 0 | 65 → 0 |
+  | `events/wait-until`, `loops/repeat-until`, `loops/repeat-while`, `loops/builtins` | — | 64 → 0 |
+  | `player/teleport` | 70 → 0 | 80 → 10 (`teleport(5, 10, -5)`) |
+
+  Отрицательное число входа — `shadowNumber(-1)`; в `python` оно пишется `-1` (как `-3` в `place(10, 64, -3, …)`
+  сейчас). В комментарии `program.js` / `program.ts` (строка 12) `place(0, 64, 0, "stone")` → `place(0, 0, 0, "stone")`.
+  В `docs/adding-a-block.md` в примере `spawn_entity` (строки ~104, 118, 120) `64` → `0`.
+  После правки: `npm test`, затем `npm run test:update` и `git diff --stat tests/js` — снапшоты не должны
+  измениться (программы снапшотов не берут значения блоков). Изменились — остановиться и описать в отчёте.
+- **Готово, когда:** `grep -rnE "Y[12]?: shadowNumber\((6[3-9]|70|80)\)" static/js/constructor/blocks web/src/core/constructor/blocks` пусто;
+  `grep -rnE "python:.*\b(6[3-9]|70|80)\b" static/js/constructor/blocks web/src/core/constructor/blocks` находит только `give("oak_planks", 64)` (пара);
+  все проверки зелёные, diff снапшотов пуст.
+- **Проверка:** `npm test`; `npm run test:update` + `git diff --stat tests/js`; `cd web && npm run typecheck && npm run lint && npm run format:check && npm test && npm run build`
+- **Коммит:** `Use plot heights in the default values and examples of the blocks`
+
+### K12. Примеры с высотой в подсказках IDE и `pylib`
+- **Исполнитель:** sonnet
+- **Зависит от:** —
+- **Файлы:** `pylib/atlantic_school/world/blocks.py`, `static/js/ide/mc-docs.js`, `web/src/core/ide/mc-docs.ts`
+- **Сделать:** (`pylib/atlantic_school/world/entities.py` не трогать — там чужие незакоммиченные правки)
+  1. `blocks.py`, docstring `place_many`, `Args: blocks:` — пример `[[0, 64, 0, "stone"], [1, 64, 0, "glass"]]` →
+     `[[0, 0, 0, "stone"], [1, 0, 0, "glass"]]`.
+  2. `mc-docs.js` / `mc-docs.ts` (пара): тот же пример в `place_many` на ru и pt-br; сниппет `wall`:
+     `mc.world.place(${1:x}, ${3:y} + 64, 0, …)` → `mc.world.place(${1:x}, ${3:y}, 0, …)`.
+- **Готово, когда:** `grep -rn "0, 64, 0\|y} + 64" pylib/atlantic_school static/js/ide web/src/core/ide` пусто; проверки зелёные.
+- **Проверка:** `uv run pytest`; `npm test`; `cd web && npm run typecheck && npm run lint && npm run format:check && npm test && npm run build`
+- **Коммит:** `Use plot heights in the examples of the IDE hints`
+
+### K13. `command_examples.json` — высоты плота
+- **Исполнитель:** sonnet
+- **Зависит от:** —
+- **Файлы:** `app/schemas/command_examples.json`, `web/src/api/openapi.json`, `web/src/api/schema.ts`
+- **Сделать:** запросы `/api/execute` всегда идут с плотом, поэтому примеры Swagger — в координатах плота.
+  Примеры написаны для суперплоского мира (трава на −61), сдвиг — **+60** для каждого `y`, `y1`, `y2`
+  (−61 → −1, −60 → 0, −59 → 1, −56 → 4, −55 → 5): `world.place`, `world.place.states`, `world.fill`,
+  `world.fill.hollow`, `world.place_many` (все три), `world.get_block`, `world.spawn_entity`,
+  `world.spawn_entity.named`, `world.entity_teleport`, `world.entity_move_to`, `world.drop_item`,
+  `world.spawn_particle`, `world.play_sound`, `player.teleport`. `world.entity_nearby`: `"y": 64` → `"y": 0`.
+  Пример `world.place.nether` **удалить** (решение 7: Незера не будет). Затем `cd web && npm run gen`.
+- **Готово, когда:** `grep -n '"y[12]\?": -\?6[0-9]\|-5[5-9]' app/schemas/command_examples.json` пусто
+  и `grep -n nether app/schemas/command_examples.json` пусто; `uv run pytest` зелёный (в т. ч. `tests/test_openapi_spec.py`); сгенерированное в коммите.
+- **Проверка:** `uv run pytest`; `cd web && npm run gen && npm run typecheck && npm run lint && npm run format:check && npm test && npm run build`
+- **Коммит:** `Use plot heights in the command examples`
+
+### K14. `plugin/README.md`: координаты плота от центра ⚠ контракт
+- **Исполнитель:** sonnet
+- **Зависит от:** K4
+- **Файлы:** `plugin/README.md`
+- **Сделать:** только эти места:
+  1. «Плоты в протоколе»: в примере запроса `"y": 65` → `"y": 0`. Фразу «локальное `(0, y, 0)` — мировые
+     `(135·gx + 6, y, 135·gz + 6)`» заменить: локальное `(0, 0, 0)` — центр плота, первый блок над травой:
+     мировые `(135·gx + 70, 65, 135·gz + 70)`; x и z ученика — от −64 до 63, мировая `y` = локальная + 65
+     (трава — `y −1`, бедрок — `y −129`, верх мира — `y 254`). Число 65 — `PlotBounds.floorY` из Core.
+  2. «Действия, которые уже есть», абзац о координатах: «`(0, y, 0)` — его северо-западный угол» → «`(0, 0, 0)` —
+     центр плота над травой, высота сдвинута на 65». Добавить фразу: высоту плагин проверяет мировую, а текст
+     `out_of_world` называет пределы в координатах ученика (на плоту `y` от −129 до 254).
+  3. JSON-ответы в описаниях действий — как у ученика на плоту: `"world": "world"` → `"world": "plots"` и
+     высоты +60 в строках с `"y": -61` (→ −1), `"y": -60` / `-60.0` (→ 0 / 0.0), `"y": -59` (→ 1), `"block_y": -60` (→ 0)
+     (`get_block`, `spawn_entity`, `entity_position`, `drop_item`, `spawn_particle`, `play_sound`, `player.position`);
+     `entity_nearby`: `"y": 64.0` → `"y": 0.0`; `player.teleport`: `{"player": "Steve", "world": "plots", "x": 10.0, "y": 5.0, "z": -20.0}`
+     (x 100 вне плота). Пример запроса в разделе «Протокол» (без `plot`, строка с `"y": -61` и `"owner"`) не трогать — это весь мир.
+  4. «Инспектор блоков»: пример строки `oak_log  x 12  y 64  z -5` → `oak_log  x 12  y 0  z -5`.
+  5. «Как добавить действие», п. 1: «высоту — через `Heights.check`» → «высоту — через `Heights.check(world, call.workspace(), y)` (мировая `y` из `call.blockPos`)».
+- **Готово, когда:** `grep -n "северо-западный\|135·gx + 6\|\"y\": -6[01]\|\"y\": -59" plugin/README.md` находит только строку запроса в «Протоколе»; README не противоречит коду K1–K4.
+- **Проверка:** —
+- **Коммит:** `Describe plot coordinates from the centre in the plugin README`
 
 ## Группа E. Защита плотов 📝 детализировать
 - **Цель:** Classroom: `BuildArea` = «блок в моём плоту» по `Plots.ofPlayer` + `Plots.bounds` (бордюр, дорога, спавн и чужие плоты закрыты для рук); в лобби и других мирах Classroom ничего не меняет (решение 4: Максим запрещает стройку в лобби правами). Тексты `BuildText.notYourArea` при необходимости — про плот. Ручная проверка в игре (opus).
@@ -824,4 +1181,7 @@
 - аудит групп и итоговый (`docs/audits/plots-<группа>.md`, `plots-final.md`);
 - статусы: `docs/PLAN.md` (2.3, 2.4, фазы 3–4, шаг 5), `docs/PLAN_plots.md`, R4 в `docs/PLAN_mcide_refactor.md`;
 - `CLAUDE.md` (структура: `plugin/core`, `api` в jar Core, таблица `plots`, `no_plot`), `plugin/README.md` (пакеты Core, рабочая область по плоту, аргумент `world`), `docs/architecture.md`, если затронут путь команды;
+- Незер и Энд (решение 7): отключить на сервере (`ALLOW_NETHER=false` у `mc` в `docker-compose.yml`, Энд — `allow-end: false` в `bukkit.yml`; данные `mc/` — только с разрешения Максима), примеры с `world_nether` в docstring `BaseWorldArg.world` и `mc-docs` заменить; тесты плагина с `world_nether` — просто второй мир, их не трогать;
+- `mc-docs` (строка ~162): «world: без него — основной мир» устарело после C4 — «без него — мир твоего плота»;
+- раздел «Контракт», п. 1 и заглушка G (`/plot home`: «угол, y 65») — после K это центр плота, `y 0`;
 - готовые файлы → `docs/plans/done/`.
