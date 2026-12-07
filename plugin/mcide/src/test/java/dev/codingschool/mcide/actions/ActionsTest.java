@@ -308,6 +308,23 @@ class ActionsTest {
     }
 
     @Test
+    void spawnEntityOnAPlotAnswersInPlotCoordinates() throws ActionException {
+        Area plot = Area.of(new PlotBounds("world", 128, 0, 128, 65));  // centre (192, 65, 64)
+
+        JsonObject result = run(new SpawnEntityAction(50, Set.of()),
+                call("{\"x\": 0, \"y\": 0, \"z\": -64, \"entity\": \"pig\"}", plot));
+
+        assertEquals(0.5, result.get("x").getAsDouble());
+        assertEquals(0.0, result.get("y").getAsDouble());
+        assertEquals(-63.5, result.get("z").getAsDouble());
+        assertEquals(1, world.getEntities().size());
+        Location at = world.getEntities().get(0).getLocation();
+        assertEquals(192.5, at.getX());
+        assertEquals(65.0, at.getY());
+        assertEquals(0.5, at.getZ());
+    }
+
+    @Test
     void spawnEntityTakesOnlyALowerCaseIdWithoutSpaces() throws ActionException {
         SpawnEntityAction action = new SpawnEntityAction(50, Set.of());
 
