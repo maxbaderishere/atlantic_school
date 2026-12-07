@@ -402,7 +402,7 @@
 
 У `controls_if` шестерёнка (мутатор) стоит в начале первой строки, поэтому «если» сдвинуто вправо относительно «иначе». Максим: «если» и «иначе» — с одного края, шестерёнку — направо. Так рисует сам Blockly: значки (`Icon`: мутатор, комментарий, предупреждение) идут первыми элементами первой строки блока, отдельной опции нет. Правка — свой рендерер на базе `zelos`.
 
-### F1. Рендерер McConstructor: значки блока в конце первой строки
+### F1. Рендерер McConstructor: значки блока в конце первой строки ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** B1, C2, D7
 - **Файлы:** `static/js/constructor/renderer.js` (новый) и пара `web/src/core/constructor/renderer.ts` (новый, Blockly только `import type`, как в остальном `core/constructor`), `static/js/constructor/workspace.js` (`renderer: "mc"` вместо `"zelos"`), место, где McConstructor ставит блоки в Blockly (`registry.*`/`main.js` — где вызывается установка; найти по `defineBlocksWithJsonArray`/`installBlocks`), `tests/js/constructor/harness.js` и `web/tests/core/constructor/harness.ts` (если тестам нужен рендерер), новый тест `tests/js/constructor/renderer.test.js` и пара `web/tests/core/constructor/renderer.test.ts`
