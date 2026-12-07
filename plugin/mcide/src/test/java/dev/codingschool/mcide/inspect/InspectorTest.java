@@ -149,6 +149,24 @@ class InspectorTest {
     }
 
     @Test
+    void theCentreOfThePlotIsZero() {
+        World plots = server.addSimpleWorld("plots");
+        FakePlots fake = new FakePlots();
+        fake.assign("u1", player.getUniqueId(), new PlotCell("plots", 1, 0));
+        listen(PlayerWorkspaces.of(fake));
+        Block centre = plots.getBlockAt(205, 65, 70);
+        centre.setType(Material.STONE);
+        Block grass = plots.getBlockAt(205, 64, 70);
+        grass.setType(Material.GRASS_BLOCK);
+
+        rightClick(centre, EquipmentSlot.HAND);
+        assertEquals("plots: stone  x 0  y 0  z 0", nextActionBar());
+
+        rightClick(grass, EquipmentSlot.HAND);
+        assertEquals("plots: grass_block  x 0  y -1  z 0", nextActionBar());
+    }
+
+    @Test
     void nothingIsShownWithAnItemInHandOrForTheOffHand() {
         listen(PlayerWorkspaces.wholeWorld());
         Block block = stoneAt(0, 64, 0);
