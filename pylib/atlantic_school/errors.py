@@ -113,9 +113,10 @@ class OutOfWorldError(MinecraftError):
 
 
 class NotFoundError(MinecraftError):
-    """The world or the player is not there: a world name with a typo, the player is offline.
+    """The world, the player or your plot is not there: a world name with a typo, the player is
+    offline, or you have no plot yet.
 
-    Codes: ``"world_not_found"``, ``"player_not_found"``.
+    Codes: ``"world_not_found"``, ``"player_not_found"``, ``"no_plot"``.
     """
 
 

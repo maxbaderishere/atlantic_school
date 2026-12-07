@@ -56,7 +56,10 @@ export const MC_DOCS: Readonly<Record<Locale, Record<string, NameDoc>>> = Object
         "Существо не может туда пройти. Почему — в code: too_far, target_blocked, target_in_air, no_path, entity_stuck, entity_frozen, cannot_walk.",
     },
     OutOfWorldError: { summary: "Координаты за границей: выше или ниже мира или не на твоём участке." },
-    NotFoundError: { summary: "Мир или игрок не найден: опечатка в названии мира или игрок вышел из игры." },
+    NotFoundError: {
+      summary:
+        "Мир, игрок или твой плот не найден: опечатка в названии мира, игрок вышел из игры или у тебя ещё нет плота.",
+    },
     ServerBusyError: { summary: "Слишком много команд сразу. Добавь mc.wait() в цикл." },
     SignedOutError: { summary: "Вход в IDE закончился: войди снова и запусти программу ещё раз." },
     ServerUnavailableError: { summary: "Сервер Minecraft недоступен или не ответил." },
@@ -317,7 +320,8 @@ export const MC_DOCS: Readonly<Record<Locale, Record<string, NameDoc>>> = Object
       summary: "Coordenadas fora do limite: acima ou abaixo do mundo, ou fora do seu terreno.",
     },
     NotFoundError: {
-      summary: "Mundo ou jogador não encontrado: erro no nome do mundo ou o jogador saiu do jogo.",
+      summary:
+        "Mundo, jogador ou seu terreno não encontrado: erro no nome do mundo, o jogador saiu do jogo ou você ainda não tem um terreno.",
     },
     ServerBusyError: { summary: "Comandos demais de uma vez. Coloque mc.wait() no laço." },
     SignedOutError: { summary: "A sessão da IDE acabou: entre de novo e rode o programa outra vez." },
