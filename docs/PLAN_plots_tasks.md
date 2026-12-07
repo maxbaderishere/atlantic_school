@@ -173,7 +173,7 @@
 `String world()` сталкивается с `Optional<String> world()` из `Workspace`. Конструктор позиционный:
 `new Area("plots", x, z, sx, sz)`, как в заданиях B и D.
 
-### A6. Тест: телепорт игрока переносит в мир рабочей области
+### ✅ A6. Тест: телепорт игрока переносит в мир рабочей области
 - **Исполнитель:** haiku
 - **Зависит от:** —
 - **Файлы:** `plugin/mcide/src/test/java/dev/codingschool/mcide/actions/ActionsTest.java`
