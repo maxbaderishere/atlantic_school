@@ -893,7 +893,7 @@
 - **Проверка:** `cd plugin && ./gradlew build`
 - **Коммит:** `Let a workspace shift height and count from its own origin`
 
-### K3. Высота: проверять мировую, называть пределы в координатах ученика
+### ✅ K3. Высота: проверять мировую, называть пределы в координатах ученика
 - **Исполнитель:** sonnet
 - **Зависит от:** K2
 - **Файлы:** `.../rules/Heights.java`, `.../actions/world/blocks/FillAction.java`, `.../actions/world/blocks/GetBlockAction.java`, `.../actions/world/blocks/PlaceAction.java`, `.../actions/world/blocks/PlaceManyAction.java`, `.../actions/world/effects/DropItemAction.java`, `.../actions/world/effects/PlaySoundAction.java`, `.../actions/world/effects/SpawnParticleAction.java`, `.../actions/world/entities/EntityMoveToAction.java`, `.../actions/world/entities/EntityNearbyAction.java`, `.../actions/world/entities/EntityTeleportAction.java`, `.../actions/world/entities/SpawnEntityAction.java`, `.../actions/player/PlayerTeleportAction.java`, `T/actions/ActionsTest.java`
