@@ -116,6 +116,16 @@ class ActionsTest {
     }
 
     @Test
+    void placeInAnotherWorldThanTheAreasIsOutOfWorkspace() throws ActionException {
+        World nether = server.addSimpleWorld("world_nether");
+        Area plot = new Area("world", 256, 128, 128, 128);
+
+        assertEquals(ErrorCode.OUT_OF_WORKSPACE, failure(new PlaceAction(),
+                call("{\"x\": 1, \"y\": 10, \"z\": 2, \"block\": \"stone\", \"world\": \"world_nether\"}", plot)));
+        assertEquals(Material.AIR, nether.getBlockAt(257, 10, 130).getType());
+    }
+
+    @Test
     void placeManySetsEveryBlockOfTheList() throws ActionException {
         run(new PlaceAction(), call("{\"x\": 2, \"y\": 10, \"z\": 0, \"block\": \"glass\"}"));
 
