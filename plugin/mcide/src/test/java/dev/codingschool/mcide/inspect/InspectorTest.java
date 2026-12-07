@@ -113,6 +113,27 @@ class InspectorTest {
     }
 
     @Test
+    void theInspectorShowsCoordinatesOfThePlayersPlot() {
+        World plots = server.addSimpleWorld("plots");
+        FakePlots fake = new FakePlots();
+        fake.assign("u1", player.getUniqueId(), new PlotCell("plots", 1, 0));
+        listen(PlayerWorkspaces.of(fake));
+        Block corner = plots.getBlockAt(141, 64, 6);
+        corner.setType(Material.STONE);
+        Block border = plots.getBlockAt(140, 64, 6);
+        border.setType(Material.STONE);
+
+        rightClick(corner, EquipmentSlot.HAND);
+        assertEquals("plots: stone  x 0  y 64  z 0", nextActionBar());
+
+        rightClick(border, EquipmentSlot.HAND);
+        assertEquals("plots: stone  x -1  y 64  z 0  (вне твоего плота)", nextActionBar());
+
+        rightClick(stoneAt(5, 64, 5), EquipmentSlot.HAND);
+        assertEquals("stone  x -136  y 64  z -1  (вне твоего плота)", nextActionBar());
+    }
+
+    @Test
     void nothingIsShownWithAnItemInHandOrForTheOffHand() {
         listen(PlayerWorkspaces.wholeWorld());
         Block block = stoneAt(0, 64, 0);
