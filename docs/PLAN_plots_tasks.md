@@ -1095,7 +1095,7 @@
 - **Проверка:** `npm test`; `npm run test:update` + `git diff --stat tests/js`; `cd web && npm run typecheck && npm run lint && npm run format:check && npm test && npm run build`
 - **Коммит:** `Use plot heights in the default values and examples of the blocks`
 
-### K12. Примеры с высотой в подсказках IDE и `pylib`
+### ✅ K12. Примеры с высотой в подсказках IDE и `pylib`
 - **Исполнитель:** sonnet
 - **Зависит от:** —
 - **Файлы:** `pylib/atlantic_school/world/blocks.py`, `static/js/ide/mc-docs.js`, `web/src/core/ide/mc-docs.ts`
