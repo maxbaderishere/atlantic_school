@@ -120,7 +120,7 @@
 - **Проверка:** `cd plugin && ./gradlew :mcide:test --tests "dev.codingschool.mcide.actions.ActionsTest.placeInAnotherWorldThanTheAreasIsOutOfWorkspace"`, затем `./gradlew build`
 - **Коммит:** `Test that an area keeps world.place out of other worlds`
 
-### A3. Тест: без аргумента `world` действие идёт в мир `Area`
+### ✅ A3. Тест: без аргумента `world` действие идёт в мир `Area`
 - **Исполнитель:** haiku
 - **Зависит от:** A1
 - **Файлы:** `plugin/mcide/src/test/java/dev/codingschool/mcide/actions/ActionsTest.java`
