@@ -120,4 +120,16 @@ class PlotAssignActionTest {
         assertEquals(Optional.empty(), plots.ofOwner("u1"));
         assertTrue(audit.isEmpty());
     }
+
+    @Test
+    void theSpawnCellIsNeverAssigned() {
+        PlayerMock steve = server.addPlayer("Steve");
+
+        ActionException error = assertThrows(ActionException.class, () -> run(action, assign("u1", steve.getUniqueId(), 0, 0)));
+
+        assertEquals(ErrorCode.BAD_REQUEST, error.code());
+        assertEquals(Optional.empty(), plots.ofPlayer(steve.getUniqueId()));
+        assertTrue(audit.isEmpty());
+        assertEquals("world", steve.getWorld().getName());
+    }
 }
