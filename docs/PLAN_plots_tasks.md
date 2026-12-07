@@ -107,7 +107,7 @@
 - **Проверка:** `cd plugin && ./gradlew build`
 - **Коммит:** `Let the workspace own its world: Area refuses other worlds`
 
-### A2. Тест: `Area` не пускает `world.place` в другой мир
+### ✅ A2. Тест: `Area` не пускает `world.place` в другой мир
 - **Исполнитель:** haiku
 - **Зависит от:** A1
 - **Файлы:** `plugin/mcide/src/test/java/dev/codingschool/mcide/actions/ActionsTest.java`
