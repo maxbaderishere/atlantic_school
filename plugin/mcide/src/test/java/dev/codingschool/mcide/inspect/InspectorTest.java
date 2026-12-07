@@ -13,6 +13,7 @@ import dev.codingschool.mcide.testing.FakePlots;
 import dev.codingschool.mcide.workspace.PlayerWorkspaces;
 import java.util.List;
 import java.util.Locale;
+import java.util.UUID;
 import java.util.concurrent.atomic.AtomicLong;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
@@ -131,6 +132,20 @@ class InspectorTest {
 
         rightClick(stoneAt(5, 64, 5), EquipmentSlot.HAND);
         assertEquals("stone  x -136  y 64  z -1  (вне твоего плота)", nextActionBar());
+    }
+
+    @Test
+    void aPlayerWithoutAPlotSeesWorldCoordinates() {
+        World plots = server.addSimpleWorld("plots");
+        FakePlots fake = new FakePlots();
+        fake.assign("u2", new UUID(0, 2), new PlotCell("plots", 1, 0));
+        listen(PlayerWorkspaces.of(fake));
+        Block block = plots.getBlockAt(141, 64, 6);
+        block.setType(Material.STONE);
+
+        rightClick(block, EquipmentSlot.HAND);
+
+        assertEquals("plots: stone  x 141  y 64  z 6", nextActionBar());
     }
 
     @Test
