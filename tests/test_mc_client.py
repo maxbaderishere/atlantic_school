@@ -134,6 +134,28 @@ async def test_hands_events_to_the_handler(url: str, fake: FakePluginServer) -> 
     assert received == [("player.join", {"uuid": "u", "nick": "Steve"})]
 
 
+async def test_close_cancels_running_handlers(url: str, fake: FakePluginServer) -> None:
+    fake.events.append({"event": "player.join", "data": {"uuid": "u", "nick": "Steve"}})
+    started = asyncio.Event()
+    cancelled: list[bool] = []
+
+    async def handler(name: str, data: dict[str, Any]) -> None:
+        started.set()
+        try:
+            await asyncio.Event().wait()
+        except asyncio.CancelledError:
+            cancelled.append(True)
+            raise
+
+    client = McClient(url, TOKEN, timeout=2)
+    client.set_event_handler(handler)
+    await client.request("world.place", {})
+    await asyncio.wait_for(started.wait(), 2)
+    await client.close()
+
+    assert cancelled == [True]
+
+
 async def test_a_failing_handler_keeps_the_connection(url: str, fake: FakePluginServer) -> None:
     fake.events.append({"event": "player.join", "data": {}})
     called = asyncio.Event()

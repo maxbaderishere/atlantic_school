@@ -86,7 +86,11 @@ class McClient:
         return await self._call(ws, action, args or {}, owner, player, plot)
 
     async def close(self) -> None:
-        """Close the connection, if there is one."""
+        """Cancel running event handlers and close the connection, if there is one."""
+        tasks = list(self._event_tasks)
+        for task in tasks:
+            task.cancel()
+        await asyncio.gather(*tasks, return_exceptions=True)
         async with self._connect_lock:
             ws, reader = self._ws, self._reader
             self._ws = self._reader = None
