@@ -20,13 +20,14 @@ class PlotGridTest {
         assertEquals(70, PlotGrid.SPAWN_X);
         assertEquals(70, PlotGrid.SPAWN_Z);
         assertEquals(65, PlotGrid.SPAWN_Y);
+        assertEquals(65, PlotGrid.FLOOR_Y);
     }
 
     @Test
     void boundsStartAtTheGridOffset() {
-        assertEquals(new PlotBounds("plots", 6, 6, 128), PlotGrid.bounds(new PlotCell("plots", 0, 0)));
-        assertEquals(new PlotBounds("plots", 141, -129, 128), PlotGrid.bounds(new PlotCell("plots", 1, -1)));
-        assertEquals(new PlotBounds("plots", -129, 6, 128), PlotGrid.bounds(new PlotCell("plots", -1, 0)));
+        assertEquals(new PlotBounds("plots", 6, 6, 128, 65), PlotGrid.bounds(new PlotCell("plots", 0, 0)));
+        assertEquals(new PlotBounds("plots", 141, -129, 128, 65),PlotGrid.bounds(new PlotCell("plots", 1, -1)));
+        assertEquals(new PlotBounds("plots", -129, 6, 128, 65),PlotGrid.bounds(new PlotCell("plots", -1, 0)));
     }
 
     @Test

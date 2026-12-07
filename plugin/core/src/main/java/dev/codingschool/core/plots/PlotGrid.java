@@ -27,12 +27,15 @@ public final class PlotGrid {
     /** The offset of the plot's first block from the start of its grid step. */
     public static final int OFFSET = ROAD + BORDER;
 
+    /** The y of the first block above the grass: a student's local y = 0 on a plot. */
+    public static final int FLOOR_Y = 65;
+
     /** The x of the spawn point, the middle of the spawn cell. */
     public static final int SPAWN_X = OFFSET + PLOT / 2;
     /** The z of the spawn point, the middle of the spawn cell. */
     public static final int SPAWN_Z = OFFSET + PLOT / 2;
     /** The y of the spawn point, one block above the grass. */
-    public static final int SPAWN_Y = 65;
+    public static final int SPAWN_Y = FLOOR_Y;
 
     /** What a column of the plots world is. */
     public enum Part { ROAD, BORDER, PLOT }
@@ -66,7 +69,7 @@ public final class PlotGrid {
 
     /** The square of the plot in the given cell. */
     public static PlotBounds bounds(PlotCell cell) {
-        return new PlotBounds(cell.world(), STEP * cell.gx() + OFFSET, STEP * cell.gz() + OFFSET, PLOT);
+        return new PlotBounds(cell.world(), STEP * cell.gx() + OFFSET, STEP * cell.gz() + OFFSET, PLOT, FLOOR_Y);
     }
 
     /** The cell whose plot contains the column; empty on borders, roads and in other worlds. */

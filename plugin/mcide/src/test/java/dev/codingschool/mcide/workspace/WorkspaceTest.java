@@ -29,7 +29,7 @@ class WorkspaceTest {
 
     @Test
     void areaOfPlotBounds() {
-        assertEquals(new Area("plots", 6, 6, 128, 128), Area.of(new PlotBounds("plots", 6, 6, 128)));
+        assertEquals(new Area("plots", 6, 6, 128, 128), Area.of(new PlotBounds("plots", 6, 6, 128, 65)));
     }
 
     @Test

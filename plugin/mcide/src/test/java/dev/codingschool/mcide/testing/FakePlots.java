@@ -15,7 +15,7 @@ public final class FakePlots implements Plots {
 
     @Override
     public PlotBounds bounds(PlotCell cell) {
-        return new PlotBounds(cell.world(), 135 * cell.gx() + 6, 135 * cell.gz() + 6, 128);
+        return new PlotBounds(cell.world(), 135 * cell.gx() + 6, 135 * cell.gz() + 6, 128, 65);
     }
 
     @Override

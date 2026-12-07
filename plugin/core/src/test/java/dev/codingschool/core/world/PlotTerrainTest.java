@@ -3,6 +3,7 @@ package dev.codingschool.core.world;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
+import dev.codingschool.core.plots.PlotGrid;
 import dev.codingschool.core.plots.PlotGrid.Part;
 
 import org.bukkit.Material;
@@ -66,6 +67,13 @@ class PlotTerrainTest {
         assertEquals(Material.SMOOTH_STONE_SLAB, PlotTerrain.blockAt(Part.BORDER, 65));
         assertNull(PlotTerrain.blockAt(Part.PLOT, 65));
         assertNull(PlotTerrain.blockAt(Part.ROAD, 65));
+    }
+
+    @Test
+    void theFloorIsTheFirstAirAboveTheGrass() {
+        assertEquals(PlotTerrain.SURFACE_Y + 1, PlotGrid.FLOOR_Y);
+        assertEquals(Material.GRASS_BLOCK, PlotTerrain.blockAt(Part.PLOT, PlotGrid.FLOOR_Y - 1));
+        assertNull(PlotTerrain.blockAt(Part.PLOT, PlotGrid.FLOOR_Y));
     }
 
     @Test
