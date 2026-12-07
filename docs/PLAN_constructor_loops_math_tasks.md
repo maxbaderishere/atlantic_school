@@ -70,7 +70,7 @@
 - **Проверка:** `uv run pytest`; `npm test`; проверка `web/`
 - **Коммит:** `Add the 1-based list helpers McConstructor's list blocks will call`
 
-### A3. Категория «Списки» и в ней цикл со счётчиком
+### A3. Категория «Списки» и в ней цикл со счётчиком ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** —
 - **Файлы:** `static/js/constructor/categories.js`, `web/src/core/constructor/categories.ts`, `static/js/constructor/blocks/loops/builtins.js`, `web/src/core/constructor/blocks/loops/builtins.ts`
