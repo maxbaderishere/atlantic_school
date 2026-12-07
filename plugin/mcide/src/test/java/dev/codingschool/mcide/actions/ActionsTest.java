@@ -843,4 +843,23 @@ class ActionsTest {
             PlaySoundAction.key(id);  // throws for an unknown sound
         }
     }
+
+    @Test
+    void theWholeWorldKeepsWorldCoordinates() throws ActionException {
+        world.getBlockAt(5, 64, -7).setType(Material.GLASS);
+        PlayerMock steve = server.addPlayer("Steve");
+        steve.teleport(new Location(world, 140.5, 20.0, -3.25));
+
+        JsonObject block = run(new GetBlockAction(), call("{\"x\": 5, \"y\": 64, \"z\": -7}"));
+        JsonObject position = run(new PlayerPositionAction(), call("{\"player\": \"Steve\"}"));
+
+        assertEquals("minecraft:glass", block.get("block").getAsString());
+        assertEquals(5, block.get("x").getAsInt());
+        assertEquals(64, block.get("y").getAsInt());
+        assertEquals(-7, block.get("z").getAsInt());
+        assertEquals(140.5, position.get("x").getAsDouble());
+        assertEquals(20.0, position.get("y").getAsDouble());
+        assertEquals(-3.25, position.get("z").getAsDouble());
+        assertEquals(20, position.get("block_y").getAsInt());
+    }
 }
