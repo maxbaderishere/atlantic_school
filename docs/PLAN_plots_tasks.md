@@ -234,7 +234,7 @@
 - **Проверка:** `cd plugin && ./gradlew build`
 - **Коммит:** `Add the plot interfaces to the shared api`
 
-### B3. Сетка плотов `PlotGrid`
+### ✅ B3. Сетка плотов `PlotGrid`
 - **Исполнитель:** sonnet
 - **Зависит от:** B2
 - **Файлы:** `plugin/core/src/main/java/dev/codingschool/core/plots/PlotGrid.java`, `plugin/core/src/test/java/dev/codingschool/core/plots/PlotGridTest.java`
