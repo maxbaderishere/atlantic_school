@@ -31,3 +31,28 @@
 | 1 | nit | A1 | `plugin/mcide/src/test/java/dev/codingschool/mcide/actions/ActionsTest.java` (рядом с `teleportUsesTheWorkspaceCoordinates`) | Решение 3 ничем не закреплено: нет теста, что `player.teleport` с `Area` мира `X` переносит игрока, который стоит в другом мире, в мир `X` и возвращает `world` = `X`. Если по ошибке вернуть `checkWorld` или `player.getWorld()`, все тесты останутся зелёными. | `grep -n "PlayerTeleportAction" plugin/mcide/src/test -r`: все тесты телепорта ставят игрока в мир `"world"` и дают `Area("world", ...)` или `WholeWorld`. | haiku, `ActionsTest.java`: тест `teleportMovesThePlayerIntoTheAreasWorld`: `World nether = server.addSimpleWorld("world_nether")`; Steve в `world` (0, 10, 0); `run(new PlayerTeleportAction(), call("{\"player\": \"Steve\", \"x\": 5, \"y\": 20, \"z\": 6}", new Area("world_nether", 100, 0, 128, 128)))`; ожидать `nether == steve.getWorld()`, `105.0 == x`, `"world_nether"` в `result.get("world")`. |
 | 2 | nit | A1 | `docs/PLAN_plots_tasks.md:93` | В тексте задания `record Area(String world, ...)`, а в коде `worldName`, причина в плане не записана. Кто будет читать B и D, может подумать, что `area.world()` возвращает `String`. | `grep -n "worldName" plugin/mcide/src/main/java/dev/codingschool/mcide/workspace/Area.java docs/PLAN_plots_tasks.md` | opus (оркестратор), `docs/PLAN_plots_tasks.md`: дописать в A1, что компонент называется `worldName`, потому что `world()` занят методом `Optional<String>` из `Workspace`. |
 | 3 | nit | A1 | `workspace/Workspace.java:15` (117 символов), `actions/player/PlayerTeleportAction.java:20` (116) | Javadoc-строки заметно длиннее соседних (обычно до ~100–108): при правке не перенесли строки. Форматтера в сборке нет, на работу это не влияет. | `awk 'length>110' plugin/mcide/src/main/java/dev/codingschool/mcide/workspace/Workspace.java plugin/mcide/src/main/java/dev/codingschool/mcide/actions/player/PlayerTeleportAction.java` | haiku, эти два файла: перенести строки Javadoc, текст не менять. Можно сделать попутно с ближайшим заданием, которое трогает эти файлы. |
+
+---
+
+# Аудит: plots, группа A-fix (3c05479..c3327b1)
+
+Итог: ✅ можно закрывать
+
+## Прогон
+- `cd plugin && ./gradlew cleanTest build` — BUILD SUCCESSFUL; по `build/test-results`: api 4, mcide 193, classroom 53, всё прошло, 0 упало, 0 пропущено. В McIde 192 → 193 (+1: A6), `teleportMovesThePlayerIntoTheAreasWorld` есть в `TEST-...ActionsTest.xml`.
+- Остальные проверки не запускались, по заданию: группа трогает только плагин и `docs/PLAN_plots_tasks.md`. Незакоммиченные правки в `static/js` и `web/src/core` не из этой группы. На момент аудита `git status` показывал только `.claude/worktrees/`.
+
+## Объём
+- A6 `c9c5efc`: только `ActionsTest.java`. A7 `6b46983`: только `Workspace.java` и `PlayerTeleportAction.java`. Сообщения совпадают с планом, `Co-Authored-By:` есть.
+- Служебные коммиты `c206a8f` и `c3327b1` ставят ✅ у A6 и A7 в `docs/PLAN_plots_tasks.md` и совпадают с коммитами заданий.
+- Примечание про `worldName` (`PLAN_plots_tasks.md:172-174`) добавлено ещё в базовом `3c05479`. В нём правильно объяснено, почему компонент называется так (`String world()` конфликтует с `Optional<String> world()`), и что конструктор позиционный. Этим закрыт nit 2 первого аудита. Текст самого A1 (`:93`, `record Area(String world, ...)`) не поправлен, но примечание стоит прямо над группой A-fix, а A1 уже выполнено, так что исполнителей B и D это не собьёт.
+
+## Смысл
+- **A6** (`ActionsTest.java:349-362`) сделан по плану: мир `world_nether`, Steve в `world` (0, 10, 0), `Area("world_nether", 100, 0, 128, 128)`. Проверяются мир игрока, `x` = 105.0, `z` = 6.0 и `world` = `"world_nether"` в ответе. Тест проверяет поведение. Если бы `PlayerTeleportAction` снова брал `player.getWorld()`, первая и последняя проверки упали бы: игрок остался бы в `world`. Так закрыт nit 1 первого аудита.
+- **A7**: `git diff --word-diff -w 3c05479..HEAD -- plugin/mcide/src/main` показывает, что сдвинулись только `*` в начале строк, текст и код не менялись. `awk 'length>110'` по обоим файлам ничего не выводит. Javadoc-строки не длиннее 100. Единственная строка длиннее 100 — `PlayerTeleportAction.java:38` (102, код `throw new ActionException(...)`), она была и до A7 и в задание не входила. Этим закрыт nit 3.
+- `skip`/`@Disabled` и ослабленных проверок нет, снапшоты не трогались.
+
+## Находки
+| # | Уровень | Задание | Где | Что не так | Как проверить | Предлагаемое задание для исправления |
+|---|---|---|---|---|---|---|
+| — | — | — | — | Находок нет. | — | — |
