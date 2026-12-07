@@ -945,7 +945,7 @@
 - **Проверка:** `cd plugin && ./gradlew build`
 - **Коммит:** `Count plot coordinates from the centre, one block above the grass`
 
-### K5. Тест: инспектор — центр плота и трава под ним
+### ✅ K5. Тест: инспектор — центр плота и трава под ним
 - **Исполнитель:** haiku
 - **Зависит от:** K4
 - **Файлы:** `T/inspect/InspectorTest.java`
