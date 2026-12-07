@@ -729,7 +729,7 @@
 - **Проверка:** `cd plugin && ./gradlew :mcide:test --tests "dev.codingschool.mcide.actions.PlotAssignActionTest.onlyTheApiItselfAssignsPlots"`, затем `./gradlew build`
 - **Коммит:** `Test that only the API's own request assigns plots`
 
-### D8. Тест: клетку спавна не выдают
+### ✅ D8. Тест: клетку спавна не выдают
 - **Исполнитель:** haiku
 - **Зависит от:** D7 (тот же файл)
 - **Файлы:** `plugin/mcide/src/test/java/dev/codingschool/mcide/actions/PlotAssignActionTest.java`
