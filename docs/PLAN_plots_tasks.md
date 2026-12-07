@@ -823,7 +823,7 @@
 - Порядок: K1 → K2 → K3 → K4 → (K5) и (K6 → K7 → K8 → K9), K14 — после K4. K10, K11, K12, K13 ни от чего не
   зависят и не пересекаются по файлам ни друг с другом, ни с плагинной частью.
 
-### K1. `PlotBounds.floorY` и центр плота (`plugin/api`, Core)
+### ✅ K1. `PlotBounds.floorY` и центр плота (`plugin/api`, Core)
 - **Исполнитель:** sonnet
 - **Зависит от:** —
 - **Файлы:** `plugin/api/src/main/java/dev/codingschool/api/plots/PlotBounds.java`, `plugin/api/src/test/java/dev/codingschool/api/plots/PlotBoundsTest.java`, `plugin/core/src/main/java/dev/codingschool/core/plots/PlotGrid.java`, `plugin/core/src/test/java/dev/codingschool/core/plots/PlotGridTest.java`, `plugin/core/src/test/java/dev/codingschool/core/world/PlotTerrainTest.java`, `T/testing/FakePlots.java`, `T/workspace/WorkspaceTest.java`
