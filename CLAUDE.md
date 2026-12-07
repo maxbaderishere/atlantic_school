@@ -57,7 +57,7 @@ static/                 home.html, blocks.html, ide.html, login.html, css, js/ (
                         completion.js (логика без Monaco), jedi-hints.js (ответы Jedi), lang-client.js (воркер Jedi),
                         hints.js (провайдеры Monaco, выбор слоя); план — docs/PLAN_ide_hints.md
   js/constructor/       McConstructor: registry, toolbox, categories, program (генерация + строка → блок), define,
-                        generator-helpers, errors (объяснения), error-marker (стрелка), project (шов под сохранение);
+                        generator-helpers, renderer ("mc": значки блока справа), errors (объяснения), error-marker (стрелка), project (шов под сохранение);
                         ученик видит только блоки, Python генерируется при запуске;
                         blocks/<категория>/<блок>.js — модуль на блок, blocks/index.js — строка на блок
 tests/                  pytest: ручка, токены, лимитер, McClient, CLI, страницы
