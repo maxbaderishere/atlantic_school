@@ -219,6 +219,30 @@ export const EXPLANATIONS: readonly Explanation[] = Object.freeze([
     },
   },
   {
+    id: "list_not_a_list",
+    when: (details) => details.type === "TypeError" && details.message.startsWith("this is not a list"),
+    text: {
+      ru: "Здесь нужен список, а пришло что-то другое. Наверное, в переменной лежит не список.",
+      "pt-br": "Aqui precisa de uma lista, mas veio outra coisa. Talvez a variável não tenha uma lista.",
+    },
+  },
+  {
+    id: "list_no_number",
+    when: byType("IndexError"),
+    text: {
+      ru: "В списке нет элемента с таким номером. Номера идут от 1 до длины списка.",
+      "pt-br": "A lista não tem item com esse número. Os números vão de 1 até o tamanho da lista.",
+    },
+  },
+  {
+    id: "list_no_value",
+    when: (details) => details.type === "ValueError" && details.message.startsWith("the list has no item "),
+    text: {
+      ru: "В списке нет такого элемента, удалять нечего.",
+      "pt-br": "A lista não tem esse item, não há o que remover.",
+    },
+  },
+  {
     id: "number_and_text",
     when: byType("TypeError"),
     text: {

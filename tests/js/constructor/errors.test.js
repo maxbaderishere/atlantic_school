@@ -48,10 +48,26 @@ test("Python exceptions by type", () => {
   assert.match(explainError(details({ type: "NameError", name: "pontos" }), "pt-br"), /«pontos» ainda está vazia/);
   assert.match(explainError(details({ type: "TypeError" }), "ru"), /смешаны число и текст/);
   assert.match(explainError(details({ type: "ZeroDivisionError" }), "ru"), /на ноль/);
+  assert.match(
+    explainError(details({ type: "TypeError", message: "this is not a list: int" }), "ru"),
+    /нужен список/,
+  );
+  assert.match(
+    explainError(details({ type: "IndexError", message: "the list has no item number 0: it has 3" }), "ru"),
+    /нет элемента с таким номером/,
+  );
+  assert.match(
+    explainError(details({ type: "ValueError", message: "the list has no item 5" }), "ru"),
+    /нет такого элемента/,
+  );
 });
 
-test("anything else gets the fallback with the exception type", () => {
-  assert.equal(explainError(details({ type: "IndexError" }), "ru"), "Программа остановилась с ошибкой (IndexError).");
+test("other ValueErrors and exceptions get the fallback with the exception type", () => {
+  assert.equal(
+    explainError(details({ type: "ValueError", message: "math domain error" }), "ru"),
+    "Программа остановилась с ошибкой (ValueError).",
+  );
+  assert.equal(explainError(details({ type: "KeyError" }), "ru"), "Программа остановилась с ошибкой (KeyError).");
 });
 
 test("locateError maps the line to its block and the argument to its input", () => {
