@@ -63,3 +63,58 @@
 - 2 — C10 (`03b688f`). 3 — C11 (`906014d`). 4 — C12 (`9d716dd`).
 - 5 — порядок импортов в `tests/test_execute.py` и перенос docstring ручки `/api/execute` — оркестратор (+ `npm run gen`).
 - 6 — `CLAUDE.md`, «Структура» — оркестратор.
+
+# Аудит: plots, группа C-fix (a0e2024..b6773ba)
+
+Итог: ✅ можно закрывать
+
+Проверены C9 `d367c2e`, C10 `03b688f`, C11 `906014d`, C12 `9d716dd` и коммит оркестратора `b6773ba` (находки 5 и 6), а также
+коммиты статусов `4cbce19`, `ee5f8dc`, `6ab1421`. Незакоммиченные `# type: ignore` в `main.py` не входят в группу и не
+проверялись.
+
+## Прогон
+- `uv run pytest`: прошло 417, упало 0, пропущено 0. До группы было 414, добавлено 3 теста: C9, C10, C12.
+- `npm test`: прошло 833, упало 0, пропущено 0
+- `cd web && npm run gen`: `git status --short web/src/api` пусто
+- `cd web && npm run typecheck`, `npm run lint`, `npm run format:check`, `npm run build`: ок
+- `cd web && npm test`: 19 файлов, 859 тестов прошли
+- Гонка на Postgres: `uv run python C:\Users\1priv\AppData\Local\Temp\claude\s\760431988159\scratchpad\race.py 10` →
+  `joins=10 plots=10 plot.assign sent=10`; с 30 заходами → `joins=30 plots=30 plot.assign sent=30`, ошибок
+  `IntegrityError` нет. Временная БД `mcide_audit_c_race` удалена: в `pg_database` её нет.
+- Проверка, что новые тесты ловят ошибку. Каждая правка делалась в отдельном worktree, который потом удалён:
+  - C9: вместо `asyncio.Lock` подставлен `contextlib.nullcontext()` → `test_parallel_joins_all_get_plots` падает
+  - C10: `plot_of` и `NoPlotError` перенесены внутрь `async with queue.slot(...)` → `test_no_plot_wins_over_a_full_queue`
+    падает (429 вместо 409)
+  - C12: из `close()` убраны `cancel` и `gather` → `test_close_cancels_running_handlers` падает
+
+## Механика
+- Каждое задание сделано отдельным коммитом и меняет только файлы из своего поля «Файлы». Сообщения коммитов на английском,
+  совпадают с полем «Коммит», в каждом есть `Co-Authored-By:`.
+- `b6773ba` меняет только то, что нужно для находок 5 и 6: `tests/test_execute.py` (порядок импортов), `commands_router.py`
+  (перенос docstring) и после него `npm run gen` (`openapi.json`, `schema.ts`: изменился только текст описания). Ещё в
+  коммите `CLAUDE.md`, статус в файле заданий и раздел «Что сделано с находками». Всё, что написано в «Структуре»,
+  есть в коде: `get_plot_lookup` в `app/dependencies.py:148`, модели `projects` и `plots`, файлы `repositories/plots.py`,
+  `services/plots.py` и `services/plot_assignment.py`.
+- В файле заданий у C9–C12 стоит ✅, это совпадает с коммитами.
+
+## Смысл
+- **C9.** `asyncio.Lock` — поле экземпляра. Под ним выполняются `get_by_nick` и `PlotService.assign`, а `plot.assign`
+  отправляется после выхода из блокировки (`app/services/plot_assignment.py:51-60`). В docstring написано про один процесс
+  и `pg_advisory_xact_lock`. `_ATTEMPTS` не тронут. В тесте ники `Pl1`…`Pl5` вместо `P1`…`P5` из задания. Это оправдано:
+  `NICK_PATTERN` (`app/auth/tokens.py:20`) требует от 3 символов.
+- **C10.** Подготовка теста такая же, как в тесте на 429. Проверяются 409, `no_plot` и пустой `plugin.calls`. Как показала
+  проверка выше, тест ловит перенос поиска плота внутрь слота, то есть закрывает находку 2.
+- **C11.** Первая строка docstring перенесена, но `parse_docstring` (`app/assets/mc_api.py:114-120`) склеивает весь первый
+  абзац, так что подсказка выходит целой. `Codes:` дополнен. Тексты ru и pt-br в `mc-docs.js` и `mc-docs.ts` совпадают с
+  заданием символ в символ.
+- **C12.** Тест ждёт `CancelledError` в обработчике, а без исправления падает (см. выше). Порядок остановки в `main.py`
+  (HEAD) правильный: `reconnect.cancel()`, затем `plugin.close()`, затем `engine.dispose()`.
+- `skip`, `.only`, ослабленных `assert`, `type: ignore` и `any` в коммитах группы нет, снапшоты не менялись.
+
+## Находки
+| # | Уровень | Задание | Где | Что не так | Как проверить | Предлагаемое задание для исправления |
+|---|---|---|---|---|---|---|
+| 7 | nit | C12 | `app/infrastructure/mc_client.py:90-100` | `close()` отменяет задачи из `_event_tasks`, пока соединение и `_read` ещё работают, и только после `gather` закрывает `ws` и ждёт `reader`. Если в этом промежутке от плагина придёт событие, `_on_event` создаст новую задачу, её никто не отменит, и она может пережить `engine.dispose()`. Окно узкое: только во время остановки API. Не подтверждено сценарием, только чтением кода. | Прочитать `close()`: список `tasks` берётся до `await ws.close()` / `await reader`, а `_read` → `_dispatch` → `_on_event` в это время ещё может добавлять задачи | **sonnet**, `app/infrastructure/mc_client.py`: в `close()` сначала закрыть `ws` и дождаться `reader` (под `_connect_lock`), а уже потом отменить и дождаться `_event_tasks`. Тест `test_close_cancels_running_handlers` должен остаться зелёным. Можно отложить до группы Z. |
+| 8 | nit | C9 | `tests/test_plot_assignment.py:78-89` | Без блокировки тест падает не из-за одинаковых клеток, а из-за ошибки SQLite с одним соединением (`StaticPool`): `no such savepoint: sa_savepoint_1`. Тест ловит отсутствие сериализации, но саму гонку за клетку на SQLite не воспроизводит: это сделал только скрипт на Postgres. Ещё тест не проверяет, что все 5 вызовов — именно `plot.assign`, хотя задание об этом просит. | Заменить `asyncio.Lock()` на `contextlib.nullcontext()` → `uv run pytest tests/test_plot_assignment.py -k parallel` → `OperationalError: no such savepoint` | Отдельное задание не нужно. При желании **haiku**, `tests/test_plot_assignment.py`: добавить `assert {c[0] for c in plugin.calls} == {"plot.assign"}`. |
+
+Находки 1–6 закрыты. Новых important нет.
