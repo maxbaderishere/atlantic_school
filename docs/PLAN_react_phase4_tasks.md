@@ -866,7 +866,7 @@ D1, D3 и D5 не зависят друг от друга, и их файлы н
 
 Находки из `docs/audits/react-phase4-CD.md` (C/D: 1–5, 7, 8) и повторного аудита BF1 в `docs/audits/react-phase4-B.md` (nit 1–2). Файлы заданий не пересекаются. Принятые отличия, без заданий: D7 обновляет `textRef` в эффекте, а не при отрисовке (lint React 19 запрещает запись в ref при отрисовке) — находка 6. Таймауты тестов под нагрузкой (находка 9 и nit 6 аудита B) — решить в F1. Цвета ошибок консоли через тему — F2. Группу E запускать после этих заданий: они меняют те же файлы тестов.
 
-### CDF1. `EditorShell`: подписи диктора из `ui-text`, без подавления lint
+### CDF1. `EditorShell`: подписи диктора из `ui-text`, без подавления lint ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** —
 - **Файлы:** `web/src/core/shared/ui-text.ts`, `web/src/features/shell/EditorShell.tsx`, `web/tests/features/shell/EditorShell.test.tsx`
@@ -879,7 +879,7 @@ D1, D3 и D5 не зависят друг от друга, и их файлы н
 - **Проверка:** общая + `cd web && npm test -- tests/features/shell --reporter=verbose`
 - **Коммит:** `Name the console in the student's language and drop the lint override in EditorShell`
 
-### CDF2. «Мои проекты»: ошибки для диктора, «нет проектов» только после ответа, фокус на имени
+### CDF2. «Мои проекты»: ошибки для диктора, «нет проектов» только после ответа, фокус на имени ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** —
 - **Файлы:** `web/src/components/ProjectsDialog.tsx`, `web/tests/components/ProjectsDialog.test.tsx`
@@ -891,7 +891,7 @@ D1, D3 и D5 не зависят друг от друга, и их файлы н
 - **Проверка:** общая + `cd web && npm test -- tests/components/ProjectsDialog.test.tsx --reporter=verbose`
 - **Коммит:** `Announce project dialog errors, say "no projects" only after an answer and focus the name`
 
-### CDF3. Консоль: `ref` и `onScroll` у `ScrollableArea`, `style` напрямую
+### CDF3. Консоль: `ref` и `onScroll` у `ScrollableArea`, `style` напрямую ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** —
 - **Файлы:** `web/src/components/Console.tsx`, `web/tests/components/Console.test.tsx`
@@ -900,7 +900,7 @@ D1, D3 и D5 не зависят друг от друга, и их файлы н
 - **Проверка:** общая + `cd web && npm test -- tests/components/Console.test.tsx tests/components/console-log.test.ts --reporter=verbose`
 - **Коммит:** `Scroll the console through ScrollableArea's own ref and onScroll`
 
-### CDF4. Вход: ошибка сбрасывается при смене языка, `role` у самого `Banner`
+### CDF4. Вход: ошибка сбрасывается при смене языка, `role` у самого `Banner` ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** —
 - **Файлы:** `web/src/features/auth/LoginPage.tsx`, `web/tests/features/auth/LoginPage.test.tsx`
