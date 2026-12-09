@@ -110,4 +110,22 @@ describe("LoginPage", () => {
       within(form("Регистрация")).getByRole("button", { name: "Зарегистрироваться" }),
     ).not.toHaveAttribute("aria-disabled", "true");
   });
+
+  it("an empty invite code is left out of the request", async () => {
+    const register = vi.fn<(body: unknown) => Promise<{ ok: true }>>(async () => ({ ok: true as const }));
+    renderRoutes([{ path: "/login", element: <LoginPage signIn={unused} register={register} /> }], {
+      path: "/login#register",
+    });
+    await screen.findByRole("form", { name: "Регистрация" });
+    fill("Регистрация", {
+      "Код приглашения": "   ",
+      Логин: "Maks",
+      "Ник в Minecraft": "Steve",
+      Пароль: "secret1",
+      "Пароль ещё раз": "secret1",
+    });
+    fireEvent.click(within(form("Регистрация")).getByRole("button", { name: "Зарегистрироваться" }));
+    await waitFor(() => expect(register).toHaveBeenCalledTimes(1));
+    expect(register.mock.calls[0]![0]).toEqual({ username: "Maks", password: "secret1", mc_nick: "Steve" });
+  });
 });
