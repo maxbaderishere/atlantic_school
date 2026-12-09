@@ -802,7 +802,7 @@ A1, A2, A3 и A5 не зависят друг от друга, и их файл�
 
 Аудит — `docs/audits/react-phase6-B.md`: две находки `important` (1, 2) и мелкие (3–5). BF1 и BF2 идут параллельно: файлы не пересекаются. Мелкие 3 и 4 делает оркестратор, 5 — в D2.
 
-### BF1. Тесты страницы ждут её загрузки до 15 с
+### BF1. Тесты страницы ждут её загрузки до 15 с ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** C7
 - **Файлы:** `web/tests/features/blocks/BlocksPage.test.tsx`
@@ -813,7 +813,7 @@ A1, A2, A3 и A5 не зависят друг от друга, и их файл�
 - **Проверка:** три полных `npm test` + `npm run lint`, `format:check`
 - **Коммит:** `Wait up to 15 s for the McConstructor page in its tests`
 
-### BF2. Уход по ссылке внутри приложения спрашивает о несохранённой работе
+### BF2. Уход по ссылке внутри приложения спрашивает о несохранённой работе ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** C7
 - **Файлы:** `web/src/components/ProjectPanel.tsx`, `web/tests/components/ProjectPanel.test.tsx` (или `web/tests/features/shell/EditorShell.test.tsx`, если панель там тестируется с роутером)
