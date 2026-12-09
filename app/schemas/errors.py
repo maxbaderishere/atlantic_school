@@ -55,6 +55,7 @@ ApiErrorCode = Literal[
     "project_changed",
     "wrong_format",
     "no_plot",
+    "invalid_invite",
 ]
 """Codes of the API's own errors (``src/exceptions.py``)."""
 

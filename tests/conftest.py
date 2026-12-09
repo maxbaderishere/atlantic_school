@@ -119,6 +119,7 @@ def auth_settings() -> AuthSettings:
         login_max_failures=LOGIN_MAX_FAILURES,
         login_lock_seconds=60,
         refresh_reuse_grace_seconds=30,
+        registration_invite_required=False,
     )
 
 

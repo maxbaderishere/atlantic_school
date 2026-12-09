@@ -25,10 +25,12 @@ from app.auth.tokens import TokenService, User
 from app.config import AuthSettings
 from app.db.models import UserModel
 from app.infrastructure.login_guard import LoginGuard
+from app.repositories.invites import InviteRepository
 from app.repositories.refresh_tokens import RefreshTokenRepository
 from app.repositories.users import UserRepository
+from app.services.invites import hash_invite
 from app.services.users import UserService, normalize_username
-from src.exceptions import AuthenticationError
+from src.exceptions import AuthenticationError, InvalidInviteError
 
 logger = logging.getLogger(__name__)
 
@@ -111,14 +113,37 @@ class AuthService:
         logger.info("User %s signed in", user.username)
         return pair
 
-    async def register(self, username: str, password: str, mc_nick: str) -> TokenPair:
+    async def register(self, username: str, password: str, mc_nick: str,
+                       invite_code: str | None) -> TokenPair:
         """Create a user and sign them in at once.
 
+        With ``registration_invite_required`` the invite code is claimed first. The
+        claim is committed together with the new user (``create_user`` commits). If
+        ``create_user`` raises, nothing was committed and the request's session rolls
+        the claim back on close, so the code stays free.
+
+        Args:
+            username: The new login.
+            password: The new password.
+            mc_nick: The Minecraft nick.
+            invite_code: The invite code; ignored when invites are not required.
+
         Raises:
+            InvalidInviteError: The code is missing, unknown or already used.
             ValueError: The login, password or nick is not valid.
             UserExistsError: The login or the nick is taken.
         """
+        invite_id: int | None = None
+        if self._settings.registration_invite_required:
+            if not invite_code or not invite_code.strip():
+                raise InvalidInviteError("Registration needs an invite code")
+            invite_id = await InviteRepository(self._session).claim(hash_invite(invite_code), datetime.now(UTC))
+            if invite_id is None:
+                raise InvalidInviteError("This invite code is not valid or already used")
+
         user = await UserService(self._session).create_user(username, password, mc_nick)
+        if invite_id is not None:
+            await InviteRepository(self._session).set_used_by(invite_id, user.id)
         pair = await self._issue(user, family=uuid.uuid4().hex)
         await self._session.commit()
         logger.info("User %s registered with nick %s", user.username, user.mc_nick)

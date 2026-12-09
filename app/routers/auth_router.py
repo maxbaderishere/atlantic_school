@@ -75,7 +75,10 @@ async def login(
     "/register",
     response_model=TokenResponse,
     status_code=status.HTTP_201_CREATED,
-    responses={status.HTTP_409_CONFLICT: {"description": "The login or the Minecraft nick is taken"}},
+    responses={
+        status.HTTP_400_BAD_REQUEST: {"description": "The invite code is missing, unknown or already used"},
+        status.HTTP_409_CONFLICT: {"description": "The login or the Minecraft nick is taken"},
+    },
 )
 async def register(
     body: RegisterRequest,
@@ -86,8 +89,10 @@ async def register(
 
     Answers like ``/login``: an access token in the body and the refresh cookie.
     409 with ``data.code`` = ``username_taken`` or ``nick_taken`` when one is taken.
+    400 with ``data.code`` = ``invalid_invite`` when the invite code is missing,
+    unknown or already used.
     """
-    pair = await auth.register(body.username, body.password, body.mc_nick)
+    pair = await auth.register(body.username, body.password, body.mc_nick, body.invite_code)
     return _token_response(pair, settings, status_code=status.HTTP_201_CREATED)
 
 

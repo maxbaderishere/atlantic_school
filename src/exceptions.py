@@ -80,6 +80,12 @@ class NoPlotError(AppError):
     code = "no_plot"
 
 
+class InvalidInviteError(AppError):
+    """The invite code is missing, unknown or already used; answered with 400."""
+
+    code = "invalid_invite"
+
+
 class PluginError(AppError):
     """Error talking to the Minecraft server through the plugin."""
 

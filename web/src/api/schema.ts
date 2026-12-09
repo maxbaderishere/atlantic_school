@@ -107,6 +107,8 @@ export interface paths {
          *
          *     Answers like ``/login``: an access token in the body and the refresh cookie.
          *     409 with ``data.code`` = ``username_taken`` or ``nick_taken`` when one is taken.
+         *     400 with ``data.code`` = ``invalid_invite`` when the invite code is missing,
+         *     unknown or already used.
          */
         post: operations["register_api_auth_register_post"];
         delete?: never;
@@ -753,7 +755,7 @@ export interface components {
          */
         ErrorData: {
             /** Code */
-            code?: ("bad_request" | "unauthorized" | "unknown_action" | "unknown_block" | "unknown_entity" | "unknown_item" | "forbidden_item" | "unknown_particle" | "unknown_sound" | "unknown_effect" | "forbidden_effect" | "world_not_found" | "out_of_world" | "player_not_found" | "too_many_blocks" | "out_of_workspace" | "not_your_entity" | "entity_gone" | "no_path" | "cannot_walk" | "entity_frozen" | "too_far" | "target_blocked" | "target_in_air" | "queue_full" | "internal_error" | "username_taken" | "nick_taken" | "taken" | "too_many_requests" | "too_many_attempts" | "project_error" | "project_not_found" | "name_taken" | "too_many_projects" | "project_changed" | "wrong_format" | "no_plot" | "not_a_number" | "not_a_text" | "invalid_argument" | "signed_out" | "unavailable" | "entity_stuck") | null;
+            code?: ("bad_request" | "unauthorized" | "unknown_action" | "unknown_block" | "unknown_entity" | "unknown_item" | "forbidden_item" | "unknown_particle" | "unknown_sound" | "unknown_effect" | "forbidden_effect" | "world_not_found" | "out_of_world" | "player_not_found" | "too_many_blocks" | "out_of_workspace" | "not_your_entity" | "entity_gone" | "no_path" | "cannot_walk" | "entity_frozen" | "too_far" | "target_blocked" | "target_in_air" | "queue_full" | "internal_error" | "username_taken" | "nick_taken" | "taken" | "too_many_requests" | "too_many_attempts" | "project_error" | "project_not_found" | "name_taken" | "too_many_projects" | "project_changed" | "wrong_format" | "no_plot" | "invalid_invite" | "not_a_number" | "not_a_text" | "invalid_argument" | "signed_out" | "unavailable" | "entity_stuck") | null;
             /** Errors */
             errors?: components["schemas"]["ValidationIssue"][] | null;
         };
@@ -1350,13 +1352,18 @@ export interface components {
          *         username: Login, 3-32 of ``a-z 0-9 _ . -``; stored in lower case.
          *         password: Password, 6-128 characters.
          *         mc_nick: Minecraft nick, 3-16 letters, digits or ``_``.
+         *         invite_code: Single-use invite code; required unless
+         *             REGISTRATION_INVITE_REQUIRED is false.
          * @example {
+         *       "invite_code": "ABCD-EFGH",
          *       "mc_nick": "Steve",
          *       "password": "correct-horse",
          *       "username": "maks"
          *     }
          */
         RegisterRequest: {
+            /** Invite Code */
+            invite_code?: string | null;
             /** Mc Nick */
             mc_nick: string;
             /** Password */
@@ -1805,6 +1812,13 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["TokenResponse"];
                 };
+            };
+            /** @description The invite code is missing, unknown or already used */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description The login or the Minecraft nick is taken */
             409: {

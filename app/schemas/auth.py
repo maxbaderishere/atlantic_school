@@ -16,15 +16,19 @@ class RegisterRequest(BaseModel):
         username: Login, 3-32 of ``a-z 0-9 _ . -``; stored in lower case.
         password: Password, 6-128 characters.
         mc_nick: Minecraft nick, 3-16 letters, digits or ``_``.
+        invite_code: Single-use invite code; required unless
+            REGISTRATION_INVITE_REQUIRED is false.
     """
 
     model_config = ConfigDict(extra="forbid", json_schema_extra={
-        "examples": [{"username": "maks", "password": "correct-horse", "mc_nick": "Steve"}],
+        "examples": [{"username": "maks", "password": "correct-horse", "mc_nick": "Steve",
+                      "invite_code": "ABCD-EFGH"}],
     })
 
     username: Annotated[str, Field(pattern=f"^{USERNAME_PATTERN.pattern}$")]
     password: Annotated[str, Field(min_length=MIN_PASSWORD_LENGTH, max_length=MAX_PASSWORD_LENGTH)]
     mc_nick: Annotated[str, Field(pattern=f"^{NICK_PATTERN.pattern}$")]
+    invite_code: Annotated[str | None, Field(max_length=32)] = None
 
     @field_validator("username", mode="before")
     @classmethod

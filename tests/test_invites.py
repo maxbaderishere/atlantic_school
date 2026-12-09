@@ -4,14 +4,40 @@ import re
 from datetime import UTC, datetime
 
 import pytest
+from httpx import AsyncClient, Response
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from app.db.models import InviteModel
+from app.config import AuthSettings
+from app.db.models import InviteModel, UserModel
 from app.repositories.invites import InviteRepository
 from app.services.invites import InviteService, hash_invite, new_invite_code
+from tests.conftest import LOGIN_MAX_FAILURES, SECRET
 
 CODE_FORMAT = re.compile(r"^[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}$")
+NEW_USER = {"username": "alex", "password": "correct-horse", "mc_nick": "Alex_2"}
+
+
+@pytest.fixture
+def auth_settings() -> AuthSettings:
+    """Like the shared fixture, but registration needs an invite code."""
+    return AuthSettings(
+        jwt_secret=SECRET,
+        login_max_failures=LOGIN_MAX_FAILURES,
+        login_lock_seconds=60,
+        refresh_reuse_grace_seconds=30,
+        registration_invite_required=True,
+    )
+
+
+async def new_invite(session: AsyncSession) -> str:
+    """Create one invite code and return it in the printed form."""
+    return (await InviteService(session).create(1))[0]
+
+
+async def register(client: AsyncClient, **changes: object) -> Response:
+    """Register ``NEW_USER`` with some fields changed."""
+    return await client.post("/api/auth/register", json=NEW_USER | changes)
 
 
 def test_code_format() -> None:
@@ -56,3 +82,30 @@ async def test_claim_of_an_unknown_code_is_none(session: AsyncSession) -> None:
 async def test_create_refuses_a_bad_count(session: AsyncSession, count: int) -> None:
     with pytest.raises(ValueError):
         await InviteService(session).create(count)
+
+
+async def test_register_with_a_valid_code(client: AsyncClient, session: AsyncSession) -> None:
+    code = await new_invite(session)
+
+    response = await register(client, invite_code=code)
+
+    assert response.status_code == 201
+    user_id = (await session.execute(select(UserModel.id).where(UserModel.username == "alex"))).scalar_one()
+    invite = (await session.execute(select(InviteModel))).scalar_one()
+    assert invite.used_by == user_id
+    assert invite.used_at is not None
+
+
+async def test_register_without_a_code(client: AsyncClient, session: AsyncSession) -> None:
+    response = await register(client)
+
+    assert response.status_code == 400
+    assert response.json()["data"] == {"code": "invalid_invite"}
+    assert (await session.execute(select(UserModel))).first() is None
+
+
+async def test_register_with_an_unknown_code(client: AsyncClient) -> None:
+    response = await register(client, invite_code="ZZZZ-ZZZZ")
+
+    assert response.status_code == 400
+    assert response.json()["data"] == {"code": "invalid_invite"}
