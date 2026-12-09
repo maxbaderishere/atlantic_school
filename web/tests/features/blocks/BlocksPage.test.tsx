@@ -184,9 +184,11 @@ describe("BlocksPage", { timeout: 20_000 }, () => {
     const { runner, unmount } = setup();
     await pageLoaded("События");
     const before = runner.disposed;
+    const workspaceId = Blockly.common.getMainWorkspace().id;
     unmount();
     expect(runner.disposed).toBe(before + 1);
     expect(document.querySelector(".injectionDiv")).toBeNull();
+    expect(Blockly.Workspace.getById(workspaceId)).toBeNull();
   });
 
   it("an error of a run marks its block with the explanation", async () => {
