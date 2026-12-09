@@ -43,6 +43,17 @@ class WhitelistDiffTest {
     }
 
     @Test
+    void anOperatorStaysOnTheWhitelist() {
+        UUID op = new UUID(0, 42);
+        List<WhitelistDiff.Entry> current = List.of(new WhitelistDiff.Entry(op, "Admin", true));
+
+        WhitelistDiff diff = WhitelistDiff.of(List.of("Steve"), current);
+
+        assertEquals(List.of("Steve"), diff.add());
+        assertEquals(List.of(), diff.remove());
+    }
+
+    @Test
     void aRepeatedNickIsAddedOnce() {
         WhitelistDiff diff = WhitelistDiff.of(List.of("Steve", "Steve"), List.of());
 
