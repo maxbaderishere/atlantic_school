@@ -1148,11 +1148,276 @@
 - **Проверка:** —
 - **Коммит:** `Describe plot coordinates from the centre in the plugin README`
 
-## Группа E. Защита плотов 📝 детализировать
-- **Цель:** Classroom: `BuildArea` = «блок в моём плоту» по `Plots.ofPlayer` + `Plots.bounds` (бордюр, дорога, спавн и чужие плоты закрыты для рук); в лобби и других мирах Classroom ничего не меняет (решение 4: Максим запрещает стройку в лобби правами). Тексты `BuildText.notYourArea` при необходимости — про плот. Ручная проверка в игре (opus).
-- **Границы:** `plugin/classroom` (`build/BuildArea`, `ClassroomPlugin`, тесты), не трогать McIde и Core (только читать `Plots` из `ServicesManager`). Без `/union`.
-- **Зависит от:** D
-- **Почему отложено:** реестр плотов наполняется только после D.
+## Группа E. Защита плотов
+
+Цель: руками (Classroom, `BuildArea`) в мире `plots` можно строить и ломать только на своём плоту; бордюр, дорога,
+спавн, чужие плоты закрыты при любом режиме `/build`, игроку без плота — весь мир `plots`. В лобби и других мирах
+Classroom область не ограничивает (решение 4: лобби Максим закрывает правами сервера). Базовый коммит детализации —
+`38cd166`.
+
+Общее для группы (в «Файлах» `.../` = `plugin/classroom/src/main/java/dev/codingschool/classroom/`, тесты — из
+`plugin/classroom/src/test/java/dev/codingschool/classroom/`):
+
+- **Classroom видит Core только через `plugin/api`:** `Plots`, `PlotCell`, `PlotBounds` (`dev.codingschool.api.plots`).
+  Классы `dev.codingschool.core.*` в Classroom (и в его тестах) не импортировать; McIde, Core и `plugin/api` группа
+  не меняет. Сервис `Plots` Classroom берёт из `ServicesManager` в `onEnable`; его нет (тесты без Core) — область
+  `BuildArea.EVERYWHERE`, как сейчас.
+- **Какой мир — мир плотов.** У `Plots` нет метода «мир сетки», а `cellAt` пуст и на бордюре, и в чужом мире.
+  Поэтому `PlotArea` (E2) узнаёт мир сетки так: в нём центр клетки спавна `(0, 0)` лежит в квадрате плота
+  (`cellAt` по контракту возвращает и клетку спавна). Имя `"plots"` в коде Classroom не пишется.
+- **`/build` группа не меняет.** Режимы и права как есть: по умолчанию `deny` (`manual-build-default`), `allow` даёт
+  только `classroom.build.manage` (оп). Область действует при обоих режимах и для опов (обхода нет, как в README).
+  `/union` (`Crew`) — не в этой группе, остаётся `Crew.ALONE`.
+- **Фейк `Plots` для тестов Classroom** — `testing/FakePlots.java` (создаёт E2), свой, не из McIde: числа сетки Core
+  (шаг 135, отступ 6, плот 128, `floorY` 65); `cellAt` работает только в мире `"plots"`. Клетка `("plots", 1, 0)` —
+  x 141..268, z 6..133; `(0, 0)` — спавн, x и z 6..133; бордюр — x 140 и 269; дорога — x 135..139.
+- **Текст вне области** (E1): ru «Здесь строить нельзя — это не твой плот» (как «вне твоего плота» в инспекторе
+  McIde), pt-br и en не меняются.
+- Порядок: E1 и E2 — сразу, параллельно. E3 — после E1 и E2; E4 (haiku, тот же файл) — после E3. E5 и E7 — после E1,
+  параллельно друг с другом и с E3; E6 (haiku) — после E5. E8 — после E3–E7. E9 (в игре) — последним.
+
+### E1. Подсказка вне области — про плот
+- **Исполнитель:** sonnet
+- **Зависит от:** —
+- **Файлы:** `.../build/BuildText.java`, `plugin/classroom/src/test/java/dev/codingschool/classroom/build/BuildTextTest.java`, `plugin/classroom/src/test/java/dev/codingschool/classroom/build/BuildGuardTest.java`, `plugin/classroom/src/test/java/dev/codingschool/classroom/build/BreakGuardTest.java`
+- **Сделать:**
+  1. `BuildText.notYourArea`: русский текст `"Здесь строить нельзя — это не твой участок"` → `"Здесь строить нельзя — это не твой плот"`; pt-br (`"Aqui não dá para construir — este terreno não é seu"`) и en (`"You can't build here — it isn't your plot"`) не менять. Javadoc: `The line over the hotbar when a player tried to build or break outside their area: a border, a road, the spawn, someone else's plot.`
+  2. `BuildTextTest`, новый тест в конце класса — `notYourAreaSpeaksOfThePlot`: `plain(BuildText.notYourArea(RU))` = `"Здесь строить нельзя — это не твой плот"`, `plain(BuildText.notYourArea(PT))` = `"Aqui não dá para construir — este terreno não é seu"`, `plain(BuildText.notYourArea(Locale.GERMAN))` = `"You can't build here — it isn't your plot"`.
+  3. Механически: в `BuildGuardTest.nothingIsPlacedOutsideTheArea` и `BreakGuardTest.nothingBreaksOutsideTheArea` ожидаемая строка `"Здесь строить нельзя — это не твой участок"` → `"Здесь строить нельзя — это не твой плот"`. Больше в этих файлах ничего не менять.
+- **Готово, когда:** `./gradlew build` зелёный; в `BuildTextTest` на 1 тест больше; `grep -rn "не твой участок" plugin/classroom/src` пусто.
+- **Проверка:** `cd plugin && ./gradlew build`
+- **Коммит:** `Say "plot" in the hint about building outside one's area`
+
+### E2. Область стройки — свой плот (`PlotArea`)
+- **Исполнитель:** sonnet
+- **Зависит от:** —
+- **Файлы:** `.../build/PlotArea.java` (новый), `.../build/BuildArea.java`, `plugin/classroom/src/test/java/dev/codingschool/classroom/testing/FakePlots.java` (новый), `plugin/classroom/src/test/java/dev/codingschool/classroom/build/PlotAreaTest.java` (новый)
+- **Сделать:**
+  1. `build/PlotArea` — `public final class PlotArea implements BuildArea`, конструктор `public PlotArea(Plots plots)`.
+     ```java
+     @Override
+     public boolean mayBuildAt(Player player, Block block) {
+         String world = block.getWorld().getName();
+         Optional<PlotCell> cell = plots.cellAt(world, block.getX(), block.getZ());
+         if (cell.isPresent()) {
+             return !plots.isSpawn(cell.get()) && plots.ofPlayer(player.getUniqueId()).equals(cell);
+         }
+         return !holdsPlots(world);
+     }
+
+     /** Whether the plot grid lives in this world: there the middle of the spawn cell is a plot's square. */
+     private boolean holdsPlots(String world) {
+         PlotBounds spawn = plots.bounds(new PlotCell(world, 0, 0));
+         return plots.cellAt(world, spawn.centerX(), spawn.centerZ()).isPresent();
+     }
+     ```
+     Javadoc класса: в мире плотов игрок строит и ломает руками только на своём плоту (`Plots.ofPlayer`); бордюры,
+     дороги, спавн, чужие плоты и весь мир плотов для игрока без плота закрыты. Другие миры (лобби) Classroom не
+     ограничивает: их закрывают права сервера. Плот берётся из реестра Core, который наполняет `plot.assign` от API:
+     пока API не подключилось после перезапуска сервера, свой плот тоже закрыт. Главный поток (`Plots` — только он).
+  2. `BuildArea`: Javadoc интерфейса — «later their own plot and the plots of their union» → «in the plots world their
+     own plot ({@link PlotArea}), later also the plots of their union»; у `EVERYWHERE` — `Everywhere: the rule
+     without Core's plots (tests that load Classroom alone).`
+  3. `testing/FakePlots` — `public final class FakePlots implements Plots`, Javadoc: `{@link Plots} for Classroom's
+     tests: the numbers of Core's grid, the registry is a map.` Реализация:
+     - `bounds(cell)` → `new PlotBounds(cell.world(), 135 * cell.gx() + 6, 135 * cell.gz() + 6, 128, 65)`;
+     - `cellAt(world, x, z)`: не `"plots"` → `Optional.empty()`; `int lx = Math.floorMod(x, 135), lz = Math.floorMod(z, 135);` если `lx < 6 || lx > 133 || lz < 6 || lz > 133` → `Optional.empty()`; иначе `Optional.of(new PlotCell("plots", Math.floorDiv(x, 135), Math.floorDiv(z, 135)))`;
+     - `isSpawn(cell)` → `"plots".equals(cell.world()) && cell.gx() == 0 && cell.gz() == 0`;
+     - `ofOwner` / `ofPlayer` — из `HashMap<String, PlotCell>` и `HashMap<UUID, PlotCell>`;
+     - `assign(owner, player, cell)`: `isSpawn` → `IllegalArgumentException("the spawn cell is nobody's plot")`; иначе положить в обе карты.
+  4. `PlotAreaTest` (пакет `dev.codingschool.classroom.build`, MockBukkit, `mock()`/`unmock()` как в `BuildGuardTest`).
+     Поля: `server`, `World plotsWorld = server.addSimpleWorld("plots")`, `World lobby = server.addSimpleWorld("world")`,
+     `PlayerMock steve = server.addPlayer("Steve")`, `PlayerMock alex = server.addPlayer("Alex")`,
+     `FakePlots plots = new FakePlots()`, в `setUp` — `plots.assign("u1", steve.getUniqueId(), new PlotCell("plots", 1, 0))`,
+     `PlotArea area = new PlotArea(plots)`. Тесты:
+     - `theOwnPlotIsOpenToItsEdges`: для Steve `true` у блоков `plotsWorld` `(141, 65, 6)`, `(268, 65, 133)`, `(200, 10, 70)`;
+     - `bordersRoadsTheSpawnAndOtherPlotsAreClosed`: для Steve `false` у блоков `plotsWorld` `(140, 65, 6)` (бордюр), `(269, 65, 6)` (бордюр), `(137, 65, 70)` (дорога), `(70, 65, 70)` (спавн), `(276, 65, 6)` (плот `(2, 0)`), `(141, 65, -129)` (плот `(1, -1)`);
+     - `aPlayerWithoutAPlotBuildsNowhereInThePlotsWorld`: для Alex `false` у `(141, 65, 6)` и `(70, 65, 70)` мира `plotsWorld`;
+     - `otherWorldsAreLeftAlone`: `true` у блоков `lobby` `(141, 65, 6)`, `(140, 65, 6)`, `(70, 65, 70)` и для Steve, и для Alex.
+- **Готово, когда:** `./gradlew build` зелёный; 4 новых теста в `PlotAreaTest`; `grep -rn "dev.codingschool.core\|\"plots\"" plugin/classroom/src/main` пусто.
+- **Проверка:** `cd plugin && ./gradlew :classroom:test --tests "dev.codingschool.classroom.build.PlotAreaTest"`, затем `./gradlew build`
+- **Коммит:** `Let players build by hand only on their own plot`
+
+### E3. Classroom берёт область из `Plots`
+- **Исполнитель:** sonnet
+- **Зависит от:** E1, E2
+- **Файлы:** `.../ClassroomPlugin.java`, `plugin/classroom/src/test/java/dev/codingschool/classroom/ClassroomPluginTest.java`
+- **Сделать:**
+  1. `ClassroomPlugin.onEnable`: `startBuild(auditLog(), blockOwners(), buildArea())`. Новый метод по образцу `auditLog()`:
+     ```java
+     /** Where players build by hand: their own plot in Core's plots world; everywhere if Core's plots are missing. */
+     private BuildArea buildArea() {
+         Plots plots = getServer().getServicesManager().load(Plots.class);
+         if (plots != null) {
+             return new PlotArea(plots);
+         }
+         getLogger().warning("No Plots service from Core: building by hand is not limited to plots");
+         return BuildArea.EVERYWHERE;
+     }
+     ```
+     `startBuild(AuditLog audit, BlockOwners owners, BuildArea area)` передаёт `area` в `BuildGuard` и `BreakGuard`
+     вместо `BuildArea.EVERYWHERE`. Javadoc `startBuild`: игрок строит руками только на своём плоту в мире плотов
+     (`{@link PlotArea}`), лобби и другие миры — правам сервера; союзов ещё нет (`{@link Crew#ALONE}`). В Javadoc
+     класса — что Classroom берёт ещё `Plots` у Core через `ServicesManager`.
+  2. `ClassroomPluginTest`: механически `MockBukkit.mock()` → поле `private ServerMock server;` и `server = MockBukkit.mock();`.
+     Хелпер (его использует и E4):
+     ```java
+     private BlockPlaceEvent place(PlayerMock player, Block block, Material type) {
+         block.setType(type);
+         BlockPlaceEvent event = new BlockPlaceEvent(block, block.getState(), block.getRelative(BlockFace.DOWN),
+                 new ItemStack(type), player, true, EquipmentSlot.HAND);
+         server.getPluginManager().callEvent(event);
+         return event;
+     }
+     ```
+     Новый тест `handsKeepToTheirOwnPlot`:
+     `World plots = server.addSimpleWorld("plots");` `PlayerMock steve = server.addPlayer("Steve");`
+     `steve.setLocale(Locale.forLanguageTag("ru-RU"));` `FakePlots fake = new FakePlots();`
+     `fake.assign("u1", steve.getUniqueId(), new PlotCell("plots", 1, 0));`
+     `server.getServicesManager().register(Plots.class, fake, MockBukkit.createMockPlugin(), ServicePriority.Normal);`
+     `MockBukkit.load(ClassroomPlugin.class);` Затем (дверь — из списка «можно всегда», при `deny` по умолчанию её
+     отменяет только область):
+     - `place(steve, plots.getBlockAt(141, 65, 6), Material.OAK_DOOR).isCancelled()` → `false`;
+     - `place(steve, plots.getBlockAt(140, 65, 6), Material.OAK_DOOR).isCancelled()` → `true`, затем
+       `PlainTextComponentSerializer.plainText().serialize(steve.nextActionBar())` = `"Здесь строить нельзя — это не твой плот"`;
+     - `place(steve, plots.getBlockAt(276, 65, 6), Material.OAK_DOOR).isCancelled()` → `true`.
+- **Готово, когда:** `./gradlew build` зелёный; в `ClassroomPluginTest` на 1 тест больше; `BuildArea.EVERYWHERE` в `ClassroomPlugin` — только в `buildArea()`.
+- **Проверка:** `cd plugin && ./gradlew :classroom:test --tests "dev.codingschool.classroom.ClassroomPluginTest"`, затем `./gradlew build`
+- **Коммит:** `Take the building area from Core's plots in Classroom`
+
+### E4. Тест: лобби Classroom не ограничивает
+- **Исполнитель:** haiku
+- **Зависит от:** E3 (тот же файл)
+- **Файлы:** `plugin/classroom/src/test/java/dev/codingschool/classroom/ClassroomPluginTest.java`
+- **Сделать:** один тест в конце класса.
+  - **Имя:** `theLobbyIsLeftToTheBuildMode`
+  - **Подготовка (уже есть в классе, E3):** поле `server` (`ServerMock`), хелпер `place(PlayerMock player, Block block, Material type)` → `BlockPlaceEvent` после вызова. Фейк `dev.codingschool.classroom.testing.FakePlots` (E2), импорты `Plots`, `PlotCell`, `ServicePriority`, `Locale`, `PlainTextComponentSerializer` в файле уже есть после E3. В тесте:
+    ```java
+    World lobby = server.addSimpleWorld("world");
+    server.addSimpleWorld("plots");
+    PlayerMock steve = server.addPlayer("Steve");
+    steve.setLocale(Locale.forLanguageTag("ru-RU"));
+    FakePlots fake = new FakePlots();
+    fake.assign("u1", steve.getUniqueId(), new PlotCell("plots", 1, 0));
+    server.getServicesManager().register(Plots.class, fake, MockBukkit.createMockPlugin(), ServicePriority.Normal);
+    MockBukkit.load(ClassroomPlugin.class);
+    ```
+  - **Действие и ожидание** (по очереди):
+    1. `assertFalse(place(steve, lobby.getBlockAt(140, 65, 6), Material.OAK_DOOR).isCancelled());` (в лобби область не действует, дверь — из списка «можно всегда»)
+    2. `assertTrue(place(steve, lobby.getBlockAt(5, 65, 5), Material.STONE).isCancelled());` (камень руками запрещает режим `deny` по умолчанию, не область)
+    3. `assertEquals("Строить руками сейчас нельзя — строй кодом!", PlainTextComponentSerializer.plainText().serialize(steve.nextActionBar()));`
+  - Импорты, которых нет, добавить (`assertFalse`, `assertEquals`).
+- **Готово, когда:** тест есть и проходит; других изменений нет.
+- **Проверка:** `cd plugin && ./gradlew :classroom:test --tests "dev.codingschool.classroom.ClassroomPluginTest.theLobbyIsLeftToTheBuildMode"`, затем `./gradlew build`
+- **Коммит:** `Test that Classroom leaves the lobby to the build mode`
+
+### E5. Все действия руками в `BuildGuard` — только в своей области
+- **Исполнитель:** sonnet
+- **Зависит от:** E1
+- **Файлы:** `.../build/BuildGuard.java`, `plugin/classroom/src/test/java/dev/codingschool/classroom/build/BuildGuardTest.java`
+- **Сделать:** сейчас область проверяют только `onBlockPlace` и `onBucketEmpty`. При `allow` (его даёт оп, потом учитель на
+  уроке) игрок может у соседа поджечь дом, повесить картину, поставить стойку, писать на табличке, менять блоки
+  топором и костной мукой, спавнить яйцом мобов. Закрыть это областью при любом режиме.
+  1. Приватный `private boolean outside(Player player, Block where)`: `player != null && !area.mayBuildAt(player, where)`;
+     если вне — `hints.show(player, BuildText.notYourArea(player.locale()))` и `true`.
+  2. Где проверять (в каждом обработчике **до** проверки режима; вне области — `event.setCancelled(true)` и выход):
+     - `onBlockPlace`: `getBlockPlaced()` (как сейчас) и, если `event instanceof BlockMultiPlaceEvent multi`, ещё каждый `state.getBlock()` из `multi.getReplacedBlockStates()` (кровать: изголовье может выйти на бордюр);
+     - `onBucketEmpty`: `event.getBlock()` (как сейчас);
+     - `onHangingPlace`: `event.getEntity().getLocation().getBlock()`;
+     - `onEntityPlace`: `event.getEntity().getLocation().getBlock()`;
+     - `onIgnite`: `event.getBlock()`;
+     - `onSignOpen` (только не `Cause.PLUGIN`, как сейчас): `event.getSign().getBlock()`;
+     - `onSignChange`: `event.getBlock()`;
+     - `onInteract` (только когда `changesTheWorld`, как сейчас): `event.getClickedBlock()`, а если он `null` — `player.getLocation().getBlock()`; вне области — `event.setUseItemInHand(Event.Result.DENY)` (не `setCancelled`: двери и сундуки открываются);
+     - `onInteractEntity` (только яйцо призыва, как сейчас): `event.getRightClicked().getLocation().getBlock()`.
+     Повторяющийся код `onBlockPlace`/`onBucketEmpty` перевести на `outside(...)`. Поведение внутри области не меняется.
+  3. Javadoc класса: фразу `Outside the player's {@link BuildArea} no block is placed whatever the mode.` заменить на
+     `Outside the player's {@link BuildArea} none of this is allowed, whatever the mode.`
+  4. Новые тесты в `BuildGuardTest` (фикстура: область `block.getX() < 1000`, `player` с `ru-RU`, кулдаун подсказок
+     через `now`):
+     - `handActionsOutsideTheAreaAreCancelledEvenUnderAllow`: `settings.set(player, BuildMode.ALLOW)`;
+       `ArmorStand stand = world.spawn(new Location(world, 1000, 10, 0), ArmorStand.class)` →
+       `new EntityPlaceEvent(stand, player, world.getBlockAt(1000, 9, 0), BlockFace.UP, EquipmentSlot.HAND)` отменён,
+       `nextActionBar()` = `"Здесь строить нельзя — это не твой плот"`;
+       `new BlockIgniteEvent(world.getBlockAt(1000, 10, 0), BlockIgniteEvent.IgniteCause.FLINT_AND_STEEL, player)` отменён;
+       бревно `world.getBlockAt(1000, 10, 0)` → `OAK_LOG`, `rightClick(Action.RIGHT_CLICK_BLOCK, Material.BONE_MEAL, log).useItemInHand()` = `Event.Result.DENY`;
+       для сравнения те же поджог и костная мука в `(0, 10, 0)` не отменены (`isCancelled()` = `false`, `useItemInHand()` = `Event.Result.DEFAULT`);
+     - `aBedCannotReachOutOfTheArea`: `ALLOW`; `Block foot = world.getBlockAt(999, 10, 0)`, `Block head = world.getBlockAt(1000, 10, 0)`, у обоих `setType(Material.RED_BED)`;
+       `new BlockMultiPlaceEvent(List.of(foot.getState(), head.getState()), world.getBlockAt(999, 9, 0), new ItemStack(Material.RED_BED), player, true, EquipmentSlot.HAND)` → отменён, подсказка `"Здесь строить нельзя — это не твой плот"`.
+- **Готово, когда:** `./gradlew build` зелёный; в `BuildGuardTest` на 2 теста больше; старые тесты не менялись.
+- **Проверка:** `cd plugin && ./gradlew :classroom:test --tests "dev.codingschool.classroom.build.BuildGuardTest"`, затем `./gradlew build`
+- **Коммит:** `Keep every hand action of the build guard inside the player's area`
+
+### E6. Тест: табличку вне области не подписать и при `allow`
+- **Исполнитель:** haiku
+- **Зависит от:** E5 (тот же файл)
+- **Файлы:** `plugin/classroom/src/test/java/dev/codingschool/classroom/build/BuildGuardTest.java`
+- **Сделать:** один тест в конце класса.
+  - **Имя:** `aSignOutsideTheAreaIsNotWrittenEvenUnderAllow`
+  - **Подготовка (уже есть в классе):** поля `world`, `player` (язык `ru-RU`), `settings`; хелперы `call(event)` (вызывает событие и возвращает его), `nextActionBar()`. Область в `setUp` — `block.getX() < 1000`. Все нужные импорты (`SignChangeEvent`, `Side`, `Component`, `List`) уже есть. В тесте:
+    ```java
+    settings.set(player, BuildMode.ALLOW);
+    Block sign = world.getBlockAt(1000, 10, 0);
+    sign.setType(Material.OAK_SIGN);
+    ```
+  - **Действие:** `SignChangeEvent event = call(new SignChangeEvent(sign, player, List.of(Component.text("hi")), Side.FRONT));`
+  - **Ожидание:** `assertTrue(event.isCancelled());` и `assertEquals("Здесь строить нельзя — это не твой плот", nextActionBar());`
+- **Готово, когда:** тест есть и проходит.
+- **Проверка:** `cd plugin && ./gradlew :classroom:test --tests "dev.codingschool.classroom.build.BuildGuardTest.aSignOutsideTheAreaIsNotWrittenEvenUnderAllow"`, затем `./gradlew build`
+- **Коммит:** `Test that a sign outside the area is not written under allow`
+
+### E7. Сущности вне области не ломаются и при `allow`
+- **Исполнитель:** sonnet
+- **Зависит от:** E1
+- **Файлы:** `.../build/BreakGuard.java`, `plugin/classroom/src/test/java/dev/codingschool/classroom/build/BreakGuardTest.java`
+- **Сделать:** блоки `BreakGuard` уже проверяет областью (`mayBreak`), а картины, рамки, стойки и вагонетки — только режимом:
+  при `allow` их можно сломать на чужом плоту.
+  1. `guardEntity(Cancellable event, Player player, Entity target)`: `player == null` → ничего; иначе если
+     `!area.mayBuildAt(player, target.getLocation().getBlock())` → отменить, подсказка `BuildText.notYourArea`; иначе
+     как сейчас (при `deny` — отменить, `BuildText.breakHint`). Вызовы: `onHangingBreak` — `event.getEntity()`,
+     `onArmorStandHit` — `event.getEntity()`, `onVehicleDestroy` — `event.getVehicle()`.
+  2. Javadoc класса: последняя фраза — вне области не ломается ничего, ни блоки, ни сущности, при любом режиме.
+  3. Новый тест в `BreakGuardTest` после `armorStandsAreNotBrokenUnderDeny` — `entitiesOutsideTheAreaAreNotBrokenEvenUnderAllow`:
+     `settings.set(steve, BuildMode.ALLOW)`; `ArmorStand stand = world.spawn(new Location(world, 1000, 10, 0), ArmorStand.class)`;
+     `hit(stand).isCancelled()` → `true`; `nextActionBar()` = `"Здесь строить нельзя — это не твой плот"`.
+- **Готово, когда:** `./gradlew build` зелёный; в `BreakGuardTest` на 1 тест больше; старые тесты не менялись.
+- **Проверка:** `cd plugin && ./gradlew :classroom:test --tests "dev.codingschool.classroom.build.BreakGuardTest"`, затем `./gradlew build`
+- **Коммит:** `Keep paintings, armor stands and vehicles outside the area unbroken`
+
+### E8. `plugin/README.md` и чек-лист: область — свой плот
+- **Исполнитель:** sonnet
+- **Зависит от:** E3, E5, E7
+- **Файлы:** `plugin/README.md`, `docs/manual-test-checklist.md`
+- **Сделать:** только места про область стройки; остальной текст не трогать.
+  1. `plugin/README.md`, раздел «Classroom: `/build`»: «Classroom ставится рядом с McIde (`depend: [McIde]`)» →
+     `depend: [Core, McIde]`. Пункт «**Область** (`BuildArea`)» переписать: в мире `plots` — только свой плот
+     (`PlotArea`, плот из реестра Core через `Plots`); бордюр, дорога, спавн, чужие плоты закрыты, игроку без плота
+     закрыт весь мир `plots`; в лобби и других мирах Classroom область не ограничивает — там действует только режим
+     `/build`, а стройку в лобби закрывают права сервера; область действует при обоих режимах, на все действия
+     руками (ставить, ломать, вёдра, огонь, таблички, картины, стойки, яйца) и для опов; без сервиса `Plots`
+     (Classroom без Core, тесты) — везде; плот появляется в реестре после `plot.assign`, поэтому сразу после
+     перезапуска сервера, пока API не подключилось, свой плот тоже закрыт. Текст подсказки — «Здесь строить
+     нельзя — это не твой плот». `Crew` — как было (только сам игрок, потом `/union`).
+  2. `docs/manual-test-checklist.md`, раздел 7: после 7.11 строки (столбцы old/new пустые):
+     - `7.12` | Ученик с плотом (перенесён на плот `mc.teleport(0, 0, 0)` из IDE), `/build allow` ему: поставить и сломать камень на своём плоту | Ставится и ломается
+     - `7.13` | Тот же ученик: поставить блок на бордюре, на дороге, на спавне, на соседнем плоту; поджечь там траву | Отменено, «Здесь строить нельзя — это не твой плот»
+     - `7.14` | `/build deny` ему: поставить дверь на своём плоту и на бордюре | На плоту ставится, на бордюре — нет
+     - `7.15` | Игрок без плота в мире `plots` (`/execute in minecraft:plots run tp @s 205 66 70` от опа), `/build allow` | Ничего не ставится и не ломается
+     - `7.16` | В лобби (`world`) при `/build deny` поставить дверь | Ставится: лобби Classroom не ограничивает
+- **Готово, когда:** `grep -n "не твой участок\|Сейчас везде, потом" plugin/README.md` пусто; README не противоречит коду E2–E7.
+- **Проверка:** —
+- **Коммит:** `Describe building by hand on one's own plot in the plugin README`
+
+### E9. Ручная проверка в игре
+- **Исполнитель:** opus
+- **Зависит от:** E1–E8
+- **Файлы:** — (только отчёт; найденное — новые задания)
+- **Сделать:** `cd plugin && ./gradlew build`, `docker compose restart mc`; в логе mc Classroom включился и **не** пишет
+  `No Plots service from Core`. Пройти строки 7.12–7.16 чек-листа с учеником, у которого есть плот (после D11),
+  и с игроком без учётной записи. Ещё: `docker compose restart mc` при выключенном `api` → свой плот закрыт для рук,
+  после `docker compose start api` и повтора `plot.assign` — открыт.
+- **Готово, когда:** всё совпало; итог записать в это задание (как в D11), столбец `new` чек-листа заполнить.
+- **Коммит:** —
 
 ## Группа F. Сброс плота (FAWE) 📝 детализировать
 - **Цель:** кнопка «Сбросить плот» в старых `/ide` и `/blocks` (П7; подтверждение, тексты ru/pt-br в `shared/ui-text.js` и паре в `web/src/core`) → `POST /api/plot/reset` (JWT, лимит частоты в Redis, ответ после окончания сброса; таймаут запроса к плагину — отдельный, длиннее `plugin_timeout`) → `plot.reset` (⚠ контракт) → McIde: стоп очереди владельца (`TaskScheduler`: отмена заданий одного владельца) → Core: асинхронная вставка `plugins/Core/schematics/default.schem` через FastAsyncWorldEdit на весь плот −64..320 → в главном потоке снять метки блоков (`BlockOwners`) в плоту и убрать существ ученика на плоту → аудит `plot.reset`. Вставка — за интерфейсом (шов), MockBukkit-тесты подменяют её без FAWE. Отдельное задание — как получить `default.schem` (сохранить с чистого плота генератора B6 через FAWE или сгенерировать из `PlotTerrain`) и где он лежит в репозитории/на сервере. Ручная проверка скорости сброса в игре (opus): секунды, сервер не замирает.
@@ -1177,6 +1442,12 @@
   (`Plots.mayWork`).
 - **Осталось:** изоляция урока (Classroom закрывает плоты через интерфейс в `plugin/api`, фаза 5) и групповые уроки
   (Максим думает); ручная проверка в игре (вместе с E9).
+
+## Группа H. Указатели осей вокруг игрока 📝 детализировать
+- **Цель:** Core показывает вокруг игрока парящие подписи `X+`/`X−`/`Z+`/`Z−` (решение Максима 2026-12-07, `PLAN_plots.md`, раздел «Указатели осей вокруг игрока»): `TextDisplay`, видимые только своему игроку, не сохраняются в мир, следуют за игроком.
+- **Границы:** `plugin/core` (новый пакет), тесты MockBukkit; McIde и Classroom не трогать.
+- **Зависит от:** — (можно после E)
+- **Почему отложено:** открытые вопросы в `PLAN_plots.md` (расстояние, переключение, миры, число рядом).
 
 ## Группа Z. Закрытие (оркестратор)
 - хвосты аудита D (`docs/audits/plots-D.md`): строки длиннее 120 в `McIdePlugin.java` и `Request.java`, `<p>` в Javadoc `McIdePlugin`, порядок импорта в `InspectorTest`, комментарий в `FakePlots` (числа скопированы с `PlotGrid`, вытеснения нет); по решению Максима — проверка, что клетка плота в мире `plots` (находка 5). Коммит `e74165b` (`from_env()` в настройках) — работа Максима вне темы.
