@@ -499,6 +499,22 @@ A1, A2, A3, A4 и A7 не зависят друг от друга, и их фа�
 
 ---
 
+## Исправления после аудита B
+
+Находки 1–3 из `docs/audits/react-phase4-B.md` (все important, все в `LoginPage.tsx`, поэтому одно задание). Находка 4 (размер чанка) — в F2 / план фазы 5: ленивые маршруты. Находки 5–6 не исправляем.
+
+### BF1. `LoginPage`: `?next=` при смене формы, своя ошибка у каждой формы, ошибка у поля
+- **Исполнитель:** sonnet
+- **Зависит от:** —
+- **Файлы:** `web/src/features/auth/LoginPage.tsx`, `web/tests/features/auth/LoginPage.test.tsx`
+- **Сделать:** поведение как в старой странице (`static/login.html`, `static/js/login.js`).
+  1. **`next` не теряется.** Ссылки «Регистрация»/«Войти» ведут на `${location.search}#register` / `${location.search}#login` (сейчас `to="#register"` сбрасывает query). Тест `"switching the form keeps next"`: `path: "/login?next=%2Fide"`, клик «Регистрация» → `search` прежний; после успешной регистрации — переход на `ide` (как в соседних тестах успешного входа).
+  2. **У каждой формы своё состояние.** Значения полей и ошибка у входа и у регистрации раздельные (как две формы старой страницы). При смене формы ошибка другой формы не видна. При смене языка показанная ошибка пересчитывается на новый язык или сбрасывается (выбрать простое; в отчёт). Тест `"switching the form clears the error"`: вход только с логином → «Войти» → ошибка; «Регистрация» → ошибки нет, поле «Логин» регистрации пустое.
+  3. **Ошибка у поля и для диктора.** Если у ошибки есть поле (`errorField`), это поле получает `status={{ type: "error", message: error }}`, а `Banner` не показывается. Если поля нет (`check()` формы, сервер недоступен) — `Banner status="error"` с `role="alert"` (проверить через `npx astryx component Banner`, принимает ли он `role`; если нет — обёртка, которую даёт Astryx для live-region, в отчёт). Предупреждение Astryx `TextInput: an error status has no message` больше не появляется (`npm test -- tests/features/auth --silent=false`). Тест: ошибка без поля → `getByRole("alert")` с её текстом.
+- **Готово, когда:** три новых теста проходят, старые тесты файла не ослаблены; общая проверка зелёная; предупреждения Astryx нет.
+- **Проверка:** общая + `cd web && npm test -- tests/features/auth --silent=false`
+- **Коммит:** `Keep next, give each login form its own error and show the error at its field`
+
 ## Группа C. Главная
 
 ### C1. `HomePage` на Astryx ✅
