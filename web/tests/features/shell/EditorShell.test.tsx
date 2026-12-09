@@ -184,4 +184,23 @@ describe("EditorShell", () => {
     );
     expect(screen.getByRole("button", { name: "Старт" })).toHaveAttribute("aria-disabled", "true");
   });
+
+  it("the editor's Ctrl+Enter runs the program", async () => {
+    let onRun = (): void => {};
+    const { runner } = setup({
+      page: {
+        load: vi.fn(async (actions: { onRun: () => void }) => {
+          onRun = actions.onRun;
+        }),
+      },
+    });
+    await screen.findByRole("button", { name: "Старт" });
+    act(() => runner.ready());
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Старт" })).not.toHaveAttribute("aria-disabled"),
+    );
+    act(() => onRun());
+    expect(runner.runs).toEqual([{ files: { "main.py": "print(1)" }, entry: undefined }]);
+    expect(await screen.findByRole("button", { name: "Стоп" })).toBeTruthy();
+  });
 });
