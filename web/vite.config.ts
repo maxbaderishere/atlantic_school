@@ -72,7 +72,25 @@ export default defineConfig({
   plugins: [react(), blocklyMedia()],
   server: { headers: ISOLATION_HEADERS, proxy },
   preview: { headers: ISOLATION_HEADERS, proxy },
-  build: { outDir: "dist", sourcemap: true },
+  build: {
+    outDir: "dist",
+    sourcemap: true,
+    // Libraries go in chunks of their own: the app's code changes often, they do not (browser cache).
+    // Blockly is only in the chunk of the lazy /blocks route. Astryx and Blockly are each one piece
+    // bigger than Vite's 500 kB default, hence the limit; the app's own chunks stay far below it.
+    chunkSizeWarningLimit: 1200,
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          groups: [
+            { name: "react", test: /node_modules[\\/](react|react-dom|react-router|scheduler)[\\/]/ },
+            { name: "astryx", test: /node_modules[\\/]@astryxdesign[\\/]/ },
+            { name: "blockly", test: /node_modules[\\/]blockly[\\/]/ },
+          ],
+        },
+      },
+    },
+  },
   worker: { format: "es" },
   test: {
     environment: "jsdom",
