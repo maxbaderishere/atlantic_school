@@ -341,7 +341,7 @@
 
 Отчёт — `docs/audits/closed_beta-D.md`.
 
-### D4. Бэкап мира, пока `mc` работает
+### ✅ D4. Бэкап мира, пока `mc` работает
 - **Исполнитель:** sonnet
 - **Зависит от:** D3
 - **Файлы:** `scripts/backup.ps1`, `scripts/backup.sh` (режим и строка `dir=`), `docs/deploy.md` (только раздел «Бэкапы»)
@@ -354,7 +354,7 @@
 - **Проверка:** как у D3; `git ls-files -s scripts/backup.sh`
 - **Коммит:** `Archive the world with tar so the backup works while the server runs`
 
-### D5. `docs/deploy.md`: порт 25565 и `sync-whitelist` в варианте с Caddy
+### ✅ D5. `docs/deploy.md`: порт 25565 и `sync-whitelist` в варианте с Caddy
 - **Исполнитель:** sonnet
 - **Зависит от:** D4
 - **Файлы:** `docs/deploy.md`
