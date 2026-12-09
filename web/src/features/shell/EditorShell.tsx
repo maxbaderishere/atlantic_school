@@ -5,8 +5,8 @@
 // the run session (Python worker), then the page (`page.load`), and once the editor is loaded the
 // project session (`page.project`). The language changes without a reload: texts are read through
 // `getText` at the moment of writing, and the page and its runner stay as they are.
-// In StrictMode the start effect runs twice; its cleanup ends the worker and the project session
-// (`dispose`).
+// In StrictMode the start effect runs twice; its cleanup ends the worker, the project session and
+// the page's editor (`dispose`).
 import { Layout, LayoutContent, Stack, StackItem } from "@astryxdesign/core/Layout";
 import { ResizeHandle, useResizable } from "@astryxdesign/core/Resizable";
 import { TopNav, TopNavHeading } from "@astryxdesign/core/TopNav";
@@ -37,6 +37,8 @@ export interface EditorPage extends RunPage {
   load(actions: { onRun: () => void }): Promise<void>;
   /** The adapter of the editor for saving projects. */
   project?: ProjectAdapter;
+  /** Ends the editor: the page leaves, or StrictMode starts it again. A load still running must not open it afterwards. */
+  dispose?(): void;
 }
 
 export interface EditorShellProps {
@@ -131,6 +133,7 @@ export function EditorShell({
       active = false;
       projectSession?.dispose();
       runSession.dispose();
+      page.dispose?.();
     };
   });
 

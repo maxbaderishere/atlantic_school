@@ -277,4 +277,27 @@ describe("EditorShell", () => {
     expect(editor.text).toBe("tower");
     expect(localStorage.getItem(REMEMBERED_KEY)).toBe("2");
   });
+
+  it("leaving the page ends the editor too", async () => {
+    const dispose = vi.fn();
+    const { unmount } = setup({ page: { dispose } });
+    await screen.findByRole("button", { name: "Старт" });
+    const before = dispose.mock.calls.length;
+    unmount();
+    expect(dispose).toHaveBeenCalledTimes(before + 1);
+  });
+
+  it("in StrictMode the editor is ended before it loads again", async () => {
+    const order: string[] = [];
+    setup({
+      page: {
+        load: vi.fn(async () => {
+          order.push("load");
+        }),
+        dispose: () => order.push("dispose"),
+      },
+    });
+    await screen.findByRole("button", { name: "Старт" });
+    expect(order).toEqual(["load", "dispose", "load"]);
+  });
 });
