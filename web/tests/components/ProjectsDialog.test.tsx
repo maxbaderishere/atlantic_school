@@ -82,11 +82,11 @@ describe("ProjectsDialog", () => {
   it("a load error is announced as an alert", async () => {
     const { ref, api } = await setup();
     api.list = vi.fn(async () => {
-      throw new Error("boom");
+      throw Object.assign(new Error("x"), { code: "network" });
     });
     await act(async () => ref.current!.showList());
     const alert = await screen.findByRole("alert");
-    expect(alert.textContent?.length).toBeGreaterThan(0);
+    expect(alert.textContent).toContain("Нет связи с сервером.");
   });
 
   it("a failed load does not say there are no projects", async () => {
@@ -132,5 +132,18 @@ describe("ProjectsDialog", () => {
     await waitFor(() => expect(screen.queryByText("Дом")).toBeNull());
     expect(api.calls).toContainEqual(["remove", 1]);
     expect(screen.getByText("Башня")).toBeTruthy();
+  });
+
+  it("asking for a name again focuses the field and selects its text", async () => {
+    const { ref } = await setup();
+    await act(async () => ref.current!.showList());
+    await screen.findByText("Дом");
+    fireEvent.click(screen.getAllByRole("button", { name: "Переименовать" })[0]!);
+    await screen.findByLabelText("Название");
+    fireEvent.click(screen.getAllByRole("button", { name: "Переименовать" }).at(-1)!);
+    const field = await screen.findByLabelText<HTMLInputElement>("Название");
+    await waitFor(() => expect(field).toHaveValue("Башня"));
+    expect(document.activeElement).toBe(field);
+    expect([field.selectionStart, field.selectionEnd]).toEqual([0, field.value.length]);
   });
 });
