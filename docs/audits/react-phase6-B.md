@@ -70,3 +70,48 @@
 - `createErrorMarker` не вешает слушателей, поэтому новый маркер в `setLocale` ничего не оставляет за собой.
 
 Вне диапазона (для сведения оркестратору): коммиты группы C `7eeb25a` и `fb46d74` не проходят `prettier --check` по `web/tests/features/blocks/BlocksPage.test.tsx`. Исправлено в `35ca213`, на `245cdcc` формат чистый.
+
+## Повторный аудит (a028323..d8354a5)
+
+Итог: ✅ можно закрывать. Находки 1–4 закрыты, 5 по плану ждёт D2.
+
+Полные проверки шли в рабочей копии на `d8354a5`, мутации — в снимке `d8354a5` (подробно — в `docs/audits/react-phase6-C.md`). Параллельные коммиты оркестратора `51d82ac`, `97d25bb`, `f195aec` (проверка в браузере) в этот повторный аудит не входят.
+
+### Прогон
+- `uv run pytest` — 446 прошло, 0 упало, 0 пропущено.
+- `npm test` (корень) — 838 прошло, 0 упало, 0 пропущено.
+- `cd web && npm run typecheck`, `npm run lint` — без ошибок. `npm run format:check` — чисто.
+- `cd web && npm test`, три полных прогона подряд: 1020/0, 1020/0, 1020/0 (прошло/упало; 109,5 с, 102,9 с, 93,9 с).
+- `cd web && npm run build` — собралось, без «Some chunks are larger»; `astryx` по-прежнему 1064,68 kB (nit 5).
+
+### Механика
+- BF1 `869d066` — только `web/tests/features/blocks/BlocksPage.test.tsx`.
+- BF2 `523b0ba` — только `web/src/components/ProjectPanel.tsx` и `web/tests/components/ProjectPanel.test.tsx`.
+- Мелкие находки 3, 4 — `79d03c5` (оркестратор): `web/src/shared/app-link.tsx`, `web/tests/features/home/HomePage.test.tsx`, `web/tests/shared/app-link.test.tsx`.
+
+Всё по «Файлам» заданий, сообщения на английском, есть `Co-Authored-By:`. Статусы ✅ у BF1 и BF2 (`d8354a5`) совпадают с коммитами.
+
+### Находка 1 (BF1) — закрыта
+- `configure({ asyncUtilTimeout: 5_000 })` и импорты `configure`, `getConfig`, `beforeAll`, `afterAll` удалены.
+- Помощник `pageLoaded(name, role?)` ждёт с `{ timeout: 15_000 }`. Через него идёт первое ожидание каждого из 9 тестов файла, остальные ожидания не тронуты.
+- Таймаут `describe` — 20 с, это больше 15 с.
+- Три полных `npm test` подряд зелёные (см. «Прогон»).
+
+### Находка 2 (BF2) — закрыта
+- `useBlocker` в `ProjectPanel.tsx:71-84`: блокирует, когда `session.hasUnsavedWork()` и `pathname` меняется. При `blocked` — `window.confirm(text.confirmDiscard)`, затем `proceed()` или `reset()`. Оба роутера приложения — data router (`App.tsx` — `createBrowserRouter`, `tests/render.tsx` — `createMemoryRouter`), других мест с `ProjectPanel` нет (только `EditorShell.tsx:152`).
+- Мутации (по одной, с точным возвратом; `npm test -- tests/components/ProjectPanel.test.tsx`):
+  - предикат `useBlocker` → `false`: падают тесты «…asks and stays when refused» и «…leaves when confirmed»;
+  - без `session.hasUnsavedWork() &&`: падает «…leaves without a question when the work is saved»;
+  - без `currentLocation.pathname !== nextLocation.pathname`: закоммиченные тесты не падают, падает только мой пробный тест (nit 6);
+  - без `window.addEventListener("beforeunload", …)`: падает старый «leaving the page asks only when there is unsaved work». `beforeunload` работает как раньше, код его не менялся.
+- Переход в пределах той же страницы не спрашивает. Пробный тест (не в репозитории): несохранённая работа, `Link to="/editor?tab=2#x"` с `/editor`. На `d8354a5` `search` стал `?tab=2`, `confirm` не вызван.
+- Остальные тесты `ProjectPanel` (обёртка `panel()` теперь с `createMemoryRouter`), `EditorShell` и `BlocksPage` зелёные во всех трёх полных прогонах.
+
+### Мелкие находки 3, 4 (`79d03c5`) — закрыты
+- 3: тест карточки Python IDE проверяет `href` = `${location.origin}/ide`. Мутация `HomePage.tsx`: `href={serverPage("/ide")}` → `href="/ide"`. Падает этот тест (и старый «offers both modes, in Russian»): `href` получается `/ide`, а не `http://localhost:3000/ide`.
+- 4: `LinkAdapter` рисует `<a href={target}>`. Мутация обратно на `href={href}`: падает новый тест «a full URL given only as `to` keeps its address».
+
+### Находки повторного аудита
+| # | Уровень | Задание | Где | Что не так | Как проверить | Предлагаемое задание для исправления |
+|---|---|---|---|---|---|---|
+| 6 | nit | BF2 | `web/tests/components/ProjectPanel.test.tsx` | Правило «переход внутри той же страницы (тот же `pathname`) не блокировать» реализовано (`ProjectPanel.tsx:73`), но тестом не закреплено. Без условия по `pathname` все закоммиченные тесты зелёные | В снимке убрать `&& currentLocation.pathname !== nextLocation.pathname` в `ProjectPanel.tsx`, затем `npm test -- tests/components/ProjectPanel.test.tsx`: 10/10 зелёные | haiku: `web/tests/components/ProjectPanel.test.tsx`. Тест «a link to the same page with unsaved work does not ask»: `renderRoutes` с `/editor`, на нём `ProjectPanel` и `<Link to="/editor?tab=2">`; несохранённая работа, `confirm` → false. После клика `router.state.location.search === "?tab=2"`, `confirm` не вызван. Проверить мутацией выше |
