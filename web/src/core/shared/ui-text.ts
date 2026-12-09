@@ -98,6 +98,9 @@ const RU = {
   nameOrNickTaken: "Логин или ник уже заняты.",
   checkFields: "Проверь поля формы.",
   signUpFailed: "Не получилось зарегистрироваться (HTTP {status}).",
+  sessionFailed: "Не получилось проверить вход: сервер не отвечает.",
+  sessionFailedDetails: "Ошибка: {error}",
+  tryAgain: "Попробовать ещё раз",
 };
 
 export type UiText = Readonly<Record<keyof typeof RU, string>>;
@@ -200,6 +203,9 @@ export const UI_TEXT: Readonly<Record<Locale, UiText>> = Object.freeze({
     nameOrNickTaken: "Usuário ou nick já em uso.",
     checkFields: "Confira os campos do formulário.",
     signUpFailed: "Não foi possível cadastrar (HTTP {status}).",
+    sessionFailed: "Não foi possível verificar o login: o servidor não responde.",
+    sessionFailedDetails: "Erro: {error}",
+    tryAgain: "Tentar de novo",
   },
 });
 
