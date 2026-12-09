@@ -43,6 +43,14 @@ class UserRepository:
         result = await self._session.execute(select(UserModel).where(func.lower(UserModel.mc_nick) == nick.lower()))
         return result.scalar_one_or_none()
 
+    async def active_nicks(self) -> list[str]:
+        """Return the Minecraft nicks of all active users, sorted ignoring letter case.
+
+        The sort runs in Python so the order does not depend on the database collation.
+        """
+        result = await self._session.execute(select(UserModel.mc_nick).where(UserModel.is_active.is_(True)))
+        return sorted(result.scalars().all(), key=str.lower)
+
     async def add(self, username: str, password_hash: str, mc_nick: str) -> UserModel:
         """Add a user; it gets its id when the session flushes.
 

@@ -22,6 +22,9 @@ logger = logging.getLogger(__name__)
 EventHandler = Callable[[str, dict[str, Any]], Awaitable[None]]
 """Receives the name and the data of an event the plugin sent on its own."""
 
+ConnectHandler = Callable[[], Awaitable[None]]
+"""Runs after the client connected to the plugin and authenticated."""
+
 _AUTH_ACTION = "auth"
 
 
@@ -51,6 +54,7 @@ class McClient:
         self._connect_lock = asyncio.Lock()
         self._ids = itertools.count(1)
         self._event_handler: EventHandler | None = None
+        self._connect_handler: ConnectHandler | None = None
         self._event_tasks: set[asyncio.Task[None]] = set()
 
     async def request(
@@ -125,6 +129,7 @@ class McClient:
 
             self._ws, self._reader = ws, reader
             logger.info("Connected to plugin at %s", self._url)
+            self._on_connect()
             return ws
 
     async def _call(
@@ -210,6 +215,33 @@ class McClient:
             handler: Called with the event name and its data; one task per event.
         """
         self._event_handler = handler
+
+    def set_connect_handler(self, handler: ConnectHandler) -> None:
+        """Set the coroutine that runs after each successful connection and ``auth``.
+
+        It runs in a separate task, not under the connection lock: the handler
+        usually sends a request itself and would wait for that lock forever.
+
+        Args:
+            handler: Called without arguments; its failure is only logged.
+        """
+        self._connect_handler = handler
+
+    def _on_connect(self) -> None:
+        """Start the connect handler, if there is one, in its own task."""
+        if self._connect_handler is None:
+            return
+        task = asyncio.create_task(self._run_connect_handler(self._connect_handler))
+        self._event_tasks.add(task)
+        task.add_done_callback(self._event_tasks.discard)
+
+    @staticmethod
+    async def _run_connect_handler(handler: ConnectHandler) -> None:
+        """Run the connect handler; its failure must not break the connection."""
+        try:
+            await handler()
+        except Exception:
+            logger.exception("Handler of the plugin connection failed")
 
     async def keep_connected(self, interval: float) -> None:
         """Keep the connection open so plugin events arrive without any requests.

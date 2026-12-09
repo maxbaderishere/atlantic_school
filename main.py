@@ -29,6 +29,7 @@ from app.schemas.errors import ERROR_RESPONSES
 from app.services.dispatcher import CommandDispatcher
 from app.services.player import PlayerService
 from app.services.plot_assignment import PlotAssignment
+from app.services.whitelist import WhitelistSync
 from app.services.world import WorldService
 
 QUEUE_ENTRY_TTL_FACTOR = 2
@@ -76,6 +77,9 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
             "player": PlayerService(plugin),
         })
     plugin.set_event_handler(PlotAssignment(app.state.sessionmaker, plugin).handle)
+    whitelist = WhitelistSync(app.state.sessionmaker, plugin)
+    app.state.whitelist = whitelist
+    plugin.set_connect_handler(whitelist.sync)
     reconnect = asyncio.create_task(plugin.keep_connected(settings.plugin_reconnect_seconds))
     yield
     reconnect.cancel()
