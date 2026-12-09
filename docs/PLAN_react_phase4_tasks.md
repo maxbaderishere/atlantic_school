@@ -862,21 +862,346 @@ D1, D3 и D5 не зависят друг от друга, и их файлы н
 
 ---
 
-## Группа E. Сценарии RTL для каркаса 📝 детализировать
-- **Цель:** сценарии тестов, по одному на задание `haiku`, поверх обвязки D (`fake-runner.ts`, `fake-projects.ts`, `renderRoutes`): пункт 5 фазы 4 и проверки из `docs/manual-test-checklist.md`, которые можно сделать без браузера. Кандидаты:
-  - объяснение ошибки в консоли через `page.explainError`;
-  - `editorFailed` → красная точка и текст в консоли;
-  - Ctrl+S у проекта с именем сохраняет без диалога;
-  - «Новый проект» при несохранённой работе спрашивает `confirmDiscard`;
-  - открыть другой проект из списка;
-  - переименовать проект;
-  - `409 project_changed` → текст в подсказке статуса;
-  - `beforeunload` при несохранённой работе;
-  - смена языка при открытом диалоге проектов не закрывает его и не теряет введённое имя;
-  - автосохранение через 2 с у проекта с именем (после A5, с ненастоящими таймерами).
-- **Границы:** только новые тесты в `web/tests/features/shell/` и `web/tests/components/`. Код `web/src/` не меняется. Нашёлся баг — задание `sonnet` в группе исправлений, тест под код не подгонять.
-- **Зависит от:** D
-- **Почему отложено:** сценарии haiku пишутся с точными именами подделок, помощников и ролей Astryx, а они появятся только в D4–D7. Часть кандидатов может уже покрыть D.
+## Группа E. Сценарии RTL для каркаса
+
+Детализировано на коммите `1b78546`. Все сценарии проверены пробными тестами на этом коммите: проходят на текущем коде, предупреждений нет. Код `web/src/` в группе не меняется. Только тесты в трёх файлах D: `web/tests/features/shell/EditorShell.test.tsx`, `web/tests/components/ProjectPanel.test.tsx`, `web/tests/components/ProjectsDialog.test.tsx`. Подделки `fake-runner.ts` и `fake-projects.ts` не меняются.
+
+**Правила группы E** (вдобавок к общим):
+- Тест упал на текущем коде, хотя сделан по заданию, — остановиться, ничего не коммитить, описать в отчёте. Тест под код не подгонять: это может быть баг, его решает оркестратор.
+- Тесты, которые уже есть в файле, не менять: только дописать новый `it(...)` в конец `describe`. Исключение — E1, оно меняет `setup`.
+- Недостающие имена дописать в существующие строки `import` (сказано в задании). Других импортов и помощников не добавлять.
+
+**Кандидаты из заглушки → задания:**
+
+| Кандидат | Где | Задание |
+|---|---|---|
+| объяснение ошибки через `page.explainError` | `EditorShell` | E2 |
+| `editorFailed` → красная точка и текст в консоли | `EditorShell` | E3 |
+| Ctrl+Enter редактора запускает (чек-лист 3.3) | `EditorShell` | E4 |
+| «Выйти» в шапке редактора | `EditorShell` | E5 |
+| `409 project_changed` → подсказка статуса (чек-лист 5.7), работа на месте | `EditorShell`: от правки до панели | E6 |
+| автосохранение через 2 с (чек-лист 5.2) | `EditorShell`, ненастоящий `setTimeout` | E7 |
+| открыть другой проект из списка (чек-лист 5.4) | `EditorShell`: меню проекта → диалог → строка | E8 |
+| проект прошлого визита открывается сам (чек-лист 5.3) | `EditorShell` | E1 (тест вместе с обвязкой) |
+| Ctrl+S у проекта с именем сохраняет без диалога | `ProjectPanel` | E9 |
+| «Новый проект» при несохранённой работе спрашивает (чек-лист 5.6) | `ProjectPanel` | E10 |
+| `beforeunload` при несохранённой работе | `ProjectPanel` | E11 |
+| переименовать проект (чек-лист 5.4) | `ProjectsDialog` | E12 |
+| удалить с подтверждением «да» (чек-лист 5.4; «нет» уже в D5) | `ProjectsDialog` | E13 |
+| смена языка при открытом диалоге | — | не делаем: диалог модальный (`showModal`), меню аккаунта под ним недоступно, сменить язык нельзя. Вопрос в отчёте planner |
+
+Уже покрыто в D, не повторять: доступность «Старт», «Старт»/«Стоп», шапка, `dispose` при уходе, смена языка без перезапуска (D7). Новая работа «Без названия», Ctrl+S новой работы → форма имени, подсказка ошибки `network`, меню без сессии (D6). Список с выбранным, пустой список, сохранение новой работы, `name_taken`, отказ от удаления (D5). Вся логика `run-session` (D4).
+
+Порядок: задания в одном файле идут по очереди. Три цепочки не пересекаются по файлам и могут идти параллельно: E1 → E2 → … → E8 (`EditorShell.test.tsx`), E9 → E10 → E11 (`ProjectPanel.test.tsx`), E12 → E13 (`ProjectsDialog.test.tsx`).
+
+### E1. Обвязка `EditorShell.test.tsx`: страница, точка Python, проекты на сервере, проект прошлого визита
+- **Исполнитель:** sonnet
+- **Зависит от:** —
+- **Файлы:** `web/tests/features/shell/EditorShell.test.tsx`
+- **Сделать:**
+  1. Заменить `function setup()` на `setup(options: SetupOptions = {})`, оставив поведение без опций прежним. Пять тестов D7 не менять, они должны пройти как есть.
+     ```ts
+     /** Where project-session remembers the open project: `mcide:project:<language>:<user id>`. */
+     const REMEMBERED_KEY = "mcide:project:python:user-1";
+
+     interface SetupOptions {
+       /** Replaces fields of the default page: load, explainError… */
+       page?: Partial<EditorPage>;
+       /** McConstructor's Python dot next to Start. */
+       hasPythonStatus?: boolean;
+       /** Projects on the fake server before the page opens; each has one file main.py with this text. */
+       projects?: { id: number; name: string; text: string }[];
+       /** The project open on the last visit: the page reopens it. */
+       remembered?: number;
+     }
+     ```
+     - `const editor = fakeEditor();` отдельной переменной. `page.project = editor.adapter`, `editor` — в возвращаемом объекте.
+     - Каждый проект из `options.projects` → `api.projects.set(id, { id, name, data: { format: "python", version: 1, files: { "main.py": text } }, revision: 1 })` до рендера.
+     - `page = { load, getFiles: () => ({ "main.py": "print(1)" }), project: editor.adapter, ...options.page }`. Значение по умолчанию `load = vi.fn(async () => {})` возвращается как сейчас. Если тест подменил `page.load`, это поле — просто неиспользуемый `vi.fn`.
+     - `<EditorShell … hasPythonStatus={options.hasPythonStatus} …>`.
+     - **После** вызова `renderRoutes(...)`: если задан `remembered`, `localStorage.setItem(REMEMBERED_KEY, String(options.remembered))`. Комментарий: `// renderRoutes clears localStorage; the shell reads it only after the session check resolves.` Так работает: `RequireSession` ждёт асинхронный `refresh`, поэтому `EditorShell` и сессия проектов стартуют позже этой строки. Проверено пробным тестом.
+     - Возвращать `{ runner, api, editor, page, load, ...view }`.
+  2. Дописать тест `"the project of the last visit opens with the page"`:
+     - `const { editor, api } = setup({ projects: [{ id: 1, name: "Дом", text: "saved" }], remembered: 1 });`
+     - `expect(await screen.findByRole("button", { name: /Дом/ })).toBeTruthy();`
+     - `expect(screen.getByText("Сохранено")).toBeTruthy();`
+     - `expect(editor.text).toBe("saved");`
+     - `expect(api.calls).toContainEqual(["get", 1]);`
+- **Готово, когда:** 6 тестов файла прошли (5 старых без изменений + новый), общая проверка зелёная.
+- **Проверка:** общая + `cd web && npm test -- tests/features/shell/EditorShell.test.tsx --reporter=verbose`
+- **Коммит:** `Let the EditorShell tests set the page, the Python dot and the projects on the server`
+
+### E2. Тест: объяснение ошибки в консоли редактора
+- **Исполнитель:** haiku
+- **Зависит от:** E1
+- **Файлы:** `web/tests/features/shell/EditorShell.test.tsx`
+- **Сделать:** дописать в конец `describe("EditorShell", …)` один тест.
+  - **Имя:** `"an explained error shows the explanation and the Python line, not the traceback"`
+  - **Подготовка (есть в файле после E1):** `setup(options)`. Опция `page` подменяет поля страницы, возвращает `runner` (подделка из `./fake-runner.ts`; `runner.handlers` — обработчики, которые `EditorShell` передал раннеру). Импорты `act`, `screen`, `waitFor`, `within` уже есть.
+  - **Действие:**
+    1. `const { runner } = setup({ page: { explainError: () => ({ message: "Нет такого блока", technical: "ValueError: x" }) } });`
+    2. `await screen.findByRole("button", { name: "Старт" });`
+    3. `act(() => runner.handlers.onError!("Traceback…", { type: "WrongTypeError", message: "x", code: "not_a_number", field: "x", name: null, line: 1 }));` Второй аргумент обязательно не `null`: при `null` `run-session` считает, что упал сам Python, а не программа.
+  - **Ожидание:**
+    - `await waitFor(() => expect(within(screen.getByRole("log")).getByText(/Нет такого блока/)).toBeTruthy());` (консоль выводит на следующем кадре, поэтому `waitFor`);
+    - `expect(within(screen.getByRole("log")).getByText(/Python: ValueError: x/)).toBeTruthy();`
+    - `expect(within(screen.getByRole("log")).queryByText(/Traceback/)).toBeNull();`
+  - **Запуск одного теста:** `cd web && npm test -- tests/features/shell/EditorShell.test.tsx -t "an explained error" --reporter=verbose` (1 passed).
+- **Готово, когда:** тест прошёл, остальные тесты файла тоже, общая проверка зелёная.
+- **Проверка:** общая + команда запуска выше.
+- **Коммит:** `Test the explained error in the console of the editor shell`
+
+### E3. Тест: редактор не загрузился → красная точка и строка в консоли
+- **Исполнитель:** haiku
+- **Зависит от:** E2 (тот же файл)
+- **Файлы:** `web/tests/features/shell/EditorShell.test.tsx`
+- **Сделать:** дописать в конец `describe` один тест.
+  - **Имя:** `"an editor that fails to load turns the dot red and says why"`
+  - **Подготовка:** `setup(options)` из файла. Опция `hasPythonStatus: true` показывает точку Python. У точки (`StatusDot` Astryx) `aria-label` — текст подсказки.
+  - **Действие:**
+    1. `setup({ hasPythonStatus: true, page: { load: () => Promise.reject(new Error("no monaco")) } });`
+  - **Ожидание:**
+    - `expect(await screen.findByLabelText("Редактор не загрузился: no monaco")).toBeTruthy();`
+    - `await waitFor(() => expect(within(screen.getByRole("log")).getByText(/Редактор не загрузился: no monaco/)).toBeTruthy());`
+    - `expect(screen.getByRole("button", { name: "Старт" })).toHaveAttribute("aria-disabled", "true");`
+  - **Запуск одного теста:** `cd web && npm test -- tests/features/shell/EditorShell.test.tsx -t "an editor that fails to load" --reporter=verbose` (1 passed).
+- **Готово, когда:** тест прошёл, остальные тесты файла тоже, общая проверка зелёная.
+- **Проверка:** общая + команда запуска выше.
+- **Коммит:** `Test the red Python dot when the editor fails to load`
+
+### E4. Тест: Ctrl+Enter редактора запускает программу
+- **Исполнитель:** haiku
+- **Зависит от:** E3 (тот же файл)
+- **Файлы:** `web/tests/features/shell/EditorShell.test.tsx`
+- **Сделать:** дописать в конец `describe` один тест. `EditorShell` передаёт странице `onRun` в `page.load({ onRun })`. Его зовёт Ctrl+Enter редактора. Тест берёт `onRun` и вызывает сам.
+  - **Имя:** `"the editor's Ctrl+Enter runs the program"`
+  - **Подготовка:** `setup(options)`, `runner.ready()` и `runner.runs` (подделка `./fake-runner.ts`).
+  - **Действие:**
+    1. `let onRun = (): void => {};`
+    2. `const { runner } = setup({ page: { load: vi.fn(async (actions: { onRun: () => void }) => { onRun = actions.onRun; }) } });`
+    3. `await screen.findByRole("button", { name: "Старт" });`
+    4. `act(() => runner.ready());`
+    5. `await waitFor(() => expect(screen.getByRole("button", { name: "Старт" })).not.toHaveAttribute("aria-disabled"));`
+    6. `act(() => onRun());`
+  - **Ожидание:**
+    - `expect(runner.runs).toEqual([{ files: { "main.py": "print(1)" }, entry: undefined }]);`
+    - `expect(await screen.findByRole("button", { name: "Стоп" })).toBeTruthy();`
+  - **Запуск одного теста:** `cd web && npm test -- tests/features/shell/EditorShell.test.tsx -t "Ctrl\+Enter" --reporter=verbose` (1 passed).
+- **Готово, когда:** тест прошёл, остальные тесты файла тоже, общая проверка зелёная.
+- **Проверка:** общая + команда запуска выше.
+- **Коммит:** `Test that the editor's Ctrl+Enter runs the program`
+
+### E5. Тест: «Выйти» в шапке редактора
+- **Исполнитель:** haiku
+- **Зависит от:** E4 (тот же файл)
+- **Файлы:** `web/tests/features/shell/EditorShell.test.tsx`
+- **Сделать:** дописать в конец `describe` один тест.
+  - **Имя:** `"Log out in the account menu signs out to the login page"`
+  - **Подготовка:** `setup()` возвращает `signOut` — подделку из `renderRoutes` (`web/tests/render.tsx`). `SessionProvider` вызывает её с адресом страницы входа: в тестах это `"/login"` (`import.meta.env.BASE_URL` в Vitest — `/`).
+  - **Действие:**
+    1. `const { signOut } = setup();`
+    2. `fireEvent.click(await screen.findByRole("button", { name: /Steve/ }));`
+    3. `fireEvent.click(await screen.findByRole("menuitem", { name: "Выйти" }));`
+  - **Ожидание:**
+    - `expect(signOut).toHaveBeenCalledTimes(1);`
+    - `expect(signOut).toHaveBeenCalledWith("/login");`
+  - **Запуск одного теста:** `cd web && npm test -- tests/features/shell/EditorShell.test.tsx -t "Log out" --reporter=verbose` (1 passed).
+- **Готово, когда:** тест прошёл, остальные тесты файла тоже, общая проверка зелёная.
+- **Проверка:** общая + команда запуска выше.
+- **Коммит:** `Test log out from the editor shell`
+
+### E6. Тест: проект сохранили в другой вкладке (409) → подсказка у статуса, работа на месте
+- **Исполнитель:** haiku
+- **Зависит от:** E5 (тот же файл)
+- **Файлы:** `web/tests/features/shell/EditorShell.test.tsx`
+- **Сделать:** дописать в конец `describe` один тест. Подделка `fakeApi().update` бросает `{ status: 409, code: "project_changed" }`, если ревизия в запросе не равна ревизии проекта на «сервере». «Другая вкладка» — это поднятая вручную ревизия.
+  - **Имя:** `"a project saved in another tab: the status says so and the work stays"`
+  - **Подготовка:** `setup(options)` с `projects` и `remembered` (E1). Возвращает `api` (`api.projects` — `Map` проектов «сервера») и `editor` (`editor.type(text)` — ученик печатает, `editor.text` — текст в редакторе).
+  - **Действие:**
+    1. `const { api, editor } = setup({ projects: [{ id: 1, name: "Дом", text: "saved" }], remembered: 1 });`
+    2. `await screen.findByText("Сохранено");`
+    3. `api.projects.get(1)!.revision = 5;`
+    4. `act(() => editor.type("mine"));`
+    5. `expect(await screen.findByText("Есть изменения")).toBeTruthy();`
+    6. `fireEvent.keyDown(window, { code: "KeyS", ctrlKey: true });`
+    7. `const status = await screen.findByText("Не сохранено");`
+    8. `fireEvent.mouseEnter(status); fireEvent.focus(status);` — так же открывается подсказка в тесте D6 `"a failed save says why"` (`web/tests/components/ProjectPanel.test.tsx`).
+  - **Ожидание:**
+    - `expect(await screen.findByText("Не сохранилось: Проект уже сохранили в другой вкладке. Открой его заново в «Мои проекты».")).toBeTruthy();`
+    - `expect(editor.text).toBe("mine");`
+    - `expect(api.projects.get(1)!.data.files["main.py"]).toBe("saved");`
+  - **Запуск одного теста:** `cd web && npm test -- tests/features/shell/EditorShell.test.tsx -t "another tab" --reporter=verbose` (1 passed).
+- **Готово, когда:** тест прошёл, остальные тесты файла тоже, общая проверка зелёная.
+- **Проверка:** общая + команда запуска выше.
+- **Коммит:** `Test a save after another tab saved the project`
+
+### E7. Тест: автосохранение через 2 с
+- **Исполнитель:** haiku
+- **Зависит от:** E6 (тот же файл)
+- **Файлы:** `web/tests/features/shell/EditorShell.test.tsx`
+- **Сделать:** дописать в конец `describe` один тест. `EditorShell` создаёт сессию проектов с настоящим таймером: `setTimeout`, 2000 мс (`AUTOSAVE_DELAY_MS` в `web/src/core/shared/project-session.ts`). Тест подменяет только `setTimeout`/`clearTimeout` и только на время ожидания. `findBy…` и `waitFor` сами работают на таймерах, поэтому до и после — настоящие.
+  - **Имя:** `"a named project saves by itself two seconds after a change"`
+  - **Подготовка:** как в E6.
+  - **Действие:**
+    1. `const { api, editor } = setup({ projects: [{ id: 1, name: "Дом", text: "saved" }], remembered: 1 });`
+    2. `await screen.findByText("Сохранено");`
+    3. `vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });`
+    4. В `try { … } finally { vi.useRealTimers(); }`:
+       - `act(() => editor.type("mine"));`
+       - `expect(screen.getByText("Есть изменения")).toBeTruthy();`
+       - `await act(async () => { await vi.advanceTimersByTimeAsync(1999); });`
+       - `expect(api.calls.some(([kind]) => kind === "update")).toBe(false);`
+       - `await act(async () => { await vi.advanceTimersByTimeAsync(1); });`
+  - **Ожидание** (после `finally`):
+    - `expect(await screen.findByText("Сохранено")).toBeTruthy();`
+    - `expect(api.calls).toContainEqual(["update", 1, { data: { format: "python", version: 1, files: { "main.py": "mine" } }, revision: 1 }]);`
+  - **Запуск одного теста:** `cd web && npm test -- tests/features/shell/EditorShell.test.tsx -t "saves by itself" --reporter=verbose` (1 passed).
+- **Готово, когда:** тест прошёл, остальные тесты файла тоже (ненастоящие таймеры не утекли в них), общая проверка зелёная.
+- **Проверка:** общая + `cd web && npm test -- tests/features/shell/EditorShell.test.tsx --reporter=verbose` (весь файл).
+- **Коммит:** `Test the autosave of the editor shell after two seconds`
+
+### E8. Тест: открыть другой проект через меню проекта и «Мои проекты»
+- **Исполнитель:** haiku
+- **Зависит от:** E7 (тот же файл)
+- **Файлы:** `web/tests/features/shell/EditorShell.test.tsx`
+- **Сделать:** дописать в конец `describe` один тест.
+  - **Имя:** `"another project opens from My projects in the project menu"`
+  - **Подготовка:** как в E6. Меню проекта — `DropdownMenu` Astryx: клик по кнопке с именем проекта, затем `menuitem`. Строки списка проектов — `ListItem` Astryx, клик по тексту имени открывает проект.
+  - **Действие:**
+    1. `const { editor } = setup({ projects: [{ id: 1, name: "Дом", text: "saved" }, { id: 2, name: "Башня", text: "tower" }], remembered: 1 });`
+    2. `fireEvent.click(await screen.findByRole("button", { name: /Дом/ }));`
+    3. `fireEvent.click(await screen.findByRole("menuitem", { name: "Мои проекты" }));`
+    4. `fireEvent.click(await screen.findByText("Башня"));`
+  - **Ожидание:**
+    - `expect(await screen.findByRole("button", { name: /Башня/ })).toBeTruthy();`
+    - `expect(editor.text).toBe("tower");`
+    - `expect(localStorage.getItem("mcide:project:python:user-1")).toBe("2");`
+  - **Запуск одного теста:** `cd web && npm test -- tests/features/shell/EditorShell.test.tsx -t "another project opens" --reporter=verbose` (1 passed).
+- **Готово, когда:** тест прошёл, остальные тесты файла тоже, общая проверка зелёная.
+- **Проверка:** общая + команда запуска выше.
+- **Коммит:** `Test opening another project from the project menu of the editor shell`
+
+### E9. Тест: Ctrl+S у проекта с именем сохраняет без диалога
+- **Исполнитель:** haiku
+- **Зависит от:** —
+- **Файлы:** `web/tests/components/ProjectPanel.test.tsx`
+- **Сделать:** дописать в конец `describe("ProjectPanel", …)` один тест.
+  - **Имя:** `"Ctrl+S on a named project saves it without asking"`
+  - **Подготовка (есть в файле):** `panel(session, state)` — панель в `Theme` и `LocaleProvider initial="ru"`. `fakeSession()` из `./fake-projects.ts` возвращает `{ session, api, editor }`. `api.calls` — список вызовов «сервера» `[kind, id, changes?]`, на пустом «сервере» первый созданный проект получает id 1. В строку `import { fireEvent, render, screen } from "@testing-library/react";` дописать `waitFor`.
+  - **Действие:**
+    1. `const { session, editor, api } = fakeSession();`
+    2. `await session.start();`
+    3. `await session.saveAs("Дом");`
+    4. `editor.type("new");`
+    5. `render(panel(session, session.state()));`
+    6. `fireEvent.keyDown(window, { code: "KeyS", ctrlKey: true });`
+  - **Ожидание:**
+    - `await waitFor(() => expect(api.calls).toContainEqual(["update", 1, { data: { format: "python", version: 1, files: { "main.py": "new" } }, revision: 1 }]));`
+    - `expect(screen.queryByLabelText("Название")).toBeNull();`
+    - `expect(session.state().status).toBe("saved");`
+  - **Запуск одного теста:** `cd web && npm test -- tests/components/ProjectPanel.test.tsx -t "Ctrl\+S on a named project" --reporter=verbose` (1 passed).
+- **Готово, когда:** тест прошёл, остальные тесты файла тоже, общая проверка зелёная.
+- **Проверка:** общая + команда запуска выше.
+- **Коммит:** `Test Ctrl+S on a named project`
+
+### E10. Тест: «Новый проект» при несохранённой работе спрашивает
+- **Исполнитель:** haiku
+- **Зависит от:** E9 (тот же файл)
+- **Файлы:** `web/tests/components/ProjectPanel.test.tsx`
+- **Сделать:** дописать в конец `describe` один тест.
+  - **Имя:** `"New project asks before losing unsaved work"`
+  - **Подготовка:** как в E9. `editor.text` — текст в редакторе. `fakeEditor().adapter.reset()` ставит его в `"start"`. Меню проекта — `DropdownMenu` Astryx: клик по кнопке «Без названия», затем `menuitem`. В строку `import { describe, expect, it } from "vitest";` дописать `onTestFinished` и `vi`.
+  - **Действие:**
+    1. `const { session, editor } = fakeSession();`
+    2. `await session.start();`
+    3. `editor.type("mine");`
+    4. `render(panel(session, session.state()));`
+    5. `const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);`
+    6. `onTestFinished(() => confirm.mockRestore());`
+    7. `fireEvent.click(screen.getByRole("button", { name: /Без названия/ }));`
+    8. `fireEvent.click(await screen.findByRole("menuitem", { name: "Новый проект" }));`
+  - **Ожидание:**
+    - `expect(confirm).toHaveBeenCalledWith("Эта программа не сохранена и пропадёт. Продолжить?");`
+    - `expect(editor.text).toBe("mine");`
+  - **Запуск одного теста:** `cd web && npm test -- tests/components/ProjectPanel.test.tsx -t "New project asks" --reporter=verbose` (1 passed).
+- **Готово, когда:** тест прошёл, остальные тесты файла тоже, общая проверка зелёная.
+- **Проверка:** общая + команда запуска выше.
+- **Коммит:** `Test that New project asks before losing unsaved work`
+
+### E11. Тест: уход со страницы с несохранённой работой
+- **Исполнитель:** haiku
+- **Зависит от:** E10 (тот же файл)
+- **Файлы:** `web/tests/components/ProjectPanel.test.tsx`
+- **Сделать:** дописать в конец `describe` один тест. Панель вешает на `window` обработчик `beforeunload`: при несохранённой работе он вызывает `preventDefault()`, и браузер спрашивает.
+  - **Имя:** `"leaving the page asks only when there is unsaved work"`
+  - **Подготовка:** как в E9. Новых импортов не нужно.
+  - **Действие и ожидание:**
+    1. `const { session, editor } = fakeSession();`
+    2. `await session.start();`
+    3. `render(panel(session, session.state()));`
+    4. `const clean = new Event("beforeunload", { cancelable: true });`
+    5. `window.dispatchEvent(clean);`
+    6. `expect(clean.defaultPrevented).toBe(false);`
+    7. `editor.type("mine");`
+    8. `const dirty = new Event("beforeunload", { cancelable: true });`
+    9. `window.dispatchEvent(dirty);`
+    10. `expect(dirty.defaultPrevented).toBe(true);`
+  - **Запуск одного теста:** `cd web && npm test -- tests/components/ProjectPanel.test.tsx -t "leaving the page" --reporter=verbose` (1 passed).
+- **Готово, когда:** тест прошёл, остальные тесты файла тоже, общая проверка зелёная.
+- **Проверка:** общая + команда запуска выше.
+- **Коммит:** `Test the warning on leaving with unsaved work`
+
+### E12. Тест: переименовать проект в «Мои проекты»
+- **Исполнитель:** haiku
+- **Зависит от:** —
+- **Файлы:** `web/tests/components/ProjectsDialog.test.tsx`
+- **Сделать:** дописать в конец `describe("ProjectsDialog", …)` один тест.
+  - **Имя:** `"renaming a project renames it in the list and keeps the dialog open"`
+  - **Подготовка (есть в файле):**
+    - `await setup()` — сессия на подделках с проектами 1 «Дом» и 2 «Башня» и диалог. Возвращает `{ session, api, editor, ref }`, `ref.current` — `ProjectsDialogHandle` (`showList()`, `isOpen()`).
+    - `afterEach` восстанавливает подмены `vi`.
+    - У каждой строки списка кнопки «Переименовать» и «Удалить» (`IconButton`). У формы имени кнопка отправки тоже называется «Переименовать», поэтому её ищем внутри `<form>`.
+    - В строку `import { act, fireEvent, render, screen } from "@testing-library/react";` дописать `within`.
+  - **Действие:**
+    1. `const { ref, api } = await setup();`
+    2. `await act(async () => ref.current!.showList());`
+    3. `await screen.findByText("Дом");`
+    4. `fireEvent.click(screen.getAllByRole("button", { name: "Переименовать" })[0]!);`
+    5. `const field = await screen.findByLabelText("Название");`
+    6. `expect(field).toHaveValue("Дом");`
+    7. `fireEvent.change(field, { target: { value: "Дворец" } });`
+    8. `await act(async () => fireEvent.click(within(field.closest("form")!).getByRole("button", { name: "Переименовать" })));`
+  - **Ожидание:**
+    - `expect(await screen.findByText("Дворец")).toBeTruthy();`
+    - `expect(api.projects.get(1)!.name).toBe("Дворец");`
+    - `expect(ref.current!.isOpen()).toBe(true);`
+    - `expect(screen.queryByLabelText("Название")).toBeNull();` (форма имени скрылась)
+  - **Запуск одного теста:** `cd web && npm test -- tests/components/ProjectsDialog.test.tsx -t "renaming a project" --reporter=verbose` (1 passed).
+- **Готово, когда:** тест прошёл, остальные тесты файла тоже, общая проверка зелёная.
+- **Проверка:** общая + команда запуска выше.
+- **Коммит:** `Test renaming a project in My projects`
+
+### E13. Тест: удалить проект, если ученик согласился
+- **Исполнитель:** haiku
+- **Зависит от:** E12 (тот же файл)
+- **Файлы:** `web/tests/components/ProjectsDialog.test.tsx`
+- **Сделать:** дописать в конец `describe` один тест. Отказ от удаления уже проверяет тест D5 `"deleting asks first"`. Здесь — согласие.
+  - **Имя:** `"deleting after yes removes the project from the list"`
+  - **Подготовка:** как в E12. `api.calls` — список вызовов «сервера» `[kind, id]`. В строку импорта из `@testing-library/react` дописать `waitFor`.
+  - **Действие:**
+    1. `const { ref, api } = await setup();`
+    2. `await act(async () => ref.current!.showList());`
+    3. `await screen.findByText("Дом");`
+    4. `vi.spyOn(window, "confirm").mockReturnValue(true);`
+    5. `await act(async () => fireEvent.click(screen.getAllByRole("button", { name: "Удалить" })[0]!));`
+  - **Ожидание:**
+    - `await waitFor(() => expect(screen.queryByText("Дом")).toBeNull());`
+    - `expect(api.calls).toContainEqual(["remove", 1]);`
+    - `expect(screen.getByText("Башня")).toBeTruthy();`
+  - **Запуск одного теста:** `cd web && npm test -- tests/components/ProjectsDialog.test.tsx -t "deleting after yes" --reporter=verbose` (1 passed).
+- **Готово, когда:** тест прошёл, остальные тесты файла тоже, общая проверка зелёная.
+- **Проверка:** общая + команда запуска выше.
+- **Коммит:** `Test deleting a project after the student agrees`
 
 ---
 
