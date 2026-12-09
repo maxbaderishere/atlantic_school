@@ -655,7 +655,7 @@ A1, A2, A3 и A5 не зависят друг от друга, и их файл�
 
 Исполнитель меняет только этот файл и только добавляет свой тест; импорты дописывает, если их не хватает (`act`, `fireEvent`, `waitFor`, `screen` из `@testing-library/react`). Перед коммитом — общая проверка (правило 10).
 
-### C1. Тест: смена языка сохраняет программу и проект
+### C1. Тест: смена языка сохраняет программу и проект ✅
 - **Исполнитель:** haiku
 - **Зависит от:** B3
 - **Файлы:** `web/tests/features/blocks/BlocksPage.test.tsx`
@@ -677,7 +677,7 @@ A1, A2, A3 и A5 не зависят друг от друга, и их файл�
 - **Проверка:** `cd web && npm test -- tests/features/blocks/BlocksPage.test.tsx -t "switching the language keeps the program" --reporter=verbose` + общая
 - **Коммит:** `Test that McConstructor keeps the program and the project across a language switch`
 
-### C2. Тест: проект прошлого визита открывается со страницей
+### C2. Тест: проект прошлого визита открывается со страницей ✅
 - **Исполнитель:** haiku
 - **Зависит от:** C1
 - **Файлы:** `web/tests/features/blocks/BlocksPage.test.tsx`
@@ -691,7 +691,7 @@ A1, A2, A3 и A5 не зависят друг от друга, и их файл�
 - **Проверка:** `cd web && npm test -- tests/features/blocks/BlocksPage.test.tsx -t "the project of the last visit" --reporter=verbose` + общая
 - **Коммит:** `Test that McConstructor reopens the project of the last visit`
 
-### C3. Тест: Ctrl+Enter запускает программу
+### C3. Тест: Ctrl+Enter запускает программу ✅
 - **Исполнитель:** haiku
 - **Зависит от:** C2
 - **Файлы:** `web/tests/features/blocks/BlocksPage.test.tsx`
@@ -709,7 +709,7 @@ A1, A2, A3 и A5 не зависят друг от друга, и их файл�
 - **Проверка:** `cd web && npm test -- tests/features/blocks/BlocksPage.test.tsx -t "Ctrl\+Enter runs" --reporter=verbose` + общая
 - **Коммит:** `Test Ctrl+Enter on the McConstructor page`
 
-### C4. Тест: без входа страница ведёт на вход
+### C4. Тест: без входа страница ведёт на вход ✅
 - **Исполнитель:** haiku
 - **Зависит от:** C3
 - **Файлы:** `web/tests/features/blocks/BlocksPage.test.tsx`
@@ -723,7 +723,7 @@ A1, A2, A3 и A5 не зависят друг от друга, и их файл�
 - **Проверка:** `cd web && npm test -- tests/features/blocks/BlocksPage.test.tsx -t "without a session" --reporter=verbose` + общая
 - **Коммит:** `Test that McConstructor sends a signed-out student to the login page`
 
-### C5. Тест: уход со страницы убирает Blockly и воркер
+### C5. Тест: уход со страницы убирает Blockly и воркер ✅
 - **Исполнитель:** haiku
 - **Зависит от:** C4
 - **Файлы:** `web/tests/features/blocks/BlocksPage.test.tsx`
@@ -740,7 +740,7 @@ A1, A2, A3 и A5 не зависят друг от друга, и их файл�
 - **Проверка:** `cd web && npm test -- tests/features/blocks/BlocksPage.test.tsx -t "leaving the page" --reporter=verbose` + общая
 - **Коммит:** `Test that leaving McConstructor removes Blockly and the worker`
 
-### C6. Тест: ошибка запуска — стрелка на блоке с объяснением
+### C6. Тест: ошибка запуска — стрелка на блоке с объяснением ✅
 - **Исполнитель:** haiku
 - **Зависит от:** C5
 - **Файлы:** `web/tests/features/blocks/BlocksPage.test.tsx`
@@ -773,7 +773,7 @@ A1, A2, A3 и A5 не зависят друг от друга, и их файл�
 - **Проверка:** `cd web && npm test -- tests/features/blocks/BlocksPage.test.tsx -t "an error of a run marks" --reporter=verbose` + общая
 - **Коммит:** `Test the error marker on the McConstructor page`
 
-### C7. Тест: после смены языка ошибка объясняется на новом языке
+### C7. Тест: после смены языка ошибка объясняется на новом языке ✅
 - **Исполнитель:** haiku
 - **Зависит от:** C6
 - **Файлы:** `web/tests/features/blocks/BlocksPage.test.tsx`
