@@ -1,3 +1,4 @@
+import { StatusDot } from "@astryxdesign/core/StatusDot";
 import { Theme } from "@astryxdesign/core/theme";
 import { render, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
@@ -53,5 +54,29 @@ describe("PythonStatus", () => {
   it("the status dot says why", () => {
     render(<PythonStatus state="error" tooltip="Python не запустился: x" />, { wrapper: Wrap });
     expect(screen.getByLabelText("Python не запустился: x")).toBeTruthy();
+  });
+
+  it("the Python dot is red on error and green when ready", () => {
+    const { unmount: unmountError } = render(<PythonStatus state="error" tooltip="Python: error" />, { wrapper: Wrap });
+    const errorClass = screen.getByLabelText("Python: error").className;
+    unmountError();
+
+    const { unmount: unmountReady } = render(<PythonStatus state="ready" tooltip="Python: ready" />, { wrapper: Wrap });
+    const readyClass = screen.getByLabelText("Python: ready").className;
+    unmountReady();
+
+    const { unmount: unmountRedRef } = render(<StatusDot variant="error" label="red" tooltip="red" />, { wrapper: Wrap });
+    const redRefClass = screen.getByLabelText("red").className;
+    unmountRedRef();
+
+    const { unmount: unmountGreenRef } = render(<StatusDot variant="success" label="green" tooltip="green" />, {
+      wrapper: Wrap,
+    });
+    const greenRefClass = screen.getByLabelText("green").className;
+    unmountGreenRef();
+
+    expect(errorClass).toBe(redRefClass);
+    expect(readyClass).toBe(greenRefClass);
+    expect(errorClass).not.toBe(readyClass);
   });
 });
