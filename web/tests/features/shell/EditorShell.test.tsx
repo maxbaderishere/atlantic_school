@@ -261,4 +261,20 @@ describe("EditorShell", () => {
       { data: { format: "python", version: 1, files: { "main.py": "mine" } }, revision: 1 },
     ]);
   });
+
+  it("another project opens from My projects in the project menu", async () => {
+    const { editor } = setup({
+      projects: [
+        { id: 1, name: "Дом", text: "saved" },
+        { id: 2, name: "Башня", text: "tower" },
+      ],
+      remembered: 1,
+    });
+    fireEvent.click(await screen.findByRole("button", { name: /Дом/ }));
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Мои проекты" }));
+    fireEvent.click(await screen.findByText("Башня"));
+    expect(await screen.findByRole("button", { name: /Башня/ })).toBeTruthy();
+    expect(editor.text).toBe("tower");
+    expect(localStorage.getItem(REMEMBERED_KEY)).toBe("2");
+  });
 });
