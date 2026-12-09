@@ -81,4 +81,33 @@ describe("LoginPage", () => {
     expect(screen.getByRole("button", { name: "Entrar" })).toBeTruthy();
     expect(document.title).toBe("Entrar — Atlantic School");
   });
+
+  it("a used invite code: the error is shown and the code is sent", async () => {
+    const register = vi.fn(async () => ({
+      ok: false as const,
+      field: "invite_code",
+      error: "Код приглашения не подошёл или уже использован.",
+    }));
+    const signIn = vi.fn();
+    renderRoutes([{ path: "/login", element: <LoginPage signIn={signIn} register={register} /> }], {
+      path: "/login#register",
+    });
+    await screen.findByRole("form", { name: "Регистрация" });
+    fill("Регистрация", {
+      "Код приглашения": " ABC123 ",
+      Логин: "maks",
+      "Ник в Minecraft": "Steve",
+      Пароль: "secret1",
+      "Пароль ещё раз": "secret1",
+    });
+    fireEvent.click(within(form("Регистрация")).getByRole("button", { name: "Зарегистрироваться" }));
+    expect(await screen.findByText("Код приглашения не подошёл или уже использован.")).toBeInTheDocument();
+    expect(register).toHaveBeenCalledWith(
+      { username: "maks", password: "secret1", mc_nick: "Steve", invite_code: "ABC123" },
+      expect.anything(),
+    );
+    expect(
+      within(form("Регистрация")).getByRole("button", { name: "Зарегистрироваться" }),
+    ).not.toHaveAttribute("aria-disabled", "true");
+  });
 });
