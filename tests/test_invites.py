@@ -12,6 +12,7 @@ from app.config import AuthSettings
 from app.db.models import InviteModel, UserModel
 from app.repositories.invites import InviteRepository
 from app.services.invites import InviteService, hash_invite, new_invite_code
+from app.services.users import UserService
 from tests.conftest import LOGIN_MAX_FAILURES, SECRET
 
 CODE_FORMAT = re.compile(r"^[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}$")
@@ -109,6 +110,18 @@ async def test_register_with_an_unknown_code(client: AsyncClient) -> None:
 
     assert response.status_code == 400
     assert response.json()["data"] == {"code": "invalid_invite"}
+
+
+async def test_a_refused_registration_keeps_the_invite(client: AsyncClient, session: AsyncSession) -> None:
+    await UserService(session).create_user("maks", "correct-horse", "Steve")
+    code = await new_invite(session)
+
+    taken = await register(client, invite_code=code, mc_nick="steve")
+    ok = await register(client, invite_code=code)
+
+    assert taken.status_code == 409
+    assert taken.json()["data"] == {"code": "nick_taken"}
+    assert ok.status_code == 201
 
 
 async def test_an_invite_works_only_once(client: AsyncClient, session: AsyncSession) -> None:
