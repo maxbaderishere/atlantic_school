@@ -4,6 +4,7 @@
 import assert from "node:assert/strict";
 import { describe, test } from "vitest";
 
+import { shadowEntity } from "../../../src/core/constructor/blocks/entities/entity.ts";
 import { shadowEffect } from "../../../src/core/constructor/blocks/player/effect.ts";
 import { shadowTimeOfDay } from "../../../src/core/constructor/blocks/player/time-of-day.ts";
 import { shadowItem } from "../../../src/core/constructor/blocks/world/item.ts";
@@ -12,6 +13,7 @@ import { shadowSound } from "../../../src/core/constructor/blocks/world/sound.ts
 import { shadowMaterial } from "../../../src/core/constructor/define.ts";
 import type { BlocklyJson } from "../../../src/core/constructor/define.ts";
 import { EFFECTS } from "../../../src/core/shared/effects.ts";
+import { ENTITIES } from "../../../src/core/shared/entities.ts";
 import { ITEMS } from "../../../src/core/shared/items.ts";
 import { MATERIALS } from "../../../src/core/shared/materials.ts";
 import { PARTICLES } from "../../../src/core/shared/particles.ts";
@@ -66,6 +68,14 @@ const ROWS: Row[] = [
     field: "SOUND",
     options: SOUNDS.map((s) => s.id),
     source: "shared/sounds.ts",
+  },
+  {
+    helper: shadowEntity,
+    name: "shadowEntity",
+    type: "mc_entity",
+    field: "ENTITY",
+    options: ENTITIES.map((e) => e.id),
+    source: "shared/entities.ts",
   },
   {
     helper: shadowTimeOfDay,
