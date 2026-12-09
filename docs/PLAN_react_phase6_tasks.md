@@ -612,7 +612,7 @@ A1, A2, A3 и A5 не зависят друг от друга, и их файл�
 - **Проверка:** общая + `cd web && npm test -- tests/features/home/HomePage.test.tsx --reporter=verbose`
 - **Коммит:** `Lead the home page's McConstructor card to the new blocks page`
 
-### B5. Разбиение сборки
+### B5. Разбиение сборки ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** B3, A2
 - **Файлы:** `web/vite.config.ts`
