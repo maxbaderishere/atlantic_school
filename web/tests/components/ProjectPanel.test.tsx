@@ -1,5 +1,5 @@
 import { Theme } from "@astryxdesign/core/theme";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 
 import { ProjectPanel } from "../../src/components/ProjectPanel.tsx";
@@ -81,7 +81,8 @@ describe("ProjectPanel", () => {
     const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
     onTestFinished(() => confirm.mockRestore());
     fireEvent.click(screen.getByRole("button", { name: /Без названия/ }));
-    fireEvent.click(await screen.findByRole("menuitem", { name: "Новый проект" }));
+    const item = await screen.findByRole("menuitem", { name: "Новый проект" });
+    await act(async () => fireEvent.click(item));
     expect(confirm).toHaveBeenCalledWith("Эта программа не сохранена и пропадёт. Продолжить?");
     expect(editor.text).toBe("mine");
   });
