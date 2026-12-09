@@ -35,6 +35,10 @@ class Settings(BaseSettings):
             connection is still open (it is reopened if not).
         redis_url: Address of Redis, which holds the users' command queues.
         queue_retry_after: Seconds a client with a full queue is told to wait.
+        plot_reset_timeout: Seconds to wait for the plugin to reset a plot: the
+            paste of the whole plot takes longer than a command.
+        plot_reset_cooldown: Seconds a student waits between two resets of
+            their plot.
     """
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
@@ -45,6 +49,8 @@ class Settings(BaseSettings):
     plugin_reconnect_seconds: PositiveFloat = 5.0
     redis_url: str = "redis://localhost:6379/0"
     queue_retry_after: PositiveInt = 1
+    plot_reset_timeout: PositiveFloat = 120.0
+    plot_reset_cooldown: PositiveInt = 30
 
 
 class DatabaseSettings(BaseSettings):

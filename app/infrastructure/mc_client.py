@@ -64,6 +64,7 @@ class McClient:
         owner: str | None = None,
         player: str | None = None,
         plot: dict[str, Any] | None = None,
+        timeout: float | None = None,
     ) -> dict[str, Any]:
         """Run an action in the plugin and return its data.
 
@@ -76,6 +77,8 @@ class McClient:
                 their code places as theirs.
             plot: Plot of that user as ``{"world", "gx", "gz"}``: the plugin
                 limits the action to it.
+            timeout: Seconds to wait for this response, for an action that
+                takes longer than a command; the client's own by default.
 
         Returns:
             The ``data`` of the plugin's response; empty if it sent none.
@@ -87,7 +90,7 @@ class McClient:
             PluginActionError: The plugin could not carry out the action.
         """
         ws = await self._ensure_connected()
-        return await self._call(ws, action, args or {}, owner, player, plot)
+        return await self._call(ws, action, args or {}, owner, player, plot, timeout)
 
     async def close(self) -> None:
         """Cancel running event handlers and close the connection, if there is one."""
@@ -140,6 +143,7 @@ class McClient:
         owner: str | None = None,
         player: str | None = None,
         plot: dict[str, Any] | None = None,
+        timeout: float | None = None,
     ) -> dict[str, Any]:
         """Send one request and wait for the response with the same ``id``."""
         request_id = next(self._ids)
@@ -154,7 +158,7 @@ class McClient:
         self._pending[request_id] = future
         try:
             await ws.send(json.dumps(message))
-            response = await asyncio.wait_for(future, self._timeout)
+            response = await asyncio.wait_for(future, timeout or self._timeout)
         except ConnectionClosed as err:
             raise PluginConnectionError("Connection to plugin closed") from err
         except TimeoutError as err:

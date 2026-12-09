@@ -838,6 +838,7 @@
                   "too_far",
                   "target_blocked",
                   "target_in_air",
+                  "plot_reset",
                   "queue_full",
                   "internal_error",
                   "username_taken",
@@ -3215,6 +3216,53 @@
         "summary": "Execute",
         "tags": [
           "commands"
+        ]
+      }
+    },
+    "/api/plot/reset": {
+      "post": {
+        "description": "Put the signed-in user's plot back the way it was given out.\n\nEverything on the plot is replaced by the default plot, from the bottom of\nthe world to the sky; the commands the user's code sent before are\ncancelled. The answer comes once the plot is clear, in a few seconds.\nNeeds ``Authorization: Bearer <token>``. A user without a plot gets 409\n``no_plot``; a second reset within the cooldown gets 429\n``too_many_requests`` with ``Retry-After``.\n\nArgs:\n    user: The user named by the access token.\n    plots: Finds the user's plot.\n    reset: Asks the plugin to reset the plot.\n\nReturns:\n    An empty successful result.",
+        "operationId": "reset_plot_api_plot_reset_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommandResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "The request cannot be carried out; `data.code` says why"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "The server or the Minecraft server failed"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Reset Plot",
+        "tags": [
+          "plot"
         ]
       }
     },

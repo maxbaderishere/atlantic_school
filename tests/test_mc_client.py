@@ -36,6 +36,9 @@ class FakePluginServer:
                 await ws.send(json.dumps({"id": request["id"], "ok": True, "data": {}, "error": None}))
                 for event in self.events:
                     await ws.send(json.dumps(event))
+            elif request["action"] == "world.slow":
+                await asyncio.sleep(0.3)
+                await ws.send(json.dumps({"id": request["id"], "ok": True, "data": {}, "error": None}))
             elif request["action"] == "world.fail":
                 await ws.send(json.dumps({"id": request["id"], "ok": False, "data": None,
                                           "error": {"code": "unknown_block", "message": "Unknown block 'x'"}}))
@@ -92,6 +95,16 @@ async def test_leaves_the_owner_out_when_there_is_none(url: str) -> None:
     assert "owner" not in data["echo"]
     assert "player" not in data["echo"]
     assert "plot" not in data["echo"]
+
+
+async def test_a_request_may_wait_longer_than_the_client(url: str) -> None:
+    client = McClient(url, TOKEN, timeout=0.1)
+    try:
+        assert await client.request("world.slow", {}, owner="7", timeout=2) == {}
+        with pytest.raises(PluginConnectionError):
+            await client.request("world.slow", {}, owner="7")
+    finally:
+        await client.close()
 
 
 async def test_raises_the_plugins_error_code(url: str) -> None:

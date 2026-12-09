@@ -17,6 +17,7 @@ from app.infrastructure.login_guard import LoginGuard
 from app.infrastructure.queue_limiter import QueueLimiter
 from app.services.auth import AuthService
 from app.services.dispatcher import CommandDispatcher
+from app.services.plot_reset import PlotReset
 from app.services.plots import PlotService
 from app.services.protocols import PlotLookup
 from app.services.projects import ProjectService
@@ -160,3 +161,11 @@ def get_whitelist_sync(request: Request) -> WhitelistSync:
 
 
 WhitelistSyncDep = Annotated[WhitelistSync, Depends(get_whitelist_sync)]
+
+
+def get_plot_reset(request: Request) -> PlotReset:
+    """Return the plot reset created at application startup."""
+    return request.app.state.plot_reset
+
+
+PlotResetDep = Annotated[PlotReset, Depends(get_plot_reset)]

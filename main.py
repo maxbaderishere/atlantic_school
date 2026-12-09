@@ -23,12 +23,14 @@ from app.routers.assets_router import assets_router
 from app.routers.auth_router import auth_router
 from app.routers.commands_router import commands_router
 from app.routers.frontend_router import STATIC_DIR, frontend_router
+from app.routers.plot_router import plot_router
 from app.routers.projects_router import projects_router
 from app.routers.web_router import web_router
 from app.schemas.errors import ERROR_RESPONSES
 from app.services.dispatcher import CommandDispatcher
 from app.services.player import PlayerService
 from app.services.plot_assignment import PlotAssignment
+from app.services.plot_reset import PlotReset
 from app.services.whitelist import WhitelistSync
 from app.services.world import WorldService
 
@@ -76,6 +78,9 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
             "world": WorldService(plugin),
             "player": PlayerService(plugin),
         })
+    app.state.plot_reset = PlotReset(
+        plugin, redis, cooldown=settings.plot_reset_cooldown, timeout=settings.plot_reset_timeout,
+    )
     plugin.set_event_handler(PlotAssignment(app.state.sessionmaker, plugin).handle)
     whitelist = WhitelistSync(app.state.sessionmaker, plugin)
     app.state.whitelist = whitelist
@@ -100,6 +105,7 @@ install_valid_openapi(app)
 
 app.include_router(router=auth_router)
 app.include_router(router=commands_router)
+app.include_router(router=plot_router)
 app.include_router(router=projects_router)
 app.include_router(router=frontend_router)
 app.include_router(router=assets_router)

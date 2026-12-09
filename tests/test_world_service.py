@@ -15,7 +15,7 @@ from app.services.world import WorldService
 
 
 class FakePlugin:
-    async def request(self, action: str, args: dict[str, Any] | None = None, owner: str | None = None, player: str | None = None, plot: dict[str, Any] | None = None) -> dict[str, Any]:
+    async def request(self, action: str, args: dict[str, Any] | None = None, owner: str | None = None, player: str | None = None, plot: dict[str, Any] | None = None, timeout: float | None = None) -> dict[str, Any]:
         return {}
 
 

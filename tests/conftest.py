@@ -19,6 +19,7 @@ from app.dependencies import (
     get_dispatcher,
     get_login_guard,
     get_plot_lookup,
+    get_plot_reset,
     get_queue_limiter,
     get_db,
     get_token_service,
@@ -27,6 +28,7 @@ from app.dependencies import (
 from app.infrastructure.login_guard import LoginGuard
 from app.infrastructure.queue_limiter import RedisQueueLimiter
 from app.services.dispatcher import CommandDispatcher
+from app.services.plot_reset import PlotReset
 from app.services.plots import Plot
 from app.services.player import PlayerService
 from app.services.world import WorldService
@@ -35,6 +37,8 @@ SECRET = "test-secret-that-is-long-enough-for-hs256"
 QUEUE_SIZE = 2
 STEVE_PUBLIC_ID = "1d6f0a52-7c3e-4b8a-9f21-5e0c4d3b2a19"
 LOGIN_MAX_FAILURES = 3
+PLOT_RESET_COOLDOWN = 30
+PLOT_RESET_TIMEOUT = 120.0
 
 
 class FakePlots:
@@ -61,6 +65,7 @@ class FakePlugin:
         calls: ``(action, args, owner)`` of every request, in order.
         players: The ``player`` (nick) of every request, in the same order.
         plots: The ``plot`` of every request, in the same order.
+        timeouts: The ``timeout`` of every request, in the same order.
         data: What a request returns.
         error: Raised by a request instead of returning, if set.
     """
@@ -69,6 +74,7 @@ class FakePlugin:
         self.calls: list[tuple[str, dict[str, Any], str | None]] = []
         self.players: list[str | None] = []
         self.plots: list[dict[str, Any] | None] = []
+        self.timeouts: list[float | None] = []
         self.data: dict[str, Any] = {}
         self.error: Exception | None = None
 
@@ -79,8 +85,10 @@ class FakePlugin:
         owner: str | None = None,
         player: str | None = None,
         plot: dict[str, Any] | None = None,
+        timeout: float | None = None,
     ) -> dict[str, Any]:
         self.calls.append((action, args or {}, owner))
+        self.timeouts.append(timeout)
         self.players.append(player)
         self.plots.append(plot)
         if self.error is not None:
@@ -180,6 +188,7 @@ def app(
     auth_settings: AuthSettings,
     guard: LoginGuard,
     sessions: async_sessionmaker[AsyncSession],
+    redis: FakeRedis,
 ) -> Iterator[FastAPI]:
     """The real application with its dependencies replaced; the lifespan does not run."""
     from main import app as application
@@ -200,6 +209,8 @@ def app(
     application.dependency_overrides[get_db] = session_override
     application.dependency_overrides[get_plot_lookup] = lambda: plots
     application.dependency_overrides[get_whitelist_sync] = lambda: whitelist
+    plot_reset = PlotReset(plugin, redis, cooldown=PLOT_RESET_COOLDOWN, timeout=PLOT_RESET_TIMEOUT)
+    application.dependency_overrides[get_plot_reset] = lambda: plot_reset
     yield application
     application.dependency_overrides.clear()
 

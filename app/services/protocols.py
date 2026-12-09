@@ -17,6 +17,7 @@ class Mc(Protocol):
         owner: str | None = None,
         player: str | None = None,
         plot: dict[str, Any] | None = None,
+        timeout: float | None = None,
     ) -> dict[str, Any]:
         """Run an action and return its data.
 
@@ -29,6 +30,7 @@ class Mc(Protocol):
                 marks; None for actions of the API itself.
             plot: Plot of that user as ``{"world", "gx", "gz"}``; the plugin
                 limits the action to it. None for actions of the API itself.
+            timeout: Seconds to wait for the answer; the client's own if None.
 
         Returns:
             The data the plugin sent back.

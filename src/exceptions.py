@@ -62,6 +62,10 @@ class TooManyRequestsError(AppError):
         self.retry_after = retry_after
 
 
+class PlotResetCooldownError(TooManyRequestsError):
+    """The user reset their plot a moment ago and must wait before the next reset."""
+
+
 class QueueFullError(TooManyRequestsError):
     """The user already has as many commands in flight as the limit allows."""
 
