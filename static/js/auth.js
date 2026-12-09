@@ -116,7 +116,7 @@ const REGISTER_CONFLICTS = {
 
 /**
  * Creates an account and signs in with it; on success the refresh cookie is set.
- * @param {{ username: string, password: string, mc_nick: string }} account
+ * @param {{ username: string, password: string, mc_nick: string, invite_code?: string }} account
  * @returns {Promise<{ ok: true } | { ok: false, error: string, field?: string }>}
  */
 export async function register(account) {
@@ -130,6 +130,9 @@ export async function register(account) {
     return { ok: true };
   }
   const body = await response.json().catch(() => null);
+  if (response.status === 400 && body?.data?.code === "invalid_invite") {
+    return { ok: false, field: "invite_code", error: "Код приглашения не подошёл или уже использован." };
+  }
   if (response.status === 409) {
     const code = body?.data?.code;
     const field = code === "nick_taken" ? "mc_nick" : "username";

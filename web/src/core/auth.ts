@@ -139,6 +139,9 @@ export async function register(
     return { ok: true };
   }
   const body = (await response.json().catch(() => null)) as Schemas["ErrorResult"] | null;
+  if (response.status === 400 && body?.data?.code === "invalid_invite") {
+    return { ok: false, field: "invite_code", error: "Код приглашения не подошёл или уже использован." };
+  }
   if (response.status === 409) {
     const code = body?.data?.code;
     const field = code === "nick_taken" ? "mc_nick" : "username";

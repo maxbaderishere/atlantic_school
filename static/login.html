@@ -29,6 +29,11 @@
   <form id="register" class="card" novalidate hidden>
     <h1>Регистрация</h1>
     <label>
+      Код приглашения
+      <input name="invite_code" autocomplete="off" maxlength="32">
+      <small>Его выдаёт Максим, один код — один аккаунт</small>
+    </label>
+    <label>
       Логин
       <input name="username" autocomplete="username" required minlength="3" maxlength="32">
       <small>3–32 символа: латинские буквы, цифры, _ . -</small>

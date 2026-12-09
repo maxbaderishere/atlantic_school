@@ -88,9 +88,13 @@ handleSubmit(
     }
     return null;
   },
-  () => register({
-    username: registerForm.elements.username.value.trim(),
-    password: registerForm.elements.password.value,
-    mc_nick: registerForm.elements.mc_nick.value.trim(),
-  }),
+  () => {
+    const inviteCode = registerForm.elements.invite_code.value.trim();
+    return register({
+      username: registerForm.elements.username.value.trim(),
+      password: registerForm.elements.password.value,
+      mc_nick: registerForm.elements.mc_nick.value.trim(),
+      ...(inviteCode ? { invite_code: inviteCode } : {}),
+    });
+  },
 );
