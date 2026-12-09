@@ -830,6 +830,31 @@ A1, A2, A3 и A5 не зависят друг от друга, и их файл�
 - **Проверка:** `cd web && npm test -- tests/components/ProjectPanel.test.tsx` (или EditorShell) + общая
 - **Коммит:** `Ask before leaving the editor for another page of the app with unsaved work`
 
+## Исправления после D1
+
+Найдено в D1 (headless Chrome, отдельный API на `:8001`). Высоту страницы (рабочая область была 0 px: у `html`, `body`, `#root` не было высоты, а `Layout` Astryx заполняет высоту контейнера) оркестратор исправил сам: `51d82ac`, правило в `web/index.html`. DF1 и DF2 идут параллельно: файлы не пересекаются.
+
+### DF1. Шапка «когда нажали» у каждого блока, а не только у первого
+- **Исполнитель:** sonnet
+- **Зависит от:** —
+- **Файлы:** `web/src/core/constructor/registry.ts`, `web/tests/core/constructor/localize.test.ts` (или новый `web/tests/core/constructor/hat.test.ts`); `static/` не трогать (запись в `docs/bugs-found.md`)
+- **Сделать:** `mc_when_run` объявляет `style: { hat: "cap" }`. Blockly 13 в `jsonInit` делает `this.hat = json.style.hat; json.style = null` — а `defineBlocksWithJsonArray` даёт всем экземплярам один и тот же объект JSON. Поэтому шапку получает только первый созданный блок типа, следующие — плоские (в D1: до смены языка блок плоский, после `localizeBlocks` — с шапкой).
+  - В `registry.ts` определять блоки так, чтобы каждый `init` получал свою копию JSON: `Blockly.Blocks[type] = { init() { this.jsonInit(structuredClone(json)); } }` (или эквивалент), в `installBlocks` и `localizeBlocks` одинаково. Поведение остального не менять (предупреждения Blockly, `delete` перед определением, генераторы).
+  - Тест: в одной рабочей области (`tests/blockly-dom.ts` не нужен, если хватает headless) создать два `mc_when_run` подряд — у обоих `hat === "cap"`; то же после `localizeBlocks`. Мутация: вернуть `defineBlocksWithJsonArray` — тест падает.
+  - Строка в `docs/bugs-found.md`: старый `static/js/constructor/registry.js` — та же ошибка, до фазы 7.
+- **Готово, когда:** тест прошёл, снапшоты программ и `contract.test` без изменений, общая проверка зелёная.
+- **Коммит:** `Give every When run block its cap, not only the first one`
+
+### DF2. Скрытые полосы прокрутки Blockly остаются видны
+- **Исполнитель:** sonnet
+- **Зависит от:** —
+- **Файлы:** `web/src/core/constructor/workspace.ts`, `web/tests/core/constructor/workspace.test.ts`
+- **Сделать:** Blockly прячет вложенные `<svg>` (полоса прокрутки флайаута после его закрытия и другие) атрибутом `display="none"`. `reset.css` Astryx задаёт `:where(img, svg, video, …) { display: block }`, а правило CSS сильнее атрибута представления SVG: в D1 полоса прокрутки закрытого флайаута висит серой полосой посреди рабочей области (и ещё одна в левом верхнем углу).
+  - В CSS, который `workspace.ts` регистрирует через `Blockly.Css.register`, добавить правило внутри Blockly: `.injectionDiv svg[display="none"] { display: none; }` (с комментарием про `reset.css`). `reset.css` и тему не трогать.
+  - Тест: зарегистрированный CSS содержит это правило (или, если jsdom умеет: у `svg[display=none]` внутри `.injectionDiv` вычисленный `display` — `none` при подключённом правиле `svg { display: block }`).
+- **Готово, когда:** тест прошёл, общая проверка зелёная; оркестратор проверит в браузере в D1.
+- **Коммит:** `Keep Blockly's hidden scrollbars hidden under the Astryx reset`
+
 ## Группа D. Закрытие (оркестратор)
 
 ### D1. Проверка вручную в браузере
