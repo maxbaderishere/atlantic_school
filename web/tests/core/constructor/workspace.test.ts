@@ -76,6 +76,12 @@ describe("createWorkspace", { timeout: 20_000 }, () => {
     expect(flyout.getFlyoutScale()).toBe(0.9);
   });
 
+  it("keeps svg hidden by Blockly's display attribute hidden under a page-wide svg rule", () => {
+    open();
+    const css = [...document.querySelectorAll("style")].map((s) => s.textContent).join("\n");
+    expect(css).toContain('.injectionDiv svg[display="none"] { display: none; }');
+  });
+
   it("dispose stops following the container and removes the workspace", () => {
     const disconnect = vi.spyOn(StubResizeObserver.prototype, "disconnect");
     const opened2 = open();

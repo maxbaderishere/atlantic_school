@@ -82,6 +82,9 @@ function registerToolboxFont(Blockly: typeof BlocklyModule): void {
   Blockly.Css.register(
     ".blocklyToolboxCategoryLabel { font: 600 var(--font-size-sm) var(--font-family-body); }",
   );
+  // Blockly hides its nested <svg> (a closed flyout's scrollbar, for one) with the display="none"
+  // attribute, but Astryx's reset.css sets `svg { display: block }`, and a CSS rule beats the attribute.
+  Blockly.Css.register('.injectionDiv svg[display="none"] { display: none; }');
 }
 
 export interface OpenWorkspace {
