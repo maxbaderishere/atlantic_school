@@ -9,7 +9,10 @@ describe("HomePage", () => {
     renderRoutes([{ path: "/", element: <HomePage /> }]);
     expect(screen.getByText("Где будем программировать?")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /McConstructor/ })).toHaveAttribute("href", "/blocks");
-    expect(screen.getByRole("link", { name: /Python IDE/ })).toHaveAttribute("href", "/ide");
+    expect(screen.getByRole("link", { name: /Python IDE/ })).toHaveAttribute(
+      "href",
+      `${location.origin}/ide`,
+    );
     expect(document.title).toBe("Atlantic School");
   });
 
@@ -26,5 +29,21 @@ describe("HomePage", () => {
     expect(await screen.findByText("Onde vamos programar?")).toBeInTheDocument();
     expect(localStorage.getItem("mcide:locale")).toBe("pt-br");
     expect(screen.queryByText("Где будем программировать?")).toBeNull();
+  });
+
+  it("the McConstructor card opens the blocks page of this app", async () => {
+    renderRoutes([
+      { path: "/", element: <HomePage /> },
+      { path: "/blocks", element: <p>blocks</p> },
+    ]);
+    fireEvent.click(screen.getByRole("link", { name: /McConstructor/ }));
+    expect(await screen.findByText("blocks")).toBeTruthy();
+  });
+
+  it("the Python IDE card is a plain link to the server's page, not below /next/", () => {
+    renderRoutes([{ path: "/", element: <HomePage /> }]);
+    const href = screen.getByRole("link", { name: /Python IDE/ }).getAttribute("href") ?? "";
+    expect(href.endsWith("/ide")).toBe(true);
+    expect(href).not.toContain("/next/");
   });
 });

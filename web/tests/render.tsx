@@ -11,6 +11,7 @@ import { defaultThemeSlug, themes } from "../src/astryx-themes.ts";
 import type { Session } from "../src/core/auth.ts";
 import type { Locale } from "../src/core/shared/locale.ts";
 import { SessionProvider } from "../src/features/auth/session.tsx";
+import { AppLinks } from "../src/shared/app-link.tsx";
 import { LocaleProvider } from "../src/shared/i18n.tsx";
 
 export function testSession(): Session {
@@ -45,9 +46,11 @@ export function renderRoutes(
     [
       {
         element: (
-          <SessionProvider refresh={refresh} signOut={signOut}>
-            <Outlet />
-          </SessionProvider>
+          <AppLinks>
+            <SessionProvider refresh={refresh} signOut={signOut}>
+              <Outlet />
+            </SessionProvider>
+          </AppLinks>
         ),
         children: routes,
       },
