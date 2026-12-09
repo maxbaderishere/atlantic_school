@@ -211,4 +211,26 @@ describe("EditorShell", () => {
     expect(signOut).toHaveBeenCalledTimes(1);
     expect(signOut).toHaveBeenCalledWith("/login");
   });
+
+  it("a project saved in another tab: the status says so and the work stays", async () => {
+    const { api, editor } = setup({
+      projects: [{ id: 1, name: "Дом", text: "saved" }],
+      remembered: 1,
+    });
+    await screen.findByText("Сохранено");
+    api.projects.get(1)!.revision = 5;
+    act(() => editor.type("mine"));
+    expect(await screen.findByText("Есть изменения")).toBeTruthy();
+    fireEvent.keyDown(window, { code: "KeyS", ctrlKey: true });
+    const status = await screen.findByText("Не сохранено");
+    fireEvent.mouseEnter(status);
+    fireEvent.focus(status);
+    expect(
+      await screen.findByText(
+        "Не сохранилось: Проект уже сохранили в другой вкладке. Открой его заново в «Мои проекты».",
+      ),
+    ).toBeTruthy();
+    expect(editor.text).toBe("mine");
+    expect(api.projects.get(1)!.data.files["main.py"]).toBe("saved");
+  });
 });
