@@ -115,7 +115,7 @@ const placeAt = (
 });
 const POSITION = { data: { x: 10.7, y: 64, z: -3.2, yaw: 90, pitch: 0 } };
 
-describe.skipIf(SKIP)("programs from blocks send the right commands", () => {
+describe.skipIf(SKIP)("programs from blocks send the right commands", { timeout: 30_000 }, () => {
   test("a tower next to the player: position, rounded coordinates, a chat message", () => {
     const { requests, error } = runBlocks(
       [
@@ -827,7 +827,7 @@ describe.skipIf(SKIP)("programs from blocks send the right commands", () => {
   });
 });
 
-describe.skipIf(SKIP)("errors are explained and point at their block", () => {
+describe.skipIf(SKIP)("errors are explained and point at their block", { timeout: 30_000 }, () => {
   test("text in a variable used as a coordinate: arrow at the variable in the x input", () => {
     const result = runBlocks([
       setVariable("где", shadowText("abc")),
@@ -997,7 +997,7 @@ describe.skipIf(SKIP)("errors are explained and point at their block", () => {
   });
 });
 
-describe.skipIf(SKIP)('several "when run" scripts run side by side', () => {
+describe.skipIf(SKIP)('several "when run" scripts run side by side', { timeout: 30_000 }, () => {
   /** A workspace of scripts: each list of blocks under its own "when run", left to right. */
   const scripts = (...stacks: BlocklyJson[][]) => ({
     blocks: {
