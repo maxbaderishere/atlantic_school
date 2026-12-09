@@ -363,7 +363,7 @@
 - **Проверка:** перечитать; `grep -n "25565\|sync-whitelist" docs/deploy.md`
 - **Коммит:** `Fix the deploy guide: the game port is local and new users need sync-whitelist`
 
-### D6. `backup.ps1` падает на `-d` в аргументах docker
+### ✅ D6. `backup.ps1` падает на `-d` в аргументах docker
 - **Исполнитель:** sonnet
 - **Зависит от:** D4, D5
 - **Файлы:** `scripts/backup.ps1`, `docs/deploy.md` (только список `.env` в «Перед первым запуском»)
