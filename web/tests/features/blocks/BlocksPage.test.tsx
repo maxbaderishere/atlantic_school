@@ -118,6 +118,23 @@ describe("BlocksPage", { timeout: 20_000 }, () => {
     expect(Object.keys(runner.runs[0]!.files)).toEqual(["main.py"]);
     expect(runner.runs[0]!.files["main.py"]).toContain('message("hi")');
   });
+
+  it("switching the language keeps the program and the project", async () => {
+    const { runner } = setup({
+      projects: [{ id: 1, name: "Чат", data: messageProject("hi") }],
+      remembered: 1,
+    });
+    expect(await screen.findByRole("button", { name: /Чат/ })).toBeTruthy();
+    expect(await screen.findByText("Сохранено")).toBeTruthy();
+    const disposed = runner.disposed;
+    fireEvent.click(screen.getByRole("button", { name: /Steve/ }));
+    fireEvent.click(await screen.findByRole("menuitemradio", { name: /Português/ }));
+    expect(await screen.findByText("Eventos")).toBeTruthy();
+    expect(blockTexts().some((text) => text.includes("escrever no chat"))).toBe(true);
+    expect(screen.getByRole("button", { name: /Чат/ })).toBeTruthy();
+    expect(await screen.findByText("Salvo")).toBeTruthy();
+    expect(runner.disposed).toBe(disposed);
+  });
 });
 
 // Helpers for the next tests of the group.
