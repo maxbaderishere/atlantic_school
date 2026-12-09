@@ -1,6 +1,6 @@
-/* McConstructor: on top of ide.css. No console: the workspace fills the page under the toolbar,
-   the Python panel opens on its right. Python's state is a dot in the middle of the toolbar,
-   the language switcher stands on the right, next to the nickname. */
+/* McConstructor: on top of ide.css. No console: the sky-coloured workspace fills the page under
+   the stone toolbar (its colours are the Blockly theme in constructor/workspace.js).
+   Python's state is a dot in the middle of the toolbar; the language switcher stands next to the mode. */
 
 body.constructor-page {
   grid-template-rows: auto minmax(0, 1fr);
@@ -10,27 +10,26 @@ body.constructor-page #toolbar {
   position: relative;
 }
 
+/* gold while Python loads, grass when ready, redstone when it failed; the tooltip says why */
 .python-status {
   position: absolute;
   top: 50%;
   left: 50%;
   width: 14px;
   height: 14px;
+  border: 3px solid var(--stone-950);
   border-radius: 50%;
   transform: translate(-50%, -50%);
-  background: #e0b000;
-  box-shadow: 0 0 6px currentColor;
-  color: #e0b000;
+  background: var(--gold);
+  box-sizing: content-box;
 }
 
 .python-status[data-state="ready"] {
-  background: var(--accent);
-  color: var(--accent);
+  background: var(--grass-light);
 }
 
 .python-status[data-state="error"] {
-  background: var(--danger);
-  color: var(--danger);
+  background: var(--redstone-light);
 }
 
 .python-status[data-state="loading"] {
@@ -43,6 +42,12 @@ body.constructor-page #toolbar {
   }
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .python-status[data-state="loading"] {
+    animation: none;
+  }
+}
+
 main#constructor {
   grid-template-rows: minmax(0, 1fr);
 }
@@ -50,26 +55,26 @@ main#constructor {
 #blockly {
   min-width: 0;
   min-height: 0;
-  /* Blockly's toolbox labels inherit the colour: the IDE's light text is unreadable on its grey */
-  color: #2b2b2b;
+  /* Blockly's toolbox labels inherit the colour: the toolbar's light text is unreadable on the sky */
+  color: var(--ink);
 }
 
 #locale {
-  align-self: center;
-  margin-left: auto;
-  padding: 4px 6px;
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  background: var(--panel);
-  color: var(--text);
-  font: inherit;
+  margin-left: var(--space-2);
+  padding: 5px 8px;
+  border: 0;
+  border-radius: var(--radius-block);
+  background: var(--stone-950);
+  color: var(--chalk);
+  font: 600 var(--text-sm) var(--font-ui);
 }
 
 #locale[hidden] {
   display: none;
 }
 
-/* The language switcher takes the free space, so the nickname stays right after it */
-body.constructor-page #user {
-  margin-left: 12px;
+/* Blockly's own parts in the school's type */
+#blockly .blocklyTreeLabel,
+#blockly .blocklyToolboxCategoryLabel {
+  font: 600 var(--text-sm) var(--font-ui);
 }

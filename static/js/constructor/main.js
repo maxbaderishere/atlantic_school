@@ -21,7 +21,7 @@ import { explainError, locateError } from "./errors.js";
 import { PROJECT_FORMAT, createDraftStore, readProject, toProject } from "./project.js";
 import { BLOCK_BY_TYPE, BLOCKS, ENTRY_TYPES, installBlocks, workspaceToProgram } from "./registry.js";
 import { buildToolbox } from "./toolbox.js";
-import { STARTER, createWorkspace, replaceWorkspace } from "./workspace.js";
+import { STARTER, createWorkspace, loadBlockFont, replaceWorkspace } from "./workspace.js";
 
 const locale = readLocale();
 const drafts = createDraftStore();
@@ -42,7 +42,8 @@ const currentProgram = () => workspaceToProgram(workspace, kit.generator);
 
 await startPage({
   async load({ onRun }) {
-    kit = await loadBlockly(locale);
+    // Blockly measures the text of blocks once: their font must be there before the workspace opens
+    [kit] = await Promise.all([loadBlockly(locale), loadBlockFont()]);
     installBlocks(kit, locale);
 
     const draft = await drafts.load();

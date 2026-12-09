@@ -71,10 +71,13 @@ export async function createEditor(container, tabs, { onRun, text: texts, locale
   registerHints(monaco, { locale, jedi, sources: () => [...models.values()].map((model) => model.getValue()) });
 
   addFile(ENTRY_FILE, STARTER_CODE);
+  monaco.editor.defineTheme(THEME_NAME, THEME);
   editor = monaco.editor.create(container, {
     model: models.get(ENTRY_FILE),
-    theme: "vs-dark",
+    theme: THEME_NAME,
+    fontFamily: '"JetBrains Mono Variable", Consolas, "Cascadia Mono", monospace',
     fontSize: 15,
+    lineHeight: 22,
     minimap: { enabled: false },
     automaticLayout: true, // follows the container when the window is resized
     scrollBeyondLastLine: false,
@@ -359,6 +362,32 @@ function nameField(initial) {
   });
   return h("div", { className: "tab editing" }, [input, errorLine]);
 }
+
+/** The editor's theme: the stone and meaning colours of static/css/school.css (docs/design.md). */
+const THEME_NAME = "school";
+const THEME = {
+  base: "vs-dark",
+  inherit: true,
+  rules: [
+    { token: "keyword", foreground: "8ab0ff" }, // lapis
+    { token: "string", foreground: "7cc26a" }, // grass
+    { token: "number", foreground: "f5c75a" }, // gold
+    { token: "comment", foreground: "6b7785", fontStyle: "italic" },
+  ],
+  colors: {
+    "editor.background": "#222933",
+    "editor.foreground": "#e8edf2",
+    "editorLineNumber.foreground": "#6b7785",
+    "editorLineNumber.activeForeground": "#e8edf2",
+    "editor.lineHighlightBackground": "#2c3440",
+    "editor.selectionBackground": "#3567c866",
+    "editorCursor.foreground": "#f5c75a",
+    "editorIndentGuide.background1": "#2c3440",
+    "editorWidget.background": "#1b2129",
+    "editorWidget.border": "#3b4552",
+    "editorSuggestWidget.selectedBackground": "#3b4552",
+  },
+};
 
 /**
  * Loads Monaco's AMD build from the CDN.

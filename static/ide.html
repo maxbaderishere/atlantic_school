@@ -3,15 +3,23 @@
 <head>
   <meta charset="utf-8">
   <title data-text="titleIde">Coding School IDE</title>
+  <link rel="stylesheet" crossorigin="anonymous" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/onest@5.3.2/index.css">
+  <link rel="stylesheet" crossorigin="anonymous" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/unbounded@5.3.1/index.css">
+  <link rel="stylesheet" crossorigin="anonymous" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/jetbrains-mono@5.3.1/index.css">
+  <link rel="stylesheet" href="/static/css/school.css">
   <link rel="stylesheet" href="/static/css/ide.css">
 </head>
 <body>
   <header id="toolbar">
-    <button id="run" disabled data-text="run">Старт</button>
-    <button id="stop" disabled data-text="stop">Стоп</button>
-    <button id="project" type="button" class="project" disabled data-text="myProjects">Мои проекты</button>
-    <button id="save" type="button" disabled data-text="save">Сохранить</button>
-    <a class="mode" href="/blocks">McConstructor</a>
+    <a class="brand" href="/">Coding School</a>
+    <button id="run" class="block-btn" disabled data-text="run">Старт</button>
+    <button id="stop" class="block-btn" disabled data-text="stop">Стоп</button>
+    <button id="project" type="button" class="block-btn project" disabled data-text="myProjects">Мои проекты</button>
+    <button id="save" type="button" class="block-btn" disabled data-text="save">Сохранить</button>
+    <nav class="mode-switch">
+      <a href="/blocks">McConstructor</a>
+      <a href="/ide" aria-current="page">Python IDE</a>
+    </nav>
     <span id="user"></span>
     <button id="logout" type="button" data-text="logout">Выйти</button>
   </header>
