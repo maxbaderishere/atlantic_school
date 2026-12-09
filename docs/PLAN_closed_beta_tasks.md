@@ -337,6 +337,34 @@
 
 ---
 
+## Группа D-fix. Исправления после аудита D
+
+Отчёт — `docs/audits/closed_beta-D.md`.
+
+### D4. Бэкап мира, пока `mc` работает
+- **Исполнитель:** sonnet
+- **Зависит от:** D3
+- **Файлы:** `scripts/backup.ps1`, `scripts/backup.sh` (режим и строка `dir=`), `docs/deploy.md` (только раздел «Бэкапы»)
+- **Сделать:** находки 1, 4, 5 аудита.
+  1. `scripts/backup.ps1`: `Compress-Archive` в PowerShell 5.1 не читает файлы, которые `mc` держит открытыми на запись (`*.mca`, `session.lock`, `logs/latest.log`), и бэкап мира всегда падает. Заменить на tar из Windows, путь явно — `"$env:SystemRoot\System32\tar.exe"` (в `PATH` может стоять tar из Git Bash с другими флагами): `-czf <папка>\mc.tar.gz mc`; ненулевой `$LASTEXITCODE` → исключение, как у `Invoke-Docker` (можно обобщить помощник до любой команды); `save-on` остаётся в `finally`. Результат в комментарии вверху — `mc.tar.gz`.
+  2. Имя папки с секундами, чтобы повторный запуск в ту же минуту не падал на существующем архиве: в `backup.ps1` — `yyyy-MM-dd_HHmmss`, в `backup.sh` (строка `dir=...`) — `+%Y-%m-%d_%H%M%S`. Больше в `backup.sh` ничего не менять.
+  3. `scripts/backup.sh`: сделать исполняемым — `git update-index --chmod=+x scripts/backup.sh` (в коммите — режим 100644 → 100755).
+  4. `docs/deploy.md`, раздел «Бэкапы»: `mc.zip`/`Compress-Archive`/`Expand-Archive` → `mc.tar.gz`; восстановление мира на Windows — `tar -xzf backups\<папка>\mc.tar.gz` из корня репозитория при остановленном `mc` (архив содержит папку `mc`), на Linux — `tar xzf`.
+- **Готово, когда:** в `backup.ps1` нет `Compress-Archive`; скрипты разбираются; `git ls-files -s scripts/backup.sh` показывает `100755`. Запускать скрипт нельзя (рабочие контейнеры Максима) — прогон в F1. Можно проверить tar отдельно на копии: `& "$env:SystemRoot\System32\tar.exe" -czf <scratchpad>\t.tar.gz -C mc plots` → код 0.
+- **Проверка:** как у D3; `git ls-files -s scripts/backup.sh`
+- **Коммит:** `Archive the world with tar so the backup works while the server runs`
+
+### D5. `docs/deploy.md`: порт 25565 и `sync-whitelist` в варианте с Caddy
+- **Исполнитель:** sonnet
+- **Зависит от:** D4
+- **Файлы:** `docs/deploy.md`
+- **Сделать:** находка 2 аудита. После D1 порт 25565 опубликован только на `127.0.0.1`, а whitelist включён во всех профилях. В варианте со своим доменом и Caddy (схема в начале и раздел про запуск) Minecraft-клиент больше не может зайти напрямую на `<домен>:25565`: поправить схему и текст — игроки снаружи заходят через туннель playit (сервис `playit`, профиль `tunnel`); прямой порт — только если сам поменять `ports` у `mc` в `docker-compose.yml` (тогда туннель можно обойти — сказать об этом). В разделе «После запуска» после `create-user` — строка про `docker compose exec api python -m app.cli sync-whitelist` (без неё новый пользователь не попадёт в whitelist до следующей синхронизации).
+- **Готово, когда:** `grep -n 25565 docs/deploy.md` не обещает прямого доступа снаружи без правки compose; `sync-whitelist` после `create-user` есть.
+- **Проверка:** перечитать; `grep -n "25565\|sync-whitelist" docs/deploy.md`
+- **Коммит:** `Fix the deploy guide: the game port is local and new users need sync-whitelist`
+
+---
+
 ## Группа E. Инструкция для тестеров
 
 ### E1. `docs/testers.md`
@@ -362,7 +390,7 @@
 
 ### F1. Генеральная репетиция
 - **Исполнитель:** opus
-- **Зависит от:** A–E
+- **Зависит от:** A–E, D-fix
 - **Файлы:** `docs/deploy.md` (только найденные неточности инструкции), `docs/bugs-found.md` (найденные баги)
 - **Сделать:** с согласия Максима (перезапуск контейнеров) на его хосте:
   1. `.env` по `docs/deploy.md`, собрать плагин, `docker compose up -d --build` с профилями `tunnel,ngrok`; `docker compose logs ngrok` — туннель на `sequel-coherent-celtic.ngrok-free.dev`.
@@ -379,7 +407,7 @@
 
 ## Группа Z. Закрытие (оркестратор)
 - аудит групп и итоговый (`docs/audits/closed_beta-<группа>.md`, `closed_beta-final.md`);
-- `docs/PLAN.md`: статусы 2.1 (whitelist из БД, доступ через туннели), фазы 2 (offline-mode и доступ), «Что ещё не закрыто» сверено с `docs/deploy.md`; Q1 остаётся открытым;
+- `docs/PLAN.md`: статусы 2.1 (whitelist из БД, доступ через туннели), фазы 2 (offline-mode и доступ), «Что ещё не закрыто» сверено с `docs/deploy.md`, устаревшие пункты про открытый порт 25565 (аудит D, находка 3); Q1 остаётся открытым;
 - `CLAUDE.md`: `scripts/` (бэкапы), `docs/testers.md`, таблица `invites` в `app/db/`, `create-invite` в «Командах», `REGISTRATION_INVITE_REQUIRED` и `NGROK_*` в `.env`, сервис `ngrok` в «Инфраструктуре»;
 - файл заданий → `docs/plans/done/`.
 
