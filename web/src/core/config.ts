@@ -9,3 +9,6 @@ export const MC_API_URL = "/static/mc-api.json";
 
 // Jedi's side of the IDE hints (pylib/mcide_hints.py), for the language worker.
 export const HINTS_ZIP_URL = "/static/mcide.zip";
+
+/** Blockly's sprites, sounds and cursors, copied from the npm package into the build (vite.config.ts, blocklyMedia). */
+export const BLOCKLY_MEDIA_URL = `${import.meta.env.BASE_URL}blockly-media/`;

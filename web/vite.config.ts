@@ -6,10 +6,55 @@
 // SharedArrayBuffer: no Stop and no wait(). FastAPI adds the headers in production
 // (app/middleware/isolation.py); here the dev and preview servers add them.
 
+import { readdirSync, readFileSync } from "node:fs";
+import path from "node:path";
 import react from "@vitejs/plugin-react";
+import type { Plugin } from "vite";
 import { defineConfig } from "vitest/config";
 
 export const BASE = "/next/";
+
+const BLOCKLY_MEDIA = path.resolve(import.meta.dirname, "node_modules/blockly/media");
+const BLOCKLY_MEDIA_DIR = "blockly-media";
+
+const MEDIA_TYPES: Record<string, string> = {
+  ".svg": "image/svg+xml",
+  ".png": "image/png",
+  ".gif": "image/gif",
+  ".mp3": "audio/mpeg",
+  ".cur": "image/x-icon",
+};
+
+// Blockly loads its sprites, sounds and cursors by URL (media + "sprites.svg"). They come from the
+// npm package, not a CDN: the build copies them under BASE + "blockly-media/" without hashes, and the
+// dev server serves them from node_modules. Files of our own origin need no CORP header under COEP.
+function blocklyMedia(): Plugin {
+  return {
+    name: "blockly-media",
+    configureServer(server) {
+      server.middlewares.use(`${BASE}${BLOCKLY_MEDIA_DIR}/`, (req, res, next) => {
+        const name = path.basename(decodeURIComponent((req.url ?? "").split("?")[0] ?? ""));
+        const type = MEDIA_TYPES[path.extname(name)];
+        if (!readdirSync(BLOCKLY_MEDIA).includes(name) || type === undefined) {
+          next();
+          return;
+        }
+        for (const [header, value] of Object.entries(ISOLATION_HEADERS)) res.setHeader(header, value);
+        res.setHeader("Content-Type", type);
+        res.end(readFileSync(path.join(BLOCKLY_MEDIA, name)));
+      });
+    },
+    generateBundle() {
+      for (const name of readdirSync(BLOCKLY_MEDIA)) {
+        this.emitFile({
+          type: "asset",
+          fileName: `${BLOCKLY_MEDIA_DIR}/${name}`,
+          source: readFileSync(path.join(BLOCKLY_MEDIA, name)),
+        });
+      }
+    },
+  };
+}
 
 const API_SERVER = process.env.MCIDE_API ?? "http://localhost:8000";
 
@@ -24,7 +69,7 @@ const proxy = Object.fromEntries(
 
 export default defineConfig({
   base: BASE,
-  plugins: [react()],
+  plugins: [react(), blocklyMedia()],
   server: { headers: ISOLATION_HEADERS, proxy },
   preview: { headers: ISOLATION_HEADERS, proxy },
   build: { outDir: "dist", sourcemap: true },
