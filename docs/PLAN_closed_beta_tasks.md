@@ -168,7 +168,7 @@
 
 ## Группа C. Whitelist из БД
 
-### C1. Плагин: расчёт изменений whitelist (`WhitelistDiff`)
+### ✅ C1. Плагин: расчёт изменений whitelist (`WhitelistDiff`)
 - **Исполнитель:** sonnet
 - **Зависит от:** —
 - **Файлы:** `plugin/mcide/src/main/java/dev/codingschool/mcide/actions/server/WhitelistDiff.java` (новый), `plugin/mcide/src/test/java/dev/codingschool/mcide/actions/server/WhitelistDiffTest.java` (новый)
@@ -188,7 +188,7 @@
 - **Проверка:** `cd plugin && ./gradlew build`
 - **Коммит:** `Compute whitelist changes from the list of school nicks`
 
-### C2. Тест: оператор остаётся в whitelist
+### ✅ C2. Тест: оператор остаётся в whitelist
 - **Исполнитель:** haiku
 - **Зависит от:** C1
 - **Файлы:** `plugin/mcide/src/test/java/dev/codingschool/mcide/actions/server/WhitelistDiffTest.java`
@@ -201,7 +201,7 @@
 - **Проверка:** `cd plugin && ./gradlew :mcide:test --tests "dev.codingschool.mcide.actions.server.WhitelistDiffTest"`
 - **Коммит:** `Test that operators stay on the whitelist`
 
-### C3. ⚠ контракт: плагин, действие `server.whitelist_sync`
+### ✅ C3. ⚠ контракт: плагин, действие `server.whitelist_sync`
 - **Исполнитель:** sonnet
 - **Зависит от:** C1
 - **Файлы:** `plugin/mcide/src/main/java/dev/codingschool/mcide/actions/server/ServerActions.java` (новый), `.../actions/server/WhitelistSyncAction.java` (новый), `.../actions/server/Whitelist.java` (новый), `.../actions/server/BukkitWhitelist.java` (новый), `plugin/mcide/src/main/java/dev/codingschool/mcide/actions/ActionRegistry.java`, `plugin/mcide/src/main/java/dev/codingschool/mcide/McIdePlugin.java`, `plugin/mcide/src/test/java/dev/codingschool/mcide/actions/server/WhitelistSyncActionTest.java` (новый), `tests/test_plugin_actions.py`, `plugin/README.md`
