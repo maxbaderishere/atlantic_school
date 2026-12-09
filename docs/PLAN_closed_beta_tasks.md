@@ -45,7 +45,7 @@
 
 ## Группа A. Инвайт-коды (API)
 
-### A1. Таблица `invites`, миграция, выдача и погашение кода
+### ✅ A1. Таблица `invites`, миграция, выдача и погашение кода
 - **Исполнитель:** sonnet
 - **Зависит от:** —
 - **Файлы:** `app/db/models.py`, `migrations/versions/2026_12_08_1200-<rev>_invites.py` (новый; `<rev>` — 12 hex-символов, придумать), `app/repositories/invites.py` (новый), `app/services/invites.py` (новый), `tests/test_invites.py` (новый), `tests/test_init_db.py`
@@ -68,7 +68,7 @@
 - **Проверка:** `uv run pytest`
 - **Коммит:** `Add single-use invite codes: table, migration and service`
 
-### A2. ⚠ контракт: регистрация только по коду, `invalid_invite`, флаг `REGISTRATION_INVITE_REQUIRED`
+### ✅ A2. ⚠ контракт: регистрация только по коду, `invalid_invite`, флаг `REGISTRATION_INVITE_REQUIRED`
 - **Исполнитель:** sonnet
 - **Зависит от:** A1
 - **Файлы:** `app/config.py`, `app/schemas/auth.py`, `app/schemas/errors.py`, `src/exceptions.py`, `app/exception_handlers.py`, `app/services/auth.py`, `app/routers/auth_router.py`, `tests/conftest.py`, `tests/test_invites.py`, `tests/test_config.py`, `.env.example`, `web/src/api/openapi.json`, `web/src/api/schema.ts`
@@ -96,7 +96,7 @@
 - **Проверка:** `uv run pytest`; `cd web && npm run gen` (без изменений после коммита); `cd web && npm run typecheck`
 - **Коммит:** `Require a single-use invite code to register`
 
-### A3. CLI `create-invite`
+### ✅ A3. CLI `create-invite`
 - **Исполнитель:** sonnet
 - **Зависит от:** A1
 - **Файлы:** `app/cli.py`, `tests/test_users.py`
