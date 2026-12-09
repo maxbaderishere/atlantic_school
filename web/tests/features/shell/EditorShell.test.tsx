@@ -1,0 +1,107 @@
+import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+
+import { RequireSession } from "../../../src/features/auth/session.tsx";
+import { EditorShell } from "../../../src/features/shell/EditorShell.tsx";
+import type { EditorPage } from "../../../src/features/shell/EditorShell.tsx";
+import { renderRoutes, testSession } from "../../render.tsx";
+import { fakeApi, fakeEditor } from "../../components/fake-projects.ts";
+import { fakeRunner } from "./fake-runner.ts";
+
+function setup() {
+  const runner = fakeRunner();
+  const api = fakeApi();
+  const load = vi.fn(async () => {});
+  const page: EditorPage = {
+    load,
+    getFiles: () => ({ "main.py": "print(1)" }),
+    project: fakeEditor().adapter,
+  };
+  const view = renderRoutes(
+    [
+      {
+        element: <RequireSession />,
+        children: [
+          {
+            path: "/ide",
+            element: (
+              <EditorShell
+                page={page}
+                titleKey="titleIde"
+                hasConsole
+                runner={runner}
+                createApi={() => api.api}
+              >
+                <main>editor</main>
+              </EditorShell>
+            ),
+          },
+        ],
+      },
+    ],
+    { path: "/ide", session: testSession() },
+  );
+  return { runner, api, page, load, ...view };
+}
+
+describe("EditorShell", () => {
+  it("Start is enabled once Python and the editor are ready", async () => {
+    const { runner } = setup();
+    const start = await screen.findByRole("button", { name: "Старт" });
+    expect(start).toHaveAttribute("aria-disabled", "true");
+    act(() => runner.ready());
+    await waitFor(() => {
+      expect(screen.getByRole("button", { name: "Старт" })).not.toHaveAttribute("aria-disabled");
+      expect(
+        within(screen.getByRole("log")).getByText(/Python готов. Нажми «Старт» или Ctrl\+Enter./),
+      ).toBeTruthy();
+    });
+  });
+
+  it("Start runs the program, Stop waits for its end", async () => {
+    const { runner } = setup();
+    await screen.findByRole("button", { name: "Старт" });
+    act(() => runner.ready());
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Старт" })).not.toHaveAttribute("aria-disabled"),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Старт" }));
+    expect(runner.runs.length).toBe(1);
+    const stop = await screen.findByRole("button", { name: "Стоп" });
+    expect(stop).not.toHaveAttribute("aria-disabled");
+    fireEvent.click(stop);
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Стоп" })).toHaveAttribute("aria-disabled", "true"),
+    );
+    expect(within(screen.getByRole("log")).getByText(/Остановка…/)).toBeTruthy();
+    act(() => runner.done());
+    expect(await screen.findByRole("button", { name: "Старт" })).toBeTruthy();
+  });
+
+  it("the top bar shows the school, the nick and the project", async () => {
+    setup();
+    expect(await screen.findByRole("link", { name: "Atlantic School" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /Steve/ })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /Без названия/ })).toBeTruthy();
+    expect(document.title).toBe("Atlantic School IDE");
+  });
+
+  it("leaving the page ends the runner", async () => {
+    const { runner, unmount } = setup();
+    await screen.findByRole("button", { name: "Старт" });
+    const before = runner.disposed;
+    unmount();
+    expect(runner.disposed).toBe(before + 1);
+  });
+
+  it("switching the language keeps the page and its runner", async () => {
+    const { runner, load } = setup();
+    fireEvent.click(await screen.findByRole("button", { name: /Steve/ }));
+    const loads = load.mock.calls.length;
+    const disposed = runner.disposed;
+    fireEvent.click(await screen.findByRole("menuitemradio", { name: /Português/ }));
+    expect(await screen.findByRole("button", { name: "Executar" })).toBeTruthy();
+    expect(runner.disposed).toBe(disposed);
+    expect(load.mock.calls.length).toBe(loads);
+  });
+});
