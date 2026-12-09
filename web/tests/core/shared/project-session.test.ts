@@ -2,7 +2,7 @@
 // opening, a new project, deleting, and the reload of a language switch.
 
 import assert from "node:assert/strict";
-import { test } from "vitest";
+import { onTestFinished, test, vi } from "vitest";
 
 import {
   NeedsNameError,
@@ -348,4 +348,34 @@ test("when that save fails, the project is not reopened over the draft", async (
   await session.beforeReload();
 
   assert.equal(storage.items.has("mcide:project:python:7"), false);
+});
+
+test("the default timer saves by itself, called the way a browser allows", async () => {
+  const real = setTimeout;
+  vi.stubGlobal("setTimeout", function (this: unknown, fn: () => void, ms?: number) {
+    if (this !== undefined && this !== globalThis) {
+      throw new TypeError("Illegal invocation");
+    }
+    return real(fn, ms);
+  });
+  onTestFinished(() => {
+    vi.unstubAllGlobals();
+  });
+  const api = fakeApi();
+  const editor = fakeEditor();
+  const session = createProjectSession({
+    adapter: editor.adapter,
+    api: api as unknown as ProjectsApi,
+    userId: "7",
+    storage: memoryStorage(),
+    autosaveDelay: 10,
+  });
+  await session.start();
+  await session.saveAs("Дом");
+
+  editor.type("new");
+  await new Promise((resolve) => real(resolve, 50));
+
+  assert.ok(api.calls.some(([kind, id]) => kind === "update" && id === 1));
+  assert.equal(session.state().status, "saved");
 });

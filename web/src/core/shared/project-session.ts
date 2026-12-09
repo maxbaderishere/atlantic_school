@@ -76,7 +76,11 @@ export function createProjectSession({
   storage = globalThis.localStorage,
   onState = () => {},
   autosaveDelay = AUTOSAVE_DELAY_MS,
-  timer = { set: setTimeout, clear: clearTimeout },
+  // A browser's setTimeout cannot be called as a method of another object (Illegal invocation).
+  timer = {
+    set: (listener, delay) => setTimeout(listener, delay),
+    clear: (handle) => clearTimeout(handle as ReturnType<typeof setTimeout>),
+  },
 }: ProjectSessionOptions) {
   const rememberKey = `mcide:project:${adapter.language}:${userId}`;
   let project: OpenProject | null = null;
