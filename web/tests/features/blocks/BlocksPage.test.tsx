@@ -161,6 +161,12 @@ describe("BlocksPage", { timeout: 20_000 }, () => {
     expect(runner.runs.length).toBe(1);
     expect(runner.runs[0]!.files["main.py"]).toContain('message("hi")');
   });
+
+  it("without a session the page goes to the login page with next", async () => {
+    const { router } = setup({ session: null });
+    expect(await screen.findByText("login")).toBeTruthy();
+    expect(router.state.location.search).toBe("?next=%2Fblocks");
+  });
 });
 
 // Helpers for the next tests of the group.
