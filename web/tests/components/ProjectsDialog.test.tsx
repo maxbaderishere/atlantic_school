@@ -1,0 +1,81 @@
+import { Theme } from "@astryxdesign/core/theme";
+import { act, fireEvent, render, screen } from "@testing-library/react";
+import { createRef } from "react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import { ProjectsDialog } from "../../src/components/ProjectsDialog.tsx";
+import type { ProjectsDialogHandle } from "../../src/components/ProjectsDialog.tsx";
+import { defaultThemeSlug, themes } from "../../src/astryx-themes.ts";
+import { LocaleProvider } from "../../src/shared/i18n.tsx";
+import { fakeSession } from "./fake-projects.ts";
+
+const data = { format: "python", version: 1, files: { "main.py": "a" } };
+
+async function setup() {
+  const fake = fakeSession();
+  fake.api.projects.set(1, { id: 1, name: "Дом", data, revision: 1 });
+  fake.api.projects.set(2, { id: 2, name: "Башня", data, revision: 1 });
+  await fake.session.start();
+  const ref = createRef<ProjectsDialogHandle>();
+  render(
+    <Theme theme={themes[defaultThemeSlug]}>
+      <LocaleProvider initial="ru">
+        <ProjectsDialog ref={ref} session={fake.session} />
+      </LocaleProvider>
+    </Theme>,
+  );
+  return { ...fake, ref };
+}
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
+
+describe("ProjectsDialog", () => {
+  it("the list shows the projects, the open one selected", async () => {
+    const { ref, session } = await setup();
+    await session.open(1);
+    await act(async () => ref.current!.showList());
+    expect(await screen.findByText("Башня")).toBeTruthy();
+    const home = (await screen.findByText("Дом")).closest("[aria-current]");
+    expect(home?.getAttribute("aria-current")).toBe("true");
+  });
+
+  it("an empty list says so", async () => {
+    const { ref, api } = await setup();
+    api.projects.clear();
+    await act(async () => ref.current!.showList());
+    expect(await screen.findByText("Пока нет сохранённых проектов.")).toBeTruthy();
+  });
+
+  it("saving new work asks for a name, then closes", async () => {
+    const { ref, session } = await setup();
+    await act(async () => ref.current!.askCreateName());
+    fireEvent.change(await screen.findByLabelText("Название"), { target: { value: "Дом" } });
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Сохранить" })));
+    expect(ref.current!.isOpen()).toBe(false);
+    expect(session.state().project?.name).toBe("Дом");
+  });
+
+  it("a taken name is explained in the form", async () => {
+    const { ref, api } = await setup();
+    api.create = vi.fn(async () => {
+      throw Object.assign(new Error("x"), { status: 409, code: "name_taken" });
+    });
+    await act(async () => ref.current!.askCreateName());
+    fireEvent.change(await screen.findByLabelText("Название"), { target: { value: "Дом" } });
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Сохранить" })));
+    expect(await screen.findByText("Проект с таким названием уже есть.")).toBeTruthy();
+    expect(ref.current!.isOpen()).toBe(true);
+  });
+
+  it("deleting asks first", async () => {
+    const { ref, api } = await setup();
+    await act(async () => ref.current!.showList());
+    await screen.findByText("Дом");
+    const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
+    fireEvent.click(screen.getAllByRole("button", { name: "Удалить" })[0]!);
+    expect(confirm).toHaveBeenCalledWith("Удалить проект «Дом»? Вернуть его не получится.");
+    expect(api.calls.some(([kind]) => kind === "remove")).toBe(false);
+  });
+});
