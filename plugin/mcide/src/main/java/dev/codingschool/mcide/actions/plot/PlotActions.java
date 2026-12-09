@@ -10,7 +10,12 @@ public final class PlotActions {
     private PlotActions() {
     }
 
-    public static void register(ActionRegistry.Builder actions, Plots plots, AuditLog audit, Clock clock) {
+    /** @param reset {@code plot.reset}; {@code null} leaves it out */
+    public static void register(ActionRegistry.Builder actions, Plots plots, AuditLog audit, Clock clock,
+                                PlotResetAction reset) {
         actions.add("plot.assign", new PlotAssignAction(plots, audit, clock));
+        if (reset != null) {
+            actions.add("plot.reset", reset);
+        }
     }
 }

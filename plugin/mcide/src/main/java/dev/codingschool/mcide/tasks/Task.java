@@ -12,7 +12,9 @@ public interface Task {
 
     /**
      * Does as much work as the budget allows. Must spend at least one unit per call, and when it
-     * returns false (not finished) it must have exhausted the budget.
+     * returns false (not finished) it must have exhausted the budget. The one exception is a task
+     * that waits for work done off the main thread, such as {@code plot.reset} waiting for Core's
+     * paste: it spends one unit per call and returns false until that work is done.
      *
      * @return true when the task has finished; {@link #result()} is then ready
      * @throws ActionException if the request cannot be carried out

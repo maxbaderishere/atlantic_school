@@ -55,6 +55,28 @@ final class ChunkMarks {
         }
     }
 
+    /**
+     * Removes the owners of every block of the columns from {@code (fromX, fromZ)} to {@code (toX, toZ)},
+     * at any height. Coordinates as in {@link #set}; the range must lie within this chunk.
+     */
+    void clearColumns(int fromX, int fromZ, int toX, int toZ) {
+        for (Integer sectionY : List.copyOf(sections.keySet())) {
+            Section section = sections.get(sectionY);
+            for (int y = 0; y < 16; y++) {
+                for (int z = fromZ; z <= toZ; z++) {
+                    for (int x = fromX; x <= toX; x++) {
+                        if (section.set(index(x, y, z), null)) {
+                            dirty = true;
+                        }
+                    }
+                }
+            }
+            if (section.isEmpty()) {
+                sections.remove(sectionY);
+            }
+        }
+    }
+
     boolean isEmpty() {
         return sections.isEmpty();
     }

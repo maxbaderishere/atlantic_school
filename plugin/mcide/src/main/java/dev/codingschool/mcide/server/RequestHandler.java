@@ -94,7 +94,7 @@ public final class RequestHandler {
         }
 
         Job job = new Job(
-                request.owner(),
+                action.get().queue(request.owner()),
                 () -> action.get().start(new Call(new Args(request.args()), request.owner(),
                         workspaces.forRequest(request.plot(), request.player()), markers.forPlayer(request.player()))),
                 new Job.Completion() {

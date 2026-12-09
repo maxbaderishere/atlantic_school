@@ -37,6 +37,7 @@ PluginErrorCode = Literal[
     "too_far",
     "target_blocked",
     "target_in_air",
+    "plot_reset",
     "queue_full",
     "internal_error",
 ]

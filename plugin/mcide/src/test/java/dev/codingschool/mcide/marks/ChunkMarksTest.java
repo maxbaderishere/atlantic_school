@@ -103,4 +103,33 @@ class ChunkMarksTest {
     void refusesBrokenData() {
         assertThrows(IllegalArgumentException.class, () -> ChunkMarks.decode(new byte[] {1, 2, 3}));
     }
+
+    @Test
+    void clearColumnsRemovesOwnersInTheRangeAtAnyHeightOnly() {
+        ChunkMarks marks = new ChunkMarks();
+        marks.set(2, -60, 3, STEVE);
+        marks.set(5, 200, 5, ALEX);
+        marks.set(6, 10, 3, STEVE);   // x outside the range
+        marks.set(2, 10, 9, ALEX);    // z outside the range
+        marks.saved();
+
+        marks.clearColumns(1, 1, 5, 8);
+
+        assertNull(marks.get(2, -60, 3));
+        assertNull(marks.get(5, 200, 5));
+        assertEquals(STEVE, marks.get(6, 10, 3));
+        assertEquals(ALEX, marks.get(2, 10, 9));
+        assertTrue(marks.dirty());
+    }
+
+    @Test
+    void clearColumnsDropsSectionsLeftEmpty() {
+        ChunkMarks marks = new ChunkMarks();
+        marks.set(1, 40, 1, STEVE);
+
+        marks.clearColumns(0, 0, 15, 15);
+
+        assertTrue(marks.isEmpty());
+        assertNull(marks.encode());
+    }
 }

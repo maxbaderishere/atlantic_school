@@ -3,8 +3,10 @@ package dev.codingschool.mcide;
 import dev.codingschool.api.audit.AuditLog;
 import dev.codingschool.api.audit.JsonLinesAuditLog;
 import dev.codingschool.api.blocks.BlockOwners;
+import dev.codingschool.api.plots.PlotReset;
 import dev.codingschool.api.plots.Plots;
 import dev.codingschool.mcide.actions.ActionRegistry;
+import dev.codingschool.mcide.actions.plot.PlotResetAction;
 import dev.codingschool.mcide.actions.server.BukkitWhitelist;
 import dev.codingschool.mcide.actions.world.entities.CommandedWalkListener;
 import dev.codingschool.mcide.actions.world.entities.PaperNavigator;
@@ -93,8 +95,12 @@ public class McIdePlugin extends JavaPlugin {
 
         // On the plot of a union under their feet a student's code works there (/plot union in Core)
         Workspaces workspaces = plots == null ? Workspaces.wholeWorld() : Workspaces.of(plots, getServer()::getPlayerExact);
+        // Core offers the reset only with FastAsyncWorldEdit on the server; looked up on each reset
+        PlotResetAction plotReset = plots == null ? null : new PlotResetAction(plots,
+                () -> getServer().getServicesManager().load(PlotReset.class), scheduler, marks::clearArea,
+                audit, Clock.systemUTC(), getLogger());
         RequestHandler handler = new RequestHandler(config.server().token(), ActionRegistry.defaults(config.limits(), plots,
-                new BukkitWhitelist(getServer()), audit, Clock.systemUTC()),
+                new BukkitWhitelist(getServer()), audit, Clock.systemUTC(), plotReset),
                 scheduler, workspaces, marks, audit, joins::greet, Clock.systemUTC(), getLogger());
         server = new ApiServer(new InetSocketAddress(config.server().host(), config.server().port()), handler, getLogger());
         server.start();

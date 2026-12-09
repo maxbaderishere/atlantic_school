@@ -191,6 +191,32 @@ API шлёт его в ответ на `player.join` игрока, которо�
 `plot.assign` пишется, когда реестр изменился. `plot.assign` от ученика (запрос с `owner`) и клетка спавна —
 `bad_request`. Ник не найден — API ничего не шлёт, игрок остаётся в лобби.
 
+**Действие `plot.reset`** (API → плагин): кнопка «Очистить плот» в IDE, `POST /api/plot/reset`. Запрос от
+имени ученика (`owner` = его `public_id`, `player` = ник), клетка его плота — в аргументах, из таблицы `plots`:
+
+```json
+{"id": 8, "action": "plot.reset", "owner": "<public_id>", "player": "Steve",
+ "args": {"world": "plots", "gx": 1, "gz": 0}}
+```
+
+Запрос ждёт в своей очереди `plot.reset:<owner>`, а не в очереди ученика (`Action.queue`): иначе он ждал бы
+код ученика и отменил бы сам себя. Когда он доходит до головы:
+
+1. Все запросы ученика в очереди и выполняемый отменяются с кодом `plot_reset` (`TaskScheduler.cancel`).
+2. Core вставляет `plugins/Core/schematics/default.schem` на весь плот 128×128 от −64 до 319, воздух тоже,
+   через FastAsyncWorldEdit вне главного потока (`PlotReset` в `plugin/api`, `FawePlotReset` в Core). Файла
+   нет — Core при первом сбросе пишет его сам из слоёв `PlotTerrain` (`DefaultPlot`). Его можно заменить
+   своей схематикой 128×128 той же высоты.
+3. Пока идёт вставка, задача тратит одну единицу за ход и ждёт: это единственное исключение из правила
+   «не закончил — исчерпал бюджет» (`Task.step`).
+4. В главном потоке снимаются метки блоков плота (`BlockMarks.clearArea`), убираются существа, которых создал
+   код ученика, и предметы, лежащие на плоту; игроки остаются. Запись аудита `plot.reset`.
+
+Ответ — `{}`, когда всё готово, обычно через несколько секунд; API ждёт его дольше обычной команды
+(`PLOT_RESET_TIMEOUT`). Без FastAsyncWorldEdit на сервере Core не предлагает `PlotReset`, и ответ —
+`internal_error`. Запрос без `owner` и клетка спавна — `bad_request`. Новый код ученика во время
+вставки не ждёт сброса: IDE останавливает программу перед сбросом.
+
 ### Whitelist в протоколе
 
 **Действие `server.whitelist_sync`** (API → плагин), запрос без `owner` (очередь `api`):
@@ -825,7 +851,7 @@ Optional<UUID> owner = owners.placedBy(block);
 
 Что пишут плагины: McIde — `api.connect` (API подключилось с верным токеном) и `api.auth_failed`
 (неверный токен) с адресом в `details`, `plot.assign` (`target` — игрок, в `details` `owner`, `world`, `gx`,
-`gz`), `whitelist.add` и `whitelist.remove` (`target` — игрок, `details` нет); Classroom — `build.allow|deny|reset`.
+`gz`), `plot.reset` (`target` нет, в `details` `owner`, `world`, `gx`, `gz` и `entities` — сколько убрано), `whitelist.add` и `whitelist.remove` (`target` — игрок, `details` нет); Classroom — `build.allow|deny|reset`.
 
 Код журнала — в `api/` (`dev.codingschool.api.audit`). McIde создаёт журнал при включении, до
 проверки токена, и регистрирует его в `ServicesManager` как `AuditLog`. Другой плагин берёт его
@@ -866,6 +892,7 @@ audit.record(new AuditEntry(clock.instant(), "classroom", AuditEntry.Party.of(se
 | `too_far` | цель дальше дальности поиска пути существа (`FOLLOW_RANGE`) | 400 |
 | `target_blocked` | в цели твёрдый блок | 400 |
 | `target_in_air` | под целью не на что встать | 400 |
+| `plot_reset` | ученик очистил плот: его запросы, отправленные до этого, отменены | 409 |
 | `queue_full` | у ученика уже `max-queue-size` запросов | 429 + `Retry-After` |
 | `internal_error` | ошибка в самом плагине, подробности в логе сервера | 502 |
 

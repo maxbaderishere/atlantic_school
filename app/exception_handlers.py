@@ -51,6 +51,8 @@ _CLIENT_ERROR_STATUS = {
     "too_far": status.HTTP_400_BAD_REQUEST,
     "target_blocked": status.HTTP_400_BAD_REQUEST,
     "target_in_air": status.HTTP_400_BAD_REQUEST,
+    # the student cleared their plot while the code ran: its waiting commands were cancelled
+    "plot_reset": status.HTTP_409_CONFLICT,
 }
 
 

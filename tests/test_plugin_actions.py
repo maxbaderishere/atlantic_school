@@ -8,13 +8,14 @@ from tests.test_command_examples import _all_commands
 
 ROOT = Path(__file__).resolve().parent.parent
 PLUGIN_SOURCES = ROOT / "plugin/mcide/src/main/java"
-# How an action is registered: its name, then the action object, e.g. ("world.place", new PlaceAction())
-REGISTRATION = re.compile(r'"([a-z]+\.[a-z_]+)"\s*,\s*new\s+[A-Z]\w*Action\b')
+# How an action is registered: add() with its name, then the action, e.g. add("world.place", new PlaceAction())
+# or add("plot.reset", reset) for an action built outside the register method
+REGISTRATION = re.compile(r'\badd\(\s*"([a-z]+\.[a-z_]+)"\s*,')
 
 
-# Actions the API sends itself, not commands of /api/execute: handing out a plot (later also plot.reset)
-# and keeping the server whitelist to the school's nicks
-API_OWN_ACTIONS = {"plot.assign", "server.whitelist_sync"}
+# Actions the API sends itself, not commands of /api/execute: handing out a plot, clearing it
+# (POST /api/plot/reset) and keeping the server whitelist to the school's nicks
+API_OWN_ACTIONS = {"plot.assign", "plot.reset", "server.whitelist_sync"}
 
 
 def plugin_actions() -> list[str]:

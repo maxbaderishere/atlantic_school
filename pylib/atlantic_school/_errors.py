@@ -76,6 +76,8 @@ STUDENT_ERRORS: dict[str, type[MinecraftError]] = {
     "signed_out": SignedOutError,
     "unavailable": ServerUnavailableError,
     "no_plot": NotFoundError,
+    # the student cleared their plot while the code ran: no narrower error fits
+    "plot_reset": MinecraftError,
 }
 """Code -> the error the student gets."""
 

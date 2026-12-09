@@ -81,6 +81,25 @@ class BlockMarksTest {
     }
 
     @Test
+    void clearAreaUnmarksTheColumnsAcrossChunksAndKeepsTheRest() {
+        BlockMarker marker = marks.forPlayer("Steve");
+        Block inFirstChunk = stone(6, 1, 6);
+        Block inNextChunk = stone(20, 100, 40);
+        Block west = stone(5, 10, 10);
+        Block south = stone(10, 10, 42);
+        for (Block block : new Block[] {inFirstChunk, inNextChunk, west, south}) {
+            marker.changed(block);
+        }
+
+        marks.clearArea(world, 6, 6, 33, 41);
+
+        assertEquals(Optional.empty(), marks.placedBy(inFirstChunk));
+        assertEquals(Optional.empty(), marks.placedBy(inNextChunk));
+        assertEquals(Optional.of(steve.getUniqueId()), marks.placedBy(west));
+        assertEquals(Optional.of(steve.getUniqueId()), marks.placedBy(south));
+    }
+
+    @Test
     void theMarkerOfAPlayerMarksAndAirUnmarks() {
         Block block = stone(1, 10, 1);
         BlockMarker marker = marks.forPlayer("Steve");

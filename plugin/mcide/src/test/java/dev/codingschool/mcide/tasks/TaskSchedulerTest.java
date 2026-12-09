@@ -242,4 +242,44 @@ class TaskSchedulerTest {
         assertEquals(0, scheduler.size("a"));
         assertEquals(0, scheduler.size("b"));
     }
+
+    @Test
+    void cancelFailsOneOwnersJobsAndLeavesTheOthers() {
+        TaskScheduler scheduler = new TaskScheduler(8, 1, 1, LOG);
+        scheduler.submit(job("a", "a1", 5));
+        scheduler.submit(job("b", "b1", 2));
+        scheduler.tick();  // a1 is started and unfinished
+        scheduler.submit(job("a", "a2", 1));  // still incoming
+
+        scheduler.cancel("a", ErrorCode.PLOT_RESET, "plot reset");
+
+        assertEquals(List.of("a1:plot_reset", "a2:plot_reset"), outcomes);
+        assertEquals(0, scheduler.size("a"));
+        scheduler.tick();
+        scheduler.tick();
+        assertEquals(List.of("a1:plot_reset", "a2:plot_reset", "b1"), outcomes);
+    }
+
+    @Test
+    void cancelOfAnOwnerWithoutJobsChangesNothing() {
+        TaskScheduler scheduler = new TaskScheduler(8, 100, 100, LOG);
+        scheduler.submit(job("b", "b1", 1));
+
+        scheduler.cancel("a", ErrorCode.PLOT_RESET, "plot reset");
+        scheduler.tick();
+
+        assertEquals(List.of("b1"), outcomes);
+    }
+
+    @Test
+    void aNewJobOfACancelledOwnerRunsAgain() {
+        TaskScheduler scheduler = new TaskScheduler(8, 100, 100, LOG);
+        scheduler.submit(job("a", "a1", 1));
+        scheduler.cancel("a", ErrorCode.PLOT_RESET, "plot reset");
+        scheduler.submit(job("a", "a2", 1));
+
+        scheduler.tick();
+
+        assertEquals(List.of("a1:plot_reset", "a2"), outcomes);
+    }
 }

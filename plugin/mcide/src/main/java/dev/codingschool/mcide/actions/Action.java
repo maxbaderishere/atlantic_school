@@ -19,4 +19,15 @@ public interface Action {
      * @throws ActionException if the request cannot be carried out
      */
     Task start(Call call) throws ActionException;
+
+    /**
+     * The queue the request waits in. By default the owner's own, so a student's requests run one
+     * after another. An action that must not wait behind the owner's code, or that stops it, such as
+     * {@code plot.reset}, takes a queue of its own.
+     *
+     * @param owner public id of the user the request runs for
+     */
+    default String queue(String owner) {
+        return owner;
+    }
 }

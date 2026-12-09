@@ -4,6 +4,7 @@ import dev.codingschool.api.audit.AuditLog;
 import dev.codingschool.api.plots.Plots;
 import dev.codingschool.mcide.actions.player.PlayerActions;
 import dev.codingschool.mcide.actions.plot.PlotActions;
+import dev.codingschool.mcide.actions.plot.PlotResetAction;
 import dev.codingschool.mcide.actions.server.ServerActions;
 import dev.codingschool.mcide.actions.server.Whitelist;
 import dev.codingschool.mcide.actions.world.blocks.BlockActions;
@@ -32,15 +33,17 @@ public final class ActionRegistry {
      *
      * @param plots the plot registry of Core; {@code null} without Core, then there are no plot actions
      * @param whitelist the server whitelist; {@code null} leaves out {@code server.whitelist_sync}
+     * @param plotReset {@code plot.reset}; {@code null} leaves it out
      */
-    public static ActionRegistry defaults(Limits limits, Plots plots, Whitelist whitelist, AuditLog audit, Clock clock) {
+    public static ActionRegistry defaults(Limits limits, Plots plots, Whitelist whitelist, AuditLog audit, Clock clock,
+                                          PlotResetAction plotReset) {
         Builder builder = new Builder();
         BlockActions.register(builder, limits);
         EntityActions.register(builder, limits);
         EffectActions.register(builder, limits);
         PlayerActions.register(builder, limits);
         if (plots != null) {
-            PlotActions.register(builder, plots, audit, clock);
+            PlotActions.register(builder, plots, audit, clock, plotReset);
         }
         if (whitelist != null) {
             ServerActions.register(builder, whitelist, audit, clock);

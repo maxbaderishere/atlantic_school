@@ -52,6 +52,8 @@ public enum ErrorCode {
     TARGET_BLOCKED,
     /** Nothing to stand on at the target: it is in the air. */
     TARGET_IN_AIR,
+    /** The user's plot was reset: the requests their code sent before were cancelled. */
+    PLOT_RESET,
     /** The user already has {@code max-queue-size} requests waiting or running. */
     QUEUE_FULL,
     /** The plugin failed; details are in the server log. */

@@ -21,8 +21,8 @@ import java.util.logging.Logger;
  * the line order carries over to the next tick. So a student's huge {@code fill} or tight loop
  * cannot hold up other students or lag the server.
  *
- * <p>{@link #submit} may be called from any thread (the WebSocket threads); {@link #tick} and
- * {@link #cancelAll} only on the server main thread. The class has no Bukkit dependency.
+ * <p>{@link #submit} may be called from any thread (the WebSocket threads); {@link #tick},
+ * {@link #cancel} and {@link #cancelAll} only on the server main thread. The class has no Bukkit dependency.
  */
 public final class TaskScheduler {
     private final int maxQueueSize;
@@ -113,6 +113,23 @@ public final class TaskScheduler {
         queues.clear();
         line.clear();
         started.clear();
+    }
+
+    /**
+     * Fails every job of one owner, waiting or running, for example when their plot is reset: what
+     * their code asked for before must not land on the fresh plot. Main thread only.
+     */
+    public void cancel(String owner, ErrorCode code, String message) {
+        takeIncoming();
+        ArrayDeque<Job> queue = queues.remove(owner);
+        line.remove(owner);
+        if (queue == null) {
+            return;
+        }
+        for (Job job; (job = queue.pollFirst()) != null; ) {
+            finish(job);
+            job.completion().failed(code, message);
+        }
     }
 
     /** Moves the submitted jobs into their owners' queues; a new owner joins the end of the line. */

@@ -59,6 +59,25 @@ public final class BlockMarks implements BlockOwners, BlockMarkers {
         set(block, null);
     }
 
+    /**
+     * Removes the marks of every block in the columns from {@code (minX, minZ)} to {@code (maxX, maxZ)}
+     * of the world, at any height: the blocks there are not what anyone placed any more, for example
+     * after a plot reset. Loads the chunks of the area.
+     */
+    public void clearArea(World world, int minX, int minZ, int maxX, int maxZ) {
+        for (int cx = minX >> 4; cx <= maxX >> 4; cx++) {
+            for (int cz = minZ >> 4; cz <= maxZ >> 4; cz++) {
+                Chunk chunk = world.getChunkAt(cx, cz);
+                ChunkMarks marks = loaded.computeIfAbsent(ChunkKey.of(chunk), key -> read(chunk));
+                int fromX = Math.max(minX, cx << 4) & 15;
+                int toX = Math.min(maxX, (cx << 4) + 15) & 15;
+                int fromZ = Math.max(minZ, cz << 4) & 15;
+                int toZ = Math.min(maxZ, (cz << 4) + 15) & 15;
+                marks.clearColumns(fromX, fromZ, toX, toZ);
+            }
+        }
+    }
+
     private void set(Block block, UUID owner) {
         marks(block).set(block.getX(), block.getY(), block.getZ(), owner);
     }
