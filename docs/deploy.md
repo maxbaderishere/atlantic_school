@@ -1,13 +1,26 @@
 # Развёртывание на сервере
 
-Сайт отдаётся по HTTPS через Caddy (сервис `caddy` в `docker-compose.yml`, профиль `proxy`, конфиг — `Caddyfile`).
+Два способа:
+
+- **Свой домен с Caddy** (сервис `caddy`, профиль `proxy`, конфиг — `Caddyfile`): нужен белый IP и DNS. Описан ниже.
+- **Туннели без белого IP** (ngrok для сайта, playit.gg для Minecraft): для закрытого теста, см. раздел
+  «Закрытый тест: ngrok и playit».
+
+Сайт отдаётся по HTTPS: в первом случае его даёт Caddy, во втором — ngrok.
 HTTPS обязателен: `SharedArrayBuffer`, на котором держатся «Стоп» и `wait()`, браузер даёт только защищённой
 странице (исключение — `localhost`). Заголовки COOP/COEP ставит сам API (`app/middleware/isolation.py`),
-Caddy их только пропускает.
+Caddy и ngrok их только пропускают.
 
 ```
 браузер ──https:443──▶ caddy ──http──▶ api:8000 ──▶ mc / redis / db (внутри Docker)
 Minecraft-клиент ──25565──▶ mc  (мимо Caddy)
+```
+
+Туннели закрытого теста:
+
+```
+браузер ──https──▶ ngrok (sequel-coherent-celtic.ngrok-free.dev) ──http──▶ api:8000
+Minecraft-клиент ──▶ playit.gg (lr-signal.tun.ply.gg) ──▶ mc:25565
 ```
 
 ## Перед первым запуском
@@ -46,11 +59,67 @@ docker compose logs -f caddy                     # первый сертифик
   не по HTTPS или потерялись заголовки COOP/COEP.
 - Пользователи: `docker compose exec api python -m app.cli create-user --username ... --nick ...`.
 
+## Закрытый тест: ngrok и playit
+
+Сайт даёт ngrok (HTTPS, статический бесплатный домен), Minecraft — playit.gg. Caddy и открытые порты не нужны.
+
+1. **`.env`** (из `.env.example`), помимо обычных секретов:
+   ```
+   NGROK_AUTHTOKEN=...                                   # dashboard.ngrok.com -> Your Authtoken
+   NGROK_DOMAIN=sequel-coherent-celtic.ngrok-free.dev    # Domains, бесплатный статический
+   PLAYIT_SECRET_KEY=...                                 # playit.gg -> Agents -> Add agent -> Docker
+   COOKIE_SECURE=true
+   COMPOSE_PROFILES=tunnel,ngrok
+   ```
+   `NGROK_AUTHTOKEN` и `NGROK_DOMAIN` обязательны для профиля `ngrok`. Compose не проверяет их: пустые значения
+   не дадут ошибки при запуске, а контейнер `ngrok` просто не поднимет туннель. Проверить —
+   `docker compose logs ngrok`. `REGISTRATION_INVITE_REQUIRED` не трогать: по умолчанию `true`, регистрация
+   идёт только по коду приглашения.
+2. **Запуск:**
+   ```sh
+   docker compose up -d --build
+   ```
+3. **Туннель playit.** В панели playit.gg туннель агента настроить на `mc:25565` (агент сидит в сети compose,
+   как сказано в комментарии сервиса `playit` в `docker-compose.yml`). Порт 25565 на хосте опубликован только
+   на `127.0.0.1`, поэтому снаружи в игру можно попасть лишь через playit.
+4. **Адреса для тестеров:**
+   - сайт: `https://sequel-coherent-celtic.ngrok-free.dev`;
+   - IDE: `https://sequel-coherent-celtic.ngrok-free.dev/ide`;
+   - Minecraft: `lr-signal.tun.ply.gg`.
+
+### Проверка после запуска
+
+- Открыть сайт. Бесплатный ngrok сначала показывает страницу-предупреждение: нажать «Visit Site».
+- На `/ide` в консоли DevTools `crossOriginIsolated` должно быть `true`. Если `false` — записать, это блокер
+  (заголовки COOP/COEP ставит API, `app/middleware/isolation.py`).
+
+### Инвайты
+
+```sh
+docker compose exec api python -m app.cli create-invite --count 10
+```
+
+Коды показываются один раз, в БД лежит только хеш. Один код — один аккаунт.
+
+### Whitelist сервера
+
+`mc` запускается с `ENABLE_WHITELIST` и `ENFORCE_WHITELIST` (`docker-compose.yml`): штатный whitelist Paper
+включён, а игроков не из списка сервер выгоняет. Образ ники сам не добавляет (`WHITELIST` не задан): список ведёт
+плагин McIde из БД школы действием `server.whitelist_sync` (`plugin/README.md`, «Whitelist в протоколе»). API
+шлёт плагину полный список ников при каждом подключении и после каждой регистрации. Лишних плагин удаляет,
+операторов сервера не трогает.
+
+- Ник в игре должен совпадать с ником при регистрации **с тем же регистром букв**.
+- Пользователь, созданный через `create-user`, попадает в whitelist не сам. Выполнить:
+  ```sh
+  docker compose exec api python -m app.cli sync-whitelist
+  ```
+
 ## Что ещё не закрыто
 
-Прокси защищает только сайт. Перед тем как пускать чужих детей:
+Для закрытого теста закрыто: whitelist ведётся из БД, регистрация идёт по коду приглашения, порт Minecraft 25565
+опубликован только на `127.0.0.1` (снаружи — через playit). Осталось:
 
-- Порт Minecraft 25565 открыт всем, а сервер в offline-mode: зайти можно с любым ником. Нужен whitelist
-  или доступ через Tailscale (`docs/PLAN.md`, 2.1).
-- `/api/auth/register` открыт всем: любой может занять чужой ник (Q1 в `docs/PLAN.md`).
+- Ник в игре не подтверждён паролем: сервер в offline-mode, и тот, кто знает ник тестера, может зайти под ним.
+  Нужна привязка ника (Q1 в `docs/PLAN.md`), лимбо до входа.
 - Бэкапы тома `pgdata` (проекты учеников) и папки `./mc` (мир).
