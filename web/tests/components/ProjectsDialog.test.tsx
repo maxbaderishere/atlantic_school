@@ -1,5 +1,5 @@
 import { Theme } from "@astryxdesign/core/theme";
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { createRef } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -104,5 +104,22 @@ describe("ProjectsDialog", () => {
     await act(async () => ref.current!.askCreateName());
     const field = await screen.findByLabelText("Название");
     expect(document.activeElement).toBe(field);
+  });
+
+  it("renaming a project renames it in the list and keeps the dialog open", async () => {
+    const { ref, api } = await setup();
+    await act(async () => ref.current!.showList());
+    await screen.findByText("Дом");
+    fireEvent.click(screen.getAllByRole("button", { name: "Переименовать" })[0]!);
+    const field = await screen.findByLabelText("Название");
+    expect(field).toHaveValue("Дом");
+    fireEvent.change(field, { target: { value: "Дворец" } });
+    await act(async () =>
+      fireEvent.click(within(field.closest("form")!).getByRole("button", { name: "Переименовать" })),
+    );
+    expect(await screen.findByText("Дворец")).toBeTruthy();
+    expect(api.projects.get(1)!.name).toBe("Дворец");
+    expect(ref.current!.isOpen()).toBe(true);
+    expect(screen.queryByLabelText("Название")).toBeNull();
   });
 });
