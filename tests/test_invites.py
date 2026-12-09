@@ -109,3 +109,15 @@ async def test_register_with_an_unknown_code(client: AsyncClient) -> None:
 
     assert response.status_code == 400
     assert response.json()["data"] == {"code": "invalid_invite"}
+
+
+async def test_an_invite_works_only_once(client: AsyncClient, session: AsyncSession) -> None:
+    code = await new_invite(session)
+
+    first = await register(client, invite_code=code)
+    second = await register(client, invite_code=code, username="bob", mc_nick="Bob_1")
+
+    assert first.status_code == 201
+    assert second.status_code == 400
+    assert second.json()["data"] == {"code": "invalid_invite"}
+    assert (await session.execute(select(UserModel).where(UserModel.username == "bob"))).first() is None
