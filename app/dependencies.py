@@ -20,6 +20,7 @@ from app.services.dispatcher import CommandDispatcher
 from app.services.plots import PlotService
 from app.services.protocols import PlotLookup
 from app.services.projects import ProjectService
+from app.services.whitelist import WhitelistSync
 from src.exceptions import AuthenticationError
 
 # Swagger's Authorize dialog asks for the login and password and posts them here
@@ -151,3 +152,11 @@ def get_plot_lookup(session: DbDep) -> PlotLookup:
 
 
 PlotLookupDep = Annotated[PlotLookup, Depends(get_plot_lookup)]
+
+
+def get_whitelist_sync(request: Request) -> WhitelistSync:
+    """Return the whitelist sync created at application startup."""
+    return request.app.state.whitelist
+
+
+WhitelistSyncDep = Annotated[WhitelistSync, Depends(get_whitelist_sync)]

@@ -7,12 +7,12 @@ other requests. After a page reload the IDE calls ``/refresh`` and is signed in 
 
 from typing import Annotated
 
-from fastapi import APIRouter, Cookie, Depends, Response, status
+from fastapi import APIRouter, BackgroundTasks, Cookie, Depends, Response, status
 from fastapi.responses import JSONResponse
 from fastapi.security import OAuth2PasswordRequestForm
 
 from app.config import AuthSettings
-from app.dependencies import AuthServiceDep, AuthSettingsDep, CurrentUserDep, DbDep
+from app.dependencies import AuthServiceDep, AuthSettingsDep, CurrentUserDep, DbDep, WhitelistSyncDep
 from app.repositories.users import UserRepository
 from app.schemas.auth import RegisterRequest, TokenResponse, UserInfo
 from app.schemas.commands.base import CommandResult
@@ -84,6 +84,8 @@ async def register(
     body: RegisterRequest,
     auth: AuthServiceDep,
     settings: AuthSettingsDep,
+    background: BackgroundTasks,
+    whitelist: WhitelistSyncDep,
 ) -> JSONResponse:
     """Create an account and sign in with it.
 
@@ -93,6 +95,7 @@ async def register(
     unknown or already used.
     """
     pair = await auth.register(body.username, body.password, body.mc_nick, body.invite_code)
+    background.add_task(whitelist.sync)
     return _token_response(pair, settings, status_code=status.HTTP_201_CREATED)
 
 

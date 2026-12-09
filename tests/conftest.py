@@ -22,6 +22,7 @@ from app.dependencies import (
     get_queue_limiter,
     get_db,
     get_token_service,
+    get_whitelist_sync,
 )
 from app.infrastructure.login_guard import LoginGuard
 from app.infrastructure.queue_limiter import RedisQueueLimiter
@@ -85,6 +86,25 @@ class FakePlugin:
         if self.error is not None:
             raise self.error
         return self.data
+
+
+class FakeWhitelist:
+    """Stands in for ``WhitelistSync``: counts the syncs.
+
+    Attributes:
+        synced: How many times ``sync`` ran.
+    """
+
+    def __init__(self) -> None:
+        self.synced = 0
+
+    async def sync(self) -> None:
+        self.synced += 1
+
+
+@pytest.fixture
+def whitelist() -> FakeWhitelist:
+    return FakeWhitelist()
 
 
 @pytest.fixture
@@ -154,6 +174,7 @@ def app(
     tokens: TokenService,
     plugin: FakePlugin,
     plots: FakePlots,
+    whitelist: FakeWhitelist,
     limiter: RedisQueueLimiter,
     auth_settings: AuthSettings,
     guard: LoginGuard,
@@ -177,6 +198,7 @@ def app(
     application.dependency_overrides[get_login_guard] = lambda: guard
     application.dependency_overrides[get_db] = session_override
     application.dependency_overrides[get_plot_lookup] = lambda: plots
+    application.dependency_overrides[get_whitelist_sync] = lambda: whitelist
     yield application
     application.dependency_overrides.clear()
 

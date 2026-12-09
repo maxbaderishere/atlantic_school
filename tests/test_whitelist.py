@@ -1,9 +1,10 @@
+from httpx import AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.services.users import UserService
 from app.services.whitelist import WhitelistSync
 from src.exceptions import PluginConnectionError
-from tests.conftest import FakePlugin
+from tests.conftest import FakePlugin, FakeWhitelist
 
 
 async def test_sends_all_active_nicks_sorted(
@@ -41,3 +42,23 @@ async def test_a_plugin_failure_does_not_escape(
     plugin.error = PluginConnectionError("down")
 
     await WhitelistSync(sessions, plugin).sync()
+
+
+async def test_registration_syncs_the_whitelist(client: AsyncClient, whitelist: FakeWhitelist) -> None:
+    response = await client.post(
+        "/api/auth/register",
+        json={"username": "alex", "password": "correct-horse", "mc_nick": "Alex_2"},
+    )
+
+    assert response.status_code == 201
+    assert whitelist.synced == 1
+
+
+async def test_a_refused_registration_does_not_sync(client: AsyncClient, whitelist: FakeWhitelist) -> None:
+    response = await client.post(
+        "/api/auth/register",
+        json={"username": "alex", "password": "correct-horse", "mc_nick": "bad nick"},
+    )
+
+    assert response.status_code == 422
+    assert whitelist.synced == 0
