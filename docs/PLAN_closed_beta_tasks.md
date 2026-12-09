@@ -152,7 +152,7 @@
 
 ## Группа B. Форма регистрации
 
-### B1. Поле «Код приглашения» на `/login#register`
+### ✅ B1. Поле «Код приглашения» на `/login#register`
 - **Исполнитель:** sonnet
 - **Зависит от:** A2
 - **Файлы:** `static/login.html`, `static/js/login.js`, `static/js/auth.js`, `web/src/core/auth.ts`
