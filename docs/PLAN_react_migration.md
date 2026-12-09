@@ -148,7 +148,8 @@ web/
 
 ## Фаза 4. Каркас интерфейса ⬜
 
-1. i18n: `LocaleProvider`, `useText()`; смена языка сохраняет работу (бывший `beforeLocaleChange`).
+1. i18n: `LocaleProvider`, `useText()`; язык меняется **без перезагрузки страницы**, тексты переключаются сразу, работа не теряется (решение Максима 2026-12-09; старый фронт перезагружал страницу).
+   Интерфейс — на дизайн-системе Astryx (`@astryxdesign/core`, тема на основе `neutral` со шрифтом Inter с кириллицей), а не перенос `school.css` (решение Максима 2026-12-09). Задания — `docs/PLAN_react_phase4_tasks.md`.
 2. Сессия: `SessionProvider` (refresh при загрузке), `RequireSession` → редирект на `/login`; `LoginPage` с вкладкой регистрации (`/login#register`), `nextPage()`.
 3. `HomePage`.
 4. `EditorShell` + компоненты: Toolbar, RunStopButtons (Run активна, когда готовы Python и редактор и ничего не запущено; Stop ждёт конца программы), Console, PythonStatus, ProjectPanel, LocaleSwitcher.
@@ -166,6 +167,7 @@ web/
 
 1. `BlocklyWorkspace`: до `inject` — `registerRenderer(Blockly)` из `core/constructor/renderer.ts` и `renderer: "mc"` в опциях (значки блока справа, как в `static/js/constructor/workspace.js`); `inject` в `useEffect`, `dispose` при размонтировании; toolbox и категории из `registry`; медиа Blockly из npm-пакета (копировать в сборку, не CDN).
 2. Запуск блоков, `PythonStatus`, `ErrorMarker` (стрелка на блоке и вход по `field`).
+   **Требование (из фазы 4, 2026-12-09):** язык меняется без перезагрузки страницы, а Blockly берёт свои тексты (`Blockly.setLocale`, `%{BKY_…}` в блоках и тулбоксе) один раз. Поэтому при смене `useLocale().locale` страница блоков должна заново применить тексты и пересоздать или перерисовать рабочую область (сохранить её состояние, `dispose`, `inject`, загрузить состояние обратно), не теряя программу и проект.
 3. `ProjectAdapter` блоков (`Blockly.serialization.workspaces.save()`, `readProject()` читает старые версии).
 4. `docs/adding-a-block.md` переписать под TS (блок — `defineBlock` в `.ts` + строка в `blocks/index.ts`).
 
