@@ -1,5 +1,5 @@
 import { Theme } from "@astryxdesign/core/theme";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { ProjectPanel } from "../../src/components/ProjectPanel.tsx";
@@ -53,5 +53,23 @@ describe("ProjectPanel", () => {
   it("before a session the menu is disabled", () => {
     render(panel(null, null));
     expect(screen.getByRole("button", { name: /Без названия/ }).getAttribute("aria-disabled")).toBe("true");
+  });
+
+  it("Ctrl+S on a named project saves it without asking", async () => {
+    const { session, editor, api } = fakeSession();
+    await session.start();
+    await session.saveAs("Дом");
+    editor.type("new");
+    render(panel(session, session.state()));
+    fireEvent.keyDown(window, { code: "KeyS", ctrlKey: true });
+    await waitFor(() =>
+      expect(api.calls).toContainEqual([
+        "update",
+        1,
+        { data: { format: "python", version: 1, files: { "main.py": "new" } }, revision: 1 },
+      ]),
+    );
+    expect(screen.queryByLabelText("Название")).toBeNull();
+    expect(session.state().status).toBe("saved");
   });
 });
