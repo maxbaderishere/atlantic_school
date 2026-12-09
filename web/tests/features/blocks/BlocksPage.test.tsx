@@ -135,6 +135,17 @@ describe("BlocksPage", { timeout: 20_000 }, () => {
     expect(await screen.findByText("Salvo")).toBeTruthy();
     expect(runner.disposed).toBe(disposed);
   });
+
+  it("the project of the last visit opens with the page", async () => {
+    const { api } = setup({ projects: [{ id: 1, name: "Чат", data: messageProject("привет") }], remembered: 1 });
+    expect(await screen.findByRole("button", { name: /Чат/ })).toBeTruthy();
+    await waitFor(() =>
+      expect(
+        blockTexts().some((text) => text.includes("написать в чат") && text.includes("привет")),
+      ).toBe(true),
+    );
+    expect(api.calls).toContainEqual(["get", 1]);
+  });
 });
 
 // Helpers for the next tests of the group.
