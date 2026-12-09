@@ -134,3 +134,12 @@ async def test_an_invite_works_only_once(client: AsyncClient, session: AsyncSess
     assert second.status_code == 400
     assert second.json()["data"] == {"code": "invalid_invite"}
     assert (await session.execute(select(UserModel).where(UserModel.username == "bob"))).first() is None
+
+
+async def test_the_invite_ignores_case_spaces_and_dashes(client: AsyncClient, session: AsyncSession) -> None:
+    code = await new_invite(session)
+    typed = " " + code.replace("-", " ").lower() + " "
+
+    response = await register(client, invite_code=typed)
+
+    assert response.status_code == 201
