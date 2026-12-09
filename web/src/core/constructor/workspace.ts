@@ -1,11 +1,140 @@
 // The Blockly workspace of the page: where the student builds the program.
-// createWorkspace (inject, media from the CDN, ResizeObserver) moves here in phase 6.
 
 import type * as BlocklyModule from "blockly";
 import type { BlocklyJson } from "./define.ts";
+import { RENDERER_NAME, registerRenderer } from "./renderer.ts";
+import type { Toolbox } from "./toolbox.ts";
 
 /** A new program: one "when run", for the student to stack blocks under. */
 export const STARTER = { blocks: { languageVersion: 0, blocks: [{ type: "mc_when_run", x: 40, y: 40 }] } };
+
+/** The workspace's scale when it opens; the toolbox's blocks always have it. */
+const START_SCALE = 0.9;
+
+/**
+ * Blockly's flyout zooms with the workspace: zoomed in, its blocks cover the workspace,
+ * zoomed out, they are too small to read. Here it keeps one scale, as in Scratch.
+ * @returns A VerticalFlyout class for the `plugins` option of `Blockly.inject`.
+ */
+function fixedScaleFlyout(Blockly: typeof BlocklyModule): typeof BlocklyModule.VerticalFlyout {
+  return class FixedScaleFlyout extends Blockly.VerticalFlyout {
+    override getFlyoutScale(): number {
+      return START_SCALE;
+    }
+  };
+}
+
+/** The name the school's Blockly theme is registered under. */
+const THEME_NAME = "school";
+
+/** The font of the blocks' text: Inter of the school's Astryx theme (themes/school/schoolTheme.ts), from npm (main.tsx). */
+export const BLOCK_FONT = { family: '"Inter Variable", system-ui, sans-serif', weight: "600", size: 12 };
+
+/**
+ * Waits for the block font (Latin and Cyrillic), at most a few seconds: without it Blockly would
+ * measure the blocks with the fallback font. Never rejects; the blocks then use the fallback.
+ */
+export async function loadBlockFont(): Promise<void> {
+  const font = `${BLOCK_FONT.weight} ${BLOCK_FONT.size}pt ${BLOCK_FONT.family}`;
+  const timeout = new Promise<void>((resolve) => setTimeout(resolve, 3000));
+  await Promise.race([document.fonts.load(font, "Aa Аа Çç").catch(() => {}), timeout]);
+}
+
+/**
+ * The school's Blockly theme (docs/design.md). Its colours are Astryx tokens: Blockly sets them
+ * through CSS, so they follow the light and the dark theme. The cursor and the grid are SVG
+ * attributes, where var() does not work, so they are literals (#0074e2 is --color-info of the
+ * light theme). Defined once per page.
+ */
+function schoolTheme(Blockly: typeof BlocklyModule): BlocklyModule.Theme {
+  if (Blockly.registry.hasItem(Blockly.registry.Type.THEME, THEME_NAME)) {
+    return Blockly.registry.getObject(Blockly.registry.Type.THEME, THEME_NAME) as BlocklyModule.Theme;
+  }
+  return Blockly.Theme.defineTheme(THEME_NAME, {
+    name: THEME_NAME,
+    base: Blockly.Themes.Classic,
+    componentStyles: {
+      workspaceBackgroundColour: "var(--color-background-muted)",
+      toolboxBackgroundColour: "var(--color-background-surface)",
+      toolboxForegroundColour: "var(--color-text-primary)",
+      flyoutBackgroundColour: "var(--color-background-surface)",
+      flyoutForegroundColour: "var(--color-text-primary)",
+      flyoutOpacity: 0.96,
+      scrollbarColour: "var(--color-text-secondary)",
+      scrollbarOpacity: 0.5,
+      insertionMarkerColour: "var(--color-text-primary)",
+      insertionMarkerOpacity: 0.25,
+      cursorColour: "#0074e2",
+    },
+    fontStyle: BLOCK_FONT,
+  });
+}
+
+let toolboxFontRegistered = false;
+
+/** Puts the toolbox's category labels in the school's type; once per page, before the first inject. */
+function registerToolboxFont(Blockly: typeof BlocklyModule): void {
+  if (toolboxFontRegistered) {
+    return;
+  }
+  toolboxFontRegistered = true;
+  // Blockly's toolbox labels in the school's type (its own CSS says 16px sans-serif)
+  Blockly.Css.register(
+    ".blocklyToolboxCategoryLabel { font: 600 var(--font-size-sm) var(--font-family-body); }",
+  );
+}
+
+export interface OpenWorkspace {
+  workspace: BlocklyModule.WorkspaceSvg;
+  /** Stops following the container's size and removes the workspace from the page. */
+  dispose(): void;
+}
+
+/**
+ * Opens the workspace in the container.
+ * @param Blockly Blockly with the McConstructor blocks installed.
+ * @param container Sized by CSS; the workspace follows its size.
+ * @param options.media URL of Blockly's media folder, ending in "/" (BLOCKLY_MEDIA_URL).
+ * @param options.state The workspace to open; a new program when omitted or when it cannot be loaded.
+ */
+export function createWorkspace(
+  Blockly: typeof BlocklyModule,
+  container: HTMLElement,
+  options: { toolbox: Toolbox; media: string; state?: BlocklyJson },
+): OpenWorkspace {
+  const { toolbox, media, state = STARTER } = options;
+  registerToolboxFont(Blockly);
+  registerRenderer(Blockly);
+  const workspace = Blockly.inject(container, {
+    toolbox: toolbox as BlocklyModule.utils.toolbox.ToolboxDefinition,
+    media,
+    renderer: RENDERER_NAME,
+    theme: schoolTheme(Blockly),
+    trashcan: true,
+    zoom: { controls: true, wheel: true, startScale: START_SCALE, minScale: 0.4, maxScale: 2.5 },
+    plugins: { flyoutsVerticalToolbox: fixedScaleFlyout(Blockly) },
+    // a literal: an SVG attribute; grey at 30 % shows on the light and the dark background
+    grid: { spacing: 24, length: 3, colour: "#8080804d", snap: true },
+  });
+  // Blocks lying apart from "when run" do not run: show them greyed out
+  workspace.addChangeListener(Blockly.Events.disableOrphans);
+  try {
+    Blockly.serialization.workspaces.load(state, workspace);
+  } catch {
+    Blockly.serialization.workspaces.load(STARTER, workspace);
+  }
+
+  // The container changes size with the window
+  const observer = new ResizeObserver(() => Blockly.svgResize(workspace));
+  observer.observe(container);
+  return {
+    workspace,
+    dispose() {
+      observer.disconnect();
+      workspace.dispose();
+    },
+  };
+}
 
 /**
  * Replaces the program in the workspace, for example with a saved project's. When the state cannot
