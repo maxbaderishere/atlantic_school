@@ -16,6 +16,7 @@
     <button id="stop" class="block-btn" disabled data-text="stop">Стоп</button>
     <button id="project" type="button" class="block-btn project" disabled data-text="myProjects">Мои проекты</button>
     <button id="save" type="button" class="block-btn" disabled data-text="save">Сохранить</button>
+    <button id="docs" type="button" class="block-btn" disabled aria-expanded="false" data-text="docs">Документация</button>
     <nav class="mode-switch">
       <a href="/blocks">McConstructor</a>
       <a href="/ide" aria-current="page">Python IDE</a>
@@ -24,6 +25,7 @@
     <button id="logout" type="button" data-text="logout">Выйти</button>
   </header>
   <main>
+    <aside id="docs-panel" class="docs-panel" hidden></aside>
     <nav id="tabs"></nav>
     <div id="editor"></div>
   </main>

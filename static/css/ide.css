@@ -19,6 +19,7 @@ html > body {
   background: var(--stone-800);
   color: var(--chalk);
   font: var(--text-md) / 1.4 var(--font-ui);
+  color-scheme: dark; /* dark scrollbars and form controls */
 }
 
 /* Toolbar: the school's name, Run and Stop, projects; the mode and the account on the right */
@@ -150,8 +151,14 @@ html > body {
 
 main {
   display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr);
   min-height: 0;
+}
+
+main > #tabs,
+main > #editor {
+  grid-column: 2;
 }
 
 #tabs {
@@ -270,6 +277,209 @@ main {
 .out-system {
   color: var(--stone-300);
   font-family: var(--font-ui);
+}
+
+/* Documentation: the reference of mc on the left of the editor (ide/docs-panel.js).
+   A submodule is a drop-down, its functions and classes are drop-downs inside it. */
+
+#toolbar #docs[aria-expanded="true"] {
+  --face: var(--lapis);
+  --side: var(--lapis-edge);
+}
+
+.docs-panel {
+  grid-row: 1 / -1;
+  grid-column: 1;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  width: min(380px, 40vw);
+  min-height: 0;
+  border-right: 1px solid var(--stone-600);
+  background: var(--stone-900);
+}
+
+.docs-panel[hidden] {
+  display: none;
+}
+
+.docs-panel header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-3) var(--space-3) var(--space-2) var(--space-4);
+}
+
+.docs-panel h2 {
+  margin: 0;
+  font: 600 var(--text-md) / 1.2 var(--font-display);
+}
+
+.docs-close {
+  padding: 4px 8px;
+  border: 0;
+  border-radius: var(--radius-block);
+  background: transparent;
+  color: var(--stone-300);
+  font: inherit;
+  cursor: pointer;
+}
+
+.docs-close:hover {
+  color: var(--chalk);
+}
+
+.docs-body {
+  overflow-y: auto;
+  padding: 0 var(--space-2) var(--space-4);
+}
+
+.docs-note {
+  margin: var(--space-2);
+  color: var(--stone-300);
+}
+
+.docs-error {
+  color: var(--redstone-light);
+}
+
+.docs-panel summary {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  border-radius: var(--radius-block);
+  cursor: pointer;
+  list-style: none;
+}
+
+.docs-panel summary::-webkit-details-marker {
+  display: none;
+}
+
+/* The arrow of a drop-down: points right when closed, down when open */
+.docs-panel summary::before {
+  content: "";
+  flex: none;
+  width: 0;
+  height: 0;
+  border-block: 4px solid transparent;
+  border-left: 6px solid var(--stone-400);
+  transition: transform 80ms ease-out;
+}
+
+.docs-panel details[open] > summary::before {
+  transform: rotate(90deg);
+}
+
+.docs-panel summary:hover {
+  background: var(--stone-800);
+}
+
+.docs-module {
+  border-bottom: 1px solid var(--stone-700);
+}
+
+.docs-module > summary {
+  padding: var(--space-2);
+}
+
+.docs-module > summary code {
+  font: 700 var(--text-md) var(--font-code);
+}
+
+.docs-module[open] > summary code {
+  color: var(--lapis-light);
+}
+
+.docs-count {
+  margin-left: auto;
+  color: var(--stone-400);
+  font-size: var(--text-sm);
+}
+
+.docs-module > .docs-text {
+  margin: 0 var(--space-2) var(--space-2) 22px;
+  color: var(--stone-300);
+  font-size: var(--text-sm);
+}
+
+.docs-entry {
+  margin-left: 14px;
+}
+
+.docs-entry > summary {
+  padding: 3px var(--space-2);
+}
+
+.docs-entry > summary code {
+  font: var(--text-sm) var(--font-code);
+}
+
+.docs-class > summary code {
+  font-weight: 700;
+}
+
+.docs-entry[open] {
+  margin-bottom: var(--space-3);
+}
+
+.docs-signature {
+  margin: var(--space-1) var(--space-2) 0 22px;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-block);
+  background: var(--stone-950);
+  color: var(--chalk);
+  font: var(--text-sm) / 1.5 var(--font-code);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.docs-entry > .docs-text {
+  margin: var(--space-2) var(--space-2) 0 22px;
+  font-size: 14px;
+}
+
+.docs-params,
+.docs-members {
+  display: grid;
+  gap: var(--space-1) var(--space-2);
+  margin: var(--space-2) var(--space-2) 0 22px;
+  padding: 0;
+  font-size: var(--text-sm);
+}
+
+.docs-params {
+  grid-template-columns: auto 1fr;
+}
+
+.docs-params dd {
+  margin: 0;
+  color: var(--stone-300);
+}
+
+.docs-params code,
+.docs-members code {
+  color: var(--chalk);
+  font-family: var(--font-code);
+  font-weight: 600;
+}
+
+.docs-members {
+  list-style: none;
+}
+
+.docs-members li {
+  display: grid;
+  gap: 2px;
+}
+
+.docs-members span {
+  color: var(--stone-300);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .docs-panel summary::before {
+    transition: none;
+  }
 }
 
 /* Saved projects: the list of projects in a dialog */

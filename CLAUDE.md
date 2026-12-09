@@ -56,7 +56,8 @@ static/                 home.html, blocks.html, ide.html, login.html, css, js/ (
                         locale-switcher, projects-api, project-session, project-panel))
   js/ide/               подсказки Python-IDE: mc-api.js (загрузка манифеста mc с сервера), mc-docs.js (тексты ru/pt-br),
                         completion.js (логика без Monaco), jedi-hints.js (ответы Jedi), lang-client.js (воркер Jedi),
-                        hints.js (провайдеры Monaco, выбор слоя); план — docs/PLAN_ide_hints.md
+                        hints.js (провайдеры Monaco, выбор слоя), reference.js + docs-panel.js (панель «Документация»: справочник mc
+                        по модулям из того же манифеста); план — docs/PLAN_ide_hints.md
   js/constructor/       McConstructor: registry, toolbox, categories, program (генерация + строка → блок), define,
                         generator-helpers, renderer ("mc": значки блока справа), errors (объяснения), error-marker (стрелка), project (шов под сохранение);
                         ученик видит только блоки, Python генерируется при запуске;
@@ -78,7 +79,7 @@ plugin/                 Gradle multi-project, jar-ы в plugin/build/libs; те�
   mcide/                McIde: config/, server/, tasks/, actions/ (каркас; world/{blocks,entities,effects}/, player/),
                         rules/ (правила игры), workspace/, protocol/
   classroom/            Classroom: правила школы в игре (/build, потом урок), depend Core, McIde; план — docs/PLAN_classroom.md
-docs/                   PLAN.md, architecture.md, deploy.md, adding-a-block.md, mc-ide-summaries.md, orchestration.md;
+docs/                   PLAN.md, architecture.md, design.md (дизайн «Слои», токены — static/css/school.css), deploy.md, adding-a-block.md, mc-ide-summaries.md, orchestration.md;
                         audits/ (отчёты аудитора), plans/done/ (готовые планы тем и файлы заданий)
 mc/                     данные сервера в Docker — не трогать, не в git
 server/                 старый локальный Paper — легаси, в работе не используется
