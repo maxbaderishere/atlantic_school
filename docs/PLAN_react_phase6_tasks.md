@@ -592,7 +592,9 @@ A1, A2, A3 и A5 не зависят друг от друга, и их файл�
 - **Проверка:** общая + `cd web && npm test -- tests/features/blocks/BlocksPage.test.tsx --reporter=verbose` + команды `grep` выше
 - **Коммит:** `Add the McConstructor page on /blocks as a lazy route under RequireSession`
 
-### B4. Карточка McConstructor на главной ведёт на новую страницу
+### B4. Карточка McConstructor на главной ведёт на новую страницу ✅
+
+> Отступление (решение оркестратора): у `ClickableCard` нет `as`, поэтому ссылки Astryx идут через `LinkProvider` с адаптером `LinkAdapter` (`shared/app-link.tsx`, в корневом маршруте `App.tsx`): путь приложения — Link роутера, полный URL — `<a>`. Старые страницы сервера до фазы 7 — `serverPage(path)` (карточка Python IDE).
 - **Исполнитель:** sonnet
 - **Зависит от:** B3
 - **Файлы:** `web/src/features/home/HomePage.tsx`, `web/tests/features/home/HomePage.test.tsx`
