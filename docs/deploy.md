@@ -98,6 +98,8 @@ docker compose logs -f caddy                     # первый сертифик
    - IDE: `https://sequel-coherent-celtic.ngrok-free.dev/ide`;
    - Minecraft: `lr-signal.tun.ply.gg`.
 
+Инструкция для тестеров и чек-лист Максима перед сессией — `docs/testers.md`.
+
 ### Проверка после запуска
 
 - Открыть сайт. Бесплатный ngrok сначала показывает страницу-предупреждение: нажать «Visit Site».
