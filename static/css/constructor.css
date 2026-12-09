@@ -42,7 +42,9 @@ body.constructor-page {
   }
 }
 
+/* One column: ide.css gives main a column for the documentation panel, which this page has not */
 main#constructor {
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr);
 }
 
