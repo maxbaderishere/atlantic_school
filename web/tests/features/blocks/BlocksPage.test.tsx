@@ -167,6 +167,15 @@ describe("BlocksPage", { timeout: 20_000 }, () => {
     expect(await screen.findByText("login")).toBeTruthy();
     expect(router.state.location.search).toBe("?next=%2Fblocks");
   });
+
+  it("leaving the page removes the workspace and ends the runner", async () => {
+    const { runner, unmount } = setup();
+    await screen.findByText("События");
+    const before = runner.disposed;
+    unmount();
+    expect(runner.disposed).toBe(before + 1);
+    expect(document.querySelector(".injectionDiv")).toBeNull();
+  });
 });
 
 // Helpers for the next tests of the group.
