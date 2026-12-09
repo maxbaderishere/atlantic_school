@@ -11,7 +11,7 @@
 - **Бэкенд:** Python 3.14, FastAPI, Pydantic v2 + pydantic-settings, PyJWT, redis-py (asyncio), `websockets`; зависимости через `uv`.
 - **Плагин McIde:** Java 21, Paper API 1.21.4, Java-WebSocket (перепакован через shadow), Gradle; тесты на JUnit 5 + MockBukkit 4.45.x (последняя линия на paper-api 1.21.4, не обновлять выше без обновления сервера).
 - **IDE:** без сборки, ES-модули в `static/js/`; Pyodide, Monaco и Blockly 13 с jsDelivr. Тесты фронтенда — `node --test` (Node 22+), Blockly из npm той же версии (`package.json` ↔ `BLOCKLY_VERSION` в `static/js/config.js`).
-- **Новый фронт** (`web/`, переезд по `docs/PLAN_react_migration.md`): Vite 8 + React 19 + TypeScript 5.9 strict, react-router 8, Vitest 5 + Testing Library, ESLint + Prettier. Типы API — `openapi-typescript` из `web/src/api/openapi.json`. Сборку `web/dist` FastAPI отдаёт по `/next/*` (`app/routers/web_router.py`), пока старые страницы не заменены.
+- **Новый фронт** (`web/`, переезд по `docs/PLAN_react_migration.md`): Vite 8 + React 19 + TypeScript 5.9 strict, react-router 8, Vitest 5 + Testing Library, ESLint + Prettier. Типы API — `openapi-typescript` из `web/src/api/openapi.json`. Сборку `web/dist` FastAPI отдаёт по `/next/*` (`app/routers/web_router.py`), пока старые страницы не заменены. Интерфейс — Astryx (`@astryxdesign/core`) с темой `school` на основе `neutral`, шрифт Inter Variable из npm.
 - **McConstructor** (`/blocks`): блочный язык на Blockly. Блоки → Python → тот же воркер и пакет `atlantic_school` (в коде ученика — `mc`), бэкенд о блоках не знает.
 - **Инфраструктура:** `docker-compose.yml`: `mc` (`itzg/minecraft-server`, Paper 1.21.4, offline-mode, LuckPerms, FastAsyncWorldEdit), `api`, `redis`, `db`;
   `caddy` (профиль `proxy`, `Caddyfile`) — HTTPS на сервере, без него нет `SharedArrayBuffer`; развёртывание — `docs/deploy.md`.
@@ -67,8 +67,12 @@ static/                 home.html, blocks.html, ide.html, login.html, css, js/ (
 tests/                  pytest: ручка, токены, лимитер, McClient, CLI, страницы
 tests/js/               node --test: примеры блоков, снапшоты программ, контрактный тест реестра, run.test.js
                         (блоки → Python → настоящий pylib/atlantic_school с подменённым сервером), ошибки, проекты, тексты
-web/                    React-фронт: src/api (openapi.json, schema.ts — генерируются, types.ts, client.ts), src/features,
+web/                    React-фронт: src/api (openapi.json, schema.ts — генерируются, types.ts, client.ts),
                         src/core — ядро без React, пары static/js (протокол, воркеры, runner, auth, shared, ide, constructor);
+                        src/shared — i18n.tsx (LocaleProvider, useText: язык без перезагрузки), app-link.tsx (ссылки Astryx через роутер);
+                        src/components — RunButton, PythonStatus, Console, ProjectPanel, ProjectsDialog, AccountMenu, LocaleSwitcher;
+                        src/features — auth (SessionProvider, RequireSession, LoginPage), home, shell (EditorShell,
+                        run-session.ts — запуск без React), status; src/themes/school — тема Astryx (schoolTheme.ts, остальное генерирует CLI);
                         tests (Vitest), tests/core — пары tests/js;
                         scripts/vitest.mjs — запуск vitest (Windows: регистр буквы диска)
 plugin/                 Gradle multi-project, jar-ы в plugin/build/libs; тесты каждой части в <часть>/src/test:

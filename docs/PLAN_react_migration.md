@@ -146,10 +146,15 @@ web/
 5. Подсказки IDE: `completion`, `diagnostics`, `jedi-hints`, `lang-client`, `mc-api` (загрузка манифеста с сервера), `mc-docs`. Типы манифеста (`McApi`) описать в TS вручную: это формат `app/assets/mc_api.py`, а не список функций.
 6. Тесты `tests/js/**` → Vitest. Снапшоты программ совпадают со старыми без обновления; `run.test.js` (блоки → Python → настоящий `pylib/mc`) работает как раньше.
 
-## Фаза 4. Каркас интерфейса ⬜
+## Фаза 4. Каркас интерфейса ✅
+
+**Итог (2026-12-09).** Интерфейс на Astryx 0.7.21: тема `school` на основе `neutral` со шрифтом Inter Variable с кириллицей (`@fontsource-variable/inter`, из npm, а не с CDN из-за COEP). `LocaleProvider`/`useText` меняет язык без перезагрузки, выбор языка запоминается. Сессия — `SessionProvider`/`RequireSession`: если проверка входа не прошла, показывается понятная ошибка и кнопка «Попробовать ещё раз». `LoginPage` с регистрацией (ru, pt-br) и `?next=`. `HomePage`. `EditorShell` с компонентами `RunButton`, `PythonStatus`, `Console`, `ProjectPanel`, `ProjectsDialog`, `AccountMenu`, `LocaleSwitcher`; логика запуска без React — `features/shell/run-session.ts`. На тестах web: 963 теста. Проверено в headless Chrome на отдельном API: изоляция, Inter, смена языка и темы, вход и регистрация, «Стоп» на `while True` и `mc.wait`, Ctrl+S и автосохранение, конфликт 409, узкое окно, недоступный API. Аудиты — `docs/audits/react-phase4-{A,B,CD,E,final}.md`, задания — `docs/plans/done/PLAN_react_phase4_tasks.md`.
+
+Перенесено в фазу 5: сборка — один чанк больше 500 kB, нужны ленивые маршруты (`React.lazy`) для редакторов. Отдельные тесты иногда упираются в таймаут под нагрузкой и проходят при повторе: если станет мешать, поднять `testTimeout` для тяжёлых файлов. Красный цвет ошибок консоли уже берётся из токена темы (`--color-error`), отдельная настройка не нужна.
+
 
 1. i18n: `LocaleProvider`, `useText()`; язык меняется **без перезагрузки страницы**, тексты переключаются сразу, работа не теряется (решение Максима 2026-12-09; старый фронт перезагружал страницу).
-   Интерфейс — на дизайн-системе Astryx (`@astryxdesign/core`, тема на основе `neutral` со шрифтом Inter с кириллицей), а не перенос `school.css` (решение Максима 2026-12-09). Задания — `docs/PLAN_react_phase4_tasks.md`.
+   Интерфейс — на дизайн-системе Astryx (`@astryxdesign/core`, тема на основе `neutral` со шрифтом Inter с кириллицей), а не перенос `school.css` (решение Максима 2026-12-09). Задания — `docs/plans/done/PLAN_react_phase4_tasks.md`.
 2. Сессия: `SessionProvider` (refresh при загрузке), `RequireSession` → редирект на `/login`; `LoginPage` с вкладкой регистрации (`/login#register`), `nextPage()`.
 3. `HomePage`.
 4. `EditorShell` + компоненты: Toolbar, RunStopButtons (Run активна, когда готовы Python и редактор и ничего не запущено; Stop ждёт конца программы), Console, PythonStatus, ProjectPanel, LocaleSwitcher.
