@@ -6,6 +6,23 @@ import { RENDERER_NAME, registerRenderer } from "./renderer.js";
 /** A new program: one "when run", for the student to stack blocks under. */
 export const STARTER = { blocks: { languageVersion: 0, blocks: [{ type: "mc_when_run", x: 40, y: 40 }] } };
 
+/** The workspace's scale when it opens; the toolbox's blocks always have it. */
+const START_SCALE = 0.9;
+
+/**
+ * Blockly's flyout zooms with the workspace: zoomed in, its blocks cover the workspace,
+ * zoomed out, they are too small to read. Here it keeps one scale, as in Scratch.
+ * @param {any} Blockly
+ * @returns {any} A VerticalFlyout class for the `plugins` option of `Blockly.inject`.
+ */
+function fixedScaleFlyout(Blockly) {
+  return class FixedScaleFlyout extends Blockly.VerticalFlyout {
+    getFlyoutScale() {
+      return START_SCALE;
+    }
+  };
+}
+
 /** The name the school's Blockly theme is registered under. */
 const THEME_NAME = "school";
 
@@ -71,7 +88,8 @@ export function createWorkspace(Blockly, container, { toolbox, state = STARTER }
     renderer: RENDERER_NAME,
     theme: schoolTheme(Blockly),
     trashcan: true,
-    zoom: { controls: true, wheel: true, startScale: 0.9 },
+    zoom: { controls: true, wheel: true, startScale: START_SCALE, minScale: 0.4, maxScale: 2.5 },
+    plugins: { flyoutsVerticalToolbox: fixedScaleFlyout(Blockly) },
     grid: { spacing: 24, length: 3, colour: "#c3d2dd", snap: true },
   });
   // Blocks lying apart from "when run" do not run: show them greyed out
