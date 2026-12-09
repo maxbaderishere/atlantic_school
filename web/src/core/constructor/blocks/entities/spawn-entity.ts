@@ -4,7 +4,7 @@ import { defineBlock, shadowNumber } from "../../define.ts";
 import { shadowEntity } from "./entity.ts";
 
 /** Variable the block creates, by language; the student may pick another variable. */
-const DEFAULT_VARIABLE = { ru: "существо", "pt-br": "criatura" };
+export const DEFAULT_VARIABLE = { ru: "существо", "pt-br": "criatura" };
 
 export default defineBlock({
   type: "mc_spawn_entity",

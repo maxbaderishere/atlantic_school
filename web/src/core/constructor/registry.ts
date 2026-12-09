@@ -44,11 +44,12 @@ export interface BlocklyKit {
 }
 
 /**
- * Defines every block in Blockly, in one language, and tunes the Python generator.
- * Blockly's own texts for the language must already be loaded. Call once per page.
+ * Defines every block in Blockly again, in another language: texts, dropdowns of the language,
+ * tooltips. Generators are left as they are. Blockly's own texts for the language must be set
+ * first (Blockly.setLocale): some blocks' messages replace Blockly's. Blocks created after it
+ * have the new texts; blocks already in a workspace keep theirs until they are loaded again.
  */
-export function installBlocks({ Blockly, generator, Order }: BlocklyKit, locale: Locale): void {
-  const helpers = createHelpers(generator, Order);
+export function localizeBlocks({ Blockly }: BlocklyKit, locale: Locale): void {
   const colours = new Map(CATEGORIES.map((category) => [category.id, category.colour]));
 
   for (const block of BLOCKS) {
@@ -56,6 +57,8 @@ export function installBlocks({ Blockly, generator, Order }: BlocklyKit, locale:
     const definition =
       typeof block.definition === "function" ? block.definition({ locale }) : block.definition;
     if (definition) {
+      // Without this Blockly warns that the definition overwrites the previous one.
+      delete (Blockly.Blocks as Record<string, unknown>)[block.type];
       Blockly.common.defineBlocksWithJsonArray([
         {
           colour: colours.get(block.category),
@@ -67,6 +70,29 @@ export function installBlocks({ Blockly, generator, Order }: BlocklyKit, locale:
     } else if (block.builtin) {
       recolourBuiltin(Blockly, block.type, colours.get(block.category));
     }
+  }
+}
+
+/** Generators already tuned by installBlocks. */
+const tuned = new WeakSet<PythonGenerator>();
+
+/**
+ * Defines every block in Blockly, in one language, and tunes the Python generator.
+ * Blockly's own texts for the language must already be loaded. A second call only changes
+ * the language (localizeBlocks): the generators are tuned once.
+ */
+export function installBlocks(kit: BlocklyKit, locale: Locale): void {
+  localizeBlocks(kit, locale);
+  const { Blockly, generator, Order } = kit;
+  if (tuned.has(generator)) {
+    return;
+  }
+  tuned.add(generator);
+  const helpers = createHelpers(generator, Order);
+
+  for (const block of BLOCKS) {
+    const definition =
+      typeof block.definition === "function" ? block.definition({ locale }) : block.definition;
     const blockGenerator = block.generator;
     if (blockGenerator) {
       const builtin = generator.forBlock[block.type];
