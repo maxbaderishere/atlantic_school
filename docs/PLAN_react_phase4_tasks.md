@@ -862,6 +862,55 @@ D1, D3 и D5 не зависят друг от друга, и их файлы н
 
 ---
 
+## Исправления после аудита C и D
+
+Находки из `docs/audits/react-phase4-CD.md` (C/D: 1–5, 7, 8) и повторного аудита BF1 в `docs/audits/react-phase4-B.md` (nit 1–2). Файлы заданий не пересекаются. Принятые отличия, без заданий: D7 обновляет `textRef` в эффекте, а не при отрисовке (lint React 19 запрещает запись в ref при отрисовке) — находка 6. Таймауты тестов под нагрузкой (находка 9 и nit 6 аудита B) — решить в F1. Цвета ошибок консоли через тему — F2. Группу E запускать после этих заданий: они меняют те же файлы тестов.
+
+### CDF1. `EditorShell`: подписи диктора из `ui-text`, без подавления lint
+- **Исполнитель:** sonnet
+- **Зависит от:** —
+- **Файлы:** `web/src/core/shared/ui-text.ts`, `web/src/features/shell/EditorShell.tsx`, `web/tests/features/shell/EditorShell.test.tsx`
+- **Сделать:**
+  1. В `ui-text.ts` ключи `consoleLabel` (ru `Консоль`, pt-br `Console`) и `resizeConsole` (ru `Изменить высоту консоли`, pt-br `Ajustar a altura do console`), в обоих языках, рядом с ключами консоли.
+  2. `EditorShell.tsx:177`, `:181`: `ResizeHandle label={text.resizeConsole}`, `Console label={text.consoleLabel}` вместо литералов `"Console"`/`"Python"`.
+  3. Эффект запуска (около `:134`): убрать `eslint-disable react-hooks/exhaustive-deps`, вынести то, что эффект читает из пропсов, в `useEffectEvent` (React 19.3), зависимости — по правилам lint. Поведение не меняется: сессия запуска создаётся один раз на монтирование (StrictMode — как сейчас, тесты D7 зелёные без правок ожиданий).
+  4. Тест `"the console has a name in the student's language"`: `getByRole("region", { name: "Консоль" })` (или та роль, которую даёт `Console`; в отчёт), после смены языка на pt-br — `Console`.
+- **Готово, когда:** литералов `"Console"`/`"Python"` в `EditorShell.tsx` нет, `eslint-disable` нет; общая проверка зелёная.
+- **Проверка:** общая + `cd web && npm test -- tests/features/shell --reporter=verbose`
+- **Коммит:** `Name the console in the student's language and drop the lint override in EditorShell`
+
+### CDF2. «Мои проекты»: ошибки для диктора, «нет проектов» только после ответа, фокус на имени
+- **Исполнитель:** sonnet
+- **Зависит от:** —
+- **Файлы:** `web/src/components/ProjectsDialog.tsx`, `web/tests/components/ProjectsDialog.test.tsx`
+- **Сделать:** как в старом `static/js/shared/project-panel.js`.
+  1. Оба `Banner` ошибок (`:178`, `:183`) получают `role="alert"` (Banner его принимает: `Banner.js:37`). Тест: ошибка загрузки → `getByRole("alert")` с её текстом.
+  2. Список — `ProjectSummary[] | null`: `null`, пока не пришёл ответ или если загрузка упала. «Пока нет сохранённых проектов.» — только при успешном пустом ответе. Тест `"a failed load does not say there are no projects"`.
+  3. При каждом запросе имени (`askName`) поле имени получает фокус и выделяет текст (`focus()` + `select()`, как `project-panel.js:163-164`). Через `ref` поля Astryx, если он его отдаёт (`npx astryx component TextInput`), иначе — в отчёт и пропустить. Тест: после открытия запроса имени `document.activeElement` — поле имени.
+- **Готово, когда:** три новых теста проходят, старые не ослаблены; общая проверка зелёная.
+- **Проверка:** общая + `cd web && npm test -- tests/components/ProjectsDialog.test.tsx --reporter=verbose`
+- **Коммит:** `Announce project dialog errors, say "no projects" only after an answer and focus the name`
+
+### CDF3. Консоль: `ref` и `onScroll` у `ScrollableArea`, `style` напрямую
+- **Исполнитель:** sonnet
+- **Зависит от:** —
+- **Файлы:** `web/src/components/Console.tsx`, `web/tests/components/Console.test.tsx`
+- **Сделать:** `ScrollableArea` отдаёт `ref` на viewport и принимает `onScroll` (`ScrollableArea.d.ts:55-56`). Взять их вместо поиска прокручиваемого родителя через `getComputedStyle`, неверный комментарий `:12-19` переписать. `<pre>` оставить (у `Text` нет `pre-wrap`). `style` у `Text` передавать напрямую, без spread (`:63-65`, он есть в `BaseProps`). Поведение не меняется: тесты D1 зелёные без правок ожиданий.
+- **Готово, когда:** `getComputedStyle` и spread `{...{ style }}` в `Console.tsx` нет; общая проверка зелёная.
+- **Проверка:** общая + `cd web && npm test -- tests/components/Console.test.tsx tests/components/console-log.test.ts --reporter=verbose`
+- **Коммит:** `Scroll the console through ScrollableArea's own ref and onScroll`
+
+### CDF4. Вход: ошибка сбрасывается при смене языка, `role` у самого `Banner`
+- **Исполнитель:** sonnet
+- **Зависит от:** —
+- **Файлы:** `web/src/features/auth/LoginPage.tsx`, `web/tests/features/auth/LoginPage.test.tsx`
+- **Сделать:**
+  1. Ошибку на другом языке не прятать, а сбрасывать: после ru → pt-br → ru старая ошибка сейчас возвращается. Сбрасывать ошибки обеих форм при смене `text` (без `setState` в эффекте, если lint против: например, хранить ошибку вместе с `text`, для которого она создана, и сравнивать по ссылке плюс обнулять при следующем действии — выбрать простое, в отчёт). Тест: ошибка → pt-br → ru → ошибки нет.
+  2. `<Banner role="alert" …>` без обёртки `<VStack role="alert">` (`:242-246`). Тест на `alert` не меняется.
+- **Готово, когда:** новый тест проходит; общая проверка зелёная.
+- **Проверка:** общая + `cd web && npm test -- tests/features/auth --reporter=verbose`
+- **Коммит:** `Drop the login error when the language changes and put the alert role on the banner`
+
 ## Группа E. Сценарии RTL для каркаса
 
 Детализировано на коммите `1b78546`. Все сценарии проверены пробными тестами на этом коммите: проходят на текущем коде, предупреждений нет. Код `web/src/` в группе не меняется. Только тесты в трёх файлах D: `web/tests/features/shell/EditorShell.test.tsx`, `web/tests/components/ProjectPanel.test.tsx`, `web/tests/components/ProjectsDialog.test.tsx`. Подделки `fake-runner.ts` и `fake-projects.ts` не меняются.
