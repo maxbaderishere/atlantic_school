@@ -488,7 +488,7 @@ A1, A2, A3 и A5 не зависят друг от друга, и их файл�
 - **Проверка:** общая + `cd web && npm test -- tests/features/blocks/blocks-editor.test.ts --reporter=verbose`
 - **Коммит:** `Port the McConstructor page logic to features/blocks without React`
 
-### B2. Смена языка без перезагрузки: `BlocksEditor.setLocale`
+### B2. Смена языка без перезагрузки: `BlocksEditor.setLocale` ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** B1
 - **Файлы:** `web/src/features/blocks/blocks-editor.ts`, `web/tests/features/blocks/blocks-editor.test.ts`
