@@ -288,7 +288,7 @@ A1, A2, A3, A4 и A7 не зависят друг от друга, и их фа�
 
 ## Группа B. Язык и вход
 
-### B1. `LocaleProvider`: язык меняется без перезагрузки
+### B1. `LocaleProvider`: язык меняется без перезагрузки ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** A4
 - **Файлы:** `web/src/shared/i18n.tsx` (новый), `web/src/App.tsx`, `web/tests/shared/i18n.test.tsx` (новый)
@@ -319,7 +319,7 @@ A1, A2, A3, A4 и A7 не зависят друг от друга, и их фа�
 - **Проверка:** общая + `cd web && npm test -- tests/shared/i18n.test.tsx --reporter=verbose`
 - **Коммит:** `Add the locale provider: texts switch at once, without a reload`
 
-### B2. `LocaleSwitcher`
+### B2. `LocaleSwitcher` ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** B1
 - **Файлы:** `web/src/components/LocaleSwitcher.tsx` (новый), `web/tests/components/LocaleSwitcher.test.tsx` (новый)
@@ -330,7 +330,7 @@ A1, A2, A3, A4 и A7 не зависят друг от друга, и их фа�
 - **Проверка:** общая + `cd web && npm test -- tests/components/LocaleSwitcher.test.tsx --reporter=verbose`
 - **Коммит:** `Add the language switcher`
 
-### B3. Сессия: `SessionProvider`, `RequireSession`, понятная ошибка; обвязка тестов маршрутов
+### B3. Сессия: `SessionProvider`, `RequireSession`, понятная ошибка; обвязка тестов маршрутов ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** B1, A7
 - **Файлы:** `web/src/core/shared/ui-text.ts`, `web/src/features/auth/session.tsx` (новый), `web/tests/render.tsx` (новый), `web/tests/features/auth/session.test.tsx` (новый), `docs/bugs-found.md`
@@ -401,7 +401,7 @@ A1, A2, A3, A4 и A7 не зависят друг от друга, и их фа�
 - **Проверка:** общая + `cd web && npm test -- tests/features/auth/session.test.tsx --reporter=verbose`
 - **Коммит:** `Add the session provider and RequireSession, with a clear error when the check fails`
 
-### B4. `LoginPage` на Astryx: вход и регистрация, два языка
+### B4. `LoginPage` на Astryx: вход и регистрация, два языка ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** B2, B3, A3
 - **Файлы:** `web/src/features/auth/LoginPage.tsx` (новый), `web/src/shared/app-link.tsx` (новый), `web/src/routes.tsx`, `web/tests/features/auth/LoginPage.test.tsx` (новый)
@@ -457,7 +457,7 @@ A1, A2, A3, A4 и A7 не зависят друг от друга, и их фа�
 - **Проверка:** общая + `cd web && npm test -- tests/features/auth/LoginPage.test.tsx --reporter=verbose`
 - **Коммит:** `Add the login page on Astryx: sign in, registration with the invite code, two languages`
 
-### B5. Тест: код приглашения не подошёл
+### B5. Тест: код приглашения не подошёл ✅
 - **Исполнитель:** haiku
 - **Зависит от:** B4
 - **Файлы:** `web/tests/features/auth/LoginPage.test.tsx`
@@ -478,7 +478,7 @@ A1, A2, A3, A4 и A7 не зависят друг от друга, и их фа�
 - **Проверка:** общая + команда запуска выше.
 - **Коммит:** `Test the login page with an invite code that does not fit`
 
-### B6. Тест: пустой код приглашения не отправляется
+### B6. Тест: пустой код приглашения не отправляется ✅
 - **Исполнитель:** haiku
 - **Зависит от:** B5 (тот же файл)
 - **Файлы:** `web/tests/features/auth/LoginPage.test.tsx`
