@@ -146,6 +146,21 @@ describe("BlocksPage", { timeout: 20_000 }, () => {
     );
     expect(api.calls).toContainEqual(["get", 1]);
   });
+
+  it("Ctrl+Enter runs the program of the blocks", async () => {
+    const { runner } = setup({
+      projects: [{ id: 1, name: "Чат", data: messageProject("hi") }],
+      remembered: 1,
+    });
+    await screen.findByRole("button", { name: /Чат/ });
+    act(() => runner.ready());
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Старт" })).not.toHaveAttribute("aria-disabled"),
+    );
+    fireEvent.keyDown(document, { key: "Enter", ctrlKey: true });
+    expect(runner.runs.length).toBe(1);
+    expect(runner.runs[0]!.files["main.py"]).toContain('message("hi")');
+  });
 });
 
 // Helpers for the next tests of the group.
