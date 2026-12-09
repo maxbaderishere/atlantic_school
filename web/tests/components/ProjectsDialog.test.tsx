@@ -78,4 +78,31 @@ describe("ProjectsDialog", () => {
     expect(confirm).toHaveBeenCalledWith("Удалить проект «Дом»? Вернуть его не получится.");
     expect(api.calls.some(([kind]) => kind === "remove")).toBe(false);
   });
+
+  it("a load error is announced as an alert", async () => {
+    const { ref, api } = await setup();
+    api.list = vi.fn(async () => {
+      throw new Error("boom");
+    });
+    await act(async () => ref.current!.showList());
+    const alert = await screen.findByRole("alert");
+    expect(alert.textContent?.length).toBeGreaterThan(0);
+  });
+
+  it("a failed load does not say there are no projects", async () => {
+    const { ref, api } = await setup();
+    api.list = vi.fn(async () => {
+      throw new Error("boom");
+    });
+    await act(async () => ref.current!.showList());
+    await screen.findByRole("alert");
+    expect(screen.queryByText("Пока нет сохранённых проектов.")).toBeNull();
+  });
+
+  it("asking for a name focuses the field", async () => {
+    const { ref } = await setup();
+    await act(async () => ref.current!.askCreateName());
+    const field = await screen.findByLabelText("Название");
+    expect(document.activeElement).toBe(field);
+  });
 });

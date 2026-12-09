@@ -10,7 +10,7 @@ import { Text } from "@astryxdesign/core/Text";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { VStack } from "@astryxdesign/core/VStack";
 import { HStack } from "@astryxdesign/core/HStack";
-import { useCallback, useImperativeHandle, useState } from "react";
+import { useCallback, useEffect, useImperativeHandle, useRef, useState } from "react";
 import type { FormEvent, JSX, Ref } from "react";
 
 import type { ProjectSession } from "../core/shared/project-session.ts";
@@ -43,7 +43,17 @@ export function ProjectsDialog({ session, ref }: ProjectsDialogProps): JSX.Eleme
   const [name, setName] = useState("");
   const [nameError, setNameError] = useState("");
   const [listError, setListError] = useState("");
-  const [projects, setProjects] = useState<ProjectSummary[]>([]);
+  const [projects, setProjects] = useState<ProjectSummary[] | null>(null);
+  const nameInput = useRef<HTMLInputElement>(null);
+  // Bumped on every request for a name: the field takes focus and selects its text, as the old panel did.
+  const [nameAsked, setNameAsked] = useState(0);
+
+  useEffect(() => {
+    if (nameAsked > 0) {
+      nameInput.current?.focus();
+      nameInput.current?.select();
+    }
+  }, [nameAsked]);
 
   const formatDate = (iso: string): string => {
     const date = new Date(iso);
@@ -70,7 +80,7 @@ export function ProjectsDialog({ session, ref }: ProjectsDialogProps): JSX.Eleme
 
   /** Fills the list of projects from the server. */
   const refreshList = useCallback(async (): Promise<void> => {
-    setProjects([]);
+    setProjects(null);
     setListError("");
     try {
       setProjects(await session.list());
@@ -92,6 +102,7 @@ export function ProjectsDialog({ session, ref }: ProjectsDialogProps): JSX.Eleme
     setNaming(what);
     setName(initial);
     setNameError("");
+    setNameAsked((count) => count + 1);
     if (!open) {
       setOpen(true);
       void refreshList();
@@ -163,7 +174,7 @@ export function ProjectsDialog({ session, ref }: ProjectsDialogProps): JSX.Eleme
                 label={text.projectName}
                 placeholder={text.projectName}
                 autoComplete="off"
-                hasAutoFocus
+                ref={nameInput}
                 value={name}
                 onChange={(value) => setName(value.slice(0, 64))}
               />
@@ -175,13 +186,13 @@ export function ProjectsDialog({ session, ref }: ProjectsDialogProps): JSX.Eleme
                 />
                 <Button label={text.cancel} onClick={hideName} />
               </HStack>
-              {nameError ? <Banner status="error" title={nameError} /> : null}
+              {nameError ? <Banner role="alert" status="error" title={nameError} /> : null}
             </VStack>
           </form>
         ) : null}
         <Button variant="primary" label={text.newProject} onClick={() => void startNew()} />
-        {listError ? <Banner status="error" title={listError} /> : null}
-        {projects.length === 0 ? (
+        {listError ? <Banner role="alert" status="error" title={listError} /> : null}
+        {projects === null ? null : projects.length === 0 ? (
           <Text>{text.noProjects}</Text>
         ) : (
           <List>
