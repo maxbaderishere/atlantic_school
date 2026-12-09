@@ -172,4 +172,16 @@ describe("EditorShell", () => {
     expect(within(screen.getByRole("log")).getByText(/Python: ValueError: x/)).toBeTruthy();
     expect(within(screen.getByRole("log")).queryByText(/Traceback/)).toBeNull();
   });
+
+  it("an editor that fails to load turns the dot red and says why", async () => {
+    setup({
+      hasPythonStatus: true,
+      page: { load: () => Promise.reject(new Error("no monaco")) },
+    });
+    expect(await screen.findByLabelText("Редактор не загрузился: no monaco")).toBeTruthy();
+    await waitFor(() =>
+      expect(within(screen.getByRole("log")).getByText(/Редактор не загрузился: no monaco/)).toBeTruthy(),
+    );
+    expect(screen.getByRole("button", { name: "Старт" })).toHaveAttribute("aria-disabled", "true");
+  });
 });
