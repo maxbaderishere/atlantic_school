@@ -167,6 +167,57 @@ describe("createBlocksEditor", { timeout: 20_000 }, () => {
     expect(e.getWorkspace()).toBeNull();
   });
 
+  it("setLocale switches the toolbox and the blocks and keeps the program", async () => {
+    const { editor: e, container: c } = await opened();
+    e.project.open(messageProject("hi"));
+    const files = e.getFiles();
+    e.setLocale("pt-br");
+    expect(within(c).getByText("Eventos")).toBeTruthy();
+    expect(blockTexts(e).some((t) => t.includes("escrever no chat"))).toBe(true);
+    expect(e.getFiles()).toEqual(files);
+  });
+
+  it("the project stays the same after setLocale", async () => {
+    const { editor: e } = await opened();
+    e.project.open(messageProject("hi"));
+    const before = JSON.stringify(e.project.save());
+    e.setLocale("pt-br");
+    expect(JSON.stringify(e.project.save())).toBe(before);
+  });
+
+  it("setLocale before load opens the editor in the new language", async () => {
+    const element = makeContainer();
+    editor = createBlocksEditor({ locale: "ru", loadFont: async () => {} });
+    editor.setContainer(element);
+    editor.setLocale("pt-br");
+    await editor.load({ onRun: vi.fn() });
+    expect(within(element).getByText("Eventos")).toBeTruthy();
+  });
+
+  it("after setLocale the mark is gone and errors are explained in the new language", async () => {
+    const { editor: e } = await opened();
+    e.project.open(messageProject("hi"));
+    const line = lineOfMessage(e);
+    e.explainError!("Traceback", failure(line));
+    expect(warningOf(e, "mc_message")).not.toBeNull();
+    e.setLocale("pt-br");
+    expect(warningOf(e, "mc_message")).toBeNull();
+    e.getFiles();
+    expect(e.explainError!("Traceback", failure(line))?.message).toBe(
+      "Aqui (texto ou número) precisa de um número, mas veio outra coisa. Talvez a variável tenha um texto.",
+    );
+    expect(warningOf(e, "mc_message")!.startsWith("Erro\n")).toBe(true);
+  });
+
+  it("setLocale does not warn", async () => {
+    const { editor: e } = await opened();
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    e.setLocale("pt-br");
+    e.setLocale("ru");
+    expect(warn).not.toHaveBeenCalled();
+    warn.mockRestore();
+  });
+
   it("a dispose while the font loads leaves one workspace", async () => {
     const element = makeContainer();
     let release: () => void = () => {};

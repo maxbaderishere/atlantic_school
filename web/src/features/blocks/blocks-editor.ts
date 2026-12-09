@@ -54,7 +54,10 @@ export interface BlocksEditor extends EditorPage {
   dispose(): void;
   /** The element Blockly fills: the page's callback ref. */
   setContainer(element: HTMLElement | null): void;
-  /** The language of the blocks (B2: switches the open workspace too). */
+  /**
+   * The language of the blocks. Before load it is the language load opens in; after, the toolbox and
+   * the blocks switch in place and the program stays. Clears the error mark.
+   */
   setLocale(locale: Locale): void;
   /** The open workspace; null before load and after dispose. */
   getWorkspace(): BlocklyModule.WorkspaceSvg | null;
@@ -174,7 +177,22 @@ export function createBlocksEditor(options: BlocksEditorOptions): BlocksEditor {
     },
 
     setLocale(next) {
+      if (next === locale) {
+        return;
+      }
       locale = next;
+      if (!opened || !marker) {
+        return; // not open yet: load() opens it in the new language
+      }
+      // Blockly takes the texts of a block when it is created, so the open blocks are made anew:
+      // the messages and the block definitions first, then the toolbox, then the blocks from
+      // their saved state (the ids stay, so lastRun still finds the blocks).
+      const { workspace } = opened;
+      applyLocale(kit, next);
+      workspace.updateToolbox(buildToolbox(BLOCKS, next));
+      marker.clear();
+      marker = createErrorMarker(kit.Blockly, workspace, uiText(next).errorTitle);
+      replaceWorkspace(kit.Blockly, workspace, kit.Blockly.serialization.workspaces.save(workspace));
     },
 
     getWorkspace: () => opened?.workspace ?? null,
