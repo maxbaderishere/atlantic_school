@@ -107,7 +107,11 @@ export function isRunning(): boolean {
 
 /** Ends the worker and forgets the page's callbacks; start() may be called again after it. */
 export function dispose(): void {
-  worker?.terminate();
+  if (worker) {
+    worker.onmessage = null;
+    worker.onerror = null;
+    worker.terminate();
+  }
   worker = null;
   callbacks = {};
   interruptBytes = null;

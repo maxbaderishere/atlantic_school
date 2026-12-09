@@ -62,11 +62,16 @@ describe("runner.dispose", () => {
   it("callbacks of the old page are not called after dispose", () => {
     stubBrowser();
     const onReady = vi.fn();
+    const newOnReady = vi.fn();
     start({ onReady });
     const old = workerAt(0);
     dispose();
-    start({});
-    old.onmessage!({ data: { type: FromWorker.READY } });
+    start({ onReady: newOnReady });
+    // The old worker is unhooked: nothing it sends can reach the new page's callbacks
+    expect(old.onmessage).toBeNull();
+    expect(old.onerror).toBeNull();
     expect(onReady).not.toHaveBeenCalled();
+    expect(newOnReady).not.toHaveBeenCalled();
+    expect(run({ "main.py": "" })).toBe(false);
   });
 });
