@@ -1,5 +1,5 @@
 import { Theme } from "@astryxdesign/core/theme";
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { createRef } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
@@ -121,5 +121,16 @@ describe("ProjectsDialog", () => {
     expect(api.projects.get(1)!.name).toBe("Дворец");
     expect(ref.current!.isOpen()).toBe(true);
     expect(screen.queryByLabelText("Название")).toBeNull();
+  });
+
+  it("deleting after yes removes the project from the list", async () => {
+    const { ref, api } = await setup();
+    await act(async () => ref.current!.showList());
+    await screen.findByText("Дом");
+    vi.spyOn(window, "confirm").mockReturnValue(true);
+    await act(async () => fireEvent.click(screen.getAllByRole("button", { name: "Удалить" })[0]!));
+    await waitFor(() => expect(screen.queryByText("Дом")).toBeNull());
+    expect(api.calls).toContainEqual(["remove", 1]);
+    expect(screen.getByText("Башня")).toBeTruthy();
   });
 });
