@@ -145,3 +145,17 @@ def test_line_numbers_match_the_editor(hints: Hints) -> None:
     # The hidden "import atlantic_school as mc" line must not shift what the student sees
     source = "a = 1\nb = 'x'\nb."
     assert "upper" in [item["name"] for item in hints.complete(source, "main.py", 3, 3)]
+
+
+def test_a_name_jedi_cannot_infer_does_not_break_the_menu(hints: Hints, monkeypatch: pytest.MonkeyPatch) -> None:
+    # In Pyodide, Completion.type of some imports raises inside Jedi (CompiledValue has no py__path__).
+    original = jedi.api.classes.Completion.type
+
+    def broken(self: jedi.api.classes.Completion) -> str:
+        if self.name == "build":
+            raise AttributeError("'CompiledValue' object has no attribute 'py__path__'")
+        return original.fget(self)
+
+    monkeypatch.setattr(jedi.api.classes.Completion, "type", property(broken))
+    items = hints.complete("import house\nhouse.", "main.py", 2, 7)
+    assert {item["name"]: item["type"] for item in items} == {"build": "unknown", "ROOF": "statement"}

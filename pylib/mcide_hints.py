@@ -93,10 +93,10 @@ class Hints:
         for completion in script.complete(line + PRELUDE_LINES, column - 1):
             if not self._visible(completion, typed):
                 continue
-            parent = completion.parent()
+            parent = jedi_parent(completion)
             items.append({
                 "name": completion.name,
-                "type": completion.type,
+                "type": jedi_type(completion),
                 "full_name": student_name(completion.full_name),
                 "module": completion.module_name,
                 "parent": student_name(parent.full_name) if parent is not None else None,
@@ -162,11 +162,11 @@ class Hints:
         if not names:
             return None
         name = names[0]
-        if name.type == "keyword":
+        if jedi_type(name) == "keyword":
             return None  # Python's own pages about keywords are long and in English
         return {
             "name": name.name,
-            "type": name.type,
+            "type": jedi_type(name),
             "full_name": student_name(name.full_name),
             "signature": self._signature_text(name),
             "doc": first_paragraph(name),
@@ -201,11 +201,11 @@ class Hints:
         name: str = completion.name
         if name.startswith("_") and not typed.startswith("_"):
             return False
-        if completion.type == "module" and name in HIDDEN_MODULES:
+        if jedi_type(completion) == "module" and name in HIDDEN_MODULES:
             return False
-        parent = completion.parent()
+        parent = jedi_parent(completion)
         where = parent.full_name if parent is not None else None
-        if parent is None or parent.type != "module" or not where or where.split(".")[0] != "atlantic_school":
+        if parent is None or jedi_type(parent) != "module" or not where or where.split(".")[0] != "atlantic_school":
             return True
         # A module of the package: only its __all__; a private one (atlantic_school._errors,
         # atlantic_school._client) offers nothing. self._public is keyed by the student's name, mc.
@@ -213,10 +213,32 @@ class Hints:
 
     @staticmethod
     def _signature_text(name: Any) -> str | None:
-        if name.type not in ("function", "class"):
+        if jedi_type(name) not in ("function", "class"):
             return None
         signatures = name.get_signatures()
         return signatures[0].to_string() if signatures else None
+
+
+def jedi_type(name: Any) -> str:
+    """Jedi's type of a name, or ``"unknown"`` when Jedi fails to infer it.
+
+    Jedi's inference has bugs of its own: in Pyodide, ``Completion.type`` of an import
+    whose parent is a compiled module raises ``AttributeError`` (``CompiledValue`` has no
+    ``py__path__``). One such name must not take the whole menu down; the IDE shows an
+    unknown type as a plain variable.
+    """
+    try:
+        return str(name.type)
+    except Exception:  # noqa: BLE001 - any bug inside Jedi's inference
+        return "unknown"
+
+
+def jedi_parent(name: Any) -> Any:
+    """Jedi's parent of a name, or None when Jedi fails on it (``parent()`` reads the type too)."""
+    try:
+        return name.parent()
+    except Exception:  # noqa: BLE001 - see jedi_type
+        return None
 
 
 def student_name(full_name: str | None) -> str | None:
