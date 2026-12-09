@@ -397,3 +397,32 @@ test("after dispose the editor's changes are not heard", async () => {
   assert.equal(states.length, heard);
   assert.equal(timer.pending.size, 0);
 });
+
+test("a save that ends after dispose reports nothing", async () => {
+  const api = fakeApi();
+  const realUpdate = api.update.bind(api);
+  let release!: () => void;
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  api.update = async (id: number, changes: Changes) => {
+    const saved = await realUpdate(id, changes);
+    await gate;
+    return saved;
+  };
+  const { session, editor, states } = setup({ api });
+  await session.start();
+  await session.saveAs("Дом");
+
+  editor.type("x");
+  const saving = session.save();
+  await flushPromises();
+  const heard = states.length;
+
+  session.dispose();
+  release();
+  await saving;
+  await flushPromises();
+
+  assert.equal(states.length, heard);
+});
