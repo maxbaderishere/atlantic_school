@@ -111,6 +111,55 @@ describe("LoginPage", () => {
     ).not.toHaveAttribute("aria-disabled", "true");
   });
 
+  it("switching the form keeps next", async () => {
+    const register = vi.fn(async () => ({ ok: true as const }));
+    const { refresh } = renderRoutes(
+      [
+        { path: "/login", element: <LoginPage signIn={unused} register={register} /> },
+        { path: "/ide", element: <p>ide</p> },
+      ],
+      { path: "/login?next=%2Fide" },
+    );
+    await screen.findByRole("form", { name: "Вход" });
+    expect(screen.getByRole("link", { name: "Регистрация" })).toHaveAttribute(
+      "href",
+      "/login?next=%2Fide#register",
+    );
+    fireEvent.click(screen.getByRole("link", { name: "Регистрация" }));
+    await screen.findByRole("form", { name: "Регистрация" });
+    expect(screen.getByRole("link", { name: "Войти" })).toHaveAttribute("href", "/login?next=%2Fide#login");
+    refresh.mockResolvedValue(testSession());
+    fill("Регистрация", {
+      Логин: "maks",
+      "Ник в Minecraft": "Steve",
+      Пароль: "secret1",
+      "Пароль ещё раз": "secret1",
+    });
+    fireEvent.click(within(form("Регистрация")).getByRole("button", { name: "Зарегистрироваться" }));
+    expect(await screen.findByText("ide")).toBeTruthy();
+  });
+
+  it("switching the form clears the error", async () => {
+    renderRoutes(routesFor(signInFails()), { path: "/login" });
+    await screen.findByRole("form", { name: "Вход" });
+    fill("Вход", { Логин: "maks" });
+    fireEvent.click(screen.getByRole("button", { name: "Войти" }));
+    expect(await screen.findByText("Введи логин и пароль.")).toBeTruthy();
+    fireEvent.click(screen.getByRole("link", { name: "Регистрация" }));
+    await screen.findByRole("form", { name: "Регистрация" });
+    expect(screen.queryByText("Введи логин и пароль.")).toBeNull();
+    expect(within(form("Регистрация")).getByLabelText("Логин")).toHaveValue("");
+  });
+
+  it("an error without a field is announced as an alert", async () => {
+    renderRoutes(routesFor(signInFails()), { path: "/login" });
+    await screen.findByRole("form", { name: "Вход" });
+    fireEvent.click(screen.getByRole("button", { name: "Войти" }));
+    // Astryx keeps its own live region in the document, so several alerts may exist.
+    const alerts = await screen.findAllByRole("alert");
+    expect(alerts.some((alert) => alert.textContent?.includes("Введи логин и пароль."))).toBe(true);
+  });
+
   it("an empty invite code is left out of the request", async () => {
     const register = vi.fn<(body: unknown) => Promise<{ ok: true }>>(async () => ({ ok: true as const }));
     renderRoutes([{ path: "/login", element: <LoginPage signIn={unused} register={register} /> }], {

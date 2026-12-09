@@ -24,6 +24,14 @@ const NICK = /^[A-Za-z0-9_]{3,16}$/;
 const MIN_PASSWORD = 6;
 const MAX_PASSWORD = 128;
 
+interface FormError {
+  message: string;
+  /** The input the error belongs to; without it the error is shown in a banner. */
+  field: string | null;
+  /** The language of the message. */
+  text: UiText;
+}
+
 type SignInResult = { ok: true } | { ok: false; error: string };
 type RegisterResult = { ok: true } | { ok: false; error: string; field?: string };
 
@@ -43,13 +51,27 @@ export function LoginPage({ signIn = coreSignIn, register = coreRegister }: Logi
   const { state, reload } = useSession();
   const registering = location.hash === "#register";
 
-  const [username, setUsername] = useState("");
-  const [password, setPassword] = useState("");
+  // Each form keeps its own values and its own error, like the two forms of the old page.
+  const [loginUsername, setLoginUsername] = useState("");
+  const [loginPassword, setLoginPassword] = useState("");
+  const [regUsername, setRegUsername] = useState("");
+  const [regPassword, setRegPassword] = useState("");
   const [password2, setPassword2] = useState("");
   const [nick, setNick] = useState("");
   const [inviteCode, setInviteCode] = useState("");
-  const [error, setError] = useState("");
-  const [errorField, setErrorField] = useState<string | null>(null);
+  const [errors, setErrors] = useState<{ login: FormError | null; register: FormError | null }>({
+    login: null,
+    register: null,
+  });
+  const username = registering ? regUsername : loginUsername;
+  const password = registering ? regPassword : loginPassword;
+  const setUsername = registering ? setRegUsername : setLoginUsername;
+  const setPassword = registering ? setRegPassword : setLoginPassword;
+  const formKey = registering ? "register" : "login";
+  // An error is in the language it was made in: after a language change it is simply not shown.
+  const failure = errors[formKey]?.text === text ? errors[formKey] : null;
+  const setFailure = (value: Omit<FormError, "text"> | null) =>
+    setErrors((all) => ({ ...all, [formKey]: value && { ...value, text } }));
   const [sending, setSending] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
 
@@ -67,9 +89,12 @@ export function LoginPage({ signIn = coreSignIn, register = coreRegister }: Logi
 
   const edit = (set: (value: string) => void) => (value: string) => {
     set(value);
-    setErrorField(null);
+    if (failure?.field) {
+      setFailure(null);
+    }
   };
-  const fieldStatus = (name: string) => (errorField === name ? ({ type: "error" } as const) : undefined);
+  const fieldStatus = (name: string) =>
+    failure?.field === name ? ({ type: "error", message: failure.message } as const) : undefined;
 
   const check = (): string | null => {
     if (!registering) {
@@ -111,12 +136,11 @@ export function LoginPage({ signIn = coreSignIn, register = coreRegister }: Logi
     const form = event.currentTarget;
     const problem = check();
     if (problem) {
-      setError(problem);
+      setFailure({ message: problem, field: null });
       return;
     }
     setSending(true);
-    setError("");
-    setErrorField(null);
+    setFailure(null);
     try {
       const result = await send();
       if (result.ok) {
@@ -124,11 +148,10 @@ export function LoginPage({ signIn = coreSignIn, register = coreRegister }: Logi
         return;
       }
       const field = ("field" in result ? result.field : undefined) ?? "password";
-      setError(result.error);
-      setErrorField(field);
+      setFailure({ message: result.error, field });
       (form.elements.namedItem(field) as HTMLInputElement | null)?.select();
     } catch {
-      setError(text.serverDown);
+      setFailure({ message: text.serverDown, field: null });
     } finally {
       setSending(false);
     }
@@ -216,7 +239,11 @@ export function LoginPage({ signIn = coreSignIn, register = coreRegister }: Logi
                 ) : null}
               </VStack>
 
-              {error ? <Banner status="error" title={error} /> : null}
+              {failure && !failure.field ? (
+                <VStack role="alert">
+                  <Banner status="error" title={failure.message} />
+                </VStack>
+              ) : null}
 
               <Button
                 type="submit"
@@ -229,7 +256,11 @@ export function LoginPage({ signIn = coreSignIn, register = coreRegister }: Logi
               <VStack hAlign="center">
                 <Text type="supporting" color="secondary">
                   {registering ? text.haveAccount : text.noAccount}{" "}
-                  <Link as={AppLink} href={registering ? "#login" : "#register"} type="supporting">
+                  <Link
+                    as={AppLink}
+                    href={`${location.search}${registering ? "#login" : "#register"}`}
+                    type="supporting"
+                  >
                     {registering ? text.toLogin : text.toRegister}
                   </Link>
                 </Text>
