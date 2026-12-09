@@ -859,14 +859,14 @@ A1, A2, A3 и A5 не зависят друг от друга, и их файл�
 
 Аудит — `docs/audits/react-phase6-C.md` (C-1, B-6). Идут параллельно: файлы разные.
 
-### CF1. Тест C5 проверяет, что рабочая область Blockly закрыта
+### CF1. Тест C5 проверяет, что рабочая область Blockly закрыта ✅
 - **Исполнитель:** haiku
 - **Файлы:** `web/tests/features/blocks/BlocksPage.test.tsx`
 - **Сделать:** в тесте `"leaving the page removes the workspace and ends the runner"` проверка `.injectionDiv` проходит при любой реализации (React сам убирает `<main>`). До `unmount()` запомнить id рабочей области (`Blockly.getMainWorkspace().id` или первый из `Blockly.Workspace.getAll()`), после — `expect(Blockly.Workspace.getById(id)).toBeNull()`. Мутация: убрать `opened?.dispose()` в `blocks-editor.ts` — тест падает; вернуть точной обратной правкой.
 - **Готово, когда:** тест зелёный, `npm run lint` и `format:check` зелёные (вывести в отчёт).
 - **Коммит:** `Check that leaving McConstructor disposes its Blockly workspace`
 
-### CF2. Тест: ссылка на ту же страницу не спрашивает
+### CF2. Тест: ссылка на ту же страницу не спрашивает ✅
 - **Исполнитель:** haiku
 - **Файлы:** `web/tests/components/ProjectPanel.test.tsx`
 - **Сделать:** по образцу тестов BF2 — тест `"a link to the same page with unsaved work does not ask"`: несохранённая работа, `Link to="/editor?tab=2"`, клик → `confirm` не вызван, путь `/editor`, search `?tab=2`. Мутация: убрать условие по pathname в `useBlocker` (`ProjectPanel.tsx`) — тест падает; вернуть точной обратной правкой.
