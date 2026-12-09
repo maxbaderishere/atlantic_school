@@ -164,4 +164,31 @@ describe("ProjectPanel", () => {
     expect(await screen.findByText("Home page")).toBeTruthy();
     expect(confirm).not.toHaveBeenCalled();
   });
+
+  it("a link to the same page with unsaved work does not ask", async () => {
+    const { session, editor } = fakeSession();
+    await session.start();
+    editor.type("mine");
+    const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
+    onTestFinished(() => confirm.mockRestore());
+    const { router } = renderRoutes(
+      [
+        {
+          path: "/editor",
+          element: (
+            <>
+              <ProjectPanel session={session} state={session.state()} />
+              <Link to="/editor?tab=2">Same page</Link>
+            </>
+          ),
+        },
+      ],
+      { path: "/editor" },
+    );
+    fireEvent.click(await screen.findByRole("link", { name: "Same page" }));
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    expect(confirm).not.toHaveBeenCalled();
+    expect(router.state.location.pathname).toBe("/editor");
+    expect(router.state.location.search).toBe("?tab=2");
+  });
 });
