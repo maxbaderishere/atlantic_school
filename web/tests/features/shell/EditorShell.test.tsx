@@ -233,4 +233,32 @@ describe("EditorShell", () => {
     expect(editor.text).toBe("mine");
     expect(api.projects.get(1)!.data.files["main.py"]).toBe("saved");
   });
+
+  it("a named project saves by itself two seconds after a change", async () => {
+    const { api, editor } = setup({
+      projects: [{ id: 1, name: "Дом", text: "saved" }],
+      remembered: 1,
+    });
+    await screen.findByText("Сохранено");
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    try {
+      act(() => editor.type("mine"));
+      expect(screen.getByText("Есть изменения")).toBeTruthy();
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(1999);
+      });
+      expect(api.calls.some(([kind]) => kind === "update")).toBe(false);
+      await act(async () => {
+        await vi.advanceTimersByTimeAsync(1);
+      });
+    } finally {
+      vi.useRealTimers();
+    }
+    expect(await screen.findByText("Сохранено")).toBeTruthy();
+    expect(api.calls).toContainEqual([
+      "update",
+      1,
+      { data: { format: "python", version: 1, files: { "main.py": "mine" } }, revision: 1 },
+    ]);
+  });
 });
