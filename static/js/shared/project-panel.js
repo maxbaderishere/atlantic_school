@@ -1,8 +1,11 @@
-// Saved projects on an editor page: "My projects" in the toolbar (#project, the open project's
-// name in its tooltip) opens the list of projects, the Save button (#save, also Ctrl+S) saves. A named project also saves by itself
+// Saved projects on an editor page: the open project's name in the toolbar (#project, its name in
+// #project-name) opens a menu (#project-menu): Save (#save, also Ctrl+S), My projects (#projects-open,
+// the list of projects) and New project (#project-new). #save-status says whether the work is saved.
+// A named project also saves by itself
 // a moment after each change (project-session.js); work that was never saved asks for a name.
 // The dialog is built here; texts come from ui-text.js. Names go in through textContent.
 
+import { placeMenu } from "./menu.js";
 import { NeedsNameError, createProjectSession } from "./project-session.js";
 import { fillIn } from "./ui-text.js";
 
@@ -31,6 +34,9 @@ function h(tag, props = {}, children = []) {
  */
 export async function mountProjects({ adapter, api, userId, locale, text }) {
   const projectButton = /** @type {HTMLButtonElement} */ (document.getElementById("project"));
+  const projectName = document.getElementById("project-name");
+  const saveStatus = document.getElementById("save-status");
+  const menu = document.getElementById("project-menu");
   const saveButton = /** @type {HTMLButtonElement} */ (document.getElementById("save"));
 
   /** What to tell the student about a failed request. */
@@ -72,15 +78,22 @@ export async function mountProjects({ adapter, api, userId, locale, text }) {
 
   /** The toolbar follows the state. */
   function render(state) {
-    projectButton.textContent = text.myProjects;
-    projectButton.title = state.project?.name ?? text.newProject;
+    projectName.textContent = state.project?.name ?? text.untitled;
+    projectButton.title = text.myProjects;
     projectButton.disabled = false;
-    const labels = { saved: text.saved, changed: text.save, saving: text.saving, error: text.save };
-    saveButton.textContent = state.project ? labels[state.status] : text.save;
+    const labels = { saved: text.saved, changed: text.changed, saving: text.saving, error: text.notSaved };
+    saveStatus.textContent = state.project ? labels[state.status] : text.notSaved;
+    saveStatus.dataset.state = state.project ? state.status : "unsaved";
+    saveStatus.title = state.status === "error" ? fillIn(text.saveFailed, { error: describe(state.error) }) : "";
     saveButton.disabled = state.project !== null && (state.status === "saved" || state.status === "saving");
-    saveButton.classList.toggle("failed", state.status === "error");
-    saveButton.title = state.status === "error" ? fillIn(text.saveFailed, { error: describe(state.error) }) : "";
   }
+
+  placeMenu(projectButton, menu);
+  /** A menu item: closes the menu, then acts. */
+  const fromMenu = (action) => () => {
+    menu.hidePopover();
+    action();
+  };
 
   /** Unsaved work would be lost: ask first. */
   const mayDiscard = () => session.state().project !== null || !session.hasUnsavedWork()
@@ -207,14 +220,16 @@ export async function mountProjects({ adapter, api, userId, locale, text }) {
   });
   nameCancel.addEventListener("click", hideName);
   closeButton.addEventListener("click", () => dialog.close());
-  newButton.addEventListener("click", async () => {
+  const startNew = async () => {
     if (mayDiscard() && await attempt(() => session.newProject())) {
       dialog.close();
     }
-  });
+  };
+  newButton.addEventListener("click", startNew);
 
-  projectButton.addEventListener("click", showDialog);
-  saveButton.addEventListener("click", saveNow);
+  saveButton.addEventListener("click", fromMenu(saveNow));
+  document.getElementById("projects-open").addEventListener("click", fromMenu(showDialog));
+  document.getElementById("project-new").addEventListener("click", fromMenu(startNew));
   // Capture: before the editor (Monaco, Blockly) sees the keys. event.code: the key "S" in any layout
   window.addEventListener("keydown", (event) => {
     if ((event.ctrlKey || event.metaKey) && !event.altKey && event.code === "KeyS") {

@@ -13,6 +13,7 @@ import * as output from "./console.js";
 import * as runner from "./runner.js";
 import { readLocale } from "./shared/locale.js";
 import { mountLocaleSwitcher } from "./shared/locale-switcher.js";
+import { placeMenu } from "./shared/menu.js";
 import { mountProjects } from "./shared/project-panel.js";
 import { createProjectsApi } from "./shared/projects-api.js";
 import { applyPageTexts, fillIn, uiText } from "./shared/ui-text.js";
@@ -60,8 +61,9 @@ function statusDot(dot) {
 
 /**
  * Signs the page in and connects the editor and the runner to the buttons.
- * Expects the elements #run, #stop, #user and #logout on the page; #console, #python-status and a
- * #locale select (the language switcher) are used when present, #project and #save with page.project.
+ * Expects the elements #run, #stop, #user and #logout on the page; #console, #python-status, a
+ * #locale select (the language switcher) and #account with #account-name and #account-menu are used
+ * when present, #project, #project-menu and its items with page.project.
  * @param {EditorPage} page
  * @returns {Promise<void>} Resolves once the page is signed in and its parts are started.
  */
@@ -78,6 +80,11 @@ export async function startPage(page) {
   // Not signed in: requireSession opens the login page and never returns
   const session = await requireSession();
   document.getElementById("user").textContent = `${session.user.username} · ${session.user.mc_nick}`;
+  const accountName = document.getElementById("account-name");
+  if (accountName) {
+    accountName.textContent = session.user.mc_nick;
+    placeMenu(document.getElementById("account"), document.getElementById("account-menu"), "right");
+  }
   document.getElementById("logout").addEventListener("click", signOut);
 
   /** @type {import("./shared/project-session.js").ProjectSession | null} */
@@ -108,8 +115,16 @@ export async function startPage(page) {
 
   /** Brings the buttons in line with the current state. */
   const updateButtons = () => {
+    const running = runner.isRunning();
+    const focused = document.activeElement === runButton || document.activeElement === stopButton;
     runButton.disabled = !canRun();
-    stopButton.disabled = !runner.isRunning();
+    stopButton.disabled = !running;
+    // One place for both: Run while nothing runs, Stop while a program runs
+    runButton.hidden = running;
+    stopButton.hidden = !running;
+    if (focused) {
+      (running ? stopButton : runButton).focus();
+    }
   };
 
   /** Clears the last run's output and marks, and runs the page's program. */

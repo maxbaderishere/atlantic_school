@@ -1,25 +1,19 @@
 /* McConstructor: on top of ide.css. No console: the sky-coloured workspace fills the page under
    the stone toolbar (its colours are the Blockly theme in constructor/workspace.js).
-   Python's state is a dot in the middle of the toolbar; the language switcher stands next to the mode. */
+   Python's state is a dot next to Run; the language switcher is in the account menu. */
 
 body.constructor-page {
   grid-template-rows: auto minmax(0, 1fr);
 }
 
-body.constructor-page #toolbar {
-  position: relative;
-}
-
 /* gold while Python loads, grass when ready, redstone when it failed; the tooltip says why */
 .python-status {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  width: 14px;
-  height: 14px;
+  flex: none;
+  width: 10px;
+  height: 10px;
+  margin-left: var(--space-1);
   border: 3px solid var(--stone-950);
   border-radius: 50%;
-  transform: translate(-50%, -50%);
   background: var(--gold);
   box-sizing: content-box;
 }
@@ -60,17 +54,12 @@ main#constructor {
 }
 
 #locale {
-  margin-left: var(--space-2);
-  padding: 5px 8px;
-  border: 0;
-  border-radius: var(--radius-block);
+  padding: 4px 6px;
+  border: 1px solid var(--stone-600);
+  border-radius: 4px;
   background: var(--stone-950);
   color: var(--chalk);
   font: 600 var(--text-sm) var(--font-ui);
-}
-
-#locale[hidden] {
-  display: none;
 }
 
 /* Blockly's own parts in the school's type */

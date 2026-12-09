@@ -2,7 +2,7 @@
 <html lang="ru">
 <head>
   <meta charset="utf-8">
-  <title data-text="titleIde">Coding School IDE</title>
+  <title data-text="titleIde">Atlantic School IDE</title>
   <link rel="stylesheet" crossorigin="anonymous" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/onest@5.3.2/index.css">
   <link rel="stylesheet" crossorigin="anonymous" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/unbounded@5.3.1/index.css">
   <link rel="stylesheet" crossorigin="anonymous" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/jetbrains-mono@5.3.1/index.css">
@@ -11,22 +11,42 @@
 </head>
 <body>
   <header id="toolbar">
-    <a class="brand" href="/">Coding School</a>
-    <button id="run" class="block-btn" disabled data-text="run">Старт</button>
-    <button id="stop" class="block-btn" disabled data-text="stop">Стоп</button>
-    <button id="project" type="button" class="block-btn project" disabled data-text="myProjects">Мои проекты</button>
-    <button id="save" type="button" class="block-btn" disabled data-text="save">Сохранить</button>
-    <button id="docs" type="button" class="block-btn" disabled aria-expanded="false" data-text="docs">Документация</button>
-    <nav class="mode-switch">
-      <a href="/blocks">McConstructor</a>
-      <a href="/ide" aria-current="page">Python IDE</a>
-    </nav>
-    <span id="user"></span>
-    <button id="logout" type="button" data-text="logout">Выйти</button>
+    <div class="bar-start">
+      <a class="brand" href="/">Atlantic School</a>
+      <button id="project" type="button" class="project-button" popovertarget="project-menu" disabled>
+        <span id="project-name" data-text="untitled">Без названия</span>
+      </button>
+      <span id="save-status" class="save-status" role="status"></span>
+    </div>
+    <div class="bar-center">
+      <button id="run" class="block-btn" disabled data-text="run">Старт</button>
+      <button id="stop" class="block-btn" hidden disabled data-text="stop">Стоп</button>
+    </div>
+    <div class="bar-end">
+      <button id="account" type="button" class="account-button" popovertarget="account-menu" data-label="account">
+        <span id="account-name"></span>
+      </button>
+    </div>
+    <div id="project-menu" class="menu" popover>
+      <button id="save" type="button" class="menu-item"><span data-text="save">Сохранить</span><kbd>Ctrl+S</kbd></button>
+      <button id="projects-open" type="button" class="menu-item" data-text="myProjects">Мои проекты</button>
+      <button id="project-new" type="button" class="menu-item" data-text="newProject">Новый проект</button>
+    </div>
+    <div id="account-menu" class="menu" popover>
+      <p id="user" class="menu-note"></p>
+      <button id="logout" type="button" class="menu-item" data-text="logout">Выйти</button>
+    </div>
   </header>
   <main>
     <aside id="docs-panel" class="docs-panel" hidden></aside>
-    <nav id="tabs"></nav>
+    <div class="filebar">
+      <button id="docs" type="button" class="docs-toggle" disabled aria-expanded="false" data-label="docs">
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">
+          <path d="M3.5 1.75h6l3 3v9.5h-9z"/><path d="M9.5 1.75v3h3"/><path d="M5.75 8h4.5M5.75 10.75h4.5" stroke-linecap="round"/>
+        </svg>
+      </button>
+      <nav id="tabs"></nav>
+    </div>
     <div id="editor"></div>
   </main>
   <section id="console"></section>

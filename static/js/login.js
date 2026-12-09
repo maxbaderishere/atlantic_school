@@ -20,7 +20,7 @@ function showForm() {
   const registering = location.hash === "#register";
   registerForm.hidden = !registering;
   loginForm.hidden = registering;
-  document.title = registering ? "Регистрация — Coding School" : "Вход — Coding School";
+  document.title = registering ? "Регистрация — Atlantic School" : "Вход — Atlantic School";
   (registering ? registerForm : loginForm).elements[0].focus();
 }
 

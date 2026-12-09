@@ -22,16 +22,31 @@ html > body {
   color-scheme: dark; /* dark scrollbars and form controls */
 }
 
-/* Toolbar: the school's name, Run and Stop, projects; the mode and the account on the right */
+/* Toolbar: the school and the open project on the left, Run (or Stop) in the middle, the account
+   on the right. Only Run and Stop are block buttons; the rest is quiet. */
 
 #toolbar {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--space-4);
   min-height: 56px;
   padding: var(--space-2) var(--space-4) var(--space-1);
   background: var(--stone-900);
   border-bottom: 1px solid var(--stone-600);
+}
+
+.bar-start,
+.bar-center,
+.bar-end {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.bar-end {
+  justify-content: flex-end;
 }
 
 .brand {
@@ -43,17 +58,22 @@ html > body {
   white-space: nowrap;
 }
 
-/* Run and Stop: a play triangle and a stop square in front of the word */
+/* Run and Stop share one place: a play triangle or a stop square in front of the word */
 #run {
   --face: var(--grass);
   --side: var(--grass-edge);
-  padding-inline: 18px 20px;
+  min-width: 120px;
 }
 
 #stop {
   --face: var(--redstone);
   --side: var(--redstone-edge);
-  margin-right: var(--space-3);
+  min-width: 120px;
+}
+
+#run[hidden],
+#stop[hidden] {
+  display: none;
 }
 
 #run::before,
@@ -77,74 +97,143 @@ html > body {
   border-radius: 2px;
 }
 
-#toolbar #project {
-  max-width: 220px;
-  overflow: hidden;
+/* Quiet toolbar buttons that open a menu: text with a small arrow */
+.project-button,
+.account-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 6px 10px;
+  border: 0;
+  border-radius: var(--radius-block);
+  background: transparent;
   color: var(--chalk);
+  font: 600 var(--text-md) / 1.2 var(--font-ui);
+  cursor: pointer;
+}
+
+.project-button span,
+.account-button span {
+  overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-#toolbar #save {
-  --face: var(--gold);
-  --side: var(--gold-edge);
-  color: var(--ink);
+.project-button span {
+  max-width: 24ch;
 }
 
-#toolbar #save.failed {
-  --face: var(--redstone);
-  --side: var(--redstone-edge);
-  color: #fff;
+.project-button::after,
+.account-button::after {
+  content: "";
+  flex: none;
+  border-inline: 4px solid transparent;
+  border-top: 5px solid var(--stone-400);
 }
 
-/* McConstructor | Python IDE: the current mode is lit, the other one is a link */
-.mode-switch {
-  display: flex;
-  margin-left: auto;
-  padding: 3px;
+.project-button:hover:not(:disabled),
+.account-button:hover,
+#toolbar:has(#project-menu:popover-open) .project-button,
+#toolbar:has(#account-menu:popover-open) .account-button {
+  background: var(--stone-700);
+}
+
+.project-button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.account-button {
+  color: var(--stone-300);
+  font-size: var(--text-sm);
+}
+
+.save-status {
+  color: var(--stone-400);
+  font-size: var(--text-sm);
+  white-space: nowrap;
+}
+
+.save-status[data-state="changed"],
+.save-status[data-state="unsaved"] {
+  color: var(--gold-light);
+}
+
+.save-status[data-state="error"] {
+  color: var(--redstone-light);
+}
+
+/* Menus (popover): a small stone panel under their button, placed by shared/menu.js */
+.menu {
+  position: fixed;
+  inset: auto;
+  min-width: 220px;
+  margin: 0;
+  padding: var(--space-1);
+  border: 1px solid var(--stone-600);
   border-radius: var(--radius-block);
-  background: var(--stone-950);
-}
-
-.mode-switch a {
-  padding: 4px 12px;
-  border-radius: 4px;
-  color: var(--stone-300);
-  font-size: var(--text-sm);
-  font-weight: 600;
-  text-decoration: none;
-  white-space: nowrap;
-}
-
-.mode-switch a:hover {
+  background: var(--stone-800);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 35%);
   color: var(--chalk);
 }
 
-.mode-switch a[aria-current="page"] {
-  background: var(--stone-600);
-  color: var(--chalk);
-}
-
-#user {
-  margin-left: var(--space-3);
-  color: var(--stone-300);
-  font-size: var(--text-sm);
-  white-space: nowrap;
-}
-
-#toolbar #logout {
-  padding: 6px 8px;
+.menu-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-4);
+  width: 100%;
+  padding: 7px 10px;
   border: 0;
+  border-radius: 4px;
   background: transparent;
-  color: var(--stone-300);
+  color: inherit;
   font: inherit;
-  font-size: var(--text-sm);
+  text-align: left;
   cursor: pointer;
 }
 
-#toolbar #logout:hover {
-  color: var(--chalk);
-  text-decoration: underline;
+.menu-item:hover:not(:disabled),
+.menu-item:focus-visible {
+  background: var(--stone-700);
+}
+
+.menu-item:disabled {
+  color: var(--stone-400);
+  cursor: default;
+}
+
+.menu-item kbd {
+  color: var(--stone-400);
+  font: var(--text-sm) var(--font-ui);
+}
+
+.menu-note {
+  margin: 0;
+  padding: 6px 10px var(--space-2);
+  border-bottom: 1px solid var(--stone-700);
+  color: var(--stone-300);
+  font-size: var(--text-sm);
+}
+
+.menu-note + .menu-item,
+.menu-field + .menu-item {
+  margin-top: var(--space-1);
+}
+
+.menu-field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: 6px 10px;
+  border-bottom: 1px solid var(--stone-700);
+  font-size: var(--text-sm);
+}
+
+.menu-field:has(select[hidden]) {
+  display: none;
 }
 
 /* Files: tabs over the editor; the open one shares the editor's colour and has a lapis top line */
@@ -156,13 +245,42 @@ main {
   min-height: 0;
 }
 
-main > #tabs,
+main > .filebar,
 main > #editor {
   grid-column: 2;
 }
 
+.filebar {
+  display: flex;
+  align-items: stretch;
+  background: var(--stone-900);
+}
+
+/* The documentation button: a small document icon in front of the files */
+.docs-toggle {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  border: 0;
+  border-right: 1px solid var(--stone-700);
+  background: transparent;
+  color: var(--stone-300);
+  cursor: pointer;
+}
+
+.docs-toggle:hover:not(:disabled) {
+  color: var(--chalk);
+}
+
+.docs-toggle[aria-expanded="true"] {
+  color: var(--lapis-light);
+  background: var(--stone-800);
+}
+
 #tabs {
   display: flex;
+  flex: 1;
   flex-wrap: wrap;
   align-items: stretch;
   background: var(--stone-900);
@@ -281,11 +399,6 @@ main > #editor {
 
 /* Documentation: the reference of mc on the left of the editor (ide/docs-panel.js).
    A submodule is a drop-down, its functions and classes are drop-downs inside it. */
-
-#toolbar #docs[aria-expanded="true"] {
-  --face: var(--lapis);
-  --side: var(--lapis-edge);
-}
 
 .docs-panel {
   grid-row: 1 / -1;
@@ -613,13 +726,10 @@ main > #editor {
   color: var(--stone-300);
 }
 
-/* Narrow windows: the toolbar wraps, the school's name gives way first */
+/* Narrow windows: the school's name gives way first, then the save status */
 @media (max-width: 760px) {
-  #toolbar {
-    flex-wrap: wrap;
-  }
-
-  .brand {
+  .brand,
+  .save-status {
     display: none;
   }
 }

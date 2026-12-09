@@ -9,7 +9,7 @@ export interface StatusPageProps {
 export function StatusPage({ isolated = globalThis.crossOriginIsolated }: StatusPageProps) {
   return (
     <main>
-      <h1>Coding School</h1>
+      <h1>Atlantic School</h1>
       <p>Новый фронт на React: страницы переезжают сюда.</p>
       <p data-testid="isolation">
         crossOriginIsolated: <strong>{isolated ? "да" : "нет"}</strong>

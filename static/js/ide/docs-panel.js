@@ -60,6 +60,7 @@ export function mountDocsPanel({ button, panel, locale, text, load = loadMcApi }
   };
 
   button.setAttribute("aria-controls", panel.id);
+  button.title = text.docs;
   button.addEventListener("click", () => show(panel.hidden));
   close.addEventListener("click", () => {
     show(false);

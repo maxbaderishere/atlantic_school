@@ -5,9 +5,9 @@ import type { Locale } from "./locale.ts";
 
 /** The Russian texts name the keys every language has. */
 const RU = {
-  titleHome: "Coding School",
-  titleBlocks: "McConstructor — Coding School",
-  titleIde: "Coding School IDE",
+  titleHome: "Atlantic School",
+  titleBlocks: "McConstructor — Atlantic School",
+  titleIde: "Atlantic School IDE",
   homeQuestion: "Где будем программировать?",
   blocksHint: "Собирай программу из блоков, как в Scratch",
   ideHint: "Пиши программу на Python",
@@ -63,9 +63,9 @@ export type UiText = Readonly<Record<keyof typeof RU, string>>;
 export const UI_TEXT: Readonly<Record<Locale, UiText>> = Object.freeze({
   ru: RU,
   "pt-br": {
-    titleHome: "Coding School",
-    titleBlocks: "McConstructor — Coding School",
-    titleIde: "Coding School IDE",
+    titleHome: "Atlantic School",
+    titleBlocks: "McConstructor — Atlantic School",
+    titleIde: "Atlantic School IDE",
     homeQuestion: "Onde vamos programar?",
     blocksHint: "Monte o programa com blocos, como no Scratch",
     ideHint: "Escreva o programa em Python",
