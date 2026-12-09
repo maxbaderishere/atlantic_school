@@ -6,8 +6,9 @@
 // registry.js turns the descriptors into Blockly blocks and generators.
 
 import type * as BlocklyModule from "blockly";
-import type { Locale } from "../shared/locale.ts";
+import { LOCALES, type Locale } from "../shared/locale.ts";
 import { MATERIALS } from "../shared/materials.ts";
+import { CATEGORIES } from "./categories.ts";
 import type { Helpers } from "./generator-helpers.ts";
 
 /** JSON in Blockly's serialization format (blocks, definitions, toolbox entries, workspaces). */
@@ -75,9 +76,49 @@ export interface BlockDescriptor {
 
 /**
  * Declares a block; the argument is returned frozen, ready for blocks/index.js.
+ * @throws {Error} The descriptor is wrong (see `checkDescriptor`).
  */
 export function defineBlock(descriptor: BlockDescriptor): Readonly<BlockDescriptor> {
+  checkDescriptor(descriptor);
   return Object.freeze(descriptor);
+}
+
+/**
+ * Checks what the types do not guarantee, so a wrong block fails when it is declared.
+ * @throws {Error} The first failed check, naming the block.
+ */
+function checkDescriptor(descriptor: BlockDescriptor): void {
+  // The argument comes from block modules that may be wrong at run time: look at it as unknown.
+  const d: Partial<Record<keyof BlockDescriptor, unknown>> = { ...descriptor };
+  const type = d.type;
+  if (typeof type !== "string" || type === "") {
+    throw new Error("defineBlock: a block needs a type");
+  }
+  const name = `defineBlock("${type}")`;
+  if (!CATEGORIES.some((c) => c.id === d.category)) {
+    throw new Error(`${name}: unknown category "${String(d.category)}"; the categories are in categories.ts`);
+  }
+  const docs = d.docs as Partial<Record<Locale, Partial<BlockDocs>>> | undefined;
+  for (const locale of LOCALES) {
+    if (!docs?.[locale]?.description?.trim()) {
+      throw new Error(`${name}: no docs.${locale}.description`);
+    }
+  }
+  const examples = d.examples;
+  if (!Array.isArray(examples) || examples.length === 0) {
+    throw new Error(`${name}: no examples; a block needs at least one`);
+  }
+  (examples as Partial<BlockExample>[]).forEach((example, i) => {
+    if (!example.blocks && !example.workspace) {
+      throw new Error(`${name}: example ${i + 1} has neither blocks nor workspace`);
+    }
+  });
+  if (!d.builtin && !d.definition) {
+    throw new Error(`${name}: a block of ours needs a definition`);
+  }
+  if (!d.builtin && typeof d.generator !== "function") {
+    throw new Error(`${name}: a block of ours needs a generator`);
+  }
 }
 
 /**
