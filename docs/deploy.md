@@ -115,6 +115,40 @@ docker compose exec api python -m app.cli create-invite --count 10
   docker compose exec api python -m app.cli sync-whitelist
   ```
 
+## Бэкапы
+
+Из корня репозитория, при запущенных `db` и `mc`:
+
+```powershell
+.\scripts\backup.ps1      # Windows PowerShell
+```
+```sh
+./scripts/backup.sh        # Linux
+```
+
+Скрипт создаёт папку `backups/<yyyy-MM-dd_HHmm>/` (она в `.gitignore`) и печатает путь и размеры файлов:
+
+- `mcide.dump` — дамп БД (`pg_dump -Fc`: проекты учеников, пользователи, плоты, инвайты);
+- `mc.zip` (на Linux `mc.tar.gz`) — папка `./mc` с миром. На время архивации скрипт выключает автосохранение
+  (`save-off`, `save-all flush`) и в конце включает его снова (`save-on`), даже если что-то упало.
+
+При ошибке любой команды docker скрипт завершается с кодом 1. Копии лежат на том же диске, что и сервер:
+периодически переносите папку `backups/` на другой носитель.
+
+### Восстановление
+
+БД (контейнер `db` запущен; `--clean --if-exists` заменяет существующие таблицы):
+
+```sh
+docker compose cp backups/<папка>/mcide.dump db:/tmp/mcide.dump
+docker compose exec -T db pg_restore --clean --if-exists -U mcide -d mcide /tmp/mcide.dump
+docker compose exec -T db rm -f /tmp/mcide.dump
+```
+
+Мир: остановить `mc` (`docker compose stop mc`), переместить текущую `./mc` в сторону, распаковать архив так, чтобы
+в корне репозитория снова появилась папка `mc` (`tar xzf mc.tar.gz` или `Expand-Archive mc.zip -DestinationPath mc`),
+затем `docker compose start mc`.
+
 ## Что ещё не закрыто
 
 Для закрытого теста закрыто: whitelist ведётся из БД, регистрация идёт по коду приглашения, порт Minecraft 25565
@@ -122,4 +156,3 @@ docker compose exec api python -m app.cli create-invite --count 10
 
 - Ник в игре не подтверждён паролем: сервер в offline-mode, и тот, кто знает ник тестера, может зайти под ним.
   Нужна привязка ника (Q1 в `docs/PLAN.md`), лимбо до входа.
-- Бэкапы тома `pgdata` (проекты учеников) и папки `./mc` (мир).
