@@ -1,6 +1,6 @@
 import { Theme } from "@astryxdesign/core/theme";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 
 import { ProjectPanel } from "../../src/components/ProjectPanel.tsx";
 import { defaultThemeSlug, themes } from "../../src/astryx-themes.ts";
@@ -71,5 +71,18 @@ describe("ProjectPanel", () => {
     );
     expect(screen.queryByLabelText("Название")).toBeNull();
     expect(session.state().status).toBe("saved");
+  });
+
+  it("New project asks before losing unsaved work", async () => {
+    const { session, editor } = fakeSession();
+    await session.start();
+    editor.type("mine");
+    render(panel(session, session.state()));
+    const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
+    onTestFinished(() => confirm.mockRestore());
+    fireEvent.click(screen.getByRole("button", { name: /Без названия/ }));
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Новый проект" }));
+    expect(confirm).toHaveBeenCalledWith("Эта программа не сохранена и пропадёт. Продолжить?");
+    expect(editor.text).toBe("mine");
   });
 });
