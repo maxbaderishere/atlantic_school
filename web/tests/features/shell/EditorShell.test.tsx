@@ -203,4 +203,12 @@ describe("EditorShell", () => {
     expect(runner.runs).toEqual([{ files: { "main.py": "print(1)" }, entry: undefined }]);
     expect(await screen.findByRole("button", { name: "Стоп" })).toBeTruthy();
   });
+
+  it("Log out in the account menu signs out to the login page", async () => {
+    const { signOut } = setup();
+    fireEvent.click(await screen.findByRole("button", { name: /Steve/ }));
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Выйти" }));
+    expect(signOut).toHaveBeenCalledTimes(1);
+    expect(signOut).toHaveBeenCalledWith("/login");
+  });
 });
