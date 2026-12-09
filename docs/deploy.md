@@ -13,8 +13,14 @@ Caddy и ngrok их только пропускают.
 
 ```
 браузер ──https:443──▶ caddy ──http──▶ api:8000 ──▶ mc / redis / db (внутри Docker)
-Minecraft-клиент ──25565──▶ mc  (мимо Caddy)
+Minecraft-клиент ──▶ playit.gg (профиль tunnel) ──▶ mc:25565  (мимо Caddy)
 ```
+
+Порт 25565 у `mc` опубликован только на `127.0.0.1` (см. `docker-compose.yml`), поэтому напрямую на
+`<домен>:25565` Minecraft-клиент снаружи не зайдёт: игроки идут через туннель playit (сервис `playit`,
+профиль `tunnel`, настройка — в разделе «Закрытый тест: ngrok и playit»). Если нужен прямой вход, поменять
+`ports` у `mc` в `docker-compose.yml` (убрать `127.0.0.1:`) и открыть 25565 на хосте; тогда туннель можно
+обойти. Whitelist включён во всех профилях: зайти сможет только ник из БД.
 
 Туннели закрытого теста:
 
@@ -41,7 +47,7 @@ Minecraft-клиент ──▶ playit.gg (lr-signal.tun.ply.gg) ──▶ mc:2
 ## Запуск
 
 ```sh
-docker compose --profile proxy up -d --build    # mc + api + redis + db + caddy
+docker compose --profile proxy --profile tunnel up -d --build    # mc + api + redis + db + caddy + playit
 docker compose logs -f caddy                     # первый сертификат: строка "certificate obtained successfully"
 ```
 
@@ -58,6 +64,9 @@ docker compose logs -f caddy                     # первый сертифик
 - В DevTools на `/ide` в консоли `crossOriginIsolated` должно быть `true`. Если `false` — страница открыта
   не по HTTPS или потерялись заголовки COOP/COEP.
 - Пользователи: `docker compose exec api python -m app.cli create-user --username ... --nick ...`.
+- После `create-user` новый пользователь попадает в whitelist не сам, выполнить:
+  `docker compose exec api python -m app.cli sync-whitelist` (иначе он зайдёт в Minecraft только после
+  следующей синхронизации, например при регистрации другого пользователя или перезапуске `api`).
 
 ## Закрытый тест: ngrok и playit
 
