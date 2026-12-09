@@ -363,6 +363,18 @@
 - **Проверка:** перечитать; `grep -n "25565\|sync-whitelist" docs/deploy.md`
 - **Коммит:** `Fix the deploy guide: the game port is local and new users need sync-whitelist`
 
+### D6. `backup.ps1` падает на `-d` в аргументах docker
+- **Исполнитель:** sonnet
+- **Зависит от:** D4, D5
+- **Файлы:** `scripts/backup.ps1`, `docs/deploy.md` (только список `.env` в «Перед первым запуском»)
+- **Сделать:** находки 1–3 повторного аудита (`docs/audits/closed_beta-D-fix.md`).
+  1. `Invoke-Native` и `Invoke-Docker` с `[Parameter(ValueFromRemainingArguments)]` — расширенные функции: PowerShell разбирает `-d`, `-e`… в их аргументах как префиксы имён параметров, и `pg_dump ... -d mcide` роняет скрипт до первого вызова docker. Переписать обе как простые функции **без `param` и атрибутов**, на `$args`: `function Invoke-Native { $exe, $rest = $args; & $exe @rest; if ($LASTEXITCODE -ne 0) { throw "..." } }`, `function Invoke-Docker { Invoke-Native docker @args }`. Флаги команд не менять.
+  2. Если tar упал — удалить недописанный `mc.tar.gz` из папки бэкапа (в `catch`, `Remove-Item -ErrorAction SilentlyContinue`) и в сообщении об ошибке сказать, что папка неполная.
+  3. `docs/deploy.md`, «Перед первым запуском» (вариант с Caddy, список `.env`): добавить `PLAYIT_SECRET_KEY` со ссылкой на раздел про playit — команда запуска теперь с профилем `tunnel`, а без ключа compose не стартует.
+- **Готово, когда:** прогон копии скрипта с заглушкой docker проходит (ниже). Настоящий скрипт не запускать (рабочие контейнеры Максима).
+- **Проверка:** ParseFile, как у D3; затем в scratchpad: папка с копией `scripts/backup.ps1`, маленькой папкой `mc` (пара файлов) и `docker.cmd` (`@echo docker %*` и `@exit /b 0`); там `$env:PATH = "<scratchpad>;$env:PATH"; powershell -NoProfile -File .\backup.ps1` → код 0, напечатаны 6 команд docker с точными аргументами (`compose exec -T db pg_dump -U mcide -d mcide -Fc -f /tmp/mcide.dump`, …, `save-on`), в `backups\<папка>\` есть `mc.tar.gz`. Второй прогон с `docker.cmd`, который на `save-all` отвечает `exit /b 1` → код 1, `save-on` всё равно напечатан.
+- **Коммит:** `Fix backup.ps1: pass docker flags like -d through untouched`
+
 ---
 
 ## Группа E. Инструкция для тестеров
