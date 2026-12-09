@@ -87,7 +87,7 @@
 
 A1, A2, A3, A4 и A7 не зависят друг от друга, и их файлы не пересекаются. A5 и A6 меняют один файл, поэтому идут по очереди: A6 после A5.
 
-### A1. Догнать `core/shared/ui-text` до `static/js/shared/ui-text.js`
+### A1. Догнать `core/shared/ui-text` до `static/js/shared/ui-text.js` ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** —
 - **Файлы:** `web/src/core/shared/ui-text.ts`
@@ -96,7 +96,7 @@ A1, A2, A3, A4 и A7 не зависят друг от друга, и их фа�
 - **Проверка:** общая (правило 10).
 - **Коммит:** `Sync web/src/core/shared/ui-text with the toolbar and documentation texts`
 
-### A2. `runner.dispose()`
+### A2. `runner.dispose()` ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** —
 - **Файлы:** `web/src/core/runner.ts`, `web/tests/core/runner.test.ts` (новый)
@@ -111,14 +111,14 @@ A1, A2, A3, A4 и A7 не зависят друг от друга, и их фа�
 - **Проверка:** общая + `cd web && npm test -- tests/core/runner.test.ts --reporter=verbose`
 - **Коммит:** `Let the runner end its worker so a page can start it again`
 
-### A3. Тема `school`: Inter с кириллицей; иконки
+### A3. Тема `school`: Inter с кириллицей; иконки ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** —
-- **Файлы:** `web/package.json`, `web/package-lock.json`, `web/src/themes/school/school.ts` (новый) и файлы, которые рядом пишет `npx astryx theme build` (`school.css`, `school.js`, `school.d.ts` и т. п.; список — в отчёт), `web/src/astryx-themes.ts` (пишет `npx astryx theme add`), `web/src/main.tsx`, `web/.prettierignore` (если сборка темы не проходит Prettier), `web/tests/themes/school.test.ts` (новый)
+- **Файлы:** `web/package.json`, `web/package-lock.json`, `web/src/themes/school/schoolTheme.ts` и `schoolTheme.doc.mjs` (новые: так CLI 0.7.21 находит локальную тему, `astryx docs author-a-theme creating-a-custom-theme`) и файлы, которые рядом пишет `npx astryx theme build` (`school.css`, `school.js`, `school.d.ts` и т. п.; список — в отчёт), `web/src/astryx-themes.ts` (пишет `npx astryx theme add`), `web/src/main.tsx`, `web/.prettierignore` (если сборка темы не проходит Prettier), `web/eslint.config.js` (сгенерированные файлы темы — в `ignores`; уточнено после блокера A3), `web/tests/themes/school.test.ts` (новый)
 - **Сделать:** в теме `neutral` шрифт Figtree, а в его сборке есть только `latin` и `latin-ext`: русский текст рисуется системным шрифтом.
   1. `cd web && npm install @fontsource-variable/inter@^5 @heroicons/react@^2.2.0`. Heroicons нужны шаблонам Astryx и кнопкам с иконками.
   2. Прочитать `npx astryx docs author-a-theme` (раздел «Extending a Theme») и `npx astryx docs typography/font-setup`.
-  3. `src/themes/school/school.ts`:
+  3. `src/themes/school/schoolTheme.ts` (экспорт `schoolTheme`):
      ```ts
      // The school's theme: neutral with Inter, which has Cyrillic for the Russian interface
      // (Figtree of the neutral theme has Latin only). The font files come from
@@ -136,7 +136,7 @@ A1, A2, A3, A4 и A7 не зависят друг от друга, и их фа�
      });
      ```
      Если `defineTheme` требует экспорт по умолчанию или другое имя, сделать как велит `docs author-a-theme`. Остальное (палитра, отступы, `weights` заголовков) наследуется.
-  4. `npx astryx theme build src/themes/school/school.ts`, затем `npx astryx theme add school` и `npx astryx theme use school`, если `add` не сделал тему темой по умолчанию. `src/astryx-themes.ts` генерируется, руками его не править. Если CLI не находит локальную тему или пишет не туда, остановиться и показать вывод (правило 5). `npx astryx doctor` — без ошибок по теме.
+  4. `npx astryx theme build src/themes/school/schoolTheme.ts`, затем `npx astryx theme add school` и `npx astryx theme use school`, если `add` не сделал тему темой по умолчанию. `src/astryx-themes.ts` генерируется, руками его не править. Если CLI не находит локальную тему или пишет не туда, остановиться и показать вывод (правило 5). `npx astryx doctor` — без ошибок по теме.
   5. `main.tsx`: `import "@fontsource-variable/inter";` перед CSS Astryx. Обёртку `<Theme theme={themes[defaultThemeSlug]}>` не трогать.
   6. `tests/themes/school.test.ts`:
      - `"the app's default theme is the school's"`: `defaultThemeSlug === "school"`, `"neutral"` больше не по умолчанию;
@@ -144,11 +144,11 @@ A1, A2, A3, A4 и A7 не зависят друг от друга, и их фа�
 - **Готово, когда:**
   - тесты прошли, общая проверка зелёная;
   - в `web/dist/assets/` есть файл шрифта `inter-cyrillic-*.woff2` (подмножество кириллицы попало в сборку);
-  - `npx astryx theme build src/themes/school/school.ts --check` отвечает, что всё актуально.
+  - `npx astryx theme build src/themes/school/schoolTheme.ts --check` отвечает, что всё актуально.
 - **Проверка:** общая + `cd web && npm test -- tests/themes/school.test.ts --reporter=verbose` + `ls web/dist/assets | grep -i "inter-cyrillic"` + команда `--check` выше.
 - **Коммит:** `Add the school theme: neutral with Inter for Cyrillic, and heroicons`
 
-### A4. Тестовая обвязка: `dialog` в jsdom, ESLint для `.tsx`
+### A4. Тестовая обвязка: `dialog` в jsdom, ESLint для `.tsx` ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** —
 - **Файлы:** `web/tests/setup.ts`, `web/eslint.config.js`, `web/tests/setup.test.ts` (новый)
@@ -163,7 +163,7 @@ A1, A2, A3, A4 и A7 не зависят друг от друга, и их фа�
 - **Проверка:** общая + `cd web && npm test -- tests/setup.test.ts --reporter=verbose`
 - **Коммит:** `Stand in for dialog in jsdom and lint .tsx tests like .ts`
 
-### A5. Починить автосохранение: `Illegal invocation` в таймере `project-session`
+### A5. Починить автосохранение: `Illegal invocation` в таймере `project-session` ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** —
 - **Файлы:** `web/src/core/shared/project-session.ts`, `web/tests/core/shared/project-session.test.ts`, `docs/bugs-found.md`
@@ -180,7 +180,7 @@ A1, A2, A3, A4 и A7 не зависят друг от друга, и их фа�
 - **Проверка:** общая + `cd web && npm test -- tests/core/shared/project-session.test.ts --reporter=verbose`
 - **Коммит:** `Call setTimeout as a function in the project session's default timer`
 
-### A6. `ProjectAdapter.onChange` возвращает отписку, у сессии есть `dispose()`
+### A6. `ProjectAdapter.onChange` возвращает отписку, у сессии есть `dispose()` ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** A5 (тот же файл)
 - **Файлы:** `web/src/core/shared/project-session.ts`, `web/tests/core/shared/project-session.test.ts`
@@ -193,7 +193,7 @@ A1, A2, A3, A4 и A7 не зависят друг от друга, и их фа�
 - **Проверка:** общая + `cd web && npm test -- tests/core/shared/project-session.test.ts --reporter=verbose`
 - **Коммит:** `Let a project session stop listening to its editor`
 
-### A7. Вход на двух языках: тексты и `core/auth.ts`
+### A7. Вход на двух языках: тексты и `core/auth.ts` ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** A1 (тот же `ui-text.ts`)
 - **Файлы:** `web/src/core/shared/ui-text.ts`, `web/src/core/auth.ts`, `web/tests/core/auth.test.ts` (новый)
