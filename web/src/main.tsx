@@ -1,4 +1,5 @@
 // Entry of the React front end: mounts the app into #root inside the Astryx theme.
+import "@fontsource-variable/inter";
 import "@astryxdesign/core/reset.css";
 import "@astryxdesign/core/astryx.css";
 
