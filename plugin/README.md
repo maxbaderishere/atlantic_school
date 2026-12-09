@@ -191,6 +191,26 @@ API шлёт его в ответ на `player.join` игрока, которо�
 `plot.assign` пишется, когда реестр изменился. `plot.assign` от ученика (запрос с `owner`) и клетка спавна —
 `bad_request`. Ник не найден — API ничего не шлёт, игрок остаётся в лобби.
 
+### Whitelist в протоколе
+
+**Действие `server.whitelist_sync`** (API → плагин), запрос без `owner` (очередь `api`):
+
+```json
+{"id": 9, "action": "server.whitelist_sync", "args": {"nicks": ["Steve", "Alex_2"]}}
+→ {"id": 9, "ok": true, "data": {"added": 1, "removed": 0}}
+```
+
+`nicks` — **полный** список ников активных пользователей: массив строк `[A-Za-z0-9_]{3,16}`, не больше 10000.
+Не массив, не строка, плохой ник и запрос с `owner` — `bad_request`. Плагин сверяет список со штатным whitelist
+Paper (`WhitelistDiff`): добавляет недостающих, удаляет лишних, а онлайн-игрока, которого удалил, выгоняет.
+**Операторов сервера не удаляет.** Ответ — сколько ников добавлено и удалено; повтор того же списка ничего не меняет
+и в аудит не пишется.
+
+API шлёт список при каждом (пере)подключении к плагину и после каждой успешной регистрации. Сервер в offline-mode
+узнаёт игрока по UUID из точного ника, поэтому `Steve` и `steve` — разные игроки: ник сверяется с учётом регистра.
+Сам whitelist включают переменные `ENABLE_WHITELIST` и `ENFORCE_WHITELIST` в `docker-compose.yml` (задание D1 плана
+закрытого теста).
+
 ## Действия, которые уже есть
 
 У всех действий в мире есть необязательный аргумент `world` — имя мира, например `world`,
@@ -805,7 +825,7 @@ Optional<UUID> owner = owners.placedBy(block);
 
 Что пишут плагины: McIde — `api.connect` (API подключилось с верным токеном) и `api.auth_failed`
 (неверный токен) с адресом в `details`, `plot.assign` (`target` — игрок, в `details` `owner`, `world`, `gx`,
-`gz`); Classroom — `build.allow|deny|reset`.
+`gz`), `whitelist.add` и `whitelist.remove` (`target` — игрок, `details` нет); Classroom — `build.allow|deny|reset`.
 
 Код журнала — в `api/` (`dev.codingschool.api.audit`). McIde создаёт журнал при включении, до
 проверки токена, и регистрирует его в `ServicesManager` как `AuditLog`. Другой плагин берёт его

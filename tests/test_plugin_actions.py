@@ -13,7 +13,8 @@ REGISTRATION = re.compile(r'"([a-z]+\.[a-z_]+)"\s*,\s*new\s+[A-Z]\w*Action\b')
 
 
 # Actions the API sends itself, not commands of /api/execute: handing out a plot (later also plot.reset)
-API_OWN_ACTIONS = {"plot.assign"}
+# and keeping the server whitelist to the school's nicks
+API_OWN_ACTIONS = {"plot.assign", "server.whitelist_sync"}
 
 
 def plugin_actions() -> list[str]:
