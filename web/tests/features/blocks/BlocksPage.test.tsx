@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import "../../blockly-dom.ts";
-import { act, fireEvent, screen, waitFor } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { act, configure, fireEvent, getConfig, screen, waitFor } from "@testing-library/react";
+import { afterAll, beforeAll, describe, expect, it } from "vitest";
 
 import type { Session } from "../../../src/core/auth.ts";
 import type { Locale } from "../../../src/core/shared/locale.ts";
@@ -95,6 +95,11 @@ function setup(options: SetupOptions = {}) {
 }
 
 describe("BlocksPage", { timeout: 20_000 }, () => {
+  // A cold start loads the lazy page and injects Blockly: longer than the default 1 s of findBy.
+  const defaultWait = getConfig().asyncUtilTimeout;
+  beforeAll(() => configure({ asyncUtilTimeout: 5_000 }));
+  afterAll(() => configure({ asyncUtilTimeout: defaultWait }));
+
   it("the page opens the blocks with the toolbox in Russian", async () => {
     setup();
     expect(await screen.findByText("События")).toBeTruthy();
@@ -137,12 +142,15 @@ describe("BlocksPage", { timeout: 20_000 }, () => {
   });
 
   it("the project of the last visit opens with the page", async () => {
-    const { api } = setup({ projects: [{ id: 1, name: "Чат", data: messageProject("привет") }], remembered: 1 });
+    const { api } = setup({
+      projects: [{ id: 1, name: "Чат", data: messageProject("привет") }],
+      remembered: 1,
+    });
     expect(await screen.findByRole("button", { name: /Чат/ })).toBeTruthy();
     await waitFor(() =>
-      expect(
-        blockTexts().some((text) => text.includes("написать в чат") && text.includes("привет")),
-      ).toBe(true),
+      expect(blockTexts().some((text) => text.includes("написать в чат") && text.includes("привет"))).toBe(
+        true,
+      ),
     );
     expect(api.calls).toContainEqual(["get", 1]);
   });
@@ -239,6 +247,3 @@ describe("BlocksPage", { timeout: 20_000 }, () => {
     );
   });
 });
-
-// Helpers for the next tests of the group.
-export { blockTexts, messageProject, setup, warningOf };
