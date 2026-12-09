@@ -152,4 +152,24 @@ describe("EditorShell", () => {
     expect(editor.text).toBe("saved");
     expect(api.calls).toContainEqual(["get", 1]);
   });
+
+  it("an explained error shows the explanation and the Python line, not the traceback", async () => {
+    const { runner } = setup({
+      page: { explainError: () => ({ message: "Нет такого блока", technical: "ValueError: x" }) },
+    });
+    await screen.findByRole("button", { name: "Старт" });
+    act(() =>
+      runner.handlers.onError!("Traceback…", {
+        type: "WrongTypeError",
+        message: "x",
+        code: "not_a_number",
+        field: "x",
+        name: null,
+        line: 1,
+      }),
+    );
+    await waitFor(() => expect(within(screen.getByRole("log")).getByText(/Нет такого блока/)).toBeTruthy());
+    expect(within(screen.getByRole("log")).getByText(/Python: ValueError: x/)).toBeTruthy();
+    expect(within(screen.getByRole("log")).queryByText(/Traceback/)).toBeNull();
+  });
 });
