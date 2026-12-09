@@ -69,6 +69,15 @@ describe("createWorkspace", { timeout: 20_000 }, () => {
     }
   });
 
+  it("a block becomes an insertion marker in the theme's colour", () => {
+    // a colour Blockly cannot parse used to throw here and leave a phantom block mid-drag
+    const { workspace } = open();
+    const block = workspace.newBlock("mc_message");
+    block.initSvg();
+    expect(() => block.setInsertionMarker(true)).not.toThrow();
+    expect(block.isInsertionMarker()).toBe(true);
+  });
+
   it("the toolbox keeps its scale when the workspace zooms", () => {
     const { workspace } = open();
     workspace.setScale(2);

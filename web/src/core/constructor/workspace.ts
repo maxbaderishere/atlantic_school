@@ -44,7 +44,9 @@ export async function loadBlockFont(): Promise<void> {
  * The school's Blockly theme (docs/design.md). Its colours are Astryx tokens: Blockly sets them
  * through CSS, so they follow the light and the dark theme. The cursor and the grid are SVG
  * attributes, where var() does not work, so they are literals (#0074e2 is --color-info of the
- * light theme). Defined once per page.
+ * light theme). The insertion marker's colour goes to Block.setColour, which throws on var() and
+ * leaves the half-made marker on the workspace as a phantom block, so it is a literal grey that
+ * shows on both themes. Defined once per page.
  */
 function schoolTheme(Blockly: typeof BlocklyModule): BlocklyModule.Theme {
   if (Blockly.registry.hasItem(Blockly.registry.Type.THEME, THEME_NAME)) {
@@ -62,8 +64,8 @@ function schoolTheme(Blockly: typeof BlocklyModule): BlocklyModule.Theme {
       flyoutOpacity: 0.96,
       scrollbarColour: "var(--color-text-secondary)",
       scrollbarOpacity: 0.5,
-      insertionMarkerColour: "var(--color-text-primary)",
-      insertionMarkerOpacity: 0.25,
+      insertionMarkerColour: "#808080",
+      insertionMarkerOpacity: 0.4,
       cursorColour: "#0074e2",
     },
     fontStyle: BLOCK_FONT,
