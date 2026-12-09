@@ -18,7 +18,7 @@ __all__: list[str] = ["Entity", "entities_near", "spawn_entity"]
 _POLL_SECONDS = 0.5
 
 
-def _still_walking(entity: "Entity") -> bool:
+def _still_walking(entity: "Entity") -> bool:  # noqa: UP037
     """Tell whether a walk the entity was sent on goes on, and fail if it ended short of the target.
 
     Args:

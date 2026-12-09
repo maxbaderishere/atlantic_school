@@ -1,6 +1,11 @@
 """Database engine and sessions."""
 
-from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker, create_async_engine
+from sqlalchemy.ext.asyncio import (
+    AsyncEngine,
+    AsyncSession,
+    async_sessionmaker,
+    create_async_engine,
+)
 
 from app.db import models  # noqa: F401  registers the tables in Base.metadata
 from app.db.base import Base
