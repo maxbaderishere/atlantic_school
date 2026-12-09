@@ -257,7 +257,7 @@ A1, A2, A3, A4 и A7 не зависят друг от друга, и их фа�
 
 Находки 1, 2, 5 из `docs/audits/react-phase4-A.md`. Задания независимы, файлы не пересекаются.
 
-### AF1. `runner.dispose()` отвязывает старый воркер
+### AF1. `runner.dispose()` отвязывает старый воркер ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** —
 - **Файлы:** `web/src/core/runner.ts`, `web/tests/core/runner.test.ts`
@@ -268,7 +268,7 @@ A1, A2, A3, A4 и A7 не зависят друг от друга, и их фа�
 - **Проверка:** общая + `cd web && npm test -- tests/core/runner.test.ts --reporter=verbose`
 - **Коммит:** `Unhook the old worker when the runner is disposed`
 
-### AF2. Тесты входа не зависят от `COOKIE_SECURE` в `.env`
+### AF2. Тесты входа не зависят от `COOKIE_SECURE` в `.env` ✅
 - **Исполнитель:** haiku
 - **Зависит от:** —
 - **Файлы:** `tests/conftest.py`
@@ -277,7 +277,7 @@ A1, A2, A3, A4 и A7 не зависят друг от друга, и их фа�
 - **Проверка:** `uv run pytest`
 - **Коммит:** `Pin cookie_secure in the test auth settings so .env cannot break them`
 
-### AF3. Тест: сохранение, закончившееся после `dispose()`, ничего не сообщает
+### AF3. Тест: сохранение, закончившееся после `dispose()`, ничего не сообщает ✅
 - **Исполнитель:** haiku
 - **Зависит от:** —
 - **Файлы:** `web/tests/core/shared/project-session.test.ts`
