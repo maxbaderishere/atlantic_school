@@ -384,7 +384,7 @@ A1, A2, A3 и A5 не зависят друг от друга, и их файл�
 
 ## Группа B. Страница конструктора
 
-### B1. `blocks-editor`: страница блоков без React (перенос `main.js`)
+### B1. `blocks-editor`: страница блоков без React (перенос `main.js`) ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** A1, A2, A3, A4, A5
 - **Файлы:** `web/src/features/blocks/blockly-kit.ts` (новый), `web/src/features/blocks/blocks-editor.ts` (новый), `web/tests/features/blocks/blocks-editor.test.ts` (новый)
