@@ -17,8 +17,17 @@
 - Неверный, использованный или отсутствующий код при включённом флаге → **400** `data.code = "invalid_invite"`. При выключенном флаге (`REGISTRATION_INVITE_REQUIRED=false`) поле `invite_code` игнорируется.
 - Сбой регистрации (логин или ник заняты, 409) код не тратит.
 - Whitelist синхронизирует плагин действием API `server.whitelist_sync` с **полным** списком ников активных пользователей. Плагин добавляет недостающих (offline-UUID из ника) и удаляет лишних, **кроме операторов сервера**; удалённого игрока онлайн выгоняет.
-- API шлёт список при каждом (пере)подключении к плагину и после каждой успешной регистрации. Пользователь из `create-user` (CLI) попадает в whitelist при следующей синхронизации (регистрация или `docker compose restart api`).
+- API шлёт список при каждом (пере)подключении к плагину и после каждой успешной регистрации. Пользователь из `create-user` (CLI) попадает в whitelist командой `python -m app.cli sync-whitelist` (задание C7) или при следующей синхронизации.
 - Страница входа остаётся только на русском, как сейчас (`docs/PLAN.md`, фаза B: «Страница входа пока только на русском»).
+
+**Ответы Максима на вопросы плана (2026-12-08):**
+1. Исключений из whitelist не нужно: синхронизация не удаляет только операторов.
+2. Плохой инвайт → **400** `invalid_invite`.
+3. Нужна команда `python -m app.cli sync-whitelist` → задание C7.
+4. Регистр ника: хватит предупреждения в `docs/testers.md` и `docs/deploy.md`.
+5. Порт 25565 публиковать только на `127.0.0.1` (playit ходит к `mc:25565` по сети compose) → D1, пункт 4.
+6. Отзывы тестеры пишут **Максиму лично в Telegram**. Позже Максим сам сделает Google-форму и добавит ссылку в `docs/testers.md`; в E1 оставить для неё место без ссылки.
+7. Команда `disable-user` пока не нужна.
 
 ## Правила (читать перед каждым заданием)
 
@@ -253,6 +262,20 @@
 - **Проверка:** `uv run pytest`; `cd web && npm run gen` (без изменений)
 - **Коммит:** `Sync the whitelist after each registration`
 
+### C7. CLI `sync-whitelist`
+- **Исполнитель:** sonnet
+- **Зависит от:** A3, C4
+- **Файлы:** `app/cli.py`, `app/services/whitelist.py`, `tests/test_users.py`, `tests/test_whitelist.py`
+- **Сделать:**
+  1. Команда `sync-whitelist` (без аргументов): своё подключение к плагину — `McClient(settings.plugin_url, settings.plugin_token...)` из `Settings` (точные имена полей и способ закрыть соединение — по `app/config.py` и `app/infrastructure/mc_client.py`; плагин держит несколько сессий одновременно, `server.authenticatedSessions()`), затем та же синхронизация, что у `WhitelistSync`, и закрыть клиент.
+  2. В отличие от `WhitelistSync.sync()` (ошибку только пишет в лог), CLI должен **сообщить о сбое**: плагин недоступен или ответил ошибкой → сообщение в stderr и код выхода 1. Сделать без копирования логики: например, `WhitelistSync.push() -> dict` бросает `PluginError` и возвращает ответ плагина, а `sync()` вызывает `push()` и ловит ошибку. Успех → в stdout `Whitelist synced: N nick(s), added A, removed R` (из ответа `{"added", "removed"}` действия `server.whitelist_sync`, C3), код 0.
+  3. `create-user` после создания печатает в stderr подсказку: `Run sync-whitelist to let the new user into Minecraft`.
+  4. Docstring модуля: примеры `uv run python -m app.cli sync-whitelist` и `docker compose exec api python -m app.cli sync-whitelist`.
+  5. Тесты: `tests/test_whitelist.py` — `push()` с `FakePlugin` возвращает ответ плагина и шлёт полный список; при `plugin.error` `push()` бросает, а `sync()` нет. `tests/test_users.py` — `sync-whitelist` с подменённым клиентом (monkeypatch фабрики клиента в `app.cli`) → 0 и строка `Whitelist synced: ...`; клиент бросает `PluginConnectionError` → 1.
+- **Готово, когда:** тесты зелёные.
+- **Проверка:** `uv run pytest`
+- **Коммит:** `Add the sync-whitelist command to the CLI`
+
 ---
 
 ## Группа D. Инфраструктура: ngrok, whitelist сервера, бэкапы
@@ -270,13 +293,14 @@
      #NGROK_DOMAIN=sequel-coherent-celtic.ngrok-free.dev
      ```
      (токен — dashboard.ngrok.com → Your Authtoken; домен — Domains, бесплатный статический), а пример `COMPOSE_PROFILES` поменять на `#COMPOSE_PROFILES=tunnel,ngrok`. В комментарии к `COOKIE_SECURE` дописать: true и за ngrok.
+  4. `mc.ports`: `"25565:25565"` → `"127.0.0.1:25565:25565"` с комментарием (английский): снаружи игроки заходят через playit (`mc:25565` по сети compose), на хосте — `localhost:25565`; так никто не обходит туннель.
 - **Готово, когда:** `docker compose config --quiet` проходит без переменных ngrok в `.env`; `NGROK_AUTHTOKEN=x NGROK_DOMAIN=example.ngrok-free.dev docker compose --profile ngrok config --quiet` проходит. Если первая команда падает из-за `:?` в неактивном профиле — заменить на `${...:-}` у ngrok и написать в отчёте.
 - **Проверка:** две команды выше
-- **Коммит:** `Add an ngrok tunnel for the site and turn on the server whitelist`
+- **Коммит:** `Add an ngrok tunnel for the site, turn on the server whitelist and keep the game port local`
 
 ### D2. `docs/deploy.md`: закрытый тест через ngrok и playit
 - **Исполнитель:** sonnet
-- **Зависит от:** A3, C6, D1
+- **Зависит от:** A3, C6, C7, D1
 - **Файлы:** `docs/deploy.md`
 - **Сделать:** по-русски, в стиле файла.
   1. Вступление: два способа — свой домен с Caddy (как сейчас) и туннели без белого IP (ngrok + playit) для закрытого теста. Схема туннелей:
@@ -287,8 +311,8 @@
   2. Раздел «Закрытый тест: ngrok и playit»: `.env` (`NGROK_AUTHTOKEN`, `NGROK_DOMAIN=sequel-coherent-celtic.ngrok-free.dev`, `PLAYIT_SECRET_KEY`, `COOKIE_SECURE=true`, `REGISTRATION_INVITE_REQUIRED` не трогать — по умолчанию `true`, `COMPOSE_PROFILES=tunnel,ngrok`); запуск `docker compose up -d --build`; туннель playit настроить на `mc:25565` (как в комментарии сервиса); адреса для тестеров: сайт `https://sequel-coherent-celtic.ngrok-free.dev`, IDE `.../ide`, Minecraft `lr-signal.tun.ply.gg`.
   3. Проверка после запуска: открыть сайт, пройти страницу-предупреждение бесплатного ngrok («Visit Site»), на `/ide` в консоли DevTools `crossOriginIsolated === true`; если `false` — записать, это блокер (заголовки COOP/COEP ставит API, `app/middleware/isolation.py`).
   4. Инвайты: `docker compose exec api python -m app.cli create-invite --count 10`, коды показываются один раз, в БД только хеш.
-  5. Whitelist: что делает `ENABLE_WHITELIST`/`ENFORCE_WHITELIST`, что список ведёт плагин (`plugin/README.md`, «Whitelist в протоколе»), что ник в игре — **с тем же регистром букв**, что при регистрации, что после `create-user` нужен `docker compose restart api` (или следующая регистрация), что операторов синхронизация не удаляет.
-  6. «Что ещё не закрыто»: пункты про whitelist и открытую регистрацию переписать как закрытые для закрытого теста (whitelist из БД, регистрация по коду), оставить: ник в игре не подтверждён паролем (offline-mode: зная ник тестера, можно зайти под ним) — привязка Q1, лимбо; порт 25565 по-прежнему опубликован на всех интерфейсах. Пункт про бэкапы оставить — его закроет D3.
+  5. Whitelist: что делает `ENABLE_WHITELIST`/`ENFORCE_WHITELIST`, что список ведёт плагин (`plugin/README.md`, «Whitelist в протоколе»), что ник в игре — **с тем же регистром букв**, что при регистрации, что после `create-user` нужен `docker compose exec api python -m app.cli sync-whitelist`, что операторов синхронизация не удаляет.
+  6. «Что ещё не закрыто»: пункты про whitelist и открытую регистрацию переписать как закрытые для закрытого теста (whitelist из БД, регистрация по коду), оставить: ник в игре не подтверждён паролем (offline-mode: зная ник тестера, можно зайти под ним) — привязка Q1, лимбо. Порт 25565 теперь только на `127.0.0.1` (D1) — отметить как закрытое. Пункт про бэкапы оставить — его закроет D3.
 - **Готово, когда:** разделы есть, адреса совпадают с «Решениями Максима» в этом файле.
 - **Проверка:** перечитать; ссылки на файлы существуют (`ls` упомянутых путей)
 - **Коммит:** `Document the closed beta setup with ngrok and playit`
@@ -318,16 +342,16 @@
 - **Исполнитель:** sonnet
 - **Зависит от:** B1, D2, D3
 - **Файлы:** `docs/testers.md` (новый), `docs/deploy.md` (только ссылка на `testers.md` в разделе «Закрытый тест»)
-- **Сделать:** по-русски, для взрослого, который видит проект впервые. **Перед запуском** оркестратор вписывает сюда канал отзывов от Максима: `<канал отзывов>`.
+- **Сделать:** по-русски, для взрослого, который видит проект впервые. Канал отзывов (ответ Максима): **лично Максиму в Telegram**; Google-форму Максим сделает позже сам.
   1. «Для тестеров»:
      - что это (школа программирования в Minecraft: код в браузере управляет миром);
      - регистрация: `https://sequel-coherent-celtic.ngrok-free.dev/login#register`, страница-предупреждение ngrok — нажать «Visit Site», поле «Код приглашения» — код от Максима, один код — один аккаунт; ник Minecraft — **точно** тот, с которым будешь играть, с тем же регистром букв;
      - Minecraft: Java Edition **1.21.4**, «Сетевая игра» → «Добавить сервер», адрес `lr-signal.tun.ply.gg`; зайти с ником из регистрации; другой ник сервер не пустит (whitelist); пустит не сразу после регистрации — подождать минуту и попробовать снова (если нет — написать в отзывы);
      - что попробовать: `/blocks` (McConstructor: блоки «когда нажали», поставить блок, циклы) и `/ide` (Python: `mc.place(...)`, панель «Документация»), свой плот (`/plot`, `plugin/README.md` «Core: `/plot`» — пересказать коротко: дом, телепорт);
      - браузер: свежий Chrome/Edge/Firefox на компьютере; если «Стоп» или `wait()` не работают — написать;
-     - куда писать отзывы: `<канал отзывов>`; что писать (что делал, что ждал, что вышло, скриншот).
+     - куда писать отзывы: Максиму лично в Telegram (контакт тестеры знают; ник в файл не вписывать); строка «Google-форма: ссылка появится позже» — Максим заменит её сам; что писать (что делал, что ждал, что вышло, скриншот).
   2. «Чек-лист Максима перед сессией»: `git pull`, собрать плагин; `.env` по `docs/deploy.md`; бэкап `scripts/backup.ps1`; `docker compose up -d --build` (профили `tunnel,ngrok`); `docker compose ps` — всё `healthy`/`running`; выдать коды `create-invite`; открыть сайт, пройти предупреждение ngrok, проверить `crossOriginIsolated === true` на `/ide`; зайти в Minecraft через `lr-signal.tun.ply.gg` своим ником; после сессии — бэкап.
-- **Готово, когда:** файл есть, адреса и команды совпадают с `docs/deploy.md`, канал отзывов вписан.
+- **Готово, когда:** файл есть, адреса и команды совпадают с `docs/deploy.md`, канал отзывов (Telegram Максиму) вписан, место под Google-форму есть.
 - **Проверка:** перечитать; все упомянутые пути существуют
 - **Коммит:** `Write the closed beta guide for testers and the pre-session checklist`
 
@@ -343,7 +367,7 @@
   1. `.env` по `docs/deploy.md`, собрать плагин, `docker compose up -d --build` с профилями `tunnel,ngrok`; `docker compose logs ngrok` — туннель на `sequel-coherent-celtic.ngrok-free.dev`.
   2. Через ngrok: предупреждение ngrok → `/login#register`; без кода → «Код приглашения не подошёл…»; с кодом из `create-invite` → вход; обновление страницы не разлогинивает (`COOKIE_SECURE=true`); `crossOriginIsolated === true` на `/ide` и `/blocks`; Pyodide и Blockly грузятся (не мешает ли страница-предупреждение ngrok запросам воркера: `mc.zip`, `/api/execute`).
   3. Гонка кода на Postgres: два одновременных `curl` `register` с одним кодом → один 201, один 400.
-  4. Minecraft через `lr-signal.tun.ply.gg`: зарегистрированный ник заходит (и получает плот), незарегистрированный — «not whitelisted»; ник в другом регистре — не пускает (так и задумано); `mc/whitelist.json` содержит ники БД.
+  4. Minecraft через `lr-signal.tun.ply.gg`: зарегистрированный ник заходит (и получает плот), незарегистрированный — «not whitelisted»; ник в другом регистре — не пускает (так и задумано); `mc/whitelist.json` содержит ники БД. Пользователь из `create-user` после `sync-whitelist` заходит; с другого компьютера в сети `<ip хоста>:25565` не отвечает (порт только на `127.0.0.1`).
   5. Код из `/ide` и `/blocks` меняет мир.
   6. `scripts/backup.ps1` — дамп и архив появились; `pg_restore --list` читает дамп.
 - **Готово, когда:** все пункты пройдены или найденное записано (`docs/bugs-found.md`, задания исправлений).
@@ -360,12 +384,6 @@
 
 ---
 
-## Вопросы к Максиму (до старта групп)
+## Вопросы к Максиму
 
-1. **Кого не удалять из whitelist.** План: синхронизация удаляет всех, кого нет в БД, **кроме операторов** сервера. Если в whitelist бывают люди без аккаунта школы и не операторы — нужен список исключений.
-2. **Код ответа на плохой инвайт** — 400 `invalid_invite` (план) или 403.
-3. **`create-user` из CLI** попадает в whitelist только после `docker compose restart api` или следующей регистрации. Хватит, или нужна команда `python -m app.cli sync-whitelist`?
-4. **Регистр ника.** В offline-mode `Steve` и `steve` — разные игроки, whitelist пустит только точный ник из регистрации. Хватит предупреждения в `docs/testers.md`?
-5. **Порт 25565** опубликован на всех интерфейсах; с playit он наружу не нужен. Оставить (игра по локальной сети) или опубликовать только на `127.0.0.1`? В план не включено.
-6. **Канал отзывов** тестеров (Telegram-группа, форма…) — нужен для E1.
-7. **Отключение тестера.** Команды «выключить пользователя» нет (`is_active` правится в БД руками); нужна ли `python -m app.cli disable-user`? В план не включено.
+Отвечены 2026-12-08, ответы — в начале файла («Ответы Максима на вопросы плана»). Новые вопросы исполнителей — сюда.
