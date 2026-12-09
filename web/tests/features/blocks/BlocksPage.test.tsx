@@ -206,6 +206,38 @@ describe("BlocksPage", { timeout: 20_000 }, () => {
     );
     expect(warningOf("mc_when_run")).toBeNull();
   });
+
+  it("after a language switch an error is explained in the new language", async () => {
+    const { runner } = setup({
+      projects: [{ id: 1, name: "Чат", data: messageProject("hi") }],
+      remembered: 1,
+    });
+    await screen.findByRole("button", { name: /Чат/ });
+    act(() => runner.ready());
+    fireEvent.click(screen.getByRole("button", { name: /Steve/ }));
+    fireEvent.click(await screen.findByRole("menuitemradio", { name: /Português/ }));
+    await screen.findByText("Eventos");
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Executar" })).not.toHaveAttribute("aria-disabled"),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Executar" }));
+    const code = runner.runs[0]!.files["main.py"]!;
+    const line = code.split("\n").findIndex((text) => text.includes("message(")) + 1;
+    act(() =>
+      runner.handlers.onError!("Traceback…", {
+        type: "WrongTypeError",
+        message: "bad",
+        code: "not_a_number",
+        field: "text",
+        name: null,
+        line,
+      }),
+    );
+    await waitFor(() => expect(warningOf("mc_message")).not.toBeNull());
+    expect(warningOf("mc_message")!.replace(/\s+/g, " ")).toBe(
+      "Erro Aqui (texto ou número) precisa de um número, mas veio outra coisa. Talvez a variável tenha um texto.",
+    );
+  });
 });
 
 // Helpers for the next tests of the group.
