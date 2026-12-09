@@ -191,4 +191,72 @@ describe("LoginPage", () => {
     await waitFor(() => expect(register).toHaveBeenCalledTimes(1));
     expect(register.mock.calls[0]![0]).toEqual({ username: "Maks", password: "secret1", mc_nick: "Steve" });
   });
+
+  it("hides the invite code when the server registers without one", async () => {
+    const register = vi.fn<(body: unknown) => Promise<{ ok: true }>>(async () => ({ ok: true as const }));
+    renderRoutes(
+      [
+        {
+          path: "/login",
+          element: <LoginPage signIn={unused} register={register} inviteRequired={async () => false} />,
+        },
+      ],
+      { path: "/login#register" },
+    );
+    await screen.findByRole("form", { name: "Регистрация" });
+    await waitFor(() => expect(within(form("Регистрация")).queryByLabelText("Код приглашения")).toBeNull());
+    fill("Регистрация", {
+      Логин: "maks",
+      "Ник в Minecraft": "Steve",
+      Пароль: "secret1",
+      "Пароль ещё раз": "secret1",
+    });
+    fireEvent.click(within(form("Регистрация")).getByRole("button", { name: "Зарегистрироваться" }));
+    await waitFor(() => expect(register).toHaveBeenCalledTimes(1));
+    expect(register.mock.calls[0]![0]).toEqual({ username: "maks", password: "secret1", mc_nick: "Steve" });
+  });
+
+  it("keeps the invite code when the server needs one", async () => {
+    const inviteRequired = vi.fn(async () => true);
+    renderRoutes(
+      [
+        {
+          path: "/login",
+          element: <LoginPage signIn={unused} register={unused} inviteRequired={inviteRequired} />,
+        },
+      ],
+      { path: "/login#register" },
+    );
+    await screen.findByRole("form", { name: "Регистрация" });
+    await waitFor(() => expect(inviteRequired).toHaveBeenCalled());
+    expect(within(form("Регистрация")).getByLabelText("Код приглашения")).toBeTruthy();
+    expect(screen.queryByText(/Максим/)).toBeNull();
+  });
+
+  it("shows the invite code again when the server asks for it after all", async () => {
+    const register = vi.fn(async () => ({
+      ok: false as const,
+      field: "invite_code",
+      error: "Код приглашения не подошёл или уже использован.",
+    }));
+    renderRoutes(
+      [
+        {
+          path: "/login",
+          element: <LoginPage signIn={unused} register={register} inviteRequired={async () => false} />,
+        },
+      ],
+      { path: "/login#register" },
+    );
+    await screen.findByRole("form", { name: "Регистрация" });
+    await waitFor(() => expect(within(form("Регистрация")).queryByLabelText("Код приглашения")).toBeNull());
+    fill("Регистрация", {
+      Логин: "maks",
+      "Ник в Minecraft": "Steve",
+      Пароль: "secret1",
+      "Пароль ещё раз": "secret1",
+    });
+    fireEvent.click(within(form("Регистрация")).getByRole("button", { name: "Зарегистрироваться" }));
+    expect(await within(form("Регистрация")).findByLabelText("Код приглашения")).toBeTruthy();
+  });
 });

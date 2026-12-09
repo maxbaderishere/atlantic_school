@@ -1879,6 +1879,20 @@
         "title": "RegisterRequest",
         "type": "object"
       },
+      "RegistrationInfo": {
+        "description": "What the registration form must ask for.\n\nAttributes:\n    invite_required: Registration needs an invite code\n        (REGISTRATION_INVITE_REQUIRED); the form hides the field otherwise.",
+        "properties": {
+          "invite_required": {
+            "title": "Invite Required",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "invite_required"
+        ],
+        "title": "RegistrationInfo",
+        "type": "object"
+      },
       "SetTime": {
         "description": "Set the time of day only the caller's player sees, or give back the world's time.",
         "properties": {
@@ -2515,6 +2529,48 @@
           }
         },
         "summary": "Register",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/auth/registration": {
+      "get": {
+        "description": "Tell the registration form whether it needs an invite code.",
+        "operationId": "registration_api_auth_registration_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RegistrationInfo"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "The request cannot be carried out; `data.code` says why"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "The server or the Minecraft server failed"
+          }
+        },
+        "summary": "Registration",
         "tags": [
           "auth"
         ]

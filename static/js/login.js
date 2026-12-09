@@ -1,10 +1,11 @@
 // Login page: a signed-in browser goes straight on; otherwise one of the two forms
 // signs in or creates an account. "#register" in the address opens the second form.
 
-import { nextPage, refreshSession, register, signIn } from "./auth.js";
+import { inviteRequired, nextPage, refreshSession, register, signIn } from "./auth.js";
 
 const loginForm = document.getElementById("login");
 const registerForm = document.getElementById("register");
+const inviteField = document.getElementById("invite");
 
 const USERNAME = /^[a-z0-9_.-]{3,32}$/;
 const NICK = /^[A-Za-z0-9_]{3,16}$/;
@@ -21,11 +22,31 @@ function showForm() {
   registerForm.hidden = !registering;
   loginForm.hidden = registering;
   document.title = registering ? "Регистрация — Atlantic School" : "Вход — Atlantic School";
-  (registering ? registerForm : loginForm).elements[0].focus();
+  firstField(registering ? registerForm : loginForm).focus();
+}
+
+/**
+ * The first input of a form that is not hidden.
+ * @param {HTMLFormElement} form
+ * @returns {HTMLElement}
+ */
+function firstField(form) {
+  return [...form.elements].find((element) => !element.closest("[hidden]"));
+}
+
+/** Hides the invite code field when the server registers without one. */
+async function showInviteField() {
+  const needed = await inviteRequired();
+  const wasFocused = inviteField.contains(document.activeElement);
+  inviteField.hidden = !needed;
+  if (wasFocused && !needed && !registerForm.hidden) {
+    firstField(registerForm).focus();
+  }
 }
 
 window.addEventListener("hashchange", showForm);
 showForm();
+showInviteField();
 
 /**
  * Runs a form's submit: shows the error, or opens the next page on success.
@@ -54,6 +75,9 @@ function handleSubmit(form, check, send) {
         return;
       }
       errorLine.textContent = result.error;
+      if (result.field === "invite_code") {
+        inviteField.hidden = false;
+      }
       form.elements[result.field ?? "password"]?.select();
     } catch {
       errorLine.textContent = "Сервер недоступен. Попробуй ещё раз.";
@@ -89,7 +113,7 @@ handleSubmit(
     return null;
   },
   () => {
-    const inviteCode = registerForm.elements.invite_code.value.trim();
+    const inviteCode = inviteField.hidden ? "" : registerForm.elements.invite_code.value.trim();
     return register({
       username: registerForm.elements.username.value.trim(),
       password: registerForm.elements.password.value,

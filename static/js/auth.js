@@ -115,6 +115,23 @@ const REGISTER_CONFLICTS = {
 };
 
 /**
+ * Whether registration needs an invite code; when the server cannot tell, the form asks for one.
+ * @returns {Promise<boolean>}
+ */
+export async function inviteRequired() {
+  try {
+    const response = await fetch("/api/auth/registration", { credentials: "same-origin" });
+    if (!response.ok) {
+      return true;
+    }
+    const body = await response.json();
+    return body.invite_required !== false;
+  } catch {
+    return true;
+  }
+}
+
+/**
  * Creates an account and signs in with it; on success the refresh cookie is set.
  * @param {{ username: string, password: string, mc_nick: string, invite_code?: string }} account
  * @returns {Promise<{ ok: true } | { ok: false, error: string, field?: string }>}

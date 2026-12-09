@@ -41,6 +41,17 @@ class RegisterRequest(BaseModel):
         return value.strip() if isinstance(value, str) else value
 
 
+class RegistrationInfo(BaseModel):
+    """What the registration form must ask for.
+
+    Attributes:
+        invite_required: Registration needs an invite code
+            (REGISTRATION_INVITE_REQUIRED); the form hides the field otherwise.
+    """
+
+    invite_required: bool
+
+
 class UserInfo(BaseModel):
     """The signed-in user.
 

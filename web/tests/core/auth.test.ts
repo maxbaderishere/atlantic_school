@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { nextPage, register, signIn } from "../../src/core/auth.ts";
+import { inviteRequired, nextPage, register, signIn } from "../../src/core/auth.ts";
 import { uiText } from "../../src/core/shared/ui-text.ts";
 
 function stubFetch(response: () => Response): void {
@@ -46,6 +46,25 @@ describe("auth messages", () => {
       field: "invite_code",
       error: "O código de convite não serve ou já foi usado.",
     });
+  });
+
+  it("inviteRequired reads the server's answer", async () => {
+    stubFetch(() => Response.json({ invite_required: false }));
+    expect(await inviteRequired()).toBe(false);
+    stubFetch(() => Response.json({ invite_required: true }));
+    expect(await inviteRequired()).toBe(true);
+  });
+
+  it("inviteRequired keeps the field when the server cannot tell", async () => {
+    stubFetch(() => new Response(null, { status: 502 }));
+    expect(await inviteRequired()).toBe(true);
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async () => {
+        throw new TypeError("network");
+      }),
+    );
+    expect(await inviteRequired()).toBe(true);
   });
 
   it("nextPage keeps only paths of this site", () => {

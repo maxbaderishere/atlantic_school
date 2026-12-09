@@ -113,6 +113,20 @@ export async function signIn(
   return { ok: false, error: fillIn(text.signInFailed, { status: response.status }) };
 }
 
+/** Whether registration needs an invite code; when the server cannot tell, the form asks for one. */
+export async function inviteRequired(): Promise<boolean> {
+  try {
+    const response = await fetch("/api/auth/registration", { credentials: "same-origin" });
+    if (!response.ok) {
+      return true;
+    }
+    const body = (await response.json()) as Schemas["RegistrationInfo"];
+    return body.invite_required !== false;
+  } catch {
+    return true;
+  }
+}
+
 /** Messages for a refused field of the registration form. */
 const REGISTER_FIELD_ERRORS: Record<string, keyof UiText> = {
   username: "badUsername",

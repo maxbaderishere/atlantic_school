@@ -12,7 +12,12 @@ import { useEffect, useRef, useState } from "react";
 import type { FormEvent, JSX } from "react";
 import { Navigate, useLocation } from "react-router";
 
-import { nextPage, register as coreRegister, signIn as coreSignIn } from "../../core/auth.ts";
+import {
+  inviteRequired as coreInviteRequired,
+  nextPage,
+  register as coreRegister,
+  signIn as coreSignIn,
+} from "../../core/auth.ts";
 import type { UiText } from "../../core/shared/ui-text.ts";
 import { LocaleSwitcher } from "../../components/LocaleSwitcher.tsx";
 import { useText } from "../../shared/i18n.tsx";
@@ -41,9 +46,15 @@ export interface LoginPageProps {
     account: { username: string; password: string; mc_nick: string; invite_code?: string },
     text: UiText,
   ) => Promise<RegisterResult>;
+  /** inviteRequired from core/auth.ts by default. */
+  inviteRequired?: () => Promise<boolean>;
 }
 
-export function LoginPage({ signIn = coreSignIn, register = coreRegister }: LoginPageProps): JSX.Element {
+export function LoginPage({
+  signIn = coreSignIn,
+  register = coreRegister,
+  inviteRequired = coreInviteRequired,
+}: LoginPageProps): JSX.Element {
   const text = useText();
   const location = useLocation();
   const { state, reload } = useSession();
@@ -57,6 +68,8 @@ export function LoginPage({ signIn = coreSignIn, register = coreRegister }: Logi
   const [password2, setPassword2] = useState("");
   const [nick, setNick] = useState("");
   const [inviteCode, setInviteCode] = useState("");
+  // The field stays until the server says registration works without a code.
+  const [needsInvite, setNeedsInvite] = useState(true);
   const [errors, setErrors] = useState<{ login: FormError | null; register: FormError | null }>({
     login: null,
     register: null,
@@ -77,6 +90,18 @@ export function LoginPage({ signIn = coreSignIn, register = coreRegister }: Logi
   const setFailure = (value: FormError | null) => setErrors((all) => ({ ...all, [formKey]: value }));
   const [sending, setSending] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
+
+  useEffect(() => {
+    let current = true;
+    void inviteRequired().then((needed) => {
+      if (current) {
+        setNeedsInvite(needed);
+      }
+    });
+    return () => {
+      current = false;
+    };
+  }, [inviteRequired]);
 
   useEffect(() => {
     document.title = registering ? text.registerPageTitle : text.loginPageTitle;
@@ -122,7 +147,7 @@ export function LoginPage({ signIn = coreSignIn, register = coreRegister }: Logi
     if (!registering) {
       return signIn(username.trim(), password, text);
     }
-    const code = inviteCode.trim();
+    const code = needsInvite ? inviteCode.trim() : "";
     return register(
       {
         username: username.trim(),
@@ -152,6 +177,9 @@ export function LoginPage({ signIn = coreSignIn, register = coreRegister }: Logi
       }
       const field = ("field" in result ? result.field : undefined) ?? "password";
       setFailure({ message: result.error, field });
+      if (field === "invite_code") {
+        setNeedsInvite(true);
+      }
       (form.elements.namedItem(field) as HTMLInputElement | null)?.select();
     } catch {
       setFailure({ message: text.serverDown, field: null });
@@ -187,7 +215,7 @@ export function LoginPage({ signIn = coreSignIn, register = coreRegister }: Logi
               </VStack>
 
               <VStack gap={2}>
-                {registering ? (
+                {registering && needsInvite ? (
                   <TextInput
                     htmlName="invite_code"
                     autoComplete="off"

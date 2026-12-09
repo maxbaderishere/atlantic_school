@@ -117,6 +117,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/auth/registration": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Registration
+         * @description Tell the registration form whether it needs an invite code.
+         */
+        get: operations["registration_api_auth_registration_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/execute": {
         parameters: {
             query?: never;
@@ -1372,6 +1392,18 @@ export interface components {
             username: string;
         };
         /**
+         * RegistrationInfo
+         * @description What the registration form must ask for.
+         *
+         *     Attributes:
+         *         invite_required: Registration needs an invite code
+         *             (REGISTRATION_INVITE_REQUIRED); the form hides the field otherwise.
+         */
+        RegistrationInfo: {
+            /** Invite Required */
+            invite_required: boolean;
+        };
+        /**
          * SetTime
          * @description Set the time of day only the caller's player sees, or give back the world's time.
          */
@@ -1826,6 +1858,44 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description The request cannot be carried out; `data.code` says why */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResult"];
+                };
+            };
+            /** @description The server or the Minecraft server failed */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResult"];
+                };
+            };
+        };
+    };
+    registration_api_auth_registration_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RegistrationInfo"];
+                };
             };
             /** @description The request cannot be carried out; `data.code` says why */
             "4XX": {

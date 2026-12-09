@@ -36,7 +36,7 @@ app/
   db/                   Base, модели users, refresh_tokens, projects и plots, engine, sessionmaker, init_db (create_all на старте)
   repositories/         запросы к users, refresh_tokens, projects и plots
   dependencies.py       get_db (DbDep), get_current_user, get_auth_service, get_dispatcher, get_queue_limiter, get_plot_lookup
-  routers/              /api/auth (register, login, refresh, logout, me), POST /api/execute, /api/projects,
+  routers/              /api/auth (register, registration, login, refresh, logout, me), POST /api/execute, /api/projects,
                         страницы / (выбор режима), /blocks, /ide, /login
   schemas/              args|commands: дискриминаторы type → name, extra="forbid"; auth.py; projects.py (конверт данных);
                         errors.py: ErrorCode — все коды data.code (API, плагин, mc), тело ошибок в OpenAPI;

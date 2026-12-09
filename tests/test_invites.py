@@ -143,3 +143,18 @@ async def test_the_invite_ignores_case_spaces_and_dashes(client: AsyncClient, se
     response = await register(client, invite_code=typed)
 
     assert response.status_code == 201
+
+
+async def test_registration_info_says_a_code_is_needed(client: AsyncClient) -> None:
+    response = await client.get("/api/auth/registration")
+
+    assert response.status_code == 200
+    assert response.json() == {"invite_required": True}
+
+
+async def test_registration_info_says_no_code_when_off(client: AsyncClient, auth_settings: AuthSettings) -> None:
+    auth_settings.registration_invite_required = False
+
+    response = await client.get("/api/auth/registration")
+
+    assert response.json() == {"invite_required": False}

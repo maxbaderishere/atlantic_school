@@ -14,7 +14,7 @@ from fastapi.security import OAuth2PasswordRequestForm
 from app.config import AuthSettings
 from app.dependencies import AuthServiceDep, AuthSettingsDep, CurrentUserDep, DbDep, WhitelistSyncDep
 from app.repositories.users import UserRepository
-from app.schemas.auth import RegisterRequest, TokenResponse, UserInfo
+from app.schemas.auth import RegisterRequest, RegistrationInfo, TokenResponse, UserInfo
 from app.schemas.commands.base import CommandResult
 from app.services.auth import TokenPair
 from src.exceptions import AuthenticationError
@@ -69,6 +69,12 @@ async def login(
     Authorize dialog sends them). Answers with an access token and sets the refresh cookie.
     """
     return _token_response(await auth.login(form.username, form.password), settings)
+
+
+@auth_router.get("/registration")
+async def registration(settings: AuthSettingsDep) -> RegistrationInfo:
+    """Tell the registration form whether it needs an invite code."""
+    return RegistrationInfo(invite_required=settings.registration_invite_required)
 
 
 @auth_router.post(
