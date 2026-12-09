@@ -1,5 +1,6 @@
 """Creating users and the user command line."""
 
+import re
 from pathlib import Path
 
 import pytest
@@ -82,3 +83,16 @@ def test_cli_asks_the_password_twice(
 
     assert main(["create-user", "--username", "maks", "--nick", "Steve"]) == 2
     assert "do not match" in capsys.readouterr().err
+
+
+def test_cli_creates_invites(database: None, capsys: pytest.CaptureFixture[str]) -> None:
+    assert main(["create-invite", "--count", "3"]) == 0
+
+    lines = capsys.readouterr().out.splitlines()
+    assert len(lines) == 3
+    assert len(set(lines)) == 3
+    assert all(re.fullmatch(r"[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}", line) for line in lines)
+
+
+def test_cli_refuses_too_many_invites(database: None) -> None:
+    assert main(["create-invite", "--count", "101"]) == 2
