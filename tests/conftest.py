@@ -140,6 +140,7 @@ def auth_settings() -> AuthSettings:
         login_lock_seconds=60,
         refresh_reuse_grace_seconds=30,
         registration_invite_required=False,
+        cookie_secure=False,
     )
 
 
