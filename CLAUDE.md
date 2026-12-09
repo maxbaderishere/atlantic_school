@@ -72,7 +72,8 @@ web/                    React-фронт: src/api (openapi.json, schema.ts — �
                         scripts/vitest.mjs — запуск vitest (Windows: регистр буквы диска)
 plugin/                 Gradle multi-project, jar-ы в plugin/build/libs; тесты каждой части в <часть>/src/test:
   api/                  общее для плагинов (dev.codingschool.api): сервисы, журнал аудита (audit/), Locales, plots/ (интерфейсы плотов); вшит в jar Core
-  core/                 Core: мир школы — сетка и реестр плотов (plots/), мир plots и его генератор (world/);
+  core/                 Core: мир школы — сетка и реестр плотов (plots/, сохраняется в plugins/Core/plots.yml),
+                        мир plots и его генератор (world/), команда /plot: дом, тп, закрыть, союз (command/);
                         McIde и Classroom зависят от него; план — docs/PLAN_plots.md
   mcide/                McIde: config/, server/, tasks/, actions/ (каркас; world/{blocks,entities,effects}/, player/),
                         rules/ (правила игры), workspace/, protocol/

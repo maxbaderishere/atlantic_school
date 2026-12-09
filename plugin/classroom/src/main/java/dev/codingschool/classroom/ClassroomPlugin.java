@@ -2,6 +2,7 @@ package dev.codingschool.classroom;
 
 import dev.codingschool.api.audit.AuditLog;
 import dev.codingschool.api.blocks.BlockOwners;
+import dev.codingschool.api.plots.Plots;
 import dev.codingschool.classroom.build.BreakGuard;
 import dev.codingschool.classroom.build.BuildArea;
 import dev.codingschool.classroom.build.BuildCommand;
@@ -65,8 +66,9 @@ public class ClassroomPlugin extends JavaPlugin {
     }
 
     /**
-     * {@code /build} and its guards. Until plots and unions exist, a player builds everywhere and
-     * counts only their own blocks as theirs ({@link BuildArea#EVERYWHERE}, {@link Crew#ALONE}).
+     * {@code /build} and its guards. A player builds everywhere until the plot area is done
+     * ({@link BuildArea#EVERYWHERE}) and counts as theirs the blocks of everyone they share a plot with
+     * ({@code /plot union} in Core); without Core's plots, only their own ({@link Crew#ALONE}).
      */
     private void startBuild(AuditLog audit, BlockOwners owners) {
         BuildConfig config = BuildConfig.load(getConfig(), getLogger());
@@ -76,7 +78,7 @@ public class ClassroomPlugin extends JavaPlugin {
         var events = getServer().getPluginManager();
         events.registerEvents(hints, this);
         events.registerEvents(new BuildGuard(settings, BuildArea.EVERYWHERE, config.alwaysAllowed(), hints), this);
-        events.registerEvents(new BreakGuard(settings, BuildArea.EVERYWHERE, Crew.ALONE, owners, hints), this);
+        events.registerEvents(new BreakGuard(settings, BuildArea.EVERYWHERE, crew(), owners, hints), this);
         events.registerEvents(new HandPlacements(owners), this);
         PluginCommand command = getCommand("build");
         if (command != null) {
@@ -84,5 +86,15 @@ public class ClassroomPlugin extends JavaPlugin {
             command.setExecutor(executor);
             command.setTabCompleter(executor);
         }
+    }
+
+    /** The players whose blocks count as one's own: the union of Core's plots, or only oneself without Core. */
+    private Crew crew() {
+        Plots plots = getServer().getServicesManager().load(Plots.class);
+        if (plots == null) {
+            getLogger().warning("No Plots service from Core: under deny a player breaks only their own blocks");
+            return Crew.ALONE;
+        }
+        return player -> plots.crewOf(player.getUniqueId());
     }
 }

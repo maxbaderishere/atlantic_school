@@ -3,3 +3,18 @@ version: '${version}'
 main: dev.codingschool.core.CorePlugin
 api-version: '1.21'
 description: 'The school''s world: the plot grid, who has which plot. Carries the shared api of the school''s plugins.'
+
+commands:
+  plot:
+    description: Go to your plot or another player's, open or close yours, build together in a union.
+    usage: /<command> [home|tp|list|spawn|info|open|close|union|accept|deny|kick|leave] [player]
+    aliases: [p, plots]
+    permission: core.plot
+
+permissions:
+  core.plot:
+    description: Use /plot.
+    default: true
+  core.plot.tp.any:
+    description: Visit any plot with /plot tp, closed ones too. For teachers.
+    default: op

@@ -66,7 +66,8 @@ public class McIdePlugin extends JavaPlugin {
         getServer().getServicesManager().register(AuditLog.class, audit, this, ServicePriority.Normal);
         // Need neither the API nor the token, so they work even if the WebSocket server does not start
         startBlockMarks();
-        startInspector(plots == null ? PlayerWorkspaces.wholeWorld() : PlayerWorkspaces.of(plots));
+        startInspector(plots == null ? PlayerWorkspaces.wholeWorld()
+                : PlayerWorkspaces.of(plots, getServer()::getPlayer));
         // The mobs the students sent walking keep to their walk instead of their own AI
         getServer().getPluginManager().registerEvents(new CommandedWalkListener(new PaperNavigator()), this);
 
@@ -89,8 +90,10 @@ public class McIdePlugin extends JavaPlugin {
         PlayerJoins joins = new PlayerJoins(this, () -> server == null ? List.of() : server.authenticatedSessions());
         getServer().getPluginManager().registerEvents(joins, this);
 
+        // On the plot of a union under their feet a student's code works there (/plot union in Core)
+        Workspaces workspaces = plots == null ? Workspaces.wholeWorld() : Workspaces.of(plots, getServer()::getPlayerExact);
         RequestHandler handler = new RequestHandler(config.server().token(), ActionRegistry.defaults(config.limits(), plots, audit, Clock.systemUTC()),
-                scheduler, plots == null ? Workspaces.wholeWorld() : Workspaces.of(plots), marks, audit, joins::greet, Clock.systemUTC(), getLogger());
+                scheduler, workspaces, marks, audit, joins::greet, Clock.systemUTC(), getLogger());
         server = new ApiServer(new InetSocketAddress(config.server().host(), config.server().port()), handler, getLogger());
         server.start();
     }
