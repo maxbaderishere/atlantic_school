@@ -798,6 +798,38 @@ A1, A2, A3 и A5 не зависят друг от друга, и их файл�
 
 ---
 
+## Исправления после аудита B
+
+Аудит — `docs/audits/react-phase6-B.md`: две находки `important` (1, 2) и мелкие (3–5). BF1 и BF2 идут параллельно: файлы не пересекаются. Мелкие 3 и 4 делает оркестратор, 5 — в D2.
+
+### BF1. Тесты страницы ждут её загрузки до 15 с
+- **Исполнитель:** sonnet
+- **Зависит от:** C7
+- **Файлы:** `web/tests/features/blocks/BlocksPage.test.tsx`
+- **Сделать:** в полном `npm test` первый `findByRole("button", { name: /Чат/ })` (или `findByText("События")`) иногда не дожидается страницы за 5 с: ленивый чанк и `inject` Blockly под нагрузкой. `configure({ asyncUtilTimeout: 5_000 })` из `35ca213` ничего не меняет (`tests/blockly-dom.ts` уже ставит 5000) — убрать его.
+  - Помощник `pageLoaded()` (или параметр `setup`), который ждёт первый признак загруженной страницы с `{ timeout: 15_000 }`; все тесты файла ждут загрузку через него. Остальные ожидания не трогать.
+  - Таймаут теста (`describe` 20 с) должен оставаться больше 15 с.
+- **Готово, когда:** `cd web && npm test` три полных прогона подряд зелёные (записать в отчёт числа).
+- **Проверка:** три полных `npm test` + `npm run lint`, `format:check`
+- **Коммит:** `Wait up to 15 s for the McConstructor page in its tests`
+
+### BF2. Уход по ссылке внутри приложения спрашивает о несохранённой работе
+- **Исполнитель:** sonnet
+- **Зависит от:** C7
+- **Файлы:** `web/src/components/ProjectPanel.tsx`, `web/tests/components/ProjectPanel.test.tsx` (или `web/tests/features/shell/EditorShell.test.tsx`, если панель там тестируется с роутером)
+- **Сделать:** сейчас `beforeunload` (`ProjectPanel.tsx`) спрашивает только при уходе со страницы браузера. Переход роутера (ссылка «Atlantic School» в `EditorShell`) уходит молча: `projectSession.dispose()` отменяет автосохранение, и работа теряется. Старая страница спрашивала всегда (правило 1).
+  - В `ProjectPanel` — `useBlocker` из `react-router` (оба роутера — data router: `createBrowserRouter` в `App.tsx`, `createMemoryRouter` в `tests/render.tsx`): блокировать, когда `session.hasUnsavedWork()`. При `blocker.state === "blocked"` спросить `window.confirm(text.confirmDiscard)`, как `ProjectsDialog`: да → `blocker.proceed()`, нет → `blocker.reset()`.
+  - Переход внутри той же страницы (тот же `pathname`) не блокировать.
+  - Без несохранённой работы уход не спрашивает.
+- **Тесты** (с `renderRoutes`, страница с `EditorShell` или `ProjectPanel` + ссылка на `/`):
+  1. несохранённая работа, `confirm` → false: остаёмся на странице, `confirm` вызван с `confirmDiscard`;
+  2. то же, `confirm` → true: ушли на `/`;
+  3. работа сохранена: ушли без `confirm`.
+  Проверить мутацией: без `useBlocker` тест 1 падает.
+- **Готово, когда:** тесты прошли, общая проверка зелёная.
+- **Проверка:** `cd web && npm test -- tests/components/ProjectPanel.test.tsx` (или EditorShell) + общая
+- **Коммит:** `Ask before leaving the editor for another page of the app with unsaved work`
+
 ## Группа D. Закрытие (оркестратор)
 
 ### D1. Проверка вручную в браузере
