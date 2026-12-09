@@ -55,3 +55,22 @@
 | 3 | pre_existing | — (D5) | `web/tests/components/ProjectsDialog.test.tsx`, тест `"saving new work asks for a name, then closes"` | При `--reporter=verbose` в stderr пишется предупреждение Astryx `focus return: no element could take focus when a layer closed; focus is left where it is.` Оно есть уже на базе `c5acf46`, группа E его не вносила. Обычный репортер его не показывает. | `cd web && node scripts/vitest.mjs run tests/components/ProjectsDialog.test.tsx --reporter=verbose 2>&1 \| grep "focus return"`: одна строка на `c5acf46`, `9fa5f03` и `HEAD`. | Перенести в `docs/bugs-found.md`. Вероятно, у диалога в тесте нет элемента, на который можно вернуть фокус (диалог открыт через `ref`, без кнопки-триггера). Проверить, бывает ли так в живой странице (F1). Если только в тесте — haiku, `ProjectsDialog.test.tsx`: отрендерить кнопку-триггер. |
 
 Других расхождений с заданиями нет. Остальные тесты E и CDF5 соответствуют «Сделать» и «Готово, когда» и падают на подменах того, что заявляют.
+
+## Повторный аудит EF (4f0e10f..1b3ab53)
+
+Итог: ✅ находки 1 и 2 закрыты, новых important нет.
+
+Коммиты: EF1 `8760404`, EF2 `fd20b8d` и `b158955` (формат), статусы `1b3ab53`. Каждый меняет только файл своего задания. Сообщения совпадают с «Коммит», у всех есть `Co-Authored-By:`.
+
+Прогон на `1b3ab53`: `cd web && npm test` дал 963 прошло, 0 упало, 0 пропущено. typecheck, lint, format:check и build зелёные. Подмены делались во временном worktree, после каждой код возвращался:
+
+| Находка | Подмена | Итог |
+|---|---|---|
+| 1 (EF1) | `ProjectsDialog.tsx:79`: `\|\| (window.confirm(text.confirmDiscard), true)` | `New project asks before losing unsaved work` упал: `expected 'start' to be 'mine'` ✔ |
+| 2 (EF2) | `PythonStatus.tsx:7`: `error: "success"` | `the Python dot is red on error and green when ready` упал ✔ |
+| 2 (EF2) | `PythonStatus.tsx:7`: `ready: "warning"` | тот же тест упал ✔ |
+
+- EF1: клик по «Новому проекту» обёрнут в `await act(async () => …)`, `act` добавлен в импорт. Больше ничего в тесте не менялось.
+- EF2: тест сравнивает `className` точки с `StatusDot` Astryx нужного варианта и проверяет, что у `error` и `ready` классы разные. Реализацию он не повторяет: классы даёт сам Astryx.
+- nit: `fd20b8d` не проходил `format:check` (правило 10). Это исправил `b158955`, на `HEAD` всё зелёное.
+- Находка 3: решение оркестратора («только в тесте, не исправляем») записано в файл заданий после EF2.
