@@ -9,7 +9,10 @@ import type * as BlocklyModule from "blockly";
 /** Id of our warning among the block's warnings: Blockly keeps one text per id. */
 const WARNING_ID = "mc-error";
 
-/** Characters per line in the bubble: Blockly does not wrap its text. */
+/**
+ * About how many characters a line of the bubble has: Blockly does not wrap its text, and its
+ * `wrap` balances the lines around this number, so a line can be somewhat longer.
+ */
 const LINE_LENGTH = 48;
 
 export interface ErrorMarker {

@@ -133,7 +133,7 @@ A1, A2, A3 и A5 не зависят друг от друга, и их файл�
 ### A1. `localizeBlocks`: блоки на другом языке без перезагрузки ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** —
-- **Файлы:** `web/src/core/constructor/registry.ts`, `web/tests/core/constructor/localize.test.ts` (новый)
+- **Файлы:** `web/src/core/constructor/registry.ts`, `web/tests/core/constructor/localize.test.ts` (новый); `blocks/entities/spawn-entity.ts` — только `export DEFAULT_VARIABLE` (решение оркестратора)
 - **Сделать:** сейчас `installBlocks` можно звать один раз. Второй вызов:
   - определяет блоки снова, и Blockly пишет `Block definition "…" overwrites previous definition.`;
   - оборачивает генераторы ещё раз: `builtin()` зовёт прошлую обёртку, а `configureGenerator` идёт повторно.

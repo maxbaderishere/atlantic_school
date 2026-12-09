@@ -62,9 +62,10 @@ describe("createErrorMarker", { timeout: 20_000 }, () => {
     const text = Array(20).fill("слово").join(" ");
     createErrorMarker(Blockly, workspace, "Ошибка").show(message.id, null, text);
     const lines = (iconText(message) ?? "").split("\n").slice(1);
-    expect(lines.length).toBeGreaterThan(1);
-    // Blockly balances the lines around the limit instead of cutting at it, so only shorter than the text
-    for (const line of lines) expect(line.length).toBeLessThan(text.length);
+    // Blockly balances the lines around the limit instead of cutting at it: 20 words make two lines of 59
+    expect(lines.length).toBeGreaterThanOrEqual(2);
+    expect(lines.length).toBeLessThanOrEqual(3);
+    for (const line of lines) expect(line.length).toBeLessThanOrEqual(64);
     expect(lines.join(" ")).toBe(text);
   });
 

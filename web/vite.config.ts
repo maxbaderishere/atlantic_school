@@ -79,5 +79,8 @@ export default defineConfig({
     globals: true,
     setupFiles: ["./tests/setup.ts"],
     include: ["tests/**/*.test.{ts,tsx}", "src/**/*.test.{ts,tsx}"],
+    // A cold start of jsdom, Astryx and Blockly under load can take longer than the default 5 s;
+    // the tests themselves take well under a second.
+    testTimeout: 15_000,
   },
 });
