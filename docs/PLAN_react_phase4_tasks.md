@@ -1271,7 +1271,7 @@ D1, D3 и D5 не зависят друг от друга, и их файлы н
 
 Находки 1–3 из `docs/audits/react-phase4-E.md`. Файлы не пересекаются.
 
-### EF1. E10: дождаться «Нового проекта», прежде чем проверять работу
+### EF1. E10: дождаться «Нового проекта», прежде чем проверять работу ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** —
 - **Файлы:** `web/tests/components/ProjectPanel.test.tsx`
@@ -1280,7 +1280,7 @@ D1, D3 и D5 не зависят друг от друга, и их файлы н
 - **Проверка:** общая + `cd web && npm test -- tests/components/ProjectPanel.test.tsx --reporter=verbose`
 - **Коммит:** `Wait for New project before checking the work stays`
 
-### EF2. Тест: цвет точки Python
+### EF2. Тест: цвет точки Python ✅
 - **Исполнитель:** haiku
 - **Зависит от:** —
 - **Файлы:** `web/tests/components/RunButton.test.tsx`
