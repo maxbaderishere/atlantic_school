@@ -223,7 +223,7 @@
 - **Проверка:** `cd plugin && ./gradlew build`; `uv run pytest tests/test_plugin_actions.py`
 - **Коммит:** `Add server.whitelist_sync: the plugin keeps Paper's whitelist to the school's nicks`
 
-### C4. API: синхронизация при подключении к плагину
+### ✅ C4. API: синхронизация при подключении к плагину
 - **Исполнитель:** sonnet
 - **Зависит от:** C3
 - **Файлы:** `app/repositories/users.py`, `app/services/whitelist.py` (новый), `app/infrastructure/mc_client.py`, `main.py`, `tests/test_whitelist.py` (новый), `tests/test_mc_client.py`
@@ -237,7 +237,7 @@
 - **Проверка:** `uv run pytest`
 - **Коммит:** `Send the school's nicks to the plugin whenever the API connects`
 
-### C5. Тест: отключённый пользователь не в whitelist
+### ✅ C5. Тест: отключённый пользователь не в whitelist
 - **Исполнитель:** haiku
 - **Зависит от:** C4
 - **Файлы:** `tests/test_whitelist.py`
@@ -250,7 +250,7 @@
 - **Проверка:** `uv run pytest tests/test_whitelist.py`
 - **Коммит:** `Test that disabled users are left off the whitelist`
 
-### C6. API: синхронизация после регистрации
+### ✅ C6. API: синхронизация после регистрации
 - **Исполнитель:** sonnet
 - **Зависит от:** A2, C4
 - **Файлы:** `app/dependencies.py`, `app/routers/auth_router.py`, `tests/conftest.py`, `tests/test_whitelist.py`
@@ -263,7 +263,7 @@
 - **Проверка:** `uv run pytest`; `cd web && npm run gen` (без изменений)
 - **Коммит:** `Sync the whitelist after each registration`
 
-### C7. CLI `sync-whitelist`
+### ✅ C7. CLI `sync-whitelist`
 - **Исполнитель:** sonnet
 - **Зависит от:** A3, C4
 - **Файлы:** `app/cli.py`, `app/services/whitelist.py`, `tests/test_users.py`, `tests/test_whitelist.py`
