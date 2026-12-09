@@ -911,6 +911,19 @@ D1, D3 и D5 не зависят друг от друга, и их файлы н
 - **Проверка:** общая + `cd web && npm test -- tests/features/auth --reporter=verbose`
 - **Коммит:** `Drop the login error when the language changes and put the alert role on the banner`
 
+### CDF5. Тесты «Моих проектов»: текст ошибки и фокус при повторном запросе имени
+- **Исполнитель:** sonnet
+- **Зависит от:** E12, E13 (тот же файл)
+- **Файлы:** `web/tests/components/ProjectsDialog.test.tsx`
+- **Сделать:** находки 2–3 повторного аудита исправлений C/D (`docs/audits/react-phase4-CD.md`). Код компонента не менять.
+  1. Тест `"a load error is announced as an alert"`: загрузка бросает ошибку `network`, ждать `alert` с текстом «Нет связи с сервером.» (вместо `textContent.length > 0`).
+  2. Тест на фокус: два «Переименовать» подряд (у разных проектов), после второго — `document.activeElement` это поле имени, выделение `[0, value.length]`. Тест должен падать на компоненте из `d54c4f7` (`hasAutoFocus` без `select()`); проверить подменой и вернуть.
+- **Готово, когда:** оба теста проходят и ловят то, что заявляют; общая проверка зелёная.
+- **Проверка:** общая + `cd web && npm test -- tests/components/ProjectsDialog.test.tsx --reporter=verbose`
+- **Коммит:** `Pin the dialog's error text and the focus on a second rename in tests`
+
+Принятое отличие (находка 1 того же аудита): если ответ на вход пришёл уже после смены языка, ошибка показывается на прежнем языке. Редко и безвредно, не чиним.
+
 ## Группа E. Сценарии RTL для каркаса
 
 Детализировано на коммите `1b78546`. Все сценарии проверены пробными тестами на этом коммите: проходят на текущем коде, предупреждений нет. Код `web/src/` в группе не меняется. Только тесты в трёх файлах D: `web/tests/features/shell/EditorShell.test.tsx`, `web/tests/components/ProjectPanel.test.tsx`, `web/tests/components/ProjectsDialog.test.tsx`. Подделки `fake-runner.ts` и `fake-projects.ts` не меняются.

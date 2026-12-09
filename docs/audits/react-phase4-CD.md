@@ -42,3 +42,55 @@
 - **D6.** Ctrl/⌘+S с `capture` и `event.code`, `beforeunload` с `returnValue`, оба обработчика снимаются в cleanup. `saveNow`: `NeedsNameError` → форма имени. Подсказка ошибки сохранения — `Tooltip`.
 - **D7.** Порядок `startPage` сохранён: сессия запуска → `page.load` → `editorLoaded` → сессия проектов. Флаг `active`, cleanup вызывает `dispose` у обеих сессий, в StrictMode `runner.dispose()` позволяет снова вызвать `start()` (`core/runner.ts:13`). Смена языка не пересоздаёт ни страницу, ни раннер (тест). Monaco и Blockly в основной бандл не попали.
 - Инварианты: главный поток не блокируется (Python только через `runner`); `dangerouslySetInnerHTML` и `innerHTML` не используются; токены не хранятся (`session.accessToken` только передаётся в `runner.start`).
+
+## Повторный аудит исправлений
+
+# Аудит: react-phase4, исправления CDF1–CDF4 (d54c4f7..9fa5f03)
+
+Итог: ✅ можно закрывать
+
+Проверено на коммите `9fa5f03` во временном worktree (группа E параллельно пишет тесты в основном дереве; их незакоммиченные файлы и коммиты после `9fa5f03` в аудит не входят).
+
+### Прогон
+- `cd web && npm run typecheck` — без ошибок
+- `cd web && npm run lint` — без ошибок (в том числе правило `react-hooks` для `useEffectEvent` и `setState` при отрисовке в `LoginPage`)
+- `cd web && npm run format:check` — без замечаний
+- `cd web && npm test -- --silent=false` — 948 прошло / 0 упало / 0 пропущено (37 файлов). Предупреждение Astryx `an error status has no message` — 0 раз. `not wrapped in act(...)` — 2 раза, оба в `HomePage.test.tsx` (в `EditorShell.test.tsx` их больше нет)
+- `cd web && npm test -- tests/features/shell tests/components/ProjectsDialog.test.tsx tests/components/Console.test.tsx tests/components/console-log.test.ts tests/features/auth --reporter=verbose` — 46 прошло / 0 упало; новые тесты CDF1, CDF2 (3), CDF4 зелёные, тесты D1, D5, D7 и BF1 — без правок ожиданий
+- `cd web && npm run build` — собирается, предупреждение о размере чанка (известно, аудит B nit 4); `grep -l "Blockly\|monaco" dist/assets/index-*.js` — пусто
+- `uv run pytest` — 444 прошло / 0 упало / 0 пропущено
+- `npm test` (корень, node --test) — 838 прошло / 0 упало / 0 пропущено / 0 todo
+- `npm run gen` не нужен: `app/` не менялся
+- Grep по добавленным строкам `web/`: нет `any`, `@ts-ignore`, `@ts-expect-error`, `.only`, `.skip`, `eslint-disable`. В `EditorShell.tsx` нет литералов `"Console"`/`"Python"` и `eslint-disable`; в `Console.tsx` нет `getComputedStyle` и spread `{...{ style }}`
+
+Механика. Четыре задания — четыре коммита: CDF2 `f289642`, CDF3 `e92e54d`, CDF1 `c0666be`, CDF4 `b019904`, плюс отметка статусов `9fa5f03` (Opus). В каждом только файлы из «Файлы» задания (CDF3 тест не трогал — разрешено). Сообщения совпадают с «Коммит», на английском, `Co-Authored-By:` есть. Статусы ✅ у CDF1–CDF4 совпадают с коммитами.
+
+### Закрытие находок
+
+| Находка | Итог | Чем подтверждено |
+|---|---|---|
+| C/D 1 (important) — имена консоли литералами | закрыта | `ui-text.ts`: `consoleLabel`, `resizeConsole` в ru и pt-br; `EditorShell.tsx:179`, `:183` берут их из `text`. Тест `"the console has a name in the student's language"`: регион «Консоль» → pt-br → «Console»; на старом коде (`label="Python"`) упал бы |
+| C/D 2 (important) — ошибки диалога без `role` | закрыта | `ProjectsDialog.tsx:189`, `:194`: `Banner role="alert"`. Тест находит `alert` после сбоя загрузки (см. nit 2 ниже) |
+| C/D 3 (important) — «нет проектов» при загрузке и сбое | закрыта | `projects: ProjectSummary[] \| null`, `refreshList` ставит `null`, «нет проектов» только при `[]` (`:195`). Тест `"a failed load does not say there are no projects"`; тест D5 `"an empty list says so"` зелёный |
+| C/D 4 (nit) — spread `style` | закрыта | `Console.tsx`: `style={… ? { color: "var(--color-error)" } : undefined}` |
+| C/D 5 (nit) — поиск viewport через `getComputedStyle` | закрыта | `ScrollableArea ref={viewportRef} onScroll={onScroll}`. Пробный тест (удалён): у региона «Консоль» подменены `scrollHeight`/`clientHeight`; новый вывод прокручивает в конец, после прокрутки вверх (`fireEvent.scroll`) позиция держится, после возврата вниз снова следует за выводом. То есть `ref` и `onScroll` попадают на настоящий viewport |
+| C/D 7 (nit) — `eslint-disable` в эффекте запуска | закрыта | `EditorShell.tsx:98`: тело — `useEffectEvent`, `:137`: `useEffect(() => startPage(), [])`; lint чистый, тесты D7 (StrictMode, смена языка без перезапуска, `dispose`) зелёные без правок |
+| C/D 8 (nit) — фокус и выделение имени | закрыта | `nameAsked` + эффект `focus()`/`select()` через `ref` поля (`ProjectsDialog.tsx:49-56`). Пробный тест (удалён): «Переименовать» у проекта → поле в фокусе, выделение `[0, длина]`; второе «Переименовать» при открытой форме — снова фокус и выделение. Старый код (`hasAutoFocus`) во втором случае фокус не возвращал |
+| B/BF1 nit 1 — ошибка «прячется», а не сбрасывается | закрыта | `LoginPage.tsx:66-70` (см. ниже про подсказку). Тест `"the error is dropped when the language changes and does not come back"` (ru → pt-br → ru) на коде до CDF4 падал (проверено в аудите B) |
+| B/BF1 nit 2 — `VStack role="alert"` | закрыта | `LoginPage.tsx:246`: `<Banner role="alert" …>` без обёртки; тест `"an error without a field is announced as an alert"` не менялся и зелёный |
+
+**Подсказка: `setState` при отрисовке в CDF4.** Это задокументированный приём React «Storing information from previous renders» / «Adjusting some state when a prop changes»: `setState` для своего же компонента под условием, которое после обновления становится ложным. Зациклиться не может: `text` приходит из `useLocale()`, где `useMemo(() => ({ … text: uiText(locale) … }), [locale, …])`, а `uiText(locale)` возвращает один и тот же замороженный объект `UI_TEXT[locale]` (`core/shared/ui-text.ts`), то есть ссылка меняется только при смене языка. После `setErrorsText(text)` повторная отрисовка видит `errorsText === text`. React выполняет такую перерисовку сразу, без коммита старого состояния и без эффектов. Lint (`react-hooks` из React 19) этот приём не запрещает — прогон чистый.
+
+### Находки
+| # | Уровень | Задание | Где | Что не так | Как проверить | Предлагаемое задание для исправления |
+|---|---|---|---|---|---|---|
+| 1 | nit | CDF4 | `web/src/features/auth/LoginPage.tsx:66-70`, `:137-159` | Ответ сервера, пришедший после смены языка, показывается на старом языке. `handleSubmit` берёт `text` из замыкания: `signIn(…, text)` и `text.serverDown` — язык на момент нажатия. Сброс срабатывает при отрисовке смены языка, а `setFailure` из ожидающего запроса приходит позже. До CDF4 такая ошибка пряталась (метка `text` не совпадала). Вред мал: ошибка видна, просто на прежнем языке, и уйдёт при следующем действии | Пробный тест (удалён): `signIn` возвращает незавершённый промис; ввести логин и пароль, «Войти», переключить на Português, затем `resolve({ ok: false, error: "Неверный логин или пароль." })` → текст на странице pt-br есть. На `LoginPage.tsx` из `d54c4f7` тот же сценарий — текста нет | **sonnet**, `LoginPage.tsx`, `LoginPage.test.tsx`: в `handleSubmit` запомнить `const madeWith = text` и не ставить ошибку, если язык сменился (например, через ref последнего `text`, который обновляет эффект), либо принять как отличие и записать в F1 (opus). Тест: сценарий выше, ошибки нет |
+| 2 | nit | CDF2 | `web/tests/components/ProjectsDialog.test.tsx:82-90` | Задание: «ошибка загрузки → `getByRole("alert")` с её текстом». Тест проверяет только `alert.textContent?.length > 0`, а не текст ошибки (`new Error("boom")` без `code` → `text.projectBroken` с «boom»). Пройдёт при любом непустом alert, например при alert с чужим текстом | Прочитать тест | **haiku**, `ProjectsDialog.test.tsx`: бросать `Object.assign(new Error("x"), { code: "network" })` и ждать `alert` с текстом «Нет связи с сервером.» (вместе с E12/E13 или после них — тот же файл) |
+| 3 | nit | CDF2 | `web/tests/components/ProjectsDialog.test.tsx:102-107` | Тест `"asking for a name focuses the field"` проходит и на коде до исправления: там фокус ставил `hasAutoFocus` при монтировании поля. Пробный тест (удалён) с компонентом из `d54c4f7` — зелёный. Сама правка (`focus()` + `select()` при каждом запросе) тестом не закреплена: ни выделение, ни возврат фокуса при втором «Переименовать» | Скопировать `ProjectsDialog.tsx` из `d54c4f7` и прогнать этот тест против копии | **haiku**, `ProjectsDialog.test.tsx`: «Переименовать» у первого проекта, `blur()`, «Переименовать» у второго → `document.activeElement` — поле, `selectionStart === 0`, `selectionEnd === value.length` |
+
+Проверено и в порядке:
+- **CDF1.** Переводы как в задании; `useEffectEvent` из `react` 19.3 (typecheck), эффект вызывает его и возвращает cleanup; порядок `startPage` и `dispose` не изменился.
+- **CDF2.** `Banner role="alert"` ставит роль на текст (как сказано в находке 2 C/D). `projects` нигде больше не читается как массив без проверки на `null` (typecheck strict).
+- **CDF3.** Комментарий переписан верно; `<pre>` оставлен; ушёл лишний первый `useLayoutEffect`, логика «у низа ± 30 px» перенесена 1-в-1 в `onScroll`.
+- **CDF4.** Поле `text` убрано из `FormError`, сбрасываются ошибки обеих форм.
+- Инварианты: вывод консоли — только текст (`innerHTML`/`dangerouslySetInnerHTML` нет), главный поток не блокируется, токены не хранятся.
