@@ -396,7 +396,7 @@
 - **Проверка:** перечитать; все упомянутые пути существуют
 - **Коммит:** `Write the closed beta guide for testers and the pre-session checklist`
 
-### E2. Исправления после аудита E
+### ✅ E2. Исправления после аудита E
 - **Исполнитель:** sonnet
 - **Зависит от:** E1
 - **Файлы:** `docs/testers.md`
