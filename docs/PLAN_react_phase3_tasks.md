@@ -478,7 +478,7 @@
 - **Проверка:** общая + `cd web && npm test -- tests/core/constructor/run.test.ts -t "how many I have" --reporter=verbose` (1 passed) и `cd web && npm test -- tests/core/constructor/run.test.ts --reporter=verbose`
 - **Коммит:** `Count diamonds through shadowItem in the constructor run test`
 
-### G3. Shadow-хелперы выпадающих списков проверяют значение
+### G3. Shadow-хелперы выпадающих списков проверяют значение ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** G2
 - **Файлы:** `web/src/core/constructor/define.ts`, `web/src/core/constructor/blocks/player/effect.ts`, `web/src/core/constructor/blocks/player/time-of-day.ts`, `web/src/core/constructor/blocks/world/item.ts`, `web/src/core/constructor/blocks/world/particle.ts`, `web/src/core/constructor/blocks/world/sound.ts`, `web/src/core/constructor/blocks/events/wait-until.ts`, `web/src/core/constructor/blocks/loops/builtins.ts`, `web/tests/core/constructor/run.test.ts`, `web/tests/core/constructor/shadows.test.ts` (новый), `docs/bugs-found.md`
@@ -544,8 +544,9 @@
   - `git status --short static tests/js` пустой.
 - **Проверка:** общая + `cd web && npm test -- tests/core/constructor --reporter=verbose`
 - **Коммит:** `Throw on a dropdown value the constructor's shadow helpers do not have`
+- **Сделано:** G3 и G4 вошли в один коммит b9f9b74; `shadowEntity` (блок существ) добавлен в `shadows.test.ts` коммитом 2f43a1c, тестов там 22.
 
-### G4. Харнесс: предупреждение Blockly при загрузке блоков — ошибка теста
+### G4. Харнесс: предупреждение Blockly при загрузке блоков — ошибка теста ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** G2
 - **Файлы:** `web/tests/core/constructor/harness.ts`, `web/tests/core/constructor/harness.test.ts` (новый), `web/tests/core/constructor/contract.test.ts`
@@ -572,7 +573,7 @@
 - **Проверка:** общая + две команды выше.
 - **Коммит:** `Fail constructor tests on Blockly warnings while loading blocks`
 
-### G5. `defineBlock` проверяет описание блока
+### G5. `defineBlock` проверяет описание блока ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** G3
 - **Файлы:** `web/src/core/constructor/define.ts`, `web/tests/core/constructor/define.test.ts` (новый)
@@ -585,22 +586,23 @@
      | 3 | для какого-то `locale` из `LOCALES` (по порядку) `docs[locale]?.description?.trim()` пусто | `defineBlock("<type>"): no docs.<locale>.description` |
      | 4 | `examples` не массив или пуст | `defineBlock("<type>"): no examples; a block needs at least one` |
      | 5 | у примера `i` (с 1) нет ни `blocks`, ни `workspace` | `defineBlock("<type>"): example <i> has neither blocks nor workspace` |
-     | 6 | `builtin` и есть `messages` | `defineBlock("<type>"): a built-in block takes its texts from Blockly, not from messages` |
-     | 7 | не `builtin` и нет `definition` | `defineBlock("<type>"): a block of ours needs a definition` |
-     | 8 | не `builtin` и `generator` не функция | `defineBlock("<type>"): a block of ours needs a generator` |
+     | 6 | не `builtin` и нет `definition` | `defineBlock("<type>"): a block of ours needs a definition` |
+     | 7 | не `builtin` и `generator` не функция | `defineBlock("<type>"): a block of ours needs a generator` |
+
+     Проверки «`builtin` и есть `messages`» нет: встроенный блок может заменять тексты Blockly через `messages` (`CONTROLS_IF_MSG_THEN` в `logic/builtins.ts`, JSDoc `BlockDescriptor.builtin`). Её убрали после блокера исполнителя.
 
      Другое не проверять. Тексты `%{BKY_…}` по языкам, `docs.args` по входам, имена `python` (нужен `pylib`), «пример содержит сам блок», определение в Blockly остаются в `contract.test.ts`: для них нужен Blockly, файлы или длинный обход JSON. Тесты `contract.test.ts`, которые теперь дублируют проверки, не удалять. JSDoc `defineBlock`: дописать `@throws {Error}` — описание неверно (см. `checkDescriptor`).
   2. **`define.test.ts`** (без харнесса, строка `@vitest-environment` не нужна). Фабрика `valid(): BlockDescriptor` = `{ type: "mc_test", category: "world", order: 1, definition: {}, generator: () => "", docs: { ru: { description: "x" }, "pt-br": { description: "x" } }, examples: [{ blocks: [], python: "" }] }`. Тесты:
      - `"a valid block is returned frozen"`: `Object.isFrozen(defineBlock(valid()))`;
-     - по одному тесту на каждую строку таблицы (8), имя — `"throws: <кратко>"`, например `"throws: no examples"`. Дескриптор — `{ ...valid(), <поле>: <плохое значение> }` (для 1 — `type: ""`; 2 — `category: "nowhere"`; 3 — `docs: { ru: { description: "x" }, "pt-br": { description: " " } }`; 4 — `examples: []`; 5 — `examples: [{ python: "" }]`; 6 — `builtin: true, messages: { ru: {}, "pt-br": {} }`; 7 — `definition: undefined`; 8 — `generator: undefined`). Проверка `assert.throws(() => defineBlock(d), { message: "<текст из таблицы>" })`.
+     - по одному тесту на каждую строку таблицы (7), имя — `"throws: <кратко>"`, например `"throws: no examples"`. Дескриптор — `{ ...valid(), <поле>: <плохое значение> }` (для 1 — `type: ""`; 2 — `category: "nowhere"`; 3 — `docs: { ru: { description: "x" }, "pt-br": { description: " " } }`; 4 — `examples: []`; 5 — `examples: [{ python: "" }]`; 6 — `definition: undefined`; 7 — `generator: undefined`). Проверка `assert.throws(() => defineBlock(d), { message: "<текст из таблицы>" })`.
   3. Все блоки `blocks/**` проходят проверку (сверено с `contract.test.ts` на aa76e4a). Если какой-то блок не проходит, его не исправлять: остановиться и показать ошибку оркестратору.
-- **Готово, когда:** общая проверка зелёная. `define.test.ts` — 9 тестов, все прошли. Числа остальных тестов конструктора те же, 0 пропущенных.
+- **Готово, когда:** общая проверка зелёная. `define.test.ts` — 8 тестов, все прошли. Числа остальных тестов конструктора те же, 0 пропущенных.
 - **Проверка:** общая + `cd web && npm test -- tests/core/constructor --reporter=verbose`
 - **Коммит:** `Check block descriptors in defineBlock with errors that name the block`
 
 Прежнее задание «понятное сообщение в "has an example that uses it"» (аудит E, находка 2) снято. Блок без `examples` теперь падает в `defineBlock` с `no examples` ещё при импорте, до `contract.test.ts`, и `TypeError` в тесте недостижим.
 
-### G6. Правила в `CLAUDE.md`: неверное значение блока — понятная ошибка
+### G6. Правила в `CLAUDE.md`: неверное значение блока — понятная ошибка ✅
 - **Исполнитель:** opus
 - **Зависит от:** G3, G4, G5
 - **Файлы:** `CLAUDE.md`
@@ -623,11 +625,11 @@
 - **Проверка:** `cd web && npm run typecheck && npm run lint && npm run format:check && npm test -- tests/core/constructor/examples.test.ts`
 - **Коммит:** `Give the example Python check a longer timeout`
 
-### G8. Таймаут тестов `run.test`
+### G8. Таймаут тестов `run.test` ✅
 - **Исполнитель:** haiku
 - **Зависит от:** G3 (тот же файл)
 - **Файлы:** `web/tests/core/constructor/run.test.ts`
 - **Сделать:** под нагрузкой полного прогона тест «add levels, then say my level» упал с `TestTimeoutError` (6062 мс при лимите vitest 5000 мс; у старого `node:test` лимита нет). Каждому из трёх `describe.skipIf(SKIP)(...)` в файле дать опции `{ timeout: 30_000 }` — **вторым аргументом**: `describe.skipIf(SKIP)("имя", { timeout: 30_000 }, () => { ... })` (в Vitest 5 опции третьим аргументом не принимаются, см. G7). Больше ничего не менять.
-- **Готово, когда:** у трёх `describe` стоит `timeout: 30_000`; 28 тестов файла прошли, 0 пропущено.
+- **Готово, когда:** у трёх `describe` стоит `timeout: 30_000`; 28 тестов файла прошли, 0 пропущено. (Сделано: тестов в файле уже 43, после блоков списков и существ.)
 - **Проверка:** `cd web && npm run typecheck && npm run lint && npm run format:check && npm test -- tests/core/constructor/run.test.ts`
 - **Коммит:** `Give the constructor run tests a longer timeout`
