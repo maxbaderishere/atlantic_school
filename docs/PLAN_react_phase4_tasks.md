@@ -573,7 +573,7 @@ A1, A2, A3, A4 и A7 не зависят друг от друга, и их фа�
 
 D1, D3 и D5 не зависят друг от друга, и их файлы не пересекаются: их можно вести параллельно, когда готовы их зависимости.
 
-### D1. Консоль
+### D1. Консоль ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** A3
 - **Файлы:** `web/src/components/console-log.ts` (новый), `web/src/components/Console.tsx` (новый), `web/tests/components/console-log.test.ts` (новый), `web/tests/components/Console.test.tsx` (новый)
@@ -612,7 +612,7 @@ D1, D3 и D5 не зависят друг от друга, и их файлы н
 - **Проверка:** общая + `cd web && npm test -- tests/components/console-log.test.ts tests/components/Console.test.tsx --reporter=verbose`
 - **Коммит:** `Add the console: output batched per frame, capped, kept at the bottom`
 
-### D2. Меню аккаунта
+### D2. Меню аккаунта ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** B1, B3
 - **Файлы:** `web/src/components/AccountMenu.tsx` (новый), `web/tests/components/AccountMenu.test.tsx` (новый)
@@ -628,7 +628,7 @@ D1, D3 и D5 не зависят друг от друга, и их файлы н
 - **Проверка:** общая + `cd web && npm test -- tests/components/AccountMenu.test.tsx --reporter=verbose`
 - **Коммит:** `Add the account menu with the language and log out`
 
-### D3. Кнопка «Старт»/«Стоп» и точка Python
+### D3. Кнопка «Старт»/«Стоп» и точка Python ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** A3, B1
 - **Файлы:** `web/src/components/RunButton.tsx` (новый), `web/src/components/PythonStatus.tsx` (новый), `web/tests/components/RunButton.test.tsx` (новый)
@@ -649,7 +649,7 @@ D1, D3 и D5 не зависят друг от друга, и их файлы н
 - **Проверка:** общая + `cd web && npm test -- tests/components/RunButton.test.tsx --reporter=verbose`
 - **Коммит:** `Add the Start/Stop button that keeps one place and the Python status dot`
 
-### D4. `run-session`: запуск, стоп и ошибки без React
+### D4. `run-session`: запуск, стоп и ошибки без React ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** A2, D1
 - **Файлы:** `web/src/features/shell/run-session.ts` (новый), `web/tests/features/shell/fake-runner.ts` (новый), `web/tests/features/shell/run-session.test.ts` (новый)
@@ -723,7 +723,7 @@ D1, D3 и D5 не зависят друг от друга, и их файлы н
 - **Проверка:** общая + `cd web && npm test -- tests/features/shell/run-session.test.ts --reporter=verbose`
 - **Коммит:** `Port the run logic of the editor pages to a run session without React`
 
-### D5. Диалог «Мои проекты»
+### D5. Диалог «Мои проекты» ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** A4, A6, B1
 - **Файлы:** `web/src/components/project-errors.ts` (новый), `web/src/components/ProjectsDialog.tsx` (новый), `web/tests/components/fake-projects.ts` (новый), `web/tests/components/ProjectsDialog.test.tsx` (новый)
@@ -766,7 +766,7 @@ D1, D3 и D5 не зависят друг от друга, и их файлы н
 - **Проверка:** общая + `cd web && npm test -- tests/components/ProjectsDialog.test.tsx --reporter=verbose`
 - **Коммит:** `Add the My projects dialog`
 
-### D6. `ProjectPanel`: проект в верхней панели
+### D6. `ProjectPanel`: проект в верхней панели ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** D5
 - **Файлы:** `web/src/components/ProjectPanel.tsx` (новый), `web/tests/components/ProjectPanel.test.tsx` (новый)
@@ -801,7 +801,7 @@ D1, D3 и D5 не зависят друг от друга, и их файлы н
 - **Проверка:** общая + `cd web && npm test -- tests/components/ProjectPanel.test.tsx --reporter=verbose`
 - **Коммит:** `Add the project panel of the top bar: name, save status, menu and Ctrl+S`
 
-### D7. `EditorShell`
+### D7. `EditorShell` ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** D1, D2, D3, D4, D6, B3, B4 (`AppLink`)
 - **Файлы:** `web/src/features/shell/EditorShell.tsx` (новый), `web/tests/features/shell/EditorShell.test.tsx` (новый)
