@@ -29,3 +29,6 @@ static/mcide.zip
 
 # Front-end test dependencies (npm install)
 node_modules/
+
+# Agent worktrees (Claude Code)
+.claude/worktrees/
