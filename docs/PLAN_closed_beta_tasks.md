@@ -48,7 +48,7 @@
 ### A1. Таблица `invites`, миграция, выдача и погашение кода
 - **Исполнитель:** sonnet
 - **Зависит от:** —
-- **Файлы:** `app/db/models.py`, `migrations/versions/2026_12_08_1200-<rev>_invites.py` (новый; `<rev>` — 12 hex-символов, придумать), `app/repositories/invites.py` (новый), `app/services/invites.py` (новый), `tests/test_invites.py` (новый)
+- **Файлы:** `app/db/models.py`, `migrations/versions/2026_12_08_1200-<rev>_invites.py` (новый; `<rev>` — 12 hex-символов, придумать), `app/repositories/invites.py` (новый), `app/services/invites.py` (новый), `tests/test_invites.py` (новый), `tests/test_init_db.py`
 - **Сделать:**
   1. `app/db/models.py`: класс `InviteModel`, `__tablename__ = "invites"`, docstring как у соседних моделей. Поля: `id` (PK), `code_hash: Mapped[str] = mapped_column(String(64), unique=True)`, `created_at` (`DateTime(timezone=True)`, `server_default=func.now()`), `used_at: Mapped[datetime | None]` (`DateTime(timezone=True)`, `default=None`), `used_by: Mapped[int | None]` (`ForeignKey("users.id", ondelete="SET NULL")`, `default=None`).
   2. Миграция руками по образцу `migrations/versions/2026_12_07_1200-4a0cfbe547ca_plots.py`: `down_revision = '4a0cfbe547ca'`, `op.create_table('invites', ...)` с именами ограничений через `op.f(...)` (`pk_invites`, `uq_invites_code_hash`, `fk_invites_used_by_users`), `downgrade` — `op.drop_table('invites')`. `tests/test_migrations.py::test_upgrade_matches_the_models` сверит её с моделью.
@@ -63,6 +63,7 @@
      - `new_invite_code() -> str` — `secrets.choice` из алфавита, вернуть в виде `XXXX-XXXX`;
      - класс `InviteService(session)`: `async create(count: int) -> list[str]` — создать `count` кодов (1 ≤ count ≤ 100, иначе `ValueError`), сохранить их хеши, `commit`, вернуть коды в печатном виде.
   5. `tests/test_invites.py` (фикстуры `session`, `sessions` — из `tests/conftest.py`): создание кода (в БД лежит хеш, не код; `hash_invite("abcd efgh") == hash_invite("ABCD-EFGH")`); формат `new_invite_code()` — `^[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}$`; `claim` погашает один раз (второй `claim` того же хеша → None, после `commit` первого); `claim` неизвестного хеша → None; `InviteService.create(0)` → `ValueError`.
+  6. `tests/test_init_db.py`: в ожидаемое множество таблиц добавить `"invites"`.
 - **Готово, когда:** модель, миграция, репозиторий и сервис есть; тесты выше зелёные; `test_migrations.py` зелёный.
 - **Проверка:** `uv run pytest`
 - **Коммит:** `Add single-use invite codes: table, migration and service`
