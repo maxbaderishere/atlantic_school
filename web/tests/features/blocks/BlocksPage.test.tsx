@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import "../../blockly-dom.ts";
-import { act, configure, fireEvent, getConfig, screen, waitFor } from "@testing-library/react";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { act, fireEvent, screen, waitFor } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
 
 import type { Session } from "../../../src/core/auth.ts";
 import type { Locale } from "../../../src/core/shared/locale.ts";
@@ -94,15 +94,19 @@ function setup(options: SetupOptions = {}) {
   return { runner, api, ...view };
 }
 
-describe("BlocksPage", { timeout: 20_000 }, () => {
-  // A cold start loads the lazy page and injects Blockly: longer than the default 1 s of findBy.
-  const defaultWait = getConfig().asyncUtilTimeout;
-  beforeAll(() => configure({ asyncUtilTimeout: 5_000 }));
-  afterAll(() => configure({ asyncUtilTimeout: defaultWait }));
+/**
+ * Waits for the first sign of the loaded page. A cold start loads the lazy chunk and injects Blockly,
+ * which under a full test run takes longer than the default wait; the test timeout stays above this.
+ */
+function pageLoaded(name: string | RegExp, role?: "button"): Promise<HTMLElement> {
+  const wait = { timeout: 15_000 };
+  return role ? screen.findByRole(role, { name }, wait) : screen.findByText(name, {}, wait);
+}
 
+describe("BlocksPage", { timeout: 20_000 }, () => {
   it("the page opens the blocks with the toolbox in Russian", async () => {
     setup();
-    expect(await screen.findByText("События")).toBeTruthy();
+    expect(await pageLoaded("События")).toBeTruthy();
     expect(blockTexts().some((text) => text.includes("когда нажали «Старт»"))).toBe(true);
     expect(document.title).toBe("McConstructor — Atlantic School");
     expect(screen.getByLabelText("Загрузка Python…")).toBeTruthy();
@@ -113,7 +117,7 @@ describe("BlocksPage", { timeout: 20_000 }, () => {
       projects: [{ id: 1, name: "Чат", data: messageProject("hi") }],
       remembered: 1,
     });
-    await screen.findByRole("button", { name: /Чат/ });
+    await pageLoaded(/Чат/, "button");
     act(() => runner.ready());
     await waitFor(() =>
       expect(screen.getByRole("button", { name: "Старт" })).not.toHaveAttribute("aria-disabled"),
@@ -129,7 +133,7 @@ describe("BlocksPage", { timeout: 20_000 }, () => {
       projects: [{ id: 1, name: "Чат", data: messageProject("hi") }],
       remembered: 1,
     });
-    expect(await screen.findByRole("button", { name: /Чат/ })).toBeTruthy();
+    expect(await pageLoaded(/Чат/, "button")).toBeTruthy();
     expect(await screen.findByText("Сохранено")).toBeTruthy();
     const disposed = runner.disposed;
     fireEvent.click(screen.getByRole("button", { name: /Steve/ }));
@@ -146,7 +150,7 @@ describe("BlocksPage", { timeout: 20_000 }, () => {
       projects: [{ id: 1, name: "Чат", data: messageProject("привет") }],
       remembered: 1,
     });
-    expect(await screen.findByRole("button", { name: /Чат/ })).toBeTruthy();
+    expect(await pageLoaded(/Чат/, "button")).toBeTruthy();
     await waitFor(() =>
       expect(blockTexts().some((text) => text.includes("написать в чат") && text.includes("привет"))).toBe(
         true,
@@ -160,7 +164,7 @@ describe("BlocksPage", { timeout: 20_000 }, () => {
       projects: [{ id: 1, name: "Чат", data: messageProject("hi") }],
       remembered: 1,
     });
-    await screen.findByRole("button", { name: /Чат/ });
+    await pageLoaded(/Чат/, "button");
     act(() => runner.ready());
     await waitFor(() =>
       expect(screen.getByRole("button", { name: "Старт" })).not.toHaveAttribute("aria-disabled"),
@@ -172,13 +176,13 @@ describe("BlocksPage", { timeout: 20_000 }, () => {
 
   it("without a session the page goes to the login page with next", async () => {
     const { router } = setup({ session: null });
-    expect(await screen.findByText("login")).toBeTruthy();
+    expect(await pageLoaded("login")).toBeTruthy();
     expect(router.state.location.search).toBe("?next=%2Fblocks");
   });
 
   it("leaving the page removes the workspace and ends the runner", async () => {
     const { runner, unmount } = setup();
-    await screen.findByText("События");
+    await pageLoaded("События");
     const before = runner.disposed;
     unmount();
     expect(runner.disposed).toBe(before + 1);
@@ -190,7 +194,7 @@ describe("BlocksPage", { timeout: 20_000 }, () => {
       projects: [{ id: 1, name: "Чат", data: messageProject("hi") }],
       remembered: 1,
     });
-    await screen.findByRole("button", { name: /Чат/ });
+    await pageLoaded(/Чат/, "button");
     act(() => runner.ready());
     await waitFor(() =>
       expect(screen.getByRole("button", { name: "Старт" })).not.toHaveAttribute("aria-disabled"),
@@ -220,7 +224,7 @@ describe("BlocksPage", { timeout: 20_000 }, () => {
       projects: [{ id: 1, name: "Чат", data: messageProject("hi") }],
       remembered: 1,
     });
-    await screen.findByRole("button", { name: /Чат/ });
+    await pageLoaded(/Чат/, "button");
     act(() => runner.ready());
     fireEvent.click(screen.getByRole("button", { name: /Steve/ }));
     fireEvent.click(await screen.findByRole("menuitemradio", { name: /Português/ }));
