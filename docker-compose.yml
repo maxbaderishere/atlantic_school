@@ -135,6 +135,18 @@ services:
       - api
     restart: unless-stopped
 
+  # Public address for the Minecraft server without a white IP: docker compose --profile tunnel up -d.
+  # The agent sits in the compose network, so the playit.gg tunnel points to mc:25565.
+  playit:
+    image: ghcr.io/playit-cloud/playit-agent:1.0
+    container_name: playit
+    profiles: ["tunnel"]
+    environment:
+      SECRET_KEY: ${PLAYIT_SECRET_KEY:?set PLAYIT_SECRET_KEY in .env}
+    depends_on:
+      - mc
+    restart: unless-stopped
+
 volumes:
   pgdata:
   caddy_data:
