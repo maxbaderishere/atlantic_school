@@ -15,6 +15,12 @@ Print single-use invite codes for registration (shown only once)::
 
     uv run python -m app.cli create-invite --count 5
     docker compose exec api python -m app.cli create-invite --count 5
+
+Send the nicks of all active users to the Minecraft server's whitelist (needed after
+``create-user``; registration through the site does it by itself)::
+
+    uv run python -m app.cli sync-whitelist
+    docker compose exec api python -m app.cli sync-whitelist
 """
 
 import argparse
@@ -22,14 +28,17 @@ import asyncio
 import getpass
 import sys
 from collections.abc import Awaitable, Callable
+from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.config import DatabaseSettings, from_env
+from app.config import DatabaseSettings, Settings, from_env
 from app.db.session import create_engine, create_sessionmaker
+from app.infrastructure.mc_client import McClient
 from app.services.invites import InviteService
 from app.services.users import UserService
-from src.exceptions import AppError
+from app.services.whitelist import WhitelistSync
+from src.exceptions import AppError, PluginError
 
 
 def _ask_password(given: str | None) -> str:
@@ -62,6 +71,7 @@ def _create_user(args: argparse.Namespace) -> int:
         _with_session(lambda session: UserService(session).create_user(args.username, password, args.nick)),
     )
     print(f"Created user {user.username} (id {user.id}), Minecraft nick {user.mc_nick}")
+    print("Run sync-whitelist to let the new user into Minecraft", file=sys.stderr)
     return 0
 
 
@@ -77,6 +87,37 @@ def _create_invite(args: argparse.Namespace) -> int:
     for code in codes:
         print(code)
     print(f"Created {len(codes)} invite code(s); they are shown only now", file=sys.stderr)
+    return 0
+
+
+def _plugin_client() -> McClient:
+    """Build a client of its own for the plugin (the plugin accepts several sessions)."""
+    settings = from_env(Settings)
+    return McClient(
+        url=settings.plugin_url,
+        token=settings.plugin_token.get_secret_value(),
+        timeout=settings.plugin_timeout,
+    )
+
+
+async def _push_whitelist() -> dict[str, Any]:
+    """Send the whitelist through a short-lived plugin client and return the plugin's answer."""
+    engine = create_engine(from_env(DatabaseSettings).database_url.get_secret_value())
+    client = _plugin_client()
+    try:
+        return await WhitelistSync(create_sessionmaker(engine), client).push()
+    finally:
+        await client.close()
+        await engine.dispose()
+
+
+def _sync_whitelist(args: argparse.Namespace) -> int:
+    try:
+        data = asyncio.run(_push_whitelist())
+    except PluginError as err:
+        print(f"error: cannot sync the whitelist: {err}", file=sys.stderr)
+        return 1
+    print(f"Whitelist synced: {data['nicks']} nick(s), added {data['added']}, removed {data['removed']}")
     return 0
 
 
@@ -106,6 +147,9 @@ def main(argv: list[str] | None = None) -> int:
     invite = commands.add_parser("create-invite", help="print single-use registration codes")
     invite.add_argument("--count", type=int, default=1, help="how many codes, 1-100 (default 1)")
     invite.set_defaults(run=_create_invite)
+
+    sync = commands.add_parser("sync-whitelist", help="send the school's nicks to the Minecraft whitelist")
+    sync.set_defaults(run=_sync_whitelist)
 
     args = parser.parse_args(argv)
     try:

@@ -2,6 +2,7 @@
 
 import asyncio
 import logging
+from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
@@ -32,12 +33,25 @@ class WhitelistSync:
         self._plugin = plugin
         self._lock = asyncio.Lock()
 
-    async def sync(self) -> None:
-        """Read the active nicks and send them to the plugin; never raises plugin errors."""
+    async def push(self) -> dict[str, Any]:
+        """Read the active nicks and send them to the plugin.
+
+        Returns:
+            The plugin's answer (``added``, ``removed``) plus ``nicks``, the size
+            of the list that was sent.
+
+        Raises:
+            PluginError: The plugin is unreachable or refused the request.
+        """
         async with self._lock:
             async with self._sessions() as session:
                 nicks = await UserRepository(session).active_nicks()
-            try:
-                await self._plugin.request("server.whitelist_sync", {"nicks": nicks})
-            except PluginError as err:
-                logger.warning("Cannot sync the whitelist: %s", err)
+            data = await self._plugin.request("server.whitelist_sync", {"nicks": nicks})
+            return {**data, "nicks": len(nicks)}
+
+    async def sync(self) -> None:
+        """Like ``push``, but a plugin failure is only logged, never raised."""
+        try:
+            await self.push()
+        except PluginError as err:
+            logger.warning("Cannot sync the whitelist: %s", err)

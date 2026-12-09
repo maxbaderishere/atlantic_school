@@ -1,3 +1,4 @@
+import pytest
 from httpx import AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
@@ -41,6 +42,31 @@ async def test_a_plugin_failure_does_not_escape(
 ) -> None:
     plugin.error = PluginConnectionError("down")
 
+    await WhitelistSync(sessions, plugin).sync()
+
+
+async def test_push_returns_the_plugin_answer_and_sends_the_full_list(
+    sessions: async_sessionmaker[AsyncSession],
+    session: AsyncSession,
+    plugin: FakePlugin,
+) -> None:
+    await UserService(session).create_user("maks", "secret1", "Steve")
+    plugin.data = {"added": 1, "removed": 0}
+
+    data = await WhitelistSync(sessions, plugin).push()
+
+    assert data == {"added": 1, "removed": 0, "nicks": 1}
+    assert plugin.calls == [("server.whitelist_sync", {"nicks": ["Steve"]}, None)]
+
+
+async def test_push_raises_a_plugin_failure_but_sync_does_not(
+    sessions: async_sessionmaker[AsyncSession],
+    plugin: FakePlugin,
+) -> None:
+    plugin.error = PluginConnectionError("down")
+
+    with pytest.raises(PluginConnectionError):
+        await WhitelistSync(sessions, plugin).push()
     await WhitelistSync(sessions, plugin).sync()
 
 
