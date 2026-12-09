@@ -88,7 +88,8 @@ export function ProjectPanel({
   const statusText = state ? (state.project ? labels[state.status] : text.notSaved) : "";
   const isError = state?.status === "error";
   const isSaved = state?.project != null && state.status === "saved";
-  const warning: CSSProperties = { color: "var(--color-warning)" };
+  // the text variant: the plain warning yellow does not read on the light theme
+  const warning: CSSProperties = { color: "var(--color-text-warning)" };
   const error: CSSProperties = { color: "var(--color-error)" };
   const statusStyle = isError ? error : isSaved ? undefined : warning;
   const saveDisabled = state?.project != null && (state.status === "saved" || state.status === "saving");

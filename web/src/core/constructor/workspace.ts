@@ -61,9 +61,10 @@ function schoolTheme(Blockly: typeof BlocklyModule): BlocklyModule.Theme {
       toolboxForegroundColour: "var(--color-text-primary)",
       flyoutBackgroundColour: "var(--color-background-surface)",
       flyoutForegroundColour: "var(--color-text-primary)",
-      flyoutOpacity: 0.96,
+      // opaque: through a see-through flyout the blocks under it look like phantom blocks
+      flyoutOpacity: 1,
       scrollbarColour: "var(--color-text-secondary)",
-      scrollbarOpacity: 0.5,
+      scrollbarOpacity: 0.3,
       insertionMarkerColour: "#808080",
       insertionMarkerOpacity: 0.4,
       cursorColour: "#0074e2",
@@ -72,18 +73,59 @@ function schoolTheme(Blockly: typeof BlocklyModule): BlocklyModule.Theme {
   });
 }
 
-let toolboxFontRegistered = false;
+/** The CSS custom property a toolbox row keeps its category's colour in, for its dot. */
+export const CATEGORY_COLOUR_PROPERTY = "--mc-category-colour";
 
-/** Puts the toolbox's category labels in the school's type; once per page, before the first inject. */
-function registerToolboxFont(Blockly: typeof BlocklyModule): void {
-  if (toolboxFontRegistered) {
+/**
+ * A toolbox category with a colour dot before its name, as in Scratch, in place of Blockly's
+ * coloured stripe on the row's edge.
+ * @returns A class to register as the toolbox item "category".
+ */
+function dotCategory(Blockly: typeof BlocklyModule): typeof BlocklyModule.ToolboxCategory {
+  return class DotCategory extends Blockly.ToolboxCategory {
+    protected override addColourBorder_(colour: string): void {
+      if (colour) {
+        this.rowDiv_?.style.setProperty(CATEGORY_COLOUR_PROPERTY, colour);
+      }
+    }
+  };
+}
+
+let toolboxStyleRegistered = false;
+
+/**
+ * The toolbox in the school's type, with rows big enough for a child's click and a colour dot
+ * per category; once per page, before the first inject.
+ */
+function registerToolboxStyle(Blockly: typeof BlocklyModule): void {
+  if (toolboxStyleRegistered) {
     return;
   }
-  toolboxFontRegistered = true;
-  // Blockly's toolbox labels in the school's type (its own CSS says 16px sans-serif)
-  Blockly.Css.register(
-    ".blocklyToolboxCategoryLabel { font: 600 var(--font-size-sm) var(--font-family-body); }",
+  toolboxStyleRegistered = true;
+  // McConstructor is the only Blockly on the page, so its categories replace Blockly's own
+  Blockly.registry.register(
+    Blockly.registry.Type.TOOLBOX_ITEM,
+    Blockly.ToolboxCategory.registrationName,
+    dotCategory(Blockly),
+    true,
   );
+  // Blockly's own CSS: 22 px rows, 16px sans-serif labels, the icon hidden (it is for nested categories)
+  Blockly.Css.register(`
+.blocklyToolboxCategoryContainer { margin: 0; padding: 0 var(--spacing-1); }
+.blocklyToolboxCategory {
+  height: 2.25rem; line-height: 2.25rem; margin: 0 0 2px; padding: 0 var(--spacing-3) 0 var(--spacing-1);
+  border-radius: var(--radius-inner);
+}
+.blocklyToolboxCategory:not(.blocklyToolboxSelected):hover { background-color: var(--color-background-muted); }
+.blocklyToolboxCategoryIcon {
+  visibility: visible; display: inline-block; width: 0.875rem; height: 0.875rem; margin: 0 var(--spacing-1);
+  border-radius: var(--radius-full); background: var(${CATEGORY_COLOUR_PROPERTY}, transparent);
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.15);
+}
+/* the selected row is filled with the category's colour: its dot turns white, like its label */
+.blocklyToolboxSelected .blocklyToolboxCategoryIcon { background: #fff; box-shadow: none; }
+.blocklyToolboxCategoryLabel { font: 600 var(--font-size-base) var(--font-family-body); }
+`);
   // Blockly hides its nested <svg> (a closed flyout's scrollbar, for one) with the display="none"
   // attribute, but Astryx's reset.css sets `svg { display: block }`, and a CSS rule beats the attribute.
   Blockly.Css.register('.injectionDiv svg[display="none"] { display: none; }');
@@ -108,7 +150,7 @@ export function createWorkspace(
   options: { toolbox: Toolbox; media: string; state?: BlocklyJson },
 ): OpenWorkspace {
   const { toolbox, media, state = STARTER } = options;
-  registerToolboxFont(Blockly);
+  registerToolboxStyle(Blockly);
   registerRenderer(Blockly);
   const workspace = Blockly.inject(container, {
     toolbox: toolbox as BlocklyModule.utils.toolbox.ToolboxDefinition,

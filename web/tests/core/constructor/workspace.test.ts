@@ -6,7 +6,11 @@ import { BLOCKS } from "../../../src/core/constructor/registry.ts";
 import { shadowText } from "../../../src/core/constructor/define.ts";
 import type { BlocklyJson } from "../../../src/core/constructor/define.ts";
 import { buildToolbox } from "../../../src/core/constructor/toolbox.ts";
-import { createWorkspace, loadBlockFont } from "../../../src/core/constructor/workspace.ts";
+import {
+  CATEGORY_COLOUR_PROPERTY,
+  createWorkspace,
+  loadBlockFont,
+} from "../../../src/core/constructor/workspace.ts";
 import type { OpenWorkspace } from "../../../src/core/constructor/workspace.ts";
 import { Blockly, underWhenRun } from "./harness.ts";
 
@@ -76,6 +80,20 @@ describe("createWorkspace", { timeout: 20_000 }, () => {
     block.initSvg();
     expect(() => block.setInsertionMarker(true)).not.toThrow();
     expect(block.isInsertionMarker()).toBe(true);
+  });
+
+  it("a toolbox category shows its colour as a dot, not as a stripe on the row's edge", () => {
+    open();
+    const rows = [...document.querySelectorAll<HTMLElement>(".blocklyToolboxCategory")];
+    expect(rows.length).toBeGreaterThan(0);
+    for (const row of rows) {
+      expect(row.style.getPropertyValue(CATEGORY_COLOUR_PROPERTY)).not.toBe("");
+      expect(row.style.borderLeft).toBe("");
+    }
+  });
+
+  it("the flyout is opaque, so blocks under it do not show through", () => {
+    expect(open().workspace.getTheme().getComponentStyle("flyoutOpacity")).toBe("1");
   });
 
   it("the toolbox keeps its scale when the workspace zooms", () => {
