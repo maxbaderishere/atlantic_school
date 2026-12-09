@@ -1,0 +1,84 @@
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { describe, expect, it, vi } from "vitest";
+
+import { LoginPage } from "../../../src/features/auth/LoginPage.tsx";
+import type { LoginPageProps } from "../../../src/features/auth/LoginPage.tsx";
+import { renderRoutes, testSession } from "../../render.tsx";
+
+/** The form shown under this name ("Вход", "Регистрация"). */
+const form = (name: string) => screen.getByRole("form", { name });
+
+/** Types into fields of a form by their label. */
+function fill(name: string, values: Record<string, string>): void {
+  for (const [label, value] of Object.entries(values)) {
+    fireEvent.change(within(form(name)).getByLabelText(label), { target: { value } });
+  }
+}
+
+const signInFails = () => vi.fn(async () => ({ ok: false as const, error: "Неверный логин или пароль." }));
+const unused = vi.fn(async () => ({ ok: true as const }));
+
+function routesFor(signIn: NonNullable<LoginPageProps["signIn"]>) {
+  return [
+    { path: "/login", element: <LoginPage signIn={signIn} register={unused} /> },
+    { path: "/", element: <p>home</p> },
+    { path: "/ide", element: <p>ide</p> },
+  ];
+}
+
+describe("LoginPage", () => {
+  it("shows the login form; the link shows the registration form", async () => {
+    renderRoutes(routesFor(signInFails()), { path: "/login" });
+    expect(await screen.findByRole("form", { name: "Вход" })).toBeTruthy();
+    expect(screen.queryByRole("form", { name: "Регистрация" })).toBeNull();
+    expect(document.title).toBe("Вход — Atlantic School");
+    fireEvent.click(screen.getByRole("link", { name: "Регистрация" }));
+    expect(await screen.findByRole("form", { name: "Регистрация" })).toBeTruthy();
+    expect(screen.queryByRole("form", { name: "Вход" })).toBeNull();
+    expect(document.title).toBe("Регистрация — Atlantic School");
+  });
+
+  it("empty fields are not sent", async () => {
+    const signIn = signInFails();
+    renderRoutes(routesFor(signIn), { path: "/login" });
+    await screen.findByRole("form", { name: "Вход" });
+    fireEvent.click(screen.getByRole("button", { name: "Войти" }));
+    expect(await screen.findByText("Введи логин и пароль.")).toBeTruthy();
+    expect(signIn).not.toHaveBeenCalled();
+  });
+
+  it("a wrong password shows the server's error", async () => {
+    const signIn = signInFails();
+    renderRoutes(routesFor(signIn), { path: "/login" });
+    await screen.findByRole("form", { name: "Вход" });
+    fill("Вход", { Логин: " maks ", Пароль: "x" });
+    fireEvent.click(screen.getByRole("button", { name: "Войти" }));
+    expect(await screen.findByText("Неверный логин или пароль.")).toBeTruthy();
+    expect(signIn).toHaveBeenCalledWith("maks", "x", expect.objectContaining({ signIn: "Войти" }));
+  });
+
+  it("signing in opens the next page", async () => {
+    const signIn = vi.fn(async () => ({ ok: true as const }));
+    const { refresh } = renderRoutes(routesFor(signIn), { path: "/login?next=%2Fide" });
+    await screen.findByRole("form", { name: "Вход" });
+    refresh.mockResolvedValue(testSession());
+    fill("Вход", { Логин: "maks", Пароль: "secret1" });
+    fireEvent.click(screen.getByRole("button", { name: "Войти" }));
+    expect(await screen.findByText("ide")).toBeTruthy();
+  });
+
+  it("a signed-in browser goes straight to the home page", async () => {
+    renderRoutes(routesFor(signInFails()), { path: "/login", session: testSession() });
+    expect(await screen.findByText("home")).toBeTruthy();
+  });
+
+  it("in Portuguese with the switcher", async () => {
+    renderRoutes(routesFor(signInFails()), { path: "/login" });
+    await screen.findByRole("form", { name: "Вход" });
+    fireEvent.click(screen.getByRole("combobox", { name: /Язык/ }));
+    fireEvent.click(screen.getByRole("option", { name: "Português" }));
+    await waitFor(() => expect(screen.getByRole("form", { name: "Entrar" })).toBeTruthy());
+    expect(screen.getByRole("button", { name: "Entrar" })).toBeTruthy();
+    expect(document.title).toBe("Entrar — Atlantic School");
+  });
+});
