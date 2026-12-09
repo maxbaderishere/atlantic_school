@@ -17,7 +17,9 @@ services:
     image: itzg/minecraft-server
     container_name: mc
     ports:
-      - "25565:25565"
+      # Players come from outside through playit (mc:25565 inside the compose network),
+      # on the host the game is at localhost:25565: nobody can bypass the tunnel
+      - "127.0.0.1:25565:25565"
       # RCON: published on localhost only, the protocol sends the password in plain text
       - "127.0.0.1:25575:25575"
       # McIde plugin WebSocket: localhost only, for running the API outside Docker
@@ -40,6 +42,10 @@ services:
       TYPE: "PAPER"
       VERSION: "1.21.4"
       ONLINE_MODE: "FALSE"
+      # The McIde plugin keeps the whitelist from the school database (server.whitelist_sync);
+      # the image adds no nicks itself, so WHITELIST is not set
+      ENABLE_WHITELIST: "TRUE"
+      ENFORCE_WHITELIST: "TRUE"
       MEMORY: "4G"
       # Plugins downloaded into /data/plugins on startup (one URL per line).
       # FastAsyncWorldEdit is needed by Core for fast plot reset.
@@ -145,6 +151,19 @@ services:
       SECRET_KEY: ${PLAYIT_SECRET_KEY:?set PLAYIT_SECRET_KEY in .env}
     depends_on:
       - mc
+    restart: unless-stopped
+
+  # HTTPS for the site without a white IP: ngrok terminates TLS itself, caddy is not needed.
+  # Start: docker compose --profile ngrok up -d (docs/deploy.md)
+  ngrok:
+    image: ngrok/ngrok:3
+    container_name: ngrok
+    profiles: ["ngrok"]
+    command: ["http", "api:8000", "--url=${NGROK_DOMAIN:-}"]
+    environment:
+      NGROK_AUTHTOKEN: ${NGROK_AUTHTOKEN:-}
+    depends_on:
+      - api
     restart: unless-stopped
 
 volumes:
