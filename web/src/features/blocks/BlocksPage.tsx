@@ -1,0 +1,32 @@
+// McConstructor under React: the editor shell around Blockly. Was static/blocks.html and constructor/main.js.
+import { useEffect, useState } from "react";
+import type { JSX } from "react";
+
+import type { Session } from "../../core/auth.ts";
+import type { ProjectsApi } from "../../core/shared/projects-api.ts";
+import { useLocale } from "../../shared/i18n.tsx";
+import { EditorShell } from "../shell/EditorShell.tsx";
+import type { RunnerLike } from "../shell/run-session.ts";
+import { createBlocksEditor } from "./blocks-editor.ts";
+
+export interface BlocksPageProps {
+  /** core/runner.ts by default (EditorShell). */
+  runner?: RunnerLike;
+  /** The projects API of the session by default (EditorShell). */
+  createApi?: (session: Session) => ProjectsApi;
+}
+
+export function BlocksPage({ runner, createApi }: BlocksPageProps): JSX.Element {
+  const { locale } = useLocale();
+  // One editor per mounting.
+  const [editor] = useState(() => createBlocksEditor({ locale }));
+  useEffect(() => {
+    editor.setLocale(locale);
+  }, [editor, locale]);
+  return (
+    <EditorShell page={editor} titleKey="titleBlocks" hasPythonStatus runner={runner} createApi={createApi}>
+      {/* Blockly needs a DOM element to fill; Astryx has no such component. */}
+      <main ref={(element) => editor.setContainer(element)} style={{ height: "100%" }} />
+    </EditorShell>
+  );
+}

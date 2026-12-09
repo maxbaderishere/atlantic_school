@@ -1,0 +1,124 @@
+// @vitest-environment jsdom
+import "../../blockly-dom.ts";
+import { act, fireEvent, screen, waitFor } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+
+import type { Session } from "../../../src/core/auth.ts";
+import type { Locale } from "../../../src/core/shared/locale.ts";
+import { RequireSession } from "../../../src/features/auth/session.tsx";
+import { BlocksPage } from "../../../src/features/blocks/BlocksPage.tsx";
+import { Blockly } from "../../core/constructor/harness.ts";
+import { fakeApi } from "../../components/fake-projects.ts";
+import { renderRoutes, testSession } from "../../render.tsx";
+import { fakeRunner } from "../shell/fake-runner.ts";
+
+/** Where project-session remembers the open project of McConstructor. */
+const REMEMBERED_KEY = "mcide:project:mcconstructor:user-1";
+
+/** A McConstructor project: "when run" with "write in chat" under it. */
+function messageProject(text: string): object {
+  return {
+    format: "mcconstructor",
+    version: 1,
+    workspace: {
+      blocks: {
+        languageVersion: 0,
+        blocks: [
+          {
+            type: "mc_when_run",
+            x: 40,
+            y: 40,
+            next: {
+              block: {
+                type: "mc_message",
+                inputs: { TEXT: { shadow: { type: "text", fields: { TEXT: text } } } },
+              },
+            },
+          },
+        ],
+      },
+    },
+  };
+}
+
+/** The text of every block of the page's workspace (Block.toString: fields and inputs, not the next block). */
+function blockTexts(): string[] {
+  return Blockly.common
+    .getMainWorkspace()
+    .getAllBlocks(false)
+    .map((block) => block.toString());
+}
+
+/** The error on the first block of the type, or null. */
+function warningOf(type: string): string | null {
+  const block = Blockly.common
+    .getMainWorkspace()
+    .getAllBlocks(false)
+    .find((candidate) => candidate.type === type);
+  const icon = block?.getIcon(Blockly.icons.IconType.WARNING);
+  return icon ? icon.getText() : null;
+}
+
+interface SetupOptions {
+  locale?: Locale;
+  session?: Session | null;
+  projects?: { id: number; name: string; data: object }[];
+  /** The project of the last visit. */
+  remembered?: number;
+}
+
+function setup(options: SetupOptions = {}) {
+  const runner = fakeRunner();
+  const api = fakeApi();
+  for (const { id, name, data } of options.projects ?? []) {
+    api.projects.set(id, { id, name, data: data as never, revision: 1 });
+  }
+  const view = renderRoutes(
+    [
+      {
+        element: <RequireSession />,
+        children: [{ path: "/blocks", element: <BlocksPage runner={runner} createApi={() => api.api} /> }],
+      },
+      { path: "/login", element: <p>login</p> },
+    ],
+    {
+      path: "/blocks",
+      session: options.session === undefined ? testSession() : options.session,
+      locale: options.locale ?? "ru",
+    },
+  );
+  if (options.remembered !== undefined) {
+    // renderRoutes clears localStorage; the shell reads it only after the session check resolves.
+    localStorage.setItem(REMEMBERED_KEY, String(options.remembered));
+  }
+  return { runner, api, ...view };
+}
+
+describe("BlocksPage", { timeout: 20_000 }, () => {
+  it("the page opens the blocks with the toolbox in Russian", async () => {
+    setup();
+    expect(await screen.findByText("События")).toBeTruthy();
+    expect(blockTexts().some((text) => text.includes("когда нажали «Старт»"))).toBe(true);
+    expect(document.title).toBe("McConstructor — Atlantic School");
+    expect(screen.getByLabelText("Загрузка Python…")).toBeTruthy();
+  });
+
+  it("Start sends the program of the blocks as main.py", async () => {
+    const { runner } = setup({
+      projects: [{ id: 1, name: "Чат", data: messageProject("hi") }],
+      remembered: 1,
+    });
+    await screen.findByRole("button", { name: /Чат/ });
+    act(() => runner.ready());
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Старт" })).not.toHaveAttribute("aria-disabled"),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Старт" }));
+    expect(runner.runs.length).toBe(1);
+    expect(Object.keys(runner.runs[0]!.files)).toEqual(["main.py"]);
+    expect(runner.runs[0]!.files["main.py"]).toContain('message("hi")');
+  });
+});
+
+// Helpers for the next tests of the group.
+export { blockTexts, messageProject, setup, warningOf };
