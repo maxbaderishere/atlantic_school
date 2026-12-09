@@ -176,6 +176,36 @@ describe("BlocksPage", { timeout: 20_000 }, () => {
     expect(runner.disposed).toBe(before + 1);
     expect(document.querySelector(".injectionDiv")).toBeNull();
   });
+
+  it("an error of a run marks its block with the explanation", async () => {
+    const { runner } = setup({
+      projects: [{ id: 1, name: "Чат", data: messageProject("hi") }],
+      remembered: 1,
+    });
+    await screen.findByRole("button", { name: /Чат/ });
+    act(() => runner.ready());
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Старт" })).not.toHaveAttribute("aria-disabled"),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Старт" }));
+    const code = runner.runs[0]!.files["main.py"]!;
+    const line = code.split("\n").findIndex((text) => text.includes("message(")) + 1;
+    act(() =>
+      runner.handlers.onError!("Traceback…", {
+        type: "WrongTypeError",
+        message: "bad",
+        code: "not_a_number",
+        field: "text",
+        name: null,
+        line,
+      }),
+    );
+    await waitFor(() => expect(warningOf("mc_message")).not.toBeNull());
+    expect(warningOf("mc_message")!.replace(/\s+/g, " ")).toBe(
+      "Ошибка Здесь (текст или число) нужно число, а пришло что-то другое. Наверное, в переменной лежит текст.",
+    );
+    expect(warningOf("mc_when_run")).toBeNull();
+  });
 });
 
 // Helpers for the next tests of the group.
