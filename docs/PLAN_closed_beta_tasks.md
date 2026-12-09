@@ -108,7 +108,7 @@
 - **Проверка:** `uv run pytest`
 - **Коммит:** `Add the create-invite command to the CLI`
 
-### A4. Тест: код одноразовый
+### ✅ A4. Тест: код одноразовый
 - **Исполнитель:** haiku
 - **Зависит от:** A2
 - **Файлы:** `tests/test_invites.py`
@@ -122,7 +122,7 @@
 - **Проверка:** `uv run pytest tests/test_invites.py`
 - **Коммит:** `Test that an invite code works only once`
 
-### A5. Тест: занятый ник не тратит код
+### ✅ A5. Тест: занятый ник не тратит код
 - **Исполнитель:** haiku
 - **Зависит от:** A2
 - **Файлы:** `tests/test_invites.py`
@@ -135,7 +135,7 @@
 - **Проверка:** `uv run pytest tests/test_invites.py`
 - **Коммит:** `Test that a refused registration keeps the invite code`
 
-### A6. Тест: код вводят в любом регистре и с пробелами
+### ✅ A6. Тест: код вводят в любом регистре и с пробелами
 - **Исполнитель:** haiku
 - **Зависит от:** A2
 - **Файлы:** `tests/test_invites.py`
