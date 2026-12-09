@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Backup of the school database and the Minecraft world.
 # Run from the repository root: ./scripts/backup.sh
-# Result: backups/<yyyy-MM-dd_HHmm>/{mcide.dump, mc.tar.gz}. See docs/deploy.md ("Backups").
+# Result: backups/<yyyy-MM-dd_HHmmss>/{mcide.dump, mc.tar.gz}. See docs/deploy.md ("Backups").
 set -euo pipefail
 
-dir="backups/$(date +%Y-%m-%d_%H%M)"
+dir="backups/$(date +%Y-%m-%d_%H%M%S)"
 mkdir -p "$dir"
 
 save_on() {

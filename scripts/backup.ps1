@@ -1,20 +1,26 @@
 # Backup of the school database and the Minecraft world.
 # Run from the repository root (Windows PowerShell 5.1): .\scripts\backup.ps1
-# Result: backups\<yyyy-MM-dd_HHmm>\{mcide.dump, mc.zip}. See docs/deploy.md ("Backups").
+# Result: backups\<yyyy-MM-dd_HHmmss>\{mcide.dump, mc.tar.gz}. See docs/deploy.md ("Backups").
 
 $ErrorActionPreference = 'Stop'
 
-function Invoke-Docker {
-    # Runs `docker <args>` and stops the script when it exits with a non-zero code.
+function Invoke-Native {
+    # Runs `<exe> <args>` and stops the script when it exits with a non-zero code.
     # The output goes to the console as is; binary data is never piped through PowerShell.
-    param([Parameter(ValueFromRemainingArguments = $true)][string[]]$DockerArgs)
-    & docker @DockerArgs
+    param([string]$Exe, [Parameter(ValueFromRemainingArguments = $true)][string[]]$ExeArgs)
+    & $Exe @ExeArgs
     if ($LASTEXITCODE -ne 0) {
-        throw "docker $($DockerArgs -join ' ') failed with exit code $LASTEXITCODE"
+        throw "$Exe $($ExeArgs -join ' ') failed with exit code $LASTEXITCODE"
     }
 }
 
-$stamp = Get-Date -Format 'yyyy-MM-dd_HHmm'
+function Invoke-Docker {
+    # Runs `docker <args>` and stops the script when it exits with a non-zero code.
+    param([Parameter(ValueFromRemainingArguments = $true)][string[]]$DockerArgs)
+    Invoke-Native docker @DockerArgs
+}
+
+$stamp = Get-Date -Format 'yyyy-MM-dd_HHmmss'
 $dir = Join-Path 'backups' $stamp
 $saveOff = $false
 $failed = $false
@@ -32,7 +38,9 @@ try {
     Invoke-Docker compose exec -T mc rcon-cli save-off
     $saveOff = $true
     Invoke-Docker compose exec -T mc rcon-cli save-all flush
-    Compress-Archive -Path 'mc\*' -DestinationPath (Join-Path $dir 'mc.zip')
+    # The built-in zip cmdlet of PowerShell 5.1 cannot read files that the running server keeps open for
+    # writing, so use the tar that ships with Windows (explicit path: PATH may hold Git Bash's tar).
+    Invoke-Native "$env:SystemRoot\System32\tar.exe" -czf (Join-Path $dir 'mc.tar.gz') mc
 }
 catch {
     $failed = $true

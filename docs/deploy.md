@@ -126,10 +126,10 @@ docker compose exec api python -m app.cli create-invite --count 10
 ./scripts/backup.sh        # Linux
 ```
 
-Скрипт создаёт папку `backups/<yyyy-MM-dd_HHmm>/` (она в `.gitignore`) и печатает путь и размеры файлов:
+Скрипт создаёт папку `backups/<yyyy-MM-dd_HHmmss>/` (она в `.gitignore`) и печатает путь и размеры файлов:
 
 - `mcide.dump` — дамп БД (`pg_dump -Fc`: проекты учеников, пользователи, плоты, инвайты);
-- `mc.zip` (на Linux `mc.tar.gz`) — папка `./mc` с миром. На время архивации скрипт выключает автосохранение
+- `mc.tar.gz` — папка `./mc` с миром. На время архивации скрипт выключает автосохранение
   (`save-off`, `save-all flush`) и в конце включает его снова (`save-on`), даже если что-то упало.
 
 При ошибке любой команды docker скрипт завершается с кодом 1. Копии лежат на том же диске, что и сервер:
@@ -146,8 +146,8 @@ docker compose exec -T db rm -f /tmp/mcide.dump
 ```
 
 Мир: остановить `mc` (`docker compose stop mc`), переместить текущую `./mc` в сторону, распаковать архив так, чтобы
-в корне репозитория снова появилась папка `mc` (`tar xzf mc.tar.gz` или `Expand-Archive mc.zip -DestinationPath mc`),
-затем `docker compose start mc`.
+в корне репозитория снова появилась папка `mc` (архив содержит папку `mc`). На Windows из корня репозитория `tar -xzf backups\<папка>\mc.tar.gz`,
+на Linux `tar xzf backups/<папка>/mc.tar.gz`; затем `docker compose start mc`.
 
 ## Что ещё не закрыто
 
