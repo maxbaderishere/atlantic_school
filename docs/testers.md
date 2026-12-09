@@ -30,10 +30,15 @@
 
 ### Что попробовать
 
+Сначала зайди в Minecraft (раздел выше). Плот выдаётся при первом входе в игру. Пока ты там не побывал, код из
+`/ide` и `/blocks` вернёт ошибку «нет плота» (`no_plot`, 409).
+
 - `https://sequel-coherent-celtic.ngrok-free.dev/blocks` — McConstructor: блоки по типу Scratch. Попробуй блоки
   «когда нажали», поставь блок в мире, сделай цикл.
-- `https://sequel-coherent-celtic.ngrok-free.dev/ide` — Python. Например, `mc.place(0, 0, 0, "stone")`. Справа
-  панель «Документация» со всеми функциями `mc`.
+- `https://sequel-coherent-celtic.ngrok-free.dev/ide` — Python. Например, `mc.place(0, 0, 0, "stone")`.
+  Координаты считаются от центра **твоего плота**, а не от места, где ты стоишь: `(0, 0, 0)` — первый блок над
+  травой в центре плота. Чтобы увидеть результат, в игре выполни `/plot home`. Слева есть панель «Документация»
+  со всеми функциями `mc`: она скрыта, открывается кнопкой-значком (листок) слева от вкладок файлов.
 - Свой плот. У каждого ученика свой участок мира. В игре команда `/plot`: `/plot home` — на свой плот,
   `/plot tp <ник>` — в гости к другому игроку (если его плот открыт), `/plot spawn` — на спавн. Остальные команды
   показывает `/plot`, полный список — в `plugin/README.md`, раздел «Core: `/plot`».
@@ -59,8 +64,11 @@
 1. `git pull`, собрать плагин (`plugin/README.md`), jar-ы появятся в `plugin/build/libs`.
 2. `.env` по `docs/deploy.md`: `NGROK_AUTHTOKEN`, `NGROK_DOMAIN=sequel-coherent-celtic.ngrok-free.dev`,
    `PLAYIT_SECRET_KEY`, `COOKIE_SECURE=true`, `COMPOSE_PROFILES=tunnel,ngrok`; остальные секреты на месте.
-3. Бэкап: `.\scripts\backup.ps1`.
-4. Запуск: `docker compose up -d --build` (профили `tunnel,ngrok` берутся из `COMPOSE_PROFILES`).
+3. Запуск: `docker compose up -d --build` (профили `tunnel,ngrok` берутся из `COMPOSE_PROFILES`).
+4. Бэкап: `.\scripts\backup.ps1`. Он работает только при запущенных `db` и `mc` (если стек остановлен, сначала
+   `docker compose up -d db mc`), поэтому делается после запуска; см. `docs/deploy.md`, раздел «Бэкапы».
+   Первый раз: в панели playit.gg настроить туннель агента на `mc:25565`
+   (`docs/deploy.md`, раздел «Закрытый тест: ngrok и playit», пункт «Туннель playit»).
 5. `docker compose ps`: все сервисы `healthy` или `running`; `docker compose logs ngrok` показывает туннель на
    нужном домене.
 6. Выдать коды: `docker compose exec api python -m app.cli create-invite --count 10`. Коды видны один раз.
