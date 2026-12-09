@@ -5,9 +5,11 @@ import type { RouteObject } from "react-router";
 
 import { LoginPage } from "./features/auth/LoginPage.tsx";
 import { SessionProvider } from "./features/auth/session.tsx";
+import { HomePage } from "./features/home/HomePage.tsx";
 import { StatusPage } from "./features/status/StatusPage.tsx";
 
 export const routes: RouteObject[] = [
+  { path: "/", element: <HomePage /> },
   {
     element: (
       <SessionProvider>
