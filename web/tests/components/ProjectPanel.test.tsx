@@ -85,4 +85,17 @@ describe("ProjectPanel", () => {
     expect(confirm).toHaveBeenCalledWith("Эта программа не сохранена и пропадёт. Продолжить?");
     expect(editor.text).toBe("mine");
   });
+
+  it("leaving the page asks only when there is unsaved work", async () => {
+    const { session, editor } = fakeSession();
+    await session.start();
+    render(panel(session, session.state()));
+    const clean = new Event("beforeunload", { cancelable: true });
+    window.dispatchEvent(clean);
+    expect(clean.defaultPrevented).toBe(false);
+    editor.type("mine");
+    const dirty = new Event("beforeunload", { cancelable: true });
+    window.dispatchEvent(dirty);
+    expect(dirty.defaultPrevented).toBe(true);
+  });
 });
