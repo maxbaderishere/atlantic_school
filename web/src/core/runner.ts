@@ -10,6 +10,7 @@
 //                  Atomics.notify(new Int32Array(sab), 0)   wakes a sleeping wait()
 //                  The loop gets KeyboardInterrupt at the next bytecode, or once the current
 //                  XHR returns; the worker and Pyodide stay alive.
+//   dispose()   -> worker.terminate(); forget the callbacks and the state; start() may be called again.
 //   Routes FromWorker messages to onReady / onStdout / onStderr / onError / onStopped / onDone.
 
 import { ToWorker, FromWorker, SIGINT, ENTRY_FILE } from "./protocol.ts";
@@ -102,6 +103,17 @@ export function stop() {
 /** @returns True while a program runs. */
 export function isRunning(): boolean {
   return running;
+}
+
+/** Ends the worker and forgets the page's callbacks; start() may be called again after it. */
+export function dispose(): void {
+  worker?.terminate();
+  worker = null;
+  callbacks = {};
+  interruptBytes = null;
+  interruptWord = null;
+  ready = false;
+  running = false;
 }
 
 /**
