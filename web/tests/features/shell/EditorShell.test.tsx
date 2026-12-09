@@ -8,14 +8,38 @@ import { renderRoutes, testSession } from "../../render.tsx";
 import { fakeApi, fakeEditor } from "../../components/fake-projects.ts";
 import { fakeRunner } from "./fake-runner.ts";
 
-function setup() {
+/** Where project-session remembers the open project: `mcide:project:<language>:<user id>`. */
+const REMEMBERED_KEY = "mcide:project:python:user-1";
+
+interface SetupOptions {
+  /** Replaces fields of the default page: load, explainError… */
+  page?: Partial<EditorPage>;
+  /** McConstructor's Python dot next to Start. */
+  hasPythonStatus?: boolean;
+  /** Projects on the fake server before the page opens; each has one file main.py with this text. */
+  projects?: { id: number; name: string; text: string }[];
+  /** The project open on the last visit: the page reopens it. */
+  remembered?: number;
+}
+
+function setup(options: SetupOptions = {}) {
   const runner = fakeRunner();
   const api = fakeApi();
+  const editor = fakeEditor();
+  for (const { id, name, text } of options.projects ?? []) {
+    api.projects.set(id, {
+      id,
+      name,
+      data: { format: "python", version: 1, files: { "main.py": text } },
+      revision: 1,
+    });
+  }
   const load = vi.fn(async () => {});
   const page: EditorPage = {
     load,
     getFiles: () => ({ "main.py": "print(1)" }),
-    project: fakeEditor().adapter,
+    project: editor.adapter,
+    ...options.page,
   };
   const view = renderRoutes(
     [
@@ -29,6 +53,7 @@ function setup() {
                 page={page}
                 titleKey="titleIde"
                 hasConsole
+                hasPythonStatus={options.hasPythonStatus}
                 runner={runner}
                 createApi={() => api.api}
               >
@@ -41,7 +66,11 @@ function setup() {
     ],
     { path: "/ide", session: testSession() },
   );
-  return { runner, api, page, load, ...view };
+  if (options.remembered !== undefined) {
+    // renderRoutes clears localStorage; the shell reads it only after the session check resolves.
+    localStorage.setItem(REMEMBERED_KEY, String(options.remembered));
+  }
+  return { runner, api, editor, page, load, ...view };
 }
 
 describe("EditorShell", () => {
@@ -111,5 +140,16 @@ describe("EditorShell", () => {
     expect(await screen.findByRole("button", { name: "Executar" })).toBeTruthy();
     expect(runner.disposed).toBe(disposed);
     expect(load.mock.calls.length).toBe(loads);
+  });
+
+  it("the project of the last visit opens with the page", async () => {
+    const { editor, api } = setup({
+      projects: [{ id: 1, name: "Дом", text: "saved" }],
+      remembered: 1,
+    });
+    expect(await screen.findByRole("button", { name: /Дом/ })).toBeTruthy();
+    expect(screen.getByText("Сохранено")).toBeTruthy();
+    expect(editor.text).toBe("saved");
+    expect(api.calls).toContainEqual(["get", 1]);
   });
 });
