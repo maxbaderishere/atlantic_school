@@ -2,6 +2,8 @@ name: Core
 version: '${version}'
 main: dev.codingschool.core.CorePlugin
 api-version: '1.21'
+# Plot reset pastes through it; without it Core runs, but offers no PlotReset
+softdepend: [FastAsyncWorldEdit]
 description: 'The school''s world: the plot grid, who has which plot. Carries the shared api of the school''s plugins.'
 
 commands:

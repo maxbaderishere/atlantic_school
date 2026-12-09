@@ -5,6 +5,10 @@ plugins {
 
 dependencies {
     "implementation"(project(":api"))
+    // FastAsyncWorldEdit is on the server (docker-compose.yml): plot reset pastes through it.
+    // Only its own jars, at the server's version; the libraries they use are not needed to compile.
+    "compileOnly"("com.fastasyncworldedit:FastAsyncWorldEdit-Core:2.16.3") { isTransitive = false }
+    "compileOnly"("com.fastasyncworldedit:FastAsyncWorldEdit-Bukkit:2.16.3") { isTransitive = false }
 }
 
 tasks {
