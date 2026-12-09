@@ -22,6 +22,15 @@ describe("LinkAdapter", () => {
     expect(show("https://example.com/ide")).toHaveAttribute("href", "https://example.com/ide");
   });
 
+  it("a full URL given only as `to` keeps its address", () => {
+    const router = createMemoryRouter(
+      [{ path: "/", element: <LinkAdapter to="https://example.com/ide">go</LinkAdapter> }],
+      { basename: "/next", initialEntries: ["/next/"] },
+    );
+    render(<RouterProvider router={router} />);
+    expect(screen.getByRole("link", { name: "go" })).toHaveAttribute("href", "https://example.com/ide");
+  });
+
   it("a URL without a scheme is not a path of the app", () => {
     expect(show("//example.com/ide")).toHaveAttribute("href", "//example.com/ide");
   });

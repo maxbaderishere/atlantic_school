@@ -23,7 +23,7 @@ export function LinkAdapter({ href, to, ...props }: LinkAdapterProps): JSX.Eleme
   if (target !== undefined && isAppPath(target)) {
     return <RouterLink to={target} {...props} />;
   }
-  return <a href={href} {...props} />;
+  return <a href={target} {...props} />;
 }
 
 /** Inside the router: every Astryx link with href goes through LinkAdapter. */

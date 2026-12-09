@@ -40,10 +40,12 @@ describe("HomePage", () => {
     expect(await screen.findByText("blocks")).toBeTruthy();
   });
 
-  it("the Python IDE card is a plain link to the server's page, not below /next/", () => {
+  it("the Python IDE card is a full URL of the server's page, so the router does not take it", () => {
     renderRoutes([{ path: "/", element: <HomePage /> }]);
-    const href = screen.getByRole("link", { name: /Python IDE/ }).getAttribute("href") ?? "";
-    expect(href.endsWith("/ide")).toBe(true);
-    expect(href).not.toContain("/next/");
+    // A path alone would go through the router below /next/; a full URL stays a plain link (app-link.test.tsx).
+    expect(screen.getByRole("link", { name: /Python IDE/ })).toHaveAttribute(
+      "href",
+      `${location.origin}/ide`,
+    );
   });
 });
