@@ -55,7 +55,12 @@ function fakeEditor(text = "start") {
     reset() {
       editor.text = "start";
     },
-    onChange: (listener) => listeners.push(listener),
+    onChange: (listener) => {
+      listeners.push(listener);
+      return () => {
+        listeners.splice(listeners.indexOf(listener), 1);
+      };
+    },
   };
   return editor;
 }
@@ -378,4 +383,17 @@ test("the default timer saves by itself, called the way a browser allows", async
 
   assert.ok(api.calls.some(([kind, id]) => kind === "update" && id === 1));
   assert.equal(session.state().status, "saved");
+});
+
+test("after dispose the editor's changes are not heard", async () => {
+  const { session, editor, timer, states } = setup();
+  await session.start();
+  await session.saveAs("Дом");
+  const heard = states.length;
+
+  session.dispose();
+  editor.type("x");
+
+  assert.equal(states.length, heard);
+  assert.equal(timer.pending.size, 0);
 });

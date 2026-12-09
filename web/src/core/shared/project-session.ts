@@ -19,8 +19,8 @@ export interface ProjectAdapter {
   open: (data: object) => void;
   /** Starts a new program. */
   reset: () => void;
-  /** Calls the listener when the student changes the work. */
-  onChange: (listener: () => void) => void;
+  /** Calls the listener when the student changes the work; returns what stops it. */
+  onChange: (listener: () => void) => () => void;
 }
 
 export type SaveStatus = "saved" | "changed" | "saving" | "error";
@@ -93,6 +93,8 @@ export function createProjectSession({
   let inFlight: Promise<void> | null = null;
   let autosaveTimer: unknown = null;
   let leaving = false;
+  let disposed = false;
+  let unsubscribe: (() => void) | null = null;
 
   const currentJson = () => JSON.stringify(adapter.save());
   const isChanged = () => currentJson() !== savedJson;
@@ -102,7 +104,11 @@ export function createProjectSession({
     status: saving ? "saving" : error ? "error" : isChanged() ? "changed" : "saved",
     error,
   });
-  const report = () => onState(state());
+  const report = () => {
+    if (!disposed) {
+      onState(state());
+    }
+  };
 
   const remember = () => {
     try {
@@ -193,7 +199,7 @@ export function createProjectSession({
 
     /** Reopens the project of the last visit, if there is one; else the work in the editor is new. */
     async start() {
-      adapter.onChange(() => {
+      unsubscribe = adapter.onChange(() => {
         report();
         cancelAutosave();
         if (project && !leaving) {
@@ -223,6 +229,14 @@ export function createProjectSession({
     },
 
     save,
+
+    /** The page is gone: stop listening to the editor and saving by itself. */
+    dispose() {
+      disposed = true;
+      unsubscribe?.();
+      unsubscribe = null;
+      cancelAutosave();
+    },
 
     /**
      * Saves the work as a new project with this name; it becomes the open project.
