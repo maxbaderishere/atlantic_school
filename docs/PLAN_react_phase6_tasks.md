@@ -130,7 +130,7 @@
 
 A1, A2, A3 и A5 не зависят друг от друга, и их файлы не пересекаются: их можно делать параллельно (до трёх сразу). A4 идёт после A3.
 
-### A1. `localizeBlocks`: блоки на другом языке без перезагрузки
+### A1. `localizeBlocks`: блоки на другом языке без перезагрузки ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** —
 - **Файлы:** `web/src/core/constructor/registry.ts`, `web/tests/core/constructor/localize.test.ts` (новый)
@@ -188,7 +188,7 @@ A1, A2, A3 и A5 не зависят друг от друга, и их файл�
 - **Проверка:** общая + `cd web && npm test -- tests/core/constructor/localize.test.ts --reporter=verbose`
 - **Коммит:** `Let McConstructor blocks switch language without reinstalling generators`
 
-### A2. Медиа Blockly из npm в сборке
+### A2. Медиа Blockly из npm в сборке ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** —
 - **Файлы:** `web/vite.config.ts`, `web/src/core/config.ts`
@@ -214,7 +214,7 @@ A1, A2, A3 и A5 не зависят друг от друга, и их файл�
 - **Проверка:** общая + `diff <(ls web/dist/blockly-media) <(ls web/node_modules/blockly/media)` (пусто) + `cd web && npm run dev` в фоне и `curl` выше (сервер потом остановить)
 - **Коммит:** `Serve Blockly's media from the npm package in the build and the dev server`
 
-### A3. Рабочая область Blockly: тема на токенах, Inter, неподвижный масштаб тулбокса
+### A3. Рабочая область Blockly: тема на токенах, Inter, неподвижный масштаб тулбокса ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** —
 - **Файлы:** `web/src/core/constructor/workspace.ts`, `web/tests/blockly-dom.ts` (новый), `web/tests/core/constructor/workspace.test.ts` (новый)
@@ -317,7 +317,7 @@ A1, A2, A3 и A5 не зависят друг от друга, и их файл�
 - **Проверка:** общая + `cd web && npm test -- tests/core/constructor/workspace.test.ts --reporter=verbose`
 - **Коммит:** `Port the Blockly workspace with the school's tokens, Inter and npm media`
 
-### A4. Стрелка ошибки на блоке
+### A4. Стрелка ошибки на блоке ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** A3
 - **Файлы:** `web/src/core/constructor/error-marker.ts` (новый), `web/tests/core/constructor/error-marker.test.ts` (новый)
@@ -356,7 +356,7 @@ A1, A2, A3 и A5 не зависят друг от друга, и их файл�
 - **Проверка:** общая + `cd web && npm test -- tests/core/constructor/error-marker.test.ts --reporter=verbose`
 - **Коммит:** `Port the error marker of McConstructor to web/src/core`
 
-### A5. `EditorPage.dispose`: страница редактора завершает свой редактор
+### A5. `EditorPage.dispose`: страница редактора завершает свой редактор ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** —
 - **Файлы:** `web/src/features/shell/EditorShell.tsx`, `web/tests/features/shell/EditorShell.test.tsx`
