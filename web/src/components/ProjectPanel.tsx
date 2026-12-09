@@ -6,6 +6,7 @@ import { Text } from "@astryxdesign/core/Text";
 import { Tooltip } from "@astryxdesign/core/Tooltip";
 import { useCallback, useEffect, useRef } from "react";
 import type { CSSProperties, JSX } from "react";
+import { useBlocker } from "react-router";
 
 import { NeedsNameError } from "../core/shared/project-session.ts";
 import type { ProjectSession, ProjectState } from "../core/shared/project-session.ts";
@@ -65,6 +66,22 @@ export function ProjectPanel({
       window.removeEventListener("beforeunload", onBeforeUnload);
     };
   }, [session, saveNow]);
+
+  // A link inside the app leaves the page too: ask like beforeunload does (same page: no question)
+  const blocker = useBlocker(
+    ({ currentLocation, nextLocation }) =>
+      session !== null && session.hasUnsavedWork() && currentLocation.pathname !== nextLocation.pathname,
+  );
+  useEffect(() => {
+    if (blocker.state !== "blocked") {
+      return;
+    }
+    if (window.confirm(text.confirmDiscard)) {
+      blocker.proceed();
+    } else {
+      blocker.reset();
+    }
+  }, [blocker, text.confirmDiscard]);
 
   const name = state?.project?.name ?? text.untitled;
   const labels = { saved: text.saved, changed: text.changed, saving: text.saving, error: text.notSaved };
