@@ -91,6 +91,34 @@ test("every example gives the same Python in both languages", () => {
   assert.deepEqual(pt, ru);
 });
 
+test("every When run block has its cap, also after localizing", () => {
+  const twoHats = {
+    blocks: {
+      languageVersion: 0,
+      blocks: [
+        { type: "mc_when_run", x: 0, y: 0 },
+        { type: "mc_when_run", x: 0, y: 300 },
+      ],
+    },
+  };
+  const check = (locale: Locale): void => {
+    Blockly.setLocale(MESSAGES[locale]);
+    localizeBlocks({ Blockly, generator: pythonGenerator, Order }, locale);
+    const opened = openWorkspace(twoHats);
+    try {
+      const hats = opened.workspace.getAllBlocks(true).filter((b) => b.type === "mc_when_run");
+      assert.equal(hats.length, 2);
+      for (const hat of hats) {
+        assert.equal((hat as unknown as { hat?: string }).hat, "cap");
+      }
+    } finally {
+      opened.dispose();
+    }
+  };
+  check("ru");
+  check("pt-br");
+});
+
 test("installing again keeps one step after a command", () => {
   installBlocks({ Blockly, generator: pythonGenerator, Order }, "ru");
   assert.equal(scriptBodies(toPython(hi())), 'message("hi")\nyield\n');

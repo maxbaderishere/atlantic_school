@@ -59,14 +59,19 @@ export function localizeBlocks({ Blockly }: BlocklyKit, locale: Locale): void {
     if (definition) {
       // Without this Blockly warns that the definition overwrites the previous one.
       delete (Blockly.Blocks as Record<string, unknown>)[block.type];
-      Blockly.common.defineBlocksWithJsonArray([
-        {
-          colour: colours.get(block.category),
-          tooltip: block.docs[locale]?.description,
-          ...structuredClone(definition),
-          type: block.type,
+      // Not defineBlocksWithJsonArray: it gives every block the same JSON object, and Blockly's
+      // jsonInit takes `style.hat` out of it, so only the first block of a type would get its hat.
+      const json = {
+        colour: colours.get(block.category),
+        tooltip: block.docs[locale]?.description,
+        ...structuredClone(definition),
+        type: block.type,
+      };
+      (Blockly.Blocks as Record<string, unknown>)[block.type] = {
+        init(this: BlocklyModule.Block) {
+          this.jsonInit(structuredClone(json));
         },
-      ]);
+      };
     } else if (block.builtin) {
       recolourBuiltin(Blockly, block.type, colours.get(block.category));
     }
