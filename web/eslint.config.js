@@ -28,7 +28,7 @@ export default tseslint.config(
   },
   {
     // Fakes of async APIs are async with nothing to await
-    files: ["tests/**/*.ts"],
+    files: ["tests/**/*.{ts,tsx}"],
     rules: {
       "@typescript-eslint/require-await": "off",
       // `const { skipped: _, ...rest } = value` leaves a field out
