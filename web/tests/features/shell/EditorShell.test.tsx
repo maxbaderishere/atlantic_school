@@ -94,6 +94,14 @@ describe("EditorShell", () => {
     expect(runner.disposed).toBe(before + 1);
   });
 
+  it("the console has a name in the student's language", async () => {
+    setup();
+    expect(await screen.findByRole("region", { name: "Консоль" })).toBeTruthy();
+    fireEvent.click(await screen.findByRole("button", { name: /Steve/ }));
+    fireEvent.click(await screen.findByRole("menuitemradio", { name: /Português/ }));
+    expect(await screen.findByRole("region", { name: "Console" })).toBeTruthy();
+  });
+
   it("switching the language keeps the page and its runner", async () => {
     const { runner, load } = setup();
     fireEvent.click(await screen.findByRole("button", { name: /Steve/ }));

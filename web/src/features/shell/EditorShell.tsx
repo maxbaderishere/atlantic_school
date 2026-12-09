@@ -10,7 +10,7 @@
 import { Layout, LayoutContent, Stack, StackItem } from "@astryxdesign/core/Layout";
 import { ResizeHandle, useResizable } from "@astryxdesign/core/Resizable";
 import { TopNav, TopNavHeading } from "@astryxdesign/core/TopNav";
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } from "react";
 import type { JSX, ReactNode } from "react";
 
 import { AccountMenu } from "../../components/AccountMenu.tsx";
@@ -93,7 +93,9 @@ export function EditorShell({
     document.title = text[titleKey];
   }, [text, titleKey]);
 
-  useEffect(() => {
+  // Reads the latest props, but the effect below runs once per mount: the page, its runner and
+  // the session do not change while the page is open. Returns the cleanup.
+  const startPage = useEffectEvent((): (() => void) => {
     let active = true;
     let projectSession: ProjectSession | null = null;
     const runSession = createRunSession({
@@ -130,9 +132,9 @@ export function EditorShell({
       projectSession?.dispose();
       runSession.dispose();
     };
-    // Once per mount: the page, its runner and the session do not change while it is open.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  });
+
+  useEffect(() => startPage(), []);
 
   const subscribe = useCallback((listener: () => void) => (run ? run.subscribe(listener) : NEVER()), [run]);
   const getSnapshot = useCallback(() => (run ? run.getSnapshot() : NO_RUN), [run]);
@@ -174,11 +176,11 @@ export function EditorShell({
                   isReversed
                   isAlwaysVisible={false}
                   resizable={bottomPanel.props}
-                  label="Console"
+                  label={text.resizeConsole}
                 />
                 {!bottomPanel.isCollapsed && (
                   <Stack direction="vertical" height={bottomPanel.size}>
-                    <Console log={consoleLog} label="Python" />
+                    <Console log={consoleLog} label={text.consoleLabel} />
                   </Stack>
                 )}
               </>
