@@ -160,6 +160,20 @@ describe("LoginPage", () => {
     expect(alerts.some((alert) => alert.textContent?.includes("Введи логин и пароль."))).toBe(true);
   });
 
+  it("the error is dropped when the language changes and does not come back", async () => {
+    renderRoutes(routesFor(signInFails()), { path: "/login" });
+    await screen.findByRole("form", { name: "Вход" });
+    fireEvent.click(screen.getByRole("button", { name: "Войти" }));
+    expect(await screen.findByText("Введи логин и пароль.")).toBeTruthy();
+    fireEvent.click(screen.getByRole("combobox", { name: /Язык/ }));
+    fireEvent.click(screen.getByRole("option", { name: "Português" }));
+    await screen.findByRole("form", { name: "Entrar" });
+    fireEvent.click(screen.getByRole("combobox", { name: /Idioma/ }));
+    fireEvent.click(screen.getByRole("option", { name: "Русский" }));
+    await screen.findByRole("form", { name: "Вход" });
+    expect(screen.queryByText("Введи логин и пароль.")).toBeNull();
+  });
+
   it("an empty invite code is left out of the request", async () => {
     const register = vi.fn<(body: unknown) => Promise<{ ok: true }>>(async () => ({ ok: true as const }));
     renderRoutes([{ path: "/login", element: <LoginPage signIn={unused} register={register} /> }], {

@@ -28,8 +28,6 @@ interface FormError {
   message: string;
   /** The input the error belongs to; without it the error is shown in a banner. */
   field: string | null;
-  /** The language of the message. */
-  text: UiText;
 }
 
 type SignInResult = { ok: true } | { ok: false; error: string };
@@ -63,15 +61,20 @@ export function LoginPage({ signIn = coreSignIn, register = coreRegister }: Logi
     login: null,
     register: null,
   });
+  // An error is in the language it was made in: a language change drops both (adjusted during
+  // render, the documented way to reset state when a value changes).
+  const [errorsText, setErrorsText] = useState(text);
+  if (errorsText !== text) {
+    setErrorsText(text);
+    setErrors({ login: null, register: null });
+  }
   const username = registering ? regUsername : loginUsername;
   const password = registering ? regPassword : loginPassword;
   const setUsername = registering ? setRegUsername : setLoginUsername;
   const setPassword = registering ? setRegPassword : setLoginPassword;
   const formKey = registering ? "register" : "login";
-  // An error is in the language it was made in: after a language change it is simply not shown.
-  const failure = errors[formKey]?.text === text ? errors[formKey] : null;
-  const setFailure = (value: Omit<FormError, "text"> | null) =>
-    setErrors((all) => ({ ...all, [formKey]: value && { ...value, text } }));
+  const failure = errors[formKey];
+  const setFailure = (value: FormError | null) => setErrors((all) => ({ ...all, [formKey]: value }));
   const [sending, setSending] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
 
@@ -240,9 +243,7 @@ export function LoginPage({ signIn = coreSignIn, register = coreRegister }: Logi
               </VStack>
 
               {failure && !failure.field ? (
-                <VStack role="alert">
-                  <Banner status="error" title={failure.message} />
-                </VStack>
+                <Banner role="alert" status="error" title={failure.message} />
               ) : null}
 
               <Button
