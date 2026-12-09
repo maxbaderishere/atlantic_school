@@ -35,3 +35,36 @@
 - Находка 5 аудита D: секунды в имени папки (`yyyy-MM-dd_HHmmss` / `%H%M%S`), в `deploy.md` формат тоже обновлён.
 - D5: схема и текст больше не обещают прямой вход на `<домен>:25565` и говорят, как открыть порт (убрать `127.0.0.1:` в `ports`). Строка `sync-whitelist` после `create-user` есть. Утверждение «синхронизация при перезапуске `api`» верно: `main.py:82` `plugin.set_connect_handler(whitelist.sync)`. Регистрация тоже синхронизирует (`auth_router.py:88`).
 - Восстановление мира в `deploy.md` (`tar -xzf backups\<папка>\mc.tar.gz` из корня) соответствует архиву: в нём папка `mc/`.
+
+---
+
+# Повторный аудит D6 (a771609..054170f)
+
+Итог: ✅ можно закрывать. Находки 1–3 закрыты. Остался один nit: при перенаправлении вывода внутри PowerShell любая строка docker в stderr роняет скрипт (находка 4).
+
+## Прогон
+- `[Parser]::ParseFile('scripts/backup.ps1')` (PowerShell 5.1): 0 ошибок.
+- Копия `backup.ps1` в scratchpad, папка `mc/` с двумя файлами. В начале `PATH` лежит заглушка `docker.cmd` → `node args.js %*`: она пишет argv в JSON-лог, на `compose cp` создаёт файл назначения, а по `STUB_MODE` пишет в stderr и/или падает на `save-all`. Запуск через `powershell -NoProfile -File .\backup.ps1`:
+  - обычный режим: exit 0. Шесть вызовов docker с точными argv: `["compose","exec","-T","db","pg_dump","-U","mcide","-d","mcide","-Fc","-f","/tmp/mcide.dump"]`, `cp db:/tmp/mcide.dump backups\<папка>\mcide.dump`, `rm -f`, `save-off`, `save-all flush`, `save-on`. В папке есть `mc.tar.gz` (185 Б) и `mcide.dump`;
+  - заглушка пишет в stderr на каждый вызов: exit 0, всё то же самое (вывод `-File` не перенаправлен внутри PowerShell);
+  - то же в настоящем окне консоли (`Start-Process powershell -File`): exit 0, 6 вызовов, оба файла;
+  - `save-all` → exit 1: скрипт выходит с кодом 1 и печатает `Backup failed: docker compose exec -T mc rcon-cli save-all flush failed with exit code 1` и `The folder ... is incomplete`, `save-on` вызван, в папке только `mcide.dump`;
+  - `a.txt` открыт с `FileShare.None`: `tar.exe: Couldn't open ... Permission denied`, exit 1. Недописанный `mc.tar.gz` удалён, сообщение о неполной папке есть, `save-on` вызван.
+- Настоящий docker, только чтение (`docker compose cp db:/etc/hostname <scratchpad>`): rc 0. Строки ` db Copying ...` и ` db Copied ...` идут в **stderr**, stdout пуст. Под `$ErrorActionPreference='Stop'` в `powershell.exe` 5.1: без перенаправления `ok rc=0`, с `*> file` получаем `THROWN:  db Copying db:/etc/hostname ...` (находка 4).
+- `uv run pytest`: 443 прошло, 0 упало, 0 пропущено.
+- `npm test` (корень): 838 прошло, 0 упало, 0 пропущено.
+- `web/` не затронут. `docker compose up/down/restart` и настоящий `backup.ps1` не запускались, по указанию.
+
+## Находки
+| # | Уровень | Задание | Где | Что не так | Как проверить | Предлагаемое задание для исправления |
+|---|---|---|---|---|---|---|
+| 4 | nit | D3 (не D6) | `scripts/backup.ps1:5` (`$ErrorActionPreference = 'Stop'`) вместе с `Invoke-Native` (`:13`) | Если вывод скрипта перенаправлен внутри сеанса PowerShell (`.\scripts\backup.ps1 *> backup.log`, `... 2>&1 \| Tee-Object log`, PowerShell ISE), Windows PowerShell 5.1 превращает каждую строку stderr нативной команды в `ErrorRecord`, и при `Stop` это исключение. Настоящий `docker compose cp` всегда пишет ` db Copying ...` в stderr, поэтому такой запуск падает на втором шаге с `Backup failed:  db Copying ...`, хотя docker вернул 0. В контейнере `db` остаётся `/tmp/mcide.dump`. Документированный запуск (`.\scripts\backup.ps1` в консоли, `powershell -File`, VS Code / Windows Terminal) не затронут: это проверено на заглушке и в настоящем окне консоли. Поэтому это nit. Но первое желание при автоматизации бэкапа — писать лог. | Копия скрипта с заглушкой, которая пишет в stderr: `powershell -NoProfile -Command "& .\backup.ps1 *> out.txt; exit $LASTEXITCODE"` → exit 1, 1 вызов docker, в `out.txt` `Backup failed: stub stderr: compose exec -T db pg_dump ...`. Без stderr у заглушки тот же запуск → exit 0, 6 вызовов. С настоящим docker из корня репо: `powershell -NoProfile -Command "$ErrorActionPreference='Stop'; & docker compose cp db:/etc/hostname $env:TEMP\h.txt *> $env:TEMP\l.txt"` → исключение с текстом ` db Copying ...`. | sonnet. Файл: `scripts/backup.ps1`. В `Invoke-Native` перед `& $exe @rest` поставить `$ErrorActionPreference = 'Continue'`. Переменная локальная для функции. Успех определяет `$LASTEXITCODE`, `throw` после него останавливает скрипт и при `Continue`. Так же в `finally` для `save-on`. Проверка: сценарий выше с `*> out.txt` и заглушкой со stderr → exit 0, 6 вызовов, оба файла; сценарии из «Проверки» D6 без изменений. |
+
+### Ответ на «на что обратить внимание»
+Других мест, где 5.1 искажает аргументы, нет. Простые функции на `$args` передают `-T`, `-U`, `-d`, `-Fc`, `-f` как есть, и это видно по argv в логе заглушки. Пробелов и кавычек в аргументах нет: `$dir` относительный, `backups\<yyyy-MM-dd_HHmmss>`. Бинарные данные через конвейер PowerShell не идут: дамп забирается через `compose cp`, архив пишет сам `tar.exe`. Риск со stderr описан в находке 4. В документированном запуске он не срабатывает: под `-File` и в консоли stderr docker идёт прямо в консоль, `ErrorRecord` не создаётся.
+
+### Проверено, замечаний нет
+- Коммиты: D6 `a66936c`, только `scripts/backup.ps1` и `docs/deploy.md`. Сообщение совпадает с заданием, `Co-Authored-By:` есть. Статус ✅ D6 стоит в `054170f`, это соответствует коммиту.
+- Находка 1: `Invoke-Native` и `Invoke-Docker` без `param` и атрибутов, флаги команд не менялись (`-U mcide -d mcide -Fc -f /tmp/mcide.dump`).
+- Находка 3 (nit): в `catch` удаляется `mc.tar.gz` (`-ErrorAction SilentlyContinue`, так что и при отказе до tar ошибки нет) и печатается, что папка неполная.
+- Находка 2 (nit): `PLAYIT_SECRET_KEY=...` в списке `.env` раздела «Перед первым запуском» ссылается на раздел «Закрытый тест: ngrok и playit», такой раздел есть. Добавленная строка-пояснение о профиле `tunnel` стоит в том же пункте 3, за его пределы правка не выходит.
