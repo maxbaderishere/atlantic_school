@@ -253,6 +253,39 @@ A1, A2, A3, A4 и A7 не зависят друг от друга, и их фа�
 
 ---
 
+## Исправления после аудита A
+
+Находки 1, 2, 5 из `docs/audits/react-phase4-A.md`. Задания независимы, файлы не пересекаются.
+
+### AF1. `runner.dispose()` отвязывает старый воркер
+- **Исполнитель:** sonnet
+- **Зависит от:** —
+- **Файлы:** `web/src/core/runner.ts`, `web/tests/core/runner.test.ts`
+- **Сделать:** сообщение старого воркера после `dispose()` и нового `start()` сейчас попадает в общий `route()`: зовёт `onReady` новой страницы и ставит `ready = true` до готовности нового воркера.
+  1. В `dispose()` до `terminate()` обнулить `worker.onmessage` и `worker.onerror` старого воркера. Остальное не менять.
+  2. В `runner.test.ts` переделать тест `"callbacks of the old page are not called after dispose"`: у новой страницы тоже есть `onReady` (`vi.fn()`). После `old.onmessage?.(...)` (обработчик теперь `null`, поэтому звать через сохранённую до `dispose()` ссылку: `const oldHandler = old.onmessage`) проверить, что ни старый, ни новый `onReady` не вызван и `run({ "main.py": "" }) === false`.
+- **Готово, когда:** на старом `runner.ts` новый тест падает, на новом проходит; общая проверка зелёная.
+- **Проверка:** общая + `cd web && npm test -- tests/core/runner.test.ts --reporter=verbose`
+- **Коммит:** `Unhook the old worker when the runner is disposed`
+
+### AF2. Тесты входа не зависят от `COOKIE_SECURE` в `.env`
+- **Исполнитель:** haiku
+- **Зависит от:** —
+- **Файлы:** `tests/conftest.py`
+- **Сделать:** фикстура `auth_settings` (около стр. 136–142) не задаёт `cookie_secure`, и `AuthSettings` берёт его из `.env`. При `COOKIE_SECURE=true` 4 теста `tests/test_auth.py` падают: кука `Secure` не уходит на `http://test`. Передать в `AuthSettings(...)` этой фикстуры `cookie_secure=False`. Больше ничего не менять.
+- **Готово, когда:** `uv run pytest` зелёный при `COOKIE_SECURE=true` в `.env` (у Максима он так и стоит) и без него: `COOKIE_SECURE=false uv run pytest tests/test_auth.py`.
+- **Проверка:** `uv run pytest`
+- **Коммит:** `Pin cookie_secure in the test auth settings so .env cannot break them`
+
+### AF3. Тест: сохранение, закончившееся после `dispose()`, ничего не сообщает
+- **Исполнитель:** haiku
+- **Зависит от:** —
+- **Файлы:** `web/tests/core/shared/project-session.test.ts`
+- **Сделать:** один тест `"a save that ends after dispose reports nothing"` рядом с `"after dispose the editor's changes are not heard"`. Подготовка — та же обвязка файла (подделки API и адаптера, которые уже используют соседние тесты): сохранение, чей промис держится незавершённым (свой `resolve`). Действие: начать сохранение, вызвать `session.dispose()`, затем завершить промис и дождаться микрозадач. Ожидание: `onState` после `dispose()` не вызывался ни разу (запомнить число вызовов до `dispose()` и сравнить).
+- **Готово, когда:** тест проходит; если в `project-session.ts` убрать `if (!disposed)` в `report()`, он падает (проверить и вернуть).
+- **Проверка:** общая + `cd web && npm test -- tests/core/shared/project-session.test.ts --reporter=verbose`
+- **Коммит:** `Test that a save ending after dispose reports nothing`
+
 ## Группа B. Язык и вход
 
 ### B1. `LocaleProvider`: язык меняется без перезагрузки
