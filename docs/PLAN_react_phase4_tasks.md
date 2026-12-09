@@ -501,7 +501,7 @@ A1, A2, A3, A4 и A7 не зависят друг от друга, и их фа�
 
 ## Группа C. Главная
 
-### C1. `HomePage` на Astryx
+### C1. `HomePage` на Astryx ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** B4 (тот же `routes.tsx`), B2, A3
 - **Файлы:** `web/src/features/home/HomePage.tsx` (новый), `web/src/routes.tsx`, `web/tests/features/home/HomePage.test.tsx` (новый)
@@ -529,7 +529,7 @@ A1, A2, A3, A4 и A7 не зависят друг от друга, и их фа�
 - **Проверка:** общая + `cd web && npm test -- tests/features/home/HomePage.test.tsx --reporter=verbose`
 - **Коммит:** `Add the home page on Astryx with the choice of mode and the language switcher`
 
-### C2. Тест: смена языка на главной без перезагрузки
+### C2. Тест: смена языка на главной без перезагрузки ✅
 - **Исполнитель:** haiku
 - **Зависит от:** C1
 - **Файлы:** `web/tests/features/home/HomePage.test.tsx`
