@@ -8,6 +8,9 @@ import type { Toolbox } from "./toolbox.ts";
 /** A new program: one "when run", for the student to stack blocks under. */
 export const STARTER = { blocks: { languageVersion: 0, blocks: [{ type: "mc_when_run", x: 40, y: 40 }] } };
 
+/** Room around the toolbox's blocks in the flyout, in px. */
+export const FLYOUT_MARGIN = 16;
+
 /** The workspace's scale when it opens; the toolbox's blocks always have it. */
 const START_SCALE = 0.9;
 
@@ -18,6 +21,9 @@ const START_SCALE = 0.9;
  */
 function fixedScaleFlyout(Blockly: typeof BlocklyModule): typeof BlocklyModule.VerticalFlyout {
   return class FixedScaleFlyout extends Blockly.VerticalFlyout {
+    /** Room between the flyout's edge and its blocks; Blockly's 8 px puts the first block against the top bar. */
+    override readonly MARGIN = FLYOUT_MARGIN;
+
     override getFlyoutScale(): number {
       return START_SCALE;
     }

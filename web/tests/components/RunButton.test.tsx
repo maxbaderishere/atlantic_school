@@ -42,6 +42,16 @@ describe("RunButton", () => {
     expect(screen.getByRole("button", { name: "Старт" })).toHaveAttribute("aria-disabled", "true");
   });
 
+  it("while Python loads, Start shows it is busy and does not run", () => {
+    const onRun = vi.fn();
+    render(<RunButton {...base} canRun={false} preparing onRun={onRun} />, { wrapper: Wrap });
+    const start = screen.getByRole("button", { name: "Старт" });
+    expect(start).toHaveAttribute("aria-busy", "true");
+    expect(start).toHaveAttribute("aria-disabled", "true");
+    start.click();
+    expect(onRun).not.toHaveBeenCalled();
+  });
+
   it("the focus stays on the button when the program starts", () => {
     const { rerender } = render(<RunButton {...base} />, { wrapper: Wrap });
     screen.getByRole("button", { name: "Старт" }).focus();

@@ -8,13 +8,22 @@ import { useText } from "../shared/i18n.tsx";
 
 export interface RunButtonProps {
   canRun: boolean;
+  /** Python is still loading: Start shows a spinner in its own colour, not a grey disabled button. */
+  preparing?: boolean;
   running: boolean;
   stopDisabled: boolean;
   onRun: () => void;
   onStop: () => void;
 }
 
-export function RunButton({ canRun, running, stopDisabled, onRun, onStop }: RunButtonProps): JSX.Element {
+export function RunButton({
+  canRun,
+  preparing = false,
+  running,
+  stopDisabled,
+  onRun,
+  onStop,
+}: RunButtonProps): JSX.Element {
   const text = useText();
   if (running) {
     return (
@@ -32,7 +41,8 @@ export function RunButton({ canRun, running, stopDisabled, onRun, onStop }: RunB
       label={text.run}
       variant="primary"
       icon={<Icon icon={PlayIcon} />}
-      isDisabled={!canRun}
+      isLoading={preparing}
+      isDisabled={!canRun && !preparing}
       onClick={onRun}
     />
   );

@@ -8,6 +8,7 @@ import type { BlocklyJson } from "../../../src/core/constructor/define.ts";
 import { buildToolbox } from "../../../src/core/constructor/toolbox.ts";
 import {
   CATEGORY_COLOUR_PROPERTY,
+  FLYOUT_MARGIN,
   createWorkspace,
   loadBlockFont,
 } from "../../../src/core/constructor/workspace.ts";
@@ -101,6 +102,7 @@ describe("createWorkspace", { timeout: 20_000 }, () => {
     workspace.setScale(2);
     const flyout = workspace.getToolbox()!.getFlyout() as Blockly.VerticalFlyout;
     expect(flyout.getFlyoutScale()).toBe(0.9);
+    expect(flyout.MARGIN).toBe(FLYOUT_MARGIN);
   });
 
   it("keeps svg hidden by Blockly's display attribute hidden under a page-wide svg rule", () => {

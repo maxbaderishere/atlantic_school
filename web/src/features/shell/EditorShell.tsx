@@ -154,6 +154,7 @@ export function EditorShell({
             <>
               <RunButton
                 canRun={snapshot.canRun}
+                preparing={snapshot.python.state === "loading"}
                 running={snapshot.running}
                 stopDisabled={snapshot.stopDisabled}
                 onRun={() => run?.run()}
