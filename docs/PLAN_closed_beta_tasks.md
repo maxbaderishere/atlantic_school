@@ -281,7 +281,7 @@
 
 ## Группа D. Инфраструктура: ngrok, whitelist сервера, бэкапы
 
-### D1. `docker-compose.yml`: ngrok и whitelist сервера
+### ✅ D1. `docker-compose.yml`: ngrok и whitelist сервера
 - **Исполнитель:** sonnet
 - **Зависит от:** C3
 - **Файлы:** `docker-compose.yml`, `.env.example`
@@ -299,7 +299,7 @@
 - **Проверка:** две команды выше
 - **Коммит:** `Add an ngrok tunnel for the site, turn on the server whitelist and keep the game port local`
 
-### D2. `docs/deploy.md`: закрытый тест через ngrok и playit
+### ✅ D2. `docs/deploy.md`: закрытый тест через ngrok и playit
 - **Исполнитель:** sonnet
 - **Зависит от:** A3, C6, C7, D1
 - **Файлы:** `docs/deploy.md`
@@ -318,7 +318,7 @@
 - **Проверка:** перечитать; ссылки на файлы существуют (`ls` упомянутых путей)
 - **Коммит:** `Document the closed beta setup with ngrok and playit`
 
-### D3. Скрипты бэкапа
+### ✅ D3. Скрипты бэкапа
 - **Исполнитель:** sonnet
 - **Зависит от:** D2
 - **Файлы:** `scripts/backup.ps1` (новый), `scripts/backup.sh` (новый), `.gitignore`, `docs/deploy.md`
