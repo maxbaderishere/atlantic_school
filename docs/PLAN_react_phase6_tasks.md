@@ -521,7 +521,7 @@ A1, A2, A3 и A5 не зависят друг от друга, и их файл�
 - **Проверка:** общая + `cd web && npm test -- tests/features/blocks/blocks-editor.test.ts --reporter=verbose`
 - **Коммит:** `Switch McConstructor's language in place, keeping the program`
 
-### B3. `BlocksPage` и маршрут `/blocks`; обвязка тестов страницы
+### B3. `BlocksPage` и маршрут `/blocks`; обвязка тестов страницы ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** B2
 - **Файлы:** `web/src/features/blocks/BlocksPage.tsx` (новый), `web/src/routes.tsx`, `web/tests/features/blocks/BlocksPage.test.tsx` (новый)
