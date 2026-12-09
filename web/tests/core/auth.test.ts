@@ -1,0 +1,56 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+
+import { nextPage, register, signIn } from "../../src/core/auth.ts";
+import { uiText } from "../../src/core/shared/ui-text.ts";
+
+function stubFetch(response: () => Response): void {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async () => response()),
+  );
+}
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
+
+describe("auth messages", () => {
+  it("a wrong password is told in the student's language", async () => {
+    stubFetch(() => new Response(null, { status: 401 }));
+    expect(await signIn("maks", "secret", uiText("pt-br"))).toEqual({
+      ok: false,
+      error: "Usuário ou senha incorretos.",
+    });
+    expect(await signIn("maks", "secret")).toEqual({ ok: false, error: "Неверный логин или пароль." });
+  });
+
+  it("too many attempts says in how many minutes", async () => {
+    stubFetch(() => new Response(null, { status: 429, headers: { "Retry-After": "120" } }));
+    expect(await signIn("maks", "secret")).toEqual({
+      ok: false,
+      error: "Слишком много попыток. Попробуй через 2 мин.",
+    });
+  });
+
+  it("a used invite code points at its field", async () => {
+    stubFetch(
+      () =>
+        new Response(JSON.stringify({ data: { code: "invalid_invite" } }), {
+          status: 400,
+          headers: { "Content-Type": "application/json" },
+        }),
+    );
+    const account = { username: "maks", password: "secret1", mc_nick: "Steve", invite_code: "x" };
+    expect(await register(account, uiText("pt-br"))).toEqual({
+      ok: false,
+      field: "invite_code",
+      error: "O código de convite não serve ou já foi usado.",
+    });
+  });
+
+  it("nextPage keeps only paths of this site", () => {
+    expect(nextPage("?next=%2Fide")).toBe("/ide");
+    expect(nextPage("?next=%2F%2Fevil.example")).toBe("/");
+    expect(nextPage("")).toBe("/");
+  });
+});

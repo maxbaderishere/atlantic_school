@@ -6,6 +6,7 @@
 // keeps the user signed in, and the cookie stays out of reach of scripts.
 
 import type { components } from "../api/schema.ts";
+import { fillIn, uiText, type UiText } from "./shared/ui-text.ts";
 
 type Schemas = components["schemas"];
 
@@ -87,10 +88,12 @@ export function authorizedFetch(session: Session): (url: string, init?: RequestI
  * Signs in with login and password; on success the refresh cookie is set.
  * @param username
  * @param password
+ * @param text Interface texts for the messages, Russian by default.
  */
 export async function signIn(
   username: string,
   password: string,
+  text: UiText = uiText("ru"),
 ): Promise<{ ok: true } | { ok: false; error: string }> {
   const response = await fetch("/api/auth/login", {
     method: "POST",
@@ -101,33 +104,35 @@ export async function signIn(
     return { ok: true };
   }
   if (response.status === 401) {
-    return { ok: false, error: "Неверный логин или пароль." };
+    return { ok: false, error: text.wrongPassword };
   }
   if (response.status === 429) {
     const minutes = Math.ceil(Number(response.headers.get("Retry-After") || 60) / 60);
-    return { ok: false, error: `Слишком много попыток. Попробуй через ${minutes} мин.` };
+    return { ok: false, error: fillIn(text.tooManyAttempts, { minutes }) };
   }
-  return { ok: false, error: `Не получилось войти (HTTP ${response.status}).` };
+  return { ok: false, error: fillIn(text.signInFailed, { status: response.status }) };
 }
 
 /** Messages for a refused field of the registration form. */
-const REGISTER_FIELD_ERRORS: Record<string, string> = {
-  username: "Логин: 3–32 символа из латинских букв, цифр, _ . -",
-  password: "Пароль: от 6 до 128 символов.",
-  mc_nick: "Ник: 3–16 латинских букв, цифр или _, как в Minecraft.",
+const REGISTER_FIELD_ERRORS: Record<string, keyof UiText> = {
+  username: "badUsername",
+  password: "badPassword",
+  mc_nick: "badNick",
 };
 
-const REGISTER_CONFLICTS: Record<string, string> = {
-  username_taken: "Такой логин уже занят.",
-  nick_taken: "Этот ник уже привязан к другому аккаунту.",
+const REGISTER_CONFLICTS: Record<string, keyof UiText> = {
+  username_taken: "usernameTaken",
+  nick_taken: "nickTaken",
 };
 
 /**
  * Creates an account and signs in with it; on success the refresh cookie is set.
  * @param account
+ * @param text Interface texts for the messages, Russian by default.
  */
 export async function register(
   account: Schemas["RegisterRequest"],
+  text: UiText = uiText("ru"),
 ): Promise<{ ok: true } | { ok: false; error: string; field?: string }> {
   const response = await fetch("/api/auth/register", {
     method: "POST",
@@ -140,31 +145,35 @@ export async function register(
   }
   const body = (await response.json().catch(() => null)) as Schemas["ErrorResult"] | null;
   if (response.status === 400 && body?.data?.code === "invalid_invite") {
-    return { ok: false, field: "invite_code", error: "Код приглашения не подошёл или уже использован." };
+    return { ok: false, field: "invite_code", error: text.inviteInvalid };
   }
   if (response.status === 409) {
     const code = body?.data?.code;
     const field = code === "nick_taken" ? "mc_nick" : "username";
-    return { ok: false, field, error: REGISTER_CONFLICTS[code!] ?? "Логин или ник уже заняты." };
+    return { ok: false, field, error: text[REGISTER_CONFLICTS[code!] ?? "nameOrNickTaken"] };
   }
   if (response.status === 422) {
     const field = body?.data?.errors?.[0]?.loc?.[1] as string | undefined;
-    return { ok: false, field, error: REGISTER_FIELD_ERRORS[field!] ?? "Проверь поля формы." };
+    return { ok: false, field, error: text[REGISTER_FIELD_ERRORS[field!] ?? "checkFields"] };
   }
-  return { ok: false, error: `Не получилось зарегистрироваться (HTTP ${response.status}).` };
+  return { ok: false, error: fillIn(text.signUpFailed, { status: response.status }) };
 }
 
-/** Signs out this browser and opens the login page. */
-export async function signOut() {
+/**
+ * Signs out this browser and opens the login page.
+ * @param loginPage Where to go afterwards.
+ */
+export async function signOut(loginPage: string = LOGIN_PAGE) {
   await fetch("/api/auth/logout", { method: "POST", credentials: "same-origin" });
-  location.replace(LOGIN_PAGE);
+  location.replace(loginPage);
 }
 
 /**
  * Where to go after signing in: the page that sent the user to the login, if it is ours.
+ * @param search The query string to read `next` from, this page's by default.
  */
-export function nextPage(): string {
-  const next = new URLSearchParams(location.search).get("next");
+export function nextPage(search: string = location.search): string {
+  const next = new URLSearchParams(search).get("next");
   // Only paths of this site: "//evil.example" and "/\evil.example" would leave it
   return next && /^\/(?![/\\])/.test(next) ? next : DEFAULT_PAGE;
 }
