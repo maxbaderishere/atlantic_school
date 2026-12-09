@@ -4,20 +4,21 @@
 
 $ErrorActionPreference = 'Stop'
 
+# Both helpers are plain functions on $args on purpose: with `param` or attributes PowerShell treats
+# flags such as `-d` as parameter-name prefixes and fails before the command even starts.
 function Invoke-Native {
     # Runs `<exe> <args>` and stops the script when it exits with a non-zero code.
     # The output goes to the console as is; binary data is never piped through PowerShell.
-    param([string]$Exe, [Parameter(ValueFromRemainingArguments = $true)][string[]]$ExeArgs)
-    & $Exe @ExeArgs
+    $exe, $rest = $args
+    & $exe @rest
     if ($LASTEXITCODE -ne 0) {
-        throw "$Exe $($ExeArgs -join ' ') failed with exit code $LASTEXITCODE"
+        throw "$exe $($rest -join ' ') failed with exit code $LASTEXITCODE"
     }
 }
 
 function Invoke-Docker {
     # Runs `docker <args>` and stops the script when it exits with a non-zero code.
-    param([Parameter(ValueFromRemainingArguments = $true)][string[]]$DockerArgs)
-    Invoke-Native docker @DockerArgs
+    Invoke-Native docker @args
 }
 
 $stamp = Get-Date -Format 'yyyy-MM-dd_HHmmss'
@@ -44,7 +45,10 @@ try {
 }
 catch {
     $failed = $true
+    # A half-written archive must not look like a good backup.
+    Remove-Item -ErrorAction SilentlyContinue (Join-Path $dir 'mc.tar.gz')
     Write-Host "Backup failed: $($_.Exception.Message)" -ForegroundColor Red
+    Write-Host "The folder $dir is incomplete: do not use it as a backup." -ForegroundColor Red
 }
 finally {
     if ($saveOff) {

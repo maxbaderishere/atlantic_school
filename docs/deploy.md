@@ -39,7 +39,9 @@ Minecraft-клиент ──▶ playit.gg (lr-signal.tun.ply.gg) ──▶ mc:2
    ```
    DOMAIN=school.example.com
    COOKIE_SECURE=true
+   PLAYIT_SECRET_KEY=...        # ключ агента playit.gg, см. раздел «Закрытый тест: ngrok и playit»
    ```
+   Команда запуска ниже идёт с профилем `tunnel`, а без `PLAYIT_SECRET_KEY` compose не стартует.
    `COOKIE_SECURE=true` отправляет refresh-куку только по HTTPS. Для локальной работы по
    `http://localhost:8000` оставить `false`, иначе вход не переживёт обновление страницы.
 4. **Плагин.** Jar-ы собраны в `plugin/build/libs` (`plugin/README.md`).
