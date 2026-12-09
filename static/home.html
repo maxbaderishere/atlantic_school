@@ -3,21 +3,35 @@
 <head>
   <meta charset="utf-8">
   <title data-text="titleHome">Coding School</title>
+  <link rel="stylesheet" crossorigin="anonymous" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/onest@5.3.2/index.css">
+  <link rel="stylesheet" crossorigin="anonymous" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/unbounded@5.3.1/index.css">
+  <link rel="stylesheet" crossorigin="anonymous" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/jetbrains-mono@5.3.1/index.css">
+  <link rel="stylesheet" href="/static/css/school.css">
   <link rel="stylesheet" href="/static/css/home.css">
 </head>
 <body>
   <main>
-    <h1>Coding School</h1>
-    <p data-text="homeQuestion">Где будем программировать?</p>
-    <select id="locale" data-label="language" hidden></select>
+    <header class="home-head">
+      <h1>Coding School</h1>
+      <select id="locale" data-label="language" hidden></select>
+    </header>
+    <p class="question" data-text="homeQuestion">Где будем программировать?</p>
     <nav class="modes">
-      <a class="mode" href="/blocks">
+      <a class="mode mode-blocks" href="/blocks">
         <strong>McConstructor</strong>
         <span data-text="blocksHint">Собирай программу из блоков, как в Scratch</span>
+        <span class="preview" aria-hidden="true">
+          <i class="pb pb-hat"></i>
+          <i class="pb pb-loop"></i>
+          <i class="pb pb-inner"></i>
+          <i class="pb pb-foot"></i>
+        </span>
       </a>
-      <a class="mode" href="/ide">
+      <a class="mode mode-python" href="/ide">
         <strong>Python IDE</strong>
         <span data-text="ideHint">Пиши программу на Python</span>
+        <code class="preview" aria-hidden="true">for x in range(5):
+    mc.world.place(x, 64, 0, "stone")</code>
       </a>
     </nav>
   </main>

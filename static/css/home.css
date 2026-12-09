@@ -1,12 +1,9 @@
-/* The choice between McConstructor and the Python IDE: two cards in the middle, colours of the IDE. */
+/* The choice between McConstructor and the Python IDE, tokens from school.css.
+   The two modes are the two layers of the design: sky for blocks, stone for Python.
+   Each card shows a glimpse of its mode and is a block button: pressed down when clicked. */
 
-:root {
-  --bg: #1e1e1e;
-  --panel: #252526;
-  --border: #3c3c3c;
-  --text: #d4d4d4;
-  --muted: #9d9d9d;
-  --accent: #3fa34d;
+* {
+  box-sizing: border-box;
 }
 
 body {
@@ -14,64 +11,156 @@ body {
   place-items: center;
   min-height: 100vh;
   margin: 0;
-  background: var(--bg);
-  color: var(--text);
-  font-family: system-ui, sans-serif;
-  text-align: center;
+  padding: var(--space-5);
+  background: var(--stone-800);
+  color: var(--chalk);
+  font: var(--text-md) / 1.45 var(--font-ui);
+}
+
+main {
+  width: min(760px, 100%);
+}
+
+.home-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
 }
 
 h1 {
-  margin: 0 0 8px;
+  margin: 0;
+  font: 800 clamp(30px, 6vw, 48px) / 1.05 var(--font-display);
+  letter-spacing: -0.02em;
 }
 
-p {
-  margin: 0 0 24px;
-  color: var(--muted);
-}
-
-.modes {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 20px;
-}
-
-.mode {
-  display: grid;
-  gap: 10px;
-  width: min(260px, 90vw);
-  padding: 28px 24px;
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  color: var(--text);
-  text-decoration: none;
-}
-
-.mode:hover,
-.mode:focus-visible {
-  border-color: var(--accent);
-}
-
-.mode strong {
-  color: var(--accent);
-  font-size: 22px;
-}
-
-.mode span {
-  color: var(--muted);
+.question {
+  margin: var(--space-2) 0 var(--space-6);
+  color: var(--stone-300);
+  font-size: var(--text-lg);
 }
 
 #locale {
-  margin: 0 0 24px;
-  padding: 4px 6px;
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  background: var(--panel);
-  color: var(--text);
-  font: inherit;
+  padding: 5px 8px;
+  border: 0;
+  border-radius: var(--radius-block);
+  background: var(--stone-950);
+  color: var(--chalk);
+  font: 600 var(--text-sm) var(--font-ui);
 }
 
 #locale[hidden] {
   display: none;
+}
+
+.modes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: var(--space-5);
+}
+
+.mode {
+  --side: var(--stone-950);
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  gap: var(--space-2);
+  min-height: 260px;
+  padding: var(--space-5);
+  border-radius: var(--radius-panel);
+  box-shadow: 0 6px 0 var(--side);
+  text-decoration: none;
+  transition: transform 60ms ease-out, box-shadow 60ms ease-out;
+}
+
+.mode:hover {
+  filter: brightness(1.04);
+}
+
+.mode:active {
+  box-shadow: 0 1px 0 var(--side);
+  transform: translateY(5px);
+}
+
+.mode strong {
+  font: 700 22px / 1.2 var(--font-display);
+}
+
+.mode-blocks {
+  --side: var(--sky-200);
+  background: var(--sky-100);
+  color: var(--ink);
+}
+
+.mode-blocks span {
+  color: #4a5866;
+}
+
+.mode-python {
+  --side: var(--stone-950);
+  border: 1px solid var(--stone-600);
+  background: var(--stone-900);
+  color: var(--chalk);
+}
+
+.mode-python span {
+  color: var(--stone-300);
+}
+
+/* A glimpse of the mode: a stack of blocks, or a line of code */
+.preview {
+  align-self: end;
+  margin-top: var(--space-4);
+}
+
+.mode-blocks .preview {
+  display: grid;
+  justify-items: start;
+}
+
+.pb {
+  display: block;
+  height: 22px;
+  border-radius: 4px;
+}
+
+.pb-hat {
+  width: 58%;
+  border-radius: 14px 14px 4px 4px;
+  background: #d99a00; /* events, categories.js */
+}
+
+.pb-loop {
+  width: 70%;
+  border-radius: 4px 4px 0 0;
+  background: #0fbd8c; /* other */
+}
+
+.pb-inner {
+  width: 64%;
+  border-left: 14px solid #0fbd8c;
+  margin-left: 0;
+  background: #4c97ff; /* world */
+}
+
+.pb-foot {
+  width: 70%;
+  height: 12px;
+  border-radius: 0 0 4px 4px;
+  background: #0fbd8c;
+}
+
+.mode-python .preview {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-block);
+  background: var(--stone-950);
+  color: var(--chalk);
+  font: var(--text-sm) / 1.6 var(--font-code);
+  white-space: pre;
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mode {
+    transition: none;
+  }
 }
