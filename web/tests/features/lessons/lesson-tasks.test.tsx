@@ -2,7 +2,7 @@
 import { fireEvent, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { lessonPanel, setupLessons } from "./lesson-setup.tsx";
+import { lessonPanel, savedStorage, setupLessons } from "./lesson-setup.tsx";
 
 describe("lesson tasks", () => {
   it.fails("hints open one by one", async () => {
@@ -21,5 +21,22 @@ describe("lesson tasks", () => {
     expect(await within(panel).findByText(/Напиши print/)).toBeInTheDocument();
     expect(within(panel).getByText("Подсказка 2")).toBeInTheDocument();
     expect(within(panel).queryByRole("button", { name: "Подсказка" })).toBeNull();
+  });
+
+  it.fails("opened hints stay open after a reload", async () => {
+    const first = setupLessons({ path: "/ide?lesson=first-steps" });
+    const panel = await lessonPanel();
+    fireEvent.click(within(panel).getByText("Скажи привет"));
+    await within(panel).findByRole("heading", { name: "Скажи привет" });
+    fireEvent.click(within(panel).getByRole("button", { name: "Подсказка" }));
+    await within(panel).findByText(/Используй команду print/);
+
+    const saved = savedStorage();
+    first.unmount();
+    setupLessons({ path: "/ide?lesson=first-steps", storage: saved });
+    const panel2 = await lessonPanel();
+    fireEvent.click(within(panel2).getByText("Скажи привет"));
+    expect(await within(panel2).findByText(/Используй команду print/)).toBeInTheDocument();
+    expect(within(panel2).queryByText(/Напиши print/)).toBeNull();
   });
 });
