@@ -133,6 +133,18 @@ describe("Ide", () => {
     expect(screen.getByRole("separator", { name: "Изменить ширину урока" })).toBeTruthy();
   });
 
+  it.fails("a task card without a collapse button does not collapse from its width handle", async () => {
+    setup({ aside: <p>Построй башню</p> });
+    await screen.findByRole("complementary", { name: "Урок" });
+    const handle = screen.getByRole("separator", { name: "Изменить ширину урока" });
+    fireEvent.keyDown(handle, { key: "Enter" });
+    fireEvent.doubleClick(handle);
+    expect(screen.getByRole("separator", { name: "Изменить ширину урока" })).toBeTruthy();
+    expect(
+      within(screen.getByRole("complementary", { name: "Урок" })).getByText("Построй башню"),
+    ).toBeTruthy();
+  });
+
   it("the page shows the school, the nick and the project", async () => {
     setup();
     expect(await screen.findByRole("link", { name: "Atlantic School" })).toBeTruthy();
