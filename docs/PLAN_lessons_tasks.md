@@ -317,7 +317,7 @@ B1, B2, B3 не зависят друг от друга и от A, файлы н
 - **Проверка:** общая.
 - **Коммит:** `Test: saves and edits during createFrom`
 
-### ABF8. `createFrom`: ни ручное сохранение, ни правки ученика не теряются
+### ABF8. `createFrom`: ни ручное сохранение, ни правки ученика не теряются ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** ABF7
 - **Файлы:** `web/src/core/shared/project-session.ts`, `web/tests/core/shared/project-session.test.ts`
