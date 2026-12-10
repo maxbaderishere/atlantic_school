@@ -1,7 +1,7 @@
 // The pages of the app. Until phase 7 of docs/PLAN_react_migration.md they live under BASE (/next/),
 // next to the old pages. Every page is under the session and AppLayout (the main header). The
-// editor /blocks stands here under RequireSession (lazy: Blockly is its own chunk); /ide will join
-// it in phase 5.
+// editors /blocks and /ide stand here under RequireSession (lazy: Blockly and Monaco are chunks of
+// their own).
 import { Suspense, lazy } from "react";
 import type { RouteObject } from "react-router";
 
@@ -13,6 +13,10 @@ import { StatusPage } from "./features/status/StatusPage.tsx";
 
 const BlocksPage = lazy(() =>
   import("./features/blocks/BlocksPage.tsx").then((module) => ({ default: module.BlocksPage })),
+);
+
+const PythonPage = lazy(() =>
+  import("./features/python/PythonPage.tsx").then((module) => ({ default: module.PythonPage })),
 );
 
 export const routes: RouteObject[] = [
@@ -33,6 +37,14 @@ export const routes: RouteObject[] = [
             element: (
               <Suspense fallback={null}>
                 <BlocksPage />
+              </Suspense>
+            ),
+          },
+          {
+            path: "/ide",
+            element: (
+              <Suspense fallback={null}>
+                <PythonPage />
               </Suspense>
             ),
           },

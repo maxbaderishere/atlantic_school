@@ -1,0 +1,151 @@
+// @vitest-environment jsdom
+import { act, fireEvent, screen, waitFor } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+
+import type { Session } from "../../../src/core/auth.ts";
+import { FALLBACK_RULES } from "../../../src/core/python-project.ts";
+import type { PythonRules } from "../../../src/core/python-project.ts";
+import type { Locale } from "../../../src/core/shared/locale.ts";
+import { RequireSession } from "../../../src/features/auth/session.tsx";
+import type { Monaco } from "../../../src/features/python/monaco-kit.ts";
+import { PythonPage } from "../../../src/features/python/PythonPage.tsx";
+import { fakeApi } from "../../components/fake-projects.ts";
+import { MC_API } from "../../core/ide/mc-api-fixture.ts";
+import { renderRoutes, testSession } from "../../render.tsx";
+import { fakeRunner } from "../ide/fake-runner.ts";
+import { fakeLangClient, fakeMonaco } from "./fake-monaco.ts";
+
+/** Where project-session remembers the open Python project. */
+const REMEMBERED_KEY = "mcide:project:python:user-1";
+
+interface SetupOptions {
+  locale?: Locale;
+  session?: Session | null;
+  /** Projects on the fake server: name -> text of each file. */
+  projects?: { id: number; name: string; files: Record<string, string> }[];
+  /** The project of the last visit: the page opens it. */
+  remembered?: number;
+  /** FALLBACK_RULES by default. */
+  rules?: PythonRules;
+  /** fakeLangClient() (not ready) by default. */
+  jedi?: ReturnType<typeof fakeLangClient>;
+  /** Put into localStorage after the render (renderRoutes clears it): a "reload". */
+  storage?: Record<string, string>;
+}
+
+function setup(options: SetupOptions = {}) {
+  const runner = fakeRunner();
+  const api = fakeApi();
+  const monaco = fakeMonaco();
+  const jedi = options.jedi ?? fakeLangClient();
+  for (const { id, name, files } of options.projects ?? []) {
+    api.projects.set(id, {
+      id,
+      name,
+      data: { format: "python", version: 1, files },
+      revision: 1,
+    });
+  }
+  const view = renderRoutes(
+    [
+      {
+        element: <RequireSession />,
+        children: [
+          {
+            path: "/ide",
+            element: (
+              <PythonPage
+                runner={runner}
+                createApi={() => api.api}
+                editorOptions={{
+                  loadMonaco: () => Promise.resolve(monaco.asMonaco as unknown as Monaco),
+                  rules: Promise.resolve(options.rules ?? FALLBACK_RULES),
+                  loadMcApi: () => Promise.resolve(MC_API),
+                  startLangClient: () => jedi,
+                }}
+              />
+            ),
+          },
+        ],
+      },
+      { path: "/login", element: <p>login</p> },
+    ],
+    {
+      path: "/ide",
+      session: options.session === undefined ? testSession() : options.session,
+      locale: options.locale ?? "ru",
+    },
+  );
+  if (options.remembered !== undefined) {
+    // renderRoutes clears localStorage; the shell reads it only after the session check resolves.
+    localStorage.setItem(REMEMBERED_KEY, String(options.remembered));
+  }
+  for (const [key, value] of Object.entries(options.storage ?? {})) {
+    localStorage.setItem(key, value);
+  }
+  return { runner, api, monaco, jedi, ...view };
+}
+
+/** Waits for the page: the tab of main.py. */
+function pageLoaded(): Promise<HTMLElement> {
+  return screen.findByRole("tab", { name: "main.py" }, { timeout: 15_000 });
+}
+
+/** The tab of a file. */
+function fileTab(name: string): HTMLElement {
+  return screen.getByRole("tab", { name });
+}
+
+/** The name of the selected tab. */
+function openTab(): string {
+  const selected = screen.getAllByRole("tab").find((tab) => tab.getAttribute("aria-selected") === "true");
+  // Astryx draws the label twice (the visible text and a hidden copy for the width), so read the value.
+  return selected?.getAttribute("data-tab-value") ?? "";
+}
+
+/** Python is ready and Start is enabled. */
+async function readyToRun(runner: ReturnType<typeof fakeRunner>): Promise<void> {
+  act(() => runner.ready());
+  await waitFor(() =>
+    expect(screen.getByRole("button", { name: "Старт" })).not.toHaveAttribute("aria-disabled"),
+  );
+}
+
+describe("PythonPage", { timeout: 20_000 }, () => {
+  it("the page opens main.py with the starter program", async () => {
+    const { monaco } = setup();
+    await pageLoaded();
+    expect(openTab()).toBe("main.py");
+    expect(monaco.model("main.py")!.getValue()).toContain('mc.player.message("Hello, world!")');
+    expect(document.title).toBe("Atlantic School IDE");
+    expect(screen.getByRole("log")).toBeTruthy();
+  });
+
+  it("Start runs the open file with every file of the project", async () => {
+    const files = { "main.py": "import house", "house.py": "x = 1" };
+    const { runner } = setup({ projects: [{ id: 1, name: "Дом", files }], remembered: 1 });
+    await screen.findByRole("tab", { name: "house.py" }, { timeout: 15_000 });
+    fireEvent.click(fileTab("house.py"));
+    expect(openTab()).toBe("house.py");
+    await readyToRun(runner);
+    fireEvent.click(screen.getByRole("button", { name: "Старт" }));
+    expect(runner.runs[0]!.entry).toBe("house.py");
+    expect(runner.runs[0]!.files).toEqual(files);
+  });
+
+  it("without a session the page goes to the login page with next", async () => {
+    const { router } = setup({ session: null });
+    expect(await screen.findByText("login")).toBeTruthy();
+    expect(router.state.location.search).toBe("?next=%2Fide");
+  });
+
+  it("leaving the page closes the editor, its files and Jedi", async () => {
+    const { monaco, jedi, runner, unmount } = setup();
+    await pageLoaded();
+    unmount();
+    expect(monaco.liveModels()).toEqual([]);
+    expect(monaco.editors.every((editor) => editor.isDisposed())).toBe(true);
+    expect(jedi.disposed).toBeGreaterThanOrEqual(1);
+    expect(runner.disposed).toBeGreaterThanOrEqual(1);
+  });
+});
