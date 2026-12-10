@@ -1,8 +1,8 @@
 // Scenarios of the lesson mode: the project of a lesson.
-import { within } from "@testing-library/react";
+import { fireEvent, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { setupLessons, toolbar } from "./lesson-setup.tsx";
+import { openPicker, setupLessons, toolbar } from "./lesson-setup.tsx";
 
 describe("lesson project", () => {
   it.fails("the first visit of a lesson makes its project with the starter program", async () => {
@@ -19,5 +19,22 @@ describe("lesson project", () => {
     await within(bar).findByRole("button", { name: /Первые шаги/ });
     expect(editor.text).toBe("start");
     expect(api.calls.filter(([kind]) => kind === "create")).toEqual([["create", "Первые шаги"]]);
+  });
+
+  it.fails("the next visit of a lesson opens the same project", async () => {
+    const { api, editor } = setupLessons({ path: "/ide?lesson=loops" });
+    const bar = await toolbar();
+    await within(bar).findByRole("button", { name: /Циклы/ });
+
+    const free = await openPicker();
+    fireEvent.click(within(free).getByText("Свободный режим"));
+    await within(await toolbar()).findByRole("button", { name: /Без названия/ });
+
+    const dialog = await openPicker();
+    fireEvent.click(within(dialog).getByText("Циклы"));
+    await within(await toolbar()).findByRole("button", { name: /Циклы/ });
+
+    expect(api.calls.filter(([kind]) => kind === "create")).toHaveLength(1);
+    expect(editor.text).toBe("# loops");
   });
 });
