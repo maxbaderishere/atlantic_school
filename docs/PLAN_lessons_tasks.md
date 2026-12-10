@@ -478,7 +478,7 @@ B1, B2, B3 не зависят друг от друга и от A, файлы н
 - **Проверка:** общая + команда выше.
 - **Коммит:** `Open a lesson from the address in a panel next to the editor`
 
-### C10. Кнопка «Урок» и диалог выбора
+### C10. Кнопка «Урок» и диалог выбора ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** C9
 - **Файлы:** `web/src/features/ide/IdeHeader.tsx`, `web/src/features/ide/Ide.tsx`, `web/src/features/lessons/LessonPicker.tsx`, `web/src/features/lessons/use-lesson-mode.ts`, `web/tests/features/lessons/lesson-panel.test.tsx`
