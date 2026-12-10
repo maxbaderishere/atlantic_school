@@ -900,7 +900,7 @@ B1, B2, B3 не зависят друг от друга и от A, файлы н
 
 Сценарии — в `describe("lesson project", …)` файла `web/tests/features/lessons/lesson-project.test.tsx`. Подготовка и хелперы — как у F1–F7.
 
-### FF1. Сценарий: Back/Forward в урок спрашивают перед потерей работы
+### FF1. Сценарий: Back/Forward в урок спрашивают перед потерей работы ✅
 - **Исполнитель:** haiku
 - **Зависит от:** —
 - **Файлы:** `web/tests/features/lessons/lesson-project.test.tsx`
