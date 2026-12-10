@@ -416,6 +416,24 @@ A1, A2, A3 не зависят друг от друга, файлы не пер�
 
 ---
 
+## Исправления после аудита B
+
+Отчёт — `docs/audits/react-phase5-B.md`. Находка 4 (одно непойманное падение при параллельном pytest) не подтвердилась.
+
+### BF1. Один шрифт редактора, подписка вкладок без переподписки, закрытый редактор в подделке
+- **Исполнитель:** sonnet
+- **Зависит от:** B2
+- **Файлы:** `web/src/features/python/monaco-kit.ts`, `web/src/features/python/python-editor.ts`, `web/src/features/python/FileTabs.tsx`, `web/tests/features/python/python-editor.test.ts`, `web/tests/features/python/fake-monaco.ts`, `web/tests/features/python/fake-monaco.test.ts`
+- **Сделать:**
+  1. Находка 1: `EDITOR_FONT` остаётся только в `python-editor.ts` (экспортируется), из `monaco-kit.ts` удалить (импорт шрифта `@fontsource-variable/jetbrains-mono` там остаётся). В тест B1 «load opens main.py…» добавить проверку `options.fontFamily === EDITOR_FONT`.
+  2. Находка 2: в `FileTabs.tsx` `subscribe`/`getSnapshot` для `useSyncExternalStore` стабильны между рендерами (`useCallback` по `editor` или методы-стрелки в `PythonEditor`), без `eslint-disable`.
+  3. Находка 3: в подделке `dispose()` редактора обнуляет модель без события `onDidChangeModel` и снимает его слушателей; обработчик закрытия модели пропускает закрытые редакторы. Тест: `create({model})` → `onDidChangeModel(spy)` → `editor.dispose()` → `model.dispose()` → `spy` не вызван.
+- **Готово, когда:** общая проверка зелёная; `grep -rn EDITOR_FONT web/src` — одно определение.
+- **Проверка:** общая
+- **Коммит:** `Keep one editor font, stable tab subscriptions and a quiet disposed fake editor`
+
+---
+
 ## Группа C. Сценарии страницы (тесты до логики)
 
 Все задания, кроме C15, — по одному `it.fails` в `web/tests/features/python/PythonPage.test.tsx`, в конец `describe("PythonPage")`. Файл один, поэтому строго по очереди C1 → C14. C15 — в другом файле, его можно делать параллельно с любым из них. Обвязка — B2 (`setup`, `pageLoaded`, `fileTab`, `openTab`, `readyToRun`, `switchToPortuguese`) и A3 (`fakeMonaco`, `fakeLangClient`). Правила 5 и 6.
