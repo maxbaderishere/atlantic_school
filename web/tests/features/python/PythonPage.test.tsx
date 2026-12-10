@@ -380,4 +380,16 @@ describe("PythonPage", { timeout: 20_000 }, () => {
       ]),
     );
   });
+
+  it.fails("a name left by the focus closes and makes no file", async () => {
+    const { monaco } = setup();
+    await pageLoaded();
+    fireEvent.click(screen.getByRole("button", { name: "Новый файл" }));
+    const input = screen.getByRole("textbox", { name: "Новый файл" });
+    fireEvent.change(input, { target: { value: "house" } });
+    fireEvent.blur(input);
+    await waitFor(() => expect(screen.queryByRole("textbox", { name: "Новый файл" })).toBeNull());
+    expect(screen.queryByRole("tab", { name: "house.py" })).toBeNull();
+    expect(monaco.liveModels()).toEqual(["main.py"]);
+  });
 });
