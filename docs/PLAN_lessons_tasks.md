@@ -678,7 +678,7 @@ B1, B2, B3 не зависят друг от друга и от A, файлы н
 - **Проверка:** общая.
 - **Коммит:** `Test that choosing the open lesson again adds no history entry`
 
-### DF3. Проверка по шагу при «Старт»; один путь записи прогресса
+### DF3. Проверка по шагу при «Старт»; один путь записи прогресса ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** DF1
 - **Файлы:** `web/src/features/lessons/use-lesson-mode.ts`, `web/src/features/ide/run-session.ts` (если нужно знать начало запуска), `web/src/features/ide/use-ide-session.ts` (если нужно), `web/tests/features/ide/run-session.test.ts` (если меняется `run-session.ts`), `web/tests/features/lessons/lesson-tasks.test.tsx`
