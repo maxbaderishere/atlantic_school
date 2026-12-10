@@ -719,7 +719,7 @@ B1, B2, B3 не зависят друг от друга и от A, файлы н
 - **Проверка:** общая.
 - **Коммит:** `Test the mark of a passed lesson in the list`
 
-### E3. Прогресс переживает перезагрузку
+### E3. Прогресс переживает перезагрузку ✅
 - **Исполнитель:** haiku
 - **Зависит от:** E2
 - **Файлы:** `web/tests/features/lessons/lesson-progress.test.tsx`
