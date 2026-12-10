@@ -73,6 +73,18 @@ describe("createLocalProgressStore", () => {
     }
   });
 
+  it('does not let a "__proto__" key change the prototype', () => {
+    const storage = memoryStorage();
+    storage.items.set(
+      "mcide:lessons:user-1",
+      '{"version":1,"lessons":{"__proto__":{"done":["x"],"hints":{},"projectId":5}},"free":{"__proto__":{"projectId":6}}}',
+    );
+    const store = createLocalProgressStore("user-1", storage);
+    expect(store.load("done")).toEqual(EMPTY_PROGRESS);
+    expect(store.loadFreeProject("blocks")).toBeNull();
+    expect(({} as Record<string, unknown>)["done"]).toBeUndefined();
+  });
+
   it("keeps the free project per language", () => {
     const store = createLocalProgressStore("user-1", memoryStorage());
     expect(store.loadFreeProject("blocks")).toBeNull();

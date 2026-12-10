@@ -26,8 +26,9 @@ export interface LessonProgressStore {
 
 interface Stored {
   version: 1;
-  lessons: Record<string, LessonProgress>;
-  free: Record<string, FreeProject>;
+  // Maps, not objects: keys come from JSON and may be "__proto__".
+  lessons: Map<string, LessonProgress>;
+  free: Map<string, FreeProject>;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -51,7 +52,7 @@ function readFree(value: unknown): FreeProject | null {
 }
 
 function readStored(raw: string | null): Stored {
-  const empty: Stored = { version: 1, lessons: {}, free: {} };
+  const empty: Stored = { version: 1, lessons: new Map(), free: new Map() };
   if (raw === null) return empty;
   let data: unknown;
   try {
@@ -60,18 +61,18 @@ function readStored(raw: string | null): Stored {
     return empty;
   }
   if (!isRecord(data) || data["version"] !== 1) return empty;
-  const lessons: Record<string, LessonProgress> = {};
+  const lessons = new Map<string, LessonProgress>();
   if (isRecord(data["lessons"])) {
     for (const [id, value] of Object.entries(data["lessons"])) {
       const progress = readProgress(value);
-      if (progress !== null) lessons[id] = progress;
+      if (progress !== null) lessons.set(id, progress);
     }
   }
-  const free: Record<string, FreeProject> = {};
+  const free = new Map<string, FreeProject>();
   if (isRecord(data["free"])) {
     for (const [language, value] of Object.entries(data["free"])) {
       const project = readFree(value);
-      if (project !== null) free[language] = project;
+      if (project !== null) free.set(language, project);
     }
   }
   return { version: 1, lessons, free };
@@ -94,27 +95,34 @@ export function createLocalProgressStore(
   };
   const write = (stored: Stored): void => {
     try {
-      storage().setItem(key, JSON.stringify(stored));
+      storage().setItem(
+        key,
+        JSON.stringify({
+          version: 1,
+          lessons: Object.fromEntries(stored.lessons),
+          free: Object.fromEntries(stored.free),
+        }),
+      );
     } catch {
       // Storage is blocked: progress is not kept between page loads (the lesson mode hook holds it in memory).
     }
   };
   return {
-    load: (lessonId) => read().lessons[lessonId] ?? EMPTY_PROGRESS,
+    load: (lessonId) => read().lessons.get(lessonId) ?? EMPTY_PROGRESS,
     save(lessonId, progress) {
       const stored = read();
-      stored.lessons[lessonId] = progress;
+      stored.lessons.set(lessonId, progress);
       write(stored);
     },
-    loadFreeProject: (language) => read().free[language] ?? null,
+    loadFreeProject: (language) => read().free.get(language) ?? null,
     saveFreeProject(language, value) {
       const stored = read();
-      if (value === null) delete stored.free[language];
-      else stored.free[language] = value;
+      if (value === null) stored.free.delete(language);
+      else stored.free.set(language, value);
       write(stored);
     },
     projectIds: () =>
-      Object.values(read().lessons)
+      [...read().lessons.values()]
         .map((progress) => progress.projectId)
         .filter((id): id is number => id !== null),
   };
