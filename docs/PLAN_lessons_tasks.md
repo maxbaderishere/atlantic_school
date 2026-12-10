@@ -757,7 +757,7 @@ B1, B2, B3 не зависят друг от друга и от A, файлы н
 - **Проверка:** общая.
 - **Коммит:** `Test collapsing the lesson panel`
 
-### E6. Прогресс: теория, шкалы, отметки
+### E6. Прогресс: теория, шкалы, отметки ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** E1–E4
 - **Файлы:** `web/src/features/lessons/use-lesson-mode.ts`, `web/src/features/lessons/LessonPanel.tsx`, `web/src/features/lessons/LessonPicker.tsx`, `web/src/features/ide/Ide.tsx`, `web/tests/features/lessons/lesson-progress.test.tsx`
