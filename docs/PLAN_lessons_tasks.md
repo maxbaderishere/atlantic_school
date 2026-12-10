@@ -894,6 +894,89 @@ B1, B2, B3 не зависят друг от друга и от A, файлы н
 
 ---
 
+## Исправления после аудита F
+
+Отчёт — `docs/audits/lessons-F.md`. Решение оркестратора по находкам 1 и 2 (в F8 п. 2 их не было): **ученика спрашивают при любой смене урока, которая заменит программу без имени с несохранёнными правками**. Это выбор в диалоге, Back/Forward браузера, адрес с `?lesson=` и выход в «Свободный режим». Вопрос задаётся **один раз**, текст — `text.confirmDiscard`. Проверять одним `useBlocker`, как в `ProjectPanel.tsx`, а не отдельным `confirm` в `LessonPicker`. Находка 5 (гонка `open` против `createFrom`) не подтверждена: её разбирает Z1, здесь заданий нет.
+
+Сценарии — в `describe("lesson project", …)` файла `web/tests/features/lessons/lesson-project.test.tsx`. Подготовка и хелперы — как у F1–F7.
+
+### FF1. Сценарий: Back/Forward в урок спрашивают перед потерей работы
+- **Исполнитель:** haiku
+- **Зависит от:** —
+- **Файлы:** `web/tests/features/lessons/lesson-project.test.tsx`
+- **Сделать:** находка 1. Тест `it.fails` **`"going to a lesson by the address asks before unsaved work is lost"`**.
+  - Подготовка как в F6: `setupLessons()`, дождаться `/Без названия/` в `toolbar()`, `act(() => editor.type("my work"))`, `vi.spyOn(window, "confirm").mockReturnValue(false)` с `onTestFinished(() => confirm.mockRestore())`.
+  - Действие: `await act(() => router.navigate("/ide?lesson=loops"))`.
+  - Ожидания:
+    - `confirm` вызван ровно один раз с «Эта программа не сохранена и пропадёт. Продолжить?»;
+    - `editor.text` = `"my work"`;
+    - вызовов `create` у `api.calls` нет;
+    - `router.state.location.search` = `""`;
+    - панели «Урок» (`complementary`) нет.
+  - Без `.fails` тест должен падать на `confirm` (сейчас его не зовут).
+- **Готово, когда:** тест `it.fails` зелёный; общая проверка зелёная (кроме чужих файлов в `format:check`).
+- **Проверка:** общая.
+- **Коммит:** `Test that going to a lesson by the address asks before work is lost`
+
+### FF2. Сценарий: выход в свободный режим спрашивает перед потерей работы
+- **Исполнитель:** haiku
+- **Зависит от:** FF1
+- **Файлы:** `web/tests/features/lessons/lesson-project.test.tsx`
+- **Сделать:** находка 2. Тест `it.fails` **`"leaving a lesson asks before an unsaved new project is lost"`**.
+  - Подготовка: `setupLessons({ path: "/ide?lesson=loops" })`, дождаться `/Циклы/` в `toolbar()`. Затем меню проекта → «Новый проект» (посмотри, как это делают тесты `ProjectPanel` в `web/tests/components/`) и дождаться `/Без названия/`. Затем `act(() => editor.type("my new idea"))`. После этого `confirm` возвращает `false` (spy, как в FF1).
+  - Действие: `openPicker()` → клик «Свободный режим».
+  - Ожидания:
+    - `confirm` вызван ровно один раз с тем же текстом;
+    - `editor.text` = `"my new idea"`;
+    - `router.state.location.search` = `"?lesson=loops"`.
+  - Без `.fails` тест должен падать на `confirm`.
+- **Готово, когда:** тест `it.fails` зелёный; общая проверка зелёная.
+- **Проверка:** общая.
+- **Коммит:** `Test that leaving a lesson asks before a new project is lost`
+
+### FF3. Сценарий: выход из урока возвращает проект, открытый при входе
+- **Исполнитель:** haiku
+- **Зависит от:** FF2
+- **Файлы:** `web/tests/features/lessons/lesson-project.test.tsx`
+- **Сделать:** находка 3. Тест `it.fails` **`"leaving a lesson brings back the project open when it was entered"`**.
+  - Подготовка: проекты 101 «Дом» (текст `house`) и 102 «Замок» (текст `castle`). Открыт 102: через `remembered` в `setupLessons`, если он так умеет, иначе через «Мои проекты». В хранилище уроков уже лежит устаревшая запись о свободном проекте 101. Её ключ и форму посмотри в `web/src/core/lessons/progress.ts` (`saveFreeProject`) и положи через `savedStorage` / `localStorage` до `setupLessons`.
+  - Действие:
+    1. Дождаться `/Замок/` в `toolbar()`.
+    2. Выбрать урок «Первые шаги» и дождаться его проекта.
+    3. `openPicker()` → «Свободный режим».
+  - Ожидания: в `toolbar()` кнопка `/Замок/`, `editor.text` = `"castle"`.
+  - Без `.fails` тест падает на `/Замок/`: сейчас откроется «Дом».
+- **Готово, когда:** тест `it.fails` зелёный; общая проверка зелёная.
+- **Проверка:** общая.
+- **Коммит:** `Test that leaving a lesson brings back the project open on entry`
+
+### FF4. Сценарий: проект урока не открылся
+- **Исполнитель:** haiku
+- **Зависит от:** FF3
+- **Файлы:** `web/tests/features/lessons/lesson-project.test.tsx`
+- **Сделать:** находка 4, покрытие. Тест **`"a lesson project that does not open shows why"`**, без `.fails`: логика уже есть, тест должен сразу проходить.
+  - Подготовка: проект урока «Циклы» записан в прогрессе с id 101, проект 101 есть. `fakeApi.get` для 101 бросает ошибку со `status: 0`: посмотри, как фейк задаёт ошибки.
+  - Действие: открыть `/ide?lesson=loops`.
+  - Ожидание: в панели «Урок» виден баннер с текстом, начинающимся на «Проект урока не открылся». Точную строку `lessonProjectFailed` возьми из `ui-text`.
+  - Если тест не проходит на текущем коде, остановись и сообщи.
+- **Готово, когда:** тест зелёный; общая проверка зелёная.
+- **Проверка:** общая.
+- **Коммит:** `Test the message when a lesson project does not open`
+
+### FF5. Один вопрос на любую смену урока; запись проекта при входе
+- **Исполнитель:** sonnet
+- **Зависит от:** FF1–FF4
+- **Файлы:** `web/src/features/lessons/use-lesson-mode.ts`, `web/src/features/lessons/LessonPicker.tsx`, `web/src/components/ProjectPanel.tsx` (если защиту удобнее расширить там), `web/src/features/ide/Ide.tsx` (если нужно), `web/tests/features/lessons/lesson-project.test.tsx`
+- **Сделать:**
+  1. Находки 1 и 2. Одна защита `useBlocker` на навигацию, где меняется параметр `lesson` в `search` и открытая программа без имени (`state().project === null`) с `hasUnsavedWork()`. При блокировке: `confirm(text.confirmDiscard)` → `proceed()` или `reset()`. Защиту можно расширить в `ProjectPanel` или сделать отдельно, но двух `useBlocker` на одну навигацию быть не должно. Отдельный `confirm` в `LessonPicker.choose` убрать, иначе ученика спросят дважды. F6 должен остаться зелёным: вопрос ровно один, урок не открыт.
+  2. Находка 3. При входе в урок из свободного режима (предыдущее значение `entered` = `null`) запись о свободном проекте перезаписывается всегда. При переходе урок → урок и при первой загрузке прямо в урок (`undefined`) запись не трогается.
+  3. Снять `.fails` с FF1–FF3.
+- **Готово, когда:** общая проверка зелёная; `lesson-project.test.tsx` полностью проходит; тесты `web/tests/components/ProjectPanel*` и `web/tests/features/lessons`, `web/tests/features/ide` зелёные.
+- **Проверка:** общая.
+- **Коммит:** `Ask once before any lesson change loses work; remember the project open on entry`
+
+---
+
 ## Группа G. Уроки-файлы: шаблон, пример, инструкция
 
 ### G1. Каталог уроков приложения, шаблон и тест на все уроки
