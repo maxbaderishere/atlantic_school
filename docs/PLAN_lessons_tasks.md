@@ -177,7 +177,7 @@
 
 B1, B2, B3 не зависят друг от друга и от A, файлы не пересекаются: можно параллельно. B4 — после A.
 
-### B1. Итог запуска и готовность проектов в сессии IDE
+### B1. Итог запуска и готовность проектов в сессии IDE ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** —
 - **Файлы:** `web/src/features/ide/run-session.ts`, `web/src/features/ide/use-ide-session.ts`, `web/tests/features/ide/run-session.test.ts`
@@ -190,7 +190,7 @@ B1, B2, B3 не зависят друг от друга и от A, файлы н
 - **Проверка:** общая.
 - **Коммит:** `Report how each run ended and when the project session is ready`
 
-### B2. `createFrom`: проект из готовых данных
+### B2. `createFrom`: проект из готовых данных ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** —
 - **Файлы:** `web/src/core/shared/project-session.ts`, `web/tests/core/shared/project-session.test.ts`
