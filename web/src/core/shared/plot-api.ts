@@ -17,7 +17,12 @@ export class PlotApiError extends Error {
    * @param status HTTP status, 0 when the server could not be reached.
    * @param code `data.code` of the answer, such as "no_plot".
    */
-  constructor(status: number, code: ErrorCode | "network" | null, message: string, retryAfter: number | null = null) {
+  constructor(
+    status: number,
+    code: ErrorCode | "network" | null,
+    message: string,
+    retryAfter: number | null = null,
+  ) {
     super(message);
     this.status = status;
     this.code = code;
