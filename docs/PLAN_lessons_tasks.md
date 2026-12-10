@@ -691,7 +691,7 @@ B1, B2, B3 не зависят друг от друга и от A, файлы н
 
 Сценарии — `web/tests/features/lessons/lesson-progress.test.tsx`, `describe("lesson progress", …)`, строка шапки: `progress of the lessons and the collapsed panel`. E1 создаёт файл.
 
-### E1. Шкала в панели и галочки пройденных шагов
+### E1. Шкала в панели и галочки пройденных шагов ✅
 - **Исполнитель:** haiku
 - **Зависит от:** D10
 - **Файлы:** `web/tests/features/lessons/lesson-progress.test.tsx`
