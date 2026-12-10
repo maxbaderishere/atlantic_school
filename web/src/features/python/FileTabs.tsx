@@ -115,6 +115,7 @@ export function FileTabs({ editor, isDocsOpen, onToggleDocs }: FileTabsProps): J
             setTyped(value);
           }}
           onEnter={commit}
+          onBlur={stopNaming}
           onKeyDown={(event) => {
             if (event.key === "Escape") {
               event.preventDefault();

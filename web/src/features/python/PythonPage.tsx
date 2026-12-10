@@ -1,5 +1,5 @@
 // The Python IDE under React: the IDE around the file tabs and Monaco. Was static/ide.html and main.js.
-import { Stack, StackItem } from "@astryxdesign/core/Layout";
+import { Layout, LayoutContent, LayoutPanel, Stack, StackItem } from "@astryxdesign/core/Layout";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { JSX } from "react";
 
@@ -26,8 +26,8 @@ export interface PythonPageProps {
 
 /** localStorage key: "1" while the Documentation panel is open. */
 const DOCS_OPEN_KEY = "mcide.docsOpen";
-/** The width of the Documentation panel, as the task panel of the IDE. */
-const DOCS_WIDTH = "22.5rem";
+/** The width of the Documentation panel. */
+const DOCS_WIDTH = 360;
 
 function readDocsOpen(): boolean {
   try {
@@ -39,7 +39,7 @@ function readDocsOpen(): boolean {
 }
 
 export function PythonPage({ runner, createApi, editorOptions }: PythonPageProps): JSX.Element {
-  const { locale } = useLocale();
+  const { locale, text } = useLocale();
   // One editor per mounting.
   const [editor] = useState(() => createPythonEditor({ locale, ...editorOptions }));
   const [isDocsOpen, setIsDocsOpen] = useState(readDocsOpen);
@@ -67,13 +67,16 @@ export function PythonPage({ runner, createApi, editorOptions }: PythonPageProps
   }, [editor, locale]);
   return (
     <Ide page={editor} titleKey="titleIde" hasConsole runner={runner} createApi={createApi}>
-      <Stack direction="horizontal" height="100%">
-        {isDocsOpen && (
-          <StackItem isScrollable style={{ width: DOCS_WIDTH }}>
-            <DocsPanel load={loadDocs} onClose={toggleDocs} />
-          </StackItem>
-        )}
-        <StackItem size="fill">
+      <Layout
+        start={
+          isDocsOpen ? (
+            <LayoutPanel width={DOCS_WIDTH} label={text.docsTitle} hasDivider>
+              <DocsPanel load={loadDocs} onClose={toggleDocs} />
+            </LayoutPanel>
+          ) : undefined
+        }
+      >
+        <LayoutContent>
           <Stack direction="vertical" height="100%">
             <FileTabs editor={editor} isDocsOpen={isDocsOpen} onToggleDocs={toggleDocs} />
             <StackItem size="fill">
@@ -81,8 +84,8 @@ export function PythonPage({ runner, createApi, editorOptions }: PythonPageProps
               <main ref={(element) => editor.setContainer(element)} style={{ height: "100%" }} />
             </StackItem>
           </Stack>
-        </StackItem>
-      </Stack>
+        </LayoutContent>
+      </Layout>
     </Ide>
   );
 }

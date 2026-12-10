@@ -230,6 +230,8 @@ it("setLocale before load opens the hints in the new language", async () => {
 it("dispose removes the hints", async () => {
   const { monaco, editor } = await opened();
   expect(monaco.providers.completion).toHaveLength(1);
+  expect(monaco.providers.signature).toHaveLength(1);
+  expect(monaco.providers.hover).toHaveLength(1);
 
   editor.dispose();
 

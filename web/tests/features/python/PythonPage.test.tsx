@@ -381,7 +381,7 @@ describe("PythonPage", { timeout: 20_000 }, () => {
     );
   });
 
-  it.fails("a name left by the focus closes and makes no file", async () => {
+  it("a name left by the focus closes and makes no file", async () => {
     const { monaco } = setup();
     await pageLoaded();
     fireEvent.click(screen.getByRole("button", { name: "Новый файл" }));
