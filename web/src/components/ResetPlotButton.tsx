@@ -1,6 +1,6 @@
-// "Clear plot" (an eraser icon; the words are its tooltip and accessible name): asks first, then puts the student's plot in the Minecraft world back the way it was
-// given out (POST /api/plot/reset). The answer comes once the plot is clear, in a few seconds.
-import { AlertDialog } from "@astryxdesign/core/AlertDialog";
+// "Clear plot" (an eraser icon; the words are its tooltip and accessible name): puts the student's
+// plot in the Minecraft world back the way it was given out (POST /api/plot/reset) right away,
+// without asking. The answer comes once the plot is clear, in a few seconds.
 import { Button } from "@astryxdesign/core/Button";
 import { Icon } from "@astryxdesign/core/Icon";
 import { useToast } from "@astryxdesign/core/Toast";
@@ -33,7 +33,6 @@ function describe(err: unknown, text: UiText): string {
 export function ResetPlotButton({ onReset }: ResetPlotButtonProps): JSX.Element {
   const text = useText();
   const showToast = useToast();
-  const [isAsking, setAsking] = useState(false);
   const [isResetting, setResetting] = useState(false);
 
   async function reset(): Promise<void> {
@@ -45,34 +44,18 @@ export function ResetPlotButton({ onReset }: ResetPlotButtonProps): JSX.Element 
       showToast({ body: describe(err, text), type: "error" });
     } finally {
       setResetting(false);
-      setAsking(false);
     }
   }
 
   return (
-    <>
-      <Button
-        label={text.clearPlot}
-        variant="secondary"
-        icon={<Icon icon={Eraser} />}
-        isIconOnly
-        tooltip={text.clearPlot}
-        isLoading={isResetting}
-        onClick={() => setAsking(true)}
-      />
-      <AlertDialog
-        isOpen={isAsking}
-        onOpenChange={(open) => {
-          // the reset cannot be called off once it started
-          if (!isResetting) setAsking(open);
-        }}
-        title={text.clearPlotTitle}
-        description={text.clearPlotDescription}
-        actionLabel={text.clearPlotAction}
-        cancelLabel={text.cancel}
-        isActionLoading={isResetting}
-        onAction={() => void reset()}
-      />
-    </>
+    <Button
+      label={text.clearPlot}
+      variant="secondary"
+      icon={<Icon icon={Eraser} />}
+      isIconOnly
+      tooltip={text.clearPlot}
+      isLoading={isResetting}
+      onClick={() => void reset()}
+    />
   );
 }
