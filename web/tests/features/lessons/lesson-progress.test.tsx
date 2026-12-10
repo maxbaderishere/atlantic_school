@@ -57,4 +57,25 @@ describe("lesson progress", () => {
     const panel2 = await lessonPanel();
     await within(panel2).findByText("Урок пройден!");
   });
+
+  it.fails("each student has a progress of his own", async () => {
+    const first = setupLessons({ path: "/ide?lesson=loops" });
+    const panel = await lessonPanel();
+    fireEvent.click(within(panel).getByText("Что такое цикл"));
+    fireEvent.click(await within(panel).findByRole("button", { name: "← Назад" }));
+
+    const saved = savedStorage();
+    first.unmount();
+    setupLessons({
+      path: "/ide?lesson=loops",
+      storage: saved,
+      session: { accessToken: "token-2", user: { id: "user-2", username: "lena", mc_nick: "Alex" } },
+    });
+
+    const panel2 = await lessonPanel();
+    expect(
+      await within(panel2).findByRole("progressbar", { name: "Прогресс урока «Циклы»" }),
+    ).toHaveAttribute("aria-valuenow", "0");
+    expect(within(panel2).queryByText("Урок пройден!")).toBeNull();
+  });
 });
