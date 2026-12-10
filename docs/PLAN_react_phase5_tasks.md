@@ -248,6 +248,24 @@ A1, A2, A3 не зависят друг от друга, файлы не пер�
 
 ---
 
+## Исправления после аудита A
+
+Отчёт — `docs/audits/react-phase5-A.md`. Находки 2 и 3 не исправляются (nit без влияния).
+
+### AF1. Подделка Monaco закрывает показанную модель, как настоящий редактор
+- **Исполнитель:** sonnet
+- **Зависит от:** A3
+- **Файлы:** `web/tests/features/python/fake-monaco.ts`, `web/tests/features/python/fake-monaco.test.ts`
+- **Сделать:**
+  1. Находка 1: настоящий редактор при `dispose()` показанной в нём модели делает `setModel(null)` и запускает `onDidChangeModel` (`monaco-editor/esm/vs/editor/browser/widget/codeEditor/codeEditorWidget.js`, обработчик `onWillDispose` модели). Подделка должна делать так же: после `model.dispose()` у каждого редактора, где она показана, `getModel()` — `null`, а подписчики `onDidChangeModel` получают событие с `oldModelUrl` этой модели и `newModelUrl: null` (форма события — как в `editor.api.d.ts`; если подделка ещё не умеет `onDidChangeModel`, добавить).
+  2. Находка 4: JSDoc у каждого поля объекта, который возвращает `fakeMonaco()`; описать, что в `themes` лежит под ключом `"current"` (имя темы из `setTheme`), и класть туда же `options.theme`, переданный в `editor.create`.
+  3. Тест в `fake-monaco.test.ts`: модель, открытая в редакторе, закрыта → `getModel()` равен `null`, `onDidChangeModel` вызван один раз; `editor.create(..., { theme: "school" })` → `themes.get("current") === "school"`.
+- **Готово, когда:** общая проверка зелёная; новые тесты проходят; остальные тесты `web/tests/features/python/` не менялись.
+- **Проверка:** общая
+- **Коммит:** `Make the fake Monaco editor drop a disposed model like the real one`
+
+---
+
 ## Группа B. Редактор и страница
 
 ### B1. `python-editor`: редактор Python без React (перенос `editor.js` и `main.js`)
