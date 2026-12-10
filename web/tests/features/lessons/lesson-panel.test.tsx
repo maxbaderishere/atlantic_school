@@ -90,4 +90,22 @@ describe("lesson panel", () => {
     await waitFor(() => expect(screen.queryByRole("complementary", { name: "Урок" })).toBeNull());
     expect(router.state.location.search).toBe("");
   });
+
+  it.fails("coming back to a lesson shows its list of steps", async () => {
+    setupLessons({ path: "/ide?lesson=first-steps" });
+    const panel = await lessonPanel();
+    fireEvent.click(within(panel).getByText("Что такое программа"));
+    await within(panel).findByRole("heading", { name: "Что такое программа" });
+
+    const free = await openPicker();
+    fireEvent.click(within(free).getByText("Свободный режим"));
+    await waitFor(() => expect(screen.queryByRole("complementary", { name: "Урок" })).toBeNull());
+
+    const dialog = await openPicker();
+    fireEvent.click(within(dialog).getByText("Первые шаги"));
+    const back = await lessonPanel();
+    expect(within(back).getByText("Скажи привет")).toBeInTheDocument();
+    expect(within(back).getByText("Своя программа")).toBeInTheDocument();
+    expect(within(back).queryByRole("button", { name: "← Назад" })).toBeNull();
+  });
 });
