@@ -28,6 +28,8 @@ export interface LessonMode {
   taskStatus: (stepId: string) => TaskStatus | undefined;
   /** Marks a task done by the student (tasks without a check). */
   markDone: (stepId: string) => void;
+  /** Progress of any lesson of the user, read from the same storage (for the list of lessons). */
+  progressOf: (lessonId: string) => LessonProgress;
 }
 
 export function useLessonMode({
@@ -173,7 +175,15 @@ export function useLessonMode({
       if (lessonId !== null) setDone(lessonId, doneStepId);
     },
     openStepId: stepId,
-    openStep: (step) => setOpenStep({ lessonId, stepId: step }),
+    progressOf: (ofLessonId) =>
+      (heldRef.current.userId === userId ? heldRef.current.byLesson[ofLessonId] : undefined) ??
+      store.load(ofLessonId),
+    openStep: (step) => {
+      setOpenStep({ lessonId, stepId: step });
+      // Opening a theory step is reading it: the step is done.
+      if (lessonId !== null && lesson?.steps.find((candidate) => candidate.id === step)?.kind === "theory")
+        setDone(lessonId, step);
+    },
     closeStep: () => setOpenStep({ lessonId, stepId: null }),
     chooseLesson: (next) => {
       if (next === lessonId) return;

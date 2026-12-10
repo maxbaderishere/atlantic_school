@@ -1,11 +1,17 @@
 // The content of the panel on the right while a lesson is open: the list of its steps, or one step.
 import { Heading } from "@astryxdesign/core/Heading";
+import { Icon } from "@astryxdesign/core/Icon";
 import { List, ListItem } from "@astryxdesign/core/List";
+import { ProgressBar } from "@astryxdesign/core/ProgressBar";
+import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
+import { CheckCircleIcon } from "@heroicons/react/24/outline";
 import type { JSX } from "react";
 
 import type { Lesson } from "../../core/lessons/format.ts";
+import { lessonProgress } from "../../core/lessons/progress.ts";
 import type { LessonProgress } from "../../core/lessons/progress.ts";
+import { fillIn } from "../../core/shared/ui-text.ts";
 import type { TaskStatus } from "./use-lesson-mode.ts";
 import { useLocale } from "../../shared/i18n.tsx";
 import { LessonStep } from "./LessonStep.tsx";
@@ -33,9 +39,17 @@ export function LessonPanel({
 }: LessonPanelProps): JSX.Element {
   const { locale, text } = useLocale();
   const step = lesson.steps.find((candidate) => candidate.id === openStepId);
+  const { done, total, isComplete } = lessonProgress(lesson, progress);
   return (
     <VStack gap={3} padding={4}>
       <Heading level={2}>{lesson.title[locale]}</Heading>
+      <ProgressBar
+        label={fillIn(text.lessonProgress, { title: lesson.title[locale] })}
+        isLabelHidden
+        value={done}
+        max={total}
+      />
+      {isComplete ? <Text>{text.lessonComplete}</Text> : null}
       {step ? (
         <LessonStep
           step={step}
@@ -53,6 +67,11 @@ export function LessonPanel({
               key={item.id}
               label={item.title[locale]}
               description={item.kind === "theory" ? text.stepTheory : text.stepTask}
+              endContent={
+                progress.done.includes(item.id) ? (
+                  <Icon icon={CheckCircleIcon} color="success" label={text.stepDone} />
+                ) : undefined
+              }
               onClick={() => onOpenStep(item.id)}
             />
           ))}

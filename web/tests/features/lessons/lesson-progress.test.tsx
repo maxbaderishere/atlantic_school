@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { lessonPanel, openPicker, savedStorage, setupLessons } from "./lesson-setup.tsx";
 
 describe("lesson progress", () => {
-  it.fails("the panel shows the progress of the lesson and marks passed steps", async () => {
+  it("the panel shows the progress of the lesson and marks passed steps", async () => {
     setupLessons({ path: "/ide?lesson=first-steps" });
     const panel = await lessonPanel();
     const bar = within(panel).getByRole("progressbar", { name: "Прогресс урока «Первые шаги»" });
@@ -24,7 +24,7 @@ describe("lesson progress", () => {
     expect(within(panel).getAllByRole("img", { name: "Пройдено" })).toHaveLength(1);
   });
 
-  it.fails("a passed lesson is marked in the list of lessons", async () => {
+  it("a passed lesson is marked in the list of lessons", async () => {
     setupLessons({ path: "/ide?lesson=loops" });
     const panel = await lessonPanel();
     fireEvent.click(within(panel).getByText("Что такое цикл"));
@@ -44,7 +44,7 @@ describe("lesson progress", () => {
     expect(within(dialog).getAllByText("Пройден")).toHaveLength(1);
   });
 
-  it.fails("progress survives a reload", async () => {
+  it("progress survives a reload", async () => {
     const first = setupLessons({ path: "/ide?lesson=loops" });
     const panel = await lessonPanel();
     fireEvent.click(within(panel).getByText("Что такое цикл"));
@@ -58,7 +58,7 @@ describe("lesson progress", () => {
     await within(panel2).findByText("Урок пройден!");
   });
 
-  it.fails("each student has a progress of his own", async () => {
+  it("each student has a progress of his own", async () => {
     const first = setupLessons({ path: "/ide?lesson=loops" });
     const panel = await lessonPanel();
     fireEvent.click(within(panel).getByText("Что такое цикл"));
