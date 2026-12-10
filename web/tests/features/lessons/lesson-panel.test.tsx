@@ -91,7 +91,7 @@ describe("lesson panel", () => {
     expect(router.state.location.search).toBe("");
   });
 
-  it.fails("coming back to a lesson shows its list of steps", async () => {
+  it("coming back to a lesson shows its list of steps", async () => {
     setupLessons({ path: "/ide?lesson=first-steps" });
     const panel = await lessonPanel();
     fireEvent.click(within(panel).getByText("Что такое программа"));

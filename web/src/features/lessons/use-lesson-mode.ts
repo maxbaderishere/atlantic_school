@@ -43,12 +43,15 @@ export function useLessonMode({ lessons }: { lessons?: readonly Lesson[] }): Les
     openStepId: stepId,
     openStep: (step) => setOpenStep({ lessonId, stepId: step }),
     closeStep: () => setOpenStep({ lessonId, stepId: null }),
-    chooseLesson: (next) =>
+    chooseLesson: (next) => {
+      if (next === lessonId) return;
+      setOpenStep({ lessonId: null, stepId: null });
       setParams((current) => {
         const params = new URLSearchParams(current);
         if (next === null) params.delete("lesson");
         else params.set("lesson", next);
         return params;
-      }),
+      });
+    },
   };
 }
