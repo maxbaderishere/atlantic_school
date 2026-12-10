@@ -181,4 +181,20 @@ describe("PythonPage", { timeout: 20_000 }, () => {
     expect(screen.queryByRole("tab", { name: "2house.py" })).toBeNull();
     expect(monaco.liveModels()).toEqual(["main.py"]);
   });
+
+  it.fails("a file named like a Python module is refused", async () => {
+    const { runner } = setup();
+    await pageLoaded();
+    await readyToRun(runner);
+    fireEvent.click(screen.getByRole("button", { name: "Новый файл" }));
+    const field = await screen.findByRole("textbox", { name: "Новый файл" });
+    fireEvent.change(field, { target: { value: "random" } });
+    fireEvent.keyDown(field, { key: "Enter" });
+    expect(
+      await screen.findByText(
+        "Так называется модуль Python «random», он перестанет работать. Выбери другое имя.",
+      ),
+    ).toBeTruthy();
+    expect(screen.queryByRole("tab", { name: "random.py" })).toBeNull();
+  });
 });
