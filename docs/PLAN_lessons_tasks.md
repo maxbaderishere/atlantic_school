@@ -293,6 +293,15 @@ B1, B2, B3 не зависят друг от друга и от A, файлы н
 - **Проверка:** общая.
 - **Коммит:** `Reject lesson images that are not written as ![alt](images/file)`
 
+### ABF6. Тест кнопки «Очистить плот»
+- **Исполнитель:** haiku
+- **Зависит от:** —
+- **Файлы:** `web/tests/components/ResetPlotButton.test.tsx` (новый)
+- **Сделать:** находка 5 аудита. Поведение задумано (Максим, 2026-12-10): плот очищается с первого клика, без подтверждения, на кнопке только иконка-ластик. Обычные тесты (не `.fails` — поведение уже есть), обёртка `Theme` + `LocaleProvider initial="ru"` как в `web/tests/components/AccountMenu.test.tsx`, плюс провайдер тостов Astryx, если `useToast` без него не работает (посмотри, как `Ide.test.tsx` рендерит шапку с этой кнопкой). Сценарии: (1) у кнопки имя «Очистить плот» (`getByRole("button", { name: "Очистить плот" })`); (2) один клик вызывает `onReset` один раз, без диалога, и появляется текст `plotCleared` из `web/src/core/shared/ui-text.ts` (ru); (3) `onReset` отклонён `new PlotApiError(...)` с кодом `too_many_requests` и `retryAfter: 12` — тост с текстом `plotClearWait`, где `{seconds}` = 12 (конструктор `PlotApiError` — в `web/src/core/shared/plot-api.ts`). Код приложения не трогать.
+- **Готово, когда:** общая проверка зелёная.
+- **Проверка:** общая.
+- **Коммит:** `Test the clear-plot button: one click, no confirmation`
+
 ## Группа C. Панель урока и выбор урока
 
 Сценарии — в `web/tests/features/lessons/lesson-panel.test.tsx`, `describe("lesson panel", …)`, строка шапки: `the lesson panel, its steps and choosing a lesson`. C1 создаёт файл (правило 8), C2–C8 дописывают. Все сценарии — `haiku`, по очереди (один файл).
