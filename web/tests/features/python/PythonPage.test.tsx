@@ -346,4 +346,38 @@ describe("PythonPage", { timeout: 20_000 }, () => {
       expect(place?.documentation).toContain("Coloca um bloco no ponto (x, y, z).");
     });
   });
+
+  it.fails("a mistake is underlined before a run, in the language picked", async () => {
+    const jedi = fakeLangClient({
+      ready: true,
+      answers: {
+        check: [
+          {
+            kind: "unknown_name",
+            line: 1,
+            column: 1,
+            end_line: 1,
+            end_column: 6,
+            message: "",
+            name: "pirnt",
+            suggestion: "print",
+            where: null,
+          },
+        ],
+      },
+    });
+    const { monaco } = setup({ jedi });
+    await pageLoaded();
+    await waitFor(() =>
+      expect(monaco.markers("main.py").map((marker) => marker.message)).toEqual([
+        "Имя «pirnt» нигде не задано: опечатка или переменная без значения? Может быть, «print»?",
+      ]),
+    );
+    await switchToPortuguese();
+    await waitFor(() =>
+      expect(monaco.markers("main.py").map((marker) => marker.message)).toEqual([
+        "O nome «pirnt» não foi definido em lugar nenhum: erro de digitação ou variável sem valor? Será «print»?",
+      ]),
+    );
+  });
 });
