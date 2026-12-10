@@ -1005,7 +1005,7 @@ B1, B2, B3 не зависят друг от друга и от A, файлы н
 - **Проверка:** общая.
 - **Коммит:** `Test that a lesson opens next to the blocks`
 
-### G3. Урок-пример `first-blocks` и уроки на `/blocks`
+### G3. Урок-пример `first-blocks` и уроки на `/blocks` ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** G2
 - **Файлы:** `web/src/features/blocks/BlocksPage.tsx`, `web/src/lessons/first-blocks/lesson.json`, `web/src/lessons/first-blocks/*.md` (по файлу на шаг и язык), `web/src/lessons/first-blocks/starter.json`, `web/src/lessons/first-blocks/images/*.svg`, `web/tests/features/blocks/BlocksPage.test.tsx`
