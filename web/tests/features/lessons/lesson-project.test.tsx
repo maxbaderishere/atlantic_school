@@ -96,4 +96,14 @@ describe("lesson project", () => {
     expect(api.calls.filter(([kind]) => kind === "create")).toHaveLength(0);
     expect(router.state.location.search).toBe("");
   });
+
+  it.fails("a taken project name gets a number", async () => {
+    const { api } = setupLessons({
+      path: "/ide?lesson=loops",
+      projects: [{ id: 101, name: "Циклы", text: "mine" }],
+    });
+    await within(await toolbar()).findByRole("button", { name: /Циклы \(2\)/ });
+
+    expect(api.calls.filter(([kind]) => kind === "create")).toEqual([["create", "Циклы (2)"]]);
+  });
 });
