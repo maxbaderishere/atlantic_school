@@ -5,14 +5,14 @@ import { describe, expect, it } from "vitest";
 import { lessonPanel, openPicker, setupLessons, toolbar } from "./lesson-setup.tsx";
 
 describe("lesson panel", () => {
-  it.fails("an unknown lesson in the address leaves free mode and drops the parameter", async () => {
+  it("an unknown lesson in the address leaves free mode and drops the parameter", async () => {
     const { router } = setupLessons({ path: "/ide?lesson=nope" });
     await screen.findByRole("button", { name: "Старт" });
     await waitFor(() => expect(router.state.location.search).toBe(""));
     expect(screen.queryByRole("complementary", { name: "Урок" })).toBeNull();
   });
 
-  it.fails("a lesson in the address opens its panel with the list of steps", async () => {
+  it("a lesson in the address opens its panel with the list of steps", async () => {
     setupLessons({ path: "/ide?lesson=first-steps" });
     const panel = await lessonPanel();
     expect(within(panel).getByRole("heading", { name: "Первые шаги" })).toBeInTheDocument();
@@ -29,7 +29,7 @@ describe("lesson panel", () => {
     expect(screen.queryByRole("complementary", { name: "Задание" })).toBeNull();
   });
 
-  it.fails("a step opens from the list and Back returns to the list", async () => {
+  it("a step opens from the list and Back returns to the list", async () => {
     setupLessons({ path: "/ide?lesson=first-steps" });
     const panel = await lessonPanel();
     fireEvent.click(within(panel).getByText("Что такое программа"));
@@ -41,7 +41,7 @@ describe("lesson panel", () => {
     expect(within(panel).queryByText(/по порядку/)).toBeNull();
   });
 
-  it.fails("the text of a step shows its picture and shows raw HTML as text", async () => {
+  it("the text of a step shows its picture and shows raw HTML as text", async () => {
     setupLessons({ path: "/ide?lesson=first-steps" });
     const panel = await lessonPanel();
     fireEvent.click(within(panel).getByText("Что такое программа"));
@@ -53,7 +53,7 @@ describe("lesson panel", () => {
     expect(panel.querySelector("b")).toBeNull();
   });
 
-  it.fails("switching the language switches the lesson", async () => {
+  it("switching the language switches the lesson", async () => {
     setupLessons({ path: "/ide?lesson=first-steps" });
     const panel = await lessonPanel();
     fireEvent.click(within(panel).getByText("Что такое программа"));

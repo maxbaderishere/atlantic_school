@@ -123,14 +123,14 @@ describe("Ide", () => {
   it("without a lesson there is no task panel", async () => {
     setup();
     await screen.findByRole("button", { name: "Старт" });
-    expect(screen.queryByRole("complementary", { name: "Задание" })).toBeNull();
+    expect(screen.queryByRole("complementary", { name: "Урок" })).toBeNull();
   });
 
   it("a lesson's task card stands on the right of the canvas", async () => {
     setup({ aside: <p>Построй башню</p> });
-    const panel = await screen.findByRole("complementary", { name: "Задание" });
+    const panel = await screen.findByRole("complementary", { name: "Урок" });
     expect(within(panel).getByText("Построй башню")).toBeTruthy();
-    expect(screen.getByRole("separator", { name: "Изменить ширину задания" })).toBeTruthy();
+    expect(screen.getByRole("separator", { name: "Изменить ширину урока" })).toBeTruthy();
   });
 
   it("the page shows the school, the nick and the project", async () => {

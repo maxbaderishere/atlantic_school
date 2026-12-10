@@ -19,6 +19,8 @@ import type { Lesson } from "../../core/lessons/format.ts";
 import type { PlotApi } from "../../core/shared/plot-api.ts";
 import type { ProjectsApi } from "../../core/shared/projects-api.ts";
 import { useText } from "../../shared/i18n.tsx";
+import { LessonPanel } from "../lessons/LessonPanel.tsx";
+import { useLessonMode } from "../lessons/use-lesson-mode.ts";
 import { IdeHeader } from "./IdeHeader.tsx";
 import { IdeLoading } from "./IdeLoading.tsx";
 import type { RunnerLike } from "./run-session.ts";
@@ -60,8 +62,10 @@ export function Ide({
   createApi,
   createPlotApi,
   reloadPage = () => location.reload(),
+  lessons,
 }: IdeProps): JSX.Element {
   const text = useText();
+  const lessonMode = useLessonMode({ lessons });
   const ide = useIdeSession({ page, hasConsole, runner, createApi, createPlotApi });
   const bottomPanel = useResizable({
     defaultSize: 240,
@@ -81,6 +85,17 @@ export function Ide({
   useEffect(() => {
     document.title = text[titleKey];
   }, [text, titleKey]);
+
+  const panel =
+    aside ??
+    (lessonMode.lesson ? (
+      <LessonPanel
+        lesson={lessonMode.lesson}
+        openStepId={lessonMode.openStepId}
+        onOpenStep={lessonMode.openStep}
+        onCloseStep={lessonMode.closeStep}
+      />
+    ) : null);
 
   return (
     <Overlay
@@ -129,7 +144,7 @@ export function Ide({
           </LayoutContent>
         }
         end={
-          aside ? (
+          panel ? (
             <>
               <ResizeHandle
                 direction="horizontal"
@@ -140,7 +155,7 @@ export function Ide({
                 label={text.resizeTaskPanel}
               />
               <LayoutPanel resizable={asidePanel} role="complementary" label={text.taskPanel}>
-                {aside}
+                {panel}
               </LayoutPanel>
             </>
           ) : undefined

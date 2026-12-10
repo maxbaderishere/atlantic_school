@@ -84,6 +84,11 @@ export default defineConfig({
         codeSplitting: {
           groups: [
             { name: "react", test: /node_modules[\\/](react|react-dom|react-router|scheduler)[\\/]/ },
+            // Markdown is needed only by the editor page (lesson text).
+            {
+              name: "astryx-markdown",
+              test: /node_modules[\\/]@astryxdesign[\\/]core[\\/]dist[\\/]Markdown[\\/]/,
+            },
             { name: "astryx", test: /node_modules[\\/]@astryxdesign[\\/]/ },
             { name: "blockly", test: /node_modules[\\/]blockly[\\/]/ },
           ],
