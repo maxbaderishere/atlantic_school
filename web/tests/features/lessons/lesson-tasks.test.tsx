@@ -2,7 +2,7 @@
 import { fireEvent, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { lessonPanel, savedStorage, setupLessons } from "./lesson-setup.tsx";
+import { lessonPanel, readyToRun, runProgram, savedStorage, setupLessons } from "./lesson-setup.tsx";
 
 describe("lesson tasks", () => {
   it.fails("hints open one by one", async () => {
@@ -38,5 +38,19 @@ describe("lesson tasks", () => {
     fireEvent.click(within(panel2).getByText("Скажи привет"));
     expect(await within(panel2).findByText(/Используй команду print/)).toBeInTheDocument();
     expect(within(panel2).queryByText(/Напиши print/)).toBeNull();
+  });
+
+  it.fails("a run without errors does a run-ok task", async () => {
+    const { runner } = setupLessons({ path: "/ide?lesson=first-steps" });
+    const panel = await lessonPanel();
+    await readyToRun(runner);
+    fireEvent.click(within(panel).getByText("Скажи привет"));
+    await within(panel).findByText("Ещё не сделано");
+    expect(within(panel).getByText("Нажми «Старт» — задание проверится само.")).toBeInTheDocument();
+
+    await runProgram(runner, "ok");
+
+    expect(await within(panel).findByText("Сделано")).toBeInTheDocument();
+    expect(within(panel).queryByText("Ещё не сделано")).toBeNull();
   });
 });
