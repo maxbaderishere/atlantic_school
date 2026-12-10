@@ -813,6 +813,23 @@ D1 → D2 → D3 по очереди (общие файлы). D4 — парал�
 
 ---
 
+## Исправления после аудита C
+
+Отчёт — `docs/audits/react-phase5-C.md`. Находка 3 (карточка на главной раньше D1–D3) закрывается самой группой D.
+
+### CF1. Таймаут ожидания вкладки в тестах страницы; заглавная буква в комментарии
+- **Исполнитель:** sonnet
+- **Зависит от:** D3 (тот же файл тестов)
+- **Файлы:** `web/tests/features/python/PythonPage.test.tsx`, `web/src/features/home/HomePage.tsx`
+- **Сделать:**
+  1. Находка 1: в ожиданиях `findByRole("tab", { name: "house.py" })` тестов C4, C7, C8, C9 — третий аргумент `{ timeout: 15_000 }`, как в тесте B2. Сами ожидания не менять.
+  2. Находка 2: `HomePage.tsx`, строка 1 — «…header. Both cards lead…».
+- **Готово, когда:** общая проверка зелёная.
+- **Проверка:** общая
+- **Коммит:** `Wait for the file tabs as long as for the page; capitalise a comment`
+
+---
+
 ## Группа E. Объяснение ошибки и переход к строке 📝 детализировать
 - **Цель:** в Python IDE ошибка запуска объясняется ученику на его языке (как в McConstructor — `explainError` из `core/constructor/errors.ts` по `ErrorDetails`), под ним тише — строка Python; из ошибки можно перейти к строке в редакторе (открыть файл, курсор и прокрутка на строку).
 - **Границы:** `web/src/features/python/*` (`explainError` у `PythonEditor`, переход к строке — `editor.revealLineInCenter` + `setPosition`), тесты страницы. Кликабельная строка в консоли меняет общий `components/Console.tsx`/`console-log.ts` — пересечение с IDE обеих страниц и с уроками. `ErrorDetails.line` знает только строку `main.py` (`protocol.ts`): для ошибки в другом файле нужен разбор трейсбека или новое поле протокола воркера — это правка контракта, задание `opus`. API бэкенда не меняется.
