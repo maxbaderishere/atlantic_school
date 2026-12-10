@@ -2,7 +2,7 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { lessonPanel, setupLessons, toolbar } from "./lesson-setup.tsx";
+import { lessonPanel, openPicker, setupLessons, toolbar } from "./lesson-setup.tsx";
 
 describe("lesson panel", () => {
   it.fails("an unknown lesson in the address leaves free mode and drops the parameter", async () => {
@@ -66,5 +66,19 @@ describe("lesson panel", () => {
     fireEvent.click(within(panelPt).getByRole("button", { name: "← Voltar" }));
     expect(await within(panelPt).findByText("Diga olá")).toBeInTheDocument();
     expect(within(panelPt).getByRole("heading", { name: "Primeiros passos" })).toBeInTheDocument();
+  });
+
+  it.fails("choosing a lesson in the dialog opens it and writes it in the address", async () => {
+    const { router } = setupLessons();
+    const dialog = await openPicker();
+    expect(within(dialog).getByText("Свободный режим")).toBeInTheDocument();
+    expect(within(dialog).getByText("Первые шаги")).toBeInTheDocument();
+    expect(within(dialog).getByText("Пишем первую программу")).toBeInTheDocument();
+    expect(within(dialog).getByText("Циклы")).toBeInTheDocument();
+    fireEvent.click(within(dialog).getByText("Циклы"));
+    const panel = await lessonPanel();
+    expect(await within(panel).findByRole("heading", { name: "Циклы" })).toBeInTheDocument();
+    expect(router.state.location.search).toBe("?lesson=loops");
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Уроки" })).toBeNull());
   });
 });
