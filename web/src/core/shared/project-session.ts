@@ -93,6 +93,8 @@ export function createProjectSession({
   let inFlight: Promise<void> | null = null;
   let autosaveTimer: unknown = null;
   let leaving = false;
+  /** createFrom is under way: changes of the editor must not be autosaved. */
+  let creating = false;
   let disposed = false;
   let unsubscribe: (() => void) | null = null;
 
@@ -202,7 +204,7 @@ export function createProjectSession({
       unsubscribe = adapter.onChange(() => {
         report();
         cancelAutosave();
-        if (project && !leaving) {
+        if (project && !leaving && !creating) {
           autosaveTimer = timer.set(() => {
             autosaveTimer = null;
             save().catch(() => {});
@@ -301,17 +303,22 @@ export function createProjectSession({
       cancelAutosave();
       await idle();
       await flush();
-      if (data) {
-        adapter.open(data);
-      } else {
-        adapter.reset();
-      }
+      creating = true; // the editor's changes belong to the new project: no autosave into the old one
       try {
-        const created = await api.create(name, adapter.save());
-        settle(created);
-      } catch (err) {
-        settle(null);
-        throw err;
+        if (data) {
+          adapter.open(data);
+        } else {
+          adapter.reset();
+        }
+        try {
+          const created = await api.create(name, adapter.save());
+          settle(created);
+        } catch (err) {
+          settle(null);
+          throw err;
+        }
+      } finally {
+        creating = false;
       }
     },
 

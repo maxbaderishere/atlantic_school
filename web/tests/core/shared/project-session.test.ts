@@ -414,7 +414,7 @@ async function createFromWhileWaiting(fail: boolean) {
   return { session, api, error };
 }
 
-test.fails("createFrom does not save the starter into the previous project while creating", async () => {
+test("createFrom does not save the starter into the previous project while creating", async () => {
   const { session, api, error } = await createFromWhileWaiting(false);
 
   assert.equal(error, null);
@@ -425,18 +425,34 @@ test.fails("createFrom does not save the starter into the previous project while
   assert.deepEqual(session.state().project, { id: 2, name: "Урок" });
 });
 
-test.fails(
-  "createFrom that fails to create does not save the starter into the previous project",
-  async () => {
-    const { api, error } = await createFromWhileWaiting(true);
+test("createFrom that fails to create does not save the starter into the previous project", async () => {
+  const { api, error } = await createFromWhileWaiting(true);
 
-    assert.match(String(error), /offline/);
-    assert.deepEqual(
-      api.calls.filter(([kind]) => kind === "update"),
-      [],
-    );
-  },
-);
+  assert.match(String(error), /offline/);
+  assert.deepEqual(
+    api.calls.filter(([kind]) => kind === "update"),
+    [],
+  );
+});
+
+test("a change after createFrom is saved into the new project", async () => {
+  const api = fakeApi();
+  const editor = lateEditor();
+  const { session, timer } = setup({ api, editor });
+  await session.start();
+  await session.saveAs("Дом");
+  await session.createFrom("Урок", null);
+  await flushPromises();
+  timer.runAll();
+  await flushPromises();
+
+  editor.type("mine");
+  timer.runAll();
+  await flushPromises();
+
+  assert.equal(api.projects.get(2)!.data.files["main.py"], "mine");
+  assert.equal(api.projects.get(1)!.data.files["main.py"], "start");
+});
 
 test("createFrom with unreadable data throws and keeps the project", async () => {
   const { session, editor } = setup();
