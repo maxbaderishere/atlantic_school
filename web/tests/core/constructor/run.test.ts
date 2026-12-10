@@ -4,8 +4,6 @@
 // block the arrow would point at.
 
 import assert from "node:assert/strict";
-import { spawnSync } from "node:child_process";
-import path from "node:path";
 import { describe, test } from "vitest";
 
 import { plug, shadowMaterial, shadowNumber, shadowText } from "../../../src/core/constructor/define.ts";
@@ -13,107 +11,22 @@ import type { BlocklyJson } from "../../../src/core/constructor/define.ts";
 import { shadowItem } from "../../../src/core/constructor/blocks/world/item.ts";
 import { shadowEntity } from "../../../src/core/constructor/blocks/entities/entity.ts";
 import { shadowTimeOfDay } from "../../../src/core/constructor/blocks/player/time-of-day.ts";
-import { explainError, locateError } from "../../../src/core/constructor/errors.ts";
-import { BLOCK_BY_TYPE } from "../../../src/core/constructor/registry.ts";
-import type { ErrorDetails } from "../../../src/core/protocol.ts";
-import { ROOT } from "../../paths.ts";
+import { locateError } from "../../../src/core/constructor/errors.ts";
 import { openWorkspace, underWhenRun } from "./harness.ts";
-
-const PYLIB = path.join(ROOT, "pylib");
-const RUNNER = path.join(import.meta.dirname, "run_program.py");
-
-const probe = spawnSync("python", ["-I", "-c", "import sys; print(sys.version_info >= (3, 12))"], {
-  encoding: "utf-8",
-});
-const SKIP = probe.error || probe.stdout.trim() !== "True" ? "needs python 3.12+ on PATH" : false;
-
-/** What a program run reports (see run_program.py). */
-interface RunResult {
-  requests: { type: string; name: string; args: Record<string, unknown> }[];
-  output: string;
-  error: ErrorDetails | null;
-  stopped: boolean;
-  slept: number[];
-}
-
-/**
- * Runs a program with the real mc module.
- * @param code
- * @param responses See run_program.py.
- * @param options maxRequests: stop the program after so many commands.
- */
-function runPython(
-  code: string,
-  responses: Record<string, object> = {},
-  { maxRequests }: { maxRequests?: number } = {},
-): RunResult {
-  const run = spawnSync("python", ["-I", RUNNER, PYLIB], {
-    input: JSON.stringify({ code, responses, max_requests: maxRequests }),
-    encoding: "utf-8",
-  });
-  assert.equal(run.status, 0, run.stderr);
-  return JSON.parse(run.stdout) as RunResult;
-}
-
-/**
- * Blocks -> Python -> run; also where the error points and what the student reads.
- * @param blocks Stacked under "when run".
- * @param responses
- */
-function runBlocks(blocks: BlocklyJson[], responses?: Record<string, object>) {
-  const { workspace, program, dispose } = openWorkspace(underWhenRun(blocks));
-  try {
-    const result = runPython(program.code, responses);
-    if (!result.error) {
-      return { ...result, code: program.code, blockId: null, input: null, pluggedId: null, message: "" };
-    }
-    const { blockId, input } = locateError(program, result.error);
-    const block = blockId ? workspace.getBlockById(blockId) : null;
-    const descriptor = block ? BLOCK_BY_TYPE.get(block.type) : undefined;
-    const arg = input ? descriptor?.docs.ru.args?.[input] : null;
-    const plugged = input && block?.getInput(input) ? block.getInputTargetBlock(input) : null;
-    return {
-      ...result,
-      code: program.code,
-      blockId,
-      input,
-      pluggedId: plugged && !plugged.isShadow() ? plugged.id : null,
-      message: explainError(result.error, "ru", { arg }),
-    };
-  } finally {
-    dispose();
-  }
-}
-
-const variable = (name: string, id?: string) =>
-  plug({ type: "variables_get", id, fields: { VAR: { name } } });
-const setVariable = (name: string, value: BlocklyJson, id?: string) => ({
-  type: "variables_set",
-  id,
-  fields: { VAR: { name } },
-  inputs: { VALUE: value },
-});
-/** Blocks that make variable `name` an empty list and add each number to its end. */
-const filledList = (name: string, ...items: number[]): BlocklyJson[] => [
-  setVariable(name, plug({ type: "mc_list_empty" })),
-  ...items.map((item) => ({
-    type: "mc_list_append",
-    inputs: { ITEM: shadowNumber(item), LIST: variable(name) },
-  })),
-];
-const add = (a: BlocklyJson, b: BlocklyJson) => plug({ type: "mc_math_add", inputs: { A: a, B: b } });
-const placeAt = (
-  id: string,
-  x: BlocklyJson,
-  y: BlocklyJson,
-  z: BlocklyJson,
-  block: BlocklyJson = shadowMaterial("stone"),
-) => ({
-  type: "mc_place",
-  id,
-  inputs: { BLOCK: block, X: x, Y: y, Z: z },
-});
-const POSITION = { data: { x: 10.7, y: 64, z: -3.2, yaw: 90, pitch: 0 } };
+import {
+  POSITION,
+  SKIP,
+  add,
+  filledList,
+  placeAt,
+  repeat,
+  runBlocks,
+  runPython,
+  said,
+  say,
+  setVariable,
+  variable,
+} from "./run-harness.ts";
 
 describe.skipIf(SKIP)("programs from blocks send the right commands", { timeout: 30_000 }, () => {
   test("a tower next to the player: position, rounded coordinates, a chat message", () => {
@@ -1018,14 +931,8 @@ describe.skipIf(SKIP)('several "when run" scripts run side by side', { timeout: 
       dispose();
     }
   };
-  const say = (text: BlocklyJson) => ({ type: "mc_message", inputs: { TEXT: text } });
-  const repeat = (times: number, body: BlocklyJson) => ({
-    type: "controls_repeat_ext",
-    inputs: { TIMES: shadowNumber(times), DO: plug(body) },
-  });
   const forever = (body: BlocklyJson) => ({ type: "mc_forever", inputs: { DO: plug(body) } });
   const pause = (seconds: number) => ({ type: "mc_wait", inputs: { SECONDS: shadowNumber(seconds) } });
-  const said = (result: RunResult) => result.requests.map((request) => request.args.text);
 
   test("two scripts take turns, a command each", () => {
     const result = runScripts(scripts([repeat(3, say(shadowText("a")))], [repeat(2, say(shadowText("b")))]));
