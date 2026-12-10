@@ -2,7 +2,7 @@
 import { fireEvent, waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { lessonPanel, setupLessons } from "./lesson-setup.tsx";
+import { lessonPanel, openPicker, setupLessons } from "./lesson-setup.tsx";
 
 describe("lesson progress", () => {
   it.fails("the panel shows the progress of the lesson and marks passed steps", async () => {
@@ -22,5 +22,25 @@ describe("lesson progress", () => {
       ).toHaveAttribute("aria-valuenow", "1"),
     );
     expect(within(panel).getAllByRole("img", { name: "Пройдено" })).toHaveLength(1);
+  });
+
+  it.fails("a passed lesson is marked in the list of lessons", async () => {
+    setupLessons({ path: "/ide?lesson=loops" });
+    const panel = await lessonPanel();
+    fireEvent.click(within(panel).getByText("Что такое цикл"));
+    fireEvent.click(await within(panel).findByRole("button", { name: "← Назад" }));
+
+    await within(panel).findByText("Урок пройден!");
+
+    const dialog = await openPicker();
+    expect(within(dialog).getByRole("progressbar", { name: "Прогресс урока «Циклы»" })).toHaveAttribute(
+      "aria-valuenow",
+      "1",
+    );
+    expect(within(dialog).getByRole("progressbar", { name: "Прогресс урока «Первые шаги»" })).toHaveAttribute(
+      "aria-valuenow",
+      "0",
+    );
+    expect(within(dialog).getAllByText("Пройден")).toHaveLength(1);
   });
 });
