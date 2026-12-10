@@ -277,4 +277,18 @@ describe("PythonPage", { timeout: 20_000 }, () => {
     expect(openTab()).toBe("main.py");
     expect(monaco.model("house.py")).toBeUndefined();
   });
+
+  it.fails("main.py has no rename and delete; another file has", async () => {
+    setup({
+      projects: [{ id: 1, name: "Дом", files: { "main.py": "import house", "house.py": "x = 1" } }],
+      remembered: 1,
+    });
+    await screen.findByRole("tab", { name: "house.py" });
+    expect(openTab()).toBe("main.py");
+    expect(screen.queryByRole("button", { name: "Переименовать файл" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Удалить файл" })).toBeNull();
+    fireEvent.click(fileTab("house.py"));
+    expect(screen.getByRole("button", { name: "Переименовать файл" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Удалить файл" })).toBeTruthy();
+  });
 });
