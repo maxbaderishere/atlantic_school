@@ -113,7 +113,7 @@
 
 A1, A2, A3 не зависят друг от друга, файлы не пересекаются: можно параллельно.
 
-### A1. Справочник `mc` в ядре: `reference.ts`
+### A1. Справочник `mc` в ядре: `reference.ts` ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** —
 - **Файлы:** `web/src/core/ide/reference.ts` (новый), `web/tests/core/ide/reference.test.ts` (новый)
@@ -124,7 +124,7 @@ A1, A2, A3 не зависят друг от друга, файлы не пер�
 - **Проверка:** общая + `cd web && npm test -- tests/core/ide/reference.test.ts --reporter=verbose`
 - **Коммит:** `Port the reference of mc for the Documentation panel to web/src/core`
 
-### A2. Monaco из npm: `monaco-kit.ts`, воркер через Vite, чанк `monaco`
+### A2. Monaco из npm: `monaco-kit.ts`, воркер через Vite, чанк `monaco` ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** —
 - **Файлы:** `web/src/features/python/monaco-kit.ts` (новый), `web/vite.config.ts`, `web/package.json`, `web/package-lock.json`, `web/src/core/ide/hints.ts`, `web/src/core/ide/diagnostics.ts`
@@ -158,7 +158,7 @@ A1, A2, A3 не зависят друг от друга, файлы не пер�
 - **Проверка:** общая + `git diff --stat` (только файлы задания)
 - **Коммит:** `Load Monaco from npm with its worker built by Vite`
 
-### A3. Обвязка тестов: поддельные Monaco и Jedi
+### A3. Обвязка тестов: поддельные Monaco и Jedi ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** —
 - **Файлы:** `web/tests/features/python/fake-monaco.ts` (новый), `web/tests/features/python/fake-monaco.test.ts` (новый)
