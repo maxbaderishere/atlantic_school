@@ -52,4 +52,19 @@ describe("lesson panel", () => {
     expect(within(panel).getByText(/<b>жирный<\/b>/)).toBeInTheDocument();
     expect(panel.querySelector("b")).toBeNull();
   });
+
+  it.fails("switching the language switches the lesson", async () => {
+    setupLessons({ path: "/ide?lesson=first-steps" });
+    const panel = await lessonPanel();
+    fireEvent.click(within(panel).getByText("Что такое программа"));
+    await within(panel).findByText(/по порядку/);
+    fireEvent.click(await screen.findByRole("button", { name: /Steve/ }));
+    fireEvent.click(await screen.findByRole("menuitemradio", { name: /Português/ }));
+    const panelPt = await lessonPanel("Lição");
+    expect(await within(panelPt).findByRole("heading", { name: "O que é um programa" })).toBeInTheDocument();
+    expect(within(panelPt).getByText(/em ordem/)).toBeInTheDocument();
+    fireEvent.click(within(panelPt).getByRole("button", { name: "← Voltar" }));
+    expect(await within(panelPt).findByText("Diga olá")).toBeInTheDocument();
+    expect(within(panelPt).getByRole("heading", { name: "Primeiros passos" })).toBeInTheDocument();
+  });
 });
