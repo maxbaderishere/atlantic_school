@@ -360,6 +360,84 @@ test("createFrom that fails to create leaves new unnamed work and throws", async
   assert.equal(session.state().project, null);
 });
 
+/** An editor that, like Blockly, tells its listeners about open() and reset() a moment later. */
+function lateEditor() {
+  const editor = fakeEditor();
+  const { open, reset } = editor.adapter;
+  editor.adapter.open = (data) => {
+    open(data);
+    queueMicrotask(() => editor.type(editor.text));
+  };
+  editor.adapter.reset = () => {
+    reset();
+    queueMicrotask(() => editor.type(editor.text));
+  };
+  return editor;
+}
+
+/** createFrom whose api.create waits for release(); the autosave timer runs while it waits. */
+async function createFromWhileWaiting(fail: boolean) {
+  const api = fakeApi();
+  const { session, timer } = setup({ api, editor: lateEditor() });
+  await session.start();
+  await session.saveAs("Дом");
+  let release!: () => void;
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  const realCreate = api.create.bind(api);
+  api.create = async (name: string, data: Data) => {
+    await gate;
+    if (fail) {
+      throw new Error("offline");
+    }
+    return realCreate(name, data);
+  };
+
+  const creating = session.createFrom("Урок", {
+    format: "python",
+    version: 1,
+    files: { "main.py": "# lesson" },
+  });
+  const outcome = creating.then(
+    () => null,
+    (err: Error) => err,
+  );
+  await flushPromises();
+  timer.runAll();
+  await flushPromises();
+  release();
+  const error = await outcome;
+  await flushPromises();
+  timer.runAll();
+  await flushPromises();
+  return { session, api, error };
+}
+
+test.fails("createFrom does not save the starter into the previous project while creating", async () => {
+  const { session, api, error } = await createFromWhileWaiting(false);
+
+  assert.equal(error, null);
+  assert.deepEqual(
+    api.calls.filter(([kind]) => kind === "update"),
+    [],
+  );
+  assert.deepEqual(session.state().project, { id: 2, name: "Урок" });
+});
+
+test.fails(
+  "createFrom that fails to create does not save the starter into the previous project",
+  async () => {
+    const { api, error } = await createFromWhileWaiting(true);
+
+    assert.match(String(error), /offline/);
+    assert.deepEqual(
+      api.calls.filter(([kind]) => kind === "update"),
+      [],
+    );
+  },
+);
+
 test("createFrom with unreadable data throws and keeps the project", async () => {
   const { session, editor } = setup();
   await session.start();
