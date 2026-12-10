@@ -257,7 +257,7 @@ B1, B2, B3 не зависят друг от друга и от A, файлы н
 - **Проверка:** общая.
 - **Коммит:** `Test: createFrom does not save the lesson starter into the previous project`
 
-### ABF2. `createFrom` не ставит автосохранение, пока создаётся проект
+### ABF2. `createFrom` не ставит автосохранение, пока создаётся проект ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** ABF1
 - **Файлы:** `web/src/core/shared/project-session.ts`, `web/tests/core/shared/project-session.test.ts`
