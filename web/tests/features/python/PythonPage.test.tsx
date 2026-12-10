@@ -333,7 +333,7 @@ describe("PythonPage", { timeout: 20_000 }, () => {
     expect(fileTab("main.py")).toBeTruthy();
   });
 
-  it.fails("the hints of mc speak the student's language, also after a switch", async () => {
+  it("the hints of mc speak the student's language, also after a switch", async () => {
     const { monaco } = setup();
     await pageLoaded();
     await waitFor(async () => {
@@ -347,7 +347,7 @@ describe("PythonPage", { timeout: 20_000 }, () => {
     });
   });
 
-  it.fails("a mistake is underlined before a run, in the language picked", async () => {
+  it("a mistake is underlined before a run, in the language picked", async () => {
     const jedi = fakeLangClient({
       ready: true,
       answers: {

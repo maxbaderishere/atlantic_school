@@ -199,6 +199,45 @@ it("a manifest that cannot be loaded leaves the editor working", async () => {
   expect(warn).toHaveBeenCalled();
 });
 
+it("setLocale before load opens the hints in the new language", async () => {
+  const { monaco, editor } = await (async () => {
+    const kit = fakeMonaco();
+    const container = document.createElement("main");
+    document.body.append(container);
+    const created = createPythonEditor({
+      locale: "ru",
+      loadMonaco: () => Promise.resolve(kit.asMonaco as unknown as Monaco),
+      rules: Promise.resolve(FALLBACK_RULES),
+      loadMcApi: () => Promise.resolve(MC_API),
+      startLangClient: () => fakeLangClient(),
+    });
+    cleanup.push(() => {
+      created.dispose();
+      container.remove();
+    });
+    created.setContainer(container);
+    created.setLocale("pt-br");
+    await created.load({ onRun: vi.fn() });
+    return { monaco: kit, editor: created };
+  })();
+
+  const place = (await monaco.complete("mc.world.")).find((item) => item.label === "place");
+
+  expect(place?.documentation).toContain("Coloca um bloco no ponto (x, y, z).");
+  expect(editor.getEntry()).toBe("main.py");
+});
+
+it("dispose removes the hints", async () => {
+  const { monaco, editor } = await opened();
+  expect(monaco.providers.completion).toHaveLength(1);
+
+  editor.dispose();
+
+  expect(monaco.providers.completion).toEqual([]);
+  expect(monaco.providers.signature).toEqual([]);
+  expect(monaco.providers.hover).toEqual([]);
+});
+
 it("addFile checks the name and opens the new file", async () => {
   const { editor } = await opened();
   const listener = vi.fn();

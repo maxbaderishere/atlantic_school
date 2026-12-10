@@ -9,6 +9,8 @@
 // project.onChange() tells the page about every edit (core/shared/project-session.ts saves them).
 import type * as McApiModule from "../../core/ide/mc-api.ts";
 import { useMcApi } from "../../core/ide/completion.ts";
+import { watchMistakes } from "../../core/ide/diagnostics.ts";
+import { registerHints } from "../../core/ide/hints.ts";
 import type { LangClient } from "../../core/ide/lang-client.ts";
 import { startLangClient as startJedi } from "../../core/ide/lang-client.ts";
 import { loadMcApi as loadManifest } from "../../core/ide/mc-api.ts";
@@ -55,7 +57,10 @@ export interface PythonEditor extends EditorPage {
   dispose(): void;
   /** The element Monaco fills: the page's callback ref. */
   setContainer(element: HTMLElement | null): void;
-  /** The language of the hints and the underlines (D3 switches them in place). */
+  /**
+   * The language of the hints and the underlines. Before load it is remembered; after load the hints
+   * and the underlines are registered again in it (files, models and the open file stay).
+   */
   setLocale(locale: Locale): void;
   /** For useSyncExternalStore: the tabs. */
   subscribe(listener: () => void): () => void;
@@ -122,7 +127,7 @@ export function createPythonEditor(options: PythonEditorOptions): PythonEditor {
     startLangClient = startJedi,
   } = options;
   const rulesLoaded = options.rules ?? loadPythonRules();
-  // The language of the hints; D3 registers them again when it changes.
+  // The language of the hints; they are registered again when it changes.
   const settings = { locale: options.locale };
   let container: HTMLElement | null = null;
   let monaco: Monaco | null = null;
@@ -135,6 +140,14 @@ export function createPythonEditor(options: PythonEditorOptions): PythonEditor {
   const stateListeners = new Set<() => void>();
   let snapshot: FilesState = NO_FILES;
   let generation = 0;
+  let hints: { dispose(): void } | null = null;
+  let mistakes: { dispose(): void } | null = null;
+
+  const hintOptions = (lang: LangClient) => ({
+    locale: settings.locale,
+    jedi: lang,
+    sources: () => [...models.values()].map((model) => model.getValue()),
+  });
 
   const current = (): { monaco: Monaco; editor: MonacoEditor } => {
     if (!monaco || !editor) {
@@ -344,7 +357,9 @@ export function createPythonEditor(options: PythonEditorOptions): PythonEditor {
       });
       editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, onRun);
       editor.onDidChangeModel(refresh);
+      hints = registerHints(monaco, hintOptions(jedi));
       jedi.setFiles(getFiles());
+      mistakes = watchMistakes(monaco, editor, { jedi, locale: settings.locale });
       refresh();
     },
 
@@ -353,6 +368,10 @@ export function createPythonEditor(options: PythonEditorOptions): PythonEditor {
 
     dispose() {
       generation++;
+      hints?.dispose();
+      mistakes?.dispose();
+      hints = null;
+      mistakes = null;
       const shown = editor;
       editor = null;
       shown?.dispose();
@@ -374,7 +393,18 @@ export function createPythonEditor(options: PythonEditorOptions): PythonEditor {
     },
 
     setLocale(next) {
+      if (next === settings.locale) {
+        return;
+      }
       settings.locale = next;
+      if (!monaco || !editor || !jedi) {
+        return;
+      }
+      // The language of the hints is set when they are registered, so they are registered again
+      hints?.dispose();
+      mistakes?.dispose();
+      hints = registerHints(monaco, hintOptions(jedi));
+      mistakes = watchMistakes(monaco, editor, { jedi, locale: next });
     },
 
     subscribe(listener) {
