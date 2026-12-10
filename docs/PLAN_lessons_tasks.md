@@ -293,7 +293,7 @@ B1, B2, B3 не зависят друг от друга и от A, файлы н
 - **Проверка:** общая.
 - **Коммит:** `Reject lesson images that are not written as ![alt](images/file)`
 
-### ABF6. Тест кнопки «Очистить плот»
+### ABF6. Тест кнопки «Очистить плот» ✅
 - **Исполнитель:** haiku
 - **Зависит от:** —
 - **Файлы:** `web/tests/components/ResetPlotButton.test.tsx` (новый)
