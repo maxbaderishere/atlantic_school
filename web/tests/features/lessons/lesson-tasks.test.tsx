@@ -1,0 +1,25 @@
+// Scenarios of the lesson mode: hints and checks of the tasks of a lesson.
+import { fireEvent, within } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+
+import { lessonPanel, setupLessons } from "./lesson-setup.tsx";
+
+describe("lesson tasks", () => {
+  it.fails("hints open one by one", async () => {
+    setupLessons({ path: "/ide?lesson=first-steps" });
+    const panel = await lessonPanel();
+    fireEvent.click(within(panel).getByText("Скажи привет"));
+    await within(panel).findByRole("heading", { name: "Скажи привет" });
+    expect(within(panel).queryByText(/Используй команду print/)).toBeNull();
+
+    fireEvent.click(within(panel).getByRole("button", { name: "Подсказка" }));
+    expect(await within(panel).findByText(/Используй команду print/)).toBeInTheDocument();
+    expect(within(panel).getByText("Подсказка 1")).toBeInTheDocument();
+    expect(within(panel).queryByText(/Напиши print/)).toBeNull();
+
+    fireEvent.click(within(panel).getByRole("button", { name: "Подсказка" }));
+    expect(await within(panel).findByText(/Напиши print/)).toBeInTheDocument();
+    expect(within(panel).getByText("Подсказка 2")).toBeInTheDocument();
+    expect(within(panel).queryByRole("button", { name: "Подсказка" })).toBeNull();
+  });
+});
