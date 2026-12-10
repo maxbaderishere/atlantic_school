@@ -57,4 +57,24 @@ describe("lesson project", () => {
     expect(editor.text).toBe("house");
     expect(router.state.location.search).toBe("");
   });
+
+  it.fails("a deleted lesson project is made again", async () => {
+    const { api, editor } = setupLessons({ path: "/ide?lesson=loops" });
+    const bar = await toolbar();
+    await within(bar).findByRole("button", { name: /Циклы/ });
+
+    const free = await openPicker();
+    fireEvent.click(within(free).getByText("Свободный режим"));
+    await within(await toolbar()).findByRole("button", { name: /Без названия/ });
+
+    const id = [...api.projects.values()].find((p) => p.name === "Циклы")!.id;
+    api.projects.delete(id);
+
+    const dialog = await openPicker();
+    fireEvent.click(within(dialog).getByText("Циклы"));
+    await within(await toolbar()).findByRole("button", { name: /Циклы/ });
+
+    expect(api.calls.filter(([kind]) => kind === "create")).toHaveLength(2);
+    expect(editor.text).toBe("# loops");
+  });
 });
