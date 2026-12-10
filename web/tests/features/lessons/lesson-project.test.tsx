@@ -146,4 +146,33 @@ describe("lesson project", () => {
 
     expect(api.calls.filter(([kind]) => kind === "create")).toEqual([["create", "Циклы (2)"]]);
   });
+
+  it.fails("leaving a lesson brings back the project open when it was entered", async () => {
+    // A stale record of a free project from an earlier visit: it must not win over the entered project.
+    const { editor } = setupLessons({
+      projects: [
+        { id: 101, name: "Дом", text: "house" },
+        { id: 102, name: "Замок", text: "castle" },
+      ],
+      remembered: 102,
+      storage: {
+        "mcide:lessons:user-1": JSON.stringify({
+          version: 1,
+          lessons: {},
+          free: { python: { projectId: 101 } },
+        }),
+      },
+    });
+    await within(await toolbar()).findByRole("button", { name: /Замок/ });
+
+    const lessons = await openPicker();
+    fireEvent.click(within(lessons).getByText("Первые шаги"));
+    await within(await toolbar()).findByRole("button", { name: /Первые шаги/ });
+
+    const free = await openPicker();
+    fireEvent.click(within(free).getByText("Свободный режим"));
+    await within(await toolbar()).findByRole("button", { name: /Замок/ });
+
+    expect(editor.text).toBe("castle");
+  });
 });
