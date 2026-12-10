@@ -864,7 +864,7 @@ B1, B2, B3 не зависят друг от друга и от A, файлы н
 - **Проверка:** общая.
 - **Коммит:** `Test that unsaved work is protected when a lesson opens`
 
-### F7. Занятое имя получает номер
+### F7. Занятое имя получает номер ✅
 - **Исполнитель:** haiku
 - **Зависит от:** F6
 - **Файлы:** `web/tests/features/lessons/lesson-project.test.tsx`
