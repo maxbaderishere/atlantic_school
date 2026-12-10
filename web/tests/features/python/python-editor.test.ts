@@ -4,7 +4,7 @@ import { afterEach, expect, it, vi } from "vitest";
 
 import { ENTRY_FILE } from "../../../src/core/protocol.ts";
 import { FALLBACK_RULES, readPythonProject } from "../../../src/core/python-project.ts";
-import { createPythonEditor } from "../../../src/features/python/python-editor.ts";
+import { EDITOR_FONT, createPythonEditor } from "../../../src/features/python/python-editor.ts";
 import type { PythonEditor, PythonEditorOptions } from "../../../src/features/python/python-editor.ts";
 import type { Monaco } from "../../../src/features/python/monaco-kit.ts";
 import { MC_API } from "../../core/ide/mc-api-fixture.ts";
@@ -56,6 +56,7 @@ it("load opens main.py with the starter program in the school's theme", async ()
   expect(options?.tabSize).toBe(4);
   expect(options?.wordBasedSuggestions).toBe("off");
   expect(options?.theme).toBe("school");
+  expect(options?.fontFamily).toBe(EDITOR_FONT);
 });
 
 it("the project opens with main.py first and the others in order; Start runs the open file", async () => {

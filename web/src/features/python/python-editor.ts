@@ -95,8 +95,8 @@ const THEME: Parameters<Monaco["editor"]["defineTheme"]>[1] = {
   },
 };
 
-// The same as EDITOR_FONT of monaco-kit.ts: importing it here would load Monaco with this module.
-const EDITOR_FONT = '"JetBrains Mono Variable", ui-monospace, Consolas, "Cascadia Mono", monospace';
+// The font itself is imported in monaco-kit.ts; the name lives here so this module does not load Monaco.
+export const EDITOR_FONT = '"JetBrains Mono Variable", ui-monospace, Consolas, "Cascadia Mono", monospace';
 
 const NO_FILES: FilesState = { files: [], open: ENTRY_FILE };
 

@@ -104,6 +104,20 @@ it("a model closed while shown leaves the editor, like in the real one", () => {
   expect(changed).toHaveBeenCalledWith({ oldModelUrl: { path: "/main.py" }, newModelUrl: null });
 });
 
+it("a disposed editor is quiet: closing its model fires nothing", () => {
+  const fake = fakeMonaco();
+  const { editor, Uri } = fake.asMonaco;
+  const model = editor.createModel("", "python", Uri.file("main.py"));
+  const shown = editor.create(document.createElement("main"), { model });
+  const changed = vi.fn();
+  shown.onDidChangeModel(changed);
+
+  shown.dispose();
+  model.dispose();
+
+  expect(changed).not.toHaveBeenCalled();
+});
+
 it("the theme given to editor.create is the current one", () => {
   const fake = fakeMonaco();
 

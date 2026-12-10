@@ -78,6 +78,9 @@ function listeners<E = void>() {
     fire(event: E): void {
       [...all].forEach((listener) => listener(event));
     },
+    clear(): void {
+      all.clear();
+    },
   };
 }
 
@@ -168,7 +171,9 @@ export function fakeMonaco() {
         models.delete(uri.path);
       }
       // Like the real editor: a disposed model is taken off every editor that shows it.
-      editors.filter((shown) => shown.getModel() === model).forEach((shown) => shown.setModel(null));
+      editors
+        .filter((shown) => !shown.isDisposed() && shown.getModel() === model)
+        .forEach((shown) => shown.setModel(null));
     });
     models.set(uri.path, model);
     order.push(uri.path);
@@ -215,6 +220,10 @@ export function fakeMonaco() {
       dispose() {
         disposed = true;
         unsubscribe?.dispose();
+        unsubscribe = null;
+        // Like the real editor: a disposed one lets go of its model quietly, with no event.
+        model = null;
+        modelListeners.clear();
       },
     };
     editors.push(editor);
