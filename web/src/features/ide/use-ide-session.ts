@@ -51,6 +51,8 @@ export interface IdeSession {
   /** The project session once the editor is loaded; null before. */
   projects: ProjectSession | null;
   projectState: ProjectState | null;
+  /** The project session has started (the open project is loaded); false before and without projects. */
+  projectsReady: boolean;
   consoleLog: ConsoleStore;
   onRun: () => void;
   onStop: () => void;
@@ -64,6 +66,7 @@ const NO_RUN: RunSnapshot = {
   canRun: false,
   running: false,
   stopDisabled: true,
+  lastRun: null,
 };
 const NEVER = (): (() => void) => () => {};
 
@@ -85,6 +88,7 @@ export function useIdeSession({
   const [run, setRun] = useState<RunSession | null>(null);
   const [projects, setProjects] = useState<ProjectSession | null>(null);
   const [projectState, setProjectState] = useState<ProjectState | null>(null);
+  const [projectsReady, setProjectsReady] = useState(false);
 
   // Reads the latest options, but the effect below runs once per mount: the page, its runner and
   // the session do not change while the page is open. Returns the cleanup.
@@ -115,6 +119,7 @@ export function useIdeSession({
           });
           setProjects(projectSession);
           await projectSession.start();
+          if (active) setProjectsReady(true);
         }
       })
       .catch((err: unknown) => {
@@ -139,6 +144,7 @@ export function useIdeSession({
     isBlocked: snapshot.python.state !== "ready" || !snapshot.editorReady,
     projects,
     projectState,
+    projectsReady,
     consoleLog,
     onRun: () => run?.run(),
     onStop: () => run?.stop(),

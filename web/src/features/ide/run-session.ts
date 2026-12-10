@@ -47,6 +47,15 @@ export function statusTooltip(status: PythonState, text: UiText): string {
   return fillIn(text[status.reason], { error: status.error });
 }
 
+/** How a run ended: without an error, with one, or stopped by the student. */
+export type RunOutcome = "ok" | "error" | "stopped";
+
+export interface FinishedRun {
+  /** The number of the finished run, from 1. */
+  count: number;
+  outcome: RunOutcome;
+}
+
 export interface RunSnapshot {
   python: PythonState;
   /** The page's editor has loaded. */
@@ -54,6 +63,8 @@ export interface RunSnapshot {
   canRun: boolean;
   running: boolean;
   stopDisabled: boolean;
+  /** The last finished run; null before the first one ends. */
+  lastRun: FinishedRun | null;
 }
 
 export interface RunSession {
@@ -80,13 +91,23 @@ export function createRunSession(options: {
   let editorReady = false;
   let stopRequested = false;
   let python: PythonState = { state: "loading" };
+  let lastRun: FinishedRun | null = null;
+  /** The outcome of the run in progress; null when no run was started by run(). */
+  let outcome: RunOutcome | null = null;
   const listeners = new Set<() => void>();
 
   const canRun = (): boolean => pythonReady && editorReady && !runner.isRunning();
 
   const makeSnapshot = (): RunSnapshot => {
     const running = runner.isRunning();
-    return { python, editorReady, canRun: canRun(), running, stopDisabled: !running || stopRequested };
+    return {
+      python,
+      editorReady,
+      canRun: canRun(),
+      running,
+      stopDisabled: !running || stopRequested,
+      lastRun,
+    };
   };
   let snapshot = makeSnapshot();
 
@@ -106,6 +127,7 @@ export function createRunSession(options: {
 
   /** Shows a failed run: the page's explanation when it has one, else the traceback. */
   const showError = (error: string, details: ErrorDetails | null): void => {
+    if (outcome === "ok") outcome = "error";
     if (!details) {
       pythonFailed(error); // not the student's program: Python itself failed
       return;
@@ -142,9 +164,16 @@ export function createRunSession(options: {
         onStdout: (chunk) => log.write(chunk, "stdout"),
         onStderr: (chunk) => log.write(chunk, "stderr"),
         onError: showError,
-        onStopped: () => log.system(getText().stopped),
+        onStopped() {
+          if (outcome !== null) outcome = "stopped";
+          log.system(getText().stopped);
+        },
         onDone() {
           stopRequested = false;
+          if (outcome !== null) {
+            lastRun = { count: (lastRun?.count ?? 0) + 1, outcome };
+            outcome = null;
+          }
           notify();
         },
       });
@@ -168,7 +197,10 @@ export function createRunSession(options: {
       if (!canRun()) return;
       log.clear();
       page.onRunStart?.();
-      if (runner.run(page.getFiles(), page.getEntry?.())) notify();
+      if (runner.run(page.getFiles(), page.getEntry?.())) {
+        outcome = "ok";
+        notify();
+      }
     },
     stop() {
       if (!runner.isRunning()) return;

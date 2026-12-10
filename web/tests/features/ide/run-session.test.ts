@@ -124,6 +124,38 @@ describe("run session", () => {
     expect(lines.at(-1)).toEqual(["system", "Python pronto. Clique em «Executar» ou Ctrl+Enter.\n"]);
   });
 
+  it("reports how each run ended", () => {
+    const { runner, session } = setup();
+    session.start("t");
+    runner.ready();
+    session.editorLoaded();
+    expect(session.getSnapshot().lastRun).toBeNull();
+    session.run();
+    runner.done();
+    expect(session.getSnapshot().lastRun).toEqual({ count: 1, outcome: "ok" });
+    session.run();
+    runner.handlers.onError!("Traceback…", details);
+    runner.done();
+    expect(session.getSnapshot().lastRun).toEqual({ count: 2, outcome: "error" });
+    session.run();
+    session.stop();
+    runner.handlers.onStopped!();
+    runner.done();
+    expect(session.getSnapshot().lastRun).toEqual({ count: 3, outcome: "stopped" });
+  });
+
+  it("a stop outweighs an error of the same run", () => {
+    const { runner, session } = setup();
+    session.start("t");
+    runner.ready();
+    session.editorLoaded();
+    session.run();
+    runner.handlers.onError!("Traceback…", details);
+    runner.handlers.onStopped!();
+    runner.done();
+    expect(session.getSnapshot().lastRun).toEqual({ count: 1, outcome: "stopped" });
+  });
+
   it("dispose ends the runner", () => {
     const { runner, session } = setup();
     session.dispose();
