@@ -3,7 +3,7 @@
 // Alt text may hold one level of brackets: `![a [b]](x.png)`.
 const ALT = String.raw`\[(?:[^\[\]]|\[[^\[\]]*\])*\]`;
 const IMAGE = new RegExp(String.raw`(!${ALT}\(\s*)([^\s)"]+)((?:\s+"[^"]*")?\s*\))`, "g");
-const CODE_OR_ESCAPE = /(`{3,}|~{3,})[\s\S]*?(?:\1|$)|(`+)[\s\S]*?\2(?!`)|\\[\s\S]/g;
+const CODE_OR_ESCAPE = /(`{3,}|~{3,})[\s\S]*?(?:\1|$)|(`+)(?:(?!\n[ \t]*\n)[\s\S])*?\2(?!`)|\\[\s\S]/g;
 
 /**
  * Splits a task text into the text itself and its hints.
@@ -60,7 +60,12 @@ export function assertPlainImages(markdown: string): void {
 
 /** Paths of all images `![alt](path)` and `![alt](path "title")`, in order; code and escapes are skipped. */
 export function imagePaths(markdown: string): string[] {
-  return Array.from(maskCode(markdown).matchAll(IMAGE), (match) => match[2] ?? "");
+  return Array.from(maskCode(markdown).matchAll(IMAGE), (match) =>
+    markdown.slice(
+      match.index + (match[1] ?? "").length,
+      match.index + (match[1] ?? "").length + (match[2] ?? "").length,
+    ),
+  );
 }
 
 /**
@@ -72,17 +77,22 @@ export function resolveImages(markdown: string, urls: Readonly<Record<string, st
   let last = 0;
   for (const match of maskCode(markdown).matchAll(IMAGE)) {
     const head = match[1] ?? "";
-    const path = match[2] ?? "";
+    const pathStart = match.index + head.length;
+    const path = markdown.slice(pathStart, pathStart + (match[2] ?? "").length);
     const url = urls[path];
     if (url === undefined) throw new Error(`image "${path}" is not found`);
-    const pathStart = match.index + head.length;
     result += markdown.slice(last, pathStart) + url;
     last = pathStart + path.length;
   }
   return result + markdown.slice(last);
 }
 
-/** Blanks code (fenced and inline) and backslash escapes, keeping every offset and newline. */
+/**
+ * Blanks code (fenced and inline) and turns backslash escapes into "_" (an escaped character
+ * stays part of an image path but is no markup), keeping every offset and newline.
+ */
 function maskCode(markdown: string): string {
-  return markdown.replace(CODE_OR_ESCAPE, (part) => part.replace(/[^\n]/g, " "));
+  return markdown.replace(CODE_OR_ESCAPE, (part) =>
+    part.replace(/[^\n]/g, part.startsWith("\\") ? "_" : " "),
+  );
 }

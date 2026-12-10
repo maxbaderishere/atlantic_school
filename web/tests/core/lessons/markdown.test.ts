@@ -85,6 +85,19 @@ describe("images", () => {
     expect(resolveImages(source, { "images/one.png": "/1.png" })).toBe("![a [b]](/1.png)");
   });
 
+  it("does not let a lone backtick hide images of later paragraphs", () => {
+    const source = "Press the ` key.\n\n![pic](images/a.png)\n\nThen run `x`.";
+    expect(imagePaths(source)).toEqual(["images/a.png"]);
+    expect(() => assertPlainImages(`${source}\n\n![x][ref]`)).toThrow(/reference/);
+  });
+
+  it("keeps an escape inside an image path", () => {
+    const path = String.raw`images/x\_y.png`;
+    const source = `![a](${path})`;
+    expect(imagePaths(source)).toEqual([path]);
+    expect(resolveImages(source, { [path]: "/1.png" })).toBe("![a](/1.png)");
+  });
+
   it("fails on a path without a URL", () => {
     expect(() => resolveImages(text, { "images/one.png": "/a/1.png" })).toThrow(/images\/two\.png/);
   });
