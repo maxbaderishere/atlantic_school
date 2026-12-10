@@ -97,6 +97,29 @@ describe("lesson project", () => {
     expect(router.state.location.search).toBe("");
   });
 
+  it.fails("leaving a lesson asks before an unsaved new project is lost", async () => {
+    const { editor, router } = setupLessons({ path: "/ide?lesson=loops" });
+    const bar = await toolbar();
+    await within(bar).findByRole("button", { name: /Циклы/ });
+
+    fireEvent.click(within(bar).getByRole("button", { name: /Циклы/ }));
+    const item = await screen.findByRole("menuitem", { name: "Новый проект" });
+    await act(async () => fireEvent.click(item));
+    await within(await toolbar()).findByRole("button", { name: /Без названия/ });
+
+    act(() => editor.type("my new idea"));
+    const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
+    onTestFinished(() => confirm.mockRestore());
+
+    const free = await openPicker();
+    fireEvent.click(within(free).getByText("Свободный режим"));
+
+    expect(confirm).toHaveBeenCalledTimes(1);
+    expect(confirm).toHaveBeenCalledWith("Эта программа не сохранена и пропадёт. Продолжить?");
+    expect(editor.text).toBe("my new idea");
+    expect(router.state.location.search).toBe("?lesson=loops");
+  });
+
   it.fails("going to a lesson by the address asks before unsaved work is lost", async () => {
     const { api, editor, router } = setupLessons();
     await within(await toolbar()).findByRole("button", { name: /Без названия/ });
