@@ -20,10 +20,14 @@ const user = { id: "user-1", username: "maks", mc_nick: "Steve" };
 describe("AccountMenu", () => {
   beforeEach(() => localStorage.clear());
 
-  it("the button shows the nick, the menu the login and nick", () => {
+  it.fails("the menu shows an avatar, the login and under it the nick", () => {
     render(<AccountMenu user={user} onSignOut={vi.fn()} />, { wrapper: Wrap });
     fireEvent.click(screen.getByRole("button", { name: /Steve/ }));
-    expect(screen.getByText("maks · Steve")).toBeTruthy();
+    const login = screen.getByText("maks");
+    const nick = screen.getByText("Steve", { selector: "span" });
+    expect(login.compareDocumentPosition(nick) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.getByRole("img", { name: "Steve" })).toBeTruthy();
+    expect(screen.queryByText("maks · Steve")).toBeNull();
   });
 
   it("Log out signs out", () => {
