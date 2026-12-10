@@ -48,7 +48,11 @@ it("load opens main.py with the starter program in the school's theme", async ()
 
   expect(monaco.liveModels()).toEqual(["main.py"]);
   expect(monaco.model("main.py")?.getValue()).toContain('mc.player.message("Hello, world!")');
-  expect(editor.getSnapshot()).toEqual({ files: ["main.py"], open: "main.py" });
+  expect(editor.getSnapshot()).toEqual({
+    files: ["main.py"],
+    open: "main.py",
+    maxFiles: FALLBACK_RULES.max_files,
+  });
   expect(monaco.themes.has("school")).toBe(true);
   const options = monaco.editors[0]?.options;
   expect(options?.minimap).toEqual({ enabled: false });
@@ -67,7 +71,11 @@ it("the project opens with main.py first and the others in order; Start runs the
 
   editor.project.open(projectOf(files));
 
-  expect(editor.getSnapshot()).toEqual({ files: ["main.py", "a.py", "b.py"], open: "main.py" });
+  expect(editor.getSnapshot()).toEqual({
+    files: ["main.py", "a.py", "b.py"],
+    open: "main.py",
+    maxFiles: FALLBACK_RULES.max_files,
+  });
   listener.mockClear();
   editor.openFile("b.py");
   expect(editor.getEntry()).toBe("b.py");
@@ -189,4 +197,41 @@ it("a manifest that cannot be loaded leaves the editor working", async () => {
 
   expect(editor.getSnapshot().files).toEqual(["main.py"]);
   expect(warn).toHaveBeenCalled();
+});
+
+it("addFile checks the name and opens the new file", async () => {
+  const { editor } = await opened();
+  const listener = vi.fn();
+  editor.project.onChange(listener);
+
+  expect(editor.addFile("house")).toEqual({ name: "house.py" });
+  expect(editor.getEntry()).toBe("house.py");
+  expect(editor.getSnapshot().files).toEqual(["main.py", "house.py"]);
+  expect(editor.addFile("house")).toEqual({ error: "exists" });
+  expect(editor.addFile("1x")).toEqual({ error: "bad_name" });
+
+  expect(listener).toHaveBeenCalledTimes(1);
+});
+
+it("renameFile keeps the place among the tabs and the text", async () => {
+  const { editor } = await opened();
+  editor.project.open(projectOf({ "main.py": "", "a.py": "text of a", "b.py": "" }));
+
+  expect(editor.renameFile("a.py", "c")).toEqual({ name: "c.py" });
+
+  expect(editor.getSnapshot().files).toEqual(["main.py", "c.py", "b.py"]);
+  expect(editor.getFiles()["c.py"]).toBe("text of a");
+  expect(editor.renameFile("main.py", "x")).toEqual({ error: "entry" });
+});
+
+it("deleteFile of the open file opens main.py; main.py stays", async () => {
+  const { editor } = await opened();
+  editor.project.open(projectOf({ "main.py": "", "a.py": "" }));
+  editor.openFile("a.py");
+
+  editor.deleteFile("a.py");
+
+  expect(editor.getSnapshot()).toMatchObject({ files: ["main.py"], open: "main.py" });
+  editor.deleteFile("main.py");
+  expect(editor.getSnapshot().files).toEqual(["main.py"]);
 });

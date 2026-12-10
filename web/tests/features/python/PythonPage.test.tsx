@@ -155,7 +155,7 @@ describe("PythonPage", { timeout: 20_000 }, () => {
     expect(runner.disposed).toBeGreaterThanOrEqual(1);
   });
 
-  it.fails("a new file opens empty and Start runs it", async () => {
+  it("a new file opens empty and Start runs it", async () => {
     const { runner, monaco } = setup();
     await pageLoaded();
     await readyToRun(runner);
@@ -172,7 +172,7 @@ describe("PythonPage", { timeout: 20_000 }, () => {
     expect(Object.keys(runner.runs[0]!.files)).toEqual(["main.py", "house.py"]);
   });
 
-  it.fails("a bad file name is explained and no file is made", async () => {
+  it("a bad file name is explained and no file is made", async () => {
     const { runner, monaco } = setup();
     await pageLoaded();
     await readyToRun(runner);
@@ -188,7 +188,7 @@ describe("PythonPage", { timeout: 20_000 }, () => {
     expect(monaco.liveModels()).toEqual(["main.py"]);
   });
 
-  it.fails("a file named like a Python module is refused", async () => {
+  it("a file named like a Python module is refused", async () => {
     const { runner } = setup();
     await pageLoaded();
     await readyToRun(runner);
@@ -204,7 +204,7 @@ describe("PythonPage", { timeout: 20_000 }, () => {
     expect(screen.queryByRole("tab", { name: "random.py" })).toBeNull();
   });
 
-  it.fails("a file that exists is not made twice", async () => {
+  it("a file that exists is not made twice", async () => {
     const { runner } = setup({
       projects: [{ id: 1, name: "Дом", files: { "main.py": "import house", "house.py": "x = 1" } }],
       remembered: 1,
@@ -219,7 +219,7 @@ describe("PythonPage", { timeout: 20_000 }, () => {
     expect(screen.getAllByRole("tab", { name: "house.py" })).toHaveLength(1);
   });
 
-  it.fails("no more files than the rules allow", async () => {
+  it("no more files than the rules allow", async () => {
     const { runner } = setup({ rules: { ...FALLBACK_RULES, max_files: 1 } });
     await pageLoaded();
     await readyToRun(runner);
@@ -231,7 +231,7 @@ describe("PythonPage", { timeout: 20_000 }, () => {
     expect(screen.queryByRole("tab", { name: "house.py" })).toBeNull();
   });
 
-  it.fails("Escape leaves the name and makes no file", async () => {
+  it("Escape leaves the name and makes no file", async () => {
     const { runner, monaco } = setup();
     await pageLoaded();
     await readyToRun(runner);
@@ -244,7 +244,7 @@ describe("PythonPage", { timeout: 20_000 }, () => {
     expect(monaco.liveModels()).toEqual(["main.py"]);
   });
 
-  it.fails("the open file is renamed and keeps its text", async () => {
+  it("the open file is renamed and keeps its text", async () => {
     const { runner, monaco } = setup({
       projects: [{ id: 1, name: "Дом", files: { "main.py": "import house", "house.py": "x = 1" } }],
       remembered: 1,
@@ -264,7 +264,7 @@ describe("PythonPage", { timeout: 20_000 }, () => {
     expect(monaco.model("house.py")).toBeUndefined();
   });
 
-  it.fails("the open file is deleted only after the student agrees", async () => {
+  it("the open file is deleted only after the student agrees", async () => {
     const { runner, monaco } = setup({
       projects: [{ id: 1, name: "Дом", files: { "main.py": "import house", "house.py": "x = 1" } }],
       remembered: 1,
@@ -284,7 +284,7 @@ describe("PythonPage", { timeout: 20_000 }, () => {
     expect(monaco.model("house.py")).toBeUndefined();
   });
 
-  it.fails("main.py has no rename and delete; another file has", async () => {
+  it("main.py has no rename and delete; another file has", async () => {
     setup({
       projects: [{ id: 1, name: "Дом", files: { "main.py": "import house", "house.py": "x = 1" } }],
       remembered: 1,

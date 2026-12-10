@@ -16,11 +16,12 @@ import { ENTRY_FILE } from "../../core/protocol.ts";
 import {
   FALLBACK_RULES,
   PYTHON_FORMAT,
+  checkFileName,
   loadPythonRules,
   readPythonProject,
   toPythonProject,
 } from "../../core/python-project.ts";
-import type { PythonRules } from "../../core/python-project.ts";
+import type { FileNameCheck, PythonRules } from "../../core/python-project.ts";
 import type { Locale } from "../../core/shared/locale.ts";
 import type { ProjectAdapter } from "../../core/shared/project-session.ts";
 import type { EditorPage } from "../ide/use-ide-session.ts";
@@ -30,6 +31,8 @@ import type { Monaco } from "./monaco-kit.ts";
 export interface FilesState {
   files: readonly string[];
   open: string;
+  /** How many files the server allows (the rules), for the name errors. */
+  maxFiles: number;
 }
 
 export interface PythonEditorOptions {
@@ -59,6 +62,18 @@ export interface PythonEditor extends EditorPage {
   getSnapshot(): FilesState;
   /** Shows the file in the editor. */
   openFile(name: string): void;
+  /**
+   * Makes an empty file from a typed name and opens it.
+   * @returns The checked name, or why the name cannot be used (nothing changes then).
+   */
+  addFile(typed: string): FileNameCheck;
+  /**
+   * Gives a file a new name in the same place among the tabs; its text stays, its undo history starts over.
+   * @returns The checked name, or why the name cannot be used (nothing changes then).
+   */
+  renameFile(from: string, typed: string): FileNameCheck;
+  /** Removes a file; main.py stays. The student's confirmation is asked by the interface. */
+  deleteFile(name: string): void;
 }
 
 type MonacoModel = ReturnType<Monaco["editor"]["createModel"]>;
@@ -98,7 +113,7 @@ const THEME: Parameters<Monaco["editor"]["defineTheme"]>[1] = {
 // The font itself is imported in monaco-kit.ts; the name lives here so this module does not load Monaco.
 export const EDITOR_FONT = '"JetBrains Mono Variable", ui-monospace, Consolas, "Cascadia Mono", monospace';
 
-const NO_FILES: FilesState = { files: [], open: ENTRY_FILE };
+const NO_FILES: FilesState = { files: [], open: ENTRY_FILE, maxFiles: FALLBACK_RULES.max_files };
 
 export function createPythonEditor(options: PythonEditorOptions): PythonEditor {
   const {
@@ -150,14 +165,16 @@ export function createPythonEditor(options: PythonEditorOptions): PythonEditor {
   const refresh = (): void => {
     const files = [...models.keys()];
     const open = editor ? getEntry() : ENTRY_FILE;
+    const maxFiles = loaded.rules.max_files;
     if (
       open === snapshot.open &&
+      maxFiles === snapshot.maxFiles &&
       files.length === snapshot.files.length &&
       files.every((name, index) => name === snapshot.files[index])
     ) {
       return;
     }
-    snapshot = { files, open };
+    snapshot = { files, open, maxFiles };
     [...stateListeners].forEach((listener) => {
       listener();
     });
@@ -225,6 +242,67 @@ export function createPythonEditor(options: PythonEditorOptions): PythonEditor {
         changeListeners.delete(listener);
       };
     },
+  };
+
+  const addFile = (typed: string): FileNameCheck => {
+    current();
+    const check = checkFileName(typed, [...models.keys()], loaded.rules, null);
+    if ("error" in check) {
+      return check;
+    }
+    addModel(check.name, "");
+    openFile(check.name);
+    changed();
+    return check;
+  };
+
+  const renameFile = (from: string, typed: string): FileNameCheck => {
+    const { editor: shown } = current();
+    const check = checkFileName(typed, [...models.keys()], loaded.rules, from);
+    if ("error" in check || check.name === from) {
+      return check;
+    }
+    const old = models.get(from);
+    if (!old) {
+      throw new Error(`There is no file ${from}`);
+    }
+    const wasOpen = shown.getModel() === old;
+    // The model is replaced (Monaco names a model by its URI), so its undo history starts over.
+    const entries = [...models];
+    models.clear();
+    for (const [name, model] of entries) {
+      if (name === from) {
+        addModel(check.name, model.getValue());
+      } else {
+        models.set(name, model);
+      }
+    }
+    if (wasOpen) {
+      const renamed = models.get(check.name);
+      if (renamed) {
+        shown.setModel(renamed);
+      }
+    }
+    old.dispose();
+    refresh();
+    changed();
+    return check;
+  };
+
+  const deleteFile = (name: string): void => {
+    const { editor: shown } = current();
+    const model = models.get(name);
+    if (name === ENTRY_FILE || !model) {
+      return;
+    }
+    models.delete(name);
+    const entry = models.get(ENTRY_FILE);
+    if (shown.getModel() === model && entry) {
+      shown.setModel(entry);
+    }
+    model.dispose();
+    refresh();
+    changed();
   };
 
   return {
@@ -309,5 +387,8 @@ export function createPythonEditor(options: PythonEditorOptions): PythonEditor {
     getSnapshot: () => snapshot,
 
     openFile,
+    addFile,
+    renameFile,
+    deleteFile,
   };
 }
