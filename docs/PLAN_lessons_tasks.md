@@ -302,7 +302,7 @@ B1, B2, B3 не зависят друг от друга и от A, файлы н
 - **Проверка:** общая.
 - **Коммит:** `Test the clear-plot button: one click, no confirmation`
 
-### ABF7. Тесты: сохранение и правки ученика во время `createFrom`
+### ABF7. Тесты: сохранение и правки ученика во время `createFrom` ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** —
 - **Файлы:** `web/tests/core/shared/project-session.test.ts`
