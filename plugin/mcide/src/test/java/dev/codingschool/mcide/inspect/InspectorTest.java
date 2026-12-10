@@ -99,7 +99,7 @@ class InspectorTest {
         assertEquals("stone  x 2  y 64  z 28", nextActionBar());
 
         rightClick(stoneAt(5, 64, 5), EquipmentSlot.HAND);
-        assertEquals("stone  x -123  y 64  z 133  (вне твоего плота)", nextActionBar());
+        assertEquals("stone  x -123  y 64  z 133", nextActionBar());
     }
 
     @Test
@@ -110,7 +110,7 @@ class InspectorTest {
         block.setType(Material.STONE);
 
         rightClick(block, EquipmentSlot.HAND);
-        assertEquals("world_nether: stone  x 2  y 64  z 28  (вне твоего плота)", nextActionBar());
+        assertEquals("stone  x 2  y 64  z 28", nextActionBar());
     }
 
     @Test
@@ -125,13 +125,13 @@ class InspectorTest {
         border.setType(Material.STONE);
 
         rightClick(corner, EquipmentSlot.HAND);
-        assertEquals("plots: stone  x -64  y -1  z -64", nextActionBar());
+        assertEquals("stone  x -64  y -1  z -64", nextActionBar());
 
         rightClick(border, EquipmentSlot.HAND);
-        assertEquals("plots: stone  x -65  y -1  z -64  (вне твоего плота)", nextActionBar());
+        assertEquals("stone  x -65  y -1  z -64", nextActionBar());
 
         rightClick(stoneAt(5, 64, 5), EquipmentSlot.HAND);
-        assertEquals("stone  x -200  y -1  z -65  (вне твоего плота)", nextActionBar());
+        assertEquals("stone  x -200  y -1  z -65", nextActionBar());
     }
 
     @Test
@@ -145,7 +145,7 @@ class InspectorTest {
 
         rightClick(block, EquipmentSlot.HAND);
 
-        assertEquals("plots: stone  x 141  y 64  z 6", nextActionBar());
+        assertEquals("stone  x 141  y 64  z 6", nextActionBar());
     }
 
     @Test
@@ -160,10 +160,10 @@ class InspectorTest {
         grass.setType(Material.GRASS_BLOCK);
 
         rightClick(centre, EquipmentSlot.HAND);
-        assertEquals("plots: stone  x 0  y 0  z 0", nextActionBar());
+        assertEquals("stone  x 0  y 0  z 0", nextActionBar());
 
         rightClick(grass, EquipmentSlot.HAND);
-        assertEquals("plots: grass_block  x 0  y -1  z 0", nextActionBar());
+        assertEquals("grass_block  x 0  y -1  z 0", nextActionBar());
     }
 
     @Test
@@ -258,6 +258,6 @@ class InspectorTest {
 
         rightClick(block, EquipmentSlot.HAND);
 
-        assertEquals("plots: stone  x -64  y -1  z -64", nextActionBar());
+        assertEquals("stone  x -64  y -1  z -64", nextActionBar());
     }
 }

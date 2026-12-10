@@ -16,21 +16,14 @@ public final class InspectorText {
 
     /**
      * The line over the hotbar, e.g. {@code oak_log  x 12  y 64  z -5}. The axes take the colours of
-     * the F3 screen; outside the player's workspace the coordinates are grey with a note.
+     * the F3 screen; outside the player's workspace the coordinates are grey.
      */
-    public static Component line(BlockInfo info, Locale locale) {
+    public static Component line(BlockInfo info) {
         TextComponent.Builder line = Component.text();
-        if (info.world() != null) {
-            line.append(Component.text(info.world() + ": ", NamedTextColor.GRAY));
-        }
         line.append(Component.text(info.id(), NamedTextColor.WHITE));
         line.append(axis("x", info.local().x(), info.inside() ? NamedTextColor.RED : NamedTextColor.GRAY));
         line.append(axis("y", info.local().y(), info.inside() ? NamedTextColor.GREEN : NamedTextColor.GRAY));
         line.append(axis("z", info.local().z(), info.inside() ? NamedTextColor.BLUE : NamedTextColor.GRAY));
-        if (!info.inside()) {
-            line.append(Component.text("  (" + pick(locale, "вне твоего плота", "fora do seu terreno",
-                    "outside your plot") + ")", NamedTextColor.GRAY));
-        }
         return line.build();
     }
 

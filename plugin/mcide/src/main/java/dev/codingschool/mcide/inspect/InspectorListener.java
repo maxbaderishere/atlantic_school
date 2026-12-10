@@ -7,7 +7,6 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 import java.util.function.LongSupplier;
-import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.block.Block;
 import org.bukkit.entity.Player;
@@ -66,8 +65,7 @@ public final class InspectorListener implements Listener {
         }
         lastShown.put(player.getUniqueId(), new Shown(block.getLocation(), now));
 
-        player.sendActionBar(InspectorText.line(describe(block, workspaces.forPlayer(player.getUniqueId())),
-                player.locale()));
+        player.sendActionBar(InspectorText.line(describe(block, workspaces.forPlayer(player.getUniqueId()))));
     }
 
     @EventHandler
@@ -76,10 +74,8 @@ public final class InspectorListener implements Listener {
     }
 
     private static BlockInfo describe(Block block, Workspace workspace) {
-        boolean mainWorld = block.getWorld().equals(Bukkit.getWorlds().get(0));
         return new BlockInfo(
                 BlockInfo.shortId(block.getType().getKey().toString()),
-                mainWorld ? null : block.getWorld().getName(),
                 workspace.toLocal(new BlockPos(block.getX(), block.getY(), block.getZ())),
                 workspace.contains(block.getX(), block.getZ())
                         && workspace.world().map(block.getWorld().getName()::equals).orElse(true));
