@@ -1,5 +1,5 @@
 import { Theme } from "@astryxdesign/core/theme";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -20,11 +20,12 @@ const user = { id: "user-1", username: "maks", mc_nick: "Steve" };
 describe("AccountMenu", () => {
   beforeEach(() => localStorage.clear());
 
-  it.fails("the menu shows an avatar, the login and under it the nick", () => {
+  it("the menu shows an avatar, the login and under it the nick", () => {
     render(<AccountMenu user={user} onSignOut={vi.fn()} />, { wrapper: Wrap });
     fireEvent.click(screen.getByRole("button", { name: /Steve/ }));
     const login = screen.getByText("maks");
-    const nick = screen.getByText("Steve", { selector: "span" });
+    // The button shows the nick too: take the one next to the login.
+    const nick = within(login.parentElement!).getByText("Steve");
     expect(login.compareDocumentPosition(nick) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(screen.getByRole("img", { name: "Steve" })).toBeTruthy();
     expect(screen.queryByText("maks · Steve")).toBeNull();

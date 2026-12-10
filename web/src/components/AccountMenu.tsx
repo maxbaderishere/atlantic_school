@@ -1,4 +1,4 @@
-// Account menu: login and nick, the language and log out.
+// Account menu: an avatar with the login and, under it, the Minecraft nick; the language and log out.
 import {
   DropdownMenu,
   DropdownMenuDivider,
@@ -6,6 +6,8 @@ import {
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
 } from "@astryxdesign/core/DropdownMenu";
+import { Avatar } from "@astryxdesign/core/Avatar";
+import { Stack } from "@astryxdesign/core/Layout";
 import { Text } from "@astryxdesign/core/Text";
 import type { JSX } from "react";
 
@@ -23,7 +25,20 @@ export function AccountMenu({ user, onSignOut }: { user: UserInfo; onSignOut: ()
     <DropdownMenu
       button={{ label: user.mc_nick, variant: "ghost" }}
       alignment="end"
-      header={<Text type="supporting">{`${user.username} · ${user.mc_nick}`}</Text>}
+      menuWidth={240}
+      header={
+        <Stack direction="horizontal" gap={3} vAlign="center" padding={2}>
+          <Avatar name={user.mc_nick} size="md" tooltip={false} />
+          <Stack direction="vertical" gap={0.5}>
+            <Text weight="semibold" maxLines={1}>
+              {user.username}
+            </Text>
+            <Text type="supporting" maxLines={1}>
+              {user.mc_nick}
+            </Text>
+          </Stack>
+        </Stack>
+      }
     >
       <DropdownMenuRadioGroup
         label={text.language}
