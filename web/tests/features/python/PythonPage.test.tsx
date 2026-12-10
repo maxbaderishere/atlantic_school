@@ -332,4 +332,18 @@ describe("PythonPage", { timeout: 20_000 }, () => {
     ).toBeTruthy();
     expect(fileTab("main.py")).toBeTruthy();
   });
+
+  it.fails("the hints of mc speak the student's language, also after a switch", async () => {
+    const { monaco } = setup();
+    await pageLoaded();
+    await waitFor(async () => {
+      const place = (await monaco.complete("mc.world.")).find((item) => item.label === "place");
+      expect(place?.documentation).toContain("Ставит блок в точку (x, y, z).");
+    });
+    await switchToPortuguese();
+    await waitFor(async () => {
+      const place = (await monaco.complete("mc.world.")).find((item) => item.label === "place");
+      expect(place?.documentation).toContain("Coloca um bloco no ponto (x, y, z).");
+    });
+  });
 });
