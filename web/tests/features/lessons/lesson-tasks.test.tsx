@@ -1,5 +1,5 @@
 // Scenarios of the lesson mode: hints and checks of the tasks of a lesson.
-import { fireEvent, within } from "@testing-library/react";
+import { act, fireEvent, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { lessonPanel, readyToRun, runProgram, savedStorage, setupLessons } from "./lesson-setup.tsx";
@@ -123,6 +123,23 @@ describe("lesson tasks", () => {
     fireEvent.click(within(panel).getByText("Скажи привет"));
 
     expect(await within(panel).findByText("Ещё не сделано")).toBeInTheDocument();
+    expect(within(panel).queryByText("Сделано")).toBeNull();
+  });
+
+  it.fails("a run started on a theory step does not check a task opened later", async () => {
+    const { runner } = setupLessons({ path: "/ide?lesson=first-steps" });
+    const panel = await lessonPanel();
+    await readyToRun(runner);
+    fireEvent.click(within(panel).getByText("Что такое программа"));
+    await within(panel).findByRole("heading", { name: "Что такое программа" });
+
+    fireEvent.click(screen.getByRole("button", { name: "Старт" }));
+    fireEvent.click(await within(panel).findByRole("button", { name: "← Назад" }));
+    fireEvent.click(within(panel).getByText("Скажи привет"));
+    await within(panel).findByText("Ещё не сделано");
+    act(() => runner.done());
+
+    expect(within(panel).getByText("Ещё не сделано")).toBeInTheDocument();
     expect(within(panel).queryByText("Сделано")).toBeNull();
   });
 });
