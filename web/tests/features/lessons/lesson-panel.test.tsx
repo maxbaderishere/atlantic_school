@@ -122,4 +122,20 @@ describe("lesson panel", () => {
     const panel = await lessonPanel();
     expect(within(panel).getByRole("heading", { name: "Первые шаги" })).toBeInTheDocument();
   });
+
+  it.fails("Back and Forward of the browser into a lesson show its list of steps", async () => {
+    const { router } = setupLessons({ path: "/ide" });
+    const dialog = await openPicker();
+    fireEvent.click(within(dialog).getByText("Первые шаги"));
+    const panel = await lessonPanel();
+    fireEvent.click(within(panel).getByText("Что такое программа"));
+    await within(panel).findByRole("heading", { name: "Что такое программа" });
+
+    await act(() => router.navigate(-1));
+    await waitFor(() => expect(screen.queryByRole("complementary", { name: "Урок" })).toBeNull());
+    await act(() => router.navigate(1));
+    const back = await lessonPanel();
+    expect(within(back).getByText("Скажи привет")).toBeInTheDocument();
+    expect(within(back).queryByRole("button", { name: "← Назад" })).toBeNull();
+  });
 });
