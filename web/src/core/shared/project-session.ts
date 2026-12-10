@@ -289,6 +289,33 @@ export function createProjectSession({
     },
 
     /**
+     * Saves the open project, shows the given data (or a new program when null) and saves it as a
+     * new project with this name, which becomes the open one. Made for the project of a lesson
+     * (docs/PLAN_lessons.md): the lesson's starter program must not land in the previous project.
+     * @param name
+     * @param data
+     * @throws {Error} The data cannot be read: the work and the project stay. When the project
+     *   cannot be created, the work is new and unnamed.
+     */
+    async createFrom(name: string, data: object | null) {
+      cancelAutosave();
+      await idle();
+      await flush();
+      if (data) {
+        adapter.open(data);
+      } else {
+        adapter.reset();
+      }
+      try {
+        const created = await api.create(name, adapter.save());
+        settle(created);
+      } catch (err) {
+        settle(null);
+        throw err;
+      }
+    },
+
+    /**
      * Deletes a project. When it is the open one, the work stays in the editor as new, unsaved work.
      * @param id
      */

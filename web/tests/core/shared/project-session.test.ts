@@ -308,6 +308,70 @@ test("a project that cannot be read leaves the work as it is", async () => {
   assert.equal(session.state().project, null);
 });
 
+test("createFrom shows the given data and opens it as a new remembered project", async () => {
+  const { session, editor, api, storage } = setup();
+  await session.start();
+
+  await session.createFrom("Урок", { format: "python", version: 1, files: { "main.py": "# lesson" } });
+
+  assert.equal(editor.text, "# lesson");
+  assert.deepEqual(session.state().project, { id: 1, name: "Урок" });
+  assert.equal(api.projects.get(1)!.data.files["main.py"], "# lesson");
+  assert.equal(storage.items.get("mcide:project:python:7"), "1");
+  assert.equal(session.state().status, "saved");
+});
+
+test("createFrom without data starts a new program", async () => {
+  const { session, editor, api } = setup();
+  await session.start();
+  editor.type("old");
+
+  await session.createFrom("Урок", null);
+
+  assert.equal(editor.text, "start");
+  assert.equal(api.projects.get(1)!.data.files["main.py"], "start");
+  assert.deepEqual(session.state().project, { id: 1, name: "Урок" });
+});
+
+test("createFrom saves the open named project first", async () => {
+  const { session, editor, api } = setup();
+  await session.start();
+  await session.saveAs("Дом");
+  editor.type("changed");
+
+  await session.createFrom("Урок", null);
+
+  assert.equal(api.projects.get(1)!.data.files["main.py"], "changed");
+  assert.deepEqual(session.state().project, { id: 2, name: "Урок" });
+  const kinds = api.calls.map(([kind]) => kind);
+  assert.ok(kinds.indexOf("update") < kinds.lastIndexOf("create"));
+});
+
+test("createFrom that fails to create leaves new unnamed work and throws", async () => {
+  const { session, api } = setup();
+  await session.start();
+  await session.saveAs("Дом");
+  api.create = async () => {
+    throw new Error("offline");
+  };
+
+  await assert.rejects(session.createFrom("Урок", null), /offline/);
+
+  assert.equal(session.state().project, null);
+});
+
+test("createFrom with unreadable data throws and keeps the project", async () => {
+  const { session, editor } = setup();
+  await session.start();
+  await session.saveAs("Дом");
+  editor.type("mine");
+
+  await assert.rejects(session.createFrom("Урок", { format: "python" }));
+
+  assert.equal(editor.text, "mine");
+  assert.deepEqual(session.state().project, { id: 1, name: "Дом" });
+});
+
 test("deleting the open project keeps the work as unsaved", async () => {
   const { session, editor } = setup();
   await session.start();
