@@ -461,7 +461,7 @@ B1, B2, B3 не зависят друг от друга и от A, файлы н
 - **Проверка:** общая.
 - **Коммит:** `Test leaving a lesson for free mode`
 
-### C9. Режим урока: адрес, панель, шаги, Markdown, язык
+### C9. Режим урока: адрес, панель, шаги, Markdown, язык ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** C1–C8
 - **Файлы:** `web/src/core/shared/ui-text.ts`, `web/src/features/ide/Ide.tsx`, `web/src/features/lessons/use-lesson-mode.ts`, `web/src/features/lessons/LessonPanel.tsx`, `web/src/features/lessons/LessonStep.tsx`, `web/tests/features/ide/Ide.test.tsx`, `web/tests/features/lessons/lesson-panel.test.tsx`; если понадобится отдельный чанк (п. 6) — `web/vite.config.ts`
