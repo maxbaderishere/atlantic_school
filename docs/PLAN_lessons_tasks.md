@@ -732,7 +732,7 @@ B1, B2, B3 не зависят друг от друга и от A, файлы н
 - **Проверка:** общая.
 - **Коммит:** `Test that lesson progress survives a reload`
 
-### E4. У каждого ученика свой прогресс
+### E4. У каждого ученика свой прогресс ✅
 - **Исполнитель:** haiku
 - **Зависит от:** E3
 - **Файлы:** `web/tests/features/lessons/lesson-progress.test.tsx`
