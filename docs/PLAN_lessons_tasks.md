@@ -838,7 +838,7 @@ B1, B2, B3 не зависят друг от друга и от A, файлы н
 - **Проверка:** общая.
 - **Коммит:** `Test going back to the project open before a lesson`
 
-### F5. Удалённый проект урока создаётся заново
+### F5. Удалённый проект урока создаётся заново ✅
 - **Исполнитель:** haiku
 - **Зависит от:** F4
 - **Файлы:** `web/tests/features/lessons/lesson-project.test.tsx`
