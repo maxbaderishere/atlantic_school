@@ -529,7 +529,7 @@ B1, B2, B3 не зависят друг от друга и от A, файлы н
 
 Сценарии — `web/tests/features/lessons/lesson-tasks.test.tsx`, `describe("lesson tasks", …)`, строка шапки: `hints and checks of the tasks of a lesson`. D1 создаёт файл.
 
-### D1. Подсказки по одной
+### D1. Подсказки по одной ✅
 - **Исполнитель:** haiku
 - **Зависит от:** C10
 - **Файлы:** `web/tests/features/lessons/lesson-tasks.test.tsx`
