@@ -138,4 +138,18 @@ describe("lesson panel", () => {
     expect(within(back).getByText("Скажи привет")).toBeInTheDocument();
     expect(within(back).queryByRole("button", { name: "← Назад" })).toBeNull();
   });
+
+  it("choosing the open lesson again does not add a history entry", async () => {
+    const { router } = setupLessons({ path: "/ide" });
+    const dialog = await openPicker();
+    fireEvent.click(within(dialog).getByText("Первые шаги"));
+    await lessonPanel();
+
+    const again = await openPicker();
+    fireEvent.click(within(again).getByText("Первые шаги"));
+
+    await act(() => router.navigate(-1));
+    await waitFor(() => expect(screen.queryByRole("complementary", { name: "Урок" })).toBeNull());
+    expect(router.state.location.search).toBe("");
+  });
 });
