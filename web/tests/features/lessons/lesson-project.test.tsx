@@ -97,6 +97,23 @@ describe("lesson project", () => {
     expect(router.state.location.search).toBe("");
   });
 
+  it.fails("going to a lesson by the address asks before unsaved work is lost", async () => {
+    const { api, editor, router } = setupLessons();
+    await within(await toolbar()).findByRole("button", { name: /Без названия/ });
+    act(() => editor.type("my work"));
+    const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
+    onTestFinished(() => confirm.mockRestore());
+
+    await act(() => router.navigate("/ide?lesson=loops"));
+
+    expect(confirm).toHaveBeenCalledTimes(1);
+    expect(confirm).toHaveBeenCalledWith("Эта программа не сохранена и пропадёт. Продолжить?");
+    expect(editor.text).toBe("my work");
+    expect(api.calls.filter(([kind]) => kind === "create")).toHaveLength(0);
+    expect(router.state.location.search).toBe("");
+    expect(screen.queryByRole("complementary", { name: "Урок" })).toBeNull();
+  });
+
   it("a taken project name gets a number", async () => {
     const { api } = setupLessons({
       path: "/ide?lesson=loops",
