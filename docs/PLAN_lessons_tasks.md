@@ -789,7 +789,7 @@ B1, B2, B3 не зависят друг от друга и от A, файлы н
 
 Сценарии — `web/tests/features/lessons/lesson-project.test.tsx`, `describe("lesson project", …)`, строка шапки: `the project of a lesson`. F1 создаёт файл. Кнопка проекта — в `toolbar()`, её имя содержит название проекта (`ProjectPanel`). Созданные `fakeApi` проекты получают id с 1, поэтому заранее заведённые проекты — с id 101.
 
-### F1. Первый вход в урок создаёт проект со стартовой программой
+### F1. Первый вход в урок создаёт проект со стартовой программой ✅
 - **Исполнитель:** haiku
 - **Зависит от:** E7
 - **Файлы:** `web/tests/features/lessons/lesson-project.test.tsx`
