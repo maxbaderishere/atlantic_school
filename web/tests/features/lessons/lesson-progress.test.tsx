@@ -2,7 +2,7 @@
 import { fireEvent, waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { lessonPanel, openPicker, setupLessons } from "./lesson-setup.tsx";
+import { lessonPanel, openPicker, savedStorage, setupLessons } from "./lesson-setup.tsx";
 
 describe("lesson progress", () => {
   it.fails("the panel shows the progress of the lesson and marks passed steps", async () => {
@@ -42,5 +42,19 @@ describe("lesson progress", () => {
       "0",
     );
     expect(within(dialog).getAllByText("Пройден")).toHaveLength(1);
+  });
+
+  it.fails("progress survives a reload", async () => {
+    const first = setupLessons({ path: "/ide?lesson=loops" });
+    const panel = await lessonPanel();
+    fireEvent.click(within(panel).getByText("Что такое цикл"));
+    fireEvent.click(await within(panel).findByRole("button", { name: "← Назад" }));
+
+    const saved = savedStorage();
+    first.unmount();
+    setupLessons({ path: "/ide?lesson=loops", storage: saved });
+
+    const panel2 = await lessonPanel();
+    await within(panel2).findByText("Урок пройден!");
   });
 });
