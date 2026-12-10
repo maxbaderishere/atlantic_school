@@ -36,6 +36,13 @@ export function useLessonMode({ lessons }: { lessons?: readonly Lesson[] }): Les
   }, [id, lesson, lessons, setParams]);
 
   const lessonId = lesson?.id ?? null;
+  // Another lesson or free mode, however it came (the dialog, Back or Forward of the browser):
+  // the open step is dropped, so coming back to a lesson shows its list of steps.
+  const [shownLessonId, setShownLessonId] = useState(lessonId);
+  if (shownLessonId !== lessonId) {
+    setShownLessonId(lessonId);
+    setOpenStep({ lessonId: null, stepId: null });
+  }
   const stepId = openStep.lessonId === lessonId ? openStep.stepId : null;
 
   return {

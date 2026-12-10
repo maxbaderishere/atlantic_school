@@ -123,7 +123,7 @@ describe("lesson panel", () => {
     expect(within(panel).getByRole("heading", { name: "Первые шаги" })).toBeInTheDocument();
   });
 
-  it.fails("Back and Forward of the browser into a lesson show its list of steps", async () => {
+  it("Back and Forward of the browser into a lesson show its list of steps", async () => {
     const { router } = setupLessons({ path: "/ide" });
     const dialog = await openPicker();
     fireEvent.click(within(dialog).getByText("Первые шаги"));
