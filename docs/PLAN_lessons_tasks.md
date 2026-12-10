@@ -138,7 +138,7 @@
 - **Проверка:** общая + команда выше.
 - **Коммит:** `Read lesson folders: format, hints and images in web/src/core/lessons`
 
-### A2. Каталог, прогресс и имя проекта урока
+### A2. Каталог, прогресс и имя проекта урока ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** A1
 - **Файлы:** `web/src/core/lessons/catalog.ts`, `web/src/core/lessons/progress.ts`, `web/tests/core/lessons/catalog.test.ts`, `web/tests/core/lessons/progress.test.ts`
