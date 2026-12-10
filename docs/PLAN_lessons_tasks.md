@@ -979,7 +979,7 @@ B1, B2, B3 не зависят друг от друга и от A, файлы н
 
 ## Группа G. Уроки-файлы: шаблон, пример, инструкция
 
-### G1. Каталог уроков приложения, шаблон и тест на все уроки
+### G1. Каталог уроков приложения, шаблон и тест на все уроки ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** F8
 - **Файлы:** `web/src/features/lessons/catalog.ts`, `web/src/lessons/_template/lesson.json`, `web/src/lessons/_template/intro.ru.md`, `web/src/lessons/_template/intro.pt-br.md`, `web/src/lessons/_template/tower.ru.md`, `web/src/lessons/_template/tower.pt-br.md`, `web/src/lessons/_template/starter.json`, `web/src/lessons/_template/images/tower.svg`, `web/tests/lessons/lessons.test.ts`, `web/vite.config.ts`, `web/.prettierignore`
