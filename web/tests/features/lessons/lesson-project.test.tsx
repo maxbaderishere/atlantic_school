@@ -1,6 +1,6 @@
 // Scenarios of the lesson mode: the project of a lesson.
-import { fireEvent, within } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 
 import { openPicker, setupLessons, toolbar } from "./lesson-setup.tsx";
 
@@ -76,5 +76,24 @@ describe("lesson project", () => {
 
     expect(api.calls.filter(([kind]) => kind === "create")).toHaveLength(2);
     expect(editor.text).toBe("# loops");
+  });
+
+  it.fails("unsaved work asks before a lesson opens", async () => {
+    const { api, editor, router } = setupLessons();
+    await within(await toolbar()).findByRole("button", { name: /Без названия/ });
+    act(() => editor.type("my work"));
+    const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
+    onTestFinished(() => confirm.mockRestore());
+
+    const dialog = await openPicker();
+    fireEvent.click(within(dialog).getByText("Циклы"));
+
+    await waitFor(() =>
+      expect(confirm).toHaveBeenCalledWith("Эта программа не сохранена и пропадёт. Продолжить?"),
+    );
+    expect(screen.queryByRole("complementary", { name: "Урок" })).toBeNull();
+    expect(editor.text).toBe("my work");
+    expect(api.calls.filter(([kind]) => kind === "create")).toHaveLength(0);
+    expect(router.state.location.search).toBe("");
   });
 });
