@@ -600,7 +600,9 @@ test("two createFrom calls in a row run one after the other", async () => {
     release = resolve;
   });
   const realCreate = api.create.bind(api);
+  const asked: string[] = [];
   api.create = async (name: string, data: Data) => {
+    asked.push(name);
     await gate;
     return realCreate(name, data);
   };
@@ -608,6 +610,7 @@ test("two createFrom calls in a row run one after the other", async () => {
   const first = session.createFrom("Lesson 1", starter("# one"));
   const second = session.createFrom("Lesson 2", starter("# two"));
   await flushPromises();
+  assert.deepEqual(asked, ["Lesson 1"]); // the second waits for the first to be created
   release();
   await Promise.all([first, second]);
 

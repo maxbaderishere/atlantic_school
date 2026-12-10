@@ -339,7 +339,7 @@ B1, B2, B3 не зависят друг от друга и от A, файлы н
 - **Исполнитель:** opus (эскалация: третий заход по `createFrom`)
 - **Зависит от:** ABF8
 - **Файлы:** `web/src/core/shared/project-session.ts`, `web/tests/core/shared/project-session.test.ts`
-- **Сделано:** находка 1 `docs/audits/lessons-AB-fix2.md`. Замок `creation` ставится до первого `await` и снимается промисом этого же вызова; внутри `createFrom` старый проект сохраняется через `saveOpen` (без ожидания самого `createFrom`). Тест «after createFrom with unreadable data, saves still go into the open project» идёт вместе с исправлением: до него он не падал, а подвешивал весь прогон. Находка 2 (два `createFrom` подряд) не подтвердилась: тест с медленным `create` проходит и на старом коде, оставлен как защита. Находка 3 (нет таймаута у `fetch`) — не в этой теме.
+- **Сделано:** находка 1 `docs/audits/lessons-AB-fix2.md`. Замок `creation` ставится до первого `await` и снимается промисом этого же вызова; внутри `createFrom` старый проект сохраняется через `saveOpen` (без ожидания самого `createFrom`). Тест «after createFrom with unreadable data, saves still go into the open project» идёт вместе с исправлением: до него он не падал, а подвешивал весь прогон. Находка 2 (два `createFrom` подряд) закрыта тем же замком: тест проверяет, что до ответа сервера уходит один `create` (на старом коде — два, `docs/audits/lessons-AB-fix3.md`). Находка 3 (нет таймаута у `fetch`) — не в этой теме.
 - **Коммит:** `b7d229a`
 
 ### ABF11. Markdown: строчный код не переходит через абзац, путь картинки не маскируется ✅
@@ -877,6 +877,7 @@ B1, B2, B3 не зависят друг от друга и от A, файлы н
 - **Файлы:** `docs/writing-lessons.md`
 - **Сделать:** инструкция для Максима на русском, коротко и по шагам, на примерах из `_template/` и `first-blocks/` (не выдумывать того, чего нет в коде):
   1. Новый урок: скопировать `web/src/lessons/_template/` в `web/src/lessons/<id>/`, поменять `id` и `order` в `lesson.json` (правила id; порядок уроков в списке — по `order`).
+  - Картинки — только `![alt](images/<файл>)`, без `\` в пути (путь ищется как написан; находка 1 `docs/audits/lessons-AB-fix3.md`).
   2. `lesson.json` по полям: `format`, `version`, `id`, `order`, `language`, `title`, `summary` (до 56 символов у `title`), `steps` (`id`, `kind`, `title`, `check`). Проверки: `run-ok`, `none`; что видит ученик.
   3. Тексты: `<step>.<язык>.md` на каждый шаг и язык; что умеет Markdown (заголовки, списки, жирный, ссылки); сырой HTML показывается как текст.
   4. Подсказки `:::hint … :::` — только в заданиях, одинаковое число в обоих языках.
