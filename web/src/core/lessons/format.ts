@@ -2,7 +2,7 @@
 // readLesson checks all of it and names the lesson and the file in every error.
 
 import { LOCALES, type Locale } from "../shared/locale.ts";
-import { imagePaths, resolveImages, splitHints } from "./markdown.ts";
+import { assertPlainImages, imagePaths, resolveImages, splitHints } from "./markdown.ts";
 
 export const LESSON_FORMAT = "lesson";
 export const LESSON_VERSION = 1;
@@ -193,6 +193,7 @@ function readVersion1(folder: LessonFolder, fail: Fail): Lesson {
         parts = splitHints(text);
         if (kind === "theory" && parts.hints.length > 0) throw new Error(`a theory step cannot have hints`);
         for (const source of [parts.body, ...parts.hints]) {
+          assertPlainImages(source);
           for (const path of imagePaths(source)) {
             if (!path.startsWith("images/")) throw new Error(`image "${path}" must be in images/`);
           }

@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { imagePaths, resolveImages, splitHints } from "../../../src/core/lessons/markdown.ts";
+import {
+  assertPlainImages,
+  imagePaths,
+  resolveImages,
+  splitHints,
+} from "../../../src/core/lessons/markdown.ts";
 
 describe("splitHints", () => {
   it("takes two hints out of the text", () => {
@@ -46,6 +51,14 @@ describe("images", () => {
   it("replaces the paths with URLs", () => {
     const urls = { "images/one.png": "/a/1.png", "images/two.png": "/a/2.png" };
     expect(resolveImages(text, urls)).toBe('One ![a](/a/1.png) and ![b](/a/2.png "Two") end.');
+  });
+
+  it("accepts plain images and ordinary links", () => {
+    expect(() => assertPlainImages(`${text} [site](https://example.com)`)).not.toThrow();
+  });
+
+  it.each(["![a][t]", "![a][]", "![a]", "![a](<images/one.png>)"])("rejects %s", (source) => {
+    expect(() => assertPlainImages(source)).toThrow(/write images as !\[alt\]\(images\/<file>\)/);
   });
 
   it("fails on a path without a URL", () => {

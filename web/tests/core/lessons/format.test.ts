@@ -100,6 +100,18 @@ describe("readLesson", () => {
     ["different hint counts", (f) => (f.texts["tower.pt-br.md"] = "Torre"), /different number of hints/],
     ["broken hint", (f) => (f.texts["tower.ru.md"] = ":::hint\nx"), /tower\.ru\.md.*not closed/],
     ["image outside images/", (f) => (f.texts["intro.ru.md"] = "![a](pic.png)"), /must be in images\//],
+    [
+      "reference image",
+      (f) => (f.texts["intro.ru.md"] = "![a][t]\n\n[t]: images/tower.png"),
+      /write images as !\[alt\]\(images\//,
+    ],
+    ["collapsed reference image", (f) => (f.texts["intro.ru.md"] = "![a][]"), /write images as/],
+    ["shortcut reference image", (f) => (f.texts["intro.ru.md"] = "![a]"), /write images as/],
+    [
+      "image path in angle brackets",
+      (f) => (f.texts["intro.ru.md"] = "![a](<images/tower.png>)"),
+      /write images as/,
+    ],
     ["missing image", (f) => (f.texts["intro.ru.md"] = "![a](images/none.png)"), /images\/none\.png/],
     [
       "starter of another format",

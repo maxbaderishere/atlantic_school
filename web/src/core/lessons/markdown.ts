@@ -38,6 +38,22 @@ export function splitHints(markdown: string): { body: string; hints: string[] } 
   return { body: body.join("\n").trim(), hints };
 }
 
+/**
+ * Checks that every image is written as `![alt](path)`: reference images
+ * (`![a][t]`, `![a][]`, `![a]`) and paths in angle brackets would skip path checks.
+ * @throws Error when an image is written another way.
+ */
+export function assertPlainImages(markdown: string): void {
+  const reference = /!\[[^\]]*\](?!\()/.exec(markdown);
+  if (reference !== null) {
+    throw new Error(`image "${reference[0]}" is a reference: write images as ![alt](images/<file>)`);
+  }
+  const angle = /!\[[^\]]*\]\(\s*</.exec(markdown);
+  if (angle !== null) {
+    throw new Error(`image path in <...> is not allowed: write images as ![alt](images/<file>)`);
+  }
+}
+
 /** Paths of all images `![alt](path)` and `![alt](path "title")`, in order. */
 export function imagePaths(markdown: string): string[] {
   return Array.from(markdown.matchAll(IMAGE), (match) => match[2] ?? "");
