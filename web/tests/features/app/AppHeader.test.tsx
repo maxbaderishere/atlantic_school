@@ -1,0 +1,45 @@
+import { fireEvent, screen } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+
+import { renderRoutes, testSession } from "../../render.tsx";
+
+// renderRoutes puts every page under AppLayout, so the header is the app's own.
+const PAGES = [
+  { path: "/", element: <p>Home page</p> },
+  { path: "/login", element: <p>Login page</p> },
+  { path: "/other", element: <p>Other page</p> },
+];
+
+describe("AppHeader", () => {
+  it("signed in: the school leads home and the account menu has the nick", async () => {
+    renderRoutes(PAGES, { path: "/other", session: testSession() });
+    const nick = await screen.findByRole("button", { name: /Steve/ });
+    expect(nick).toBeTruthy();
+    expect(screen.queryByRole("link", { name: "Войти" })).toBeNull();
+    fireEvent.click(screen.getByRole("link", { name: "Atlantic School" }));
+    expect(await screen.findByText("Home page")).toBeTruthy();
+  });
+
+  it("signed out: the language and Sign in, which opens the login page", async () => {
+    renderRoutes(PAGES, { path: "/other" });
+    expect(await screen.findByRole("combobox", { name: /Язык/ })).toBeTruthy();
+    fireEvent.click(screen.getByRole("link", { name: "Войти" }));
+    expect(await screen.findByText("Login page")).toBeTruthy();
+  });
+
+  it("on the login page itself there is no Sign in, only the language", async () => {
+    renderRoutes(PAGES, { path: "/login" });
+    expect(await screen.findByRole("combobox", { name: /Язык/ })).toBeTruthy();
+    expect(screen.queryByRole("link", { name: "Войти" })).toBeNull();
+  });
+
+  it("while the session is checked the account end stays empty", () => {
+    renderRoutes(PAGES, {
+      path: "/other",
+      setupRefresh: (refresh) => refresh.mockImplementation(() => new Promise(() => {})),
+    });
+    expect(screen.getByRole("link", { name: "Atlantic School" })).toBeTruthy();
+    expect(screen.queryByRole("combobox", { name: /Язык/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: /Steve/ })).toBeNull();
+  });
+});

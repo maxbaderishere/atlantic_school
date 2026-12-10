@@ -70,9 +70,10 @@ tests/js/               node --test: примеры блоков, снапшот
 web/                    React-фронт: src/api (openapi.json, schema.ts — генерируются, types.ts, client.ts),
                         src/core — ядро без React, пары static/js (протокол, воркеры, runner, auth, shared, ide, constructor);
                         src/shared — i18n.tsx (LocaleProvider, useText: язык без перезагрузки), app-link.tsx (ссылки Astryx через роутер);
-                        src/components — RunButton, PythonStatus, Console, ProjectPanel, ProjectsDialog, AccountMenu, LocaleSwitcher;
-                        src/features — auth (SessionProvider, RequireSession, LoginPage), home, shell (EditorShell,
-                        run-session.ts — запуск без React), status; src/themes/school — тема Astryx (schoolTheme.ts, остальное генерирует CLI);
+                        src/components — RunButton, PythonStatus, Console, ProjectPanel, ProjectsDialog, AccountMenu, LocaleSwitcher, ResetPlotButton;
+                        src/features — app (AppLayout: главная шапка AppHeader над каждой страницей — школа и личный кабинет),
+                        auth (SessionProvider, RequireSession, LoginPage), home, ide (Ide: IdeHeader — проект, Старт/Стоп,
+                        «Очистить плот»; канвас — children; карточка задания урока справа — aside; run-session.ts — запуск без React), status; src/themes/school — тема Astryx (schoolTheme.ts, остальное генерирует CLI);
                         tests (Vitest), tests/core — пары tests/js;
                         scripts/vitest.mjs — запуск vitest (Windows: регистр буквы диска)
 plugin/                 Gradle multi-project, jar-ы в plugin/build/libs; тесты каждой части в <часть>/src/test:

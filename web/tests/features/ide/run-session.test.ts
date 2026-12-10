@@ -3,8 +3,8 @@ import type { ConsoleLog } from "../../../src/components/console-log.ts";
 import type { ErrorDetails } from "../../../src/core/protocol.ts";
 import { uiText } from "../../../src/core/shared/ui-text.ts";
 import type { UiText } from "../../../src/core/shared/ui-text.ts";
-import { createRunSession, statusTooltip } from "../../../src/features/shell/run-session.ts";
-import type { RunPage } from "../../../src/features/shell/run-session.ts";
+import { createRunSession, statusTooltip } from "../../../src/features/ide/run-session.ts";
+import type { RunPage } from "../../../src/features/ide/run-session.ts";
 import { fakeRunner } from "./fake-runner.ts";
 
 function setup(extra: Partial<RunPage> = {}) {

@@ -1,5 +1,5 @@
 // The run logic of the editor pages without React: Python and editor readiness, Run, Stop and how
-// errors are shown. The page (EditorShell) subscribes with useSyncExternalStore.
+// errors are shown. The page (Ide) subscribes with useSyncExternalStore.
 //
 // Run is enabled once both Python and the editor are loaded, and while no program runs.
 // Stop is enabled while a program runs; after a press it waits for the program to end
@@ -18,7 +18,7 @@ export interface ExplainedError {
   technical?: string;
 }
 
-/** What the run needs from the page (EditorPage in EditorShell.tsx). */
+/** What the run needs from the page (EditorPage in Ide.tsx). */
 export interface RunPage {
   getFiles(): Record<string, string>;
   getEntry?(): string;

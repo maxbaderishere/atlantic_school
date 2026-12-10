@@ -1,5 +1,5 @@
 import type { RunnerCallbacks } from "../../../src/core/runner.ts";
-import type { RunnerLike } from "../../../src/features/shell/run-session.ts";
+import type { RunnerLike } from "../../../src/features/ide/run-session.ts";
 
 /** A runner that does nothing by itself: the test calls ready() and done(). */
 export function fakeRunner(): RunnerLike & {

@@ -19,7 +19,6 @@ import {
   signIn as coreSignIn,
 } from "../../core/auth.ts";
 import type { UiText } from "../../core/shared/ui-text.ts";
-import { LocaleSwitcher } from "../../components/LocaleSwitcher.tsx";
 import { useText } from "../../shared/i18n.tsx";
 import { AppLink } from "../../shared/app-link.tsx";
 import { useSession } from "./session.tsx";
@@ -198,13 +197,6 @@ export function LoginPage({
       style={{ minHeight: "100%", backgroundColor: "var(--color-background-body)" }}
     >
       <VStack gap={4} hAlign="center" style={{ width: "100%", maxWidth: 400 }}>
-        <VStack gap={2} hAlign="center">
-          <Text type="body" weight="bold" size="lg">
-            Atlantic School
-          </Text>
-          <LocaleSwitcher />
-        </VStack>
-
         <Card padding={8} width="100%">
           <form ref={formRef} aria-label={title} noValidate onSubmit={(event) => void handleSubmit(event)}>
             <VStack gap={4} hAlign="stretch">

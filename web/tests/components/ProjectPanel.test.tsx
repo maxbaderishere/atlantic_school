@@ -24,17 +24,13 @@ function panel(session: ProjectSession | null, state: ProjectState | null) {
   );
 }
 
+/** The panel on a page of the app: the school's link in the main header (AppHeader) leads home. */
 function editorWithLink(session: ProjectSession) {
   return renderRoutes(
     [
       {
         path: "/editor",
-        element: (
-          <>
-            <ProjectPanel session={session} state={session.state()} />
-            <Link to="/">Atlantic School</Link>
-          </>
-        ),
+        element: <ProjectPanel session={session} state={session.state()} />,
       },
       { path: "/", element: <p>Home page</p> },
     ],

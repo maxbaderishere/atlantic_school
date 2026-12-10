@@ -91,15 +91,17 @@ web/
     shared/         i18n (locale, ui-text, useText), materials
     components/     Toolbar, RunStopButtons, Console, PythonStatus, ProjectPanel, LocaleSwitcher
     features/
-      shell/        EditorShell: бывший app-shell.js (вход, Run/Stop, язык, проекты)
+      app/          AppLayout + AppHeader: главная шапка каждой страницы (школа, личный кабинет / «Войти» и язык)
+      ide/          Ide (бывший EditorShell, бывший app-shell.js): IdeHeader (проект, Старт/Стоп, «Очистить плот»),
+                    канвас (children: Blockly или Monaco, у Python — консоль снизу), aside — карточка задания урока справа;
+                    run-session.ts; IdePage, MonacoEditor, FileTabs, hints/markers (фаза 5)
       auth/         LoginPage (вход + регистрация), RequireSession
       home/         HomePage (выбор режима)
-      ide/          IdePage, MonacoEditor, FileTabs, hints/markers
       blocks/       BlocksPage, BlocklyWorkspace, ErrorMarker, PythonView
   tests/            Vitest; бывшие tests/js/** переезжают сюда
 ```
 
-`EditorPage` из `app-shell.js` становится пропсами `EditorShell`: страница отдаёт `load`, `getFiles`, `getEntry`, `explainError`, `project` (`ProjectAdapter`) — тот же контракт, только типизированный.
+`EditorPage` из `app-shell.js` становится пропсами `Ide` (до 2026-12-09 — `EditorShell`): страница отдаёт `load`, `getFiles`, `getEntry`, `explainError`, `project` (`ProjectAdapter`) — тот же контракт, только типизированный.
 
 ---
 

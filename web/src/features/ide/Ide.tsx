@@ -1,26 +1,20 @@
-// The frame of the editor pages (Python IDE, McConstructor) under React; was app-shell.js.
+// The IDE of the editor pages (Python IDE, McConstructor); was EditorShell, and app-shell.js before it.
 //
-// Top bar: the school, the project, Start/Stop with the Python dot, the account menu. Below the
-// editor (`children`) goes the console, if the page has one. On mount it starts, in this order:
-// the run session (Python worker), then the page (`page.load`), and once the editor is loaded the
-// project session (`page.project`). The language changes without a reload: texts are read through
-// `getText` at the moment of writing, and the page and its runner stay as they are.
+// Under the main header (AppHeader) it has its own: IdeHeader with the project, Start/Stop and
+// "Clear plot". Below it the canvas (`children`) with the console under it, if the page has one,
+// and on the right the task card of a lesson (`aside`), if there is one. On mount it starts, in
+// this order: the run session (Python worker), then the page (`page.load`), and once the editor is
+// loaded the project session (`page.project`). The language changes without a reload: texts are
+// read through `getText` at the moment of writing, and the page and its runner stay as they are.
 // In StrictMode the start effect runs twice; its cleanup ends the worker, the project session and
 // the page's editor (`dispose`).
-import { HStack } from "@astryxdesign/core/HStack";
-import { Layout, LayoutContent, Stack, StackItem } from "@astryxdesign/core/Layout";
+import { Layout, LayoutContent, LayoutPanel, Stack, StackItem } from "@astryxdesign/core/Layout";
 import { ResizeHandle, useResizable } from "@astryxdesign/core/Resizable";
-import { TopNav, TopNavHeading } from "@astryxdesign/core/TopNav";
 import { useCallback, useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } from "react";
 import type { JSX, ReactNode } from "react";
 
-import { AccountMenu } from "../../components/AccountMenu.tsx";
 import { Console } from "../../components/Console.tsx";
 import { NO_CONSOLE, createConsoleLog } from "../../components/console-log.ts";
-import { ProjectPanel } from "../../components/ProjectPanel.tsx";
-import { PythonStatus } from "../../components/PythonStatus.tsx";
-import { ResetPlotButton } from "../../components/ResetPlotButton.tsx";
-import { RunButton } from "../../components/RunButton.tsx";
 import { authorizedFetch } from "../../core/auth.ts";
 import type { Session } from "../../core/auth.ts";
 import * as coreRunner from "../../core/runner.ts";
@@ -31,9 +25,9 @@ import type { PlotApi } from "../../core/shared/plot-api.ts";
 import { createProjectsApi } from "../../core/shared/projects-api.ts";
 import type { ProjectsApi } from "../../core/shared/projects-api.ts";
 import { useText } from "../../shared/i18n.tsx";
-import { AppLink } from "../../shared/app-link.tsx";
-import { useSession, useSignedIn } from "../auth/session.tsx";
-import { createRunSession, statusTooltip } from "./run-session.ts";
+import { useSignedIn } from "../auth/session.tsx";
+import { IdeHeader } from "./IdeHeader.tsx";
+import { createRunSession } from "./run-session.ts";
 import type { RunPage, RunSession, RunSnapshot, RunnerLike } from "./run-session.ts";
 
 export interface EditorPage extends RunPage {
@@ -45,7 +39,7 @@ export interface EditorPage extends RunPage {
   dispose?(): void;
 }
 
-export interface EditorShellProps {
+export interface IdeProps {
   page: EditorPage;
   /** document.title: the key of the page's title. */
   titleKey: "titleIde" | "titleBlocks";
@@ -53,11 +47,13 @@ export interface EditorShellProps {
   hasConsole?: boolean;
   /** McConstructor: the Python dot next to Start. */
   hasPythonStatus?: boolean;
-  /** The page's editor. */
+  /** The canvas: the page's editor (Blockly or Monaco). */
   children: ReactNode;
+  /** The task card of an open lesson, on the right of the canvas; none outside lessons. */
+  aside?: ReactNode;
   runner?: RunnerLike;
   createApi?: (session: Session) => ProjectsApi;
-  /** The plot API of the session by default: "Clear plot" in the top bar. */
+  /** The plot API of the session by default: "Clear plot" in IdeHeader. */
   createPlotApi?: (session: Session) => PlotApi;
 }
 
@@ -69,18 +65,18 @@ const NO_RUN: RunSnapshot = {
 };
 const NEVER = (): (() => void) => () => {};
 
-export function EditorShell({
+export function Ide({
   page,
   titleKey,
   hasConsole = false,
   hasPythonStatus = false,
   children,
+  aside,
   runner = coreRunner,
   createApi = (session) => createProjectsApi(authorizedFetch(session)),
   createPlotApi: makePlotApi = (session) => createPlotApi(authorizedFetch(session)),
-}: EditorShellProps): JSX.Element {
+}: IdeProps): JSX.Element {
   const session = useSignedIn();
-  const { signOut } = useSession();
   const text = useText();
   const textRef = useRef(text);
 
@@ -95,6 +91,12 @@ export function EditorShell({
     direction: "vertical",
     collapsible: true,
     collapsedSize: 40,
+  });
+  const asidePanel = useResizable({
+    defaultSize: 360,
+    minSize: 260,
+    maxSize: 640,
+    direction: "horizontal",
   });
 
   useEffect(() => {
@@ -159,31 +161,16 @@ export function EditorShell({
   return (
     <Layout
       height="fill"
+      padding={0}
       header={
-        <TopNav
-          heading={<TopNavHeading heading="Atlantic School" headingHref="/" as={AppLink} />}
-          startContent={<ProjectPanel session={projects} state={projectState} />}
-          centerContent={
-            <>
-              <RunButton
-                canRun={snapshot.canRun}
-                preparing={snapshot.python.state === "loading"}
-                running={snapshot.running}
-                stopDisabled={snapshot.stopDisabled}
-                onRun={() => run?.run()}
-                onStop={() => run?.stop()}
-              />
-              {hasPythonStatus ? (
-                <PythonStatus state={snapshot.python.state} tooltip={statusTooltip(snapshot.python, text)} />
-              ) : null}
-            </>
-          }
-          endContent={
-            <HStack gap={2} align="center">
-              <ResetPlotButton onReset={resetPlot} />
-              <AccountMenu user={session.user} onSignOut={() => void signOut()} />
-            </HStack>
-          }
+        <IdeHeader
+          projects={projects}
+          projectState={projectState}
+          run={snapshot}
+          hasPythonStatus={hasPythonStatus}
+          onRun={() => run?.run()}
+          onStop={() => run?.stop()}
+          onResetPlot={resetPlot}
         />
       }
       content={
@@ -209,6 +196,23 @@ export function EditorShell({
             ) : null}
           </Stack>
         </LayoutContent>
+      }
+      end={
+        aside ? (
+          <>
+            <ResizeHandle
+              direction="horizontal"
+              hasDivider
+              isReversed
+              isAlwaysVisible={false}
+              resizable={asidePanel.props}
+              label={text.resizeTaskPanel}
+            />
+            <LayoutPanel resizable={asidePanel} role="complementary" label={text.taskPanel}>
+              {aside}
+            </LayoutPanel>
+          </>
+        ) : undefined
       }
     />
   );

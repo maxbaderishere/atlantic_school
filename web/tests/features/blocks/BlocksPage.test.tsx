@@ -10,7 +10,7 @@ import { BlocksPage } from "../../../src/features/blocks/BlocksPage.tsx";
 import { Blockly } from "../../core/constructor/harness.ts";
 import { fakeApi } from "../../components/fake-projects.ts";
 import { renderRoutes, testSession } from "../../render.tsx";
-import { fakeRunner } from "../shell/fake-runner.ts";
+import { fakeRunner } from "../ide/fake-runner.ts";
 
 /** Where project-session remembers the open project of McConstructor. */
 const REMEMBERED_KEY = "mcide:project:mcconstructor:user-1";

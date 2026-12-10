@@ -1,9 +1,10 @@
 import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
+import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 
 import { RequireSession } from "../../../src/features/auth/session.tsx";
-import { EditorShell } from "../../../src/features/shell/EditorShell.tsx";
-import type { EditorPage } from "../../../src/features/shell/EditorShell.tsx";
+import { Ide } from "../../../src/features/ide/Ide.tsx";
+import type { EditorPage } from "../../../src/features/ide/Ide.tsx";
 import { renderRoutes, testSession } from "../../render.tsx";
 import { fakeApi, fakeEditor } from "../../components/fake-projects.ts";
 import { fakeRunner } from "./fake-runner.ts";
@@ -20,6 +21,8 @@ interface SetupOptions {
   projects?: { id: number; name: string; text: string }[];
   /** The project open on the last visit: the page reopens it. */
   remembered?: number;
+  /** The task card of a lesson, on the right of the canvas. */
+  aside?: ReactNode;
 }
 
 function setup(options: SetupOptions = {}) {
@@ -49,16 +52,17 @@ function setup(options: SetupOptions = {}) {
           {
             path: "/ide",
             element: (
-              <EditorShell
+              <Ide
                 page={page}
                 titleKey="titleIde"
                 hasConsole
                 hasPythonStatus={options.hasPythonStatus}
                 runner={runner}
                 createApi={() => api.api}
+                aside={options.aside}
               >
                 <main>editor</main>
-              </EditorShell>
+              </Ide>
             ),
           },
         ],
@@ -73,7 +77,7 @@ function setup(options: SetupOptions = {}) {
   return { runner, api, editor, page, load, ...view };
 }
 
-describe("EditorShell", () => {
+describe("Ide", () => {
   it("Start is enabled once Python and the editor are ready", async () => {
     const { runner } = setup();
     const start = await screen.findByRole("button", { name: "Старт" });
@@ -107,7 +111,30 @@ describe("EditorShell", () => {
     expect(await screen.findByRole("button", { name: "Старт" })).toBeTruthy();
   });
 
-  it("the top bar shows the school, the nick and the project", async () => {
+  it("the IDE header holds the project, Start and Clear plot; the account is in the main header", async () => {
+    setup();
+    const header = await screen.findByRole("toolbar", { name: "Программа и проект" });
+    expect(within(header).getByRole("button", { name: /Без названия/ })).toBeTruthy();
+    expect(within(header).getByRole("button", { name: "Старт" })).toBeTruthy();
+    expect(within(header).getByRole("button", { name: "Очистить плот" })).toBeTruthy();
+    expect(within(header).queryByRole("button", { name: /Steve/ })).toBeNull();
+    expect(within(header).queryByRole("link", { name: "Atlantic School" })).toBeNull();
+  });
+
+  it("without a lesson there is no task panel", async () => {
+    setup();
+    await screen.findByRole("button", { name: "Старт" });
+    expect(screen.queryByRole("complementary", { name: "Задание" })).toBeNull();
+  });
+
+  it("a lesson's task card stands on the right of the canvas", async () => {
+    setup({ aside: <p>Построй башню</p> });
+    const panel = await screen.findByRole("complementary", { name: "Задание" });
+    expect(within(panel).getByText("Построй башню")).toBeTruthy();
+    expect(screen.getByRole("separator", { name: "Изменить ширину задания" })).toBeTruthy();
+  });
+
+  it("the page shows the school, the nick and the project", async () => {
     setup();
     expect(await screen.findByRole("link", { name: "Atlantic School" })).toBeTruthy();
     expect(screen.getByRole("button", { name: /Steve/ })).toBeTruthy();

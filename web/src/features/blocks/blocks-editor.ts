@@ -34,8 +34,8 @@ import type { ErrorDetails } from "../../core/protocol.ts";
 import type { Locale } from "../../core/shared/locale.ts";
 import type { ProjectAdapter } from "../../core/shared/project-session.ts";
 import { uiText } from "../../core/shared/ui-text.ts";
-import type { EditorPage } from "../shell/EditorShell.tsx";
-import type { ExplainedError } from "../shell/run-session.ts";
+import type { EditorPage } from "../ide/Ide.tsx";
+import type { ExplainedError } from "../ide/run-session.ts";
 import { KIT, applyLocale } from "./blockly-kit.ts";
 
 export interface BlocksEditorOptions {
