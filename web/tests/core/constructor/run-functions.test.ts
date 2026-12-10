@@ -10,9 +10,13 @@ import {
   SKIP,
   add,
   callFunction,
+  callValue,
   defineFunction,
+  defineValueFunction,
   placeAt,
   runWorkspace,
+  say,
+  said,
   variable,
   whenRun,
   workspaceOf,
@@ -45,5 +49,26 @@ describe.skipIf(SKIP)("functions", { timeout: 30_000 }, () => {
       result.requests,
       [64, 65, 66].map((y) => ({ type: "world", name: "place", args: { x: 0, y, z: 0, block: "stone" } })),
     );
+  });
+
+  test.fails("a function with a value gives it back", () => {
+    const double = defineValueFunction(
+      "удвоить",
+      ["n"],
+      [],
+      plug({ type: "mc_math_multiply", inputs: { A: variable("n"), B: shadowNumber(2) } }),
+    );
+    const result = runWorkspace(
+      workspaceOf(
+        double,
+        whenRun([
+          say(callValue("удвоить", { n: shadowNumber(4) })),
+          say(callValue("удвоить", { n: callValue("удвоить", { n: shadowNumber(1) }) })),
+        ]),
+      ),
+    );
+
+    assert.equal(result.error, null);
+    assert.deepEqual(said(result), ["8", "4"]);
   });
 });
