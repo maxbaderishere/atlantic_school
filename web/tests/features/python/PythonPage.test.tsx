@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { act, fireEvent, screen, waitFor } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 
 import type { Session } from "../../../src/core/auth.ts";
 import { FALLBACK_RULES } from "../../../src/core/python-project.ts";
@@ -255,6 +255,26 @@ describe("PythonPage", { timeout: 20_000 }, () => {
     expect(screen.queryByRole("tab", { name: "house.py" })).toBeNull();
     expect(openTab()).toBe("tower.py");
     expect(monaco.model("tower.py")!.getValue()).toBe("x = 1");
+    expect(monaco.model("house.py")).toBeUndefined();
+  });
+
+  it.fails("the open file is deleted only after the student agrees", async () => {
+    const { runner, monaco } = setup({
+      projects: [{ id: 1, name: "Дом", files: { "main.py": "import house", "house.py": "x = 1" } }],
+      remembered: 1,
+    });
+    await screen.findByRole("tab", { name: "house.py" });
+    await readyToRun(runner);
+    const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
+    onTestFinished(() => confirm.mockRestore());
+    fireEvent.click(fileTab("house.py"));
+    fireEvent.click(screen.getByRole("button", { name: "Удалить файл" }));
+    expect(confirm).toHaveBeenCalledWith("Удалить файл «house.py»? Вернуть его не получится.");
+    expect(fileTab("house.py")).toBeTruthy();
+    confirm.mockReturnValue(true);
+    fireEvent.click(screen.getByRole("button", { name: "Удалить файл" }));
+    await waitFor(() => expect(screen.queryByRole("tab", { name: "house.py" })).toBeNull());
+    expect(openTab()).toBe("main.py");
     expect(monaco.model("house.py")).toBeUndefined();
   });
 });
