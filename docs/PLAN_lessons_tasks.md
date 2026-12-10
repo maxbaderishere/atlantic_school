@@ -770,7 +770,7 @@ B1, B2, B3 не зависят друг от друга и от A, файлы н
 - **Проверка:** общая.
 - **Коммит:** `Show lesson progress in the panel and in the list of lessons`
 
-### E7. Сворачивание панели
+### E7. Сворачивание панели ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** E6, E5
 - **Файлы:** `web/src/features/ide/Ide.tsx`, `web/src/features/lessons/LessonPanel.tsx`, `web/tests/features/lessons/lesson-progress.test.tsx`
