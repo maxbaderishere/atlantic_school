@@ -830,6 +830,36 @@ D1 → D2 → D3 по очереди (общие файлы). D4 — парал�
 
 ---
 
+## Исправления после аудита D
+
+Отчёт — `docs/audits/react-phase5-D.md`. Находка 4 не исправляется; находка 5 (порядок ответов проверки у `lang-client`) не подтверждена — проверить в F1 сменой языка с ошибкой в коде, при сбое завести задание.
+
+### DF1. Тест: уход фокуса закрывает ввод имени
+- **Исполнитель:** haiku
+- **Зависит от:** CF1
+- **Файлы:** `web/tests/features/python/PythonPage.test.tsx`
+- **Сделать:** `it.fails("a name left by the focus closes and makes no file", …)` в конец `describe("PythonPage")`, по образцу C6 (Escape).
+  - **Подготовка:** `setup()`, `await pageLoaded()`.
+  - **Действие:** `fireEvent.click(screen.getByRole("button", { name: "Новый файл" }))`; `const input = screen.getByRole("textbox", { name: "Новый файл" })`; `fireEvent.change(input, { target: { value: "house" } })`; `fireEvent.blur(input)`.
+  - **Ожидание:** `await waitFor(() => expect(screen.queryByRole("textbox", { name: "Новый файл" })).toBeNull())`; `expect(screen.queryByRole("tab", { name: "house.py" })).toBeNull()`; `expect(monaco.liveModels()).toEqual(["main.py"])`.
+- **Готово, когда:** как C1 (причина — поле не закрывается при blur).
+- **Проверка:** `cd web && npm test -- tests/features/python/PythonPage.test.tsx -t "left by the focus" --reporter=verbose` + общая
+- **Коммит:** `Test: leaving the file name field closes it`
+
+### DF2. `onBlur` у ввода имени; панель «Документация» — `LayoutPanel`; тест `dispose` подсказок
+- **Исполнитель:** sonnet
+- **Зависит от:** DF1
+- **Файлы:** `web/src/features/python/FileTabs.tsx`, `web/src/features/python/PythonPage.tsx`, `web/tests/features/python/PythonPage.test.tsx`, `web/tests/features/python/python-editor.test.ts`
+- **Сделать:**
+  1. Находка 1: `TextInput` пропускает `onBlur` в `<input>` (`BaseProps` → `React.HTMLAttributes`). В `FileTabs.tsx` — `onBlur`, который закрывает ввод без создания файла, как Escape (образец — `static/js/editor.js:358–362`). Если Enter уже применил имя, blur ничего не делает. Снять `.fails` с DF1.
+  2. Находка 2: убрать `DOCS_WIDTH` и `style` у `StackItem`; панель «Документация» — `LayoutPanel` (`width={360}`, `label`, `hasDivider`) в `start` вложенного `Layout`, по образцу панели урока в `web/src/features/ide/Ide.tsx`. Прочитать `npx @astryxdesign/cli@0.7.21 component LayoutPanel`. Тесты C10–C12 должны проходить без правок.
+  3. Находка 3: в тесте «dispose removes the hints» перед `dispose()` — `toHaveLength(1)` для `signature` и `hover`.
+- **Готово, когда:** общая проверка зелёная; `grep -n "style=" web/src/features/python/PythonPage.tsx` — только контейнер Monaco.
+- **Проверка:** общая
+- **Коммит:** `Close the file name on blur and give the Documentation panel a LayoutPanel`
+
+---
+
 ## Группа E. Объяснение ошибки и переход к строке
 
 Объём решён Максимом 2026-12-10: объяснение ошибки на языке ученика + переход к строке; протокол воркера и API не меняются. Группа расписана на `ab4d2e4`.
@@ -843,7 +873,7 @@ D1 → D2 → D3 по очереди (общие файлы). D4 — парал�
 
 Порядок: E1 и E5 — без зависимостей, с непересекающимися файлами, их можно делать параллельно друг с другом и с CF1. E2 → E3 → E4 — один файл тестов, строго по очереди и **после CF1** (CF1 правит тот же `PythonPage.test.tsx`). E6 — последним. Правила 1–12 действуют; новых ключей `ui-text.ts` нет.
 
-### E1. Обвязка: курсор и прокрутка к строке в поддельном Monaco
+### E1. Обвязка: курсор и прокрутка к строке в поддельном Monaco ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** —
 - **Файлы:** `web/tests/features/python/fake-monaco.ts`, `web/tests/features/python/fake-monaco.test.ts`
