@@ -212,4 +212,16 @@ describe("PythonPage", { timeout: 20_000 }, () => {
     expect(await screen.findByText("Такой файл уже есть.")).toBeTruthy();
     expect(screen.getAllByRole("tab", { name: "house.py" })).toHaveLength(1);
   });
+
+  it.fails("no more files than the rules allow", async () => {
+    const { runner } = setup({ rules: { ...FALLBACK_RULES, max_files: 1 } });
+    await pageLoaded();
+    await readyToRun(runner);
+    fireEvent.click(screen.getByRole("button", { name: "Новый файл" }));
+    const field = await screen.findByRole("textbox", { name: "Новый файл" });
+    fireEvent.change(field, { target: { value: "house" } });
+    fireEvent.keyDown(field, { key: "Enter" });
+    expect(await screen.findByText("В проекте может быть не больше 1 файлов.")).toBeTruthy();
+    expect(screen.queryByRole("tab", { name: "house.py" })).toBeNull();
+  });
 });
