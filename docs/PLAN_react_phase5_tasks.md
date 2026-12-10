@@ -446,7 +446,7 @@ A1, A2, A3 не зависят друг от друга, файлы не пер�
 - `confirmDeleteFile` с `house.py` — «Удалить файл «house.py»? Вернуть его не получится.»;
 - `docsTitle` — «Что умеет mc» / «O que o mc sabe fazer».
 
-### C1. Тест: новый файл открывается пустым, «Старт» запускает его
+### C1. Тест: новый файл открывается пустым, «Старт» запускает его ✅
 - **Исполнитель:** haiku
 - **Зависит от:** B2
 - **Файлы:** `web/tests/features/python/PythonPage.test.tsx`
@@ -469,7 +469,7 @@ A1, A2, A3 не зависят друг от друга, файлы не пер�
 - **Проверка:** правило 6 (`-t "a new file opens empty"`) + общая
 - **Коммит:** `Test: a new file of the Python IDE opens empty and runs`
 
-### C2. Тест: плохое имя файла
+### C2. Тест: плохое имя файла ✅
 - **Исполнитель:** haiku
 - **Зависит от:** C1
 - **Файлы:** `web/tests/features/python/PythonPage.test.tsx`
@@ -485,7 +485,7 @@ A1, A2, A3 не зависят друг от друга, файлы не пер�
 - **Проверка:** правило 6 (`-t "a bad file name"`) + общая
 - **Коммит:** `Test: a bad file name in the Python IDE`
 
-### C3. Тест: имя модуля Python
+### C3. Тест: имя модуля Python ✅
 - **Исполнитель:** haiku
 - **Зависит от:** C2
 - **Файлы:** `web/tests/features/python/PythonPage.test.tsx`
@@ -499,7 +499,7 @@ A1, A2, A3 не зависят друг от друга, файлы не пер�
 - **Проверка:** правило 6 (`-t "named like a Python module"`) + общая
 - **Коммит:** `Test: a file named like a Python module is refused`
 
-### C4. Тест: такой файл уже есть
+### C4. Тест: такой файл уже есть ✅
 - **Исполнитель:** haiku
 - **Зависит от:** C3
 - **Файлы:** `web/tests/features/python/PythonPage.test.tsx`
@@ -513,7 +513,7 @@ A1, A2, A3 не зависят друг от друга, файлы не пер�
 - **Проверка:** правило 6 (`-t "a file that exists"`) + общая
 - **Коммит:** `Test: a file that exists is not made twice`
 
-### C5. Тест: файлов не больше, чем разрешает сервер
+### C5. Тест: файлов не больше, чем разрешает сервер ✅
 - **Исполнитель:** haiku
 - **Зависит от:** C4
 - **Файлы:** `web/tests/features/python/PythonPage.test.tsx`
@@ -527,7 +527,7 @@ A1, A2, A3 не зависят друг от друга, файлы не пер�
 - **Проверка:** правило 6 (`-t "no more files than"`) + общая
 - **Коммит:** `Test: the Python IDE keeps to the server's limit of files`
 
-### C6. Тест: Escape отменяет новое имя
+### C6. Тест: Escape отменяет новое имя ✅
 - **Исполнитель:** haiku
 - **Зависит от:** C5
 - **Файлы:** `web/tests/features/python/PythonPage.test.tsx`
@@ -546,7 +546,7 @@ A1, A2, A3 не зависят друг от друга, файлы не пер�
 - **Проверка:** правило 6 (`-t "Escape leaves the name"`) + общая
 - **Коммит:** `Test: Escape cancels a new file name in the Python IDE`
 
-### C7. Тест: переименовать файл
+### C7. Тест: переименовать файл ✅
 - **Исполнитель:** haiku
 - **Зависит от:** C6
 - **Файлы:** `web/tests/features/python/PythonPage.test.tsx`
@@ -569,7 +569,7 @@ A1, A2, A3 не зависят друг от друга, файлы не пер�
 - **Проверка:** правило 6 (`-t "the open file is renamed"`) + общая
 - **Коммит:** `Test: renaming a file of the Python IDE`
 
-### C8. Тест: удалить файл после подтверждения
+### C8. Тест: удалить файл после подтверждения ✅
 - **Исполнитель:** haiku
 - **Зависит от:** C7
 - **Файлы:** `web/tests/features/python/PythonPage.test.tsx`
@@ -591,7 +591,7 @@ A1, A2, A3 не зависят друг от друга, файлы не пер�
 - **Проверка:** правило 6 (`-t "deleted only after"`) + общая
 - **Коммит:** `Test: deleting a file of the Python IDE asks first`
 
-### C9. Тест: `main.py` нельзя переименовать и удалить
+### C9. Тест: `main.py` нельзя переименовать и удалить ✅
 - **Исполнитель:** haiku
 - **Зависит от:** C8
 - **Файлы:** `web/tests/features/python/PythonPage.test.tsx`
@@ -607,7 +607,7 @@ A1, A2, A3 не зависят друг от друга, файлы не пер�
 - **Проверка:** правило 6 (`-t "main.py has no rename"`) + общая
 - **Коммит:** `Test: main.py of the Python IDE cannot be renamed or deleted`
 
-### C10. Тест: панель «Документация» открывается, показывает `mc` и помнит себя
+### C10. Тест: панель «Документация» открывается, показывает `mc` и помнит себя ✅
 - **Исполнитель:** haiku
 - **Зависит от:** C9
 - **Файлы:** `web/tests/features/python/PythonPage.test.tsx`
@@ -629,7 +629,7 @@ A1, A2, A3 не зависят друг от друга, файлы не пер�
 - **Проверка:** правило 6 (`-t "the Documentation panel shows"`) + общая
 - **Коммит:** `Test: the Documentation panel of the Python IDE`
 
-### C11. Тест: панель открыта после перезагрузки
+### C11. Тест: панель открыта после перезагрузки ✅
 - **Исполнитель:** haiku
 - **Зависит от:** C10
 - **Файлы:** `web/tests/features/python/PythonPage.test.tsx`
@@ -641,7 +641,7 @@ A1, A2, A3 не зависят друг от друга, файлы не пер�
 - **Проверка:** правило 6 (`-t "left open is open after a reload"`) + общая
 - **Коммит:** `Test: the Python IDE reopens the Documentation panel`
 
-### C12. Тест: документация на языке ученика после смены языка
+### C12. Тест: документация на языке ученика после смены языка ✅
 - **Исполнитель:** haiku
 - **Зависит от:** C11
 - **Файлы:** `web/tests/features/python/PythonPage.test.tsx`
@@ -661,7 +661,7 @@ A1, A2, A3 не зависят друг от друга, файлы не пер�
 - **Проверка:** правило 6 (`-t "switches to the language picked"`) + общая
 - **Коммит:** `Test: the Documentation panel follows the language`
 
-### C13. Тест: подсказки `mc` на языке ученика и после смены языка
+### C13. Тест: подсказки `mc` на языке ученика и после смены языка ✅
 - **Исполнитель:** haiku
 - **Зависит от:** C12
 - **Файлы:** `web/tests/features/python/PythonPage.test.tsx`
@@ -685,7 +685,7 @@ A1, A2, A3 не зависят друг от друга, файлы не пер�
 - **Проверка:** правило 6 (`-t "the hints of mc speak"`) + общая
 - **Коммит:** `Test: the Python IDE's hints follow the language`
 
-### C14. Тест: подчёркивание ошибки до запуска на языке ученика
+### C14. Тест: подчёркивание ошибки до запуска на языке ученика ✅
 - **Исполнитель:** haiku
 - **Зависит от:** C13
 - **Файлы:** `web/tests/features/python/PythonPage.test.tsx`
