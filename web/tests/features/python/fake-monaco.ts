@@ -3,7 +3,8 @@
 // (`loadMonaco`) and its tests hand it this fake instead.
 // What it can: enough for python-editor.ts and for the real registerHints and watchMistakes:
 // models (one per uri, edits fire listeners), an editor with a Ctrl+Enter command, themes,
-// markers, the completion / signature / hover providers and a way to ask for completions.
+// markers, the completion / signature / hover providers and a way to ask for completions,
+// the cursor and bringing a line to the middle.
 
 import type { LangClient } from "../../../src/core/ide/lang-client.ts";
 
@@ -49,6 +50,10 @@ export interface FakeEditor {
   options: Record<string, unknown>;
   getModel(): FakeModel | null;
   setModel(model: FakeModel | null): void;
+  getPosition(): Position | null;
+  setPosition(position: Position): void;
+  revealLineInCenter(lineNumber: number): void;
+  lastCentered(): number | null;
   onDidChangeModelContent(listener: () => void): { dispose(): void };
   onDidChangeModel(listener: (event: ModelChange) => void): { dispose(): void };
   addCommand(keybinding: number, handler: () => void): null;
@@ -191,6 +196,9 @@ export function fakeMonaco() {
       unsubscribe = model ? model.onDidChangeContent(() => contentListeners.fire()) : null;
     };
     watch();
+    const START: Position = { lineNumber: 1, column: 1 };
+    let position: Position | null = model ? { ...START } : null;
+    let centered: number | null = null;
     if (typeof options.theme === "string") {
       themes.set("current", options.theme);
     }
@@ -202,11 +210,20 @@ export function fakeMonaco() {
         const previous = model;
         model = next;
         watch();
+        position = next ? { ...START } : null;
         modelListeners.fire({
           oldModelUrl: previous ? { path: previous.uri.path } : null,
           newModelUrl: next ? { path: next.uri.path } : null,
         });
       },
+      getPosition: () => (position ? { ...position } : null),
+      setPosition(next) {
+        position = { ...next };
+      },
+      revealLineInCenter(lineNumber) {
+        centered = lineNumber;
+      },
+      lastCentered: () => centered,
       onDidChangeModelContent: (listener) => contentListeners.add(listener),
       onDidChangeModel: (listener) => modelListeners.add(listener),
       addCommand(keybinding, handler) {
@@ -285,6 +302,14 @@ export function fakeMonaco() {
     pressCtrlEnter(): void {
       const editor = editors.at(-1);
       commands.get(editor as FakeEditor)?.get(CTRL_CMD | ENTER)?.();
+    },
+    /** The cursor of the last editor. */
+    position(): Position | null {
+      return editors.at(-1)?.getPosition() ?? null;
+    },
+    /** The last line the last editor brought to the middle (revealLineInCenter), or null. */
+    centeredLine(): number | null {
+      return editors.at(-1)?.lastCentered() ?? null;
     },
     /** Defined themes by name; the key "current" holds the name from `setTheme` or `options.theme` of `editor.create`. */
     themes,

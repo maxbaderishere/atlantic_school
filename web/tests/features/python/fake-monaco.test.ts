@@ -118,6 +118,32 @@ it("a disposed editor is quiet: closing its model fires nothing", () => {
   expect(changed).not.toHaveBeenCalled();
 });
 
+it("the cursor starts on line 1 of the shown model; a line brought to the middle is remembered", () => {
+  const fake = fakeMonaco();
+  const { editor, Uri } = fake.asMonaco;
+  const a = editor.createModel("", "python", Uri.file("a.py"));
+  const b = editor.createModel("", "python", Uri.file("b.py"));
+  const shown = editor.create(document.createElement("main"), { model: a });
+
+  expect(fake.position()).toEqual({ lineNumber: 1, column: 1 });
+  expect(fake.centeredLine()).toBeNull();
+
+  shown.setPosition({ lineNumber: 3, column: 2 });
+  shown.revealLineInCenter(3);
+
+  expect(fake.position()).toEqual({ lineNumber: 3, column: 2 });
+  expect(fake.centeredLine()).toBe(3);
+
+  shown.setModel(b);
+
+  expect(fake.position()).toEqual({ lineNumber: 1, column: 1 });
+  expect(fake.centeredLine()).toBe(3);
+
+  shown.setModel(null);
+
+  expect(fake.position()).toBeNull();
+});
+
 it("the theme given to editor.create is the current one", () => {
   const fake = fakeMonaco();
 
