@@ -1,4 +1,4 @@
-// "Clear plot": asks first, then puts the student's plot in the Minecraft world back the way it was
+// "Clear plot" (an eraser icon; the words are its tooltip and accessible name): asks first, then puts the student's plot in the Minecraft world back the way it was
 // given out (POST /api/plot/reset). The answer comes once the plot is clear, in a few seconds.
 import { AlertDialog } from "@astryxdesign/core/AlertDialog";
 import { Button } from "@astryxdesign/core/Button";
@@ -55,6 +55,8 @@ export function ResetPlotButton({ onReset }: ResetPlotButtonProps): JSX.Element 
         label={text.clearPlot}
         variant="secondary"
         icon={<Icon icon={Eraser} />}
+        isIconOnly
+        tooltip={text.clearPlot}
         isLoading={isResetting}
         onClick={() => setAsking(true)}
       />
