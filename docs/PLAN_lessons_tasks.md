@@ -1017,7 +1017,7 @@ B1, B2, B3 не зависят друг от друга и от A, файлы н
 - **Проверка:** общая + две команды выше.
 - **Коммит:** `Add the first blocks lesson and open lessons on the blocks page`
 
-### G4. Инструкция `docs/writing-lessons.md`
+### G4. Инструкция `docs/writing-lessons.md` ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** G3
 - **Файлы:** `docs/writing-lessons.md`
