@@ -203,7 +203,7 @@ B1, B2, B3 не зависят друг от друга и от A, файлы н
 - **Проверка:** общая.
 - **Коммит:** `Let a project session create and open a project from given data`
 
-### B3. Вход сохраняет параметры адреса (`?lesson=`)
+### B3. Вход сохраняет параметры адреса (`?lesson=`) ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** —
 - **Файлы:** `web/src/features/auth/session.tsx`, `web/tests/features/auth/session.test.tsx`
