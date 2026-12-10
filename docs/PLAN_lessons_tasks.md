@@ -669,7 +669,7 @@ B1, B2, B3 не зависят друг от друга и от A, файлы н
 - **Проверка:** общая.
 - **Коммит:** `Test that a run started on theory does not check a task opened later`
 
-### DF2. Сценарий: повторный выбор открытого урока не пишет в историю
+### DF2. Сценарий: повторный выбор открытого урока не пишет в историю ✅
 - **Исполнитель:** haiku
 - **Зависит от:** DF1
 - **Файлы:** `web/tests/features/lessons/lesson-panel.test.tsx`
