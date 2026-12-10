@@ -874,7 +874,7 @@ B1, B2, B3 не зависят друг от друга и от A, файлы н
 - **Проверка:** общая.
 - **Коммит:** `Test the name of a lesson project when it is taken`
 
-### F8. Проект урока: создать, открыть, вернуть прежний
+### F8. Проект урока: создать, открыть, вернуть прежний ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** F1–F7, B1, B2
 - **Файлы:** `web/src/features/lessons/use-lesson-mode.ts`, `web/src/features/lessons/LessonPicker.tsx`, `web/src/features/lessons/LessonPanel.tsx`, `web/src/features/ide/Ide.tsx`, `web/tests/features/lessons/lesson-project.test.tsx`
