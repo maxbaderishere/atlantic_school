@@ -80,21 +80,23 @@ function readStored(raw: string | null): Stored {
 /** Progress in `localStorage` (or any storage) under `mcide:lessons:<userId>`. */
 export function createLocalProgressStore(
   userId: string,
-  storage: Pick<Storage, "getItem" | "setItem"> = globalThis.localStorage,
+  given?: Pick<Storage, "getItem" | "setItem">,
 ): LessonProgressStore {
   const key = `mcide:lessons:${userId}`;
+  // Taken lazily, inside try: a blocked localStorage throws from the getter itself.
+  const storage = () => given ?? globalThis.localStorage;
   const read = (): Stored => {
     try {
-      return readStored(storage.getItem(key));
+      return readStored(storage().getItem(key));
     } catch {
       return readStored(null);
     }
   };
   const write = (stored: Stored): void => {
     try {
-      storage.setItem(key, JSON.stringify(stored));
+      storage().setItem(key, JSON.stringify(stored));
     } catch {
-      // Storage is blocked: progress just stays in memory of the page.
+      // Storage is blocked: progress is not kept between page loads (the lesson mode hook holds it in memory).
     }
   };
   return {

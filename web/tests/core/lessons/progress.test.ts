@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, onTestFinished } from "vitest";
 
 import type { Lesson } from "../../../src/core/lessons/format.ts";
 import {
@@ -27,6 +27,25 @@ function lesson(): Lesson {
 }
 
 describe("createLocalProgressStore", () => {
+  it("behaves as empty when localStorage is blocked", () => {
+    const descriptor = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
+    Object.defineProperty(globalThis, "localStorage", {
+      configurable: true,
+      get() {
+        throw new DOMException("blocked", "SecurityError");
+      },
+    });
+    onTestFinished(() => {
+      if (descriptor) Object.defineProperty(globalThis, "localStorage", descriptor);
+      else delete (globalThis as { localStorage?: unknown }).localStorage;
+    });
+    const store = createLocalProgressStore("user-1");
+    expect(store.load("first")).toEqual(EMPTY_PROGRESS);
+    expect(() => store.save("first", { done: ["intro"], hints: {}, projectId: 1 })).not.toThrow();
+    expect(store.loadFreeProject("blocks")).toBeNull();
+    expect(store.projectIds()).toEqual([]);
+  });
+
   it("saves and reads the progress of a lesson", () => {
     const storage = memoryStorage();
     const store = createLocalProgressStore("user-1", storage);

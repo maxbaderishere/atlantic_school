@@ -2,7 +2,7 @@
 // back.
 
 import assert from "node:assert/strict";
-import { test } from "vitest";
+import { onTestFinished, test } from "vitest";
 
 import {
   DEFAULT_LOCALE,
@@ -50,4 +50,25 @@ test("the saved language is read back; anything else gives the default", () => {
 
 test("fillIn puts values into a text and keeps unknown keys", () => {
   assert.equal(fillIn("{a} and {b}", { a: 1 }), "1 and {b}");
+});
+
+/** Makes `globalThis.localStorage` throw, as a browser that blocks storage does. */
+function blockLocalStorage(): void {
+  const descriptor = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
+  Object.defineProperty(globalThis, "localStorage", {
+    configurable: true,
+    get() {
+      throw new DOMException("blocked", "SecurityError");
+    },
+  });
+  onTestFinished(() => {
+    if (descriptor) Object.defineProperty(globalThis, "localStorage", descriptor);
+    else delete (globalThis as { localStorage?: unknown }).localStorage;
+  });
+}
+
+test("a blocked localStorage gives the default language and keeps nothing", () => {
+  blockLocalStorage();
+  assert.equal(readLocale(), DEFAULT_LOCALE);
+  assert.doesNotThrow(() => saveLocale("pt-br"));
 });

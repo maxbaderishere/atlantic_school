@@ -73,7 +73,7 @@ export function createProjectSession({
   adapter,
   api,
   userId,
-  storage = globalThis.localStorage,
+  storage: givenStorage,
   onState = () => {},
   autosaveDelay = AUTOSAVE_DELAY_MS,
   // A browser's setTimeout cannot be called as a method of another object (Illegal invocation).
@@ -82,6 +82,8 @@ export function createProjectSession({
     clear: (handle) => clearTimeout(handle as ReturnType<typeof setTimeout>),
   },
 }: ProjectSessionOptions) {
+  // Taken lazily, inside try: a blocked localStorage throws from the getter itself.
+  const storage = () => givenStorage ?? globalThis.localStorage;
   const rememberKey = `mcide:project:${adapter.language}:${userId}`;
   let project: OpenProject | null = null;
   /** Revision of the open project the work was saved or opened at; sent with the next save. */
@@ -115,9 +117,9 @@ export function createProjectSession({
   const remember = () => {
     try {
       if (project) {
-        storage.setItem(rememberKey, String(project.id));
+        storage().setItem(rememberKey, String(project.id));
       } else {
-        storage.removeItem(rememberKey);
+        storage().removeItem(rememberKey);
       }
     } catch {
       // storage is off: the project is just not reopened after a reload
@@ -213,7 +215,7 @@ export function createProjectSession({
       });
       let id: number | null = null;
       try {
-        id = Number(storage.getItem(rememberKey)) || null;
+        id = Number(storage().getItem(rememberKey)) || null;
       } catch {
         // storage is off
       }

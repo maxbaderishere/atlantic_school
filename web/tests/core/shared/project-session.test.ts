@@ -584,3 +584,28 @@ test("a save that ends after dispose reports nothing", async () => {
 
   assert.equal(states.length, heard);
 });
+
+test("a blocked localStorage does not break the session", async () => {
+  const descriptor = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
+  Object.defineProperty(globalThis, "localStorage", {
+    configurable: true,
+    get() {
+      throw new DOMException("blocked", "SecurityError");
+    },
+  });
+  onTestFinished(() => {
+    if (descriptor) Object.defineProperty(globalThis, "localStorage", descriptor);
+    else delete (globalThis as { localStorage?: unknown }).localStorage;
+  });
+  const editor = fakeEditor();
+  const session = createProjectSession({
+    adapter: editor.adapter,
+    api: fakeApi() as unknown as ProjectsApi,
+    userId: "7",
+    timer: manualTimer(),
+  });
+  await session.start();
+  editor.type("print(1)");
+  await session.saveAs("Дом");
+  assert.equal(session.state().project?.name, "Дом");
+});
