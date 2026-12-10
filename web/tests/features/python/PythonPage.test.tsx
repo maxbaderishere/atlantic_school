@@ -298,7 +298,7 @@ describe("PythonPage", { timeout: 20_000 }, () => {
     expect(screen.getByRole("button", { name: "Удалить файл" })).toBeTruthy();
   });
 
-  it.fails("the Documentation panel shows what mc offers and remembers it is open", async () => {
+  it("the Documentation panel shows what mc offers and remembers it is open", async () => {
     setup();
     await pageLoaded();
     fireEvent.click(screen.getByRole("button", { name: "Документация" }));
@@ -313,13 +313,13 @@ describe("PythonPage", { timeout: 20_000 }, () => {
     expect(localStorage.getItem("mcide.docsOpen")).toBe("0");
   });
 
-  it.fails("the Documentation panel left open is open after a reload", async () => {
+  it("the Documentation panel left open is open after a reload", async () => {
     setup({ storage: { "mcide.docsOpen": "1" } });
     await pageLoaded();
     expect(await screen.findByRole("heading", { name: "Что умеет mc" })).toBeTruthy();
   });
 
-  it.fails("the Documentation panel switches to the language picked", async () => {
+  it("the Documentation panel switches to the language picked", async () => {
     setup({ storage: { "mcide.docsOpen": "1" } });
     await pageLoaded();
     fireEvent.click(await screen.findByText("mc.utils"));

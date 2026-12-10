@@ -1,5 +1,5 @@
 // The file tabs of the Python IDE. Was renderTabs, fileTab, commitName and nameField of static/js/editor.js.
-import { PencilIcon, PlusIcon, TrashIcon } from "@heroicons/react/24/outline";
+import { BookOpenIcon, PencilIcon, PlusIcon, TrashIcon } from "@heroicons/react/24/outline";
 import { HStack } from "@astryxdesign/core/Layout";
 import { Icon } from "@astryxdesign/core/Icon";
 import { IconButton } from "@astryxdesign/core/IconButton";
@@ -17,7 +17,13 @@ import type { PythonEditor } from "./python-editor.ts";
 /** The name being typed: for a new file, or a new name of the open file. */
 type Naming = { kind: "new" } | { kind: "rename"; name: string } | null;
 
-export function FileTabs({ editor }: { editor: PythonEditor }): JSX.Element {
+export interface FileTabsProps {
+  editor: PythonEditor;
+  isDocsOpen: boolean;
+  onToggleDocs: () => void;
+}
+
+export function FileTabs({ editor, isDocsOpen, onToggleDocs }: FileTabsProps): JSX.Element {
   const { text } = useLocale();
   // Stable between renders, so React does not subscribe again on every redraw.
   const subscribe = useCallback((listener: () => void) => editor.subscribe(listener), [editor]);
@@ -74,6 +80,14 @@ export function FileTabs({ editor }: { editor: PythonEditor }): JSX.Element {
 
   return (
     <HStack>
+      <IconButton
+        label={text.docs}
+        icon={<Icon icon={BookOpenIcon} />}
+        variant={isDocsOpen ? "secondary" : "ghost"}
+        size="sm"
+        aria-expanded={isDocsOpen}
+        onClick={onToggleDocs}
+      />
       <TabList
         role="tablist"
         size="sm"
