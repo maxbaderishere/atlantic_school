@@ -237,4 +237,24 @@ describe("PythonPage", { timeout: 20_000 }, () => {
     expect(screen.getByRole("button", { name: "Новый файл" })).toBeTruthy();
     expect(monaco.liveModels()).toEqual(["main.py"]);
   });
+
+  it.fails("the open file is renamed and keeps its text", async () => {
+    const { runner, monaco } = setup({
+      projects: [{ id: 1, name: "Дом", files: { "main.py": "import house", "house.py": "x = 1" } }],
+      remembered: 1,
+    });
+    await screen.findByRole("tab", { name: "house.py" });
+    await readyToRun(runner);
+    fireEvent.click(fileTab("house.py"));
+    fireEvent.click(screen.getByRole("button", { name: "Переименовать файл" }));
+    const field = await screen.findByRole("textbox", { name: "Переименовать файл" });
+    expect(field).toHaveValue("house.py");
+    fireEvent.change(field, { target: { value: "tower" } });
+    fireEvent.keyDown(field, { key: "Enter" });
+    expect(await screen.findByRole("tab", { name: "tower.py" })).toBeTruthy();
+    expect(screen.queryByRole("tab", { name: "house.py" })).toBeNull();
+    expect(openTab()).toBe("tower.py");
+    expect(monaco.model("tower.py")!.getValue()).toBe("x = 1");
+    expect(monaco.model("house.py")).toBeUndefined();
+  });
 });
