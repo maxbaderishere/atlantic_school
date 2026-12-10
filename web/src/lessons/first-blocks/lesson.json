@@ -1,0 +1,27 @@
+{
+  "format": "lesson",
+  "version": 1,
+  "id": "first-blocks",
+  "order": 1,
+  "language": "blocks",
+  "title": { "ru": "Первые блоки", "pt-br": "Primeiros blocos" },
+  "summary": {
+    "ru": "Собери первую программу из блоков.",
+    "pt-br": "Monte seu primeiro programa com blocos."
+  },
+  "steps": [
+    { "id": "intro", "kind": "theory", "title": { "ru": "Что такое блок", "pt-br": "O que é um bloco" } },
+    {
+      "id": "hello",
+      "kind": "task",
+      "title": { "ru": "Напиши «Привет!»", "pt-br": "Escreva «Olá!»" },
+      "check": { "type": "run-ok" }
+    },
+    {
+      "id": "place",
+      "kind": "task",
+      "title": { "ru": "Поставь блок", "pt-br": "Coloque um bloco" },
+      "check": { "type": "run-ok" }
+    }
+  ]
+}

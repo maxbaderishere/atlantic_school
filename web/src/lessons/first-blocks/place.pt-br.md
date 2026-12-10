@@ -1,0 +1,15 @@
+Agora coloque um bloco no mundo do Minecraft.
+
+Pegue o bloco «colocar» e encaixe embaixo do bloco «quando clicar em «Executar»». Escolha qualquer material, por exemplo pedra.
+
+![Bloco colocado](images/place.svg)
+
+Aperte «Executar» — a tarefa será verificada sozinha.
+
+:::hint
+Procure o bloco «colocar» na seção do mundo.
+:::
+
+:::hint
+Pode deixar os números como estão. É só encaixar o bloco embaixo de «Executar» e apertar «Executar».
+:::

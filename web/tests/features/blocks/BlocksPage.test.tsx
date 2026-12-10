@@ -194,7 +194,7 @@ describe("BlocksPage", { timeout: 20_000 }, () => {
     expect(Blockly.Workspace.getById(workspaceId)).toBeNull();
   });
 
-  it.fails("a lesson in the address opens next to the blocks", async () => {
+  it("a lesson in the address opens next to the blocks", async () => {
     setup({ path: "/blocks?lesson=first-blocks" });
     const panel = await screen.findByRole("complementary", { name: "Урок" }, { timeout: 15_000 });
     expect(within(panel).getByText("Первые блоки")).toBeTruthy();

@@ -7,6 +7,7 @@ import type { ProjectsApi } from "../../core/shared/projects-api.ts";
 import { useLocale } from "../../shared/i18n.tsx";
 import { Ide } from "../ide/Ide.tsx";
 import type { RunnerLike } from "../ide/run-session.ts";
+import { lessonsOf } from "../lessons/catalog.ts";
 import { createBlocksEditor } from "./blocks-editor.ts";
 
 export interface BlocksPageProps {
@@ -24,7 +25,13 @@ export function BlocksPage({ runner, createApi }: BlocksPageProps): JSX.Element 
     editor.setLocale(locale);
   }, [editor, locale]);
   return (
-    <Ide page={editor} titleKey="titleBlocks" runner={runner} createApi={createApi}>
+    <Ide
+      page={editor}
+      titleKey="titleBlocks"
+      runner={runner}
+      createApi={createApi}
+      lessons={lessonsOf("blocks")}
+    >
       {/* Blockly needs a DOM element to fill; Astryx has no such component. */}
       <main ref={(element) => editor.setContainer(element)} style={{ height: "100%" }} />
     </Ide>
