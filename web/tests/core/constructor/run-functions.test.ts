@@ -17,6 +17,7 @@ import {
   runWorkspace,
   say,
   said,
+  setVariable,
   variable,
   whenRun,
   workspaceOf,
@@ -70,5 +71,27 @@ describe.skipIf(SKIP)("functions", { timeout: 30_000 }, () => {
 
     assert.equal(result.error, null);
     assert.deepEqual(said(result), ["8", "4"]);
+  });
+
+  test.fails("a function changes a variable of the whole program", () => {
+    const addOne = defineFunction(
+      "добавить",
+      [],
+      [{ type: "math_change", fields: { VAR: { name: "счёт" } }, inputs: { DELTA: shadowNumber(1) } }],
+    );
+    const result = runWorkspace(
+      workspaceOf(
+        addOne,
+        whenRun([
+          setVariable("счёт", shadowNumber(0)),
+          callFunction("добавить"),
+          callFunction("добавить"),
+          say(variable("счёт")),
+        ]),
+      ),
+    );
+
+    assert.equal(result.error, null);
+    assert.deepEqual(said(result), ["2"]);
   });
 });
