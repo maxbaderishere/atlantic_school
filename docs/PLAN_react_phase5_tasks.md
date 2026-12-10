@@ -832,9 +832,9 @@ D1 → D2 → D3 по очереди (общие файлы). D4 — парал�
 
 ## Исправления после аудита D
 
-Отчёт — `docs/audits/react-phase5-D.md`. Находка 4 не исправляется; находка 5 (порядок ответов проверки у `lang-client`) не подтверждена — проверить в F1 сменой языка с ошибкой в коде, при сбое завести задание.
+Отчёт — `docs/audits/react-phase5-D.md`. DF1–DF2 перепроверяются в аудите группы E. Находка 4 не исправляется; находка 5 (порядок ответов проверки у `lang-client`) не подтверждена — проверить в F1 сменой языка с ошибкой в коде, при сбое завести задание.
 
-### DF1. Тест: уход фокуса закрывает ввод имени
+### DF1. Тест: уход фокуса закрывает ввод имени ✅
 - **Исполнитель:** haiku
 - **Зависит от:** CF1
 - **Файлы:** `web/tests/features/python/PythonPage.test.tsx`
@@ -846,7 +846,7 @@ D1 → D2 → D3 по очереди (общие файлы). D4 — парал�
 - **Проверка:** `cd web && npm test -- tests/features/python/PythonPage.test.tsx -t "left by the focus" --reporter=verbose` + общая
 - **Коммит:** `Test: leaving the file name field closes it`
 
-### DF2. `onBlur` у ввода имени; панель «Документация» — `LayoutPanel`; тест `dispose` подсказок
+### DF2. `onBlur` у ввода имени; панель «Документация» — `LayoutPanel`; тест `dispose` подсказок ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** DF1
 - **Файлы:** `web/src/features/python/FileTabs.tsx`, `web/src/features/python/PythonPage.tsx`, `web/tests/features/python/PythonPage.test.tsx`, `web/tests/features/python/python-editor.test.ts`
