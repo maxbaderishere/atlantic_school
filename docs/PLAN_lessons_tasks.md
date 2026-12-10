@@ -284,7 +284,7 @@ B1, B2, B3 не зависят друг от друга и от A, файлы н
 - **Проверка:** общая.
 - **Коммит:** `Read lesson progress keys without touching the prototype`
 
-### ABF5. Картинки урока только в виде `![alt](images/…)`
+### ABF5. Картинки урока только в виде `![alt](images/…)` ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** —
 - **Файлы:** `web/src/core/lessons/markdown.ts`, `web/src/core/lessons/format.ts`, `web/tests/core/lessons/markdown.test.ts`, `web/tests/core/lessons/format.test.ts`
