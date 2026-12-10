@@ -1,4 +1,5 @@
 // The content of the panel on the right while a lesson is open: the list of its steps, or one step.
+import { Banner } from "@astryxdesign/core/Banner";
 import { Heading } from "@astryxdesign/core/Heading";
 import { HStack } from "@astryxdesign/core/HStack";
 import { Icon } from "@astryxdesign/core/Icon";
@@ -27,6 +28,8 @@ export interface LessonPanelProps {
   onShowHint: (stepId: string) => void;
   taskStatus: (stepId: string) => TaskStatus | undefined;
   onMarkDone: (stepId: string) => void;
+  /** Why the project of the lesson did not open. */
+  projectError?: string | null;
   isCollapsed: boolean;
   onCollapsedChange: (isCollapsed: boolean) => void;
 }
@@ -40,6 +43,7 @@ export function LessonPanel({
   onShowHint,
   taskStatus,
   onMarkDone,
+  projectError = null,
   isCollapsed,
   onCollapsedChange,
 }: LessonPanelProps): JSX.Element {
@@ -79,6 +83,7 @@ export function LessonPanel({
         />
       </HStack>
       {bar}
+      {projectError === null ? null : <Banner status="error" title={projectError} />}
       {isComplete ? <Text>{text.lessonComplete}</Text> : null}
       {step ? (
         <LessonStep

@@ -12,6 +12,7 @@ import type { JSX } from "react";
 import type { Lesson } from "../../core/lessons/format.ts";
 import { lessonProgress } from "../../core/lessons/progress.ts";
 import type { LessonProgress } from "../../core/lessons/progress.ts";
+import type { ProjectSession } from "../../core/shared/project-session.ts";
 import { fillIn } from "../../core/shared/ui-text.ts";
 import { useLocale } from "../../shared/i18n.tsx";
 
@@ -23,6 +24,8 @@ export interface LessonPickerProps {
   onChoose: (id: string | null) => void;
   /** Progress of a lesson; read when the dialog is shown. */
   progressOf: (lessonId: string) => LessonProgress;
+  /** The project session: unsaved work is not lost when a lesson opens. */
+  projects?: ProjectSession | null;
 }
 
 export function LessonPicker({
@@ -30,11 +33,22 @@ export function LessonPicker({
   openLessonId,
   onChoose,
   progressOf,
+  projects = null,
 }: LessonPickerProps): JSX.Element {
   const { locale, text } = useLocale();
   const [open, setOpen] = useState(false);
 
   const choose = (id: string | null): void => {
+    // A lesson opens its own project: work without a project would be lost, so ask first.
+    if (
+      id !== null &&
+      id !== openLessonId &&
+      projects !== null &&
+      projects.state().project === null &&
+      projects.hasUnsavedWork() &&
+      !window.confirm(text.confirmDiscard)
+    )
+      return;
     onChoose(id);
     setOpen(false);
   };

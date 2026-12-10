@@ -80,6 +80,8 @@ export function Ide({
     lastRun: ide.run.lastRun,
     running: ide.run.running,
     checks: taskChecks ?? DEFAULT_CHECKS,
+    projects: ide.projects,
+    projectsReady: ide.projectsReady,
   });
   const [isPanelCollapsed, setIsPanelCollapsed] = useState(false);
   // Only the lesson panel has a button to expand it again, so only it collapses.
@@ -119,6 +121,7 @@ export function Ide({
         onShowHint={lessonMode.showHint}
         taskStatus={lessonMode.taskStatus}
         onMarkDone={lessonMode.markDone}
+        projectError={lessonMode.projectError}
         isCollapsed={asidePanel.isCollapsed}
         onCollapsedChange={setIsPanelCollapsed}
       />
@@ -151,6 +154,7 @@ export function Ide({
                   openLessonId={lessonMode.lesson?.id ?? null}
                   onChoose={lessonMode.chooseLesson}
                   progressOf={lessonMode.progressOf}
+                  projects={ide.projects}
                 />
               ) : undefined
             }

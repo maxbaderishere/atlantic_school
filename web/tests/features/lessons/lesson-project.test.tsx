@@ -5,7 +5,7 @@ import { describe, expect, it, onTestFinished, vi } from "vitest";
 import { openPicker, setupLessons, toolbar } from "./lesson-setup.tsx";
 
 describe("lesson project", () => {
-  it.fails("the first visit of a lesson makes its project with the starter program", async () => {
+  it("the first visit of a lesson makes its project with the starter program", async () => {
     const { api, editor } = setupLessons({ path: "/ide?lesson=loops" });
     const bar = await toolbar();
     await within(bar).findByRole("button", { name: /Циклы/ });
@@ -13,7 +13,7 @@ describe("lesson project", () => {
     expect(api.calls.filter(([kind]) => kind === "create")).toEqual([["create", "Циклы"]]);
   });
 
-  it.fails("a lesson without a starter program starts its project like a new one", async () => {
+  it("a lesson without a starter program starts its project like a new one", async () => {
     const { api, editor } = setupLessons({ path: "/ide?lesson=first-steps" });
     const bar = await toolbar();
     await within(bar).findByRole("button", { name: /Первые шаги/ });
@@ -21,7 +21,7 @@ describe("lesson project", () => {
     expect(api.calls.filter(([kind]) => kind === "create")).toEqual([["create", "Первые шаги"]]);
   });
 
-  it.fails("the next visit of a lesson opens the same project", async () => {
+  it("the next visit of a lesson opens the same project", async () => {
     const { api, editor } = setupLessons({ path: "/ide?lesson=loops" });
     const bar = await toolbar();
     await within(bar).findByRole("button", { name: /Циклы/ });
@@ -38,7 +38,7 @@ describe("lesson project", () => {
     expect(editor.text).toBe("# loops");
   });
 
-  it.fails("leaving the lesson brings back the project open before it", async () => {
+  it("leaving the lesson brings back the project open before it", async () => {
     const { editor, router } = setupLessons({
       projects: [{ id: 101, name: "Дом", text: "house" }],
       remembered: 101,
@@ -58,7 +58,7 @@ describe("lesson project", () => {
     expect(router.state.location.search).toBe("");
   });
 
-  it.fails("a deleted lesson project is made again", async () => {
+  it("a deleted lesson project is made again", async () => {
     const { api, editor } = setupLessons({ path: "/ide?lesson=loops" });
     const bar = await toolbar();
     await within(bar).findByRole("button", { name: /Циклы/ });
@@ -78,7 +78,7 @@ describe("lesson project", () => {
     expect(editor.text).toBe("# loops");
   });
 
-  it.fails("unsaved work asks before a lesson opens", async () => {
+  it("unsaved work asks before a lesson opens", async () => {
     const { api, editor, router } = setupLessons();
     await within(await toolbar()).findByRole("button", { name: /Без названия/ });
     act(() => editor.type("my work"));
@@ -97,7 +97,7 @@ describe("lesson project", () => {
     expect(router.state.location.search).toBe("");
   });
 
-  it.fails("a taken project name gets a number", async () => {
+  it("a taken project name gets a number", async () => {
     const { api } = setupLessons({
       path: "/ide?lesson=loops",
       projects: [{ id: 101, name: "Циклы", text: "mine" }],

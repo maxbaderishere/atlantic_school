@@ -6,8 +6,12 @@ import { useSearchParams } from "react-router";
 import { DEFAULT_CHECKS } from "../../core/lessons/check.ts";
 import type { TaskChecks } from "../../core/lessons/check.ts";
 import type { Lesson } from "../../core/lessons/format.ts";
-import { createLocalProgressStore, EMPTY_PROGRESS } from "../../core/lessons/progress.ts";
+import { createLocalProgressStore, EMPTY_PROGRESS, lessonProjectName } from "../../core/lessons/progress.ts";
 import type { LessonProgress } from "../../core/lessons/progress.ts";
+import type { ProjectSession } from "../../core/shared/project-session.ts";
+import { fillIn } from "../../core/shared/ui-text.ts";
+import { describeProjectError } from "../../components/project-errors.ts";
+import { useLocale } from "../../shared/i18n.tsx";
 import type { FinishedRun } from "../ide/run-session.ts";
 
 /** The check of a task that is not done: running, or the last result was a failure. */
@@ -30,6 +34,8 @@ export interface LessonMode {
   markDone: (stepId: string) => void;
   /** Progress of any lesson of the user, read from the same storage (for the list of lessons). */
   progressOf: (lessonId: string) => LessonProgress;
+  /** Why the project of the open lesson did not open; null when it did. */
+  projectError: string | null;
 }
 
 export function useLessonMode({
@@ -38,6 +44,8 @@ export function useLessonMode({
   lastRun = null,
   running = false,
   checks = DEFAULT_CHECKS,
+  projects = null,
+  projectsReady = false,
 }: {
   lessons?: readonly Lesson[];
   userId: string;
@@ -46,7 +54,11 @@ export function useLessonMode({
   /** A run is in progress: the task open when it starts is the one its end checks. */
   running?: boolean;
   checks?: TaskChecks;
+  /** The project session of the page: each lesson has a project of its own in it. */
+  projects?: ProjectSession | null;
+  projectsReady?: boolean;
 }): LessonMode {
+  const { locale, text } = useLocale();
   const [params, setParams] = useSearchParams();
   const id = params.get("lesson");
   const lesson = (id !== null && lessons?.find((candidate) => candidate.id === id)) || null;
@@ -156,9 +168,83 @@ export function useLessonMode({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [runCount, runOutcome]);
 
+  // The project of a lesson: entered when the lesson changes, not on every change of the project.
+  const [projectError, setProjectError] = useState<{ lessonId: string; message: string } | null>(null);
+  const entered = useRef<string | null | undefined>(undefined);
+  const queue = useRef<Promise<void>>(Promise.resolve());
+  const localized = useRef({ locale, text });
+  useEffect(() => {
+    localized.current = { locale, text };
+  });
+  const language = lessons?.[0]?.language;
+  useEffect(() => {
+    if (projects === null || !projectsReady || language === undefined) return;
+    if (entered.current === lessonId) return;
+    const previous = entered.current;
+    entered.current = lessonId;
+    const { lesson: current, store: owned } = latest.current;
+    const run = async (): Promise<void> => {
+      if (current === null) {
+        if (previous === undefined) return;
+        const free = owned.loadFreeProject(language);
+        if (free !== null && free.projectId !== null) {
+          try {
+            await projects.open(free.projectId);
+          } catch {
+            await projects.newProject();
+          }
+        } else {
+          await projects.newProject();
+        }
+        owned.saveFreeProject(language, null);
+        return;
+      }
+      if (owned.loadFreeProject(language) === null) {
+        const open = projects.state().project?.id ?? null;
+        owned.saveFreeProject(language, {
+          projectId: open !== null && owned.projectIds().includes(open) ? null : open,
+        });
+      }
+      const known = heldRef.current.userId === userId ? heldRef.current.byLesson[current.id] : undefined;
+      const wanted = (known ?? owned.load(current.id)).projectId;
+      if (wanted !== null && projects.state().project?.id === wanted) return;
+      const create = async (): Promise<void> => {
+        const taken = (await projects.list()).map((project) => project.name);
+        const name = lessonProjectName(current.title[localized.current.locale], taken);
+        await projects.createFrom(name, current.starter);
+        const made = projects.state().project?.id ?? null;
+        saveProgress(current.id, (progressNow) => ({ ...progressNow, projectId: made }));
+      };
+      if (wanted === null) {
+        await create();
+        return;
+      }
+      try {
+        await projects.open(wanted);
+      } catch (err) {
+        if ((err as { status?: unknown } | null)?.status === 404) await create();
+        else throw err;
+      }
+    };
+    queue.current = queue.current
+      .then(run)
+      .then(() => setProjectError(null))
+      .catch((err: unknown) => {
+        if (current === null) return;
+        const { text: now } = localized.current;
+        setProjectError({
+          lessonId: current.id,
+          message: fillIn(now.lessonProjectFailed, { error: describeProjectError(err, now) }),
+        });
+      });
+    // saveProgress only reads refs and stable setters; the lesson and project session trigger.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lessonId, projects, projectsReady, language]);
+
   return {
     lesson,
     progress,
+    projectError: projectError !== null && projectError.lessonId === lessonId ? projectError.message : null,
     showHint: (hintStepId) => {
       if (lesson === null) return;
       const step = lesson.steps.find((candidate) => candidate.id === hintStepId);
