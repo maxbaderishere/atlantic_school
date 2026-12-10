@@ -355,7 +355,7 @@ B1, B2, B3 не зависят друг от друга и от A, файлы н
 
 Сценарии — в `web/tests/features/lessons/lesson-panel.test.tsx`, `describe("lesson panel", …)`, строка шапки: `the lesson panel, its steps and choosing a lesson`. C1 создаёт файл (правило 8), C2–C8 дописывают. Все сценарии — `haiku`, по очереди (один файл).
 
-### C1. Урок из адреса открывает панель со списком шагов
+### C1. Урок из адреса открывает панель со списком шагов ✅
 - **Исполнитель:** haiku
 - **Зависит от:** B4
 - **Файлы:** `web/tests/features/lessons/lesson-panel.test.tsx`
