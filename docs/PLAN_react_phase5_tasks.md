@@ -268,7 +268,7 @@ A1, A2, A3 не зависят друг от друга, файлы не пер�
 
 ## Группа B. Редактор и страница
 
-### B1. `python-editor`: редактор Python без React (перенос `editor.js` и `main.js`)
+### B1. `python-editor`: редактор Python без React (перенос `editor.js` и `main.js`) ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** A2, A3
 - **Файлы:** `web/src/features/python/python-editor.ts` (новый), `web/tests/features/python/python-editor.test.ts` (новый)
