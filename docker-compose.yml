@@ -87,6 +87,19 @@ services:
         condition: service_healthy
     restart: unless-stopped
 
+  # The React front end (web/), built and restarted apart from the API: web/Dockerfile.
+  # The site's entry point: serves the build under /next/ and passes everything else to api
+  # (web/Caddyfile); caddy and ngrok forward here
+  web:
+    build: ./web
+    container_name: web
+    ports:
+      # localhost only: from outside the site is reached over HTTPS through caddy or ngrok
+      - "127.0.0.1:8080:80"
+    depends_on:
+      - api
+    restart: unless-stopped
+
   db:
     image: postgres:17-alpine
     container_name: db
@@ -138,7 +151,7 @@ services:
       - caddy_data:/data
       - caddy_config:/config
     depends_on:
-      - api
+      - web
     restart: unless-stopped
 
   # Public address for the Minecraft server without a white IP: docker compose --profile tunnel up -d.
@@ -159,11 +172,11 @@ services:
     image: ngrok/ngrok:3
     container_name: ngrok
     profiles: ["ngrok"]
-    command: ["http", "api:8000", "--url=${NGROK_DOMAIN:-}"]
+    command: ["http", "web:80", "--url=${NGROK_DOMAIN:-}"]
     environment:
       NGROK_AUTHTOKEN: ${NGROK_AUTHTOKEN:-}
     depends_on:
-      - api
+      - web
     restart: unless-stopped
 
 volumes:

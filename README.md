@@ -42,7 +42,7 @@ IDE: Pyodide-воркер ──sync XHR + Bearer JWT──▶ POST /api/execute
 | Плагины | Java 21, Paper API 1.21.4, Gradle, JUnit 5 + MockBukkit |
 | IDE | ES-модули без сборки (`static/`), Pyodide, Monaco, Blockly 13 |
 | Новый фронт | `web/`: Vite + React 19 + TypeScript, Vitest; переезд по [docs/PLAN_react_migration.md](docs/PLAN_react_migration.md) |
-| Сервер | Docker Compose: Paper (`itzg/minecraft-server`, LuckPerms, FastAsyncWorldEdit), api, redis, db, caddy (HTTPS) |
+| Сервер | Docker Compose: Paper (`itzg/minecraft-server`, LuckPerms, FastAsyncWorldEdit), api, web (React-фронт и вход сайта), redis, db, caddy (HTTPS) |
 
 ## Быстрый старт
 
@@ -58,11 +58,14 @@ IDE: Pyodide-воркер ──sync XHR + Bearer JWT──▶ POST /api/execute
    cd plugin && ./gradlew build
    ```
 
-3. **Запуск.** Сервер Minecraft, API, Redis и PostgreSQL; `api` сам применяет миграции:
+3. **Запуск.** Сервер Minecraft, API, фронт, Redis и PostgreSQL; `api` сам применяет миграции:
 
    ```sh
    docker compose up -d
    ```
+
+   Фронт (`web`) и бэкенд (`api`) — разные образы: `docker compose up -d --build web` пересобирает только
+   фронт, `--build api` — только бэкенд.
 
 4. **Пользователь.** Пароль команда спросит дважды:
 
@@ -73,7 +76,7 @@ IDE: Pyodide-воркер ──sync XHR + Bearer JWT──▶ POST /api/execute
 
    Ученик может и сам зарегистрироваться на `/login#register`.
 
-5. Открыть <http://localhost:8000/>, войти и выбрать Python или блоки. В Minecraft зайти
+5. Открыть <http://localhost:8080/> (сервис `web`: новый фронт по `/next/`, остальное — из `api`), войти и выбрать Python или блоки. В Minecraft зайти
    на `localhost:25565` под тем же ником.
 
 Swagger — <http://localhost:8000/docs> (Authorize → логин и пароль); JSON-примеры всех команд —

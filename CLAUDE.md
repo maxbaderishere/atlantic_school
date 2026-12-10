@@ -11,10 +11,11 @@
 - **Бэкенд:** Python 3.14, FastAPI, Pydantic v2 + pydantic-settings, PyJWT, redis-py (asyncio), `websockets`; зависимости через `uv`.
 - **Плагин McIde:** Java 21, Paper API 1.21.4, Java-WebSocket (перепакован через shadow), Gradle; тесты на JUnit 5 + MockBukkit 4.45.x (последняя линия на paper-api 1.21.4, не обновлять выше без обновления сервера).
 - **IDE:** без сборки, ES-модули в `static/js/`; Pyodide, Monaco и Blockly 13 с jsDelivr. Тесты фронтенда — `node --test` (Node 22+), Blockly из npm той же версии (`package.json` ↔ `BLOCKLY_VERSION` в `static/js/config.js`).
-- **Новый фронт** (`web/`, переезд по `docs/PLAN_react_migration.md`): Vite 8 + React 19 + TypeScript 5.9 strict, react-router 8, Vitest 5 + Testing Library, ESLint + Prettier. Типы API — `openapi-typescript` из `web/src/api/openapi.json`. Сборку `web/dist` FastAPI отдаёт по `/next/*` (`app/modules/pages/web_router.py`), пока старые страницы не заменены. Интерфейс — Astryx (`@astryxdesign/core`) с темой `school` на основе `neutral`, шрифт Inter Variable из npm.
+- **Новый фронт** (`web/`, переезд по `docs/PLAN_react_migration.md`): Vite 8 + React 19 + TypeScript 5.9 strict, react-router 8, Vitest 5 + Testing Library, ESLint + Prettier. Типы API — `openapi-typescript` из `web/src/api/openapi.json`. Сборку `web/dist` по `/next/*` в Docker отдаёт сервис `web`, без Docker — FastAPI (`app/modules/pages/web_router.py`), пока старые страницы не заменены. Интерфейс — Astryx (`@astryxdesign/core`) с темой `school` на основе `neutral`, шрифт Inter Variable из npm.
 - **McConstructor** (`/blocks`): блочный язык на Blockly. Блоки → Python → тот же воркер и пакет `atlantic_school` (в коде ученика — `mc`), бэкенд о блоках не знает.
 - **Инфраструктура:** `docker-compose.yml`: `mc` (`itzg/minecraft-server`, Paper 1.21.4, offline-mode, LuckPerms, FastAsyncWorldEdit), `api`, `redis`, `db`;
-  `caddy` (профиль `proxy`, `Caddyfile`) — HTTPS на сервере, без него нет `SharedArrayBuffer`; развёртывание — `docs/deploy.md`.
+  `web` (`web/Dockerfile`, Caddy, `web/Caddyfile`) — вход сайта в Docker на :8080: сборка `web/` по `/next/*`, остальное в `api`; образы `api` и `web` собираются и перезапускаются отдельно;
+  `caddy` (профиль `proxy`, `Caddyfile`, → `web`) и `ngrok` (→ `web`) — HTTPS на сервере, без него нет `SharedArrayBuffer`; развёртывание — `docs/deploy.md`.
 
 ## Путь команды
 
@@ -108,7 +109,8 @@ cd web && npm install                       # новый фронт: npm run dev
                                             # npm test, npm run typecheck, npm run lint, npm run build, npm run gen (типы API)
 cd plugin && ./gradlew build                # сборка плагинов (McIde, Classroom) + тесты (JDK 21+); или в Docker, см. plugin/README.md
 
-docker compose up -d                        # mc + api + redis + db (api сам применяет миграции)
+docker compose up -d                        # mc + api + redis + db + web (api сам применяет миграции); сайт — http://localhost:8080/
+docker compose up -d --build web            # пересобрать только фронт (api не трогается); --build api — только бэкенд
 docker compose restart mc                   # подхватить новый jar плагина
 docker compose --profile proxy up -d --build # на сервере: + caddy с HTTPS (DOMAIN, COOKIE_SECURE=true в .env)
 

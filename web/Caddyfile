@@ -1,0 +1,45 @@
+# The site's entry point inside Docker (service web): the React build under /next/,
+# everything else (API, old pages, /static) goes on to api:8000. The HTTPS caddy (profile proxy)
+# and ngrok forward here. Mirrors app/modules/pages/web_router.py, which serves the build
+# when the API runs outside Docker.
+{
+	admin off
+	auto_https off
+	servers {
+		# X-Forwarded-For and -Proto from the HTTPS caddy and ngrok pass on to the API
+		trusted_proxies static private_ranges
+	}
+}
+
+:80 {
+	encode zstd gzip
+
+	redir /next /next/ 308
+
+	handle_path /next/* {
+		root * /srv
+		# Every response must be cross-origin isolated, or the Python worker has no SharedArrayBuffer:
+		# no Stop and no wait() (app/core/isolation.py does the same for the API's responses)
+		header {
+			Cross-Origin-Opener-Policy same-origin
+			Cross-Origin-Embedder-Policy require-corp
+		}
+		# Hashed build files never change; index.html and the rest are checked on every load (ETag)
+		@assets {
+			path /assets/*
+			file
+		}
+		@other not path /assets/*
+		header @assets Cache-Control "public, max-age=31536000, immutable"
+		header @other Cache-Control "no-cache"
+		# A missing asset is a 404; any other path is a page of the app, which its router draws
+		route @other {
+			try_files {path} /index.html
+		}
+		file_server
+	}
+
+	handle {
+		reverse_proxy api:8000
+	}
+}

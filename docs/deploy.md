@@ -8,11 +8,14 @@
 
 Сайт отдаётся по HTTPS: в первом случае его даёт Caddy, во втором — ngrok.
 HTTPS обязателен: `SharedArrayBuffer`, на котором держатся «Стоп» и `wait()`, браузер даёт только защищённой
-странице (исключение — `localhost`). Заголовки COOP/COEP ставит сам API (`app/core/isolation.py`),
-Caddy и ngrok их только пропускают.
+странице (исключение — `localhost`). Заголовки COOP/COEP ставят сервис `web` (`web/Caddyfile`, React-фронт по `/next/`) и API
+(`app/core/isolation.py`), Caddy и ngrok их только пропускают. Вход сайта внутри Docker — `web`: он отдаёт сборку
+фронта и передаёт остальное в `api`. Фронт и бэкенд — разные образы и пересобираются отдельно:
+`docker compose up -d --build web` или `--build api`.
 
 ```
-браузер ──https:443──▶ caddy ──http──▶ api:8000 ──▶ mc / redis / db (внутри Docker)
+браузер ──https:443──▶ caddy ──http──▶ web:80 ──/next/*──▶ сборка web/
+                                          └─остальное──▶ api:8000 ──▶ mc / redis / db (внутри Docker)
 Minecraft-клиент ──▶ playit.gg (профиль tunnel) ──▶ mc:25565  (мимо Caddy)
 ```
 
@@ -25,7 +28,7 @@ Minecraft-клиент ──▶ playit.gg (профиль tunnel) ──▶ mc:
 Туннели закрытого теста:
 
 ```
-браузер ──https──▶ ngrok (sequel-coherent-celtic.ngrok-free.dev) ──http──▶ api:8000
+браузер ──https──▶ ngrok (sequel-coherent-celtic.ngrok-free.dev) ──http──▶ web:80 ──▶ api:8000
 Minecraft-клиент ──▶ playit.gg (lr-signal.tun.ply.gg) ──▶ mc:25565
 ```
 
@@ -33,8 +36,8 @@ Minecraft-клиент ──▶ playit.gg (lr-signal.tun.ply.gg) ──▶ mc:2
 
 1. **DNS.** A-запись домена (и AAAA, если у хоста есть IPv6) указывает на хост.
 2. **Порты.** На хосте открыты 80 и 443 (TCP, 443 ещё и UDP для HTTP/3). Порт 80 нужен Let's Encrypt
-   для выдачи сертификата и для редиректа на https. Порт 8000 наружу не открывать: `api` опубликован
-   только на `127.0.0.1`.
+   для выдачи сертификата и для редиректа на https. Порты 8000 и 8080 наружу не открывать: `api` и `web`
+   опубликованы только на `127.0.0.1`.
 3. **`.env`** (из `.env.example`): секреты как обычно, плюс
    ```
    DOMAIN=school.example.com
@@ -43,13 +46,13 @@ Minecraft-клиент ──▶ playit.gg (lr-signal.tun.ply.gg) ──▶ mc:2
    ```
    Команда запуска ниже идёт с профилем `tunnel`, а без `PLAYIT_SECRET_KEY` compose не стартует.
    `COOKIE_SECURE=true` отправляет refresh-куку только по HTTPS. Для локальной работы по
-   `http://localhost:8000` оставить `false`, иначе вход не переживёт обновление страницы.
+   `http://localhost:8080` оставить `false`, иначе вход не переживёт обновление страницы.
 4. **Плагин.** Jar-ы собраны в `plugin/build/libs` (`plugin/README.md`).
 
 ## Запуск
 
 ```sh
-docker compose --profile proxy --profile tunnel up -d --build    # mc + api + redis + db + caddy + playit
+docker compose --profile proxy --profile tunnel up -d --build    # mc + api + web + redis + db + caddy + playit
 docker compose logs -f caddy                     # первый сертификат: строка "certificate obtained successfully"
 ```
 

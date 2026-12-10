@@ -1,5 +1,9 @@
 """The React front end (``web/``), built into ``web/dist``, served under ``/next/`` next to the old pages.
 
+This router serves it when the API runs outside Docker. In Docker the front end is a service of its own
+(``web/Dockerfile``, ``web/Caddyfile``) that serves the build the same way and sits in front of the API,
+so the API image has no ``web/dist`` and this router is never reached there.
+
 Phase 7 of ``docs/PLAN_react_migration.md`` moves it to ``/``. A file of the build is served as is;
 any other path is a page of the app, which its router draws, so it gets ``index.html``.
 Files under ``assets/`` have a hash in their names: they never change and are cached for good.
@@ -13,7 +17,7 @@ from fastapi.responses import FileResponse, RedirectResponse
 from app.core.config import PROJECT_ROOT
 
 WEB_DIST = PROJECT_ROOT / "web" / "dist"
-"""The build of ``web/`` (``npm run build``); in Docker, built in the image."""
+"""The build of ``web/`` (``npm run build``); outside Docker only."""
 
 WEB_PREFIX = "/next"
 

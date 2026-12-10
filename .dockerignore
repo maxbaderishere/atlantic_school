@@ -12,6 +12,5 @@ static/mc.zip
 # Front-end test dependencies
 node_modules
 
-# Built in the image's web stage
-web/node_modules
-web/dist
+# The React front end is a service of its own (web/Dockerfile)
+web
