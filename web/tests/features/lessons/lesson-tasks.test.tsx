@@ -53,4 +53,18 @@ describe("lesson tasks", () => {
     expect(await within(panel).findByText("Сделано")).toBeInTheDocument();
     expect(within(panel).queryByText("Ещё не сделано")).toBeNull();
   });
+
+  it.fails("a run with an error does not do the task", async () => {
+    const { runner } = setupLessons({ path: "/ide?lesson=first-steps" });
+    const panel = await lessonPanel();
+    await readyToRun(runner);
+    fireEvent.click(within(panel).getByText("Скажи привет"));
+    await within(panel).findByText("Ещё не сделано");
+    expect(within(panel).getByText("Нажми «Старт» — задание проверится само.")).toBeInTheDocument();
+
+    await runProgram(runner, "error");
+
+    expect(await within(panel).findByText("Пока не получилось: попробуй ещё раз")).toBeInTheDocument();
+    expect(within(panel).queryByText("Сделано")).toBeNull();
+  });
 });
