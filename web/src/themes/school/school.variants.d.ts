@@ -27,3 +27,9 @@ declare module '@astryxdesign/core/ProgressBar' {
     'disabled': true;
   }
 }
+
+declare module '@astryxdesign/core/Card' {
+  interface CardVariantMap {
+    'loading': true;
+  }
+}

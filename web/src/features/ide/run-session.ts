@@ -49,6 +49,8 @@ export function statusTooltip(status: PythonState, text: UiText): string {
 
 export interface RunSnapshot {
   python: PythonState;
+  /** The page's editor has loaded. */
+  editorReady: boolean;
   canRun: boolean;
   running: boolean;
   stopDisabled: boolean;
@@ -84,7 +86,7 @@ export function createRunSession(options: {
 
   const makeSnapshot = (): RunSnapshot => {
     const running = runner.isRunning();
-    return { python, canRun: canRun(), running, stopDisabled: !running || stopRequested };
+    return { python, editorReady, canRun: canRun(), running, stopDisabled: !running || stopRequested };
   };
   let snapshot = makeSnapshot();
 

@@ -586,6 +586,11 @@
     --color-text-secondary: light-dark(#474747, #b9b9b9);
   }
 
+  .astryx-card[data-variant="loading"] {
+    background-color: color-mix(in srgb, black 35%, transparent);
+    border-color: transparent;
+  }
+
   .astryx-section {
     --astryx-section-padding: var(--spacing-3);
   }

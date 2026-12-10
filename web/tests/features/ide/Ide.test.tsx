@@ -15,8 +15,6 @@ const REMEMBERED_KEY = "mcide:project:python:user-1";
 interface SetupOptions {
   /** Replaces fields of the default page: load, explainError… */
   page?: Partial<EditorPage>;
-  /** McConstructor's Python dot next to Start. */
-  hasPythonStatus?: boolean;
   /** Projects on the fake server before the page opens; each has one file main.py with this text. */
   projects?: { id: number; name: string; text: string }[];
   /** The project open on the last visit: the page reopens it. */
@@ -38,6 +36,7 @@ function setup(options: SetupOptions = {}) {
     });
   }
   const load = vi.fn(async () => {});
+  const reloadPage = vi.fn();
   const page: EditorPage = {
     load,
     getFiles: () => ({ "main.py": "print(1)" }),
@@ -56,7 +55,7 @@ function setup(options: SetupOptions = {}) {
                 page={page}
                 titleKey="titleIde"
                 hasConsole
-                hasPythonStatus={options.hasPythonStatus}
+                reloadPage={reloadPage}
                 runner={runner}
                 createApi={() => api.api}
                 aside={options.aside}
@@ -74,7 +73,7 @@ function setup(options: SetupOptions = {}) {
     // renderRoutes clears localStorage; the shell reads it only after the session check resolves.
     localStorage.setItem(REMEMBERED_KEY, String(options.remembered));
   }
-  return { runner, api, editor, page, load, ...view };
+  return { runner, api, editor, page, load, reloadPage, ...view };
 }
 
 describe("Ide", () => {
@@ -200,16 +199,45 @@ describe("Ide", () => {
     expect(within(screen.getByRole("log")).queryByText(/Traceback/)).toBeNull();
   });
 
-  it("an editor that fails to load turns the dot red and says why", async () => {
-    setup({
-      hasPythonStatus: true,
+  it("while Python loads the IDE is blocked under the loading card", async () => {
+    const { runner } = setup();
+    const card = await screen.findByRole("status", { name: "Загрузка" });
+    expect(within(card).getByText(/Загрузка/)).toBeTruthy();
+    expect(
+      screen.getByRole("toolbar", { name: "Программа и проект", hidden: true }).closest("[inert]"),
+    ).not.toBeNull();
+    act(() => runner.ready());
+    await waitFor(() => expect(screen.queryByRole("status", { name: "Загрузка" })).toBeNull());
+    expect(screen.getByRole("toolbar", { name: "Программа и проект" }).closest("[inert]")).toBeNull();
+  });
+
+  it("Python that fails to start: the card says why and Reload reloads the page", async () => {
+    const { runner, reloadPage } = setup();
+    await screen.findByRole("status", { name: "Загрузка" });
+    act(() => runner.handlers.onError?.("Python не запустился: boom", null));
+    const card = await screen.findByRole("alert", { name: "Не получилось загрузить" });
+    expect(within(card).getByText("Не получилось загрузить")).toBeTruthy();
+    expect(within(card).getByText(/boom/)).toBeTruthy();
+    fireEvent.click(within(card).getByRole("button", { name: "Перезагрузить" }));
+    expect(reloadPage).toHaveBeenCalledTimes(1);
+    expect(
+      screen.getByRole("toolbar", { name: "Программа и проект", hidden: true }).closest("[inert]"),
+    ).not.toBeNull();
+  });
+
+  it("an editor that fails to load: the card says why and offers Reload", async () => {
+    const { runner } = setup({
       page: { load: () => Promise.reject(new Error("no monaco")) },
     });
-    expect(await screen.findByLabelText("Редактор не загрузился: no monaco")).toBeTruthy();
+    act(() => runner.ready());
+    const card = await screen.findByRole("alert", { name: "Не получилось загрузить" });
+    expect(within(card).getByText("Редактор не загрузился: no monaco")).toBeTruthy();
+    expect(within(card).getByRole("button", { name: "Перезагрузить" })).toBeTruthy();
     await waitFor(() =>
-      expect(within(screen.getByRole("log")).getByText(/Редактор не загрузился: no monaco/)).toBeTruthy(),
+      expect(
+        within(screen.getByRole("log", { hidden: true })).getByText(/Редактор не загрузился: no monaco/),
+      ).toBeTruthy(),
     );
-    expect(screen.getByRole("button", { name: "Старт" })).toHaveAttribute("aria-disabled", "true");
   });
 
   it("the editor's Ctrl+Enter runs the program", async () => {

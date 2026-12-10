@@ -4,6 +4,9 @@
 //
 // Button variants of the IDE: `run` (Start) is green and `stop` (Stop) is red, solid, so a child
 // tells them apart at a glance. Neutral's own `destructive` is a muted red that reads as a hint.
+//
+// Card variant `loading`: the card over the IDE while Python loads (IdeLoading). Dark in both
+// colour modes and see-through: 65% transparent, so the editor shows faintly behind it.
 import { defineTheme } from "@astryxdesign/core/theme";
 import { neutralTheme } from "@astryxdesign/theme-neutral";
 
@@ -17,6 +20,12 @@ export const schoolTheme = defineTheme({
     heading: { family: "Inter Variable", fallbacks: FALLBACKS },
   },
   components: {
+    card: {
+      "variant:loading": {
+        backgroundColor: "color-mix(in srgb, black 35%, transparent)",
+        borderColor: "transparent",
+      },
+    },
     button: {
       "variant:run": {
         backgroundColor: "var(--color-success)",

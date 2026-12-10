@@ -73,10 +73,12 @@ tests/js/               node --test: примеры блоков, снапшот
 web/                    React-фронт: src/api (openapi.json, schema.ts — генерируются, types.ts, client.ts),
                         src/core — ядро без React, пары static/js (протокол, воркеры, runner, auth, shared, ide, constructor);
                         src/shared — i18n.tsx (LocaleProvider, useText: язык без перезагрузки), app-link.tsx (ссылки Astryx через роутер);
-                        src/components — RunButtons (зелёный Старт, красный Стоп: варианты run и stop темы school), PythonStatus, Console, ProjectPanel, ProjectsDialog, AccountMenu, LocaleSwitcher, ResetPlotButton;
+                        src/components — RunButtons (зелёный Старт, красный Стоп: варианты run и stop темы school), Console, ProjectPanel, ProjectsDialog, AccountMenu, LocaleSwitcher, ResetPlotButton;
                         src/features — app (AppLayout: главная шапка AppHeader над каждой страницей — школа и личный кабинет),
-                        auth (SessionProvider, RequireSession, LoginPage), home, ide (Ide: IdeHeader светлее главной — слева Старт, Стоп,
-                        «Очистить плот», справа проект; канвас — children; карточка задания урока справа — aside; run-session.ts — запуск без React), status; src/themes/school — тема Astryx (schoolTheme.ts, остальное генерирует CLI);
+                        auth (SessionProvider, RequireSession, LoginPage), home, ide (Ide: состояние — хук useIdeSession;
+                        IdeHeader светлее главной — слева Старт, Стоп, «Очистить плот», справа проект; канвас — children; карточка задания
+                        урока справа — aside; пока Python и редактор не готовы, IDE inert под IdeLoading — тёмная полупрозрачная
+                        карточка (вариант loading темы school) со спиннером, а при ошибке — «Перезагрузить»; run-session.ts — запуск без React), status; src/themes/school — тема Astryx (schoolTheme.ts, остальное генерирует CLI);
                         tests (Vitest), tests/core — пары tests/js;
                         scripts/vitest.mjs — запуск vitest (Windows: регистр буквы диска)
 plugin/                 Gradle multi-project, jar-ы в plugin/build/libs; тесты каждой части в <часть>/src/test:

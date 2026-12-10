@@ -24,7 +24,7 @@ export function BlocksPage({ runner, createApi }: BlocksPageProps): JSX.Element 
     editor.setLocale(locale);
   }, [editor, locale]);
   return (
-    <Ide page={editor} titleKey="titleBlocks" hasPythonStatus runner={runner} createApi={createApi}>
+    <Ide page={editor} titleKey="titleBlocks" runner={runner} createApi={createApi}>
       {/* Blockly needs a DOM element to fill; Astryx has no such component. */}
       <main ref={(element) => editor.setContainer(element)} style={{ height: "100%" }} />
     </Ide>

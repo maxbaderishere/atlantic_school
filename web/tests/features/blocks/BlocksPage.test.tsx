@@ -109,7 +109,8 @@ describe("BlocksPage", { timeout: 20_000 }, () => {
     expect(await pageLoaded("События")).toBeTruthy();
     expect(blockTexts().some((text) => text.includes("когда нажали «Старт»"))).toBe(true);
     expect(document.title).toBe("McConstructor — Atlantic School");
-    expect(screen.getByLabelText("Загрузка Python…")).toBeTruthy();
+    // Python has not started in the test: the IDE waits under the loading card
+    expect(screen.getByRole("status", { name: "Загрузка" })).toBeTruthy();
   });
 
   it("Start sends the program of the blocks as main.py", async () => {

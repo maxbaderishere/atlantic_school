@@ -471,6 +471,10 @@ export const schoolTheme = {
       },
       "variant:yellow": {
         "--color-text-secondary": "light-dark(#474747, #b9b9b9)"
+      },
+      "variant:loading": {
+        "backgroundColor": "color-mix(in srgb, black 35%, transparent)",
+        "borderColor": "transparent"
       }
     },
     "section": {
