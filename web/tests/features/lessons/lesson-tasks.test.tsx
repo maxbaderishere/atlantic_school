@@ -40,7 +40,7 @@ describe("lesson tasks", () => {
     expect(within(panel2).queryByText(/Напиши print/)).toBeNull();
   });
 
-  it.fails("a run without errors does a run-ok task", async () => {
+  it("a run without errors does a run-ok task", async () => {
     const { runner } = setupLessons({ path: "/ide?lesson=first-steps" });
     const panel = await lessonPanel();
     await readyToRun(runner);
@@ -54,7 +54,7 @@ describe("lesson tasks", () => {
     expect(within(panel).queryByText("Ещё не сделано")).toBeNull();
   });
 
-  it.fails("a run with an error does not do the task", async () => {
+  it("a run with an error does not do the task", async () => {
     const { runner } = setupLessons({ path: "/ide?lesson=first-steps" });
     const panel = await lessonPanel();
     await readyToRun(runner);
@@ -68,7 +68,7 @@ describe("lesson tasks", () => {
     expect(within(panel).queryByText("Сделано")).toBeNull();
   });
 
-  it.fails("a stopped run does not do the task", async () => {
+  it("a stopped run does not do the task", async () => {
     const { runner } = setupLessons({ path: "/ide?lesson=first-steps" });
     const panel = await lessonPanel();
     await readyToRun(runner);
@@ -82,7 +82,7 @@ describe("lesson tasks", () => {
     expect(within(panel).queryByText("Сделано")).toBeNull();
   });
 
-  it.fails("while the check runs the task says so", async () => {
+  it("while the check runs the task says so", async () => {
     const { runner } = setupLessons({
       path: "/ide?lesson=first-steps",
       taskChecks: { "run-ok": { check: () => new Promise(() => {}) } },
@@ -99,7 +99,7 @@ describe("lesson tasks", () => {
     expect(within(panel).queryByText("Сделано")).toBeNull();
   });
 
-  it.fails("a task without a check is marked done by the student", async () => {
+  it("a task without a check is marked done by the student", async () => {
     setupLessons({ path: "/ide?lesson=first-steps" });
     const panel = await lessonPanel();
     fireEvent.click(within(panel).getByText("Своя программа"));
@@ -112,7 +112,7 @@ describe("lesson tasks", () => {
     expect(within(panel).queryByRole("button", { name: "Отметить как сделанное" })).toBeNull();
   });
 
-  it.fails("a run checks only the task that is open", async () => {
+  it("a run checks only the task that is open", async () => {
     const { runner } = setupLessons({ path: "/ide?lesson=first-steps" });
     const panel = await lessonPanel();
     await readyToRun(runner);

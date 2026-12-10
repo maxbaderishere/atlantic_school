@@ -14,6 +14,7 @@ import type { JSX, ReactNode } from "react";
 
 import { Console } from "../../components/Console.tsx";
 import type { Session } from "../../core/auth.ts";
+import { DEFAULT_CHECKS } from "../../core/lessons/check.ts";
 import type { TaskChecks } from "../../core/lessons/check.ts";
 import type { Lesson } from "../../core/lessons/format.ts";
 import type { PlotApi } from "../../core/shared/plot-api.ts";
@@ -65,10 +66,17 @@ export function Ide({
   createPlotApi,
   reloadPage = () => location.reload(),
   lessons,
+  taskChecks,
 }: IdeProps): JSX.Element {
   const text = useText();
-  const lessonMode = useLessonMode({ lessons, userId: useSignedIn().user.id });
+  const userId = useSignedIn().user.id;
   const ide = useIdeSession({ page, hasConsole, runner, createApi, createPlotApi });
+  const lessonMode = useLessonMode({
+    lessons,
+    userId,
+    lastRun: ide.run.lastRun,
+    checks: taskChecks ?? DEFAULT_CHECKS,
+  });
   const bottomPanel = useResizable({
     defaultSize: 240,
     minSize: 80,
@@ -98,6 +106,8 @@ export function Ide({
         onCloseStep={lessonMode.closeStep}
         progress={lessonMode.progress}
         onShowHint={lessonMode.showHint}
+        taskStatus={lessonMode.taskStatus}
+        onMarkDone={lessonMode.markDone}
       />
     ) : null);
 

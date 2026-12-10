@@ -6,6 +6,7 @@ import type { JSX } from "react";
 
 import type { Lesson } from "../../core/lessons/format.ts";
 import type { LessonProgress } from "../../core/lessons/progress.ts";
+import type { TaskStatus } from "./use-lesson-mode.ts";
 import { useLocale } from "../../shared/i18n.tsx";
 import { LessonStep } from "./LessonStep.tsx";
 
@@ -16,6 +17,8 @@ export interface LessonPanelProps {
   onCloseStep: () => void;
   progress: LessonProgress;
   onShowHint: (stepId: string) => void;
+  taskStatus: (stepId: string) => TaskStatus | undefined;
+  onMarkDone: (stepId: string) => void;
 }
 
 export function LessonPanel({
@@ -25,6 +28,8 @@ export function LessonPanel({
   onCloseStep,
   progress,
   onShowHint,
+  taskStatus,
+  onMarkDone,
 }: LessonPanelProps): JSX.Element {
   const { locale, text } = useLocale();
   const step = lesson.steps.find((candidate) => candidate.id === openStepId);
@@ -37,6 +42,9 @@ export function LessonPanel({
           hintsShown={progress.hints[step.id] ?? 0}
           onBack={onCloseStep}
           onShowHint={() => onShowHint(step.id)}
+          isDone={progress.done.includes(step.id)}
+          status={taskStatus(step.id)}
+          onMarkDone={() => onMarkDone(step.id)}
         />
       ) : (
         <List>

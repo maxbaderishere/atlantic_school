@@ -1,11 +1,17 @@
 // The lesson mode of the IDE: the open lesson comes from the address (?lesson=<id>), the open step
 // lives here and is dropped when the lesson changes. docs/PLAN_lessons_tasks.md, C9.
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router";
 
+import { DEFAULT_CHECKS } from "../../core/lessons/check.ts";
+import type { TaskChecks } from "../../core/lessons/check.ts";
 import type { Lesson } from "../../core/lessons/format.ts";
 import { createLocalProgressStore, EMPTY_PROGRESS } from "../../core/lessons/progress.ts";
 import type { LessonProgress } from "../../core/lessons/progress.ts";
+import type { FinishedRun } from "../ide/run-session.ts";
+
+/** The check of a task that is not done: running, or the last result was a failure. */
+export type TaskStatus = "checking" | "failed";
 
 export interface LessonMode {
   lesson: Lesson | null;
@@ -18,14 +24,23 @@ export interface LessonMode {
   progress: LessonProgress;
   /** Opens the next hint of a task and saves it. */
   showHint: (stepId: string) => void;
+  /** Status of the last check of a task; undefined when there is none. */
+  taskStatus: (stepId: string) => TaskStatus | undefined;
+  /** Marks a task done by the student (tasks without a check). */
+  markDone: (stepId: string) => void;
 }
 
 export function useLessonMode({
   lessons,
   userId,
+  lastRun = null,
+  checks = DEFAULT_CHECKS,
 }: {
   lessons?: readonly Lesson[];
   userId: string;
+  /** The last finished run of the IDE: each new one checks the open task. */
+  lastRun?: FinishedRun | null;
+  checks?: TaskChecks;
 }): LessonMode {
   const [params, setParams] = useSearchParams();
   const id = params.get("lesson");
@@ -65,6 +80,61 @@ export function useLessonMode({
   const progress = lessonId === null ? EMPTY_PROGRESS : (heldHere[lessonId] ?? store.load(lessonId));
   const stepId = openStep.lessonId === lessonId ? openStep.stepId : null;
 
+  const [statuses, setStatuses] = useState<Readonly<Record<string, TaskStatus>>>({});
+  const heldRef = useRef(held);
+  const latest = useRef({ lesson, stepId, userId, checks, store });
+  useEffect(() => {
+    heldRef.current = held;
+    latest.current = { lesson, stepId, userId, checks, store };
+  });
+  const handledRun = useRef(lastRun?.count ?? 0);
+
+  const saveProgress = (forLessonId: string, change: (current: LessonProgress) => LessonProgress): void => {
+    const current = heldRef.current.userId === userId ? heldRef.current.byLesson : {};
+    const next = change(current[forLessonId] ?? store.load(forLessonId));
+    store.save(forLessonId, next);
+    const updated = { userId, byLesson: { ...current, [forLessonId]: next } };
+    heldRef.current = updated;
+    setHeld(updated);
+  };
+  const setDone = (forLessonId: string, doneStepId: string): void =>
+    saveProgress(forLessonId, (current) =>
+      current.done.includes(doneStepId) ? current : { ...current, done: [...current.done, doneStepId] },
+    );
+
+  const runCount = lastRun?.count ?? 0;
+  const runOutcome = lastRun?.outcome;
+  useEffect(() => {
+    if (runCount <= handledRun.current || runOutcome === undefined) return;
+    handledRun.current = runCount;
+    const { lesson: open, stepId: openId, userId: owner, checks: given, store: owned } = latest.current;
+    const step = open?.steps.find((candidate) => candidate.id === openId);
+    if (open === null || step?.kind !== "task" || step.check.type === "none") return;
+    const held = heldRef.current;
+    const known = held.userId === owner ? held.byLesson[open.id] : undefined;
+    if ((known ?? owned.load(open.id)).done.includes(step.id)) return;
+    const key = `${open.id}/${step.id}`;
+    const type = step.check.type;
+    setStatuses((current) => ({ ...current, [key]: "checking" }));
+    void (async () => {
+      let result: "passed" | "failed";
+      try {
+        result = await given[type].check(step, { outcome: runOutcome });
+      } catch {
+        result = "failed";
+      }
+      const now = latest.current;
+      const isSame = now.lesson?.id === open.id && now.stepId === step.id && now.userId === owner;
+      if (result === "passed") setDone(open.id, step.id);
+      setStatuses((current) => {
+        const rest = Object.fromEntries(Object.entries(current).filter(([other]) => other !== key));
+        return result === "failed" && isSame ? { ...rest, [key]: "failed" } : rest;
+      });
+    })();
+    // setDone only reads refs and stable setters: a new run is the only trigger.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [runCount, runOutcome]);
+
   return {
     lesson,
     progress,
@@ -77,6 +147,10 @@ export function useLessonMode({
       const next = { ...progress, hints: { ...progress.hints, [hintStepId]: shown + 1 } };
       store.save(lesson.id, next);
       setHeld({ userId, byLesson: { ...heldHere, [lesson.id]: next } });
+    },
+    taskStatus: (statusStepId) => (lessonId === null ? undefined : statuses[`${lessonId}/${statusStepId}`]),
+    markDone: (doneStepId) => {
+      if (lessonId !== null) setDone(lessonId, doneStepId);
     },
     openStepId: stepId,
     openStep: (step) => setOpenStep({ lessonId, stepId: step }),
