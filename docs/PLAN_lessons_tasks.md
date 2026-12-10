@@ -642,7 +642,7 @@ B1, B2, B3 не зависят друг от друга и от A, файлы н
 - **Проверка:** общая.
 - **Коммит:** `Open the hints of a task one by one and remember them`
 
-### D10. Автопроверка после «Старт» и статус задания
+### D10. Автопроверка после «Старт» и статус задания ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** D9, D3–D8, B1, A3
 - **Файлы:** `web/src/features/lessons/use-lesson-mode.ts`, `web/src/features/lessons/LessonStep.tsx`, `web/src/features/ide/Ide.tsx`, `web/tests/features/lessons/lesson-tasks.test.tsx`
