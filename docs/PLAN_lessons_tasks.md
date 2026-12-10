@@ -244,6 +244,55 @@ B1, B2, B3 не зависят друг от друга и от A, файлы н
 
 ---
 
+## Исправления после аудита AB
+
+Отчёт — `docs/audits/lessons-AB.md`. Задания идут по порядку, раньше группы C. После них — повторный аудит только исправлений.
+
+### ABF1. Тест: `createFrom` не сохраняет стартовую программу в прежний проект
+- **Исполнитель:** sonnet
+- **Зависит от:** —
+- **Файлы:** `web/tests/core/shared/project-session.test.ts`
+- **Сделать:** находка 1 аудита. Два теста `it.fails(...)` на фейках этого файла: ручной таймер автосохранения (как в соседних тестах), `api.create`, который ждёт, пока тест его не отпустит; редактор после `adapter.open`/`reset` зовёт слушателей `onChange` (как настоящий Blockly, асинхронно). Пока `create` ждёт, таймер прокручивается дальше задержки автосохранения. (1) `create` успешен — прежний проект **не** получил `update` со стартовой программой, новый проект открыт; (2) `create` упал — прежний проект тоже не получил `update`. Проверь, что без `.fails` оба теста сейчас падают именно на лишнем `update`.
+- **Готово, когда:** общая проверка зелёная (оба — «expected fail»).
+- **Проверка:** общая.
+- **Коммит:** `Test: createFrom does not save the lesson starter into the previous project`
+
+### ABF2. `createFrom` не ставит автосохранение, пока создаётся проект
+- **Исполнитель:** sonnet
+- **Зависит от:** ABF1
+- **Файлы:** `web/src/core/shared/project-session.ts`, `web/tests/core/shared/project-session.test.ts`
+- **Сделать:** пока идёт `createFrom` (от `adapter.open`/`reset` до `settle`), изменения редактора не ставят автосохранение в прежний проект; после `settle` всё работает как обычно (изменение после создания сохраняется в новый проект). Снять `.fails` с двух тестов ABF1, ожидания не менять; добавить тест «изменение после createFrom сохраняется в новый проект».
+- **Готово, когда:** общая проверка зелёная.
+- **Проверка:** общая.
+- **Коммит:** `Keep createFrom from autosaving into the previous project`
+
+### ABF3. Заблокированный `localStorage` не роняет страницу
+- **Исполнитель:** sonnet
+- **Зависит от:** —
+- **Файлы:** `web/src/core/shared/locale.ts`, `web/src/core/shared/project-session.ts`, `web/src/core/lessons/progress.ts`, их тесты в `web/tests/core/shared/` и `web/tests/core/lessons/`
+- **Сделать:** находки 2, 3 и 6. Хранилище по умолчанию (`globalThis.localStorage`) берётся лениво внутри `try`, а не в значении параметра: геттер, бросающий `SecurityError`, не роняет `readLocale`/сохранение языка, создание сессии проектов и `createLocalProgressStore` — они ведут себя как с пустым хранилищем. Тест на каждое место (подмена геттера `globalThis.localStorage` через `vi.spyOn(..., "get")` или `Object.defineProperty`, вернуть в `onTestFinished`). В `progress.ts` поправить комментарий «stays in memory of the page» на правду: при недоступном хранилище прогресс не сохраняется между загрузками, в памяти его держит хук режима урока (C9/D9). `static/js` не трогать.
+- **Готово, когда:** общая проверка зелёная.
+- **Проверка:** общая.
+- **Коммит:** `Read localStorage lazily so a blocked one does not break the page`
+
+### ABF4. Прогресс: ключи из хранилища без прототипа
+- **Исполнитель:** sonnet
+- **Зависит от:** ABF3
+- **Файлы:** `web/src/core/lessons/progress.ts`, `web/tests/core/lessons/progress.test.ts`
+- **Сделать:** находка 7. Ключи уроков и языков из JSON читаются через `Object.hasOwn` в объекты без прототипа (или `Map`): `{"lessons":{"__proto__":{...}}}` не меняет прототип, `load("done")` даёт пустой прогресс. Тест на это значение.
+- **Готово, когда:** общая проверка зелёная.
+- **Проверка:** общая.
+- **Коммит:** `Read lesson progress keys without touching the prototype`
+
+### ABF5. Картинки урока только в виде `![alt](images/…)`
+- **Исполнитель:** sonnet
+- **Зависит от:** —
+- **Файлы:** `web/src/core/lessons/markdown.ts`, `web/src/core/lessons/format.ts`, `web/tests/core/lessons/markdown.test.ts`, `web/tests/core/lessons/format.test.ts`
+- **Сделать:** находка 4. Картинка-ссылка `![a][t]` (и `![a][]`, `![a]`) с определением `[t]: …` и путь в угловых скобках `![a](<…>)` — `LessonError` с понятным текстом на английском: «write images as ![alt](images/<file>)». Тесты на каждый вид. Обычные ссылки `[текст](https://…)` не трогать.
+- **Готово, когда:** общая проверка зелёная.
+- **Проверка:** общая.
+- **Коммит:** `Reject lesson images that are not written as ![alt](images/file)`
+
 ## Группа C. Панель урока и выбор урока
 
 Сценарии — в `web/tests/features/lessons/lesson-panel.test.tsx`, `describe("lesson panel", …)`, строка шапки: `the lesson panel, its steps and choosing a lesson`. C1 создаёт файл (правило 8), C2–C8 дописывают. Все сценарии — `haiku`, по очереди (один файл).
