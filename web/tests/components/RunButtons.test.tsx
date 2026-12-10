@@ -5,8 +5,8 @@ import type { ReactNode } from "react";
 import { describe, expect, it, vi } from "vitest";
 
 import { PythonStatus } from "../../src/components/PythonStatus.tsx";
-import { RunButton } from "../../src/components/RunButton.tsx";
-import type { RunButtonProps } from "../../src/components/RunButton.tsx";
+import { RunButtons } from "../../src/components/RunButtons.tsx";
+import type { RunButtonsProps } from "../../src/components/RunButtons.tsx";
 import { themes, defaultThemeSlug } from "../../src/astryx-themes.ts";
 import { LocaleProvider } from "../../src/shared/i18n.tsx";
 
@@ -18,45 +18,56 @@ function Wrap({ children }: { children: ReactNode }) {
   );
 }
 
-const base: RunButtonProps = {
+const base: RunButtonsProps = {
   canRun: true,
-  running: false,
-  stopDisabled: false,
+  stopDisabled: true,
   onRun: vi.fn(),
   onStop: vi.fn(),
 };
 
-describe("RunButton", () => {
-  it("Start while nothing runs, Stop while a program runs, in one place", () => {
-    const { rerender } = render(<RunButton {...base} />, { wrapper: Wrap });
-    expect(screen.getAllByRole("button")).toHaveLength(1);
-    expect(screen.getByRole("button", { name: "Старт" })).toBeTruthy();
-    rerender(<RunButton {...base} running />);
-    expect(screen.getAllByRole("button")).toHaveLength(1);
-    expect(screen.getByRole("button", { name: "Стоп" })).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "Старт" })).toBeNull();
+describe("RunButtons", () => {
+  it("Start and Stop stand side by side; while nothing runs only Start works", () => {
+    render(<RunButtons {...base} />, { wrapper: Wrap });
+    const [start, stop] = screen.getAllByRole("button");
+    expect(start).toHaveAccessibleName("Старт");
+    expect(stop).toHaveAccessibleName("Стоп");
+    expect(start).not.toHaveAttribute("aria-disabled");
+    expect(stop).toHaveAttribute("aria-disabled", "true");
+  });
+
+  it("while a program runs Stop works and Start waits", () => {
+    const onStop = vi.fn();
+    render(<RunButtons {...base} canRun={false} stopDisabled={false} onStop={onStop} />, { wrapper: Wrap });
+    expect(screen.getByRole("button", { name: "Старт" })).toHaveAttribute("aria-disabled", "true");
+    screen.getByRole("button", { name: "Стоп" }).click();
+    expect(onStop).toHaveBeenCalledTimes(1);
+  });
+
+  it("Start is green and Stop is red: the school theme's run and stop variants", () => {
+    render(<RunButtons {...base} />, { wrapper: Wrap });
+    expect(screen.getByRole("button", { name: "Старт" }).closest("[data-variant]")).toHaveAttribute(
+      "data-variant",
+      "run",
+    );
+    expect(screen.getByRole("button", { name: "Стоп" }).closest("[data-variant]")).toHaveAttribute(
+      "data-variant",
+      "stop",
+    );
   });
 
   it("Start is disabled until it can run", () => {
-    render(<RunButton {...base} canRun={false} />, { wrapper: Wrap });
+    render(<RunButtons {...base} canRun={false} />, { wrapper: Wrap });
     expect(screen.getByRole("button", { name: "Старт" })).toHaveAttribute("aria-disabled", "true");
   });
 
   it("while Python loads, Start shows it is busy and does not run", () => {
     const onRun = vi.fn();
-    render(<RunButton {...base} canRun={false} preparing onRun={onRun} />, { wrapper: Wrap });
+    render(<RunButtons {...base} canRun={false} preparing onRun={onRun} />, { wrapper: Wrap });
     const start = screen.getByRole("button", { name: "Старт" });
     expect(start).toHaveAttribute("aria-busy", "true");
     expect(start).toHaveAttribute("aria-disabled", "true");
     start.click();
     expect(onRun).not.toHaveBeenCalled();
-  });
-
-  it("the focus stays on the button when the program starts", () => {
-    const { rerender } = render(<RunButton {...base} />, { wrapper: Wrap });
-    screen.getByRole("button", { name: "Старт" }).focus();
-    rerender(<RunButton {...base} running stopDisabled={false} />);
-    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Стоп" }));
   });
 });
 

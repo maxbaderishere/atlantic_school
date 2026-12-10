@@ -440,6 +440,16 @@
     color: var(--color-on-error-muted);
   }
 
+  .astryx-button[data-variant="run"] {
+    background-color: var(--color-success);
+    color: var(--color-on-success);
+  }
+
+  .astryx-button[data-variant="stop"] {
+    background-color: var(--color-error);
+    color: var(--color-on-error);
+  }
+
   .astryx-badge[data-variant="neutral"] {
     background-color: var(--color-background-gray);
     color: var(--color-text-gray);

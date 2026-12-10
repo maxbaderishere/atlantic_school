@@ -345,6 +345,14 @@ export const schoolTheme = {
       "variant:destructive": {
         "backgroundColor": "var(--color-error-muted)",
         "color": "var(--color-on-error-muted)"
+      },
+      "variant:run": {
+        "backgroundColor": "var(--color-success)",
+        "color": "var(--color-on-success)"
+      },
+      "variant:stop": {
+        "backgroundColor": "var(--color-error)",
+        "color": "var(--color-on-error)"
       }
     },
     "badge": {
