@@ -97,11 +97,15 @@ export function createProjectSession({
   let leaving = false;
   /** createFrom is under way: changes of the editor must not be autosaved. */
   let creating = false;
+  /** The JSON createFrom sent to create(): while it waits, this is what counts as saved. */
+  let sentJson: string | null = null;
+  /** The createFrom under way; saves and opens wait for it. */
+  let creation: Promise<void> | null = null;
   let disposed = false;
   let unsubscribe: (() => void) | null = null;
 
   const currentJson = () => JSON.stringify(adapter.save());
-  const isChanged = () => currentJson() !== savedJson;
+  const isChanged = () => currentJson() !== (creating ? sentJson : savedJson);
 
   const state = (): ProjectState => ({
     project: project && { ...project },
@@ -146,8 +150,8 @@ export function createProjectSession({
 
   /** Waits until no save is under way, also when one fails. */
   const idle = async () => {
-    while (inFlight) {
-      await inFlight.catch(() => {});
+    while (inFlight || creation) {
+      await (inFlight ?? creation)?.catch(() => {});
     }
   };
 
@@ -193,9 +197,17 @@ export function createProjectSession({
 
   /** Saves the work and the changes so far, when it is a named project; never throws. */
   async function flush() {
+    await idle(); // a createFrom under way changes the open project and the work
     if (project) {
       await save().catch(() => {});
     }
+  }
+
+  function scheduleAutosave() {
+    autosaveTimer = timer.set(() => {
+      autosaveTimer = null;
+      save().catch(() => {});
+    }, autosaveDelay);
   }
 
   return {
@@ -207,10 +219,7 @@ export function createProjectSession({
         report();
         cancelAutosave();
         if (project && !leaving && !creating) {
-          autosaveTimer = timer.set(() => {
-            autosaveTimer = null;
-            save().catch(() => {});
-          }, autosaveDelay);
+          scheduleAutosave();
         }
       });
       let id: number | null = null;
@@ -306,21 +315,39 @@ export function createProjectSession({
       await idle();
       await flush();
       creating = true; // the editor's changes belong to the new project: no autosave into the old one
-      try {
-        if (data) {
-          adapter.open(data);
-        } else {
-          adapter.reset();
-        }
+      const run = (async () => {
         try {
-          const created = await api.create(name, adapter.save());
-          settle(created);
-        } catch (err) {
-          settle(null);
-          throw err;
+          if (data) {
+            adapter.open(data);
+          } else {
+            adapter.reset();
+          }
+          const json = currentJson();
+          sentJson = json;
+          try {
+            const created = await api.create(name, JSON.parse(json) as object);
+            settle(created);
+          } catch (err) {
+            settle(null);
+            throw err;
+          } finally {
+            savedJson = json; // what was sent, even if the student changed something since
+          }
+        } finally {
+          creating = false;
+          sentJson = null;
+          creation = null;
         }
+      })();
+      creation = run;
+      try {
+        await run;
       } finally {
-        creating = false;
+        if (project && !leaving && !disposed && isChanged()) {
+          cancelAutosave();
+          scheduleAutosave();
+        }
+        report();
       }
     },
 

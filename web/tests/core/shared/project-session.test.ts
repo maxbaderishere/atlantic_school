@@ -497,7 +497,7 @@ async function pausedCreateFrom(fail: boolean) {
   return { session, api, editor, timer, finish, updatesOf };
 }
 
-test.fails("save() during createFrom does not write the starter into the previous project", async () => {
+test("save() during createFrom does not write the starter into the previous project", async () => {
   const { session, finish, updatesOf } = await pausedCreateFrom(false);
 
   const saving = session.save().catch(() => {});
@@ -508,21 +508,18 @@ test.fails("save() during createFrom does not write the starter into the previou
   assert.deepEqual(updatesOf(1), []);
 });
 
-test.fails(
-  "save() during a failing createFrom does not write the starter into the previous project",
-  async () => {
-    const { session, finish, updatesOf } = await pausedCreateFrom(true);
+test("save() during a failing createFrom does not write the starter into the previous project", async () => {
+  const { session, finish, updatesOf } = await pausedCreateFrom(true);
 
-    const saving = session.save().catch(() => {});
-    await flushPromises();
-    await finish();
-    await saving;
+  const saving = session.save().catch(() => {});
+  await flushPromises();
+  await finish();
+  await saving;
 
-    assert.deepEqual(updatesOf(1), []);
-  },
-);
+  assert.deepEqual(updatesOf(1), []);
+});
 
-test.fails("open() during createFrom does not write the starter into the previous project", async () => {
+test("open() during createFrom does not write the starter into the previous project", async () => {
   const { session, finish, updatesOf } = await pausedCreateFrom(false);
 
   const opening = session.open(2).catch(() => {});
@@ -533,7 +530,7 @@ test.fails("open() during createFrom does not write the starter into the previou
   assert.deepEqual(updatesOf(1), []);
 });
 
-test.fails("a change made while createFrom creates the project is saved into the new project", async () => {
+test("a change made while createFrom creates the project is saved into the new project", async () => {
   const { session, editor, timer, api, finish, updatesOf } = await pausedCreateFrom(false);
 
   editor.type("# starter + student edit");
@@ -548,7 +545,7 @@ test.fails("a change made while createFrom creates the project is saved into the
   assert.equal(api.projects.get(1)!.data.files["main.py"], "home work");
 });
 
-test.fails("a change made while createFrom fails to create counts as unsaved work", async () => {
+test("a change made while createFrom fails to create counts as unsaved work", async () => {
   const { session, editor, finish } = await pausedCreateFrom(true);
 
   editor.type("# starter + student edit");
@@ -558,7 +555,7 @@ test.fails("a change made while createFrom fails to create counts as unsaved wor
   assert.equal(session.hasUnsavedWork(), true);
 });
 
-test.fails("hasUnsavedWork() is false while createFrom waits and nothing was edited", async () => {
+test("hasUnsavedWork() is false while createFrom waits and nothing was edited", async () => {
   const { session, finish } = await pausedCreateFrom(false);
 
   assert.equal(session.hasUnsavedWork(), false);
