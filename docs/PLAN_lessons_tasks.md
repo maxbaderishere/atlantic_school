@@ -996,7 +996,7 @@ B1, B2, B3 не зависят друг от друга и от A, файлы н
 - **Проверка:** общая + команда выше.
 - **Коммит:** `Add the lesson template, the app's lesson catalog and a test of every lesson`
 
-### G2. Сценарий: урок открывается рядом с блоками
+### G2. Сценарий: урок открывается рядом с блоками ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** G1
 - **Файлы:** `web/tests/features/blocks/BlocksPage.test.tsx`
