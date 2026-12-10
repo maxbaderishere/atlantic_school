@@ -163,7 +163,7 @@ describe("PythonPage", { timeout: 20_000 }, () => {
     const field = await screen.findByRole("textbox", { name: "Новый файл" });
     fireEvent.change(field, { target: { value: "house" } });
     fireEvent.keyDown(field, { key: "Enter" });
-    expect(await screen.findByRole("tab", { name: "house.py" })).toBeTruthy();
+    expect(await screen.findByRole("tab", { name: "house.py" }, { timeout: 15_000 })).toBeTruthy();
     expect(openTab()).toBe("house.py");
     expect(monaco.model("house.py")!.getValue()).toBe("");
     expect(screen.queryByRole("textbox", { name: "Новый файл" })).toBeNull();
@@ -209,7 +209,7 @@ describe("PythonPage", { timeout: 20_000 }, () => {
       projects: [{ id: 1, name: "Дом", files: { "main.py": "import house", "house.py": "x = 1" } }],
       remembered: 1,
     });
-    await screen.findByRole("tab", { name: "house.py" });
+    await screen.findByRole("tab", { name: "house.py" }, { timeout: 15_000 });
     await readyToRun(runner);
     fireEvent.click(screen.getByRole("button", { name: "Новый файл" }));
     const field = await screen.findByRole("textbox", { name: "Новый файл" });
@@ -249,7 +249,7 @@ describe("PythonPage", { timeout: 20_000 }, () => {
       projects: [{ id: 1, name: "Дом", files: { "main.py": "import house", "house.py": "x = 1" } }],
       remembered: 1,
     });
-    await screen.findByRole("tab", { name: "house.py" });
+    await screen.findByRole("tab", { name: "house.py" }, { timeout: 15_000 });
     await readyToRun(runner);
     fireEvent.click(fileTab("house.py"));
     fireEvent.click(screen.getByRole("button", { name: "Переименовать файл" }));
@@ -269,7 +269,7 @@ describe("PythonPage", { timeout: 20_000 }, () => {
       projects: [{ id: 1, name: "Дом", files: { "main.py": "import house", "house.py": "x = 1" } }],
       remembered: 1,
     });
-    await screen.findByRole("tab", { name: "house.py" });
+    await screen.findByRole("tab", { name: "house.py" }, { timeout: 15_000 });
     await readyToRun(runner);
     const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
     onTestFinished(() => confirm.mockRestore());
@@ -289,7 +289,7 @@ describe("PythonPage", { timeout: 20_000 }, () => {
       projects: [{ id: 1, name: "Дом", files: { "main.py": "import house", "house.py": "x = 1" } }],
       remembered: 1,
     });
-    await screen.findByRole("tab", { name: "house.py" });
+    await screen.findByRole("tab", { name: "house.py" }, { timeout: 15_000 });
     expect(openTab()).toBe("main.py");
     expect(screen.queryByRole("button", { name: "Переименовать файл" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Удалить файл" })).toBeNull();

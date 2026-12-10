@@ -1,4 +1,4 @@
-// Home page: the choice of mode, under the main header. both cards lead to pages of this app.
+// Home page: the choice of mode, under the main header. Both cards lead to pages of this app.
 import { ClickableCard } from "@astryxdesign/core/ClickableCard";
 import { CodeBlock } from "@astryxdesign/core/CodeBlock";
 import { Grid } from "@astryxdesign/core/Grid";
