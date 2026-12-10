@@ -630,7 +630,7 @@ B1, B2, B3 не зависят друг от друга и от A, файлы н
 - **Проверка:** общая.
 - **Коммит:** `Test that a run checks only the open task`
 
-### D9. Подсказки по одной и хранилище прогресса в режиме урока
+### D9. Подсказки по одной и хранилище прогресса в режиме урока ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** D1, D2
 - **Файлы:** `web/src/features/lessons/use-lesson-mode.ts`, `web/src/features/lessons/LessonStep.tsx`, `web/src/features/lessons/LessonPanel.tsx`, `web/src/features/ide/Ide.tsx`, `web/tests/features/lessons/lesson-tasks.test.tsx`
