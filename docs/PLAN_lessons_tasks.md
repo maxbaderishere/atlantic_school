@@ -110,7 +110,7 @@
 
 Код ядра и его модульные тесты идут одним заданием: это не сценарии ученика, а разбор файлов. Модули без React и без Vite.
 
-### A1. Формат урока: `readLesson` и разбор Markdown
+### A1. Формат урока: `readLesson` и разбор Markdown ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** —
 - **Файлы:** `web/src/core/lessons/markdown.ts`, `web/src/core/lessons/format.ts`, `web/tests/core/lessons/markdown.test.ts`, `web/tests/core/lessons/format.test.ts`
