@@ -154,7 +154,6 @@ export function Ide({
                   openLessonId={lessonMode.lesson?.id ?? null}
                   onChoose={lessonMode.chooseLesson}
                   progressOf={lessonMode.progressOf}
-                  projects={ide.projects}
                 />
               ) : undefined
             }

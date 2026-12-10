@@ -67,11 +67,20 @@ export function ProjectPanel({
     };
   }, [session, saveNow]);
 
-  // A link inside the app leaves the page too: ask like beforeunload does (same page: no question)
-  const blocker = useBlocker(
-    ({ currentLocation, nextLocation }) =>
-      session !== null && session.hasUnsavedWork() && currentLocation.pathname !== nextLocation.pathname,
-  );
+  // A link inside the app leaves the page too: ask like beforeunload does (same page: no question).
+  // A change of the lesson replaces a program without a name: one question for it as well.
+  const blocker = useBlocker(({ currentLocation, nextLocation }) => {
+    if (session === null || !session.hasUnsavedWork()) {
+      return false;
+    }
+    if (currentLocation.pathname !== nextLocation.pathname) {
+      return true;
+    }
+    const lessonOf = (search: string): string | null => new URLSearchParams(search).get("lesson");
+    return (
+      lessonOf(currentLocation.search) !== lessonOf(nextLocation.search) && session.state().project === null
+    );
+  });
   useEffect(() => {
     if (blocker.state !== "blocked") {
       return;

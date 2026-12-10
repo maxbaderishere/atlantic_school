@@ -199,7 +199,9 @@ export function useLessonMode({
         owned.saveFreeProject(language, null);
         return;
       }
-      if (owned.loadFreeProject(language) === null) {
+      // From free mode the open project is always remembered; lesson to lesson and a first load
+      // straight into a lesson keep the record.
+      if (previous === null || owned.loadFreeProject(language) === null) {
         const open = projects.state().project?.id ?? null;
         owned.saveFreeProject(language, {
           projectId: open !== null && owned.projectIds().includes(open) ? null : open,

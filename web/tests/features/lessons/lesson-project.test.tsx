@@ -97,7 +97,7 @@ describe("lesson project", () => {
     expect(router.state.location.search).toBe("");
   });
 
-  it.fails("leaving a lesson asks before an unsaved new project is lost", async () => {
+  it("leaving a lesson asks before an unsaved new project is lost", async () => {
     const { editor, router } = setupLessons({ path: "/ide?lesson=loops" });
     const bar = await toolbar();
     await within(bar).findByRole("button", { name: /Циклы/ });
@@ -120,7 +120,7 @@ describe("lesson project", () => {
     expect(router.state.location.search).toBe("?lesson=loops");
   });
 
-  it.fails("going to a lesson by the address asks before unsaved work is lost", async () => {
+  it("going to a lesson by the address asks before unsaved work is lost", async () => {
     const { api, editor, router } = setupLessons();
     await within(await toolbar()).findByRole("button", { name: /Без названия/ });
     act(() => editor.type("my work"));
@@ -147,7 +147,7 @@ describe("lesson project", () => {
     expect(api.calls.filter(([kind]) => kind === "create")).toEqual([["create", "Циклы (2)"]]);
   });
 
-  it.fails("leaving a lesson brings back the project open when it was entered", async () => {
+  it("leaving a lesson brings back the project open when it was entered", async () => {
     // A stale record of a free project from an earlier visit: it must not win over the entered project.
     const { editor } = setupLessons({
       projects: [
