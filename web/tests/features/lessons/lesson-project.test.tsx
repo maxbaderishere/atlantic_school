@@ -2,7 +2,7 @@
 import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 
-import { openPicker, setupLessons, toolbar } from "./lesson-setup.tsx";
+import { lessonPanel, openPicker, setupLessons, toolbar } from "./lesson-setup.tsx";
 
 describe("lesson project", () => {
   it("the first visit of a lesson makes its project with the starter program", async () => {
@@ -174,5 +174,24 @@ describe("lesson project", () => {
     await within(await toolbar()).findByRole("button", { name: /Замок/ });
 
     expect(editor.text).toBe("castle");
+  });
+
+  it("a lesson project that does not open shows why", async () => {
+    const { api } = setupLessons({
+      path: "/ide?lesson=loops",
+      projects: [{ id: 101, name: "Циклы", text: "# loops" }],
+      storage: {
+        "mcide:lessons:user-1": JSON.stringify({
+          version: 1,
+          lessons: { loops: { done: [], hints: {}, projectId: 101 } },
+          free: {},
+        }),
+      },
+    });
+    // The server does not answer for the lesson project: the request fails without a status.
+    vi.spyOn(api.api, "get").mockRejectedValue(Object.assign(new Error("offline"), { status: 0 }));
+
+    const lessons = await lessonPanel();
+    await within(lessons).findByText(/^Проект урока не открылся/);
   });
 });
