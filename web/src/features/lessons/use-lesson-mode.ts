@@ -10,6 +10,8 @@ export interface LessonMode {
   openStepId: string | null;
   openStep: (id: string) => void;
   closeStep: () => void;
+  /** Opens a lesson (a new history entry), or free mode for null. */
+  chooseLesson: (id: string | null) => void;
 }
 
 export function useLessonMode({ lessons }: { lessons?: readonly Lesson[] }): LessonMode {
@@ -41,5 +43,12 @@ export function useLessonMode({ lessons }: { lessons?: readonly Lesson[] }): Les
     openStepId: stepId,
     openStep: (step) => setOpenStep({ lessonId, stepId: step }),
     closeStep: () => setOpenStep({ lessonId, stepId: null }),
+    chooseLesson: (next) =>
+      setParams((current) => {
+        const params = new URLSearchParams(current);
+        if (next === null) params.delete("lesson");
+        else params.set("lesson", next);
+        return params;
+      }),
   };
 }

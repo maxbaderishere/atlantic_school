@@ -21,7 +21,7 @@ describe("lesson panel", () => {
     expect(within(panel).getByText("Своя программа")).toBeInTheDocument();
   });
 
-  it.fails("without a lesson the IDE is in free mode with a Lesson button", async () => {
+  it("without a lesson the IDE is in free mode with a Lesson button", async () => {
     setupLessons();
     const bar = await toolbar();
     expect(within(bar).getByRole("button", { name: "Урок" })).toBeInTheDocument();
@@ -68,7 +68,7 @@ describe("lesson panel", () => {
     expect(within(panelPt).getByRole("heading", { name: "Primeiros passos" })).toBeInTheDocument();
   });
 
-  it.fails("choosing a lesson in the dialog opens it and writes it in the address", async () => {
+  it("choosing a lesson in the dialog opens it and writes it in the address", async () => {
     const { router } = setupLessons();
     const dialog = await openPicker();
     expect(within(dialog).getByText("Свободный режим")).toBeInTheDocument();
@@ -82,7 +82,7 @@ describe("lesson panel", () => {
     await waitFor(() => expect(screen.queryByRole("dialog", { name: "Уроки" })).toBeNull());
   });
 
-  it.fails("Free mode in the dialog closes the lesson", async () => {
+  it("Free mode in the dialog closes the lesson", async () => {
     const { router } = setupLessons({ path: "/ide?lesson=loops" });
     await lessonPanel();
     const dialog = await openPicker();

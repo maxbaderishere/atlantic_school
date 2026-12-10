@@ -2,8 +2,9 @@
 // green Start, red Stop and "Clear plot"; on the right the
 // project with My projects. It only shows what Ide gives it; the run and the project sessions live
 // in Ide.
+import { HStack } from "@astryxdesign/core/HStack";
 import { Toolbar } from "@astryxdesign/core/Toolbar";
-import type { JSX } from "react";
+import type { JSX, ReactNode } from "react";
 
 import { ProjectPanel } from "../../components/ProjectPanel.tsx";
 import { ResetPlotButton } from "../../components/ResetPlotButton.tsx";
@@ -21,6 +22,8 @@ export interface IdeHeaderProps {
   onStop: () => void;
   /** Stops the program and clears the plot; rejects with a PlotApiError. */
   onResetPlot: () => Promise<void>;
+  /** The Lesson button, before the project; none without lessons. */
+  lessonControl?: ReactNode;
 }
 
 export function IdeHeader({
@@ -30,6 +33,7 @@ export function IdeHeader({
   onRun,
   onStop,
   onResetPlot,
+  lessonControl,
 }: IdeHeaderProps): JSX.Element {
   const text = useText();
   return (
@@ -50,7 +54,12 @@ export function IdeHeader({
           <ResetPlotButton onReset={onResetPlot} />
         </>
       }
-      endContent={<ProjectPanel session={projects} state={projectState} />}
+      endContent={
+        <HStack gap={2}>
+          {lessonControl}
+          <ProjectPanel session={projects} state={projectState} />
+        </HStack>
+      }
     />
   );
 }

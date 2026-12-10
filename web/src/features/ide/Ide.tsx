@@ -20,6 +20,7 @@ import type { PlotApi } from "../../core/shared/plot-api.ts";
 import type { ProjectsApi } from "../../core/shared/projects-api.ts";
 import { useText } from "../../shared/i18n.tsx";
 import { LessonPanel } from "../lessons/LessonPanel.tsx";
+import { LessonPicker } from "../lessons/LessonPicker.tsx";
 import { useLessonMode } from "../lessons/use-lesson-mode.ts";
 import { IdeHeader } from "./IdeHeader.tsx";
 import { IdeLoading } from "./IdeLoading.tsx";
@@ -117,6 +118,15 @@ export function Ide({
             onRun={ide.onRun}
             onStop={ide.onStop}
             onResetPlot={ide.resetPlot}
+            lessonControl={
+              lessons ? (
+                <LessonPicker
+                  lessons={lessons}
+                  openLessonId={lessonMode.lesson?.id ?? null}
+                  onChoose={lessonMode.chooseLesson}
+                />
+              ) : undefined
+            }
           />
         }
         content={
