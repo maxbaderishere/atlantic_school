@@ -422,7 +422,7 @@ B1, B2, B3 не зависят друг от друга и от A, файлы н
 - **Проверка:** общая.
 - **Коммит:** `Test pictures and raw HTML in the text of a step`
 
-### C6. Смена языка меняет текст урока
+### C6. Смена языка меняет текст урока ✅
 - **Исполнитель:** haiku
 - **Зависит от:** C5
 - **Файлы:** `web/tests/features/lessons/lesson-panel.test.tsx`
