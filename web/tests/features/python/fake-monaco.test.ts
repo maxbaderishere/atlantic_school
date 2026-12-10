@@ -88,3 +88,26 @@ it("Ctrl+Enter runs the command bound to it", () => {
 
   expect(handler).toHaveBeenCalledTimes(1);
 });
+
+it("a model closed while shown leaves the editor, like in the real one", () => {
+  const fake = fakeMonaco();
+  const { editor, Uri } = fake.asMonaco;
+  const model = editor.createModel("", "python", Uri.file("main.py"));
+  const shown = editor.create(document.createElement("main"), { model });
+  const changed = vi.fn();
+  shown.onDidChangeModel(changed);
+
+  model.dispose();
+
+  expect(shown.getModel()).toBeNull();
+  expect(changed).toHaveBeenCalledTimes(1);
+  expect(changed).toHaveBeenCalledWith({ oldModelUrl: { path: "/main.py" }, newModelUrl: null });
+});
+
+it("the theme given to editor.create is the current one", () => {
+  const fake = fakeMonaco();
+
+  fake.asMonaco.editor.create(document.createElement("main"), { theme: "school" });
+
+  expect(fake.themes.get("current")).toBe("school");
+});

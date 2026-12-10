@@ -38,13 +38,19 @@ export interface FakeModel {
   dispose(): void;
 }
 
+/** What `onDidChangeModel` hands over, as in `editor.api.d.ts`. */
+export interface ModelChange {
+  oldModelUrl: { path: string } | null;
+  newModelUrl: { path: string } | null;
+}
+
 export interface FakeEditor {
   container: HTMLElement;
   options: Record<string, unknown>;
   getModel(): FakeModel | null;
   setModel(model: FakeModel | null): void;
   onDidChangeModelContent(listener: () => void): { dispose(): void };
-  onDidChangeModel(listener: () => void): { dispose(): void };
+  onDidChangeModel(listener: (event: ModelChange) => void): { dispose(): void };
   addCommand(keybinding: number, handler: () => void): null;
   focus(): void;
   isDisposed(): boolean;
@@ -62,15 +68,15 @@ const ENTER = 3;
 const WORD = /[A-Za-z0-9_]+/g;
 
 /** A set of listeners with the `{ dispose }` Monaco hands back. */
-function listeners() {
-  const all = new Set<() => void>();
+function listeners<E = void>() {
+  const all = new Set<(event: E) => void>();
   return {
-    add(listener: () => void): { dispose(): void } {
+    add(listener: (event: E) => void): { dispose(): void } {
       all.add(listener);
       return { dispose: () => void all.delete(listener) };
     },
-    fire(): void {
-      [...all].forEach((listener) => listener());
+    fire(event: E): void {
+      [...all].forEach((listener) => listener(event));
     },
   };
 }
@@ -161,6 +167,8 @@ export function fakeMonaco() {
       if (models.get(uri.path) === model) {
         models.delete(uri.path);
       }
+      // Like the real editor: a disposed model is taken off every editor that shows it.
+      editors.filter((shown) => shown.getModel() === model).forEach((shown) => shown.setModel(null));
     });
     models.set(uri.path, model);
     order.push(uri.path);
@@ -171,21 +179,28 @@ export function fakeMonaco() {
     let model = (options.model as FakeModel | undefined) ?? null;
     let disposed = false;
     const contentListeners = listeners();
-    const modelListeners = listeners();
+    const modelListeners = listeners<ModelChange>();
     let unsubscribe: { dispose(): void } | null = null;
     const watch = () => {
       unsubscribe?.dispose();
       unsubscribe = model ? model.onDidChangeContent(() => contentListeners.fire()) : null;
     };
     watch();
+    if (typeof options.theme === "string") {
+      themes.set("current", options.theme);
+    }
     const editor: FakeEditor = {
       container,
       options,
       getModel: () => model,
       setModel(next) {
+        const previous = model;
         model = next;
         watch();
-        modelListeners.fire();
+        modelListeners.fire({
+          oldModelUrl: previous ? { path: previous.uri.path } : null,
+          newModelUrl: next ? { path: next.uri.path } : null,
+        });
       },
       onDidChangeModelContent: (listener) => contentListeners.add(listener),
       onDidChangeModel: (listener) => modelListeners.add(listener),
@@ -242,22 +257,31 @@ export function fakeMonaco() {
   };
 
   return {
+    /** The fake as the Monaco type the real modules take. */
     asMonaco: monaco as unknown as typeof import("monaco-editor"),
+    /** The live model of the file, or undefined when there is none or it is disposed. */
     model: (name: string): FakeModel | undefined => {
       const model = models.get(`/${name}`);
       return model && !model.isDisposed() ? model : undefined;
     },
+    /** Names of the models not yet disposed, in the order they were created. */
     liveModels: (): string[] => order.filter((path) => models.get(path)).map(nameOf),
+    /** Every editor made by `editor.create`, in order. */
     editors,
+    /** Types the text into the model of the last editor: it replaces the content and fires the listeners. */
     type(text: string): void {
       editors.at(-1)?.getModel()?.setValue(text);
     },
+    /** Runs the command the last editor bound to Ctrl+Enter. */
     pressCtrlEnter(): void {
       const editor = editors.at(-1);
       commands.get(editor as FakeEditor)?.get(CTRL_CMD | ENTER)?.();
     },
+    /** Defined themes by name; the key "current" holds the name from `setTheme` or `options.theme` of `editor.create`. */
     themes,
+    /** Markers the mcide-check owner put on the file. */
     markers: (name: string): Marker[] => markersByPath.get(`/${name}`) ?? [],
+    /** Asks the registered completion provider at the end of the text (a temporary model). */
     async complete(text: string): Promise<{ label: string; documentation?: string }[]> {
       if (providers.completion.length === 0) {
         return [];
@@ -287,6 +311,7 @@ export function fakeMonaco() {
           typeof item.documentation === "string" ? item.documentation : item.documentation?.value,
       }));
     },
+    /** Registered completion, signature and hover providers. */
     get providers() {
       return providers;
     },
