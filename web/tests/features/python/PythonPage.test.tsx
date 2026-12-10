@@ -148,4 +148,21 @@ describe("PythonPage", { timeout: 20_000 }, () => {
     expect(jedi.disposed).toBeGreaterThanOrEqual(1);
     expect(runner.disposed).toBeGreaterThanOrEqual(1);
   });
+
+  it.fails("a new file opens empty and Start runs it", async () => {
+    const { runner, monaco } = setup();
+    await pageLoaded();
+    await readyToRun(runner);
+    fireEvent.click(screen.getByRole("button", { name: "Новый файл" }));
+    const field = await screen.findByRole("textbox", { name: "Новый файл" });
+    fireEvent.change(field, { target: { value: "house" } });
+    fireEvent.keyDown(field, { key: "Enter" });
+    expect(await screen.findByRole("tab", { name: "house.py" })).toBeTruthy();
+    expect(openTab()).toBe("house.py");
+    expect(monaco.model("house.py")!.getValue()).toBe("");
+    expect(screen.queryByRole("textbox", { name: "Новый файл" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Старт" }));
+    expect(runner.runs[0]!.entry).toBe("house.py");
+    expect(Object.keys(runner.runs[0]!.files)).toEqual(["main.py", "house.py"]);
+  });
 });
