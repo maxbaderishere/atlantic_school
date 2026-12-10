@@ -1,5 +1,5 @@
 // Scenarios of the lesson mode: the lesson panel, its steps and choosing a lesson.
-import { screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { lessonPanel, setupLessons, toolbar } from "./lesson-setup.tsx";
@@ -27,5 +27,17 @@ describe("lesson panel", () => {
     expect(within(bar).getByRole("button", { name: "Урок" })).toBeInTheDocument();
     expect(screen.queryByRole("complementary", { name: "Урок" })).toBeNull();
     expect(screen.queryByRole("complementary", { name: "Задание" })).toBeNull();
+  });
+
+  it.fails("a step opens from the list and Back returns to the list", async () => {
+    setupLessons({ path: "/ide?lesson=first-steps" });
+    const panel = await lessonPanel();
+    fireEvent.click(within(panel).getByText("Что такое программа"));
+    expect(await within(panel).findByRole("heading", { name: "Что такое программа" })).toBeInTheDocument();
+    expect(within(panel).getByText(/по порядку/)).toBeInTheDocument();
+    expect(within(panel).queryByText("Скажи привет")).toBeNull();
+    fireEvent.click(within(panel).getByRole("button", { name: "← Назад" }));
+    expect(await within(panel).findByText("Скажи привет")).toBeInTheDocument();
+    expect(within(panel).queryByText(/по порядку/)).toBeNull();
   });
 });
