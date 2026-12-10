@@ -197,4 +197,19 @@ describe("PythonPage", { timeout: 20_000 }, () => {
     ).toBeTruthy();
     expect(screen.queryByRole("tab", { name: "random.py" })).toBeNull();
   });
+
+  it.fails("a file that exists is not made twice", async () => {
+    const { runner } = setup({
+      projects: [{ id: 1, name: "Дом", files: { "main.py": "import house", "house.py": "x = 1" } }],
+      remembered: 1,
+    });
+    await screen.findByRole("tab", { name: "house.py" });
+    await readyToRun(runner);
+    fireEvent.click(screen.getByRole("button", { name: "Новый файл" }));
+    const field = await screen.findByRole("textbox", { name: "Новый файл" });
+    fireEvent.change(field, { target: { value: "house" } });
+    fireEvent.keyDown(field, { key: "Enter" });
+    expect(await screen.findByText("Такой файл уже есть.")).toBeTruthy();
+    expect(screen.getAllByRole("tab", { name: "house.py" })).toHaveLength(1);
+  });
 });
