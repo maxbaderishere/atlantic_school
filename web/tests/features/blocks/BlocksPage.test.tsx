@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import "../../blockly-dom.ts";
-import { act, fireEvent, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import type { Session } from "../../../src/core/auth.ts";
@@ -60,6 +60,8 @@ function warningOf(type: string): string | null {
 }
 
 interface SetupOptions {
+  /** The start address, "/blocks" by default. */
+  path?: string;
   locale?: Locale;
   session?: Session | null;
   projects?: { id: number; name: string; data: object }[];
@@ -82,7 +84,7 @@ function setup(options: SetupOptions = {}) {
       { path: "/login", element: <p>login</p> },
     ],
     {
-      path: "/blocks",
+      path: options.path ?? "/blocks",
       session: options.session === undefined ? testSession() : options.session,
       locale: options.locale ?? "ru",
     },
@@ -190,6 +192,19 @@ describe("BlocksPage", { timeout: 20_000 }, () => {
     expect(runner.disposed).toBe(before + 1);
     expect(document.querySelector(".injectionDiv")).toBeNull();
     expect(Blockly.Workspace.getById(workspaceId)).toBeNull();
+  });
+
+  it.fails("a lesson in the address opens next to the blocks", async () => {
+    setup({ path: "/blocks?lesson=first-blocks" });
+    const panel = await screen.findByRole("complementary", { name: "Урок" }, { timeout: 15_000 });
+    expect(within(panel).getByText("Первые блоки")).toBeTruthy();
+    expect(await screen.findByRole("button", { name: /Первые блоки/ })).toBeTruthy();
+    expect(
+      Blockly.common
+        .getMainWorkspace()
+        .getAllBlocks(false)
+        .some((block) => block.type === "mc_when_run"),
+    ).toBe(true);
   });
 
   it("an error of a run marks its block with the explanation", async () => {
