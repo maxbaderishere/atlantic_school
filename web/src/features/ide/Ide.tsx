@@ -19,6 +19,7 @@ import type { Lesson } from "../../core/lessons/format.ts";
 import type { PlotApi } from "../../core/shared/plot-api.ts";
 import type { ProjectsApi } from "../../core/shared/projects-api.ts";
 import { useText } from "../../shared/i18n.tsx";
+import { useSignedIn } from "../auth/session.tsx";
 import { LessonPanel } from "../lessons/LessonPanel.tsx";
 import { LessonPicker } from "../lessons/LessonPicker.tsx";
 import { useLessonMode } from "../lessons/use-lesson-mode.ts";
@@ -66,7 +67,7 @@ export function Ide({
   lessons,
 }: IdeProps): JSX.Element {
   const text = useText();
-  const lessonMode = useLessonMode({ lessons });
+  const lessonMode = useLessonMode({ lessons, userId: useSignedIn().user.id });
   const ide = useIdeSession({ page, hasConsole, runner, createApi, createPlotApi });
   const bottomPanel = useResizable({
     defaultSize: 240,
@@ -95,6 +96,8 @@ export function Ide({
         openStepId={lessonMode.openStepId}
         onOpenStep={lessonMode.openStep}
         onCloseStep={lessonMode.closeStep}
+        progress={lessonMode.progress}
+        onShowHint={lessonMode.showHint}
       />
     ) : null);
 

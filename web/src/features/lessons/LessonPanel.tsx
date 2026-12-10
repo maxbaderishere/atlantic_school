@@ -5,6 +5,7 @@ import { VStack } from "@astryxdesign/core/VStack";
 import type { JSX } from "react";
 
 import type { Lesson } from "../../core/lessons/format.ts";
+import type { LessonProgress } from "../../core/lessons/progress.ts";
 import { useLocale } from "../../shared/i18n.tsx";
 import { LessonStep } from "./LessonStep.tsx";
 
@@ -13,16 +14,30 @@ export interface LessonPanelProps {
   openStepId: string | null;
   onOpenStep: (id: string) => void;
   onCloseStep: () => void;
+  progress: LessonProgress;
+  onShowHint: (stepId: string) => void;
 }
 
-export function LessonPanel({ lesson, openStepId, onOpenStep, onCloseStep }: LessonPanelProps): JSX.Element {
+export function LessonPanel({
+  lesson,
+  openStepId,
+  onOpenStep,
+  onCloseStep,
+  progress,
+  onShowHint,
+}: LessonPanelProps): JSX.Element {
   const { locale, text } = useLocale();
   const step = lesson.steps.find((candidate) => candidate.id === openStepId);
   return (
     <VStack gap={3} padding={4}>
       <Heading level={2}>{lesson.title[locale]}</Heading>
       {step ? (
-        <LessonStep step={step} onBack={onCloseStep} />
+        <LessonStep
+          step={step}
+          hintsShown={progress.hints[step.id] ?? 0}
+          onBack={onCloseStep}
+          onShowHint={() => onShowHint(step.id)}
+        />
       ) : (
         <List>
           {lesson.steps.map((item) => (

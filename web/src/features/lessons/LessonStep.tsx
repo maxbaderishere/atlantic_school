@@ -2,14 +2,26 @@
 import { Button } from "@astryxdesign/core/Button";
 import { Heading } from "@astryxdesign/core/Heading";
 import { Markdown } from "@astryxdesign/core/Markdown";
+import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import type { JSX } from "react";
 
 import type { LessonStep as Step } from "../../core/lessons/format.ts";
+import { fillIn } from "../../core/shared/ui-text.ts";
 import { useLocale } from "../../shared/i18n.tsx";
 
-export function LessonStep({ step, onBack }: { step: Step; onBack: () => void }): JSX.Element {
+export interface LessonStepProps {
+  step: Step;
+  /** How many hints of the task are open. */
+  hintsShown: number;
+  onBack: () => void;
+  onShowHint: () => void;
+}
+
+export function LessonStep({ step, hintsShown, onBack, onShowHint }: LessonStepProps): JSX.Element {
   const { locale, text } = useLocale();
+  const hints = step.kind === "task" ? step.hints[locale] : [];
+  const opened = Math.min(hintsShown, hints.length);
   return (
     <VStack gap={3}>
       <Button variant="ghost" label={text.back} onClick={onBack} />
@@ -17,6 +29,15 @@ export function LessonStep({ step, onBack }: { step: Step; onBack: () => void })
       <Markdown headingLevelStart={3} density="compact">
         {step.body[locale]}
       </Markdown>
+      {hints.slice(0, opened).map((hint, index) => (
+        <VStack key={index} gap={1}>
+          <Text type="supporting">{fillIn(text.hintNumber, { n: index + 1 })}</Text>
+          <Markdown headingLevelStart={3} density="compact">
+            {hint}
+          </Markdown>
+        </VStack>
+      ))}
+      {opened < hints.length ? <Button label={text.hint} onClick={onShowHint} /> : null}
     </VStack>
   );
 }

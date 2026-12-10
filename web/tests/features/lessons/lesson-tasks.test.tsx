@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { lessonPanel, readyToRun, runProgram, savedStorage, setupLessons } from "./lesson-setup.tsx";
 
 describe("lesson tasks", () => {
-  it.fails("hints open one by one", async () => {
+  it("hints open one by one", async () => {
     setupLessons({ path: "/ide?lesson=first-steps" });
     const panel = await lessonPanel();
     fireEvent.click(within(panel).getByText("Скажи привет"));
@@ -23,7 +23,7 @@ describe("lesson tasks", () => {
     expect(within(panel).queryByRole("button", { name: "Подсказка" })).toBeNull();
   });
 
-  it.fails("opened hints stay open after a reload", async () => {
+  it("opened hints stay open after a reload", async () => {
     const first = setupLessons({ path: "/ide?lesson=first-steps" });
     const panel = await lessonPanel();
     fireEvent.click(within(panel).getByText("Скажи привет"));
