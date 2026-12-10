@@ -156,7 +156,7 @@
 - **Проверка:** общая.
 - **Коммит:** `Add the lesson catalog, the local progress store and lesson project names`
 
-### A3. Проверка задания `TaskCheck`
+### A3. Проверка задания `TaskCheck` ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** A1
 - **Файлы:** `web/src/core/lessons/check.ts`, `web/tests/core/lessons/check.test.ts`
