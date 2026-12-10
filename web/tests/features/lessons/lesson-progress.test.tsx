@@ -1,5 +1,5 @@
 // Scenarios of the lesson mode: progress of the lessons and the collapsed panel.
-import { fireEvent, waitFor, within } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { lessonPanel, openPicker, savedStorage, setupLessons } from "./lesson-setup.tsx";
@@ -77,5 +77,21 @@ describe("lesson progress", () => {
       await within(panel2).findByRole("progressbar", { name: "Прогресс урока «Циклы»" }),
     ).toHaveAttribute("aria-valuenow", "0");
     expect(within(panel2).queryByText("Урок пройден!")).toBeNull();
+  });
+
+  it.fails("the panel collapses to a strip and opens again", async () => {
+    setupLessons({ path: "/ide?lesson=first-steps" });
+    const panel = await lessonPanel();
+
+    fireEvent.click(within(panel).getByRole("button", { name: "Свернуть урок" }));
+
+    await waitFor(() => expect(screen.queryByText("Скажи привет")).toBeNull());
+    expect(screen.getByRole("button", { name: "Развернуть урок" })).toBeInTheDocument();
+    expect(screen.getByRole("progressbar", { name: "Прогресс урока «Первые шаги»" })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Развернуть урок" }));
+
+    await screen.findByText("Скажи привет");
+    expect(screen.queryByRole("button", { name: "Развернуть урок" })).toBeNull();
   });
 });
