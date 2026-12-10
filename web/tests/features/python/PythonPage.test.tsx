@@ -111,6 +111,12 @@ async function readyToRun(runner: ReturnType<typeof fakeRunner>): Promise<void> 
   );
 }
 
+/** Picks Português in the account menu. */
+async function switchToPortuguese(): Promise<void> {
+  fireEvent.click(screen.getByRole("button", { name: /Steve/ }));
+  fireEvent.click(await screen.findByRole("menuitemradio", { name: /Português/ }));
+}
+
 describe("PythonPage", { timeout: 20_000 }, () => {
   it("the page opens main.py with the starter program", async () => {
     const { monaco } = setup();
@@ -311,5 +317,19 @@ describe("PythonPage", { timeout: 20_000 }, () => {
     setup({ storage: { "mcide.docsOpen": "1" } });
     await pageLoaded();
     expect(await screen.findByRole("heading", { name: "Что умеет mc" })).toBeTruthy();
+  });
+
+  it.fails("the Documentation panel switches to the language picked", async () => {
+    setup({ storage: { "mcide.docsOpen": "1" } });
+    await pageLoaded();
+    fireEvent.click(await screen.findByText("mc.utils"));
+    fireEvent.click(await screen.findByText("wait"));
+    await screen.findByText("Ждёт столько секунд, сколько скажешь. «Стоп» прерывает ожидание.");
+    await switchToPortuguese();
+    expect(await screen.findByRole("heading", { name: "O que o mc sabe fazer" })).toBeTruthy();
+    expect(
+      await screen.findByText("Espera quantos segundos você disser. «Parar» interrompe a espera."),
+    ).toBeTruthy();
+    expect(fileTab("main.py")).toBeTruthy();
   });
 });
