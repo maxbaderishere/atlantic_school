@@ -96,11 +96,13 @@
      - **«выбрать черепашку ⟨вход⟩»** (`mc_turtle_select`): C-блок, по виду как «если». Вход `TURTLE` — черепашка (обычно переменная), внутри — действия.
      - **Действия** без входа под черепашку, они действуют на черепашку ближайшего внешнего «выбрать»: «начать от меня», «начать в x y z», «вперёд на N», «вверх на N», «вниз на N», «повернуть налево», «повернуть направо», «поставить ⟨блок⟩ здесь».
    - **Генерация без глобальной «текущей черепашки»** (скрипты идут одновременно):
-     - «выбрать» берёт **локальное** имя Python через новый хелпер `g.declareLocal(block, "turtle")`: `getDistinctName` базы имён, поэтому вложенные «выбрать» получают `turtle`, `turtle2`…, а с переменными имя не совпадает. Код: строка `turtle = <TURTLE>`, под ней действия **без лишнего отступа** (новый хелпер `g.flatStatements`: тело `statementToCode` с одним снятым уровнем отступа);
+     - «выбрать» берёт **локальное** имя Python через новый хелпер `g.declareLocal(block, "turtle")`: `getDistinctName` базы имён, поэтому вложенные «выбрать» получают `turtle`, `turtle2`…, а с переменными имя не совпадает. Код: строка `turtle = turtle_chosen(<TURTLE>)` (проверка, см. ниже), под ней действия **без лишнего отступа** (новый хелпер `g.flatStatements`: тело `statementToCode` с одним снятым уровнем отступа);
      - действие находит имя хелпером `g.localOf(block, "turtle")`: идёт по `getSurroundParent()` вверх до первого блока, для которого `declareLocal` запомнил имя с этой базой. Код — `turtle.forward(1)`. Внутри скрипта или функции имя локальное, поэтому две черепашки в двух скриптах не путаются, а «выбрать» внутри функции с параметром-черепашкой работает;
      - хелперы общие (по базе имени), `switch` по типам в общем коде нет. Общая для действий функция `turtleCall` — в модуле блока «выбрать» (`blocks/turtle/select.ts`).
-   - **Действие вне «выбрать».** Проверки программы до запуска у McConstructor нет, предупреждение в редакторе для JSON-блоков тоже, а все ошибки ученик видит при запуске стрелкой на блоке. Поэтому действие вне «выбрать» генерирует `raise RuntimeError("no turtle is chosen: …")`: программа доходит до этого блока, останавливается, и на нём стрелка с объяснением `turtle_not_chosen` («Этот блок черепашки работает только внутри «выбрать черепашку». Положи его туда.»). Живое предупреждение в редакторе, как у `procedures_ifreturn`, — вопрос Максиму на потом.
-   - **Не черепашка во «выбрать»** (число, пусто) даёт `AttributeError` на первом действии и объяснение `turtle_not_a_turtle` («Во «выбрать черепашку» нужна черепашка: переменная из блока «создать черепашку».»).
+   - **Действие вне «выбрать»** (решение Максима 2026-12-10: и при запуске, и в редакторе):
+     - **при запуске** действие генерирует `raise RuntimeError("no turtle is chosen: …")`: программа доходит до этого блока, останавливается, и на нём стрелка с объяснением `turtle_not_chosen` («Этот блок черепашки работает только внутри «выбрать черепашку». Положи его туда.»);
+     - **в редакторе** — живое предупреждение, как у `procedures_ifreturn` в Blockly: значок с тем же текстом на языке ученика, пока блок не внутри «выбрать». Блок при этом **не выключается** (иначе он не попал бы в программу и не остановил бы её). Механизм — новое необязательное поле дескриптора `warning?: (block, locale) => string | null`: `registry.ts` даёт JSON-блоку с этим полем `onchange`, который ставит или снимает предупреждение (`setWarningText(text, "mc-placement")` — свой id, чтобы не стирать стрелку ошибки `error-marker.ts` с id `"mc-error"`). Общий код не знает о черепашках: «внутри ли «выбрать»» проверяет функция модуля `blocks/turtle/select.ts`, текст берётся из записи `turtle_not_chosen` в `errors.ts`, тексты не повторяются.
+   - **Не черепашка во «выбрать»** (число, пусто): стрелка на **входе `TURTLE` самого «выбрать»**. «Выбрать» генерирует `turtle = turtle_chosen(<TURTLE>)`; служебный `pylib/atlantic_school/_turtles.py` (`__all__` пустой, как `_lists.py`) возвращает черепашку или бросает `mc.errors.WrongTypeError` с кодом `invalid_argument` (код уже есть в `ErrorCode`, новых кодов нет) и `field="turtle"`. По `field` `locateError` находит вход `TURTLE` (`"turtle".toUpperCase()`), а строка — строка «выбрать». Объяснение `turtle_not_a_turtle` («Во «выбрать черепашку» нужна черепашка: переменная из блока «создать черепашку».») стоит перед общим `invalid_argument`.
 8. **Случайные значения.**
    - Из выпадающих списков **целиком**, включая воздух, TNT, лаву и воду (решение Максима):
      - `mc_random_material` → `random.choice((<id из MATERIALS>))`;
@@ -149,7 +151,7 @@
    - входы называются как аргументы функции `mc` заглавными;
    - операции — отдельные блоки, без выпадающих списков;
    - образцы: `blocks/lists/item.ts` (хелпер `g.lists()`), `blocks/world/place.ts`, `blocks/entities/entity-teleport.ts` (метод класса в `python`).
-5. **Python существующих программ не меняется ни на байт.** `programs.test.ts`, `program-map.test.ts` и `examples` существующих блоков должны остаться зелёными без правок. Новые зарезервированные имена (`call_now`, `text_letter`, `list_random`, `random`, `math`) только переименовывают переменные ученика с такими именами. Единственное исключение — строка импорта `atlantic_school._lists` у программ со списками после G6 (решение 8).
+5. **Python существующих программ не меняется ни на байт.** `programs.test.ts`, `program-map.test.ts` и `examples` существующих блоков должны остаться зелёными без правок. Новые зарезервированные имена (`call_now`, `text_letter`, `list_random`, `turtle_chosen`, `random`, `math`) только переименовывают переменные ученика с такими именами. Единственное исключение — строка импорта `atlantic_school._lists` у программ со списками после G6 (решение 8).
    - `examples[].python` новых блоков — это их снапшоты: вывести генерацией, прочитать глазами, вписать.
    - `npm run test:update` в `web/` ничего не обновляет, а в корне его не запускать.
 6. **Проверки перед коммитом** (всё зелёное, иначе не коммитить):
@@ -168,7 +170,7 @@
 
 ## Группа A. Обвязка сценариев
 
-### A1. `run-harness.ts`: помощники сценариев для нескольких файлов, блоки функций и черепашек
+### ✅ A1. `run-harness.ts`: помощники сценариев для нескольких файлов, блоки функций и черепашек
 - **Исполнитель:** sonnet
 - **Зависит от:** —
 - **Файлы:** `web/tests/core/constructor/run-harness.ts` (новый), `web/tests/core/constructor/run-harness.test.ts` (новый), `web/tests/core/constructor/run.test.ts`
@@ -834,11 +836,13 @@
 
 ## Группа E. Черепашка: блоки
 
-Сценарии E1–E7 — в `web/tests/core/constructor/run-turtle.test.ts`, `describe.skipIf(SKIP)("turtle blocks", { timeout: 30_000 }, ...)`. Файл создаёт E1. Одиночный запуск: `cd web && npm test -- tests/core/constructor/run-turtle.test.ts -t "<имя>"`.
+Сценарии запуска E1–E7 — в `web/tests/core/constructor/run-turtle.test.ts`, `describe.skipIf(SKIP)("turtle blocks", { timeout: 30_000 }, ...)`. Файл создаёт E1. Одиночный запуск: `cd web && npm test -- tests/core/constructor/run-turtle.test.ts -t "<имя>"`.
 
 `POSITION` из `run-harness.ts` — `{ data: { x: 10.7, y: 64, z: -3.2, yaw: 90, pitch: 0 } }`: игрок стоит в блоке (10, 64, −4) и смотрит на запад, поэтому новая черепашка стоит там же, «вперёд» — это x − 1, «направо» после запада — север (z − 1).
 
 **Причина падения до E8:** блоков `mc_turtle_*` нет, загрузка рабочей области бросает. Тест помечен `test.fails`.
+
+Сценарий редактора E9 (предупреждение на блоке вне «выбрать») — в своём файле `turtle-warning.test.ts`, у него своя причина падения (до E10).
 
 Помощники файла — E1 пишет их в начале `describe`, следующие задания пользуются ими:
 ```ts
@@ -994,22 +998,22 @@ const put = (block: string) => turtleDo("place", { BLOCK: shadowMaterial(block) 
 - **Зависит от:** E5
 - **Файлы:** `web/tests/core/constructor/run-turtle.test.ts`
 - **Сделать:** тест в конец `describe`:
-  - **Имя:** `a number chosen as a turtle is explained at the first turtle block`
+  - **Имя:** `a number chosen as a turtle: arrow at the turtle input of choose a turtle`
   - **Подготовка:** ещё `setVariable` из `run-harness.ts`.
-  - **Действие:**
+  - **Действие:** ученик кладёт в переменную число и выбирает её как черепашку.
     ```ts
     const result = runBlocks([
       setVariable("ч", shadowNumber(5)),
-      chooseTurtle(variable("ч"), [forward(1, "f")]),
+      chooseTurtle(variable("ч", "var-get"), [forward(1, "f")], "s"),
     ]);
     ```
   - **Ожидание:**
-    - `result.error!.type` — `"AttributeError"`;
-    - `result.blockId` — `"f"`;
+    - `result.error!.code` — `"invalid_argument"`;
+    - `[result.blockId, result.input, result.pluggedId]` — `["s", "TURTLE", "var-get"]` (стрелка на входе «выбрать», а не на «вперёд»);
     - `result.message` строго равно `"Во «выбрать черепашку» нужна черепашка: переменная из блока «создать черепашку»."`;
     - `result.requests` — `[]`.
 - **Готово, когда:** тест с `.fails` проходит, без `.fails` падает по указанной причине.
-- **Проверка:** `cd web && npm test -- tests/core/constructor/run-turtle.test.ts -t "a number chosen as a turtle is explained at the first turtle block"`
+- **Проверка:** `cd web && npm test -- tests/core/constructor/run-turtle.test.ts -t "a number chosen as a turtle: arrow at the turtle input of choose a turtle"`
 - **Коммит:** `Test the error of a number chosen as a turtle`
 
 ### E7. Сценарий: число вместо блока — стрелка на входе «поставить … здесь»
@@ -1042,30 +1046,55 @@ const put = (block: string) => turtleDo("place", { BLOCK: shadowMaterial(block) 
 - **Исполнитель:** sonnet
 - **Зависит от:** D6, B7, E1–E7
 - **Файлы:**
+  - `pylib/atlantic_school/_turtles.py` (новый)
+  - `tests/test_pylib_turtles.py` (новый)
   - `web/src/core/constructor/generator-helpers.ts`
+  - `web/src/core/constructor/program.ts`
   - `web/src/core/constructor/categories.ts`
   - `web/src/core/constructor/errors.ts`
   - `web/tests/core/constructor/errors.test.ts`
   - `web/src/core/constructor/blocks/turtle/create.ts`, `select.ts`, `start-at-me.ts`, `start-at.ts`, `forward.ts`, `up.ts`, `down.ts`, `turn-left.ts`, `turn-right.ts`, `place.ts` (новые)
   - `web/src/core/constructor/blocks/index.ts`
   - `web/tests/core/constructor/run-turtle.test.ts`
-- **Сделать:** решение 7, блоки.
-  1. `generator-helpers.ts`, три хелпера в `Helpers` и `createHelpers`, с JSDoc на английском:
+- **Сделать:** решение 7, блоки (без предупреждения в редакторе — оно в E10).
+  1. `pylib/atlantic_school/_turtles.py` по образцу `_lists.py`:
+     - docstring модуля: «Turtles of McConstructor's blocks: what "choose a turtle" checks. Not for students: the generated code imports it, ``__all__`` is empty.», `__all__: list[str] = []`;
+     - `turtle_chosen(value: object) -> Turtle` (`Turtle` из `atlantic_school.turtles`): возвращает `value`, если это `Turtle`; иначе `raise WrongTypeError(f"turtle must be a turtle (mc.Turtle), not {type(value).__name__} {value!r}", code="invalid_argument", field="turtle")` (`WrongTypeError` из `atlantic_school.errors`, код — константа `INVALID_ARGUMENT` из `_checks.py`). Docstring Google style с `Raises:`.
+
+     `tests/test_pylib_turtles.py` — фикстура как в `tests/test_pylib_lists.py` (подделанный браузер, импорт `atlantic_school._turtles` и `atlantic_school.turtles` внутри фикстуры). Тесты: черепашка возвращается та же (`is`); `5`, `None`, `"черепашка"` — `WrongTypeError` с `(code, field) == ("invalid_argument", "turtle")`. `tests/test_error_codes.py` должен остаться зелёным без правок (код `invalid_argument` уже есть).
+  2. `generator-helpers.ts`, три хелпера в `Helpers` и `createHelpers`, с JSDoc на английском:
      - `declareLocal: (block, base: string) => string` — «A local Python name the block gives to the blocks inside it (a turtle of "choose a turtle"): distinct from every variable and from the names of outer blocks, so nested blocks get `turtle`, `turtle2`…». Реализация: `generator.nameDB_!.getDistinctName(base, "VARIABLE")` (имена `nameDB_` сбрасываются в каждом `generator.init`), запомнить пару «база → имя» для блока (`WeakMap<Block, Map<string, string>>` в замыкании `createHelpers`), вернуть имя;
      - `localOf: (block, base: string) => string | null` — «The local name of the nearest surrounding block that declared `base` (declareLocal), or null». Реализация: идти по `block.getSurroundParent()` вверх до первого блока, у которого в `WeakMap` есть `base`. Определение функции — тоже окружающий блок, у него имени нет, выше него ничего: действие в функции вне её «выбрать» получает `null`;
      - `flatStatements: (block, name: string) => string` — «The code of a statement input without the extra indent: for a block that only names something for the blocks inside it, with no Python block of its own». Реализация: `generator.statementToCode(block, name)` и у каждой строки снять в начале один `generator.INDENT`; пустой вход — `""`.
 
+     И, по образцу `lists`/`LIST_HELPERS`: `export const TURTLE_HELPERS = ["turtle_chosen"] as const;` и хелпер `turtles: () => void` — `definitions_.import_mc_turtles = "from atlantic_school._turtles import turtle_chosen"`. В `program.ts` — `...TURTLE_HELPERS` в `RUNTIME_NAMES` (`RUNTIME_IMPORT` не менять).
 
-     Отдельных тестов на хелперы нет: их поведение видно в сценариях E1–E6 (вложенность, два скрипта, функция, вне «выбрать»).
-  2. `categories.ts`: `{ id: "turtle", order: 25.5, colour: "#0fa3b1", name: { ru: "Черепашка", "pt-br": "Tartaruga" } }` — после «Мира».
-  3. `blocks/turtle/select.ts`:
+     Отдельных тестов на хелперы нет: их поведение видно в сценариях E1–E7 (вложенность, два скрипта, функция, вне «выбрать», не черепашка).
+  3. `categories.ts`: `{ id: "turtle", order: 25.5, colour: "#0fa3b1", name: { ru: "Черепашка", "pt-br": "Tartaruga" } }` — после «Мира».
+  4. `blocks/turtle/select.ts`:
      - `mc_turtle_select`, `order: 20`. Определение — C-блок, как «если»: `message0: "%{BKY_MC_TURTLE_SELECT}"`, `args0: [{ type: "input_value", name: "TURTLE" }]`, `message1: "%1"`, `args1: [{ type: "input_statement", name: "DO" }]`, `previousStatement: null`, `nextStatement: null`. Поля `python` нет: сам блок `mc` не вызывает, `yield` после него не нужен.
-     - Генератор: `const turtle = g.value(block, "TURTLE", g.Order.NONE, "None"); const name = g.declareLocal(block, "turtle"); return \`${name} = ${turtle}\n${g.flatStatements(block, "DO")}\`;` — сначала `declareLocal`, потом тело: блоки тела ищут имя при своей генерации.
+     - Генератор:
+       ```ts
+       g.turtles();
+       const turtle = g.value(block, "TURTLE", g.Order.NONE, "None");
+       const name = g.declareLocal(block, "turtle");
+       return `${name} = turtle_chosen(${turtle})
+${g.flatStatements(block, "DO")}`;
+       ```
+       Сначала `declareLocal`, потом тело: блоки тела ищут имя при своей генерации. Ошибка «не черепашка» приходит со строки `turtle = turtle_chosen(...)`, то есть с самого «выбрать», и с `field="turtle"` — стрелка встаёт на вход `TURTLE` (E6).
      - `export const TURTLE_VARIABLE = { ru: "черепашка", "pt-br": "tartaruga" };` — переменная по умолчанию.
      - Тулбокс (функция от языка): `inputs: { TURTLE: { block: { type: "variables_get", fields: { VAR: { name: TURTLE_VARIABLE[locale] } } } } }`.
-     - `export function turtleCall(block, g, call: string): string` с JSDoc: «Code of a turtle block inside "choose a turtle": the call on the chosen turtle, or an error at this block when no "choose a turtle" is around it.» Возвращает `${name}.${call}\n` или `raise RuntimeError(${g.quote("no turtle is chosen: put this block inside choose a turtle")})\n`.
-  4. `blocks/turtle/create.ts`: `mc_turtle_create`, `order: 10`, команда с `field_variable` `VAR` (по умолчанию `TURTLE_VARIABLE[locale]`), `python: ["Turtle", "Turtle.start_at_me"]`. Генератор: `const v = g.variable(block, "VAR"); return \`${v} = Turtle()\n${v}.start_at_me()\n\`;`.
-  5. Действия — команды (`previousStatement`/`nextStatement`, `inputsInline: true`) с `python: ["Turtle.<метод>"]` (после них генератор ставит `yield`), генератор — `turtleCall(block, g, "<метод>(<аргументы>)")`:
+     - `export function turtleCall(block, g, call: string): string` с JSDoc: «Code of a turtle block inside "choose a turtle": the call on the chosen turtle, or an error at this block when no "choose a turtle" is around it.» Если `g.localOf(block, "turtle")` дал имя — вернуть ``` `${name}.${call}
+` ```, иначе ``` `raise RuntimeError(${g.quote("no turtle is chosen: put this block inside choose a turtle")})
+` ```.
+  5. `blocks/turtle/create.ts`: `mc_turtle_create`, `order: 10`, команда с `field_variable` `VAR` (по умолчанию `TURTLE_VARIABLE[locale]`), `python: ["Turtle", "Turtle.start_at_me"]`. Генератор:
+     ```ts
+     const v = g.variable(block, "VAR");
+     return `${v} = Turtle()
+${v}.start_at_me()
+`;
+     ```
+  6. Действия — команды (`previousStatement`/`nextStatement`, `inputsInline: true`) с `python: ["Turtle.<метод>"]` (после них генератор ставит `yield`), генератор — `turtleCall(block, g, "<метод>(<аргументы>)")`:
 
      | Файл, тип | `order` | Входы (пустой →) | Вызов | ru | pt-br |
      |---|---|---|---|---|---|
@@ -1078,7 +1107,7 @@ const put = (block: string) => turtleDo("place", { BLOCK: shadowMaterial(block) 
      | `turn-right.ts`, `mc_turtle_turn_right` | 90 | — | `turn_right()` | `повернуть направо` | `virar à direita` |
      | `place.ts`, `mc_turtle_place` | 100 | `BLOCK` (`String`, `"stone"`) | `place(BLOCK)` | `поставить %1 здесь` | `colocar %1 aqui` |
 
-     Тексты «создать» и «выбрать»: `MC_TURTLE_CREATE` — ru `создать черепашку и запомнить в %1`, pt-br `criar tartaruga e guardar em %1`; `MC_TURTLE_SELECT` — ru `выбрать черепашку %1`, pt-br `escolher tartaruga %1`. Объяснения ошибок (п. 6) называют эти блоки так же.
+     Тексты «создать» и «выбрать»: `MC_TURTLE_CREATE` — ru `создать черепашку и запомнить в %1`, pt-br `criar tartaruga e guardar em %1`; `MC_TURTLE_SELECT` — ru `выбрать черепашку %1`, pt-br `escolher tartaruga %1`. Объяснения ошибок (п. 7) называют эти блоки так же.
 
      Тулбокс: `STEPS` — `shadowNumber(1)`, `X`/`Y`/`Z` — `shadowNumber(0)`, `BLOCK` — `shadowMaterial("stone")`.
 
@@ -1090,19 +1119,125 @@ const put = (block: string) => turtleDo("place", { BLOCK: shadowMaterial(block) 
      - действия — что делает блок, плюс «работает только внутри «выбрать черепашку»».
 
      Примеры — в каждом блоке: «создать» (с явным `fields: { VAR: { name: "черепашка" } }`, чтобы Python не зависел от языка — тест `localize`), потом «выбрать» с `variables_get` той же переменной и действием внутри. У «выбрать» — ещё пример с вложенным «выбрать» (две переменные). Ожидаемый `python` вывести генерацией и прочитать: локальные имена `turtle`, `turtle2`, после каждого действия — `yield`, после «выбрать» — нет, лишнего отступа нет.
-  6. `errors.ts`, две записи, в любом месте до `FALLBACK` (других записей на эти типы нет):
-     - `turtle_not_chosen`: `details.type === "RuntimeError" && details.message.startsWith("no turtle is chosen")`. ru «Этот блок черепашки работает только внутри «выбрать черепашку». Положи его туда.», pt-br «Este bloco da tartaruga só funciona dentro de «escolher tartaruga». Coloque-o lá.»;
-     - `turtle_not_a_turtle`: `details.type === "AttributeError"` и сообщение кончается на `has no attribute '<метод>'`, где метод — один из восьми методов черепашки (регулярка). ru «Во «выбрать черепашку» нужна черепашка: переменная из блока «создать черепашку».», pt-br «Em «escolher tartaruga» precisa ter uma tartaruga: uma variável do bloco «criar tartaruga».».
+  7. `errors.ts`, две записи:
+     - `turtle_not_chosen` (в любом месте до `FALLBACK`, других записей на `RuntimeError` нет): `details.type === "RuntimeError" && details.message.startsWith("no turtle is chosen")`. ru «Этот блок черепашки работает только внутри «выбрать черепашку». Положи его туда.», pt-br «Este bloco da tartaruga só funciona dentro de «escolher tartaruga». Coloque-o lá.»;
+     - `turtle_not_a_turtle`: `details.code === "invalid_argument" && details.field === "turtle"`, **перед** общей записью `invalid_argument`. ru «Во «выбрать черепашку» нужна черепашка: переменная из блока «создать черепашку».», pt-br «Em «escolher tartaruga» precisa ter uma tartaruga: uma variável do bloco «criar tartaruga».».
 
-     В `errors.test.ts` (тест `Python exceptions by type`) — обе записи, и что `AttributeError` с другим именем (`'int' object has no attribute 'foo'`) их не выбирает.
-  7. `blocks/index.ts` — десять строк. Снять `.fails` с E1–E7.
+     В `errors.test.ts` — обе записи; `invalid_argument` с другим `field` (например `"on"`) по-прежнему даёт общую запись `invalid_argument`.
+  8. `blocks/index.ts` — десять строк. Снять `.fails` с E1–E7.
 - **Готово, когда:**
   - E1–E7 зелёные без `.fails`;
   - `contract`, `examples`, `localize`, `programs`, `program-map` зелёные без правок своих ожиданий;
   - категория «Черепашка» / «Tartaruga» в тулбоксе сразу после «Мира»;
   - в общем коде нет `switch` и списков типов черепашки: действия находят черепашку только через `g.localOf`.
-- **Проверка:** `cd web && npm run typecheck && npm run lint && npm run format:check && npm test && npm run build`
+- **Проверка:** `uv run pytest`; `cd web && npm run typecheck && npm run lint && npm run format:check && npm test && npm run build`
 - **Коммит:** `Add the Turtle category to McConstructor: create, choose and move turtles`
+
+### E9. Сценарий: блок черепашки вне «выбрать» подсвечен в редакторе, пока его не положили внутрь
+- **Исполнитель:** haiku
+- **Зависит от:** E8
+- **Файлы:** `web/tests/core/constructor/turtle-warning.test.ts` (новый)
+- **Сделать:** создать файл целиком (рабочая область с SVG в jsdom — по образцу `error-marker.test.ts`, другой обвязки не нужно):
+  ```ts
+  // @vitest-environment jsdom
+  // A turtle block outside "choose a turtle" shows a warning in the editor until it is put inside.
+  import "../../blockly-dom.ts";
+  import { afterEach, describe, expect, it, vi } from "vitest";
+
+  import { shadowNumber } from "../../../src/core/constructor/define.ts";
+  import { BLOCKS } from "../../../src/core/constructor/registry.ts";
+  import { buildToolbox } from "../../../src/core/constructor/toolbox.ts";
+  import { createWorkspace } from "../../../src/core/constructor/workspace.ts";
+  import type { OpenWorkspace } from "../../../src/core/constructor/workspace.ts";
+  import { Blockly, underWhenRun } from "./harness.ts";
+
+  const OUTSIDE = "Этот блок черепашки работает только внутри «выбрать черепашку». Положи его туда.";
+
+  describe("turtle blocks in the editor", { timeout: 20_000 }, () => {
+    let container: HTMLElement | null = null;
+    let opened: OpenWorkspace | null = null;
+
+    afterEach(() => {
+      opened?.dispose();
+      opened = null;
+      container?.remove();
+      container = null;
+    });
+
+    it.fails("a turtle block outside choose a turtle is warned about until it is put inside", async () => {
+      container = document.createElement("main");
+      document.body.appendChild(container);
+      opened = createWorkspace(Blockly, container, {
+        toolbox: buildToolbox(BLOCKS, "ru"),
+        media: "/next/blockly-media/",
+        state: underWhenRun([
+          { type: "mc_turtle_create", fields: { VAR: { name: "первая" } } },
+          {
+            type: "mc_turtle_select",
+            id: "s",
+            inputs: {
+              TURTLE: { block: { type: "variables_get", fields: { VAR: { name: "первая" } } } },
+              DO: { block: { type: "mc_turtle_turn_left", id: "inside" } },
+            },
+          },
+          { type: "mc_turtle_forward", id: "f", inputs: { STEPS: shadowNumber(1) } },
+        ]),
+      });
+      const { workspace } = opened;
+      const block = (id: string): Blockly.BlockSvg => {
+        const found = workspace.getBlockById(id);
+        if (!found) throw new Error(`no block ${id}`);
+        return found;
+      };
+      const warning = (id: string): string | null =>
+        block(id).getIcon(Blockly.icons.IconType.WARNING)?.getText() ?? null;
+
+      // "forward" lies under "choose a turtle", not inside it: a warning, and the block still runs
+      await vi.waitFor(() => expect(warning("f")).toBe(OUTSIDE));
+      expect(warning("inside")).toBeNull();
+      expect(block("f").isEnabled()).toBe(true);
+
+      // the student puts it inside "choose a turtle", under "turn left"
+      block("f").unplug();
+      block("inside").nextConnection!.connect(block("f").previousConnection!);
+      await vi.waitFor(() => expect(warning("f")).toBeNull());
+    });
+  });
+  ```
+  Если `getBlockById` типизирован как `Blockly.Block | null`, а не `BlockSvg`, — привести `as Blockly.BlockSvg | null`; других отступлений от кода нет.
+- **Причина падения до E10:** предупреждения нет — первый `vi.waitFor` не дожидается текста (`warning("f")` — `null`).
+- **Готово, когда:** тест с `.fails` проходит, без `.fails` падает по указанной причине.
+- **Проверка:** `cd web && npm test -- tests/core/constructor/turtle-warning.test.ts`
+- **Коммит:** `Test the editor warning on a turtle block outside a choice`
+
+### E10. Предупреждение в редакторе: поле `warning` дескриптора, блоки черепашки
+- **Исполнитель:** sonnet
+- **Зависит от:** E9
+- **Файлы:**
+  - `web/src/core/constructor/define.ts`
+  - `web/tests/core/constructor/define.test.ts`
+  - `web/src/core/constructor/registry.ts`
+  - `web/src/core/constructor/errors.ts`
+  - `web/tests/core/constructor/errors.test.ts`
+  - `web/src/core/constructor/blocks/turtle/select.ts`, `start-at-me.ts`, `start-at.ts`, `forward.ts`, `up.ts`, `down.ts`, `turn-left.ts`, `turn-right.ts`, `place.ts`
+  - `web/tests/core/constructor/turtle-warning.test.ts`
+- **Сделать:** решение 7, «Действие вне «выбрать»», в редакторе.
+  1. `define.ts`: необязательное поле `warning?: (block: BlocklyModule.Block, locale: Locale) => string | null` в `BlockDescriptor`. JSDoc: «A warning the block shows in the editor while it stands where it cannot work (null: none). The block stays enabled: the program still runs and stops at it with an explanation.» `checkDescriptor` бросает понятную ошибку на английском, если `warning` есть у блока без `definition` (встроенного): `onchange` ставит только `registry.ts` в JSON-определение. Тест на это — в `define.test.ts` по образцу соседних.
+  2. `registry.ts`:
+     - `export const PLACEMENT_WARNING_ID = "mc-placement";` с JSDoc: свой id предупреждения, чтобы не стирать стрелку ошибки (`error-marker.ts`, `"mc-error"`);
+     - в `localizeBlocks` определение JSON-блока с `warning` получает `onchange(this: Block)`: ничего не делать, если блок в флайауте (`isInFlyout`), умирает (`isDeadOrDying()`) или его сейчас тащат (`BlockSvg.isDragging()`; у безголового блока этого метода нет — тогда не тащат); иначе `this.setWarningText(warning(this, locale), PLACEMENT_WARNING_ID)`. `locale` — тот, с которым вызван `localizeBlocks`. Блок не выключать.
+  3. `errors.ts`: `export function explanationText(id: string, locale: Locale): string` — текст записи `EXPLANATIONS` по `id`; неизвестный `id` — `Error` на английском. Тест в `errors.test.ts`: текст `turtle_not_chosen` на обоих языках, неизвестный `id` бросает.
+  4. `blocks/turtle/select.ts`:
+     - `export function insideChoice(block: Block): boolean` — идёт по `getSurroundParent()` вверх, `true` на первом `mc_turtle_select` (сравнение типа здесь, в модуле черепашки, а не в общем коде). Определение функции «выбрать» не является: действие в функции вне её «выбрать» подсвечено — так же, как оно упадёт при запуске;
+     - `export function turtleWarning(block, locale): string | null` — `insideChoice(block) ? null : explanationText("turtle_not_chosen", locale)`.
+  5. Восемь действий (`start-at-me.ts` … `place.ts`): `warning: turtleWarning`. У «создать» и «выбрать» поля нет.
+  6. Снять `.fails` с E9.
+- **Готово, когда:**
+  - E9 зелёный без `.fails`; E5 по-прежнему зелёный (блок не выключен и останавливает программу со стрелкой);
+  - `contract`, `examples`, `localize`, `workspace`, `error-marker` зелёные без правок;
+  - в общем коде (`registry.ts`, `define.ts`) нет типов черепашки.
+- **Проверка:** `cd web && npm run typecheck && npm run lint && npm run format:check && npm test && npm run build`
+- **Коммит:** `Warn in the editor about a turtle block outside choose a turtle`
 
 ---
 
@@ -1417,15 +1552,15 @@ const put = (block: string) => turtleDo("place", { BLOCK: shadowMaterial(block) 
 - **Файлы:** `docs/adding-a-block.md`, `docs/architecture.md`
 - **Сделать:**
   - `adding-a-block.md`:
-    - поля дескриптора `topLevel` и `afterInit`, поле категории `hide`;
+    - поля дескриптора `topLevel`, `afterInit` и `warning` (предупреждение в редакторе, блок не выключается), поле категории `hide`;
     - хелперы `g.noYield`, `g.texts()`, `g.declareLocal`, `g.localOf`, `g.flatStatements`;
     - абзац «Функции»: определения — генераторы с `yield` в начале, вызов — `yield from`, внутри list comprehension — `g.noYield`; «если — вернуть» и галочка «разрешить операторы» спрятаны (`hide`, `afterInit`);
-    - абзац «Блок-контейнер» на примере «выбрать черепашку»: контейнер даёт локальное имя (`declareLocal`), блоки внутри находят его (`localOf`), без глобального состояния, поэтому работает в нескольких скриптах и функциях; блок вне контейнера — ошибка при запуске со стрелкой на нём;
-    - новые служебные имена генерации (`call_now`, `text_letter`, `list_random`, `random`, `math`).
+    - абзац «Блок-контейнер» на примере «выбрать черепашку»: контейнер даёт локальное имя (`declareLocal`), блоки внутри находят его (`localOf`), без глобального состояния, поэтому работает в нескольких скриптах и функциях; блок вне контейнера подсвечен в редакторе (`warning`, тот же текст, что у объяснения ошибки — `explanationText`) и при запуске останавливает программу со стрелкой на нём;
+    - новые служебные имена генерации (`call_now`, `text_letter`, `list_random`, `turtle_chosen`, `random`, `math`).
   - `architecture.md`, раздел «McConstructor»:
     - функции в программе (пример кода как в комментарии `program.ts`);
     - `call_now`;
-    - `_texts.py` рядом с `_lists.py`;
+    - `_texts.py` и `_turtles.py` рядом с `_lists.py`;
     - черепашки (`atlantic_school/turtles.py`, `mc.Turtle`, сколько угодно; блоки «создать» и «выбрать черепашку»);
     - раздел «Пакет `atlantic_school`» — модуль `turtles`.
 - **Готово, когда:** в документах нет устаревших утверждений о том, что программа — только скрипты.
@@ -1449,7 +1584,8 @@ const put = (block: string) => turtleDo("place", { BLOCK: shadowMaterial(block) 
   - **Черепашки:**
     - «создать черепашку» ставит её к игроку, «вперёд» идёт туда, куда смотрит игрок;
     - две черепашки строят по очереди и в двух скриптах одновременно, вложенный «выбрать» работает;
-    - действие вне «выбрать» — стрелка с объяснением на этом блоке;
+    - действие вне «выбрать» подсвечено значком предупреждения сразу в редакторе (на обоих языках), предупреждение уходит, когда блок положили внутрь; при запуске — стрелка с объяснением на этом блоке, и предупреждение не стирает стрелку и наоборот;
+    - во «выбрать» положили число — стрелка на входе «выбрать»;
     - черепашка, переданная в функцию, строит;
     - в Python IDE `mc.Turtle` есть в подсказках и в панели «Документация» на обоих языках.
   - **Текст:** «содержит» не различает большие и маленькие буквы.
@@ -1463,8 +1599,8 @@ const put = (block: string) => turtleDo("place", { BLOCK: shadowMaterial(block) 
 - аудит каждой группы и итоговый (`docs/audits/constructor-functions-<группа>.md`, `constructor-functions-final.md`);
 - `docs/PLAN.md`, фаза B: «⬜ Функции (procedures)» → ✅. Строки о тексте, черепашках, существах рядом, `place_many`, случайных — с датой;
 - `CLAUDE.md`:
-  - «Структура»: `pylib/atlantic_school/turtles.py`, `_texts.py`;
-  - «Соглашения → McConstructor»: функции — генераторы, вызов — `yield from`, внутри comprehension — `g.noYield`; блок-контейнер даёт имя через `g.declareLocal`/`g.localOf`, без глобального состояния;
+  - «Структура»: `pylib/atlantic_school/turtles.py`, `_texts.py`, `_turtles.py`;
+  - «Соглашения → McConstructor»: функции — генераторы, вызов — `yield from`, внутри comprehension — `g.noYield`; блок-контейнер даёт имя через `g.declareLocal`/`g.localOf`, без глобального состояния; блок, стоящий не на месте, подсвечивается полем `warning`, а не выключается;
 
   изменения `CLAUDE.md` показать Максиму;
 - `docs/manual-test-checklist.md` — пункты из H2;
