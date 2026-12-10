@@ -950,7 +950,7 @@ B1, B2, B3 не зависят друг от друга и от A, файлы н
 - **Проверка:** общая.
 - **Коммит:** `Test that leaving a lesson brings back the project open on entry`
 
-### FF4. Сценарий: проект урока не открылся
+### FF4. Сценарий: проект урока не открылся ✅
 - **Исполнитель:** haiku
 - **Зависит от:** FF3
 - **Файлы:** `web/tests/features/lessons/lesson-project.test.tsx`
