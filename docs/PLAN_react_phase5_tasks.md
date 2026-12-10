@@ -343,7 +343,7 @@ A1, A2, A3 не зависят друг от друга, файлы не пер�
 - **Проверка:** общая + `cd web && npm test -- tests/features/python/python-editor.test.ts --reporter=verbose`
 - **Коммит:** `Port the Python editor of the IDE to features/python without React`
 
-### B2. `PythonPage`, вкладки файлов и маршрут `/ide`; обвязка тестов страницы
+### B2. `PythonPage`, вкладки файлов и маршрут `/ide`; обвязка тестов страницы ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** B1
 - **Файлы:** `web/src/features/python/PythonPage.tsx` (новый), `web/src/features/python/FileTabs.tsx` (новый), `web/src/routes.tsx`, `web/vite.config.ts` (только `chunkSizeWarningLimit` и его комментарий, если понадобится), `web/tests/features/python/PythonPage.test.tsx` (новый)
@@ -628,6 +628,7 @@ A1, A2, A3 не зависят друг от друга, файлы не пер�
 - **Зависит от:** C11
 - **Файлы:** `web/tests/features/python/PythonPage.test.tsx`
 - **Сделать:** `it.fails("the Documentation panel switches to the language picked", …)`.
+  0. Сначала (B2 его убрал: ESLint `no-unused-vars` без использования) — вернуть в обвязку `PythonPage.test.tsx` помощник `switchToPortuguese()` ровно по описанию из B2 (клик по меню аккаунта `/Steve/`, затем `menuitemradio` `/Português/`, образец — `BlocksPage.test.tsx`). C13 и C14 пользуются им же.
   - **Подготовка:** `setup({ storage: { "mcide.docsOpen": "1" } }); await pageLoaded();`
   - **Действие:**
     1. `fireEvent.click(await screen.findByText("mc.utils"));`
