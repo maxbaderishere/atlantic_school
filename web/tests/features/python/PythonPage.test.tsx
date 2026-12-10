@@ -224,4 +224,17 @@ describe("PythonPage", { timeout: 20_000 }, () => {
     expect(await screen.findByText("В проекте может быть не больше 1 файлов.")).toBeTruthy();
     expect(screen.queryByRole("tab", { name: "house.py" })).toBeNull();
   });
+
+  it.fails("Escape leaves the name and makes no file", async () => {
+    const { runner, monaco } = setup();
+    await pageLoaded();
+    await readyToRun(runner);
+    fireEvent.click(screen.getByRole("button", { name: "Новый файл" }));
+    const field = await screen.findByRole("textbox", { name: "Новый файл" });
+    fireEvent.change(field, { target: { value: "house" } });
+    fireEvent.keyDown(field, { key: "Escape" });
+    await waitFor(() => expect(screen.queryByRole("textbox", { name: "Новый файл" })).toBeNull());
+    expect(screen.getByRole("button", { name: "Новый файл" })).toBeTruthy();
+    expect(monaco.liveModels()).toEqual(["main.py"]);
+  });
 });
