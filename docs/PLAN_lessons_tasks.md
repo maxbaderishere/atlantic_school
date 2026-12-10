@@ -494,6 +494,37 @@ B1, B2, B3 не зависят друг от друга и от A, файлы н
 
 ---
 
+## Исправления после аудита C
+
+Отчёт — `docs/audits/lessons-C.md`. Находка 1 (чанк `astryx-markdown` грузится на каждой странице) — в Z3 (оркестратор); находка 4 — чужая тема.
+
+### CF1. Сценарий: возврат в урок открывает список шагов
+- **Исполнитель:** haiku
+- **Зависит от:** —
+- **Файлы:** `web/tests/features/lessons/lesson-panel.test.tsx`
+- **Сделать:** находка 2. Тест `it.fails` **`"coming back to a lesson shows its list of steps"`** в конец `describe`. Подготовка: `setupLessons({ path: "/ide?lesson=first-steps" })`, `const panel = await lessonPanel();`, открыть шаг «Что такое программа» (как в C4). Действие: `openPicker()` → «Свободный режим» (как в C8), затем снова `openPicker()` → урок «Первые шаги» (как в C7). Ожидание: в панели виден список — `getByText("Скажи привет")` и `getByText("Своя программа")`; кнопки «← Назад» нет (`queryByRole("button", { name: "← Назад" })` = null). Без `.fails` должен падать на «← Назад» (шаг остался открытым).
+- **Готово, когда:** тест `it.fails` зелёный; общая проверка зелёная (кроме чужих `mc-docs.ts`/`run-functions.test.ts` в `format:check`).
+- **Проверка:** общая.
+- **Коммит:** `Test that coming back to a lesson shows its list of steps`
+
+### CF2. Сценарий: «Назад» браузера возвращает прежний урок
+- **Исполнитель:** haiku
+- **Зависит от:** CF1
+- **Файлы:** `web/tests/features/lessons/lesson-panel.test.tsx`
+- **Сделать:** находка 3. Обычный тест (поведение уже есть) **`"Back of the browser returns to the previous lesson"`** в конец `describe`. Подготовка: `const { router } = setupLessons({ path: "/ide?lesson=first-steps" }); await lessonPanel();`. Действие: `openPicker()` → урок «Циклы»; `await act(() => router.navigate(-1))`. Ожидание: `router.state.location.search` = `"?lesson=first-steps"`, в панели заголовок «Первые шаги». Проверь, что тест падает, если в `use-lesson-mode.ts` временно заменить переход на `replace: true` (правку откатить, не коммитить).
+- **Готово, когда:** тест зелёный; общая проверка зелёная (кроме чужих файлов).
+- **Проверка:** общая.
+- **Коммит:** `Test that Back of the browser returns to the previous lesson`
+
+### CF3. Возврат в урок сбрасывает открытый шаг
+- **Исполнитель:** sonnet
+- **Зависит от:** CF1
+- **Файлы:** `web/src/features/lessons/use-lesson-mode.ts`, `web/tests/features/lessons/lesson-panel.test.tsx`
+- **Сделать:** при смене урока (в том числе уход в свободный режим и возврат в тот же урок) открытый шаг сбрасывается — виден список. Снять `.fails` с CF1, ожидания не менять. Повторный выбор того же урока, что уже открыт, не добавляет запись в историю (не навигировать, если `lesson` не меняется).
+- **Готово, когда:** общая проверка зелёная (кроме чужих файлов).
+- **Проверка:** общая.
+- **Коммит:** `Show the list of steps when a lesson is opened again`
+
 ## Группа D. Подсказки и автопроверка заданий
 
 Сценарии — `web/tests/features/lessons/lesson-tasks.test.tsx`, `describe("lesson tasks", …)`, строка шапки: `hints and checks of the tasks of a lesson`. D1 создаёт файл.
