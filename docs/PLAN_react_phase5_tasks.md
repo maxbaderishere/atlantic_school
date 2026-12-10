@@ -420,7 +420,7 @@ A1, A2, A3 не зависят друг от друга, файлы не пер�
 
 Отчёт — `docs/audits/react-phase5-B.md`. Находка 4 (одно непойманное падение при параллельном pytest) не подтвердилась.
 
-### BF1. Один шрифт редактора, подписка вкладок без переподписки, закрытый редактор в подделке
+### BF1. Один шрифт редактора, подписка вкладок без переподписки, закрытый редактор в подделке ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** B2
 - **Файлы:** `web/src/features/python/monaco-kit.ts`, `web/src/features/python/python-editor.ts`, `web/src/features/python/FileTabs.tsx`, `web/tests/features/python/python-editor.test.ts`, `web/tests/features/python/fake-monaco.ts`, `web/tests/features/python/fake-monaco.test.ts`
@@ -712,7 +712,7 @@ A1, A2, A3 не зависят друг от друга, файлы не пер�
 - **Проверка:** правило 6 (`-t "a mistake is underlined"`) + общая
 - **Коммит:** `Test: mistakes are underlined before a run in the student's language`
 
-### C15. Тест: карточка Python IDE на главной ведёт на новую страницу
+### C15. Тест: карточка Python IDE на главной ведёт на новую страницу ✅
 - **Исполнитель:** haiku
 - **Зависит от:** B2
 - **Файлы:** `web/tests/features/home/HomePage.test.tsx`
@@ -799,7 +799,7 @@ D1 → D2 → D3 по очереди (общие файлы). D4 — парал�
 - **Проверка:** общая + `cd web && npm test -- tests/features/python --reporter=verbose`
 - **Коммит:** `Give the Python IDE its hints and underlines, switching language in place`
 
-### D4. Карточка Python IDE на главной ведёт на новую страницу
+### D4. Карточка Python IDE на главной ведёт на новую страницу ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** C15
 - **Файлы:** `web/src/features/home/HomePage.tsx`, `web/tests/features/home/HomePage.test.tsx`
