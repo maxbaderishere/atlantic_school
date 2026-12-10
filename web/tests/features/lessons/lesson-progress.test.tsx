@@ -79,7 +79,7 @@ describe("lesson progress", () => {
     expect(within(panel2).queryByText("Урок пройден!")).toBeNull();
   });
 
-  it.fails("the panel collapses to a strip and opens again", async () => {
+  it("the panel collapses to a strip and opens again", async () => {
     setupLessons({ path: "/ide?lesson=first-steps" });
     const panel = await lessonPanel();
 

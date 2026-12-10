@@ -9,7 +9,7 @@
 import { Layout, LayoutContent, LayoutPanel, Stack, StackItem } from "@astryxdesign/core/Layout";
 import { Overlay } from "@astryxdesign/core/Overlay";
 import { ResizeHandle, useResizable } from "@astryxdesign/core/Resizable";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import type { JSX, ReactNode } from "react";
 
 import { Console } from "../../components/Console.tsx";
@@ -29,6 +29,9 @@ import { IdeLoading } from "./IdeLoading.tsx";
 import type { RunnerLike } from "./run-session.ts";
 import { useIdeSession } from "./use-ide-session.ts";
 import type { EditorPage } from "./use-ide-session.ts";
+
+// The strip a collapsed lesson panel shrinks to. The region itself would size it to 0 and make it inert.
+const COLLAPSED_PANEL_SIZE = 56;
 
 export type { EditorPage } from "./use-ide-session.ts";
 
@@ -78,6 +81,7 @@ export function Ide({
     running: ide.run.running,
     checks: taskChecks ?? DEFAULT_CHECKS,
   });
+  const [isPanelCollapsed, setIsPanelCollapsed] = useState(false);
   const bottomPanel = useResizable({
     defaultSize: 240,
     minSize: 80,
@@ -91,6 +95,10 @@ export function Ide({
     minSize: 260,
     maxSize: 640,
     direction: "horizontal",
+    collapsible: true,
+    collapsedSize: COLLAPSED_PANEL_SIZE,
+    isCollapsed: isPanelCollapsed,
+    onCollapseChange: setIsPanelCollapsed,
   });
 
   useEffect(() => {
@@ -109,6 +117,8 @@ export function Ide({
         onShowHint={lessonMode.showHint}
         taskStatus={lessonMode.taskStatus}
         onMarkDone={lessonMode.markDone}
+        isCollapsed={asidePanel.isCollapsed}
+        onCollapsedChange={setIsPanelCollapsed}
       />
     ) : null);
 
@@ -171,15 +181,21 @@ export function Ide({
         end={
           panel ? (
             <>
-              <ResizeHandle
-                direction="horizontal"
-                hasDivider
-                isReversed
-                isAlwaysVisible={false}
-                resizable={asidePanel.props}
-                label={text.resizeTaskPanel}
-              />
-              <LayoutPanel resizable={asidePanel} role="complementary" label={text.taskPanel}>
+              {asidePanel.isCollapsed ? null : (
+                <ResizeHandle
+                  direction="horizontal"
+                  hasDivider
+                  isReversed
+                  isAlwaysVisible={false}
+                  resizable={asidePanel.props}
+                  label={text.resizeTaskPanel}
+                />
+              )}
+              <LayoutPanel
+                {...(asidePanel.isCollapsed ? { width: COLLAPSED_PANEL_SIZE } : { resizable: asidePanel })}
+                role="complementary"
+                label={text.taskPanel}
+              >
                 {panel}
               </LayoutPanel>
             </>

@@ -1,11 +1,13 @@
 // The content of the panel on the right while a lesson is open: the list of its steps, or one step.
 import { Heading } from "@astryxdesign/core/Heading";
+import { HStack } from "@astryxdesign/core/HStack";
 import { Icon } from "@astryxdesign/core/Icon";
+import { IconButton } from "@astryxdesign/core/IconButton";
 import { List, ListItem } from "@astryxdesign/core/List";
 import { ProgressBar } from "@astryxdesign/core/ProgressBar";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
-import { CheckCircleIcon } from "@heroicons/react/24/outline";
+import { CheckCircleIcon, ChevronDoubleLeftIcon, ChevronDoubleRightIcon } from "@heroicons/react/24/outline";
 import type { JSX } from "react";
 
 import type { Lesson } from "../../core/lessons/format.ts";
@@ -25,6 +27,8 @@ export interface LessonPanelProps {
   onShowHint: (stepId: string) => void;
   taskStatus: (stepId: string) => TaskStatus | undefined;
   onMarkDone: (stepId: string) => void;
+  isCollapsed: boolean;
+  onCollapsedChange: (isCollapsed: boolean) => void;
 }
 
 export function LessonPanel({
@@ -36,19 +40,45 @@ export function LessonPanel({
   onShowHint,
   taskStatus,
   onMarkDone,
+  isCollapsed,
+  onCollapsedChange,
 }: LessonPanelProps): JSX.Element {
   const { locale, text } = useLocale();
   const step = lesson.steps.find((candidate) => candidate.id === openStepId);
   const { done, total, isComplete } = lessonProgress(lesson, progress);
+  const bar = (
+    <ProgressBar
+      label={fillIn(text.lessonProgress, { title: lesson.title[locale] })}
+      isLabelHidden
+      value={done}
+      max={total}
+    />
+  );
+  if (isCollapsed) {
+    return (
+      <VStack gap={3} padding={2} align="center">
+        <IconButton
+          label={text.expandLesson}
+          tooltip={lesson.title[locale]}
+          icon={<Icon icon={ChevronDoubleLeftIcon} />}
+          onClick={() => onCollapsedChange(false)}
+        />
+        {bar}
+      </VStack>
+    );
+  }
   return (
     <VStack gap={3} padding={4}>
-      <Heading level={2}>{lesson.title[locale]}</Heading>
-      <ProgressBar
-        label={fillIn(text.lessonProgress, { title: lesson.title[locale] })}
-        isLabelHidden
-        value={done}
-        max={total}
-      />
+      <HStack gap={2} align="center" justify="between">
+        <Heading level={2}>{lesson.title[locale]}</Heading>
+        <IconButton
+          label={text.collapseLesson}
+          icon={<Icon icon={ChevronDoubleRightIcon} />}
+          variant="ghost"
+          onClick={() => onCollapsedChange(true)}
+        />
+      </HStack>
+      {bar}
       {isComplete ? <Text>{text.lessonComplete}</Text> : null}
       {step ? (
         <LessonStep
