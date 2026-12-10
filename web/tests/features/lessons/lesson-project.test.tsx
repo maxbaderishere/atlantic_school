@@ -37,4 +37,24 @@ describe("lesson project", () => {
     expect(api.calls.filter(([kind]) => kind === "create")).toHaveLength(1);
     expect(editor.text).toBe("# loops");
   });
+
+  it.fails("leaving the lesson brings back the project open before it", async () => {
+    const { editor, router } = setupLessons({
+      projects: [{ id: 101, name: "Дом", text: "house" }],
+      remembered: 101,
+    });
+    await within(await toolbar()).findByRole("button", { name: /Дом/ });
+
+    const lessons = await openPicker();
+    fireEvent.click(within(lessons).getByText("Циклы"));
+    await within(await toolbar()).findByRole("button", { name: /Циклы/ });
+    expect(editor.text).toBe("# loops");
+
+    const free = await openPicker();
+    fireEvent.click(within(free).getByText("Свободный режим"));
+    await within(await toolbar()).findByRole("button", { name: /Дом/ });
+
+    expect(editor.text).toBe("house");
+    expect(router.state.location.search).toBe("");
+  });
 });
