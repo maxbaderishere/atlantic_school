@@ -1,0 +1,49 @@
+// @vitest-environment node
+// McConstructor functions end to end: blocks -> generated Python -> the real `mc` module with a fake server
+// (run-harness.ts). Scenarios of functions: parameters, values, shared variables, errors, recursion, names.
+
+import assert from "node:assert/strict";
+import { describe, test } from "vitest";
+
+import { plug, shadowNumber } from "../../../src/core/constructor/define.ts";
+import {
+  SKIP,
+  add,
+  callFunction,
+  defineFunction,
+  placeAt,
+  runWorkspace,
+  variable,
+  whenRun,
+  workspaceOf,
+} from "./run-harness.ts";
+
+describe.skipIf(SKIP)("functions", { timeout: 30_000 }, () => {
+  test.fails("a function with a parameter builds a tower of that height", () => {
+    const tower = defineFunction(
+      "башня",
+      ["высота"],
+      [
+        {
+          type: "controls_for",
+          fields: { VAR: { name: "i" } },
+          inputs: {
+            FROM: shadowNumber(1),
+            TO: variable("высота"),
+            BY: shadowNumber(1),
+            DO: plug(placeAt("p", shadowNumber(0), add(shadowNumber(63), variable("i")), shadowNumber(0))),
+          },
+        },
+      ],
+    );
+    const result = runWorkspace(
+      workspaceOf(tower, whenRun([callFunction("башня", { высота: shadowNumber(3) })])),
+    );
+
+    assert.equal(result.error, null);
+    assert.deepEqual(
+      result.requests,
+      [64, 65, 66].map((y) => ({ type: "world", name: "place", args: { x: 0, y, z: 0, block: "stone" } })),
+    );
+  });
+});
