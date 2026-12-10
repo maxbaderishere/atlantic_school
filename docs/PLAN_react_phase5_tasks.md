@@ -730,7 +730,7 @@ A1, A2, A3 не зависят друг от друга, файлы не пер�
 
 D1 → D2 → D3 по очереди (общие файлы). D4 — параллельно с любым.
 
-### D1. Новый файл, переименовать, удалить
+### D1. Новый файл, переименовать, удалить ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** C9
 - **Файлы:** `web/src/features/python/python-editor.ts`, `web/src/features/python/FileTabs.tsx`, `web/tests/features/python/python-editor.test.ts`, `web/tests/features/python/PythonPage.test.tsx`
@@ -755,7 +755,7 @@ D1 → D2 → D3 по очереди (общие файлы). D4 — парал�
 - **Проверка:** общая + `cd web && npm test -- tests/features/python --reporter=verbose`
 - **Коммит:** `Add, rename and delete files in the Python IDE`
 
-### D2. Панель «Документация»
+### D2. Панель «Документация» ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** C12, D1, A1
 - **Файлы:** `web/src/features/python/DocsPanel.tsx` (новый), `web/src/features/python/PythonPage.tsx`, `web/src/features/python/FileTabs.tsx`, `web/tests/features/python/PythonPage.test.tsx`
@@ -783,7 +783,7 @@ D1 → D2 → D3 по очереди (общие файлы). D4 — парал�
 - **Проверка:** общая + `cd web && npm test -- tests/features/python/PythonPage.test.tsx --reporter=verbose`
 - **Коммит:** `Add the Documentation panel of mc to the Python IDE`
 
-### D3. Подсказки и подчёркивание ошибок; смена языка на месте
+### D3. Подсказки и подчёркивание ошибок; смена языка на месте ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** C14, D2
 - **Файлы:** `web/src/features/python/python-editor.ts`, `web/tests/features/python/python-editor.test.ts`, `web/tests/features/python/PythonPage.test.tsx`
