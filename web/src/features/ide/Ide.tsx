@@ -75,6 +75,7 @@ export function Ide({
     lessons,
     userId,
     lastRun: ide.run.lastRun,
+    running: ide.run.running,
     checks: taskChecks ?? DEFAULT_CHECKS,
   });
   const bottomPanel = useResizable({

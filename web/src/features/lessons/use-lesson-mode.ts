@@ -34,12 +34,15 @@ export function useLessonMode({
   lessons,
   userId,
   lastRun = null,
+  running = false,
   checks = DEFAULT_CHECKS,
 }: {
   lessons?: readonly Lesson[];
   userId: string;
   /** The last finished run of the IDE: each new one checks the open task. */
   lastRun?: FinishedRun | null;
+  /** A run is in progress: the task open when it starts is the one its end checks. */
+  running?: boolean;
   checks?: TaskChecks;
 }): LessonMode {
   const [params, setParams] = useSearchParams();
@@ -77,7 +80,12 @@ export function useLessonMode({
     byLesson: {},
   });
   const heldHere = held.userId === userId ? held.byLesson : {};
-  const progress = lessonId === null ? EMPTY_PROGRESS : (heldHere[lessonId] ?? store.load(lessonId));
+  // Read from the storage once per lesson and user; later changes are held here.
+  const stored = useMemo(
+    () => (lessonId === null ? EMPTY_PROGRESS : store.load(lessonId)),
+    [store, lessonId],
+  );
+  const progress = lessonId === null ? EMPTY_PROGRESS : (heldHere[lessonId] ?? stored);
   const stepId = openStep.lessonId === lessonId ? openStep.stepId : null;
 
   const [statuses, setStatuses] = useState<Readonly<Record<string, TaskStatus>>>({});
@@ -88,6 +96,12 @@ export function useLessonMode({
     latest.current = { lesson, stepId, userId, checks, store };
   });
   const handledRun = useRef(lastRun?.count ?? 0);
+  // The lesson and step that were open when the run started.
+  const startedAt = useRef<{ lessonId: string | null; stepId: string | null } | null>(null);
+  useEffect(() => {
+    if (running)
+      startedAt.current = { lessonId: latest.current.lesson?.id ?? null, stepId: latest.current.stepId };
+  }, [running]);
 
   const saveProgress = (forLessonId: string, change: (current: LessonProgress) => LessonProgress): void => {
     const current = heldRef.current.userId === userId ? heldRef.current.byLesson : {};
@@ -107,7 +121,12 @@ export function useLessonMode({
   useEffect(() => {
     if (runCount <= handledRun.current || runOutcome === undefined) return;
     handledRun.current = runCount;
-    const { lesson: open, stepId: openId, userId: owner, checks: given, store: owned } = latest.current;
+    const { lesson: shown, stepId: shownId, userId: owner, checks: given, store: owned } = latest.current;
+    const started = startedAt.current;
+    startedAt.current = null;
+    // The task open at "Start" counts, not the one open when the run ends.
+    const open = started === null ? shown : started.lessonId === shown?.id ? shown : null;
+    const openId = started === null ? shownId : started.stepId;
     const step = open?.steps.find((candidate) => candidate.id === openId);
     if (open === null || step?.kind !== "task" || step.check.type === "none") return;
     const held = heldRef.current;
@@ -144,9 +163,10 @@ export function useLessonMode({
       if (step?.kind !== "task") return;
       const shown = progress.hints[hintStepId] ?? 0;
       if (shown >= step.hints.ru.length) return;
-      const next = { ...progress, hints: { ...progress.hints, [hintStepId]: shown + 1 } };
-      store.save(lesson.id, next);
-      setHeld({ userId, byLesson: { ...heldHere, [lesson.id]: next } });
+      saveProgress(lesson.id, (current) => ({
+        ...current,
+        hints: { ...current.hints, [hintStepId]: (current.hints[hintStepId] ?? 0) + 1 },
+      }));
     },
     taskStatus: (statusStepId) => (lessonId === null ? undefined : statuses[`${lessonId}/${statusStepId}`]),
     markDone: (doneStepId) => {

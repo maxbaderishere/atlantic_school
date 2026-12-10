@@ -126,7 +126,7 @@ describe("lesson tasks", () => {
     expect(within(panel).queryByText("Сделано")).toBeNull();
   });
 
-  it.fails("a run started on a theory step does not check a task opened later", async () => {
+  it("a run started on a theory step does not check a task opened later", async () => {
     const { runner } = setupLessons({ path: "/ide?lesson=first-steps" });
     const panel = await lessonPanel();
     await readyToRun(runner);
