@@ -291,4 +291,19 @@ describe("PythonPage", { timeout: 20_000 }, () => {
     expect(screen.getByRole("button", { name: "Переименовать файл" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Удалить файл" })).toBeTruthy();
   });
+
+  it.fails("the Documentation panel shows what mc offers and remembers it is open", async () => {
+    setup();
+    await pageLoaded();
+    fireEvent.click(screen.getByRole("button", { name: "Документация" }));
+    expect(await screen.findByRole("heading", { name: "Что умеет mc" })).toBeTruthy();
+    fireEvent.click(await screen.findByText("mc.utils"));
+    fireEvent.click(await screen.findByText("wait"));
+    expect(await screen.findByText("mc.utils.wait(seconds)")).toBeTruthy();
+    expect(screen.getByText("Ждёт столько секунд, сколько скажешь. «Стоп» прерывает ожидание.")).toBeTruthy();
+    expect(localStorage.getItem("mcide.docsOpen")).toBe("1");
+    fireEvent.click(screen.getByRole("button", { name: "Закрыть" }));
+    await waitFor(() => expect(screen.queryByRole("heading", { name: "Что умеет mc" })).toBeNull());
+    expect(localStorage.getItem("mcide.docsOpen")).toBe("0");
+  });
 });
