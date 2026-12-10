@@ -40,4 +40,16 @@ describe("lesson panel", () => {
     expect(await within(panel).findByText("Скажи привет")).toBeInTheDocument();
     expect(within(panel).queryByText(/по порядку/)).toBeNull();
   });
+
+  it.fails("the text of a step shows its picture and shows raw HTML as text", async () => {
+    setupLessons({ path: "/ide?lesson=first-steps" });
+    const panel = await lessonPanel();
+    fireEvent.click(within(panel).getByText("Что такое программа"));
+    expect(await within(panel).findByRole("img", { name: "Башня" })).toHaveAttribute(
+      "src",
+      "/assets/tower.png",
+    );
+    expect(within(panel).getByText(/<b>жирный<\/b>/)).toBeInTheDocument();
+    expect(panel.querySelector("b")).toBeNull();
+  });
 });
