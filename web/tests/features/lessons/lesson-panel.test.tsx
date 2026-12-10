@@ -81,4 +81,13 @@ describe("lesson panel", () => {
     expect(router.state.location.search).toBe("?lesson=loops");
     await waitFor(() => expect(screen.queryByRole("dialog", { name: "Уроки" })).toBeNull());
   });
+
+  it.fails("Free mode in the dialog closes the lesson", async () => {
+    const { router } = setupLessons({ path: "/ide?lesson=loops" });
+    await lessonPanel();
+    const dialog = await openPicker();
+    fireEvent.click(within(dialog).getByText("Свободный режим"));
+    await waitFor(() => expect(screen.queryByRole("complementary", { name: "Урок" })).toBeNull());
+    expect(router.state.location.search).toBe("");
+  });
 });
