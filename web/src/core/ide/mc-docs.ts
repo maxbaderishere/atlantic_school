@@ -114,8 +114,7 @@ export const MC_DOCS: Readonly<Record<Locale, Record<string, NameDoc>>> = Object
       params: { x: "координата x", y: "высота y", z: "координата z" },
     },
     set_time: {
-      summary:
-        "Устанавливает время суток. Небо замирает, пока не вызовешь reset_time().",
+      summary: "Устанавливает время суток. Небо замирает, пока не вызовешь reset_time().",
       params: {
         time: '"day", "noon", "night", "midnight" или число от 0 до 23999: 6000 — полдень, 18000 — полночь',
       },
@@ -381,16 +380,14 @@ export const MC_DOCS: Readonly<Record<Locale, Record<string, NameDoc>>> = Object
       params: { x: "coordenada x", y: "altura y", z: "coordenada z" },
     },
     set_time: {
-      summary:
-        "Define a hora do dia. O céu fica parado até reset_time().",
+      summary: "Define a hora do dia. O céu fica parado até reset_time().",
       params: {
         time: '"day", "noon", "night", "midnight" ou um número de 0 a 23999: 6000 é meio-dia, 18000 é meia-noite',
       },
     },
     reset_time: { summary: "Volta a hora normal do mundo depois de set_time()." },
     set_weather: {
-      summary:
-        "Define o tempo escolhido: céu limpo ou chuva.",
+      summary: "Define o tempo escolhido: céu limpo ou chuva.",
       params: { weather: '"clear" — céu limpo ou "rain" — chuva (onde é frio, neve)' },
     },
     reset_weather: { summary: "Volta o tempo normal do mundo depois de set_weather()." },
