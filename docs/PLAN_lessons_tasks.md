@@ -275,7 +275,7 @@ B1, B2, B3 не зависят друг от друга и от A, файлы н
 - **Проверка:** общая.
 - **Коммит:** `Read localStorage lazily so a blocked one does not break the page`
 
-### ABF4. Прогресс: ключи из хранилища без прототипа
+### ABF4. Прогресс: ключи из хранилища без прототипа ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** ABF3
 - **Файлы:** `web/src/core/lessons/progress.ts`, `web/tests/core/lessons/progress.test.ts`
