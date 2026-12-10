@@ -61,6 +61,30 @@ describe("images", () => {
     expect(() => assertPlainImages(source)).toThrow(/write images as !\[alt\]\(images\/<file>\)/);
   });
 
+  it.each(["Use `![a]` here", "```md\n![a][t]\n```", "~~~\n![a](<x.png>)\n~~~", "Write \\![a] to show it"])(
+    "skips code and escapes in %j",
+    (source) => {
+      expect(() => assertPlainImages(source)).not.toThrow();
+      expect(imagePaths(source)).toEqual([]);
+      expect(resolveImages(source, {})).toBe(source);
+    },
+  );
+
+  it("still finds an image next to code", () => {
+    const source = "`![a]` ![b](images/one.png)\n```\n![c](images/none.png)\n```";
+    expect(imagePaths(source)).toEqual(["images/one.png"]);
+    expect(resolveImages(source, { "images/one.png": "/1.png" })).toBe(
+      "`![a]` ![b](/1.png)\n```\n![c](images/none.png)\n```",
+    );
+  });
+
+  it("treats brackets inside the alt as an ordinary image", () => {
+    const source = "![a [b]](images/one.png)";
+    expect(() => assertPlainImages(source)).not.toThrow();
+    expect(imagePaths(source)).toEqual(["images/one.png"]);
+    expect(resolveImages(source, { "images/one.png": "/1.png" })).toBe("![a [b]](/1.png)");
+  });
+
   it("fails on a path without a URL", () => {
     expect(() => resolveImages(text, { "images/one.png": "/a/1.png" })).toThrow(/images\/two\.png/);
   });

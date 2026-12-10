@@ -1,6 +1,9 @@
 // Markdown of a lesson: hint blocks and image paths.
 
-const IMAGE = /(!\[[^\]]*\]\(\s*)([^\s)"]+)((?:\s+"[^"]*")?\s*\))/g;
+// Alt text may hold one level of brackets: `![a [b]](x.png)`.
+const ALT = String.raw`\[(?:[^\[\]]|\[[^\[\]]*\])*\]`;
+const IMAGE = new RegExp(String.raw`(!${ALT}\(\s*)([^\s)"]+)((?:\s+"[^"]*")?\s*\))`, "g");
+const CODE_OR_ESCAPE = /(`{3,}|~{3,})[\s\S]*?(?:\1|$)|(`+)[\s\S]*?\2(?!`)|\\[\s\S]/g;
 
 /**
  * Splits a task text into the text itself and its hints.
@@ -44,29 +47,42 @@ export function splitHints(markdown: string): { body: string; hints: string[] } 
  * @throws Error when an image is written another way.
  */
 export function assertPlainImages(markdown: string): void {
-  const reference = /!\[[^\]]*\](?!\()/.exec(markdown);
+  const masked = maskCode(markdown);
+  const reference = new RegExp(`!${ALT}(?!\\()`).exec(masked);
   if (reference !== null) {
     throw new Error(`image "${reference[0]}" is a reference: write images as ![alt](images/<file>)`);
   }
-  const angle = /!\[[^\]]*\]\(\s*</.exec(markdown);
+  const angle = new RegExp(`!${ALT}\\(\\s*<`).exec(masked);
   if (angle !== null) {
     throw new Error(`image path in <...> is not allowed: write images as ![alt](images/<file>)`);
   }
 }
 
-/** Paths of all images `![alt](path)` and `![alt](path "title")`, in order. */
+/** Paths of all images `![alt](path)` and `![alt](path "title")`, in order; code and escapes are skipped. */
 export function imagePaths(markdown: string): string[] {
-  return Array.from(markdown.matchAll(IMAGE), (match) => match[2] ?? "");
+  return Array.from(maskCode(markdown).matchAll(IMAGE), (match) => match[2] ?? "");
 }
 
 /**
- * Replaces the path of every image with its URL.
+ * Replaces the path of every image with its URL; code and escapes are skipped.
  * @throws Error when a path has no URL.
  */
 export function resolveImages(markdown: string, urls: Readonly<Record<string, string>>): string {
-  return markdown.replace(IMAGE, (_all, head: string, path: string, tail: string) => {
+  let result = "";
+  let last = 0;
+  for (const match of maskCode(markdown).matchAll(IMAGE)) {
+    const head = match[1] ?? "";
+    const path = match[2] ?? "";
     const url = urls[path];
     if (url === undefined) throw new Error(`image "${path}" is not found`);
-    return `${head}${url}${tail}`;
-  });
+    const pathStart = match.index + head.length;
+    result += markdown.slice(last, pathStart) + url;
+    last = pathStart + path.length;
+  }
+  return result + markdown.slice(last);
+}
+
+/** Blanks code (fenced and inline) and backslash escapes, keeping every offset and newline. */
+function maskCode(markdown: string): string {
+  return markdown.replace(CODE_OR_ESCAPE, (part) => part.replace(/[^\n]/g, " "));
 }
