@@ -100,7 +100,9 @@ export function RequireSession(): JSX.Element | null {
     case "loading":
       return null;
     case "signedOut":
-      return <Navigate to={`/login?next=${encodeURIComponent(location.pathname)}`} replace />;
+      return (
+        <Navigate to={`/login?next=${encodeURIComponent(location.pathname + location.search)}`} replace />
+      );
     case "signedIn":
       return <Outlet />;
     case "failed": {

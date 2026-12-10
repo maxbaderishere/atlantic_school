@@ -37,6 +37,12 @@ describe("RequireSession", () => {
     expect(router.state.location.search).toBe("?next=%2Fide");
   });
 
+  it("the query of the page is kept in next", async () => {
+    const { router } = renderRoutes(routes, { path: "/ide?lesson=loops" });
+    expect(await screen.findByText("login")).toBeTruthy();
+    expect(router.state.location.search).toBe("?next=%2Fide%3Flesson%3Dloops");
+  });
+
   it("signOut goes to the login page of this app", async () => {
     const { signOut } = renderRoutes(
       [{ element: <RequireSession />, children: [{ path: "/ide", element: <SignOutProbe /> }] }],
