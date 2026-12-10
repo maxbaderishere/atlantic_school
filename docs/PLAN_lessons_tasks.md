@@ -963,7 +963,7 @@ B1, B2, B3 не зависят друг от друга и от A, файлы н
 - **Проверка:** общая.
 - **Коммит:** `Test the message when a lesson project does not open`
 
-### FF5. Один вопрос на любую смену урока; запись проекта при входе
+### FF5. Один вопрос на любую смену урока; запись проекта при входе ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** FF1–FF4
 - **Файлы:** `web/src/features/lessons/use-lesson-mode.ts`, `web/src/features/lessons/LessonPicker.tsx`, `web/src/components/ProjectPanel.tsx` (если защиту удобнее расширить там), `web/src/features/ide/Ide.tsx` (если нужно), `web/tests/features/lessons/lesson-project.test.tsx`
