@@ -1,0 +1,191 @@
+// The Python editor without React, on the fake Monaco and the fake Jedi.
+
+import { afterEach, expect, it, vi } from "vitest";
+
+import { ENTRY_FILE } from "../../../src/core/protocol.ts";
+import { FALLBACK_RULES, readPythonProject } from "../../../src/core/python-project.ts";
+import { createPythonEditor } from "../../../src/features/python/python-editor.ts";
+import type { PythonEditor, PythonEditorOptions } from "../../../src/features/python/python-editor.ts";
+import type { Monaco } from "../../../src/features/python/monaco-kit.ts";
+import { MC_API } from "../../core/ide/mc-api-fixture.ts";
+import { fakeLangClient, fakeMonaco } from "./fake-monaco.ts";
+
+const cleanup: (() => void)[] = [];
+
+afterEach(() => {
+  cleanup.splice(0).forEach((run) => {
+    run();
+  });
+});
+
+async function opened(options: Partial<PythonEditorOptions> = {}) {
+  const monaco = fakeMonaco();
+  const jedi = fakeLangClient();
+  const container = document.createElement("main");
+  document.body.append(container);
+  const editor = createPythonEditor({
+    locale: "ru",
+    loadMonaco: () => Promise.resolve(monaco.asMonaco as unknown as Monaco),
+    rules: Promise.resolve(FALLBACK_RULES),
+    loadMcApi: () => Promise.resolve(MC_API),
+    startLangClient: () => jedi,
+    ...options,
+  });
+  cleanup.push(() => {
+    editor.dispose();
+    container.remove();
+  });
+  editor.setContainer(container);
+  const onRun = vi.fn();
+  await editor.load({ onRun });
+  return { monaco, jedi, editor, onRun, container };
+}
+
+const projectOf = (files: Record<string, string>) => ({ format: "python", version: 1, files });
+
+it("load opens main.py with the starter program in the school's theme", async () => {
+  const { monaco, editor } = await opened();
+
+  expect(monaco.liveModels()).toEqual(["main.py"]);
+  expect(monaco.model("main.py")?.getValue()).toContain('mc.player.message("Hello, world!")');
+  expect(editor.getSnapshot()).toEqual({ files: ["main.py"], open: "main.py" });
+  expect(monaco.themes.has("school")).toBe(true);
+  const options = monaco.editors[0]?.options;
+  expect(options?.minimap).toEqual({ enabled: false });
+  expect(options?.automaticLayout).toBe(true);
+  expect(options?.tabSize).toBe(4);
+  expect(options?.wordBasedSuggestions).toBe("off");
+  expect(options?.theme).toBe("school");
+});
+
+it("the project opens with main.py first and the others in order; Start runs the open file", async () => {
+  const { editor } = await opened();
+  const listener = vi.fn();
+  editor.subscribe(listener);
+  const files = { "main.py": "import b", "b.py": "", "a.py": "" };
+
+  editor.project.open(projectOf(files));
+
+  expect(editor.getSnapshot()).toEqual({ files: ["main.py", "a.py", "b.py"], open: "main.py" });
+  listener.mockClear();
+  editor.openFile("b.py");
+  expect(editor.getEntry()).toBe("b.py");
+  expect(listener).toHaveBeenCalled();
+  expect(editor.getFiles()).toEqual(files);
+});
+
+it("save, reset and a project that cannot be read", async () => {
+  const { editor } = await opened();
+  editor.project.open(projectOf({ "main.py": "x = 1", "b.py": "y = 2" }));
+
+  expect(readPythonProject(editor.project.save())).toEqual(editor.getFiles());
+  expect(() => {
+    editor.project.open({ format: "mcconstructor" });
+  }).toThrow();
+  expect(editor.getFiles()).toEqual({ "main.py": "x = 1", "b.py": "y = 2" });
+
+  editor.project.reset();
+  expect(Object.keys(editor.getFiles())).toEqual(["main.py"]);
+  expect(editor.getFiles()["main.py"]).toContain('mc.player.message("Hello, world!")');
+});
+
+it("onChange hears typing and stops after the returned function", async () => {
+  const { monaco, editor } = await opened();
+  const listener = vi.fn();
+  const off = editor.project.onChange(listener);
+
+  monaco.type("x = 1");
+  expect(listener).toHaveBeenCalled();
+
+  off();
+  listener.mockClear();
+  monaco.type("x = 2");
+  expect(listener).not.toHaveBeenCalled();
+});
+
+it("Jedi gets the files after load and after every edit", async () => {
+  const { monaco, jedi } = await opened();
+  expect(jedi.files.at(-1)).toEqual({ [ENTRY_FILE]: monaco.model("main.py")?.getValue() });
+  expect(jedi.files.at(-1)?.["main.py"]).toContain("Hello, world!");
+
+  monaco.type("x = 1");
+
+  expect(jedi.files.at(-1)).toEqual({ "main.py": "x = 1" });
+});
+
+it("Ctrl+Enter runs the program", async () => {
+  const { monaco, onRun } = await opened();
+
+  monaco.pressCtrlEnter();
+
+  expect(onRun).toHaveBeenCalledTimes(1);
+});
+
+it("dispose closes the editor, the files and Jedi", async () => {
+  const { monaco, jedi, editor } = await opened();
+
+  editor.dispose();
+
+  expect(monaco.liveModels()).toEqual([]);
+  expect(monaco.editors[0]?.isDisposed()).toBe(true);
+  expect(jedi.disposed).toBe(1);
+  expect(editor.getSnapshot().files).toEqual([]);
+});
+
+it("a dispose while Monaco loads leaves one editor", async () => {
+  const monaco = fakeMonaco();
+  const gate: { release: (value: Monaco) => void } = { release: () => {} };
+  const loading = new Promise<Monaco>((resolve) => {
+    gate.release = resolve;
+  });
+  const container = document.createElement("main");
+  document.body.append(container);
+  const editor: PythonEditor = createPythonEditor({
+    locale: "ru",
+    loadMonaco: () => loading,
+    rules: Promise.resolve(FALLBACK_RULES),
+    loadMcApi: () => Promise.resolve(MC_API),
+    startLangClient: () => fakeLangClient(),
+  });
+  cleanup.push(() => {
+    editor.dispose();
+    container.remove();
+  });
+  editor.setContainer(container);
+
+  const first = editor.load({ onRun: vi.fn() });
+  editor.dispose();
+  const second = editor.load({ onRun: vi.fn() });
+  const kit = monaco.asMonaco as unknown as Monaco;
+  gate.release(kit);
+  await Promise.all([first, second]);
+
+  expect(monaco.editors).toHaveLength(1);
+  expect(monaco.liveModels()).toEqual(["main.py"]);
+});
+
+it("without an element to fill load fails", async () => {
+  const editor = createPythonEditor({
+    locale: "ru",
+    loadMonaco: () => Promise.resolve(fakeMonaco().asMonaco as unknown as Monaco),
+    rules: Promise.resolve(FALLBACK_RULES),
+    loadMcApi: () => Promise.resolve(MC_API),
+    startLangClient: () => fakeLangClient(),
+  });
+
+  await expect(editor.load({ onRun: vi.fn() })).rejects.toThrow("The Python IDE has no element for Monaco");
+});
+
+it("a manifest that cannot be loaded leaves the editor working", async () => {
+  const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+  cleanup.push(() => {
+    warn.mockRestore();
+  });
+
+  const { editor } = await opened({
+    loadMcApi: () => Promise.reject(new Error("offline")),
+  });
+
+  expect(editor.getSnapshot().files).toEqual(["main.py"]);
+  expect(warn).toHaveBeenCalled();
+});

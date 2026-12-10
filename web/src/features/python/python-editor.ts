@@ -1,0 +1,313 @@
+// The logic of the Python IDE page (/ide) without React: an EditorPage for the editor shell and a
+// ProjectAdapter, around one Monaco editor. Was static/js/editor.js (the editor, the models) and
+// the project part of static/js/main.js.
+// One Monaco model per file, so each keeps its own undo history; the open file is the one Start runs.
+// Monaco comes from npm (monaco-kit.ts) and is imported lazily, so it stays in the chunk of /ide.
+// The tabs read the files through subscribe/getSnapshot (useSyncExternalStore).
+//
+// Projects: project.open() replaces the files with a saved project's, project.reset() starts over,
+// project.onChange() tells the page about every edit (core/shared/project-session.ts saves them).
+import type * as McApiModule from "../../core/ide/mc-api.ts";
+import { useMcApi } from "../../core/ide/completion.ts";
+import type { LangClient } from "../../core/ide/lang-client.ts";
+import { startLangClient as startJedi } from "../../core/ide/lang-client.ts";
+import { loadMcApi as loadManifest } from "../../core/ide/mc-api.ts";
+import { ENTRY_FILE } from "../../core/protocol.ts";
+import {
+  FALLBACK_RULES,
+  PYTHON_FORMAT,
+  loadPythonRules,
+  readPythonProject,
+  toPythonProject,
+} from "../../core/python-project.ts";
+import type { PythonRules } from "../../core/python-project.ts";
+import type { Locale } from "../../core/shared/locale.ts";
+import type { ProjectAdapter } from "../../core/shared/project-session.ts";
+import type { EditorPage } from "../ide/use-ide-session.ts";
+import type { Monaco } from "./monaco-kit.ts";
+
+/** The files as the tabs show them: in tab order (main.py first), and the open one. */
+export interface FilesState {
+  files: readonly string[];
+  open: string;
+}
+
+export interface PythonEditorOptions {
+  /** The language the hints open in; setLocale() changes it. */
+  locale: Locale;
+  /** monaco-kit.ts through import() by default. */
+  loadMonaco?: () => Promise<Monaco>;
+  /** loadPythonRules() by default, asked once when the editor is made: what file names may be. */
+  rules?: Promise<PythonRules>;
+  /** loadMcApi by default: what mc offers, for the static hints (useMcApi). */
+  loadMcApi?: () => Promise<McApiModule.McApi>;
+  /** startLangClient by default: Jedi in its own worker. */
+  startLangClient?: () => LangClient;
+}
+
+export interface PythonEditor extends EditorPage {
+  project: ProjectAdapter;
+  /** The open file: Start runs it. */
+  getEntry(): string;
+  dispose(): void;
+  /** The element Monaco fills: the page's callback ref. */
+  setContainer(element: HTMLElement | null): void;
+  /** The language of the hints and the underlines (D3 switches them in place). */
+  setLocale(locale: Locale): void;
+  /** For useSyncExternalStore: the tabs. */
+  subscribe(listener: () => void): () => void;
+  getSnapshot(): FilesState;
+  /** Shows the file in the editor. */
+  openFile(name: string): void;
+}
+
+type MonacoModel = ReturnType<Monaco["editor"]["createModel"]>;
+type MonacoEditor = ReturnType<Monaco["editor"]["create"]>;
+
+const STARTER_CODE = `# Напиши программу и нажми «Старт» (Ctrl+Enter)
+mc.player.message("Hello, world!")
+`;
+
+/** The editor's theme: the stone and meaning colours of static/css/school.css (docs/design.md). */
+const THEME_NAME = "school";
+// Literal colours, not var(--color-*): Monaco does not understand CSS variables.
+const THEME: Parameters<Monaco["editor"]["defineTheme"]>[1] = {
+  base: "vs-dark",
+  inherit: true,
+  rules: [
+    { token: "keyword", foreground: "8ab0ff" }, // lapis
+    { token: "string", foreground: "7cc26a" }, // grass
+    { token: "number", foreground: "f5c75a" }, // gold
+    { token: "comment", foreground: "6b7785", fontStyle: "italic" },
+  ],
+  colors: {
+    "editor.background": "#222933",
+    "editor.foreground": "#e8edf2",
+    "editorLineNumber.foreground": "#6b7785",
+    "editorLineNumber.activeForeground": "#e8edf2",
+    "editor.lineHighlightBackground": "#2c3440",
+    "editor.selectionBackground": "#3567c866",
+    "editorCursor.foreground": "#f5c75a",
+    "editorIndentGuide.background1": "#2c3440",
+    "editorWidget.background": "#1b2129",
+    "editorWidget.border": "#3b4552",
+    "editorSuggestWidget.selectedBackground": "#3b4552",
+  },
+};
+
+// The same as EDITOR_FONT of monaco-kit.ts: importing it here would load Monaco with this module.
+const EDITOR_FONT = '"JetBrains Mono Variable", ui-monospace, Consolas, "Cascadia Mono", monospace';
+
+const NO_FILES: FilesState = { files: [], open: ENTRY_FILE };
+
+export function createPythonEditor(options: PythonEditorOptions): PythonEditor {
+  const {
+    loadMonaco = () => import("./monaco-kit.ts").then((kit) => kit.MONACO),
+    loadMcApi = loadManifest,
+    startLangClient = startJedi,
+  } = options;
+  const rulesLoaded = options.rules ?? loadPythonRules();
+  // The language of the hints; D3 registers them again when it changes.
+  const settings = { locale: options.locale };
+  let container: HTMLElement | null = null;
+  let monaco: Monaco | null = null;
+  let editor: MonacoEditor | null = null;
+  const models = new Map<string, MonacoModel>();
+  // What file names may be; the rules of D1 check typed names against them.
+  const loaded: { rules: PythonRules } = { rules: FALLBACK_RULES };
+  let jedi: LangClient | null = null;
+  const changeListeners = new Set<() => void>();
+  const stateListeners = new Set<() => void>();
+  let snapshot: FilesState = NO_FILES;
+  let generation = 0;
+
+  const current = (): { monaco: Monaco; editor: MonacoEditor } => {
+    if (!monaco || !editor) {
+      throw new Error("The Python editor is not loaded");
+    }
+    return { monaco, editor };
+  };
+
+  const getFiles = (): Record<string, string> => {
+    const files: Record<string, string> = {};
+    for (const [name, model] of models) {
+      files[name] = model.getValue();
+    }
+    return files;
+  };
+
+  const getEntry = (): string => {
+    const shown = editor?.getModel();
+    for (const [name, model] of models) {
+      if (model === shown) {
+        return name;
+      }
+    }
+    return ENTRY_FILE;
+  };
+
+  /** A new snapshot only when the tabs changed, so useSyncExternalStore does not redraw for nothing. */
+  const refresh = (): void => {
+    const files = [...models.keys()];
+    const open = editor ? getEntry() : ENTRY_FILE;
+    if (
+      open === snapshot.open &&
+      files.length === snapshot.files.length &&
+      files.every((name, index) => name === snapshot.files[index])
+    ) {
+      return;
+    }
+    snapshot = { files, open };
+    [...stateListeners].forEach((listener) => {
+      listener();
+    });
+  };
+
+  const changed = (): void => {
+    jedi?.setFiles(getFiles());
+    [...changeListeners].forEach((listener) => {
+      listener();
+    });
+  };
+
+  const addModel = (name: string, text: string): void => {
+    if (!monaco) {
+      throw new Error("The Python editor is not loaded");
+    }
+    const model = monaco.editor.createModel(text, "python", monaco.Uri.file(name));
+    model.onDidChangeContent(changed);
+    models.set(name, model);
+  };
+
+  const openFile = (name: string): void => {
+    const { editor: shown } = current();
+    const model = models.get(name);
+    if (!model) {
+      throw new Error(`There is no file ${name}`);
+    }
+    shown.setModel(model);
+    shown.focus();
+    refresh();
+  };
+
+  const openFiles = (files: Record<string, string>): void => {
+    current();
+    for (const model of models.values()) {
+      model.dispose();
+    }
+    models.clear();
+    addModel(ENTRY_FILE, files[ENTRY_FILE] ?? "");
+    for (const name of Object.keys(files)
+      .filter((name) => name !== ENTRY_FILE)
+      .sort()) {
+      addModel(name, files[name] ?? "");
+    }
+    openFile(ENTRY_FILE);
+    jedi?.setFiles(getFiles());
+  };
+
+  const project: ProjectAdapter = {
+    language: PYTHON_FORMAT,
+    save: () => {
+      current();
+      return toPythonProject(getFiles());
+    },
+    open(data) {
+      current();
+      openFiles(readPythonProject(data));
+    },
+    reset() {
+      openFiles({ [ENTRY_FILE]: STARTER_CODE });
+    },
+    onChange(listener) {
+      changeListeners.add(listener);
+      return () => {
+        changeListeners.delete(listener);
+      };
+    },
+  };
+
+  return {
+    project,
+
+    async load({ onRun }) {
+      const mine = ++generation;
+      // What mc offers comes from the server; without it Jedi still knows mc
+      const manifest = loadMcApi().then(useMcApi, (error: unknown) => {
+        console.warn("IDE hints without the mc manifest:", error);
+      });
+      const [loadedMonaco, rules] = await Promise.all([loadMonaco(), rulesLoaded, manifest]);
+      if (mine !== generation) {
+        return; // disposed meanwhile: a newer load opens the editor
+      }
+      if (!container) {
+        throw new Error("The Python IDE has no element for Monaco");
+      }
+      monaco = loadedMonaco;
+      loaded.rules = rules;
+      // Jedi loads in its own worker in the background; until then the hints are the static ones
+      jedi = startLangClient();
+      addModel(ENTRY_FILE, STARTER_CODE);
+      monaco.editor.defineTheme(THEME_NAME, THEME);
+      editor = monaco.editor.create(container, {
+        model: models.get(ENTRY_FILE) ?? null,
+        theme: THEME_NAME,
+        fontFamily: EDITOR_FONT,
+        fontSize: 15,
+        lineHeight: 22,
+        minimap: { enabled: false },
+        automaticLayout: true, // follows the container when the window is resized
+        scrollBeyondLastLine: false,
+        tabSize: 4,
+        insertSpaces: true,
+        // Words of every file come from core/ide/hints.ts; Monaco's own would repeat them
+        wordBasedSuggestions: "off",
+        quickSuggestions: { other: true, comments: false, strings: true }, // strings: mode="replace"
+      });
+      editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.Enter, onRun);
+      editor.onDidChangeModel(refresh);
+      jedi.setFiles(getFiles());
+      refresh();
+    },
+
+    getFiles,
+    getEntry,
+
+    dispose() {
+      generation++;
+      const shown = editor;
+      editor = null;
+      shown?.dispose();
+      for (const model of models.values()) {
+        model.dispose();
+      }
+      models.clear();
+      jedi?.dispose();
+      jedi = null;
+      monaco = null;
+      snapshot = NO_FILES;
+      [...stateListeners].forEach((listener) => {
+        listener();
+      });
+    },
+
+    setContainer(element) {
+      container = element;
+    },
+
+    setLocale(next) {
+      settings.locale = next;
+    },
+
+    subscribe(listener) {
+      stateListeners.add(listener);
+      return () => {
+        stateListeners.delete(listener);
+      };
+    },
+
+    getSnapshot: () => snapshot,
+
+    openFile,
+  };
+}
