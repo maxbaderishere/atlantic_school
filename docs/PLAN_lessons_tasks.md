@@ -212,7 +212,7 @@ B1, B2, B3 не зависят друг от друга и от A, файлы н
 - **Проверка:** общая.
 - **Коммит:** `Keep the query of a page in the next of the login`
 
-### B4. Пропсы уроков у `Ide`, учебные уроки и обвязка тестов
+### B4. Пропсы уроков у `Ide`, учебные уроки и обвязка тестов ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** A1, A2, A3
 - **Файлы:** `web/src/features/ide/Ide.tsx`, `web/tests/features/lessons/lesson-fixtures.ts`, `web/tests/features/lessons/lesson-setup.tsx`, `web/tests/features/lessons/lesson-fixtures.test.ts`
