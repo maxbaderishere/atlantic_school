@@ -266,7 +266,7 @@ B1, B2, B3 не зависят друг от друга и от A, файлы н
 - **Проверка:** общая.
 - **Коммит:** `Keep createFrom from autosaving into the previous project`
 
-### ABF3. Заблокированный `localStorage` не роняет страницу
+### ABF3. Заблокированный `localStorage` не роняет страницу ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** —
 - **Файлы:** `web/src/core/shared/locale.ts`, `web/src/core/shared/project-session.ts`, `web/src/core/lessons/progress.ts`, их тесты в `web/tests/core/shared/` и `web/tests/core/lessons/`
