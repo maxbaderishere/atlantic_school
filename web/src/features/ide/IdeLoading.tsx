@@ -17,8 +17,8 @@ import type { PythonState } from "./run-session.ts";
 
 /** How often one more dot appears. */
 export const DOT_INTERVAL_MS = 500;
-/** Pads the dots to three, so "Loading" does not shift as they count. */
-const FIGURE_SPACE = String.fromCharCode(0x2007);
+/** Takes the place of a dot without showing it. */
+const HIDDEN = { visibility: "hidden" } as const;
 /** About 512×512, smaller on a small screen. */
 const CARD_SIZE = 512;
 
@@ -44,10 +44,19 @@ function Loading(): JSX.Element {
   return (
     <VStack gap={6} hAlign="center">
       <Spinner size="xl" aria-label={text.ideLoading} />
-      {/* The dots are for the eye; a screen reader hears "Loading" once, not every half second. */}
-      <Heading level={2} aria-hidden>
+      {/* The dots are for the eye; a screen reader hears "Loading" once, not every half second.
+          Three dots always take their place, the ones not shown yet hidden, and three hidden dots
+          stand before the word too: the line keeps its width, so the word stays still in the
+          middle and only the dots appear. */}
+      <Heading level={2} justify="center" aria-hidden>
+        <Text type="inherit" style={HIDDEN}>
+          ...
+        </Text>
         {text.ideLoading}
-        {".".repeat(dots).padEnd(3, FIGURE_SPACE)}
+        <Text type="inherit">{".".repeat(dots)}</Text>
+        <Text type="inherit" style={HIDDEN}>
+          {".".repeat(3 - dots)}
+        </Text>
       </Heading>
     </VStack>
   );

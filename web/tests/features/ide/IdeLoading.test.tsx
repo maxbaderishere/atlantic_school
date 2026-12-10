@@ -15,10 +15,20 @@ function Wrap({ children }: { children: ReactNode }) {
   );
 }
 
-/** The visible line under the spinner: "Загрузка" and its dots (figure spaces keep the width). */
+/** The visible line under the spinner: "Загрузка" and the dots shown so far. */
 function line(): string {
-  const text = screen.getByRole("heading", { hidden: true }).textContent ?? "";
-  return text.replaceAll(String.fromCharCode(0x2007), "");
+  const heading = screen.getByRole("heading", { hidden: true });
+  let shown = "";
+  for (const node of heading.childNodes) {
+    if (node instanceof HTMLElement && node.style.visibility === "hidden") continue;
+    shown += node.textContent ?? "";
+  }
+  return shown;
+}
+
+/** The whole line with the hidden dots: the same width at every step. */
+function fullLine(): string {
+  return screen.getByRole("heading", { hidden: true }).textContent ?? "";
 }
 
 describe("IdeLoading", () => {
@@ -30,8 +40,10 @@ describe("IdeLoading", () => {
     vi.useFakeTimers();
     render(<IdeLoading python={{ state: "loading" }} onReload={vi.fn()} />, { wrapper: Wrap });
     expect(line()).toBe("Загрузка.");
+    expect(fullLine()).toBe("...Загрузка...");
     act(() => void vi.advanceTimersByTime(DOT_INTERVAL_MS));
     expect(line()).toBe("Загрузка..");
+    expect(fullLine()).toBe("...Загрузка...");
     act(() => void vi.advanceTimersByTime(DOT_INTERVAL_MS));
     expect(line()).toBe("Загрузка...");
     act(() => void vi.advanceTimersByTime(DOT_INTERVAL_MS));
