@@ -98,4 +98,17 @@ describe("lesson tasks", () => {
     expect(await within(panel).findByText("Проверяется…")).toBeInTheDocument();
     expect(within(panel).queryByText("Сделано")).toBeNull();
   });
+
+  it.fails("a task without a check is marked done by the student", async () => {
+    setupLessons({ path: "/ide?lesson=first-steps" });
+    const panel = await lessonPanel();
+    fireEvent.click(within(panel).getByText("Своя программа"));
+    await within(panel).findByRole("heading", { name: "Своя программа" });
+    expect(within(panel).queryByText("Сделано")).toBeNull();
+
+    fireEvent.click(within(panel).getByRole("button", { name: "Отметить как сделанное" }));
+
+    expect(await within(panel).findByText("Сделано")).toBeInTheDocument();
+    expect(within(panel).queryByRole("button", { name: "Отметить как сделанное" })).toBeNull();
+  });
 });
