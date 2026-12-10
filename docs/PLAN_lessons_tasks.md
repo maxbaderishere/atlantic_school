@@ -409,7 +409,7 @@ B1, B2, B3 не зависят друг от друга и от A, файлы н
 - **Проверка:** общая.
 - **Коммит:** `Test opening a step and going back`
 
-### C5. Картинка шага и сырой HTML как текст
+### C5. Картинка шага и сырой HTML как текст ✅
 - **Исполнитель:** haiku
 - **Зависит от:** C4
 - **Файлы:** `web/tests/features/lessons/lesson-panel.test.tsx`
