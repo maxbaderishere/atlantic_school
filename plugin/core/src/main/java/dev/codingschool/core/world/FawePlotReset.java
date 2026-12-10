@@ -13,8 +13,10 @@ import com.sk89q.worldedit.extent.clipboard.io.ClipboardWriter;
 import com.sk89q.worldedit.function.operation.Operations;
 import com.sk89q.worldedit.math.BlockVector3;
 import com.sk89q.worldedit.regions.CuboidRegion;
+import com.sk89q.worldedit.regions.Region;
 import com.sk89q.worldedit.session.ClipboardHolder;
 import com.sk89q.worldedit.world.block.BlockState;
+import com.sk89q.worldedit.world.block.BlockTypes;
 import dev.codingschool.api.plots.PlotBounds;
 import dev.codingschool.api.plots.PlotCell;
 import dev.codingschool.api.plots.PlotReset;
@@ -35,7 +37,9 @@ import org.bukkit.World;
 
 /**
  * Plot reset through FastAsyncWorldEdit: pastes {@code schematics/default.schem} of Core's data folder
- * over the whole plot, air included, from {@link DefaultPlot#MIN_Y} up. The file is written from
+ * over the whole plot, from {@link DefaultPlot#MIN_Y} up. Before that, everything of the plot from
+ * {@link PlotGrid#FLOOR_Y} (the student's y 0) to the top of the world becomes air: a schematic's empty
+ * cells are not always pasted as air, so builds would stay. The file is written from
  * {@link DefaultPlot} the first time it is needed; an admin may replace it with another 128x128
  * schematic of the same height. The paste runs on the executor, off the main thread.
  *
@@ -80,12 +84,18 @@ public final class FawePlotReset implements PlotReset {
             // The clipboard's lowest corner goes to the plot's lowest corner, whatever origin the file has
             BlockVector3 corner = BlockVector3.at(bounds.originX(), DefaultPlot.MIN_Y, bounds.originZ());
             BlockVector3 to = corner.add(clipboard.getOrigin().subtract(clipboard.getMinimumPoint()));
+            Region sky = new CuboidRegion(
+                    BlockVector3.at(bounds.originX(), bounds.floorY(), bounds.originZ()),
+                    BlockVector3.at(bounds.originX() + bounds.size() - 1, world.getMaxHeight() - 1,
+                            bounds.originZ() + bounds.size() - 1));
             try (EditSession session = WorldEdit.getInstance().newEditSessionBuilder()
                     .world(BukkitAdapter.adapt(world))
                     .fastMode(true)
                     .changeSetNull()
                     .limitUnlimited()
                     .build()) {
+                // Air first, so whatever a replaced schematic holds above the ground is still pasted
+                session.setBlocks(sky, BlockTypes.AIR.getDefaultState());
                 Operations.complete(new ClipboardHolder(clipboard).createPaste(session)
                         .to(to).ignoreAirBlocks(false).copyEntities(false).copyBiomes(false).build());
             }
