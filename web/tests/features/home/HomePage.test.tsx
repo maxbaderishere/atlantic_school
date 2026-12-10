@@ -9,10 +9,7 @@ describe("HomePage", () => {
     renderRoutes([{ path: "/", element: <HomePage /> }]);
     expect(screen.getByText("Где будем программировать?")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /McConstructor/ })).toHaveAttribute("href", "/blocks");
-    expect(screen.getByRole("link", { name: /Python IDE/ })).toHaveAttribute(
-      "href",
-      `${location.origin}/ide`,
-    );
+    expect(screen.getByRole("link", { name: /Python IDE/ })).toHaveAttribute("href", "/ide");
     expect(document.title).toBe("Atlantic School");
   });
 
@@ -41,16 +38,7 @@ describe("HomePage", () => {
     expect(await screen.findByText("blocks")).toBeTruthy();
   });
 
-  it("the Python IDE card is a full URL of the server's page, so the router does not take it", () => {
-    renderRoutes([{ path: "/", element: <HomePage /> }]);
-    // A path alone would go through the router below /next/; a full URL stays a plain link (app-link.test.tsx).
-    expect(screen.getByRole("link", { name: /Python IDE/ })).toHaveAttribute(
-      "href",
-      `${location.origin}/ide`,
-    );
-  });
-
-  it.fails("the Python IDE card opens the IDE page of this app", async () => {
+  it("the Python IDE card opens the IDE page of this app", async () => {
     renderRoutes([
       { path: "/", element: <HomePage /> },
       { path: "/ide", element: <p>python</p> },

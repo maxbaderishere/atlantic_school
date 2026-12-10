@@ -1,4 +1,4 @@
-// Home page: the choice of mode, under the main header. McConstructor is a page of this app; Python IDE is still the old page.
+// Home page: the choice of mode, under the main header. both cards lead to pages of this app.
 import { ClickableCard } from "@astryxdesign/core/ClickableCard";
 import { CodeBlock } from "@astryxdesign/core/CodeBlock";
 import { Grid } from "@astryxdesign/core/Grid";
@@ -7,7 +7,6 @@ import { Heading, Text } from "@astryxdesign/core/Text";
 import { useEffect } from "react";
 import type { JSX } from "react";
 
-import { serverPage } from "../../shared/app-link.tsx";
 import { useText } from "../../shared/i18n.tsx";
 
 const IDE_PREVIEW = 'for x in range(5):\n    mc.world.place(x, 64, 0, "stone")';
@@ -35,8 +34,8 @@ export function HomePage(): JSX.Element {
                   <Text color="secondary">{text.blocksHint}</Text>
                 </VStack>
               </ClickableCard>
-              {/* The old page until phase 5 moves it here; then href="/ide" like McConstructor. */}
-              <ClickableCard label="Python IDE" href={serverPage("/ide")}>
+              {/* The new Python IDE of this app (a path of the router, LinkProvider). */}
+              <ClickableCard label="Python IDE" href="/ide">
                 <VStack gap={3}>
                   <Heading level={2}>Python IDE</Heading>
                   <Text color="secondary">{text.ideHint}</Text>
