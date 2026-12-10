@@ -18,8 +18,8 @@ export default defineBlock({
     "pt-br": { MC_RESET_TIME: "hora normal" },
   },
   docs: {
-    ru: { description: "Возвращает тебе время мира после блока «установить время суток»." },
-    "pt-br": { description: "Volta a hora do mundo para você depois do bloco «minha hora do dia»." },
+    ru: { description: "Возвращает время мира после блока «установить время суток»." },
+    "pt-br": { description: "Volta a hora do mundo depois do bloco «minha hora do dia»." },
   },
   examples: [{ blocks: [{ type: "mc_reset_time" }], python: "reset_time()\nyield\n" }],
 });

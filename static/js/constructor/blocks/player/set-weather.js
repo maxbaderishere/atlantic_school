@@ -31,12 +31,12 @@ export default defineBlock({
   },
   docs: {
     ru: {
-      description: "Меняет погоду только для тебя, у других игроков она прежняя. Там, где холодно, дождь "
+      description: "Устанавливает выбранную погоду. Там, где холодно, дождь "
         + "идёт снегом. Вернуть погоду мира — блок «обычная погода».",
       args: { WEATHER: "какая погода" },
     },
     "pt-br": {
-      description: "Muda o tempo só para você; para os outros jogadores ele continua igual. Onde é frio, a chuva "
+      description: "Define o tempo escolhido. Onde é frio, a chuva "
         + "vira neve. Para voltar ao tempo do mundo — bloco «tempo normal».",
       args: { WEATHER: "que tempo" },
     },

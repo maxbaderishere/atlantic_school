@@ -54,7 +54,7 @@ def teleport(x: float, y: float, z: float) -> None:
 
 
 def message(text: object) -> None:
-    """Send a chat message that only your player sees.
+    """Send a chat message.
 
     Args:
         text: What to send; any value is turned into text with ``str()``.
@@ -63,9 +63,9 @@ def message(text: object) -> None:
 
 
 def set_time(time: int | str) -> None:
-    """Change the time of day only you see; for the others the time does not change.
+    """Set the time of day.
 
-    Your sky stops at this time until ``reset_time()`` or until you rejoin the server.
+    The sky stops at this time until ``reset_time()`` or until you rejoin the server.
 
     Args:
         time: ``"day"``, ``"noon"``, ``"night"``, ``"midnight"``, or ticks: 0 is dawn,
@@ -79,12 +79,12 @@ def set_time(time: int | str) -> None:
 
 
 def reset_time() -> None:
-    """Show you the world's time again, after ``set_time``."""
+    """Bring back the world's normal time, after ``set_time``."""
     execute("player", "set_time", {})
 
 
 def set_weather(weather: str) -> None:
-    """Change the weather only you see; for the others the weather does not change.
+    """Set the chosen weather.
 
     It stays until ``reset_weather()`` or until you rejoin the server.
 
@@ -95,7 +95,7 @@ def set_weather(weather: str) -> None:
 
 
 def reset_weather() -> None:
-    """Show you the world's weather again, after ``set_weather``."""
+    """Bring back the world's normal weather, after ``set_weather``."""
     execute("player", "set_weather", {})
 
 

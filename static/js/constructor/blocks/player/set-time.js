@@ -24,12 +24,12 @@ export default defineBlock({
   },
   docs: {
     ru: {
-      description: "Меняет время суток только для тебя, у других игроков оно прежнее. Небо замирает, "
+      description: "Устанавливает время суток. Небо замирает, "
         + "пока не возьмёшь «обычное время». Можно число от 0 до 23999: 6000 — полдень, 18000 — полночь.",
       args: { TIME: "какое время" },
     },
     "pt-br": {
-      description: "Muda a hora do dia só para você; para os outros jogadores ela continua igual. O céu fica "
+      description: "Define a hora do dia. O céu fica "
         + "parado até usar «hora normal». Pode ser um número de 0 a 23999: 6000 é meio-dia, 18000 é meia-noite.",
       args: { TIME: "que hora" },
     },

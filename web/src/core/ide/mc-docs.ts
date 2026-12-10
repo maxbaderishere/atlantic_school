@@ -106,7 +106,7 @@ export const MC_DOCS: Readonly<Record<Locale, Record<string, NameDoc>>> = Object
         "Где стоит твой игрок и куда смотрит. Пиши так: x, y, z, yaw, pitch = mc.player.get_player_pos()",
     },
     message: {
-      summary: "Пишет сообщение в чат. Его видишь только ты.",
+      summary: "Пишет сообщение в чат.",
       params: { text: "что написать: текст, число или что угодно" },
     },
     teleport: {
@@ -115,17 +115,17 @@ export const MC_DOCS: Readonly<Record<Locale, Record<string, NameDoc>>> = Object
     },
     set_time: {
       summary:
-        "Меняет время суток только для тебя, у других время не меняется. Небо замирает, пока не вызовешь reset_time().",
+        "Устанавливает время суток. Небо замирает, пока не вызовешь reset_time().",
       params: {
         time: '"day", "noon", "night", "midnight" или число от 0 до 23999: 6000 — полдень, 18000 — полночь',
       },
     },
-    reset_time: { summary: "Возвращает тебе обычное время мира после set_time()." },
+    reset_time: { summary: "Возвращает обычное время мира после set_time()." },
     set_weather: {
-      summary: "Меняет погоду только для тебя, у других погода не меняется. Грозы только для себя не бывает.",
+      summary: "Устанавливает выбранную погоду: ясно или дождь.",
       params: { weather: '"clear" — ясно или "rain" — дождь (где холодно — снег)' },
     },
-    reset_weather: { summary: "Возвращает тебе обычную погоду мира после set_weather()." },
+    reset_weather: { summary: "Возвращает обычную погоду мира после set_weather()." },
     clear_inventory: {
       summary:
         "Убирает предметы из твоего инвентаря, и броню тоже: всё или только один предмет. Возвращает, сколько убрано.",
@@ -373,7 +373,7 @@ export const MC_DOCS: Readonly<Record<Locale, Record<string, NameDoc>>> = Object
         "Onde está o seu jogador e para onde ele olha. Escreva assim: x, y, z, yaw, pitch = mc.player.get_player_pos()",
     },
     message: {
-      summary: "Escreve uma mensagem no chat. Só você vê.",
+      summary: "Escreve uma mensagem no chat.",
       params: { text: "o que escrever: texto, número ou qualquer coisa" },
     },
     teleport: {
@@ -382,18 +382,18 @@ export const MC_DOCS: Readonly<Record<Locale, Record<string, NameDoc>>> = Object
     },
     set_time: {
       summary:
-        "Muda a hora do dia só para você; para os outros a hora não muda. O céu fica parado até reset_time().",
+        "Define a hora do dia. O céu fica parado até reset_time().",
       params: {
         time: '"day", "noon", "night", "midnight" ou um número de 0 a 23999: 6000 é meio-dia, 18000 é meia-noite',
       },
     },
-    reset_time: { summary: "Volta a hora normal do mundo para você depois de set_time()." },
+    reset_time: { summary: "Volta a hora normal do mundo depois de set_time()." },
     set_weather: {
       summary:
-        "Muda o tempo só para você; para os outros o tempo não muda. Não existe tempestade só para você.",
+        "Define o tempo escolhido: céu limpo ou chuva.",
       params: { weather: '"clear" — céu limpo ou "rain" — chuva (onde é frio, neve)' },
     },
-    reset_weather: { summary: "Volta o tempo normal do mundo para você depois de set_weather()." },
+    reset_weather: { summary: "Volta o tempo normal do mundo depois de set_weather()." },
     clear_inventory: {
       summary:
         "Tira itens do seu inventário, a armadura também: tudo ou só um item. Devolve quantos foram tirados.",

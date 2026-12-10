@@ -24,11 +24,11 @@ export default defineBlock({
   messages: MESSAGES,
   docs: {
     ru: {
-      description: "Пишет сообщение в чат. Его видишь только ты. Можно написать и число.",
+      description: "Пишет сообщение в чат. Можно написать и число.",
       args: { TEXT: "текст или число" },
     },
     "pt-br": {
-      description: "Escreve uma mensagem no chat. Só você vê. Também dá para escrever um número.",
+      description: "Escreve uma mensagem no chat. Também dá para escrever um número.",
       args: { TEXT: "texto ou número" },
     },
   },
