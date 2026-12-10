@@ -516,7 +516,7 @@ B1, B2, B3 не зависят друг от друга и от A, файлы н
 - **Проверка:** общая.
 - **Коммит:** `Test that Back of the browser returns to the previous lesson`
 
-### CF3. Возврат в урок сбрасывает открытый шаг
+### CF3. Возврат в урок сбрасывает открытый шаг ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** CF1
 - **Файлы:** `web/src/features/lessons/use-lesson-mode.ts`, `web/tests/features/lessons/lesson-panel.test.tsx`
