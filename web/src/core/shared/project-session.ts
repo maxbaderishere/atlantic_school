@@ -149,6 +149,13 @@ export function createProjectSession({
   };
 
   /** Waits until no save is under way, also when one fails. */
+  const idleSaves = async () => {
+    while (inFlight) {
+      await inFlight.catch(() => {});
+    }
+  };
+
+  /** Waits until neither a save nor a createFrom is under way, also when one fails. */
   const idle = async () => {
     while (inFlight || creation) {
       await (inFlight ?? creation)?.catch(() => {});
@@ -163,6 +170,13 @@ export function createProjectSession({
   async function save() {
     cancelAutosave();
     await idle();
+    return saveOpen();
+  }
+
+  /** save() without waiting for a createFrom: createFrom itself uses it to save the old project. */
+  async function saveOpen() {
+    cancelAutosave();
+    await idleSaves();
     if (!project) {
       throw new NeedsNameError();
     }
@@ -311,11 +325,18 @@ export function createProjectSession({
      *   cannot be created, the work is new and unnamed.
      */
     async createFrom(name: string, data: object | null) {
-      cancelAutosave();
-      await idle();
-      await flush();
-      creating = true; // the editor's changes belong to the new project: no autosave into the old one
+      // `creation` is set before the first await, so every save, open and createFrom that comes
+      // later waits for this one; it is cleared only by this call's own promise, once it settles,
+      // also when the data cannot be read (otherwise idle() would wait for it forever).
+      const previous = creation;
       const run = (async () => {
+        await previous?.catch(() => {}); // one createFrom at a time
+        cancelAutosave();
+        await idleSaves();
+        if (project) {
+          await saveOpen().catch(() => {}); // flush() would wait for this very createFrom
+        }
+        creating = true; // the editor's changes belong to the new project: no autosave into the old one
         try {
           if (data) {
             adapter.open(data);
@@ -336,10 +357,15 @@ export function createProjectSession({
         } finally {
           creating = false;
           sentJson = null;
-          creation = null;
         }
       })();
       creation = run;
+      const clear = () => {
+        if (creation === run) {
+          creation = null;
+        }
+      };
+      run.then(clear, clear);
       try {
         await run;
       } finally {

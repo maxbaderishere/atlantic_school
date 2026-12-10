@@ -574,6 +574,52 @@ test("createFrom with unreadable data throws and keeps the project", async () =>
   assert.deepEqual(session.state().project, { id: 1, name: "Дом" });
 });
 
+// Before the fix this one did not fail but hung the whole run (idle() waited for ever on the
+// rejected createFrom without giving timers a turn), so it came with the fix, not before it.
+test("after createFrom with unreadable data, saves still go into the open project", async () => {
+  const { session, editor, api } = setup();
+  await session.start();
+  await session.saveAs("Дом");
+  await assert.rejects(session.createFrom("Урок", { format: "python" }));
+
+  editor.type("after the lesson failed to open");
+  await session.save();
+  await session.createFrom("Урок", null);
+
+  assert.equal(api.projects.get(1)!.data.files["main.py"], "after the lesson failed to open");
+  assert.deepEqual(session.state().project, { id: 2, name: "Урок" });
+});
+
+test("two createFrom calls in a row run one after the other", async () => {
+  const { session, api } = setup();
+  await session.start();
+  const starter = (text: string) => ({ format: "python", version: 1, files: { "main.py": text } });
+  // The server answers create() only when the test says so, as a slow network would.
+  let release!: () => void;
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  const realCreate = api.create.bind(api);
+  api.create = async (name: string, data: Data) => {
+    await gate;
+    return realCreate(name, data);
+  };
+
+  const first = session.createFrom("Lesson 1", starter("# one"));
+  const second = session.createFrom("Lesson 2", starter("# two"));
+  await flushPromises();
+  release();
+  await Promise.all([first, second]);
+
+  assert.equal(api.projects.get(1)!.data.files["main.py"], "# one");
+  assert.equal(api.projects.get(2)!.data.files["main.py"], "# two");
+  assert.deepEqual(session.state().project, { id: 2, name: "Lesson 2" });
+  assert.deepEqual(
+    api.calls.filter(([kind]) => kind === "create").map(([, name]) => name),
+    ["Lesson 1", "Lesson 2"],
+  );
+});
+
 test("deleting the open project keeps the work as unsaved", async () => {
   const { session, editor } = setup();
   await session.start();
