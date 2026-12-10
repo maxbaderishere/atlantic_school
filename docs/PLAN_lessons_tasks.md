@@ -558,7 +558,7 @@ B1, B2, B3 не зависят друг от друга и от A, файлы н
 - **Проверка:** общая.
 - **Коммит:** `Test that opened hints survive a reload`
 
-### D3. Запуск без ошибки делает задание `run-ok`
+### D3. Запуск без ошибки делает задание `run-ok` ✅
 - **Исполнитель:** haiku
 - **Зависит от:** D2
 - **Файлы:** `web/tests/features/lessons/lesson-tasks.test.tsx`
