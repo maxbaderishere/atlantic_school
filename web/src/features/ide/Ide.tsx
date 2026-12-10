@@ -82,6 +82,8 @@ export function Ide({
     checks: taskChecks ?? DEFAULT_CHECKS,
   });
   const [isPanelCollapsed, setIsPanelCollapsed] = useState(false);
+  // Only the lesson panel has a button to expand it again, so only it collapses.
+  const isPanelCollapsible = aside === undefined;
   const bottomPanel = useResizable({
     defaultSize: 240,
     minSize: 80,
@@ -95,9 +97,9 @@ export function Ide({
     minSize: 260,
     maxSize: 640,
     direction: "horizontal",
-    collapsible: true,
+    collapsible: isPanelCollapsible,
     collapsedSize: COLLAPSED_PANEL_SIZE,
-    isCollapsed: isPanelCollapsed,
+    isCollapsed: isPanelCollapsible && isPanelCollapsed,
     onCollapseChange: setIsPanelCollapsed,
   });
 

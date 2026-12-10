@@ -133,7 +133,7 @@ describe("Ide", () => {
     expect(screen.getByRole("separator", { name: "Изменить ширину урока" })).toBeTruthy();
   });
 
-  it.fails("a task card without a collapse button does not collapse from its width handle", async () => {
+  it("a task card without a collapse button does not collapse from its width handle", async () => {
     setup({ aside: <p>Построй башню</p> });
     await screen.findByRole("complementary", { name: "Урок" });
     const handle = screen.getByRole("separator", { name: "Изменить ширину урока" });

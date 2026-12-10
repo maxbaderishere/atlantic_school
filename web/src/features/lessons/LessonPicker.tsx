@@ -48,7 +48,7 @@ export function LessonPicker({
           {lessons.length === 0 ? <Text>{text.noLessons}</Text> : null}
           <List>
             <ListItem label={text.freeMode} isSelected={openLessonId === null} onClick={() => choose(null)} />
-            {lessons.map((lesson) => {
+            {(open ? lessons : []).map((lesson) => {
               const { done, total, isComplete } = lessonProgress(lesson, progressOf(lesson.id));
               return (
                 <ListItem
