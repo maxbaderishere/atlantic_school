@@ -165,4 +165,20 @@ describe("PythonPage", { timeout: 20_000 }, () => {
     expect(runner.runs[0]!.entry).toBe("house.py");
     expect(Object.keys(runner.runs[0]!.files)).toEqual(["main.py", "house.py"]);
   });
+
+  it.fails("a bad file name is explained and no file is made", async () => {
+    const { runner, monaco } = setup();
+    await pageLoaded();
+    await readyToRun(runner);
+    fireEvent.click(screen.getByRole("button", { name: "Новый файл" }));
+    const field = await screen.findByRole("textbox", { name: "Новый файл" });
+    fireEvent.change(field, { target: { value: "2house" } });
+    fireEvent.keyDown(field, { key: "Enter" });
+    expect(
+      await screen.findByText("Имя файла: латинские буквы, цифры и _, не с цифры. Например, house.py"),
+    ).toBeTruthy();
+    expect(screen.getByRole("textbox", { name: "Новый файл" })).toBeTruthy();
+    expect(screen.queryByRole("tab", { name: "2house.py" })).toBeNull();
+    expect(monaco.liveModels()).toEqual(["main.py"]);
+  });
 });
