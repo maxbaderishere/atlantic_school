@@ -817,7 +817,7 @@ D1 → D2 → D3 по очереди (общие файлы). D4 — парал�
 
 Отчёт — `docs/audits/react-phase5-C.md`. Находка 3 (карточка на главной раньше D1–D3) закрывается самой группой D.
 
-### CF1. Таймаут ожидания вкладки в тестах страницы; заглавная буква в комментарии
+### CF1. Таймаут ожидания вкладки в тестах страницы; заглавная буква в комментарии ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** D3 (тот же файл тестов)
 - **Файлы:** `web/tests/features/python/PythonPage.test.tsx`, `web/src/features/home/HomePage.tsx`
@@ -830,11 +830,183 @@ D1 → D2 → D3 по очереди (общие файлы). D4 — парал�
 
 ---
 
-## Группа E. Объяснение ошибки и переход к строке 📝 детализировать
-- **Цель:** в Python IDE ошибка запуска объясняется ученику на его языке (как в McConstructor — `explainError` из `core/constructor/errors.ts` по `ErrorDetails`), под ним тише — строка Python; из ошибки можно перейти к строке в редакторе (открыть файл, курсор и прокрутка на строку).
-- **Границы:** `web/src/features/python/*` (`explainError` у `PythonEditor`, переход к строке — `editor.revealLineInCenter` + `setPosition`), тесты страницы. Кликабельная строка в консоли меняет общий `components/Console.tsx`/`console-log.ts` — пересечение с IDE обеих страниц и с уроками. `ErrorDetails.line` знает только строку `main.py` (`protocol.ts`): для ошибки в другом файле нужен разбор трейсбека или новое поле протокола воркера — это правка контракта, задание `opus`. API бэкенда не меняется.
-- **Зависит от:** B, D. Объём решён (Максим 2026-12-10): объяснение + переход к строке `main.py`; протокол воркера не меняется.
-- **Почему отложено:** в старой Python IDE этого нет (`static/js/main.js` не даёт `explainError`, ошибка — трейсбек в консоли), а правило переезда — «1-в-1, без новых фич». Пункт 4 фазы 5 в `PLAN_react_migration.md` и пункты 3.7–3.8 `docs/manual-test-checklist.md` ожидают объяснение — расхождение с кодом. Нужно «ок» Максима и выбор объёма: только объяснение; объяснение + переход к строке `main.py`; переход к строке любого файла (протокол). Если Максим скажет «не сейчас» — группа уходит в `docs/PLAN.md` отдельной задачей, а чек-лист 3.7–3.8 правится в F2.
+## Группа E. Объяснение ошибки и переход к строке
+
+Объём решён Максимом 2026-12-10: объяснение ошибки на языке ученика + переход к строке; протокол воркера и API не меняются. Группа расписана на `ab4d2e4`.
+
+**Как устроено** (решения planner для этой группы; они в границах заглушки и не трогают общий IDE, консоль и `ui-text.ts`):
+- **Объяснение** — `explainError` у `PythonEditor` (`RunPage.explainError` из `features/ide/run-session.ts` уже есть: `run-session` пишет `message` ошибкой, а `technical` — системной строкой `Python: {error}` через `pythonDetails`). Тексты — объяснения McConstructor (`EXPLANATIONS`, `FALLBACK` из `core/constructor/errors.ts`), но там, где они говорят о блоках («блоком из «Переменных»», «блок «ждать»», «из списка», «номера с 1»), — свой текст для Python из нового `features/python/python-errors.ts` (E5). `core/constructor/errors.ts` не меняется.
+- **Строка Python ниже** — весь трейсбек (`error` воркера, уже обрезанный до файлов ученика), а не только `Тип: сообщение`, как в блоках: старая `/ide` показывала трейсбек, и в нём строки других файлов, к которым переход не ведёт.
+- **Переход к строке — сам, без клика**, как стрелка McConstructor появляется сама: при ошибке редактор открывает файл, который запускали, ставит курсор в начало строки `details.line` и прокручивает её в середину (`setPosition`, `revealLineInCenter`). Кликабельная строка в консоли потребовала бы правки общего `components/Console.tsx` и нового текста в `ui-text.ts` — вне границ.
+- **Какой файл.** `ErrorDetails.line` — последняя строка **запущенного** файла (`pylib/atlantic_school/_report.py`, `describe(exc, entry)`; воркер передаёт `entry`), а запускается открытый файл. Поэтому переход ведёт в файл, который был открыт при «Старте» (запоминается в `onRunStart`), — обычно `main.py`. Ошибка глубже, в импортированном файле, даёт строку вызова в запущенном файле; переход в другие файлы — не сейчас (нужно поле протокола).
+- `details.line === null`, файл с тех пор удалён или переименован, редактор закрыт — ничего не двигается, объяснение всё равно в консоли.
+
+Порядок: E1 и E5 — без зависимостей, с непересекающимися файлами, их можно делать параллельно друг с другом и с CF1. E2 → E3 → E4 — один файл тестов, строго по очереди и **после CF1** (CF1 правит тот же `PythonPage.test.tsx`). E6 — последним. Правила 1–12 действуют; новых ключей `ui-text.ts` нет.
+
+### E1. Обвязка: курсор и прокрутка к строке в поддельном Monaco
+- **Исполнитель:** sonnet
+- **Зависит от:** —
+- **Файлы:** `web/tests/features/python/fake-monaco.ts`, `web/tests/features/python/fake-monaco.test.ts`
+- **Сделать:**
+  1. `FakeEditor` (интерфейс и `create`) — как в настоящем Monaco (`editor.api.d.ts`: `getPosition`, `setPosition`, `revealLineInCenter`):
+     - `getPosition(): Position | null` — `{ lineNumber: 1, column: 1 }`, если у редактора есть модель, иначе `null`;
+     - `setPosition(position: Position): void` — запоминает копию;
+     - `setModel(next)` — кроме нынешнего, сбрасывает позицию: `{ lineNumber: 1, column: 1 }` при модели, `null` без неё (как настоящий редактор без сохранённого состояния вида);
+     - `revealLineInCenter(lineNumber: number): void` — запоминает номер строки; `setModel` его не сбрасывает;
+     - `lastCentered(): number | null` — служебное для тестов: последняя строка из `revealLineInCenter`, `null` до первого вызова.
+  2. В объект, который возвращает `fakeMonaco()`, рядом с `type` и `pressCtrlEnter`:
+     - `/** The cursor of the last editor. */ position(): Position | null` — `editors.at(-1)?.getPosition() ?? null`;
+     - `/** The last line the last editor brought to the middle (revealLineInCenter), or null. */ centeredLine(): number | null` — `editors.at(-1)?.lastCentered() ?? null`.
+  3. Шапка файла: в «What it can:» добавить «the cursor and bringing a line to the middle».
+  4. `fake-monaco.test.ts`, новый тест `"the cursor starts on line 1 of the shown model; a line brought to the middle is remembered"`: две модели `a.py`, `b.py` (`Uri.file`); `editor.create(document.createElement("main"), { model: a })` → `fake.position()` = `{ lineNumber: 1, column: 1 }`, `fake.centeredLine()` = `null`; `setPosition({ lineNumber: 3, column: 2 })` и `revealLineInCenter(3)` → `position()` = `{ lineNumber: 3, column: 2 }`, `centeredLine()` = `3`; `setModel(b)` → `position()` = `{ lineNumber: 1, column: 1 }`, `centeredLine()` = `3`; `setModel(null)` → `position()` = `null`.
+- **Готово, когда:** новый тест и все тесты `tests/features/python` зелёные, общая проверка зелёная.
+- **Проверка:** общая + `cd web && npm test -- tests/features/python --reporter=verbose`
+- **Коммит:** `Give the fake Monaco a cursor and a line brought to the middle`
+
+### E2. Тест: ошибка запуска объясняется по-русски, трейсбек ниже
+- **Исполнитель:** haiku
+- **Зависит от:** CF1 (тот же файл)
+- **Файлы:** `web/tests/features/python/PythonPage.test.tsx`
+- **Сделать:** `it.fails("a run error is explained in the student's language, the traceback below", …)` в конец `describe("PythonPage")`. В импорт из `"@testing-library/react"` добавить `within`.
+  - **Подготовка:** `const { runner } = setup(); await pageLoaded(); await readyToRun(runner);` (`setup`, `pageLoaded`, `readyToRun` — в начале этого файла).
+  - **Действие:**
+    1. `fireEvent.click(screen.getByRole("button", { name: "Старт" }));`
+    2. ```ts
+       act(() =>
+         runner.handlers.onError!(
+           'Traceback (most recent call last):\n  File "main.py", line 2, in <module>\nWrongTypeError: x must be a number',
+           { type: "WrongTypeError", message: "x must be a number", code: "not_a_number", field: "x", name: null, line: 2 },
+         ),
+       );
+       ```
+  - **Ожидание:**
+    - `const log = within(screen.getByRole("log"));`
+    - `await waitFor(() => expect(log.getByText("Здесь (x) нужно число, а пришло что-то другое. Наверное, в переменной лежит текст.")).toBeTruthy());`
+    - `expect(log.getByText(/^Python: Traceback \(most recent call last\):/)).toBeTruthy();`
+  - **Причина падения до E6:** объяснения нет, в консоли только трейсбек — `getByText` не находит текст объяснения.
+  - **Запуск:** `cd web && npm test -- tests/features/python/PythonPage.test.tsx -t "a run error is explained in the student's language, the traceback below" --reporter=verbose`
+- **Готово, когда:** тест есть с `it.fails`, падает (как `it`) на ожидании объяснения, общая проверка зелёная.
+- **Проверка:** общая
+- **Коммит:** `Test that a run error in the Python IDE is explained above its traceback`
+
+### E3. Тест: опечатка в имени объясняется с именем, на португальском после смены языка
+- **Исполнитель:** haiku
+- **Зависит от:** E2 (тот же файл)
+- **Файлы:** `web/tests/features/python/PythonPage.test.tsx`
+- **Сделать:** `it.fails("a misspelt name is explained with the name, in the language picked", …)` в конец `describe("PythonPage")`.
+  - **Подготовка:** `const { runner } = setup(); await pageLoaded(); act(() => runner.ready());`
+  - **Действие:**
+    1. `await switchToPortuguese();` (помощник в начале файла)
+    2. `await waitFor(() => expect(screen.getByRole("button", { name: "Executar" })).not.toHaveAttribute("aria-disabled"));`
+    3. `fireEvent.click(screen.getByRole("button", { name: "Executar" }));`
+    4. ```ts
+       act(() =>
+         runner.handlers.onError!(
+           'Traceback (most recent call last):\n  File "main.py", line 1, in <module>\nNameError: name \'pirnt\' is not defined',
+           { type: "NameError", message: "name 'pirnt' is not defined", code: null, field: null, name: "pirnt", line: 1 },
+         ),
+       );
+       ```
+  - **Ожидание:**
+    - `await waitFor(() => expect(within(screen.getByRole("log")).getByText("O Python não conhece o nome «pirnt». Confira se não há erro de digitação e se você deu um valor a ele antes.")).toBeTruthy());`
+  - **Причина падения до E6:** объяснения нет — текст не найден.
+  - **Запуск:** `cd web && npm test -- tests/features/python/PythonPage.test.tsx -t "a misspelt name is explained with the name, in the language picked" --reporter=verbose`
+- **Готово, когда:** тест есть с `it.fails`, падает (как `it`) на ожидании текста, общая проверка зелёная.
+- **Проверка:** общая
+- **Коммит:** `Test that a misspelt name in the Python IDE is explained in the language picked`
+
+### E4. Тест: ошибка ведёт к своей строке в запущенном файле
+- **Исполнитель:** haiku
+- **Зависит от:** E1 (`monaco.position()`, `monaco.centeredLine()`), E3 (тот же файл)
+- **Файлы:** `web/tests/features/python/PythonPage.test.tsx`
+- **Сделать:** `it.fails("a run error takes the cursor to its line in the file that ran", …)` в конец `describe("PythonPage")`.
+  - **Подготовка:**
+    ```ts
+    const files = {
+      "main.py": "import house\nhouse.build()\n",
+      "house.py": 'def build():\n    mc.world.place("a", 0, 0, "stone")\n',
+    };
+    const { runner, monaco } = setup({ projects: [{ id: 1, name: "Дом", files }], remembered: 1 });
+    await screen.findByRole("tab", { name: "house.py" }, { timeout: 15_000 });
+    await readyToRun(runner);
+    ```
+  - **Действие:**
+    1. `fireEvent.click(screen.getByRole("button", { name: "Старт" }));` и `expect(runner.runs[0]!.entry).toBe("main.py");`
+    2. Пока программа идёт, ученик смотрит другой файл: `fireEvent.click(fileTab("house.py"));` и `expect(openTab()).toBe("house.py");`
+    3. ```ts
+       act(() =>
+         runner.handlers.onError!(
+           'Traceback (most recent call last):\n  File "main.py", line 2, in <module>\n  File "house.py", line 2, in build\nWrongTypeError: x must be a number',
+           { type: "WrongTypeError", message: "x must be a number", code: "not_a_number", field: "x", name: null, line: 2 },
+         ),
+       );
+       ```
+  - **Ожидание:**
+    - `await waitFor(() => expect(openTab()).toBe("main.py"));`
+    - `expect(monaco.position()).toEqual({ lineNumber: 2, column: 1 });`
+    - `expect(monaco.centeredLine()).toBe(2);`
+  - **Причина падения до E6:** вкладка остаётся `house.py` — `waitFor` на `openTab()` падает.
+  - **Запуск:** `cd web && npm test -- tests/features/python/PythonPage.test.tsx -t "a run error takes the cursor to its line in the file that ran" --reporter=verbose`
+- **Готово, когда:** тест есть с `it.fails`, падает (как `it`) на `openTab()`, общая проверка зелёная.
+- **Проверка:** общая
+- **Коммит:** `Test that a run error in the Python IDE takes the cursor to its line`
+
+### E5. Объяснения ошибок словами Python: `python-errors.ts`
+- **Исполнитель:** sonnet
+- **Зависит от:** —
+- **Файлы:** `web/src/features/python/python-errors.ts` (новый), `web/tests/features/python/python-errors.test.ts` (новый)
+- **Сделать:** модуля ещё нет, поэтому тесты идут вместе с кодом (правило 5). `core/constructor/errors.ts` не менять, только импортировать.
+  1. **`python-errors.ts`:**
+     - шапка (англ.): the Python IDE explains a failed run with the explanations of McConstructor (core/constructor/errors.ts); where those speak of blocks, the Python wording below replaces them by the same id;
+     - `export const PYTHON_EXPLANATIONS: readonly Explanation[]` (`Object.freeze`, тип `Explanation` из `core/constructor/errors.ts`), записи с теми же `id`, что в `EXPLANATIONS`; `when` — свои маленькие `byCode`/`byType` в модуле (в ядре они не экспортируются). Тексты (ru / pt-br) — **дословно**:
+       | id | when | ru | pt-br |
+       |---|---|---|---|
+       | `not_a_text` | код `not_a_text` | Здесь ({arg}) нужен текст в кавычках, например "stone", а пришло что-то другое. | Aqui ({arg}) precisa de um texto entre aspas, como "stone", mas veio outra coisa. |
+       | `unknown_block` | код `unknown_block` | Minecraft не знает такой блок. Проверь id: латинские буквы и _, например "red_bed". | O Minecraft não conhece esse bloco. Confira o id: letras e _, por exemplo "red_bed". |
+       | `unknown_item` | код `unknown_item` | Minecraft не знает такой предмет, или его нельзя взять в руки, как воду. Проверь id, например "spyglass". | O Minecraft não conhece esse item, ou não dá para segurá-lo, como a água. Confira o id, por exemplo "spyglass". |
+       | `unknown_particle` | код `unknown_particle` | Minecraft не знает такие частицы, или им нужен цвет. Проверь id, например "heart". | O Minecraft não conhece essas partículas, ou elas precisam de cor. Confira o id, por exemplo "heart". |
+       | `unknown_sound` | код `unknown_sound` | Minecraft не знает такой звук. Проверь id, например "entity.cat.ambient". | O Minecraft não conhece esse som. Confira o id, por exemplo "entity.cat.ambient". |
+       | `unknown_effect` | код `unknown_effect` | Minecraft не знает такой эффект. Проверь id, например "speed". | O Minecraft não conhece esse efeito. Confira o id, por exemplo "speed". |
+       | `too_many_blocks` | код `too_many_blocks` | Слишком большая область. Сделай mc.world.fill поменьше или раздели её на части. | Área grande demais. Faça um mc.world.fill menor ou divida em partes. |
+       | `queue_full` | код `queue_full` | Слишком много команд подряд. Добавь в цикл mc.wait(1). | Comandos demais seguidos. Coloque mc.wait(1) no laço. |
+       | `invalid_argument` | код `invalid_argument` | Сервер не принял значение ({arg}). Проверь, что ты передаёшь в функцию. | O servidor não aceitou o valor ({arg}). Confira o que você passa para a função. |
+       | `variable_without_value` | тип `NameError` | Python не знает имя «{name}». Проверь, нет ли опечатки и дал ли ты ему значение раньше. | O Python não conhece o nome «{name}». Confira se não há erro de digitação e se você deu um valor a ele antes. |
+       | `list_no_number` | тип `IndexError` | В списке нет элемента с таким номером. В Python номера идут с 0, последний — на 1 меньше длины списка. | A lista não tem item com esse número. Em Python os números começam em 0, e o último é o tamanho da lista menos 1. |
+       | `number_and_text` | тип `TypeError` **и** `message` подходит под `/unsupported operand type|not supported between instances|can only concatenate|can't multiply sequence/` | тот же текст, что у `number_and_text` в `EXPLANATIONS` | тот же |
+
+       Комментарий над `number_and_text`: in McConstructor every TypeError mixes a number and a text; in Python it is also a call with missing or extra arguments, which this text would explain wrong.
+     - `export function explainPythonError(details: ErrorDetails, locale: Locale): string` (docstring): первая подходящая запись `PYTHON_EXPLANATIONS`; если нет — первая подходящая из `EXPLANATIONS`, чьего `id` нет в `PYTHON_EXPLANATIONS` (множество id — константа модуля); если нет — `FALLBACK[locale]`. Подстановка — `fillIn` из `core/shared/ui-text.ts` с `{ arg: details.field ?? "?", name: details.name ?? "?", message: details.message, type: details.type }` (в Python аргумент называется как в коде: `x`, `block`).
+  2. **`python-errors.test.ts`** (`ErrorDetails` строить помощником `details(partial)` с `code: null, field: null, name: null, line: null`):
+     - `"each Python explanation replaces one of McConstructor's and has every language"`: каждый `id` есть среди `EXPLANATIONS`; id не повторяются; для каждого `LOCALES` (`core/shared/locale.ts`) текст непустой;
+     - `"an mc error is explained with the argument as the code names it"`: `{ type: "WrongTypeError", message: "bad", code: "not_a_number", field: "x" }`, `"ru"` → `"Здесь (x) нужно число, а пришло что-то другое. Наверное, в переменной лежит текст."`;
+     - `"a NameError names the name in words of Python"`: `{ type: "NameError", message: "name 'pirnt' is not defined", name: "pirnt" }`, `"ru"` → `"Python не знает имя «pirnt». Проверь, нет ли опечатки и дал ли ты ему значение раньше."`;
+     - `"an IndexError counts from 0"`: `{ type: "IndexError", message: "list index out of range" }`, `"ru"` → текст `list_no_number` из таблицы;
+     - `"a TypeError of a call is not taken for a number and a text"`: `{ type: "TypeError", message: "place() missing 1 required positional argument: 'block'" }`, `"ru"` → `"Программа остановилась с ошибкой (TypeError)."`; `{ type: "TypeError", message: "unsupported operand type(s) for +: 'int' and 'str'" }`, `"ru"` → `"Здесь смешаны число и текст. Считать и сравнивать по размеру можно только числа."`;
+     - `"a full queue asks for mc.wait, in Portuguese too"`: `{ type: "MinecraftError", message: "busy", code: "queue_full" }`, `"pt-br"` → `"Comandos demais seguidos. Coloque mc.wait(1) no laço."`.
+- **Готово, когда:** 6 тестов прошли, общая проверка зелёная.
+- **Проверка:** общая + `cd web && npm test -- tests/features/python/python-errors.test.ts --reporter=verbose`
+- **Коммит:** `Word the explanations of run errors for Python`
+
+### E6. Объяснение ошибки и переход к строке в `python-editor`
+- **Исполнитель:** sonnet
+- **Зависит от:** E1, E2, E3, E4, E5
+- **Файлы:** `web/src/features/python/python-editor.ts`, `web/tests/features/python/python-editor.test.ts`, `web/tests/features/python/PythonPage.test.tsx`
+- **Сделать:** `PythonPage.tsx` не меняется: он уже отдаёт редактор в `Ide page={editor}`, а `run-session` зовёт `page.onRunStart` и `page.explainError`.
+  1. **`python-editor.ts`:**
+     - в интерфейс `PythonEditor` — обязательные `onRunStart(): void` (docstring: remembers the open file: the worker runs it, and the line of an error is a line of it) и `explainError(error: string, details: ErrorDetails | null): ExplainedError | null` (docstring: the explanation in the student's language, the traceback below; takes the cursor to the line of the error in the file that ran). Типы — `import type` из `core/protocol.ts` и `features/ide/run-session.ts`;
+     - в замыкании `let ranFile: string | null = null`; `onRunStart` — `ranFile = editor ? getEntry() : null`;
+     - `explainError(error, details)`: `details === null` → `null` (Python не запустился — `run-session` и так не зовёт, но контракт допускает); иначе `const message = explainPythonError(details, settings.locale)` (E5); если `details.line !== null` — `showLine(ranFile, details.line)`; вернуть `{ message, technical: error }`;
+     - `showLine(name, line)`: нет `editor`, `name === null` или `!models.has(name)` (файл удалили или переименовали после «Старта») — ничего; иначе `openFile(name)` (он сам `setModel`, `focus`, `refresh`), **затем** `editor.setPosition({ lineNumber: line, column: 1 })` и `editor.revealLineInCenter(line)` — порядок важен: `setModel` сбрасывает курсор;
+     - `dispose()` — `ranFile = null`; `project.open`/`reset` его не трогают (проверка `models.has` в `showLine` хватает);
+     - шапка файла — строка: a failed run is explained in the student's language (python-errors.ts), and the cursor goes to the line of the error in the file that ran (ErrorDetails.line; the protocol knows no other file).
+  2. Снять `.fails` с `"a run error is explained in the student's language, the traceback below"`, `"a misspelt name is explained with the name, in the language picked"`, `"a run error takes the cursor to its line in the file that ran"`. Ожидания не менять.
+  3. **`python-editor.test.ts`**, через `opened()` (в начале файла), три теста:
+     - `"explainError explains in the editor's language and keeps the traceback"`: `editor.setLocale("pt-br")`; `editor.onRunStart()`; `editor.explainError("Traceback…", { type: "WrongTypeError", message: "bad", code: "not_a_number", field: "x", name: null, line: null })` → `{ message: "Aqui (x) precisa de um número, mas veio outra coisa. Talvez a variável tenha um texto.", technical: "Traceback…" }`; `editor.explainError("boom", null)` → `null`;
+     - `"an error takes the cursor to its line in the file that ran"`: `editor.project.open(projectOf({ "main.py": "", "a.py": "x\ny\nz" }))`; `editor.openFile("a.py")`; `editor.onRunStart()`; `editor.openFile("main.py")`; `explainError("Traceback…", { …, line: 3 })` → `editor.getSnapshot().open` = `"a.py"`, `monaco.position()` = `{ lineNumber: 3, column: 1 }`, `monaco.centeredLine()` = `3`;
+     - `"an error without a line, or of a file gone since the run, moves nothing"`: тот же проект; `openFile("a.py")`; `onRunStart()`; `openFile("main.py")`; `explainError(…, line: null)` → открыт `main.py`, `monaco.centeredLine()` = `null`; затем `openFile("a.py")`; `onRunStart()`; `deleteFile("a.py")`; `explainError(…, line: 2)` → открыт `main.py`, `monaco.centeredLine()` = `null`.
+- **Готово, когда:** 3 теста E2–E4 и 3 новых прошли, остальные тесты `tests/features/python` зелёные, общая проверка зелёная.
+- **Проверка:** общая + `cd web && npm test -- tests/features/python --reporter=verbose`
+- **Коммит:** `Explain run errors in the Python IDE and take the cursor to their line`
 
 ---
 
