@@ -1,0 +1,21 @@
+{
+  "format": "lesson",
+  "version": 1,
+  "id": "template",
+  "order": 1,
+  "language": "blocks",
+  "title": { "ru": "Шаблон урока", "pt-br": "Modelo de lição" },
+  "summary": {
+    "ru": "Скопируй эту папку и замени тексты.",
+    "pt-br": "Copie esta pasta e troque os textos."
+  },
+  "steps": [
+    { "id": "intro", "kind": "theory", "title": { "ru": "Знакомство", "pt-br": "Apresentação" } },
+    {
+      "id": "tower",
+      "kind": "task",
+      "title": { "ru": "Построй башню", "pt-br": "Construa a torre" },
+      "check": { "type": "run-ok" }
+    }
+  ]
+}

@@ -75,6 +75,9 @@ export default defineConfig({
   build: {
     outDir: "dist",
     sourcemap: true,
+    // A lesson picture inlined as a data: URL is an unsafe address for Markdown, which would show
+    // the text instead of the picture: files of src/lessons are never inlined.
+    assetsInlineLimit: (file) => (file.includes("/src/lessons/") ? false : undefined),
     // Libraries go in chunks of their own: the app's code changes often, they do not (browser cache).
     // Blockly is only in the chunk of the lazy /blocks route. Astryx and Blockly are each one piece
     // bigger than Vite's 500 kB default, hence the limit; the app's own chunks stay far below it.

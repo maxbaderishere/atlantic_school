@@ -5,3 +5,4 @@ src/astryx-themes.ts
 src/themes/school/school.css
 src/themes/school/school.js
 src/themes/school/*.d.ts
+src/lessons/**/*.md
