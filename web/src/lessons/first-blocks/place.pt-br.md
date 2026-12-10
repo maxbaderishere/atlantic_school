@@ -7,7 +7,7 @@ Pegue o bloco «colocar» e encaixe embaixo do bloco «quando clicar em «Execut
 Aperte «Executar» — a tarefa será verificada sozinha.
 
 :::hint
-Procure o bloco «colocar» na seção do mundo.
+Procure o bloco «colocar» na seção «Mundo» à esquerda.
 :::
 
 :::hint

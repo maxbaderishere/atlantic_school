@@ -7,7 +7,7 @@ Pegue o bloco «escrever no chat» e encaixe embaixo do bloco «quando clicar em
 Aperte «Executar» — a tarefa será verificada sozinha.
 
 :::hint
-Procure o bloco «escrever no chat» na lista de blocos à esquerda.
+Procure o bloco «escrever no chat» na seção «Outros» à esquerda.
 :::
 
 :::hint
