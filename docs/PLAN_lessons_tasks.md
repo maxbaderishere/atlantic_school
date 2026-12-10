@@ -781,6 +781,7 @@ B1, B2, B3 не зависят друг от друга и от A, файлы н
 - **Готово, когда:** общая проверка зелёная; `lesson-progress.test.tsx` — 5 прошли; старые тесты `Ide.test.tsx` прошли.
 - **Проверка:** общая + `cd web && npm test -- tests/features/lessons/lesson-progress.test.tsx --reporter=verbose`
 - **Коммит:** `Collapse the lesson panel to a strip`
+- **Отступление:** `collapsedSize` в `useResizable` — порог сворачивания при перетаскивании, а не ширина: свёрнутая область Astryx получает размер 0. Свёрнутую панель `Ide` рисует как `LayoutPanel width={56}` без `resizable` (`COLLAPSED_PANEL_SIZE`). Сворачивается только `LessonPanel`: у `aside` нет кнопки «Развернуть» (аудит E, находка 1, `137e4ff`).
 
 ---
 
