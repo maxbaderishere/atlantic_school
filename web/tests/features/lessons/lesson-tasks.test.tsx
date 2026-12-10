@@ -111,4 +111,18 @@ describe("lesson tasks", () => {
     expect(await within(panel).findByText("Сделано")).toBeInTheDocument();
     expect(within(panel).queryByRole("button", { name: "Отметить как сделанное" })).toBeNull();
   });
+
+  it.fails("a run checks only the task that is open", async () => {
+    const { runner } = setupLessons({ path: "/ide?lesson=first-steps" });
+    const panel = await lessonPanel();
+    await readyToRun(runner);
+    fireEvent.click(within(panel).getByText("Что такое программа"));
+
+    await runProgram(runner, "ok");
+    fireEvent.click(await within(panel).findByRole("button", { name: "← Назад" }));
+    fireEvent.click(within(panel).getByText("Скажи привет"));
+
+    expect(await within(panel).findByText("Ещё не сделано")).toBeInTheDocument();
+    expect(within(panel).queryByText("Сделано")).toBeNull();
+  });
 });
