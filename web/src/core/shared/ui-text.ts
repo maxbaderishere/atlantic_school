@@ -103,6 +103,15 @@ const RU = {
   sessionFailed: "Не получилось проверить вход: сервер не отвечает.",
   sessionFailedDetails: "Ошибка: {error}",
   tryAgain: "Попробовать ещё раз",
+  clearPlot: "Очистить плот",
+  clearPlotTitle: "Очистить плот?",
+  clearPlotDescription:
+    "Всё, что построено на твоём плоте, пропадёт, и он станет как новый. Программа остановится. Вернуть постройки не получится.",
+  clearPlotAction: "Очистить",
+  plotCleared: "Плот очищен.",
+  plotClearWait: "Плот только что очищали. Попробуй ещё раз через {seconds} с.",
+  plotClearNoPlot: "У тебя ещё нет плота: зайди на сервер Minecraft, и он появится.",
+  plotClearFailed: "Не получилось очистить плот: {error}",
 };
 
 export type UiText = Readonly<Record<keyof typeof RU, string>>;
@@ -210,6 +219,15 @@ export const UI_TEXT: Readonly<Record<Locale, UiText>> = Object.freeze({
     sessionFailed: "Não foi possível verificar o login: o servidor não responde.",
     sessionFailedDetails: "Erro: {error}",
     tryAgain: "Tentar de novo",
+    clearPlot: "Limpar terreno",
+    clearPlotTitle: "Limpar o terreno?",
+    clearPlotDescription:
+      "Tudo o que foi construído no seu terreno vai sumir, e ele ficará como novo. O programa vai parar. Não dá para recuperar as construções.",
+    clearPlotAction: "Limpar",
+    plotCleared: "Terreno limpo.",
+    plotClearWait: "O terreno acabou de ser limpo. Tente de novo em {seconds} s.",
+    plotClearNoPlot: "Você ainda não tem um terreno: entre no servidor de Minecraft e ele aparece.",
+    plotClearFailed: "Não foi possível limpar o terreno: {error}",
   },
 });
 

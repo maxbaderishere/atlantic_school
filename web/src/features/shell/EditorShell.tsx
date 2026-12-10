@@ -7,6 +7,7 @@
 // `getText` at the moment of writing, and the page and its runner stay as they are.
 // In StrictMode the start effect runs twice; its cleanup ends the worker, the project session and
 // the page's editor (`dispose`).
+import { HStack } from "@astryxdesign/core/HStack";
 import { Layout, LayoutContent, Stack, StackItem } from "@astryxdesign/core/Layout";
 import { ResizeHandle, useResizable } from "@astryxdesign/core/Resizable";
 import { TopNav, TopNavHeading } from "@astryxdesign/core/TopNav";
@@ -18,12 +19,15 @@ import { Console } from "../../components/Console.tsx";
 import { NO_CONSOLE, createConsoleLog } from "../../components/console-log.ts";
 import { ProjectPanel } from "../../components/ProjectPanel.tsx";
 import { PythonStatus } from "../../components/PythonStatus.tsx";
+import { ResetPlotButton } from "../../components/ResetPlotButton.tsx";
 import { RunButton } from "../../components/RunButton.tsx";
 import { authorizedFetch } from "../../core/auth.ts";
 import type { Session } from "../../core/auth.ts";
 import * as coreRunner from "../../core/runner.ts";
 import { createProjectSession } from "../../core/shared/project-session.ts";
 import type { ProjectAdapter, ProjectSession, ProjectState } from "../../core/shared/project-session.ts";
+import { createPlotApi } from "../../core/shared/plot-api.ts";
+import type { PlotApi } from "../../core/shared/plot-api.ts";
 import { createProjectsApi } from "../../core/shared/projects-api.ts";
 import type { ProjectsApi } from "../../core/shared/projects-api.ts";
 import { useText } from "../../shared/i18n.tsx";
@@ -53,6 +57,8 @@ export interface EditorShellProps {
   children: ReactNode;
   runner?: RunnerLike;
   createApi?: (session: Session) => ProjectsApi;
+  /** The plot API of the session by default: "Clear plot" in the top bar. */
+  createPlotApi?: (session: Session) => PlotApi;
 }
 
 const NO_RUN: RunSnapshot = {
@@ -71,6 +77,7 @@ export function EditorShell({
   children,
   runner = coreRunner,
   createApi = (session) => createProjectsApi(authorizedFetch(session)),
+  createPlotApi: makePlotApi = (session) => createPlotApi(authorizedFetch(session)),
 }: EditorShellProps): JSX.Element {
   const session = useSignedIn();
   const { signOut } = useSession();
@@ -139,6 +146,12 @@ export function EditorShell({
 
   useEffect(() => startPage(), []);
 
+  // The program stops first: what it sends after the reset would build on the fresh plot
+  const resetPlot = async (): Promise<void> => {
+    run?.stop();
+    await makePlotApi(session).reset();
+  };
+
   const subscribe = useCallback((listener: () => void) => (run ? run.subscribe(listener) : NEVER()), [run]);
   const getSnapshot = useCallback(() => (run ? run.getSnapshot() : NO_RUN), [run]);
   const snapshot = useSyncExternalStore(subscribe, getSnapshot);
@@ -165,7 +178,12 @@ export function EditorShell({
               ) : null}
             </>
           }
-          endContent={<AccountMenu user={session.user} onSignOut={() => void signOut()} />}
+          endContent={
+            <HStack gap={2} align="center">
+              <ResetPlotButton onReset={resetPlot} />
+              <AccountMenu user={session.user} onSignOut={() => void signOut()} />
+            </HStack>
+          }
         />
       }
       content={
