@@ -812,7 +812,7 @@ B1, B2, B3 не зависят друг от друга и от A, файлы н
 - **Проверка:** общая.
 - **Коммит:** `Test the project of a lesson without a starter program`
 
-### F3. Повторный вход открывает тот же проект
+### F3. Повторный вход открывает тот же проект ✅
 - **Исполнитель:** haiku
 - **Зависит от:** F2
 - **Файлы:** `web/tests/features/lessons/lesson-project.test.tsx`
