@@ -9,7 +9,7 @@ from alembic.config import Config
 from alembic.migration import MigrationContext
 from sqlalchemy import create_engine, inspect, text
 
-from app.db.base import Base
+from app.core.db.base import Base
 
 ROOT = Path(__file__).resolve().parents[1]
 

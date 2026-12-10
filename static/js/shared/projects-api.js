@@ -1,6 +1,6 @@
 // The /api/projects endpoints: saved programs of the signed-in user.
 // A project's `data` is an envelope { format, version, ... } that only the page reads: the server
-// checks the envelope and the size. See app/routers/projects_router.py.
+// checks the envelope and the size. See app/modules/projects/router.py.
 
 /** @typedef {"python" | "mcconstructor"} ProjectLanguage */
 

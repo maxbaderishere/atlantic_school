@@ -32,7 +32,7 @@ app/
   schemas/projects.py            конверт данных проекта (python | mcconstructor), лимиты размера
   services/projects.py           проекты одного пользователя, лимит числа проектов
     frontend_router.py           / → home.html (выбор режима); /blocks, /ide, /login
-pylib/atlantic_school/            пакет для учеников (в коде ученика — `mc`) → /static/mc.zip и /static/mc-api.json (собирает сервер, app/assets)
+pylib/atlantic_school/            пакет для учеников (в коде ученика — `mc`) → /static/mc.zip и /static/mc-api.json (собирает сервер, app/modules/execution/assets)
 pylib/mcide_hints.py             подсказки IDE от Jedi → /static/mcide.zip (языковой воркер)
 pylib/mcide_check.py             ошибки до запуска (compile + ast) → туда же
   __init__.py                    всё из __all__ подмодулей (place, Pos, OutOfWorldError…)
@@ -135,7 +135,7 @@ docs/architecture.md, docs/adding-a-block.md
 
 - **Статический** (`ide/completion.js`) знает `mc` по манифесту `/static/mc-api.json`
   (`ide/mc-api.js` загружает его вместе с Monaco), частые builtins, ключевые слова и шаблоны.
-  Манифест сервер строит на старте из самого `pylib/atlantic_school` (`app/assets/mc_api.py`: `__all__`,
+  Манифест сервер строит на старте из самого `pylib/atlantic_school` (`app/modules/execution/assets/mc_api.py`: `__all__`,
   сигнатуры, `Literal`, docstring-и), поэтому новая функция `mc` попадает в подсказки без правок
   фронта. Тексты на языке ученика — `ide/mc-docs.js`; если текста нет, показывается docstring.
   Без манифеста дерево `mc` подсказывает Jedi.
@@ -348,5 +348,5 @@ COPY pylib ./pylib
 ```
 
 `mc.zip` (в корне архива `atlantic_school/`), `mcide.zip` и `mc-api.json` сервер собирает из `pylib/` при
-старте (`app/assets/bundle.py`) и отдаёт по `/static/...` с `ETag` (`app/routers/assets_router.py`).
+старте (`app/modules/execution/assets/bundle.py`) и отдаёт по `/static/...` с `ETag` (`app/modules/execution/assets/router.py`).
 Сломанный `pylib/atlantic_school` не даёт серверу стартовать.

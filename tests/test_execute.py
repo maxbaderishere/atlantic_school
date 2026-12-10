@@ -7,10 +7,10 @@ import pytest
 from fakeredis.aioredis import FakeRedis
 from httpx import AsyncClient
 
-from app.auth.tokens import TokenService, User
-from app.config import limits
-from app.services.plots import Plot
-from src.exceptions import PluginActionError, PluginConnectionError
+from app.core.config import limits
+from app.core.exceptions import PluginActionError, PluginConnectionError
+from app.modules.auth.tokens import TokenService, User
+from app.modules.plots.service import Plot
 from tests.conftest import QUEUE_SIZE, STEVE_PUBLIC_ID, FakePlots, FakePlugin
 
 PLACE = {"type": "world", "name": "place", "args": {"x": 1, "y": 64, "z": -2, "block": "stone"}}

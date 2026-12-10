@@ -4,8 +4,8 @@ from pathlib import Path
 from typing import Any
 
 import pytest
-
 from mcide_check import check, public_names
+
 from tests.test_assets_mc_api import write_package
 
 PUBLIC = public_names()

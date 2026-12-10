@@ -6,9 +6,9 @@ from sqlalchemy import pool
 from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import async_engine_from_config
 
-from app.config import DatabaseSettings, from_env
-from app.db import models  # noqa: F401  (registers the tables)
-from app.db.base import Base
+from app.core.config import DatabaseSettings, from_env
+from app.core.db import models  # noqa: F401  (registers the tables)
+from app.core.db.base import Base
 
 # this is the Alembic Config object, which provides
 # access to the values within the .ini file in use.

@@ -8,7 +8,7 @@
 
 Сайт отдаётся по HTTPS: в первом случае его даёт Caddy, во втором — ngrok.
 HTTPS обязателен: `SharedArrayBuffer`, на котором держатся «Стоп» и `wait()`, браузер даёт только защищённой
-странице (исключение — `localhost`). Заголовки COOP/COEP ставит сам API (`app/middleware/isolation.py`),
+странице (исключение — `localhost`). Заголовки COOP/COEP ставит сам API (`app/core/isolation.py`),
 Caddy и ngrok их только пропускают.
 
 ```
@@ -104,7 +104,7 @@ docker compose logs -f caddy                     # первый сертифик
 
 - Открыть сайт. Бесплатный ngrok сначала показывает страницу-предупреждение: нажать «Visit Site».
 - На `/ide` в консоли DevTools `crossOriginIsolated` должно быть `true`. Если `false` — записать, это блокер
-  (заголовки COOP/COEP ставит API, `app/middleware/isolation.py`).
+  (заголовки COOP/COEP ставит API, `app/core/isolation.py`).
 
 ### Инвайты
 

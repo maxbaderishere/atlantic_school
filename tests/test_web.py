@@ -1,11 +1,11 @@
-"""The React front end's build is served under /next/ (app/routers/web_router.py)."""
+"""The React front end's build is served under /next/ (app/modules/pages/web_router.py)."""
 
 from pathlib import Path
 
 import pytest
 from httpx import AsyncClient
 
-from app.routers import web_router
+from app.modules.pages import web_router
 
 
 @pytest.fixture

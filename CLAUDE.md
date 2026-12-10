@@ -11,7 +11,7 @@
 - **Бэкенд:** Python 3.14, FastAPI, Pydantic v2 + pydantic-settings, PyJWT, redis-py (asyncio), `websockets`; зависимости через `uv`.
 - **Плагин McIde:** Java 21, Paper API 1.21.4, Java-WebSocket (перепакован через shadow), Gradle; тесты на JUnit 5 + MockBukkit 4.45.x (последняя линия на paper-api 1.21.4, не обновлять выше без обновления сервера).
 - **IDE:** без сборки, ES-модули в `static/js/`; Pyodide, Monaco и Blockly 13 с jsDelivr. Тесты фронтенда — `node --test` (Node 22+), Blockly из npm той же версии (`package.json` ↔ `BLOCKLY_VERSION` в `static/js/config.js`).
-- **Новый фронт** (`web/`, переезд по `docs/PLAN_react_migration.md`): Vite 8 + React 19 + TypeScript 5.9 strict, react-router 8, Vitest 5 + Testing Library, ESLint + Prettier. Типы API — `openapi-typescript` из `web/src/api/openapi.json`. Сборку `web/dist` FastAPI отдаёт по `/next/*` (`app/routers/web_router.py`), пока старые страницы не заменены. Интерфейс — Astryx (`@astryxdesign/core`) с темой `school` на основе `neutral`, шрифт Inter Variable из npm.
+- **Новый фронт** (`web/`, переезд по `docs/PLAN_react_migration.md`): Vite 8 + React 19 + TypeScript 5.9 strict, react-router 8, Vitest 5 + Testing Library, ESLint + Prettier. Типы API — `openapi-typescript` из `web/src/api/openapi.json`. Сборку `web/dist` FastAPI отдаёт по `/next/*` (`app/modules/pages/web_router.py`), пока старые страницы не заменены. Интерфейс — Astryx (`@astryxdesign/core`) с темой `school` на основе `neutral`, шрифт Inter Variable из npm.
 - **McConstructor** (`/blocks`): блочный язык на Blockly. Блоки → Python → тот же воркер и пакет `atlantic_school` (в коде ученика — `mc`), бэкенд о блоках не знает.
 - **Инфраструктура:** `docker-compose.yml`: `mc` (`itzg/minecraft-server`, Paper 1.21.4, offline-mode, LuckPerms, FastAsyncWorldEdit), `api`, `redis`, `db`;
   `caddy` (профиль `proxy`, `Caddyfile`) — HTTPS на сервере, без него нет `SharedArrayBuffer`; развёртывание — `docs/deploy.md`.
@@ -28,26 +28,29 @@ IDE: Pyodide-воркер ──sync XHR + Bearer JWT──▶ POST /api/execute
 ## Структура
 
 ```
-main.py                 FastAPI-приложение: lifespan (McClient, Redis, БД, TokenService, LoginGuard, лимитер, диспетчер)
+main.py                 FastAPI-приложение: lifespan создаёт сервисы модулей (McClient, Redis, БД, TokenService, LoginGuard,
+                        лимитер, диспетчер) и подключает их роутеры
 app/
-  config.py             Settings (PLUGIN_*, REDIS_URL), DatabaseSettings, AuthSettings (JWT_SECRET, сроки токенов), Limits
-  cli.py                python -m app.cli create-user / set-password
-  auth/                 tokens.py (access JWT HS256, User = id + ник), passwords.py (Argon2id)
-  db/                   Base, модели users, refresh_tokens, projects и plots, engine, sessionmaker, init_db (create_all на старте)
-  repositories/         запросы к users, refresh_tokens, projects и plots
-  dependencies.py       get_db (DbDep), get_current_user, get_auth_service, get_dispatcher, get_queue_limiter, get_plot_lookup
-  routers/              /api/auth (register, registration, login, refresh, logout, me), POST /api/execute, /api/projects,
-                        страницы / (выбор режима), /blocks, /ide, /login
-  schemas/              args|commands: дискриминаторы type → name, extra="forbid"; auth.py; projects.py (конверт данных);
-                        errors.py: ErrorCode — все коды data.code (API, плагин, mc), тело ошибок в OpenAPI;
-                        command_examples.json: JSON-примеры всех команд (Swagger, тест покрытия)
-  services/             auth (вход, ротация refresh), users, projects, dispatcher, PluginService, world/player;
-                        plots (клетка по спирали, PlotService), plot_assignment (player.join → плот → plot.assign)
-  assets/               mc.zip, mcide.zip и манифест mc (mc_api.py) из pylib/ на старте сервера; отдаёт routers/assets_router.py
-  infrastructure/       McClient (WebSocket к плагину: держит соединение, события плагина → обработчик), RedisQueueLimiter, LoginGuard (попытки входа)
-  middleware/           isolation.py (COOP/COEP)
-  exception_handlers.py ошибки → HTTP-статусы, тело CommandResult
-src/exceptions.py       иерархия AppError (AuthenticationError, QueueFullError, Plugin*Error)
+  cli.py                python -m app.cli create-user / set-password; openapi_spec.py — openapi.json для web (npm run gen)
+  core/                 общее для модулей: config.py (Settings, DatabaseSettings, AuthSettings, Limits, PROJECT_ROOT),
+                        db/ (Base, engine, sessionmaker, init_db; models.py — реестр таблиц всех модулей для Alembic),
+                        dependencies.py (get_db, DbDep), schemas.py (CommandResult — ответ команд и тело ошибок),
+                        errors.py (ErrorCode — все коды data.code: API, плагин, mc), exceptions.py (иерархия AppError),
+                        exception_handlers.py (ошибки → HTTP-статусы), isolation.py (COOP/COEP)
+  infrastructure/       McClient (WebSocket к плагину: держит соединение, события плагина → обработчик), protocols.py (Mc)
+  modules/              по пакету на область; модуль = router, service, repository, models, schemas, dependencies.py;
+                        в другой модуль ходят через его сервисы, протоколы и зависимости, не через репозитории и таблицы
+    auth/               /api/auth (register, registration, login, refresh, logout, me): tokens (access JWT HS256, User = id + ник),
+                        passwords (Argon2id), service (вход, ротация refresh), invites, login_guard (попытки входа); CurrentUserDep
+    users/              таблица users, UserService, whitelist (синхронизация с сервером)
+    projects/           /api/projects: таблица, сервис, schemas.py (конверт данных)
+    plots/              /api/plot: таблица, PlotService (клетка по спирали, PlotLookup), assignment (player.join → плот →
+                        plot.assign), reset (сброс плота)
+    execution/          POST /api/execute: schemas/args|commands (дискриминаторы type → name, extra="forbid"),
+                        command_examples.json (примеры всех команд: Swagger, тест покрытия), dispatcher, services/
+                        (PluginService, world/, player), queue_limiter (Redis), assets/ (mc.zip, mcide.zip и манифест mc
+                        из pylib/ на старте сервера, mc_api.py — манифест, router.py отдаёт их)
+    pages/              страницы / (выбор режима), /blocks, /ide, /login; web_router.py — сборка web/ по /next/*
 pylib/atlantic_school/  пакет ученика (в Pyodide; в коде ученика — `mc`); сервер сам собирает из него /static/mc.zip и манифест /static/mc-api.json
 pylib/mcide_hints.py    подсказки IDE от Jedi (языковой воркер, свой Pyodide); mcide_check.py — ошибки до запуска; оба → /static/mcide.zip
 migrations/             Alembic (async, render_as_batch); в Docker api запускает alembic upgrade head
@@ -112,7 +115,7 @@ uv run uvicorn main:app --reload            # IDE на http://localhost:8000/; m
                                             # сервер собирает из pylib/ сам (--reload перезапускает после правок)
 uv run alembic upgrade head                 # миграции на локальной БД (db в Docker)
 uv run python -m app.cli create-user --username maks --nick Steve   # пароль спросит дважды
-uv run alembic revision --autogenerate -m "..."   # новая миграция после правки app/db/models.py
+uv run alembic revision --autogenerate -m "..."   # новая миграция после правки app/modules/*/models.py
 cd web && npm run gen                       # после правки API: openapi.json (бэкенд) + schema.ts (тесты напомнят)
 ```
 
@@ -120,10 +123,11 @@ cd web && npm run gen                       # после правки API: opena
 
 - Код, комментарии, docstring-и (Google style) и сообщения коммитов — на английском. Документация в `docs/` и `plugin/README.md` — на русском.
 - **Плагины.** McIde — код учеников в мире, Classroom — правила школы. Classroom зависит от McIde и общается с ним только через интерфейсы `plugin/api` в `ServicesManager`, не через классы McIde; McIde о Classroom не знает.
+- **Модули бэкенда.** Новая область — пакет в `app/modules/<область>/` с теми же файлами (`router.py`, `service.py`, `repository.py`, `models.py`, `schemas.py`, `dependencies.py`), `__init__.py` с описанием области; сервисы создаёт и роутер подключает `main.py`. Другой модуль используется через его сервис, протокол или зависимость, не через репозиторий и таблицы. Общее для всех — только в `app/core/`. Новая таблица — в `models.py` модуля и строкой в реестр `app/core/db/models.py`, иначе её не увидят `init_db` и Alembic.
 - **Кто вызывает.** Каждая команда выполняется от имени пользователя из JWT. Player-команды не принимают `player` от клиента: `PlayerService` подставляет ник из токена. В плагин запрос уходит с `owner` = `public_id` пользователя (случайный UUID из `users`, claim `pid` в access JWT): порядковый `users.id` в мир не попадает.
 - **Новая команда:**
   1. Плагин: класс `Action` в `plugin/mcide/.../actions/<type>/` (у `world` — в папке области: `world/{blocks,entities,effects}/`). Его `start(Call)` (аргументы в `call.args()`, владелец, рабочая область, метки блоков) возвращает `Task`: `Task.instant(...)` или свой многошаговый `Task`. Зарегистрировать в `register` своей области (`BlockActions`, `EntityActions`, `EffectActions`, `PlayerActions`) под `"<type>.<name>"`.
-  2. API: `<Name>Args` в `app/schemas/args/<type>.py` и команда с `name: Literal["<name>"]` в `app/schemas/commands/<type>.py`, плюс в union в `__init__.py`.
+  2. API: `<Name>Args` в `app/modules/execution/schemas/args/<type>.py` и команда с `name: Literal["<name>"]` в `app/modules/execution/schemas/commands/<type>.py`, плюс в union в `__init__.py`.
   3. pylib: обёртка в `pylib/atlantic_school/<type>.py` и её имя в `__all__` (тест `test_command_wrappers.py`). Подсказки IDE увидят её сами; первая строка docstring и `Args:` — их текст, пока нет перевода в `mc-docs.js`.
   4. `cd web && npm run gen`.
   5. По желанию блок McConstructor: `docs/adding-a-block.md`.
@@ -131,15 +135,15 @@ cd web && npm run gen                       # после правки API: opena
   Поля `args` передаются плагину как есть, поэтому имена должны совпадать.
 - **Координаты** в плагине читаются через `call.blockPos(...)` и пишутся в ответ через `call.workspace().toLocal(...)`: это точка расширения под плоты (`workspace/`). Сейчас у всех `WholeWorld`.
 - **Очередь.** Работа в плагине идёт только через `TaskScheduler`: `Task.step` тратит не меньше одной единицы `Budget`. Блок, который задание читает или меняет, — одна единица. Если `step` вернул false, бюджет должен быть исчерпан. Лимит очереди (`MAX_QUEUE_SIZE`) проверяют и API (Redis, 429), и плагин (`queue_full`).
-- Лимиты для учеников задаются в `.env` и проверяются с двух сторон: в API (`Limits`) и в плагине (`config/Limits`, читает `McIdeConfig`, тест `McIdeConfigTest`). Очистка видимого текста должна совпадать: `app/schemas/args/text.py` ↔ `Texts.java` (тесты `test_text.py` ↔ `TextsTest`).
-- Новый код ошибки (плагина, API или `mc`) — сначала в `ErrorCode` (`app/schemas/errors.py`), тест `test_error_codes.py` сверяет его с `ErrorCode.java`, `src/exceptions.py` и `pylib/atlantic_school`. Код плагина, который вызван учеником, нужно ещё добавить в `_CLIENT_ERROR_STATUS` в `app/exception_handlers.py`, иначе он станет 502, и в `STUDENT_ERRORS` в `pylib/atlantic_school/_errors.py` (какую ошибку `mc.errors` получит ученик), иначе он станет просто `MinecraftError`.
-- `pylib/atlantic_school`: ученик пишет `import atlantic_school as mc`, в браузере прелюдия делает это сама, а `import mc` старых проектов — псевдоним воркера (`_legacy.py`). Функции синхронные, без `await`. Имена не перекрывают builtins. В каждом модуле есть `__all__` без служебных имён. Аргументы проверяются через `_checks.py`. **Ошибки:** ученик получает и ловит ошибки `mc.errors` (`WrongTypeError`, `OutOfWorldError`…, все — `MinecraftError` с `code` и `field`). Служебный `atlantic_school._errors.MCError` несёт код от API и плагина и не выходит наружу: `_client.execute` превращает его в ошибку ученика по `STUDENT_ERRORS` (`raise ... from None`). `mc.zip` и манифест подсказок сервер строит из `pylib/atlantic_school` на старте (`app/assets/`): новая функция в `__all__` сразу видна в подсказках IDE с текстом из docstring, ничего не генерируется руками. Ничего про `mc` не хардкодить во фронте — только читать манифест. Тексты на языке ученика — в `static/js/ide/mc-docs.js` (тест напомнит, но подсказки работают и без них), поэтому docstring-и `pylib/atlantic_school`: первая строка и `Args:` — то, что увидит ученик.
+- Лимиты для учеников задаются в `.env` и проверяются с двух сторон: в API (`Limits`) и в плагине (`config/Limits`, читает `McIdeConfig`, тест `McIdeConfigTest`). Очистка видимого текста должна совпадать: `app/modules/execution/schemas/args/text.py` ↔ `Texts.java` (тесты `test_text.py` ↔ `TextsTest`).
+- Новый код ошибки (плагина, API или `mc`) — сначала в `ErrorCode` (`app/core/errors.py`), тест `test_error_codes.py` сверяет его с `ErrorCode.java`, `app/core/exceptions.py` и `pylib/atlantic_school`. Код плагина, который вызван учеником, нужно ещё добавить в `_CLIENT_ERROR_STATUS` в `app/core/exception_handlers.py`, иначе он станет 502, и в `STUDENT_ERRORS` в `pylib/atlantic_school/_errors.py` (какую ошибку `mc.errors` получит ученик), иначе он станет просто `MinecraftError`.
+- `pylib/atlantic_school`: ученик пишет `import atlantic_school as mc`, в браузере прелюдия делает это сама, а `import mc` старых проектов — псевдоним воркера (`_legacy.py`). Функции синхронные, без `await`. Имена не перекрывают builtins. В каждом модуле есть `__all__` без служебных имён. Аргументы проверяются через `_checks.py`. **Ошибки:** ученик получает и ловит ошибки `mc.errors` (`WrongTypeError`, `OutOfWorldError`…, все — `MinecraftError` с `code` и `field`). Служебный `atlantic_school._errors.MCError` несёт код от API и плагина и не выходит наружу: `_client.execute` превращает его в ошибку ученика по `STUDENT_ERRORS` (`raise ... from None`). `mc.zip` и манифест подсказок сервер строит из `pylib/atlantic_school` на старте (`app/modules/execution/assets/`): новая функция в `__all__` сразу видна в подсказках IDE с текстом из docstring, ничего не генерируется руками. Ничего про `mc` не хардкодить во фронте — только читать манифест. Тексты на языке ученика — в `static/js/ide/mc-docs.js` (тест напомнит, но подсказки работают и без них), поэтому docstring-и `pylib/atlantic_school`: первая строка и `Args:` — то, что увидит ученик.
 - Главный поток IDE никогда не блокируется: Python и синхронные XHR работают только в воркере. Контракт «страница ⇄ воркер» описан только в `static/js/protocol.js`. Вывод ученика вставляется через text nodes, не через `innerHTML`.
 - Все ответы получают COOP/COEP: ресурсы с CDN грузить только в CORS-режиме, иначе пропадут `SharedArrayBuffer`, «Стоп» и `wait()`.
 - **Вход.** `/api/auth/login` (форма OAuth2: логин + пароль) отдаёт access JWT на 15 минут и ставит refresh-токен в HttpOnly-куку `mcide_refresh` (path `/api/auth`). `/api/auth/register` (JSON) создаёт пользователя и сразу входит так же; форма — `/login#register`. Страница не хранит токены: при загрузке она зовёт `/api/auth/refresh` (`static/js/auth.js`). Refresh вращается при каждом использовании, повтор старого после 30 с отзывает всю цепочку. В БД лежит только SHA-256 refresh-токена. Swagger: Authorize → логин и пароль.
 - **McConstructor.** Блок — один модуль `defineBlock({...})` и строка в `blocks/index.js`; в общем коде нет `switch` по типам блоков. Генераторы вызывают только существующие функции `mc` (поле `python`, проверяет тест). Тексты на всех языках из `shared/locale.js` (ru, pt-br), тексты интерфейса — `shared/ui-text.js` и `data-text` в HTML. Входы блоков называются как аргументы функции `mc` заглавными (`x` → `X`): по ним `field` ошибки `mc` находит вход. Новое понятное объяснение ошибки — запись в `constructor/errors.js`. Координаты не округляются в генераторах: это делает `mc`. Ученик Python не видит, но после правки генератора — `npm run test:update` и прочитать diff снапшотов. Стеки «когда нажали» работают одновременно: каждый — генератор, `yield` после блока-команды с `python` и в начале прохода цикла, ждать — `g.pause()` (`yield from pause`), планировщик — `pylib/atlantic_school/_scripts.py`. Блокирующие вызовы (`mc.wait`) в генераторах блоков нельзя: они остановят все скрипты.
   Неверное описание или значение блока — понятная ошибка для разработчика (на английском), а не молчаливая подмена. В `web/` (старый `static/js` — до фазы 7): `defineBlock` проверяет описание (`define.ts`); значение выпадающего списка в shadow-входе задаётся только хелпером на `shadowOption` (`shadowMaterial`, `shadowItem`…): новый блок с выпадающим списком получает такой хелпер, литерал `{ shadow: { type: "mc_…", fields } }` не писать; предупреждение Blockly при загрузке блоков в тестах — ошибка (`failOnBlocklyWarnings` в `web/tests/core/constructor/harness.ts`).
-- Новая команда — ещё и пример в `app/schemas/command_examples.json` (тест проверяет, что у каждой команды он есть).
+- Новая команда — ещё и пример в `app/modules/execution/schemas/command_examples.json` (тест проверяет, что у каждой команды он есть).
 - **Секреты** (пароли, токены, `DATABASE_URL`) только из `.env`, без значений по умолчанию в коде; в `config.py` — `SecretStr`.
 - **Проекты.** `projects.data` — конверт `{format, version, ...}`, `format` = язык проекта. `PATCH` с новыми `data` требует `revision` (409 `project_changed`, если проект изменили). Имена файлов Python: идентификатор + `.py`, не модуль stdlib/`mc` (`RESERVED_MODULES`), правила для IDE — `GET /api/projects/python-rules`. Блоки хранятся как
   `Blockly.serialization.workspaces.save()`, Python из них не хранится. Бэкенд проверяет только конверт и размер;

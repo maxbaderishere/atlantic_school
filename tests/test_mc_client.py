@@ -9,8 +9,8 @@ from typing import Any
 import pytest
 from websockets.asyncio.server import Server, ServerConnection, serve
 
+from app.core.exceptions import PluginActionError, PluginAuthError, PluginConnectionError
 from app.infrastructure.mc_client import McClient
-from src.exceptions import PluginActionError, PluginAuthError, PluginConnectionError
 
 TOKEN = "plugin-token"
 

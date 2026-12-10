@@ -1,15 +1,14 @@
 """Every command the API accepts has a function in the student's mc module, and the other way round.
 
 A command without a wrapper is unreachable from the IDE; a wrapper without a command fails on every
-call. With the wrapper in ``__all__``, the IDE's hints offer it on their own (app/assets/mc_api.py).
+call. With the wrapper in ``__all__``, the IDE's hints offer it on their own (app/modules/execution/assets/mc_api.py).
 """
 
 import ast
 from pathlib import Path
 
-from app.assets.bundle import PYLIB_DIR
+from app.modules.execution.assets.bundle import PYLIB_DIR
 from tests.test_command_examples import _all_commands
-
 
 MC_DIR = PYLIB_DIR / "atlantic_school"
 

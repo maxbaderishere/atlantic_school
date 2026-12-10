@@ -7,11 +7,11 @@ import pytest
 from httpx import AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.auth.tokens import TokenService, User
-from app.db.models import UserModel
-from app.schemas.projects import MAX_FILE_BYTES, MAX_PROJECT_BYTES
-from app.services import projects as project_service
-from app.services.users import UserService
+from app.modules.auth.tokens import TokenService, User
+from app.modules.projects import service as project_service
+from app.modules.projects.schemas import MAX_FILE_BYTES, MAX_PROJECT_BYTES
+from app.modules.users.models import UserModel
+from app.modules.users.service import UserService
 
 PYTHON = {"format": "python", "version": 1, "files": {"main.py": "print('hi')\n"}}
 BLOCKS = {

@@ -15,7 +15,7 @@ from pathlib import Path
 import pytest
 from httpx import AsyncClient
 
-from app.assets.bundle import PYLIB_DIR, build_assets
+from app.modules.execution.assets.bundle import PYLIB_DIR, build_assets
 
 NEW_FUNCTION = '''
 

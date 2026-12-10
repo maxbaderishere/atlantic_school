@@ -11,27 +11,21 @@ from httpx import ASGITransport, AsyncClient
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.pool import StaticPool
 
-from app.auth.tokens import TokenService, User
-from app.config import AuthSettings
-from app.db.session import init_db
-from app.dependencies import (
-    get_auth_settings,
-    get_dispatcher,
-    get_login_guard,
-    get_plot_lookup,
-    get_plot_reset,
-    get_queue_limiter,
-    get_db,
-    get_token_service,
-    get_whitelist_sync,
-)
-from app.infrastructure.login_guard import LoginGuard
-from app.infrastructure.queue_limiter import RedisQueueLimiter
-from app.services.dispatcher import CommandDispatcher
-from app.services.plot_reset import PlotReset
-from app.services.plots import Plot
-from app.services.player import PlayerService
-from app.services.world import WorldService
+from app.core.config import AuthSettings
+from app.core.db.session import init_db
+from app.core.dependencies import get_db
+from app.modules.auth.dependencies import get_auth_settings, get_login_guard, get_token_service
+from app.modules.auth.login_guard import LoginGuard
+from app.modules.auth.tokens import TokenService, User
+from app.modules.execution.dependencies import get_dispatcher, get_queue_limiter
+from app.modules.execution.dispatcher import CommandDispatcher
+from app.modules.execution.queue_limiter import RedisQueueLimiter
+from app.modules.execution.services.player import PlayerService
+from app.modules.execution.services.world import WorldService
+from app.modules.plots.dependencies import get_plot_lookup, get_plot_reset
+from app.modules.plots.reset import PlotReset
+from app.modules.plots.service import Plot
+from app.modules.users.dependencies import get_whitelist_sync
 
 SECRET = "test-secret-that-is-long-enough-for-hs256"
 QUEUE_SIZE = 2

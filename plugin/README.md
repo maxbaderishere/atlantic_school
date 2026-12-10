@@ -917,8 +917,8 @@ audit.record(new AuditEntry(clock.instant(), "classroom", AuditEntry.Party.of(se
    Одно имя дважды — плагин не запустится. Тест API
    `tests/test_plugin_actions.py` сверяет имена действий плагина с командами API. Служебные действия API
    (не команды `/api/execute`, как `plot.assign`) перечислите в `API_OWN_ACTIONS` этого теста.
-3. **API.** Добавьте `<Name>Args` в `app/schemas/args/<type>.py` и команду в
-   `app/schemas/commands/<type>.py`, у которой `name: Literal["<name>"]`. Если это новый `type`,
+3. **API.** Добавьте `<Name>Args` в `app/modules/execution/schemas/args/<type>.py` и команду в
+   `app/modules/execution/schemas/commands/<type>.py`, у которой `name: Literal["<name>"]`. Если это новый `type`,
    нужен ещё сервис.
 
 ## Что ещё умеет Bukkit API — кандидаты в действия

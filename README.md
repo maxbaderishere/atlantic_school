@@ -77,7 +77,7 @@ IDE: Pyodide-воркер ──sync XHR + Bearer JWT──▶ POST /api/execute
    на `localhost:25565` под тем же ником.
 
 Swagger — <http://localhost:8000/docs> (Authorize → логин и пароль); JSON-примеры всех команд —
-в `app/schemas/command_examples.json`.
+в `app/modules/execution/schemas/command_examples.json`.
 
 ### API без Docker
 

@@ -7,10 +7,11 @@ from httpx import AsyncClient, Response
 from sqlalchemy import select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models import RefreshTokenModel, UserModel
-from app.routers.auth_router import REFRESH_COOKIE
-from app.services.auth import hash_token
-from app.services.users import UserService
+from app.modules.auth.models import RefreshTokenModel
+from app.modules.auth.router import REFRESH_COOKIE
+from app.modules.auth.service import hash_token
+from app.modules.users.models import UserModel
+from app.modules.users.service import UserService
 from tests.conftest import LOGIN_MAX_FAILURES, FakePlugin
 
 PASSWORD = "correct-horse"

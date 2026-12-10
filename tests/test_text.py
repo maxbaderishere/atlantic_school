@@ -2,7 +2,7 @@
 
 import pytest
 
-from app.schemas.args.text import plain_text
+from app.modules.execution.schemas.args.text import plain_text
 
 
 @pytest.mark.parametrize(("raw", "plain"), [

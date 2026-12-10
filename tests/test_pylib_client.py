@@ -709,9 +709,10 @@ def test_describe_names_a_variable_that_has_no_value(mc: types.ModuleType) -> No
 
 
 def test_every_client_error_code_of_the_api_has_a_students_error(mc: types.ModuleType) -> None:
-    from app.exception_handlers import _CLIENT_ERROR_STATUS
     from atlantic_school import _checks
     from atlantic_school._errors import STUDENT_ERRORS
+
+    from app.core.exception_handlers import _CLIENT_ERROR_STATUS
 
     missing = set(_CLIENT_ERROR_STATUS) - set(STUDENT_ERRORS)
     assert not missing, f"add to STUDENT_ERRORS in pylib/atlantic_school/_errors.py: {sorted(missing)}"

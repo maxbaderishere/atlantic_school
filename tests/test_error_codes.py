@@ -1,13 +1,13 @@
-"""One list of error codes (app/schemas/errors.py) for the API, the plugin and the mc module."""
+"""One list of error codes (app/core/errors.py) for the API, the plugin and the mc module."""
 
 import ast
 import re
 from pathlib import Path
 from typing import get_args
 
-from app.exception_handlers import _CLIENT_ERROR_STATUS
-from app.schemas.errors import ERROR_CODES, ApiErrorCode, ClientErrorCode, PluginErrorCode
-from src import exceptions
+from app.core import exceptions
+from app.core.errors import ERROR_CODES, ApiErrorCode, ClientErrorCode, PluginErrorCode
+from app.core.exception_handlers import _CLIENT_ERROR_STATUS
 
 ROOT = Path(__file__).resolve().parent.parent
 PLUGIN_ERROR_CODES = ROOT / "plugin/mcide/src/main/java/dev/codingschool/mcide/protocol/ErrorCode.java"

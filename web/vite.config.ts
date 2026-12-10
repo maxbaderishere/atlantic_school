@@ -4,7 +4,7 @@
 //
 // Every response must be cross-origin isolated (COOP + COEP), or the Python worker has no
 // SharedArrayBuffer: no Stop and no wait(). FastAPI adds the headers in production
-// (app/middleware/isolation.py); here the dev and preview servers add them.
+// (app/core/isolation.py); here the dev and preview servers add them.
 
 import { readdirSync, readFileSync } from "node:fs";
 import path from "node:path";

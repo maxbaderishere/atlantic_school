@@ -1,12 +1,12 @@
-"""app/schemas/command_examples.json: every example is valid, every command has one."""
+"""app/modules/execution/schemas/command_examples.json: every example is valid, every command has one."""
 
 import typing
 
 import pytest
 from pydantic import TypeAdapter
 
-from app.schemas.commands import AnyCommand, PlayerCommand, WorldCommand
-from app.schemas.examples import load_command_examples
+from app.modules.execution.schemas.commands import AnyCommand, PlayerCommand, WorldCommand
+from app.modules.execution.schemas.examples import load_command_examples
 
 EXAMPLES = load_command_examples()
 _adapter = TypeAdapter(AnyCommand)

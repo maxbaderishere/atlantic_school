@@ -2,7 +2,7 @@
 # browsers give SharedArrayBuffer (Stop and wait()) only to pages served over HTTPS,
 # localhost aside. Caddy gets and renews the certificate itself (Let's Encrypt)
 # for a real domain; for "localhost" it signs one with its own local CA.
-# COOP/COEP and Cache-Control come from the API (app/middleware/isolation.py) and
+# COOP/COEP and Cache-Control come from the API (app/core/isolation.py) and
 # pass through as they are; X-Forwarded-For and -Proto are added by reverse_proxy.
 {$DOMAIN} {
 	encode zstd gzip

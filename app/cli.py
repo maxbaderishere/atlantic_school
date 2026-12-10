@@ -32,13 +32,13 @@ from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.config import DatabaseSettings, Settings, from_env
-from app.db.session import create_engine, create_sessionmaker
+from app.core.config import DatabaseSettings, Settings, from_env
+from app.core.db.session import create_engine, create_sessionmaker
+from app.core.exceptions import AppError, PluginError
 from app.infrastructure.mc_client import McClient
-from app.services.invites import InviteService
-from app.services.users import UserService
-from app.services.whitelist import WhitelistSync
-from src.exceptions import AppError, PluginError
+from app.modules.auth.invites import InviteService
+from app.modules.users.service import UserService
+from app.modules.users.whitelist import WhitelistSync
 
 
 def _ask_password(given: str | None) -> str:

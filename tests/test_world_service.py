@@ -5,13 +5,13 @@ from typing import Any
 
 from pydantic import TypeAdapter
 
-from app.auth.tokens import User
-from app.schemas.commands import WorldCommand
-from app.schemas.commands.base import CommandResult
-from app.schemas.commands.world import BLOCK_COMMANDS, EFFECT_COMMANDS, ENTITY_COMMANDS
-from app.schemas.examples import load_command_examples
-from app.services.plots import Plot
-from app.services.world import WorldService
+from app.core.schemas import CommandResult
+from app.modules.auth.tokens import User
+from app.modules.execution.schemas.commands import WorldCommand
+from app.modules.execution.schemas.commands.world import BLOCK_COMMANDS, EFFECT_COMMANDS, ENTITY_COMMANDS
+from app.modules.execution.schemas.examples import load_command_examples
+from app.modules.execution.services.world import WorldService
+from app.modules.plots.service import Plot
 
 
 class FakePlugin:

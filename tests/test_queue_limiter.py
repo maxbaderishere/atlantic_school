@@ -7,8 +7,8 @@ import pytest
 from fakeredis.aioredis import FakeRedis
 from redis.exceptions import ConnectionError as RedisConnectionError
 
-from app.infrastructure.queue_limiter import RedisQueueLimiter
-from src.exceptions import QueueFullError
+from app.core.exceptions import QueueFullError
+from app.modules.execution.queue_limiter import RedisQueueLimiter
 
 KEY = "mcide:queue:7"
 

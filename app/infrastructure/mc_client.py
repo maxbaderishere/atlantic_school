@@ -10,7 +10,7 @@ from typing import Any
 from websockets.asyncio.client import ClientConnection, connect
 from websockets.exceptions import ConnectionClosed, InvalidHandshake, InvalidURI
 
-from src.exceptions import (
+from app.core.exceptions import (
     PluginActionError,
     PluginAuthError,
     PluginConnectionError,

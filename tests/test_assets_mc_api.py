@@ -3,8 +3,8 @@
 import ast
 from pathlib import Path
 
-from app.assets import mc_api
-from app.assets.bundle import PYLIB_DIR
+from app.modules.execution.assets import mc_api
+from app.modules.execution.assets.bundle import PYLIB_DIR
 
 MC_DIR = PYLIB_DIR / "atlantic_school"
 

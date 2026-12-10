@@ -2,9 +2,9 @@ import pytest
 from httpx import AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from app.services.users import UserService
-from app.services.whitelist import WhitelistSync
-from src.exceptions import PluginConnectionError
+from app.core.exceptions import PluginConnectionError
+from app.modules.users.service import UserService
+from app.modules.users.whitelist import WhitelistSync
 from tests.conftest import FakePlugin, FakeWhitelist
 
 

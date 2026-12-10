@@ -5,7 +5,7 @@ import org.bukkit.NamespacedKey;
 
 /**
  * What one request of a student may do. The API checks the same limits first ({@code Limits} in
- * {@code app/config.py}); both read them from the same environment variables.
+ * {@code app/core/config.py}); both read them from the same environment variables.
  *
  * @param maxFillBlocks       most blocks {@code world.fill} may change in one request
  * @param maxPlaceManyBlocks  most blocks {@code world.place_many} takes in one request

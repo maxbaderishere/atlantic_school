@@ -2,7 +2,7 @@
 // CDN files are fetched in CORS mode: the page is cross-origin isolated (COEP require-corp).
 
 export const PYODIDE_URL = "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/"; // Python 3.14
-// mc.zip, mcide.zip and mc-api.json are built by the server from pylib/ (app/assets)
+// mc.zip, mcide.zip and mc-api.json are built by the server from pylib/ (app/modules/execution/assets)
 export const MC_ZIP_URL = "/static/mc.zip";
 // What mc offers, for the IDE's static hints (ide/mc-api.js)
 export const MC_API_URL = "/static/mc-api.json";

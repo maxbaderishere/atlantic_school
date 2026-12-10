@@ -4,7 +4,7 @@ from sqlalchemy import inspect
 from sqlalchemy.ext.asyncio import create_async_engine
 from sqlalchemy.pool import StaticPool
 
-from app.db.session import init_db
+from app.core.db.session import init_db
 
 
 async def test_init_db_creates_the_tables_and_is_repeatable() -> None:

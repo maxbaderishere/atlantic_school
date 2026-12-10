@@ -5,11 +5,11 @@ from itertools import islice
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.db.models import PlotModel
-from app.repositories.plots import PlotRepository
-from app.repositories.users import UserRepository
-from app.services.plots import PLOTS_WORLD, Plot, PlotService, spiral
-from app.services.users import UserService
+from app.modules.plots.models import PlotModel
+from app.modules.plots.repository import PlotRepository
+from app.modules.plots.service import PLOTS_WORLD, Plot, PlotService, spiral
+from app.modules.users.repository import UserRepository
+from app.modules.users.service import UserService
 
 
 async def _count(session: AsyncSession) -> int:

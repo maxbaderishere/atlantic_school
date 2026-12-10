@@ -9,30 +9,30 @@ from fastapi import FastAPI
 from fastapi.staticfiles import StaticFiles
 from redis.asyncio import Redis
 
-from app.assets.bundle import pylib_assets
-from app.auth.tokens import TokenService
-from app.config import AuthSettings, DatabaseSettings, Settings, from_env, limits
-from app.db.session import create_engine, create_sessionmaker, init_db
-from app.exception_handlers import register_exception_handlers
-from app.infrastructure.login_guard import LoginGuard
+from app.core.config import AuthSettings, DatabaseSettings, Settings, from_env, limits
+from app.core.db.session import create_engine, create_sessionmaker, init_db
+from app.core.errors import ERROR_RESPONSES
+from app.core.exception_handlers import register_exception_handlers
+from app.core.isolation import IsolationMiddleware
 from app.infrastructure.mc_client import McClient
-from app.infrastructure.queue_limiter import RedisQueueLimiter
-from app.middleware.isolation import IsolationMiddleware
+from app.modules.auth.login_guard import LoginGuard
+from app.modules.auth.router import auth_router
+from app.modules.auth.tokens import TokenService
+from app.modules.execution.assets.bundle import pylib_assets
+from app.modules.execution.assets.router import assets_router
+from app.modules.execution.dispatcher import CommandDispatcher
+from app.modules.execution.queue_limiter import RedisQueueLimiter
+from app.modules.execution.router import commands_router
+from app.modules.execution.services.player import PlayerService
+from app.modules.execution.services.world import WorldService
+from app.modules.pages.router import STATIC_DIR, frontend_router
+from app.modules.pages.web_router import web_router
+from app.modules.plots.assignment import PlotAssignment
+from app.modules.plots.reset import PlotReset
+from app.modules.plots.router import plot_router
+from app.modules.projects.router import projects_router
+from app.modules.users.whitelist import WhitelistSync
 from app.openapi_spec import install as install_valid_openapi
-from app.routers.assets_router import assets_router
-from app.routers.auth_router import auth_router
-from app.routers.commands_router import commands_router
-from app.routers.frontend_router import STATIC_DIR, frontend_router
-from app.routers.plot_router import plot_router
-from app.routers.projects_router import projects_router
-from app.routers.web_router import web_router
-from app.schemas.errors import ERROR_RESPONSES
-from app.services.dispatcher import CommandDispatcher
-from app.services.player import PlayerService
-from app.services.plot_assignment import PlotAssignment
-from app.services.plot_reset import PlotReset
-from app.services.whitelist import WhitelistSync
-from app.services.world import WorldService
 
 QUEUE_ENTRY_TTL_FACTOR = 2
 """A queue place older than this many plugin timeouts is stale: its request is long over."""
@@ -96,7 +96,7 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 
 
 # persistAuthorization: Swagger keeps the token after a page reload
-# responses: every operation documents the error body and its codes (app/schemas/errors.py)
+# responses: every operation documents the error body and its codes (app/core/errors.py)
 app = FastAPI(lifespan=lifespan, swagger_ui_parameters={"persistAuthorization": True}, responses=ERROR_RESPONSES)
 app.add_middleware(IsolationMiddleware)
 register_exception_handlers(app)

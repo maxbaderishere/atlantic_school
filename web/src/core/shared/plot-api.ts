@@ -1,5 +1,5 @@
 // The /api/plot endpoints: the signed-in student's own plot in the Minecraft world.
-// See app/routers/plot_router.py. No pair in static/js: the button lives only in the new front.
+// See app/modules/plots/router.py. No pair in static/js: the button lives only in the new front.
 
 import { createApiClient } from "../../api/client.ts";
 import type { FetchWithAuth } from "../../api/client.ts";

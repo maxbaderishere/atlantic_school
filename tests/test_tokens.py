@@ -5,8 +5,8 @@ from datetime import UTC, datetime, timedelta
 import jwt
 import pytest
 
-from app.auth.tokens import ALGORITHM, TokenService, User
-from src.exceptions import AuthenticationError
+from app.core.exceptions import AuthenticationError
+from app.modules.auth.tokens import ALGORITHM, TokenService, User
 from tests.conftest import SECRET
 
 PUBLIC_ID = "c0ffee00-1234-4abc-8def-0123456789ab"

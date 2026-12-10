@@ -3,7 +3,7 @@
 import pytest
 from pydantic import ValidationError
 
-from app.config import AuthSettings, DatabaseSettings
+from app.core.config import AuthSettings, DatabaseSettings
 
 URL = "postgresql+asyncpg://mcide:s3cret@localhost:5432/mcide"
 

@@ -1,5 +1,5 @@
 // A Python IDE project: the files in a versioned envelope, as the server keeps it
-// (app/schemas/projects.py). readPythonProject() is where an older `version` will be upgraded.
+// (app/modules/projects/schemas.py). readPythonProject() is where an older `version` will be upgraded.
 
 import { ENTRY_FILE } from "./protocol.js";
 

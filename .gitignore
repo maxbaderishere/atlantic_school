@@ -23,7 +23,7 @@ plugin/build/
 plugin/*/build/
 plugin/.gradle/
 
-# Archives of pylib/ from before the server built them itself (app/assets)
+# Archives of pylib/ from before the server built them itself (app/modules/execution/assets)
 static/mc.zip
 static/mcide.zip
 

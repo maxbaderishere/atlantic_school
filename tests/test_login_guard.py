@@ -3,8 +3,8 @@
 import pytest
 from fakeredis.aioredis import FakeRedis
 
-from app.infrastructure.login_guard import LoginGuard
-from src.exceptions import LoginThrottledError
+from app.core.exceptions import LoginThrottledError
+from app.modules.auth.login_guard import LoginGuard
 from tests.test_queue_limiter import BrokenRedis
 
 

@@ -8,11 +8,12 @@ from httpx import AsyncClient, Response
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from app.config import AuthSettings
-from app.db.models import InviteModel, UserModel
-from app.repositories.invites import InviteRepository
-from app.services.invites import InviteService, hash_invite, new_invite_code
-from app.services.users import UserService
+from app.core.config import AuthSettings
+from app.modules.auth.invite_repository import InviteRepository
+from app.modules.auth.invites import InviteService, hash_invite, new_invite_code
+from app.modules.auth.models import InviteModel
+from app.modules.users.models import UserModel
+from app.modules.users.service import UserService
 from tests.conftest import LOGIN_MAX_FAILURES, SECRET
 
 CODE_FORMAT = re.compile(r"^[A-HJ-NP-Z2-9]{4}-[A-HJ-NP-Z2-9]{4}$")

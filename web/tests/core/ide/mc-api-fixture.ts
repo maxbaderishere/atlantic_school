@@ -1,5 +1,5 @@
 // The manifest of mc for tests, built from pylib/atlantic_school by the same code the server runs
-// (app/assets/mc_api.py), and handed to the static hints. Import it before asking them anything.
+// (app/modules/execution/assets/mc_api.py), and handed to the static hints. Import it before asking them anything.
 
 import { spawnSync } from "node:child_process";
 import path from "node:path";
@@ -12,12 +12,12 @@ import { ROOT } from "../../paths.ts";
  * @param mcDir The mc package folder.
  */
 export function buildMcApi(mcDir: string = path.join(ROOT, "pylib/atlantic_school")): McApi {
-  const run = spawnSync("python", ["-I", path.join(ROOT, "app/assets/mc_api.py"), mcDir], {
+  const run = spawnSync("python", ["-I", path.join(ROOT, "app/modules/execution/assets/mc_api.py"), mcDir], {
     encoding: "utf-8",
   });
   if (run.error || run.status !== 0) {
     throw new Error(
-      `python app/assets/mc_api.py failed (needs python 3.12+ on PATH): ${run.error ?? run.stderr}`,
+      `python app/modules/execution/assets/mc_api.py failed (needs python 3.12+ on PATH): ${run.error ?? run.stderr}`,
     );
   }
   return JSON.parse(run.stdout) as McApi;

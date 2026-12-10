@@ -3,7 +3,7 @@
 from fakeredis.aioredis import FakeRedis
 from httpx import AsyncClient
 
-from src.exceptions import PluginActionError, PluginConnectionError
+from app.core.exceptions import PluginActionError, PluginConnectionError
 from tests.conftest import PLOT_RESET_COOLDOWN, PLOT_RESET_TIMEOUT, STEVE_PUBLIC_ID, FakePlots, FakePlugin
 
 URL = "/api/plot/reset"

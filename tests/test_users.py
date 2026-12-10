@@ -8,11 +8,11 @@ import pytest
 from sqlalchemy import create_engine
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.auth.passwords import verify_password
 from app.cli import main
-from app.db.base import Base
-from app.services.users import UserService
-from src.exceptions import PluginConnectionError, UserExistsError
+from app.core.db.base import Base
+from app.core.exceptions import PluginConnectionError, UserExistsError
+from app.modules.auth.passwords import verify_password
+from app.modules.users.service import UserService
 
 
 async def test_creates_a_user_with_a_hashed_password(session: AsyncSession) -> None:

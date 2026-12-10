@@ -1,5 +1,5 @@
 // What the student's mc module offers, for the IDE's hints: the manifest the server builds from
-// pylib/atlantic_school when it starts (app/assets/mc_api.py), served at MC_API_URL. Nothing about mc is written
+// pylib/atlantic_school when it starts (app/modules/execution/assets/mc_api.py), served at MC_API_URL. Nothing about mc is written
 // here: a new function of mc shows in the hints once the server runs the new module.
 // Texts in the student's language are in ide/mc-docs.js; the manifest's docstrings stand in for
 // a name that has none yet.

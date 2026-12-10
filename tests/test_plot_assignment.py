@@ -5,10 +5,10 @@ import asyncio
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from app.db.models import PlotModel
-from app.services.plot_assignment import PlotAssignment
-from app.services.users import UserService
-from src.exceptions import PluginConnectionError
+from app.core.exceptions import PluginConnectionError
+from app.modules.plots.assignment import PlotAssignment
+from app.modules.plots.models import PlotModel
+from app.modules.users.service import UserService
 from tests.conftest import FakePlugin
 
 
