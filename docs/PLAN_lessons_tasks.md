@@ -335,6 +335,26 @@ B1, B2, B3 не зависят друг от друга и от A, файлы н
 - **Проверка:** общая.
 - **Коммит:** `Let lesson image checks skip code and escapes`
 
+### ABF10. `createFrom` не подвешивает вкладку на нечитаемых данных ✅
+- **Исполнитель:** opus (эскалация: третий заход по `createFrom`)
+- **Зависит от:** ABF8
+- **Файлы:** `web/src/core/shared/project-session.ts`, `web/tests/core/shared/project-session.test.ts`
+- **Сделано:** находка 1 `docs/audits/lessons-AB-fix2.md`. Замок `creation` ставится до первого `await` и снимается промисом этого же вызова; внутри `createFrom` старый проект сохраняется через `saveOpen` (без ожидания самого `createFrom`). Тест «after createFrom with unreadable data, saves still go into the open project» идёт вместе с исправлением: до него он не падал, а подвешивал весь прогон. Находка 2 (два `createFrom` подряд) не подтвердилась: тест с медленным `create` проходит и на старом коде, оставлен как защита. Находка 3 (нет таймаута у `fetch`) — не в этой теме.
+- **Коммит:** `b7d229a`
+
+### ABF11. Markdown: строчный код не переходит через абзац, путь картинки не маскируется
+- **Исполнитель:** sonnet
+- **Зависит от:** —
+- **Файлы:** `web/src/core/lessons/markdown.ts`, `web/tests/core/lessons/markdown.test.ts`
+- **Сделать:** находки 4 и 5 `docs/audits/lessons-AB-fix2.md`. (1) Строчный код `` `…` `` не продолжается через пустую строку: одиночная обратная кавычка в тексте не прячет картинки следующих абзацев — `imagePaths("Press the \` key.
+
+![pic](images/a.png)
+
+Then run \`x\`.")` даёт `["images/a.png"]`, а `![x][ref]` в таком промежутке — ошибка, как обычно. (2) Экранирование `\` не маскируется внутри `(…)` картинки: `![a](images/x\_y.png)` — картинка (проверка `images/` и подстановка URL работают). Тесты на оба случая сначала с `it.fails` не нужны — это правка уже проверенного поведения: тесты и код одним коммитом, но убедись, что новые тесты падают без правки. Прежние тесты зелёные.
+- **Готово, когда:** общая проверка зелёная.
+- **Проверка:** общая.
+- **Коммит:** `Keep inline code within a paragraph and image paths unmasked in lessons`
+
 ## Группа C. Панель урока и выбор урока
 
 Сценарии — в `web/tests/features/lessons/lesson-panel.test.tsx`, `describe("lesson panel", …)`, строка шапки: `the lesson panel, its steps and choosing a lesson`. C1 создаёт файл (правило 8), C2–C8 дописывают. Все сценарии — `haiku`, по очереди (один файл).
