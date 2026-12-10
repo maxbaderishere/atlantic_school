@@ -3,7 +3,7 @@
 // explain() and toMarker() are plain functions, so the tests run them in Node; watchMistakes()
 // ties them to Monaco and the editor.
 
-import type * as monaco from "monaco-editor";
+import type * as monaco from "monaco-editor/editor/editor.api.js";
 
 import type { Locale } from "../shared/locale.ts";
 import type { LangClient } from "./lang-client.ts";
@@ -205,7 +205,7 @@ export function toMarker(mistake: Mistake, locale: Locale, severity: { Error: nu
  * @param options.delay ms after the last edit.
  */
 export function watchMistakes(
-  monaco: typeof import("monaco-editor"),
+  monaco: typeof import("monaco-editor/editor/editor.api.js"),
   editor: monaco.editor.IStandaloneCodeEditor,
   {
     jedi,

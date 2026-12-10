@@ -78,6 +78,7 @@ export default defineConfig({
     // Libraries go in chunks of their own: the app's code changes often, they do not (browser cache).
     // Blockly is only in the chunk of the lazy /blocks route. Astryx and Blockly are each one piece
     // bigger than Vite's 500 kB default, hence the limit; the app's own chunks stay far below it.
+    // Monaco is only in the chunk of the lazy /ide route.
     chunkSizeWarningLimit: 1200,
     rolldownOptions: {
       output: {
@@ -91,6 +92,7 @@ export default defineConfig({
             },
             { name: "astryx", test: /node_modules[\\/]@astryxdesign[\\/]/ },
             { name: "blockly", test: /node_modules[\\/]blockly[\\/]/ },
+            { name: "monaco", test: /node_modules[\\/]monaco-editor[\\/]/ },
           ],
         },
       },

@@ -9,7 +9,7 @@
 // The static layer answers first where it knows best (the mc tree, mc's signatures, strings,
 // comments); Jedi answers the rest. When Jedi is not ready, is slow or fails, the static answer stays.
 
-import type * as monaco from "monaco-editor";
+import type * as monaco from "monaco-editor/editor/editor.api.js";
 
 import { analyze, hoverAt, signatureAt, staticKnows, suggest } from "./completion.ts";
 import { describedTexts, fromJedi, hoverFromJedi, mergeNames, signatureFromJedi } from "./jedi-hints.ts";
