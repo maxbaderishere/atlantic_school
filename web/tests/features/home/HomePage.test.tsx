@@ -49,4 +49,13 @@ describe("HomePage", () => {
       `${location.origin}/ide`,
     );
   });
+
+  it.fails("the Python IDE card opens the IDE page of this app", async () => {
+    renderRoutes([
+      { path: "/", element: <HomePage /> },
+      { path: "/ide", element: <p>python</p> },
+    ]);
+    fireEvent.click(screen.getByRole("link", { name: /Python IDE/ }));
+    expect(await screen.findByText("python")).toBeTruthy();
+  });
 });
