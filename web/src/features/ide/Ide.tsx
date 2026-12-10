@@ -14,6 +14,8 @@ import type { JSX, ReactNode } from "react";
 
 import { Console } from "../../components/Console.tsx";
 import type { Session } from "../../core/auth.ts";
+import type { TaskChecks } from "../../core/lessons/check.ts";
+import type { Lesson } from "../../core/lessons/format.ts";
 import type { PlotApi } from "../../core/shared/plot-api.ts";
 import type { ProjectsApi } from "../../core/shared/projects-api.ts";
 import { useText } from "../../shared/i18n.tsx";
@@ -41,6 +43,11 @@ export interface IdeProps {
   createPlotApi?: (session: Session) => PlotApi;
   /** Reload on the loading card after a failed start; reloads the document by default. */
   reloadPage?: () => void;
+  // The lesson mode: docs/PLAN_lessons_tasks.md, C9.
+  /** The lessons of this page's language; without them there is no lesson mode. */
+  lessons?: readonly Lesson[];
+  /** DEFAULT_CHECKS by default; tests give their own. */
+  taskChecks?: TaskChecks;
 }
 
 export function Ide({
