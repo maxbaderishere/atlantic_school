@@ -17,7 +17,7 @@
             "id": "find-coords-and-place",
             "kind": "task",
             "title": { "ru": "Куда нам надо поставить блок?", "pt-br": "Onde devemos colocar o bloco?" },
-            "check": { "type": "run_ok" }
+            "check": { "type": "run-ok" }
         }
     ]
 }
