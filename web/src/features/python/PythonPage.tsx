@@ -27,8 +27,9 @@ export interface PythonPageProps {
 /** localStorage key: "1" while the Documentation panel is open. */
 const DOCS_OPEN_KEY = "mcide.docsOpen";
 /**
- * The width of the Documentation panel: at most 40% of a narrow window, so the editor keeps the
- * rest (min(380px, 40vw) in static/css/ide.css).
+ * The width of the Documentation panel: 360 as planned (the old page had 380), but at most 40% of a
+ * narrow window, so the editor keeps the rest, as static/css/ide.css did with min(380px, 40vw).
+ * A CSS value on purpose: LayoutPanel takes one, and no token sizes a side panel.
  */
 const DOCS_WIDTH = "min(360px, 40vw)";
 
