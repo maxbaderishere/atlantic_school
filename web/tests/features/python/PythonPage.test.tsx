@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, fireEvent, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 
 import type { Session } from "../../../src/core/auth.ts";
@@ -391,5 +391,32 @@ describe("PythonPage", { timeout: 20_000 }, () => {
     await waitFor(() => expect(screen.queryByRole("textbox", { name: "Новый файл" })).toBeNull());
     expect(screen.queryByRole("tab", { name: "house.py" })).toBeNull();
     expect(monaco.liveModels()).toEqual(["main.py"]);
+  });
+
+  it.fails("a run error is explained in the student's language, the traceback below", async () => {
+    const { runner } = setup();
+    await pageLoaded();
+    await readyToRun(runner);
+    fireEvent.click(screen.getByRole("button", { name: "Старт" }));
+    act(() =>
+      runner.handlers.onError!(
+        'Traceback (most recent call last):\n  File "main.py", line 2, in <module>\nWrongTypeError: x must be a number',
+        {
+          type: "WrongTypeError",
+          message: "x must be a number",
+          code: "not_a_number",
+          field: "x",
+          name: null,
+          line: 2,
+        },
+      ),
+    );
+    const log = within(screen.getByRole("log"));
+    await waitFor(() =>
+      expect(
+        log.getByText("Здесь (x) нужно число, а пришло что-то другое. Наверное, в переменной лежит текст."),
+      ).toBeTruthy(),
+    );
+    expect(log.getByText(/^Python: Traceback \(most recent call last\):/)).toBeTruthy();
   });
 });
