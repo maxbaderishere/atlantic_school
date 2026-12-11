@@ -1071,7 +1071,7 @@ B1, B2, B3 не зависят друг от друга и от A, файлы н
 - **Готово, когда:** `it.fails` зелёный.
 - **Коммит:** `Test that the lesson project error follows the language`
 
-### ZF3. Сценарий: сделанное задание не снимается
+### ZF3. Сценарий: сделанное задание не снимается ✅
 - **Исполнитель:** haiku
 - **Зависит от:** —
 - **Файлы:** `web/tests/features/lessons/lesson-tasks.test.tsx`
