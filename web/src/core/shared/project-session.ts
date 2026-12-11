@@ -101,6 +101,8 @@ export function createProjectSession({
   let sentJson: string | null = null;
   /** The createFrom under way; saves and opens wait for it. */
   let creation: Promise<void> | null = null;
+  /** The end of the queue of open, newProject, saveAs and createFrom: each waits for the one before. */
+  let queueTail: Promise<void> = Promise.resolve();
   let disposed = false;
   let unsubscribe: (() => void) | null = null;
 
@@ -209,11 +211,34 @@ export function createProjectSession({
     return inFlight;
   }
 
+  /**
+   * Runs a change of the open project after the ones queued before it. Its body must not call
+   * what is queued itself, nor idle() (a createFrom behind it would be waited for): it uses
+   * idleSaves() and saveOpen().
+   */
+  function enqueue<T>(body: () => Promise<T>): Promise<T> {
+    const run = queueTail.then(body);
+    queueTail = run.then(
+      () => {},
+      () => {},
+    );
+    return run;
+  }
+
   /** Saves the work and the changes so far, when it is a named project; never throws. */
   async function flush() {
     await idle(); // a createFrom under way changes the open project and the work
     if (project) {
       await save().catch(() => {});
+    }
+  }
+
+  /** The first step of a queued change: save the open project, if it is a named one; never throws. */
+  async function saveBefore() {
+    cancelAutosave();
+    await idleSaves();
+    if (project) {
+      await saveOpen().catch(() => {});
     }
   }
 
@@ -270,14 +295,17 @@ export function createProjectSession({
      * @param name
      * @throws {ProjectsApiError} For example code "name_taken".
      */
-    async saveAs(name: string) {
+    saveAs(name: string) {
       cancelAutosave();
-      await idle();
-      const json = currentJson();
-      const created = await api.create(name, JSON.parse(json) as object);
-      settle(created);
-      savedJson = json; // what was sent, even if the student changed something since
-      report();
+      return enqueue(async () => {
+        cancelAutosave();
+        await idleSaves();
+        const json = currentJson();
+        const created = await api.create(name, JSON.parse(json) as object);
+        settle(created);
+        savedJson = json; // what was sent, even if the student changed something since
+        report();
+      });
     },
 
     /**
@@ -301,18 +329,22 @@ export function createProjectSession({
      * @throws {ProjectsApiError | Error} Not found, or the data cannot be read: the work in the
      *   editor stays.
      */
-    async open(id: number) {
-      await flush();
-      const saved = await api.get(id);
-      adapter.open(saved.data);
-      settle(saved);
+    open(id: number) {
+      return enqueue(async () => {
+        await saveBefore();
+        const saved = await api.get(id);
+        adapter.open(saved.data);
+        settle(saved);
+      });
     },
 
     /** Saves the open project and starts a new, unnamed one. */
-    async newProject() {
-      await flush();
-      adapter.reset();
-      settle(null);
+    newProject() {
+      return enqueue(async () => {
+        await saveBefore();
+        adapter.reset();
+        settle(null);
+      });
     },
 
     /**
@@ -328,14 +360,8 @@ export function createProjectSession({
       // `creation` is set before the first await, so every save, open and createFrom that comes
       // later waits for this one; it is cleared only by this call's own promise, once it settles,
       // also when the data cannot be read (otherwise idle() would wait for it forever).
-      const previous = creation;
-      const run = (async () => {
-        await previous?.catch(() => {}); // one createFrom at a time
-        cancelAutosave();
-        await idleSaves();
-        if (project) {
-          await saveOpen().catch(() => {}); // flush() would wait for this very createFrom
-        }
+      const run = enqueue(async () => {
+        await saveBefore(); // not flush(): it would wait for this very createFrom
         creating = true; // the editor's changes belong to the new project: no autosave into the old one
         try {
           if (data) {
@@ -358,7 +384,7 @@ export function createProjectSession({
           creating = false;
           sentJson = null;
         }
-      })();
+      });
       creation = run;
       const clear = () => {
         if (creation === run) {

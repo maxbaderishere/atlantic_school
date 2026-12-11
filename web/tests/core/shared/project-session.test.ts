@@ -767,7 +767,7 @@ test("a blocked localStorage does not break the session", async () => {
   assert.equal(session.state().project?.name, "Дом");
 });
 
-test.fails("opening a project while a lesson project is being made keeps them apart", async () => {
+test("opening a project while a lesson project is being made keeps them apart", async () => {
   const api = fakeApi();
   const { session, editor, timer } = setup({ api });
   await session.start();

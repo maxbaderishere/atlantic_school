@@ -195,7 +195,7 @@ describe("lesson project", () => {
     await within(lessons).findByText(/^Проект урока не открылся/);
   });
 
-  it.fails("the lesson project error follows the language and says it once", async () => {
+  it("the lesson project error follows the language and says it once", async () => {
     const { api } = setupLessons({
       path: "/ide?lesson=loops",
       projects: [{ id: 101, name: "Циклы", text: "# loops" }],

@@ -393,7 +393,7 @@ describe("PythonPage", { timeout: 20_000 }, () => {
     expect(monaco.liveModels()).toEqual(["main.py"]);
   });
 
-  it.fails("a run error is explained in the student's language, the traceback below", async () => {
+  it("a run error is explained in the student's language, the traceback below", async () => {
     const { runner } = setup();
     await pageLoaded();
     await readyToRun(runner);
@@ -420,7 +420,7 @@ describe("PythonPage", { timeout: 20_000 }, () => {
     expect(log.getByText(/^Python: Traceback \(most recent call last\):/)).toBeTruthy();
   });
 
-  it.fails("a misspelt name is explained with the name, in the language picked", async () => {
+  it("a misspelt name is explained with the name, in the language picked", async () => {
     const { runner } = setup();
     await pageLoaded();
     act(() => runner.ready());
@@ -451,7 +451,7 @@ describe("PythonPage", { timeout: 20_000 }, () => {
     );
   });
 
-  it.fails("a run error takes the cursor to its line in the file that ran", async () => {
+  it("a run error takes the cursor to its line in the file that ran", async () => {
     const files = {
       "main.py": "import house\nhouse.build()\n",
       "house.py": 'def build():\n    mc.world.place("a", 0, 0, "stone")\n',

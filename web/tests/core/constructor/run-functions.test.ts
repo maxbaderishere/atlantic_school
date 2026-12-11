@@ -5,7 +5,7 @@
 import assert from "node:assert/strict";
 import { describe, test } from "vitest";
 
-import { plug, shadowNumber } from "../../../src/core/constructor/define.ts";
+import { plug, shadowNumber, shadowText } from "../../../src/core/constructor/define.ts";
 import {
   SKIP,
   add,
@@ -93,5 +93,19 @@ describe.skipIf(SKIP)("functions", { timeout: 30_000 }, () => {
 
     assert.equal(result.error, null);
     assert.deepEqual(said(result), ["2"]);
+  });
+
+  test.fails("an mc error inside a function points at the block inside it", () => {
+    const build = defineFunction("поставить камень", ["где"], [
+      placeAt("inner", variable("где", "var-get"), shadowNumber(64), shadowNumber(0)),
+    ]);
+    const result = runWorkspace(
+      workspaceOf(build, whenRun([callFunction("поставить камень", { где: shadowText("abc") }, "call")])),
+    );
+
+    assert.equal(result.error!.code, "not_a_number");
+    assert.deepEqual([result.blockId, result.input, result.pluggedId], ["inner", "X", "var-get"]);
+    assert.equal(result.requests.length, 0);
+    assert.match(result.message, /^Здесь \(координата x\) нужно число/);
   });
 });

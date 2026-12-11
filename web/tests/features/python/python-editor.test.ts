@@ -3,6 +3,7 @@
 import { afterEach, expect, it, vi } from "vitest";
 
 import { ENTRY_FILE } from "../../../src/core/protocol.ts";
+import type { ErrorDetails } from "../../../src/core/protocol.ts";
 import { FALLBACK_RULES, readPythonProject } from "../../../src/core/python-project.ts";
 import { EDITOR_FONT, createPythonEditor } from "../../../src/features/python/python-editor.ts";
 import type { PythonEditor, PythonEditorOptions } from "../../../src/features/python/python-editor.ts";
@@ -275,4 +276,60 @@ it("deleteFile of the open file opens main.py; main.py stays", async () => {
   expect(editor.getSnapshot()).toMatchObject({ files: ["main.py"], open: "main.py" });
   editor.deleteFile("main.py");
   expect(editor.getSnapshot().files).toEqual(["main.py"]);
+});
+
+const failure = (line: number | null): ErrorDetails => ({
+  type: "WrongTypeError",
+  message: "bad",
+  code: "not_a_number",
+  field: "x",
+  name: null,
+  line,
+});
+
+it("explainError explains in the editor's language and keeps the traceback", async () => {
+  const { editor } = await opened();
+  editor.setLocale("pt-br");
+  editor.onRunStart();
+
+  expect(editor.explainError("Traceback…", failure(null))).toEqual({
+    message: "Aqui (x) precisa de um número, mas veio outra coisa. Talvez a variável tenha um texto.",
+    technical: "Traceback…",
+  });
+  expect(editor.explainError("boom", null)).toBeNull();
+});
+
+it("an error takes the cursor to its line in the file that ran", async () => {
+  const { monaco, editor } = await opened();
+  editor.project.open(projectOf({ "main.py": "", "a.py": "x\ny\nz" }));
+  editor.openFile("a.py");
+  editor.onRunStart();
+  editor.openFile("main.py");
+
+  editor.explainError("Traceback…", failure(3));
+
+  expect(editor.getSnapshot().open).toBe("a.py");
+  expect(monaco.position()).toEqual({ lineNumber: 3, column: 1 });
+  expect(monaco.centeredLine()).toBe(3);
+});
+
+it("an error without a line, or of a file gone since the run, moves nothing", async () => {
+  const { monaco, editor } = await opened();
+  editor.project.open(projectOf({ "main.py": "", "a.py": "x\ny\nz" }));
+  editor.openFile("a.py");
+  editor.onRunStart();
+  editor.openFile("main.py");
+
+  editor.explainError("Traceback…", failure(null));
+
+  expect(editor.getSnapshot().open).toBe("main.py");
+  expect(monaco.centeredLine()).toBeNull();
+
+  editor.openFile("a.py");
+  editor.onRunStart();
+  editor.deleteFile("a.py");
+  editor.explainError("Traceback…", failure(2));
+
+  expect(editor.getSnapshot().open).toBe("main.py");
+  expect(monaco.centeredLine()).toBeNull();
 });

@@ -3,6 +3,8 @@
 // the project part of static/js/main.js.
 // One Monaco model per file, so each keeps its own undo history; the open file is the one Start runs.
 // Monaco comes from npm (monaco-kit.ts) and is imported lazily, so it stays in the chunk of /ide.
+// A failed run is explained in the student's language (python-errors.ts), and the cursor goes to the
+// line of the error in the file that ran (ErrorDetails.line; the protocol knows no other file).
 // The tabs read the files through subscribe/getSnapshot (useSyncExternalStore).
 //
 // Projects: project.open() replaces the files with a saved project's, project.reset() starts over,
@@ -15,6 +17,7 @@ import type { LangClient } from "../../core/ide/lang-client.ts";
 import { startLangClient as startJedi } from "../../core/ide/lang-client.ts";
 import { loadMcApi as loadManifest } from "../../core/ide/mc-api.ts";
 import { ENTRY_FILE } from "../../core/protocol.ts";
+import type { ErrorDetails } from "../../core/protocol.ts";
 import {
   FALLBACK_RULES,
   PYTHON_FORMAT,
@@ -26,8 +29,10 @@ import {
 import type { FileNameCheck, PythonRules } from "../../core/python-project.ts";
 import type { Locale } from "../../core/shared/locale.ts";
 import type { ProjectAdapter } from "../../core/shared/project-session.ts";
+import type { ExplainedError } from "../ide/run-session.ts";
 import type { EditorPage } from "../ide/use-ide-session.ts";
 import type { Monaco } from "./monaco-kit.ts";
+import { explainPythonError } from "./python-errors.ts";
 
 /** The files as the tabs show them: in tab order (main.py first), and the open one. */
 export interface FilesState {
@@ -55,6 +60,13 @@ export interface PythonEditor extends EditorPage {
   /** The open file: Start runs it. */
   getEntry(): string;
   dispose(): void;
+  /** Remembers the open file: the worker runs it, and the line of an error is a line of it. */
+  onRunStart(): void;
+  /**
+   * The explanation in the student's language, the traceback below; takes the cursor to the line
+   * of the error in the file that ran.
+   */
+  explainError(error: string, details: ErrorDetails | null): ExplainedError | null;
   /** The element Monaco fills: the page's callback ref. */
   setContainer(element: HTMLElement | null): void;
   /**
@@ -142,6 +154,8 @@ export function createPythonEditor(options: PythonEditorOptions): PythonEditor {
   let generation = 0;
   let hints: { dispose(): void } | null = null;
   let mistakes: { dispose(): void } | null = null;
+  // The file Start ran: the line of an error belongs to it.
+  let ranFile: string | null = null;
 
   const hintOptions = (lang: LangClient) => ({
     locale: settings.locale,
@@ -218,6 +232,16 @@ export function createPythonEditor(options: PythonEditorOptions): PythonEditor {
     shown.setModel(model);
     shown.focus();
     refresh();
+  };
+
+  const showLine = (name: string | null, line: number): void => {
+    if (!editor || name === null || !models.has(name)) {
+      return;
+    }
+    openFile(name);
+    // setModel resets the cursor, so the position comes after it
+    editor.setPosition({ lineNumber: line, column: 1 });
+    editor.revealLineInCenter(line);
   };
 
   const openFiles = (files: Record<string, string>): void => {
@@ -366,8 +390,24 @@ export function createPythonEditor(options: PythonEditorOptions): PythonEditor {
     getFiles,
     getEntry,
 
+    onRunStart() {
+      ranFile = editor ? getEntry() : null;
+    },
+
+    explainError(error, details) {
+      if (details === null) {
+        return null;
+      }
+      const message = explainPythonError(details, settings.locale);
+      if (details.line !== null) {
+        showLine(ranFile, details.line);
+      }
+      return { message, technical: error };
+    },
+
     dispose() {
       generation++;
+      ranFile = null;
       hints?.dispose();
       mistakes?.dispose();
       hints = null;

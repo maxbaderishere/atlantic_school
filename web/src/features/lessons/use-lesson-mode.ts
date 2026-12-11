@@ -169,13 +169,24 @@ export function useLessonMode({
   }, [runCount, runOutcome]);
 
   // The project of a lesson: entered when the lesson changes, not on every change of the project.
-  const [projectError, setProjectError] = useState<{ lessonId: string; message: string } | null>(null);
+  const [projectError, setProjectError] = useState<{ lessonId: string; error: unknown } | null>(null);
   const entered = useRef<string | null | undefined>(undefined);
   const queue = useRef<Promise<void>>(Promise.resolve());
   const localized = useRef({ locale, text });
   useEffect(() => {
     localized.current = { locale, text };
   });
+  // Built here, with the language of now: the error is kept as it came.
+  const shownError = (() => {
+    if (projectError === null || projectError.lessonId !== lessonId) return null;
+    const err = projectError.error;
+    const reason = describeProjectError(err, text);
+    const message = (err as { message?: unknown } | null)?.message ?? err;
+    // An error without a code gets "Project did not open: ..." from describeProjectError: the
+    // sentence around it already says that, so only the cause is left.
+    const cause = reason === fillIn(text.projectBroken, { error: message }) ? String(message) : reason;
+    return fillIn(text.lessonProjectFailed, { error: cause });
+  })();
   const language = lessons?.[0]?.language;
   useEffect(() => {
     if (projects === null || !projectsReady || language === undefined) return;
@@ -233,11 +244,7 @@ export function useLessonMode({
       .then(() => setProjectError(null))
       .catch((err: unknown) => {
         if (current === null) return;
-        const { text: now } = localized.current;
-        setProjectError({
-          lessonId: current.id,
-          message: fillIn(now.lessonProjectFailed, { error: describeProjectError(err, now) }),
-        });
+        setProjectError({ lessonId: current.id, error: err });
       });
     // saveProgress only reads refs and stable setters; the lesson and project session trigger.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -246,7 +253,7 @@ export function useLessonMode({
   return {
     lesson,
     progress,
-    projectError: projectError !== null && projectError.lessonId === lessonId ? projectError.message : null,
+    projectError: shownError,
     showHint: (hintStepId) => {
       if (lesson === null) return;
       const step = lesson.steps.find((candidate) => candidate.id === hintStepId);
