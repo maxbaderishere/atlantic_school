@@ -1,0 +1,23 @@
+{
+    "format": "lesson",
+    "version": 1,
+    "id": "coordinates-lesson-1",
+    "order": 2,
+    "language": "blocks",
+    "title": { "ru": "Знакомство с координатами", "pt-br": "Introdução às coordenadas" },
+    "summary": { 
+        "ru": "Что такое координаты?",
+        "pt-br": "O que são coordenadas?"
+    },
+    "steps": [
+        { "id": "intro", "kind": "theory", "title": { "ru": "Координаты", "pt-br": "Coordenadas"}},
+        { "id": "axes", "kind": "theory", "title": { "ru": "XYZ", "pt-br": "XYZ"}},
+        { "id": "find_coords", "kind": "theory", "title": { "ru": "Попробуй сказать координаты на блока на этих картинках", "pt-br": "Tente indicar as coordenadas do bloco nestas imagens"}},
+        { 
+            "id": "find_coords_and_place",
+            "kind": "task",
+            "title": { "ru": "Куда нам надо поставить блок?", "pt-br": "Onde devemos colocar o bloco?" },
+            "check": { "type": "run_ok" }
+        }
+    ]
+}
