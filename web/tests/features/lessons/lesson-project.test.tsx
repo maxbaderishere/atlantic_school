@@ -194,4 +194,31 @@ describe("lesson project", () => {
     const lessons = await lessonPanel();
     await within(lessons).findByText(/^Проект урока не открылся/);
   });
+
+  it.fails("the lesson project error follows the language and says it once", async () => {
+    const { api } = setupLessons({
+      path: "/ide?lesson=loops",
+      projects: [{ id: 101, name: "Циклы", text: "# loops" }],
+      storage: {
+        "mcide:lessons:user-1": JSON.stringify({
+          version: 1,
+          lessons: { loops: { done: [], hints: {}, projectId: 101 } },
+          free: {},
+        }),
+      },
+    });
+    // The server does not answer for the lesson project: the request fails without a status.
+    vi.spyOn(api.api, "get").mockRejectedValue(Object.assign(new Error("offline"), { status: 0 }));
+
+    const lessons = await lessonPanel();
+    await within(lessons).findByText(/^Проект урока не открылся/);
+    const text = lessons.textContent ?? "";
+    expect(text.split("Проект урока не открылся")).toHaveLength(2);
+    expect(text).not.toContain("Проект не открылся");
+
+    fireEvent.click(await screen.findByRole("button", { name: /Steve/ }));
+    fireEvent.click(await screen.findByRole("menuitemradio", { name: /Português/ }));
+    const panelPt = await lessonPanel("Lição");
+    await within(panelPt).findByText(/^O projeto da lição não abriu: /);
+  });
 });
