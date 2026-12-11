@@ -1038,6 +1038,63 @@ B1, B2, B3 не зависят друг от друга и от A, файлы н
 
 ---
 
+## Исправления после итогового аудита
+
+Отчёт — `docs/audits/lessons-final.md`.
+- Чанк Markdown (находка 4) оркестратор поправил сам, коммит `14075d6`.
+- Отложены:
+  - находка 2 — двойной вопрос на неизвестном id урока; ждёт ссылок на уроки;
+  - находка 6 — ошибка `TaskCheck.check` становится «Пока не получилось»; ждёт второй проверки;
+  - находка 7 — панели урока нет на `/next/ide`; это фаза 5.
+
+### ZF1. Сценарий: «Мои проекты» во время создания проекта урока
+- **Исполнитель:** haiku
+- **Зависит от:** —
+- **Файлы:** `web/tests/core/shared/project-session.test.ts`
+- **Сделать:** находка 1. Тест `test.fails` **`"opening a project while a lesson project is being made keeps them apart"`**. Сценарий и порядок ответов фейка — из отчёта `docs/audits/lessons-final.md`, раздел «Решения по отложенным», п. 1.
+  - Подготовка: `createFrom("Lesson", data)` ждёт `create`, держи его вручную: ворота, как в тесте «two createFrom calls in a row», и хелпер `pausedCreateFrom`. Пока он ждёт, вызвать `open(7)`, где проект 7 «Mine». `get` отвечает раньше, чем отпускают `create`.
+  - Ожидание после обоих: открытый проект и текст редактора согласованы — либо проект 7 и «Mine», либо проект урока и его стартовая программа. После правки редактора автосохранение пишет в тот же проект, что открыт: `update` с id открытого проекта.
+  - Без `.fails` тест должен падать на несогласованности.
+- **Готово, когда:** `test.fails` зелёный; `tests/core/shared` зелёные.
+- **Коммит:** `Test opening a project while a lesson project is being made`
+
+### ZF2. Сценарий: ошибка проекта урока переводится и не повторяется
+- **Исполнитель:** haiku
+- **Зависит от:** —
+- **Файлы:** `web/tests/features/lessons/lesson-project.test.tsx`
+- **Сделать:** находка 3. Тест `it.fails` **`"the lesson project error follows the language and says it once"`**.
+  - Подготовка как у теста «a lesson project that does not open shows why»: ошибка `get` со `status: 0` и сообщением `offline`.
+  - Ожидания:
+    1. Текст баннера содержит «Проект урока не открылся» ровно один раз. Строки «Проект не открылся» в нём нет, если это другая фраза из `ui-text`; сверь тексты в `web/src/core/shared/ui-text.ts`.
+    2. Переключи язык на pt-br, как это делают тесты `LocaleSwitcher`. Баннер — на pt-br: текст `lessonProjectFailed` pt-br.
+  - Без `.fails` тест должен падать на одном из двух ожиданий.
+- **Готово, когда:** `it.fails` зелёный.
+- **Коммит:** `Test that the lesson project error follows the language`
+
+### ZF3. Сценарий: сделанное задание не снимается
+- **Исполнитель:** haiku
+- **Зависит от:** —
+- **Файлы:** `web/tests/features/lessons/lesson-tasks.test.tsx`
+- **Сделать:** находка 5, покрытие. Обычный `it` **`"a done task stays done after a failed run"`**.
+  - Подготовка как в D-сценариях: задание засчитано («Сделано»).
+  - Действие: программа с ошибкой (`runProgram` с ошибкой — как в сценарии «Пока не получилось»).
+  - Ожидание: «Сделано» осталось.
+  - Тест должен проходить сразу. Проверь, что он ловит: временно смени ожидание, потом верни.
+- **Готово, когда:** тест зелёный.
+- **Коммит:** `Test that a done task stays done`
+
+### ZF4. Одна очередь в сессии проекта; ошибка проекта урока собирается при отрисовке
+- **Исполнитель:** sonnet
+- **Зависит от:** ZF1, ZF2
+- **Файлы:** `web/src/core/shared/project-session.ts`, `web/src/features/lessons/use-lesson-mode.ts`, тесты ZF1/ZF2 (снять `.fails`)
+- **Сделать:**
+  1. `open`, `newProject`, `saveAs` и `createFrom` идут через одну очередь: следующий ждёт предыдущего. Сохраняется всё, что уже закреплено тестами `project-session.test.ts`: `idle`/`idleSaves`, `saveOpen`, `sentJson`, правки во время создания.
+  2. `use-lesson-mode.ts` хранит в `projectError` саму ошибку, а не строку. Текст собирается при отрисовке через текущий `text`, причину дописывает один раз.
+- **Готово, когда:** общая проверка зелёная; ZF1 и ZF2 проходят; `tests/core/shared`, `tests/features/lessons`, `tests/features/ide`, `tests/components` зелёные.
+- **Коммит:** `Queue project session changes; build the lesson project error on render`
+
+---
+
 ## Группа Z. Закрытие (оркестратор)
 
 После каждой группы A–G — аудит группы (`auditor`), по `docs/orchestration.md`.
