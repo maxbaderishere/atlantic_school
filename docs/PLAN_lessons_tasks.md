@@ -1058,7 +1058,7 @@ B1, B2, B3 не зависят друг от друга и от A, файлы н
 - **Готово, когда:** `test.fails` зелёный; `tests/core/shared` зелёные.
 - **Коммит:** `Test opening a project while a lesson project is being made`
 
-### ZF2. Сценарий: ошибка проекта урока переводится и не повторяется
+### ZF2. Сценарий: ошибка проекта урока переводится и не повторяется ✅
 - **Исполнитель:** haiku
 - **Зависит от:** —
 - **Файлы:** `web/tests/features/lessons/lesson-project.test.tsx`
