@@ -88,10 +88,13 @@ export default defineConfig({
         codeSplitting: {
           groups: [
             { name: "react", test: /node_modules[\\/](react|react-dom|react-router|scheduler)[\\/]/ },
-            // Markdown is needed only by the editor page (lesson text).
+            // Markdown is needed only by the editor pages (lesson text). Without
+            // includeDependenciesRecursively: false the group pulls in the Astryx code it shares with
+            // every page, and index.html preloads it everywhere; now it is about 100 kB, editors only.
             {
               name: "astryx-markdown",
               test: /node_modules[\\/]@astryxdesign[\\/]core[\\/]dist[\\/]Markdown[\\/]/,
+              includeDependenciesRecursively: false,
             },
             { name: "astryx", test: /node_modules[\\/]@astryxdesign[\\/]/ },
             { name: "blockly", test: /node_modules[\\/]blockly[\\/]/ },
