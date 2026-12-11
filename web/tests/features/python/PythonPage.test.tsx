@@ -419,4 +419,35 @@ describe("PythonPage", { timeout: 20_000 }, () => {
     );
     expect(log.getByText(/^Python: Traceback \(most recent call last\):/)).toBeTruthy();
   });
+
+  it.fails("a misspelt name is explained with the name, in the language picked", async () => {
+    const { runner } = setup();
+    await pageLoaded();
+    act(() => runner.ready());
+    await switchToPortuguese();
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Executar" })).not.toHaveAttribute("aria-disabled"),
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Executar" }));
+    act(() =>
+      runner.handlers.onError!(
+        "Traceback (most recent call last):\n  File \"main.py\", line 1, in <module>\nNameError: name 'pirnt' is not defined",
+        {
+          type: "NameError",
+          message: "name 'pirnt' is not defined",
+          code: null,
+          field: null,
+          name: "pirnt",
+          line: 1,
+        },
+      ),
+    );
+    await waitFor(() =>
+      expect(
+        within(screen.getByRole("log")).getByText(
+          "O Python não conhece o nome «pirnt». Confira se não há erro de digitação e se você deu um valor a ele antes.",
+        ),
+      ).toBeTruthy(),
+    );
+  });
 });
