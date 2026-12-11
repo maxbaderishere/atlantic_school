@@ -82,6 +82,21 @@ describe("lesson tasks", () => {
     expect(within(panel).queryByText("Сделано")).toBeNull();
   });
 
+  it("a done task stays done after a failed run", async () => {
+    const { runner } = setupLessons({ path: "/ide?lesson=first-steps" });
+    const panel = await lessonPanel();
+    await readyToRun(runner);
+    fireEvent.click(within(panel).getByText("Скажи привет"));
+    await within(panel).findByText("Ещё не сделано");
+    await runProgram(runner, "ok");
+    expect(await within(panel).findByText("Сделано")).toBeInTheDocument();
+
+    await runProgram(runner, "error");
+
+    expect(within(panel).getByText("Сделано")).toBeInTheDocument();
+    expect(within(panel).queryByText("Ещё не сделано")).toBeNull();
+  });
+
   it("while the check runs the task says so", async () => {
     const { runner } = setupLessons({
       path: "/ide?lesson=first-steps",
