@@ -766,3 +766,49 @@ test("a blocked localStorage does not break the session", async () => {
   await session.saveAs("Дом");
   assert.equal(session.state().project?.name, "Дом");
 });
+
+test.fails("opening a project while a lesson project is being made keeps them apart", async () => {
+  const api = fakeApi();
+  const { session, editor, timer } = setup({ api });
+  await session.start();
+  api.projects.set(7, {
+    id: 7,
+    name: "Mine",
+    data: { format: "python", version: 1, files: { "main.py": "mine" } },
+    revision: 1,
+  });
+  // The lesson's project is created only when the test says so, as a slow network would.
+  let release!: () => void;
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  const realCreate = api.create.bind(api);
+  api.create = async (name: string, data: Data) => {
+    await gate;
+    return realCreate(name, data);
+  };
+
+  const opening = session.open(7);
+  const creating = session.createFrom("Lesson", {
+    format: "python",
+    version: 1,
+    files: { "main.py": "# starter" },
+  });
+  await flushPromises();
+  release();
+  await Promise.all([opening, creating]);
+  await flushPromises();
+
+  // Either project 7 with its own text, or the lesson project with its starter program.
+  const shown = session.state().project?.id === 7 ? "mine" : "# starter";
+  assert.equal(editor.text, shown);
+
+  api.calls.length = 0;
+  editor.type("typed after opening");
+  timer.runAll();
+  await flushPromises();
+  assert.deepEqual(
+    api.calls.filter(([kind]) => kind === "update").map(([, id]) => id),
+    [session.state().project?.id],
+  );
+});
