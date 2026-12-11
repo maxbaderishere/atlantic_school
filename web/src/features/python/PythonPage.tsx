@@ -26,8 +26,11 @@ export interface PythonPageProps {
 
 /** localStorage key: "1" while the Documentation panel is open. */
 const DOCS_OPEN_KEY = "mcide.docsOpen";
-/** The width of the Documentation panel. */
-const DOCS_WIDTH = 360;
+/**
+ * The width of the Documentation panel: at most 40% of a narrow window, so the editor keeps the
+ * rest (min(380px, 40vw) in static/css/ide.css).
+ */
+const DOCS_WIDTH = "min(360px, 40vw)";
 
 function readDocsOpen(): boolean {
   try {
