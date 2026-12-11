@@ -895,7 +895,7 @@ D1 → D2 → D3 по очереди (общие файлы). D4 — парал�
 - **Проверка:** общая + `cd web && npm test -- tests/features/python --reporter=verbose`
 - **Коммит:** `Give the fake Monaco a cursor and a line brought to the middle`
 
-### E2. Тест: ошибка запуска объясняется по-русски, трейсбек ниже
+### E2. Тест: ошибка запуска объясняется по-русски, трейсбек ниже ✅
 - **Исполнитель:** haiku
 - **Зависит от:** CF1 (тот же файл)
 - **Файлы:** `web/tests/features/python/PythonPage.test.tsx`
@@ -921,7 +921,7 @@ D1 → D2 → D3 по очереди (общие файлы). D4 — парал�
 - **Проверка:** общая
 - **Коммит:** `Test that a run error in the Python IDE is explained above its traceback`
 
-### E3. Тест: опечатка в имени объясняется с именем, на португальском после смены языка
+### E3. Тест: опечатка в имени объясняется с именем, на португальском после смены языка ✅
 - **Исполнитель:** haiku
 - **Зависит от:** E2 (тот же файл)
 - **Файлы:** `web/tests/features/python/PythonPage.test.tsx`
@@ -947,7 +947,7 @@ D1 → D2 → D3 по очереди (общие файлы). D4 — парал�
 - **Проверка:** общая
 - **Коммит:** `Test that a misspelt name in the Python IDE is explained in the language picked`
 
-### E4. Тест: ошибка ведёт к своей строке в запущенном файле
+### E4. Тест: ошибка ведёт к своей строке в запущенном файле ✅
 - **Исполнитель:** haiku
 - **Зависит от:** E1 (`monaco.position()`, `monaco.centeredLine()`), E3 (тот же файл)
 - **Файлы:** `web/tests/features/python/PythonPage.test.tsx`
@@ -983,7 +983,7 @@ D1 → D2 → D3 по очереди (общие файлы). D4 — парал�
 - **Проверка:** общая
 - **Коммит:** `Test that a run error in the Python IDE takes the cursor to its line`
 
-### E5. Объяснения ошибок словами Python: `python-errors.ts`
+### E5. Объяснения ошибок словами Python: `python-errors.ts` ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** —
 - **Файлы:** `web/src/features/python/python-errors.ts` (новый), `web/tests/features/python/python-errors.test.ts` (новый)
@@ -1019,7 +1019,7 @@ D1 → D2 → D3 по очереди (общие файлы). D4 — парал�
 - **Проверка:** общая + `cd web && npm test -- tests/features/python/python-errors.test.ts --reporter=verbose`
 - **Коммит:** `Word the explanations of run errors for Python`
 
-### E6. Объяснение ошибки и переход к строке в `python-editor`
+### E6. Объяснение ошибки и переход к строке в `python-editor` ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** E1, E2, E3, E4, E5
 - **Файлы:** `web/src/features/python/python-editor.ts`, `web/tests/features/python/python-editor.test.ts`, `web/tests/features/python/PythonPage.test.tsx`
@@ -1039,6 +1039,7 @@ D1 → D2 → D3 по очереди (общие файлы). D4 — парал�
 - **Готово, когда:** 3 теста E2–E4 и 3 новых прошли, остальные тесты `tests/features/python` зелёные, общая проверка зелёная.
 - **Проверка:** общая + `cd web && npm test -- tests/features/python --reporter=verbose`
 - **Коммит:** `Explain run errors in the Python IDE and take the cursor to their line`
+- **Сделано в:** `99a8492` (параллельная сессия уроков закоммитила всё рабочее дерево вместе с файлами E6; отдельного коммита E6 нет, история не переписывалась).
 
 ---
 
