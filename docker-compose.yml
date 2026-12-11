@@ -44,8 +44,8 @@ services:
       ONLINE_MODE: "FALSE"
       # The McIde plugin keeps the whitelist from the school database (server.whitelist_sync);
       # the image adds no nicks itself, so WHITELIST is not set
-      ENABLE_WHITELIST: "TRUE"
-      ENFORCE_WHITELIST: "TRUE"
+      ENABLE_WHITELIST: "FALSE"
+      ENFORCE_WHITELIST: "FALSE"
       MEMORY: "4G"
       # Plugins downloaded into /data/plugins on startup (one URL per line).
       # FastAsyncWorldEdit is needed by Core for fast plot reset.
