@@ -76,7 +76,7 @@ export function PythonPage({ runner, createApi, editorOptions }: PythonPageProps
           ) : undefined
         }
       >
-        <LayoutContent>
+        <LayoutContent padding={0}>
           <Stack direction="vertical" height="100%">
             <FileTabs editor={editor} isDocsOpen={isDocsOpen} onToggleDocs={toggleDocs} />
             <StackItem size="fill">
