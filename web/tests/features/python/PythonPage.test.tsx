@@ -450,4 +450,34 @@ describe("PythonPage", { timeout: 20_000 }, () => {
       ).toBeTruthy(),
     );
   });
+
+  it.fails("a run error takes the cursor to its line in the file that ran", async () => {
+    const files = {
+      "main.py": "import house\nhouse.build()\n",
+      "house.py": 'def build():\n    mc.world.place("a", 0, 0, "stone")\n',
+    };
+    const { runner, monaco } = setup({ projects: [{ id: 1, name: "Дом", files }], remembered: 1 });
+    await screen.findByRole("tab", { name: "house.py" }, { timeout: 15_000 });
+    await readyToRun(runner);
+    fireEvent.click(screen.getByRole("button", { name: "Старт" }));
+    expect(runner.runs[0]!.entry).toBe("main.py");
+    fireEvent.click(fileTab("house.py"));
+    expect(openTab()).toBe("house.py");
+    act(() =>
+      runner.handlers.onError!(
+        'Traceback (most recent call last):\n  File "main.py", line 2, in <module>\n  File "house.py", line 2, in build\nWrongTypeError: x must be a number',
+        {
+          type: "WrongTypeError",
+          message: "x must be a number",
+          code: "not_a_number",
+          field: "x",
+          name: null,
+          line: 2,
+        },
+      ),
+    );
+    await waitFor(() => expect(openTab()).toBe("main.py"));
+    expect(monaco.position()).toEqual({ lineNumber: 2, column: 1 });
+    expect(monaco.centeredLine()).toBe(2);
+  });
 });
