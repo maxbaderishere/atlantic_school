@@ -196,7 +196,8 @@ Cross-Origin-Embedder-Policy: require-corp
 - Pyodide: `import` из module-воркера уже идёт в CORS-режиме.
 - Monaco: `<script crossorigin="anonymous" src=".../vs/loader.js">`. Собственные воркеры Monaco
   с чужого origin не стартуют: `MonacoEnvironment.getWorkerUrl` отдаёт `blob:` URL того же origin,
-  который делает `importScripts` с CDN.
+  который делает `importScripts` с CDN. В новом фронте (`web/`, `/next/ide`) Monaco из npm, а его воркер
+  собирает Vite (`?worker`, `features/python/monaco-kit.ts`): файл того же origin, CDN не нужен.
 - Blockly: UMD-скрипты по очереди через `<script crossorigin="anonymous">`
   (`constructor/blockly-loader.js`), картинки и звуки — `media` с того же jsDelivr
   (у него есть `Cross-Origin-Resource-Policy: cross-origin`).

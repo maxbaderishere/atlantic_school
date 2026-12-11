@@ -11,7 +11,7 @@
 - **Бэкенд:** Python 3.14, FastAPI, Pydantic v2 + pydantic-settings, PyJWT, redis-py (asyncio), `websockets`; зависимости через `uv`.
 - **Плагин McIde:** Java 21, Paper API 1.21.4, Java-WebSocket (перепакован через shadow), Gradle; тесты на JUnit 5 + MockBukkit 4.45.x (последняя линия на paper-api 1.21.4, не обновлять выше без обновления сервера).
 - **IDE:** без сборки, ES-модули в `static/js/`; Pyodide, Monaco и Blockly 13 с jsDelivr. Тесты фронтенда — `node --test` (Node 22+), Blockly из npm той же версии (`package.json` ↔ `BLOCKLY_VERSION` в `static/js/config.js`).
-- **Новый фронт** (`web/`, переезд по `docs/PLAN_react_migration.md`): Vite 8 + React 19 + TypeScript 5.9 strict, react-router 8, Vitest 5 + Testing Library, ESLint + Prettier. Типы API — `openapi-typescript` из `web/src/api/openapi.json`. Сборку `web/dist` по `/next/*` в Docker отдаёт сервис `web`, без Docker — FastAPI (`app/modules/pages/web_router.py`), пока старые страницы не заменены. Интерфейс — Astryx (`@astryxdesign/core`) с темой `school` на основе `neutral`, шрифт Inter Variable из npm.
+- **Новый фронт** (`web/`, переезд по `docs/PLAN_react_migration.md`): Vite 8 + React 19 + TypeScript 5.9 strict, react-router 8, Vitest 5 + Testing Library, ESLint + Prettier. Типы API — `openapi-typescript` из `web/src/api/openapi.json`. Сборку `web/dist` по `/next/*` в Docker отдаёт сервис `web`, без Docker — FastAPI (`app/modules/pages/web_router.py`), пока старые страницы не заменены. Интерфейс — Astryx (`@astryxdesign/core`) с темой `school` на основе `neutral`, шрифт Inter Variable из npm. Python IDE (`/next/ide`) — Monaco из npm в своём чанке `monaco` (воркер через Vite `?worker`), шрифт редактора JetBrains Mono Variable из npm.
 - **McConstructor** (`/blocks`): блочный язык на Blockly. Блоки → Python → тот же воркер и пакет `atlantic_school` (в коде ученика — `mc`), бэкенд о блоках не знает.
 - **Инфраструктура:** `docker-compose.yml`: `mc` (`itzg/minecraft-server`, Paper 1.21.4, offline-mode, LuckPerms, FastAsyncWorldEdit), `api`, `redis`, `db`;
   `web` (`web/Dockerfile`, Caddy, `web/Caddyfile`) — вход сайта в Docker на :8080: сборка `web/` по `/next/*`, остальное в `api`; образы `api` и `web` собираются и перезапускаются отдельно;
@@ -79,7 +79,10 @@ web/                    React-фронт: src/api (openapi.json, schema.ts — �
                         auth (SessionProvider, RequireSession, LoginPage), home, ide (Ide: состояние — хук useIdeSession;
                         IdeHeader светлее главной — слева Старт, Стоп, «Очистить плот», справа проект; канвас — children; карточка задания
                         урока справа — aside; пока Python и редактор не готовы, IDE inert под IdeLoading — тёмная полупрозрачная
-                        карточка (вариант loading темы school) со спиннером, а при ошибке — «Перезагрузить»; run-session.ts — запуск без React), status; src/themes/school — тема Astryx (schoolTheme.ts, остальное генерирует CLI);
+                        карточка (вариант loading темы school) со спиннером, а при ошибке — «Перезагрузить»; run-session.ts — запуск без React),
+                        python (/ide: PythonPage; python-editor.ts — редактор без React: модель на файл, подсказки, подчёркивания,
+                        объяснение ошибки и переход к строке запущенного файла; monaco-kit.ts — единственный импорт Monaco и шрифта;
+                        FileTabs — вкладки и файлы, DocsPanel — «Документация» из core/ide/reference.ts, python-errors.ts — тексты ошибок для Python), status; src/themes/school — тема Astryx (schoolTheme.ts, остальное генерирует CLI);
                         tests (Vitest), tests/core — пары tests/js;
                         scripts/vitest.mjs — запуск vitest (Windows: регистр буквы диска)
 plugin/                 Gradle multi-project, jar-ы в plugin/build/libs; тесты каждой части в <часть>/src/test:
