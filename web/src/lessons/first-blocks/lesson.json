@@ -14,7 +14,7 @@
     {
       "id": "hello",
       "kind": "task",
-      "title": { "ru": "Напиши «Привет!»", "pt-br": "Escreva «Olá!»" },
+      "title": { "ru": "Напиши «Привет!»", "pt-br": "Escreva «Oi!»" },
       "check": { "type": "run-ok" }
     },
     {
