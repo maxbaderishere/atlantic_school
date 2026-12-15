@@ -96,9 +96,11 @@ describe.skipIf(SKIP)("functions", { timeout: 30_000 }, () => {
   });
 
   test.fails("an mc error inside a function points at the block inside it", () => {
-    const build = defineFunction("поставить камень", ["где"], [
-      placeAt("inner", variable("где", "var-get"), shadowNumber(64), shadowNumber(0)),
-    ]);
+    const build = defineFunction(
+      "поставить камень",
+      ["где"],
+      [placeAt("inner", variable("где", "var-get"), shadowNumber(64), shadowNumber(0))],
+    );
     const result = runWorkspace(
       workspaceOf(build, whenRun([callFunction("поставить камень", { где: shadowText("abc") }, "call")])),
     );
