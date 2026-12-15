@@ -65,7 +65,7 @@ describe("HomePage", () => {
     expect(backdrop).toHaveTextContent("def ");
   });
 
-  it.fails("three steps tell how it works, the same for blocks and Python", () => {
+  it("three steps tell how it works, the same for blocks and Python", () => {
     renderRoutes([{ path: "/", element: <HomePage /> }]);
     expect(screen.getByRole("heading", { name: "Как это работает" })).toBeInTheDocument();
     const steps = screen.getAllByRole("heading", { level: 3 }).map((step) => step.textContent);
@@ -73,7 +73,7 @@ describe("HomePage", () => {
     expect(screen.queryByText("Облачное сохранение")).toBeNull();
   });
 
-  it.fails.each(["ru", "pt-br"] as const)("no text of the site mentions Scratch (%s)", (locale) => {
+  it.each(["ru", "pt-br"] as const)("no text of the site mentions Scratch (%s)", (locale) => {
     expect(Object.values(uiText(locale)).filter((text) => /scratch/i.test(text))).toEqual([]);
   });
 });

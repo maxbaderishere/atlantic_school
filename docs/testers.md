@@ -33,7 +33,7 @@
 Сначала зайди в Minecraft (раздел выше). Плот выдаётся при первом входе в игру. Пока ты там не побывал, код из
 `/ide` и `/blocks` вернёт ошибку «нет плота» (`no_plot`, 409).
 
-- `https://sequel-coherent-celtic.ngrok-free.dev/blocks` — McConstructor: блоки по типу Scratch. Попробуй блоки
+- `https://sequel-coherent-celtic.ngrok-free.dev/blocks` — McConstructor: программа из блоков. Попробуй блоки
   «когда нажали», поставь блок в мире, сделай цикл.
 - `https://sequel-coherent-celtic.ngrok-free.dev/ide` — Python. Например, `mc.place(0, 0, 0, "stone")`.
   Координаты считаются от центра **твоего плота**, а не от места, где ты стоишь: `(0, 0, 0)` — первый блок над

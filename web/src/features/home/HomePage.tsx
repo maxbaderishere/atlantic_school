@@ -1,22 +1,20 @@
 // Home page: studio launcher with personalized greeting, two rich mode cards (McConstructor & Python MC),
-// and three capability highlights, over a backdrop of code.
+// and the three steps of how it works, over a backdrop of code.
 import { Card } from "@astryxdesign/core/Card";
 import { ClickableCard } from "@astryxdesign/core/ClickableCard";
 import { CodeBlock } from "@astryxdesign/core/CodeBlock";
 import { Grid } from "@astryxdesign/core/Grid";
 import { Icon } from "@astryxdesign/core/Icon";
 import { HStack, Layout, LayoutContent, VStack } from "@astryxdesign/core/Layout";
-import { Section } from "@astryxdesign/core/Section";
 import { Heading, Text } from "@astryxdesign/core/Text";
 import { Token } from "@astryxdesign/core/Token";
 import {
-  AcademicCapIcon,
   ArrowRightIcon,
   CheckCircleIcon,
-  CloudArrowUpIcon,
+  CodeBracketIcon,
   CommandLineIcon,
   CubeTransparentIcon,
-  GlobeAltIcon,
+  PlayIcon,
   PuzzlePieceIcon,
   SparklesIcon,
 } from "@heroicons/react/24/outline";
@@ -31,6 +29,9 @@ import { CodeBackdrop } from "./CodeBackdrop.tsx";
 const IDE_PREVIEW = `for x in range(5):
     mc.world.place(x, 64, 0, "emerald_block")
 mc.player.message("Built!")`;
+
+/** Grows with the screen: the longest word of the question must fit a phone. */
+const TITLE_SIZE = "clamp(1.75rem, 8vw, 3rem)";
 
 /** The same for both previews, so the cards match line by line. */
 const PREVIEW_HEIGHT = 108;
@@ -55,17 +56,24 @@ export function HomePage(): JSX.Element {
           <LayoutContent role="main" padding={6}>
             <VStack gap={8} hAlign="center" width="100%">
               {/* Hero intro */}
-              <VStack gap={3} hAlign="center" maxWidth={720}>
+              <VStack gap={3} hAlign="center" maxWidth={900}>
                 <Token
                   label={nick ? fillIn(text.homeWelcomeUser, { nick }) : text.homeEyebrow}
                   color="green"
                   size="md"
                   icon={<Icon icon={SparklesIcon} size="xsm" />}
                 />
-                <Heading level={1} justify="center" textWrap="balance">
+                <Heading
+                  level={1}
+                  type="display-1"
+                  style={{ fontSize: TITLE_SIZE }}
+                  weight="bold"
+                  justify="center"
+                  textWrap="balance"
+                >
                   {text.homeQuestion}
                 </Heading>
-                <Text type="large" color="secondary" justify="center" textWrap="balance">
+                <Text type="large" size="xl" color="secondary" justify="center" textWrap="balance">
                   {text.homeSubtitle}
                 </Text>
               </VStack>
@@ -142,32 +150,29 @@ export function HomePage(): JSX.Element {
                 </ClickableCard>
               </Grid>
 
-              {/* Platform pillars */}
-              <Section
-                variant="section"
-                padding={6}
-                maxWidth={1000}
-                width="100%"
-                dividers={["top", "bottom"]}
-              >
-                <Grid columns={{ minWidth: 240, max: 3 }} gap={6}>
-                  <PillarItem
-                    icon={CubeTransparentIcon}
-                    title={text.homePillar1Title}
-                    description={text.homePillar1Desc}
-                  />
-                  <PillarItem
-                    icon={CloudArrowUpIcon}
-                    title={text.homePillar2Title}
-                    description={text.homePillar2Desc}
-                  />
-                  <PillarItem
-                    icon={state.status === "signedIn" ? AcademicCapIcon : GlobeAltIcon}
-                    title={text.homePillar3Title}
-                    description={text.homePillar3Desc}
-                  />
-                </Grid>
-              </Section>
+              {/* The same three steps for blocks and Python */}
+              <Card padding={6} maxWidth={1000} width="100%" elevation="low">
+                <VStack gap={5}>
+                  <Heading level={2}>{text.howTitle}</Heading>
+                  <Grid columns={{ minWidth: 240, max: 3 }} gap={6}>
+                    <HowStep
+                      icon={CodeBracketIcon}
+                      title={`1. ${text.howStep1Title}`}
+                      description={text.howStep1Desc}
+                    />
+                    <HowStep
+                      icon={PlayIcon}
+                      title={`2. ${text.howStep2Title}`}
+                      description={text.howStep2Desc}
+                    />
+                    <HowStep
+                      icon={CubeTransparentIcon}
+                      title={`3. ${text.howStep3Title}`}
+                      description={text.howStep3Desc}
+                    />
+                  </Grid>
+                </VStack>
+              </Card>
             </VStack>
           </LayoutContent>
         </>
@@ -199,7 +204,7 @@ function FeatureRow({ text, color }: { text: string; color: "success" | "info" }
   );
 }
 
-function PillarItem({
+function HowStep({
   icon,
   title,
   description,
@@ -212,7 +217,7 @@ function PillarItem({
     <VStack gap={2}>
       <HStack gap={2} align="center">
         <Icon icon={icon} color="accent" size="md" />
-        <Heading level={4}>{title}</Heading>
+        <Heading level={3}>{title}</Heading>
       </HStack>
       <Text type="supporting" color="secondary">
         {description}
