@@ -8,6 +8,7 @@ import { loadMcApi } from "../../core/ide/mc-api.ts";
 import type { Session } from "../../core/auth.ts";
 import type { ProjectsApi } from "../../core/shared/projects-api.ts";
 import { useLocale } from "../../shared/i18n.tsx";
+import { useThemeMode } from "../../shared/theme-mode.tsx";
 import { Ide } from "../ide/Ide.tsx";
 import type { RunnerLike } from "../ide/run-session.ts";
 import { DocsPanel } from "./DocsPanel.tsx";
@@ -38,7 +39,8 @@ function readDocsOpen(): boolean {
 
 export function PythonPage({ runner, createApi, editorOptions }: PythonPageProps): JSX.Element {
   const { locale, text } = useLocale();
-  const [editor] = useState(() => createPythonEditor({ locale, ...editorOptions }));
+  const { resolvedMode } = useThemeMode();
+  const [editor] = useState(() => createPythonEditor({ locale, theme: resolvedMode, ...editorOptions }));
   const [isDocsOpen, setIsDocsOpen] = useState(readDocsOpen);
   const manifest = useRef<Promise<McApi> | null>(null);
   const loadManifest = editorOptions?.loadMcApi ?? loadMcApi;
@@ -64,6 +66,10 @@ export function PythonPage({ runner, createApi, editorOptions }: PythonPageProps
   useEffect(() => {
     editor.setLocale(locale);
   }, [editor, locale]);
+
+  useEffect(() => {
+    editor.setTheme(resolvedMode);
+  }, [editor, resolvedMode]);
 
   return (
     <Ide page={editor} titleKey="titleIde" hasConsole runner={runner} createApi={createApi}>

@@ -48,7 +48,7 @@ describe("AccountMenu", () => {
     expect(screen.getByRole("menuitem", { name: "Sair" })).toBeTruthy();
   });
 
-  it.fails("the theme is light or dark; before a choice the one on the screen is marked", () => {
+  it("the theme is light or dark; before a choice the one on the screen is marked", () => {
     render(<AccountMenu user={user} onSignOut={vi.fn()} />, { wrapper: Wrap });
     fireEvent.click(screen.getByRole("button", { name: /Steve/ }));
     expect(screen.queryByRole("menuitemradio", { name: "Как в системе" })).toBeNull();

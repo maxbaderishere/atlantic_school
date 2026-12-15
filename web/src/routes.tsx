@@ -10,6 +10,7 @@ import { LoginPage } from "./features/auth/LoginPage.tsx";
 import { RequireSession, SessionProvider } from "./features/auth/session.tsx";
 import { HomePage } from "./features/home/HomePage.tsx";
 import { StatusPage } from "./features/status/StatusPage.tsx";
+import { TeacherPage } from "./features/teacher/TeacherPage.tsx";
 
 const BlocksPage = lazy(() =>
   import("./features/blocks/BlocksPage.tsx").then((module) => ({ default: module.BlocksPage })),
@@ -32,6 +33,7 @@ export const routes: RouteObject[] = [
       {
         element: <RequireSession />,
         children: [
+          { path: "/teacher", element: <TeacherPage /> },
           {
             path: "/blocks",
             element: (

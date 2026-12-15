@@ -29,6 +29,7 @@ import {
 import type { FileNameCheck, PythonRules } from "../../core/python-project.ts";
 import type { Locale } from "../../core/shared/locale.ts";
 import type { ProjectAdapter } from "../../core/shared/project-session.ts";
+import type { ResolvedThemeMode } from "../../shared/theme-mode.tsx";
 import type { ExplainedError } from "../ide/run-session.ts";
 import type { EditorPage } from "../ide/use-ide-session.ts";
 import type { Monaco } from "./monaco-kit.ts";
@@ -45,6 +46,8 @@ export interface FilesState {
 export interface PythonEditorOptions {
   /** The language the hints open in; setLocale() changes it. */
   locale: Locale;
+  /** The theme the editor opens in, "light" by default; setTheme() changes it. */
+  theme?: ResolvedThemeMode;
   /** monaco-kit.ts through import() by default. */
   loadMonaco?: () => Promise<Monaco>;
   /** loadPythonRules() by default, asked once when the editor is made: what file names may be. */
@@ -74,6 +77,8 @@ export interface PythonEditor extends EditorPage {
    * and the underlines are registered again in it (files, models and the open file stay).
    */
   setLocale(locale: Locale): void;
+  /** The light or dark colours, as the page's theme. Before load it is remembered. */
+  setTheme(theme: ResolvedThemeMode): void;
   /** For useSyncExternalStore: the tabs. */
   subscribe(listener: () => void): () => void;
   getSnapshot(): FilesState;
@@ -100,10 +105,11 @@ const STARTER_CODE = `# Напиши программу и нажми «Стар
 mc.player.message("Hello, world!")
 `;
 
-/** The editor's theme: the stone and meaning colours of static/css/school.css (docs/design.md). */
-const THEME_NAME = "school";
+type MonacoTheme = Parameters<Monaco["editor"]["defineTheme"]>[1];
+
+/** The editor's themes: the surfaces and syntax colours of themes/school/schoolTheme.ts. */
 // Literal colours, not var(--color-*): Monaco does not understand CSS variables.
-const THEME: Parameters<Monaco["editor"]["defineTheme"]>[1] = {
+const DARK_THEME: MonacoTheme = {
   base: "vs-dark",
   inherit: true,
   rules: [
@@ -126,6 +132,33 @@ const THEME: Parameters<Monaco["editor"]["defineTheme"]>[1] = {
     "editorSuggestWidget.selectedBackground": "#1b2636",
   },
 };
+const LIGHT_THEME: MonacoTheme = {
+  base: "vs",
+  inherit: true,
+  rules: [
+    { token: "keyword", foreground: "673bc0" }, // amethyst
+    { token: "string", foreground: "00704c" }, // emerald
+    { token: "number", foreground: "945d00" }, // gold
+    { token: "comment", foreground: "64748b", fontStyle: "italic" },
+  ],
+  colors: {
+    "editor.background": "#ffffff",
+    "editor.foreground": "#0f172a",
+    "editorLineNumber.foreground": "#8fa1b5",
+    "editorLineNumber.activeForeground": "#0f172a",
+    "editor.lineHighlightBackground": "#f3f6f9",
+    "editor.selectionBackground": "#0ea5e933",
+    "editorCursor.foreground": "#00704c",
+    "editorIndentGuide.background1": "#dbe3ec",
+    "editorWidget.background": "#ffffff",
+    "editorWidget.border": "#dbe3ec",
+    "editorSuggestWidget.selectedBackground": "#e8eef4",
+  },
+};
+const THEMES: Readonly<Record<ResolvedThemeMode, { name: string; data: MonacoTheme }>> = {
+  light: { name: "school-light", data: LIGHT_THEME },
+  dark: { name: "school-dark", data: DARK_THEME },
+};
 
 // The font itself is imported in monaco-kit.ts; the name lives here so this module does not load Monaco.
 export const EDITOR_FONT = '"JetBrains Mono Variable", ui-monospace, Consolas, "Cascadia Mono", monospace';
@@ -139,8 +172,8 @@ export function createPythonEditor(options: PythonEditorOptions): PythonEditor {
     startLangClient = startJedi,
   } = options;
   const rulesLoaded = options.rules ?? loadPythonRules();
-  // The language of the hints; they are registered again when it changes.
-  const settings = { locale: options.locale };
+  // The language of the hints (they are registered again when it changes) and the theme.
+  const settings = { locale: options.locale, theme: options.theme ?? "light" };
   let container: HTMLElement | null = null;
   let monaco: Monaco | null = null;
   let editor: MonacoEditor | null = null;
@@ -363,10 +396,12 @@ export function createPythonEditor(options: PythonEditorOptions): PythonEditor {
       // Jedi loads in its own worker in the background; until then the hints are the static ones
       jedi = startLangClient();
       addModel(ENTRY_FILE, STARTER_CODE);
-      monaco.editor.defineTheme(THEME_NAME, THEME);
+      for (const { name, data } of Object.values(THEMES)) {
+        monaco.editor.defineTheme(name, data);
+      }
       editor = monaco.editor.create(container, {
         model: models.get(ENTRY_FILE) ?? null,
-        theme: THEME_NAME,
+        theme: THEMES[settings.theme].name,
         fontFamily: EDITOR_FONT,
         fontSize: 15,
         lineHeight: 22,
@@ -445,6 +480,11 @@ export function createPythonEditor(options: PythonEditorOptions): PythonEditor {
       mistakes?.dispose();
       hints = registerHints(monaco, hintOptions(jedi));
       mistakes = watchMistakes(monaco, editor, { jedi, locale: next });
+    },
+
+    setTheme(next) {
+      settings.theme = next;
+      monaco?.editor.setTheme(THEMES[next].name);
     },
 
     subscribe(listener) {

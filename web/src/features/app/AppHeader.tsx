@@ -1,11 +1,11 @@
-// Main header of every page: school brand mark, editor navigation for signed-in students,
+// Main header of every page: school brand mark (leads to the modes), the teacher panel,
 // quick theme toggle, language selector, and account menu.
 import { Button } from "@astryxdesign/core/Button";
 import { HStack } from "@astryxdesign/core/HStack";
 import { Icon } from "@astryxdesign/core/Icon";
 import { IconButton } from "@astryxdesign/core/IconButton";
 import { TopNav, TopNavHeading, TopNavItem } from "@astryxdesign/core/TopNav";
-import { CommandLineIcon, CubeIcon, MoonIcon, PuzzlePieceIcon, SunIcon } from "@heroicons/react/24/outline";
+import { CubeIcon, MoonIcon, SunIcon } from "@heroicons/react/24/outline";
 import type { JSX, ReactNode } from "react";
 import { useLocation } from "react-router";
 
@@ -36,23 +36,14 @@ export function AppHeader(): JSX.Element {
   let navItems: ReactNode = null;
   let account: ReactNode = null;
   if (state.status === "signedIn") {
+    // Every user sees it until the server knows who is a teacher (features/teacher/TeacherPage.tsx)
     navItems = (
-      <>
-        <TopNavItem
-          label="McConstructor"
-          href="/blocks"
-          as={AppLink}
-          icon={<Icon icon={PuzzlePieceIcon} size="sm" />}
-          isSelected={pathname.startsWith("/blocks")}
-        />
-        <TopNavItem
-          label="Python IDE"
-          href="/ide"
-          as={AppLink}
-          icon={<Icon icon={CommandLineIcon} size="sm" />}
-          isSelected={pathname.startsWith("/ide")}
-        />
-      </>
+      <TopNavItem
+        label={text.teacherPanel}
+        href="/teacher"
+        as={AppLink}
+        isSelected={pathname.startsWith("/teacher")}
+      />
     );
     account = (
       <HStack gap={2} align="center">

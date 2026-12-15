@@ -9,14 +9,14 @@ describe("HomePage", () => {
     renderRoutes([{ path: "/", element: <HomePage /> }]);
     expect(screen.getByText("Где будем программировать?")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /McConstructor/ })).toHaveAttribute("href", "/blocks");
-    expect(screen.getByRole("link", { name: /Python IDE/ })).toHaveAttribute("href", "/ide");
+    expect(screen.getByRole("link", { name: /Python MC/ })).toHaveAttribute("href", "/ide");
     expect(document.title).toBe("Atlantic School");
   });
 
   it("in Portuguese with the saved language", () => {
     renderRoutes([{ path: "/", element: <HomePage /> }], { locale: "pt-br" });
     expect(screen.getByText("Onde vamos programar?")).toBeInTheDocument();
-    expect(screen.getByText("Monte o programa com blocos, como no Scratch")).toBeInTheDocument();
+    expect(screen.getByText("Aprendemos a pensar em algoritmos com blocos")).toBeInTheDocument();
   });
 
   it("picking Português switches the page at once and keeps it", async () => {
@@ -38,24 +38,24 @@ describe("HomePage", () => {
     expect(await screen.findByText("blocks")).toBeTruthy();
   });
 
-  it("the Python IDE card opens the IDE page of this app", async () => {
+  it("the Python MC card opens the IDE page of this app", async () => {
     renderRoutes([
       { path: "/", element: <HomePage /> },
       { path: "/ide", element: <p>python</p> },
     ]);
-    fireEvent.click(screen.getByRole("link", { name: /Python IDE/ }));
+    fireEvent.click(screen.getByRole("link", { name: /Python MC/ }));
     expect(await screen.findByText("python")).toBeTruthy();
   });
 
-  it.fails("the cards say what each mode teaches, and the Python mode is called Python MC", () => {
+  it("the cards say what each mode teaches, and the Python mode is called Python MC", () => {
     renderRoutes([{ path: "/", element: <HomePage /> }]);
     expect(screen.getByRole("link", { name: /Python MC/ })).toHaveAttribute("href", "/ide");
-    expect(screen.getByText("Учимся алгоритмическому мышлению: собираем код из блоков")).toBeInTheDocument();
+    expect(screen.getByText("Учимся алгоритмическому мышлению с помощью блоков")).toBeInTheDocument();
     expect(screen.getByText("Пишем настоящий код на Python в мире Minecraft")).toBeInTheDocument();
     expect(screen.queryByText(/Python IDE/)).toBeNull();
   });
 
-  it.fails("lines of code in several languages lie behind the page, hidden from screen readers", () => {
+  it("lines of code in several languages lie behind the page, hidden from screen readers", () => {
     renderRoutes([{ path: "/", element: <HomePage /> }]);
     const backdrop = screen.getByTestId("code-backdrop");
     expect(backdrop).toHaveAttribute("aria-hidden", "true");

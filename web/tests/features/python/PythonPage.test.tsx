@@ -127,7 +127,7 @@ describe("PythonPage", { timeout: 20_000 }, () => {
     expect(screen.getByRole("log")).toBeTruthy();
   });
 
-  it.fails("the editor is light in the light theme and turns dark with the page", async () => {
+  it("the editor is light in the light theme and turns dark with the page", async () => {
     const { monaco } = setup();
     await pageLoaded();
     await waitFor(() => expect(monaco.themes.get("current")).toBe("school-light"));

@@ -76,7 +76,7 @@ web/                    React-фронт: src/api (openapi.json, schema.ts — �
                         src/shared — i18n.tsx (LocaleProvider, useText: язык без перезагрузки), app-link.tsx (ссылки Astryx через роутер), theme-mode.tsx (светлая, тёмная или системная тема, хранится в localStorage);
                         src/components — RunButtons (зелёный Старт, красный Стоп: варианты run и stop темы school), Console, ProjectPanel, ProjectsDialog, AccountMenu, LocaleSwitcher, ResetPlotButton;
                         src/features — app (AppLayout: главная шапка AppHeader над каждой страницей — школа и личный кабинет),
-                        auth (SessionProvider, RequireSession, LoginPage), home, ide (Ide: состояние — хук useIdeSession;
+                        auth (SessionProvider, RequireSession, LoginPage), home (CodeBackdrop — фон из строк кода), teacher (заглушка панели учителя), ide (Ide: состояние — хук useIdeSession;
                         IdeHeader светлее главной — слева Старт, Стоп, «Очистить плот», справа проект; канвас — children; карточка задания
                         урока справа — aside; пока Python и редактор не готовы, IDE inert под IdeLoading — тёмная полупрозрачная
                         карточка (вариант loading темы school) со спиннером, а при ошибке — «Перезагрузить»; run-session.ts — запуск без React),

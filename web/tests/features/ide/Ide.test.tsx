@@ -90,7 +90,7 @@ describe("Ide", () => {
     });
   });
 
-  it.fails("the toolbar has no Python status: Start itself shows that the program can run", async () => {
+  it("the toolbar has no Python status: Start itself shows that the program can run", async () => {
     const { runner } = setup();
     await screen.findByRole("button", { name: "Старт" });
     act(() => runner.ready());

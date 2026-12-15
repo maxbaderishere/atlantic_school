@@ -44,7 +44,7 @@ describe("AppHeader", () => {
     expect(screen.queryByRole("button", { name: /Steve/ })).toBeNull();
   });
 
-  it.fails("signed in: the teacher panel takes the place of the links to the modes", async () => {
+  it("signed in: the teacher panel takes the place of the links to the modes", async () => {
     renderRoutes(PAGES, { path: "/other", session: testSession() });
     fireEvent.click(await screen.findByRole("link", { name: "Панель учителя" }));
     expect(await screen.findByText("Teacher page")).toBeTruthy();

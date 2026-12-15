@@ -54,13 +54,13 @@ it("load opens main.py with the starter program in the school's theme", async ()
     open: "main.py",
     maxFiles: FALLBACK_RULES.max_files,
   });
-  expect(monaco.themes.has("school")).toBe(true);
+  expect([...monaco.themes.keys()]).toEqual(expect.arrayContaining(["school-light", "school-dark"]));
   const options = monaco.editors[0]?.options;
   expect(options?.minimap).toEqual({ enabled: false });
   expect(options?.automaticLayout).toBe(true);
   expect(options?.tabSize).toBe(4);
   expect(options?.wordBasedSuggestions).toBe("off");
-  expect(options?.theme).toBe("school");
+  expect(options?.theme).toBe("school-light");
   expect(options?.fontFamily).toBe(EDITOR_FONT);
 });
 

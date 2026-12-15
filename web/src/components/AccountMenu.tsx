@@ -29,7 +29,7 @@ const MENU_MAX_HEIGHT = 480;
 export function AccountMenu({ user, onSignOut }: { user: UserInfo; onSignOut: () => void }): JSX.Element {
   const context = useLocale();
   const { locale, text } = context;
-  const { mode, setMode } = useThemeMode();
+  const { resolvedMode, setMode } = useThemeMode();
 
   return (
     <DropdownMenu
@@ -59,10 +59,14 @@ export function AccountMenu({ user, onSignOut }: { user: UserInfo; onSignOut: ()
         ))}
       </DropdownMenuRadioGroup>
       <DropdownMenuDivider />
-      <DropdownMenuRadioGroup label={text.themeMode} value={mode} onChange={(v) => setMode(v as ThemeMode)}>
+      {/* Until the student picks one, the theme follows the system: the one on the screen is marked. */}
+      <DropdownMenuRadioGroup
+        label={text.themeMode}
+        value={resolvedMode}
+        onChange={(v) => setMode(v as ThemeMode)}
+      >
         <DropdownMenuRadioItem value="light" label={text.themeLight} />
         <DropdownMenuRadioItem value="dark" label={text.themeDark} />
-        <DropdownMenuRadioItem value="system" label={text.themeSystem} />
       </DropdownMenuRadioGroup>
       <DropdownMenuDivider />
       <DropdownMenuItem
