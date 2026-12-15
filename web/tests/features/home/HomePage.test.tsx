@@ -46,4 +46,21 @@ describe("HomePage", () => {
     fireEvent.click(screen.getByRole("link", { name: /Python IDE/ }));
     expect(await screen.findByText("python")).toBeTruthy();
   });
+
+  it.fails("the cards say what each mode teaches, and the Python mode is called Python MC", () => {
+    renderRoutes([{ path: "/", element: <HomePage /> }]);
+    expect(screen.getByRole("link", { name: /Python MC/ })).toHaveAttribute("href", "/ide");
+    expect(screen.getByText("Учимся алгоритмическому мышлению: собираем код из блоков")).toBeInTheDocument();
+    expect(screen.getByText("Пишем настоящий код на Python в мире Minecraft")).toBeInTheDocument();
+    expect(screen.queryByText(/Python IDE/)).toBeNull();
+  });
+
+  it.fails("lines of code in several languages lie behind the page, hidden from screen readers", () => {
+    renderRoutes([{ path: "/", element: <HomePage /> }]);
+    const backdrop = screen.getByTestId("code-backdrop");
+    expect(backdrop).toHaveAttribute("aria-hidden", "true");
+    expect(backdrop).toHaveTextContent("#include <iostream>");
+    expect(backdrop).toHaveTextContent("console.log(");
+    expect(backdrop).toHaveTextContent("def ");
+  });
 });

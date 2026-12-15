@@ -8,6 +8,7 @@ const PAGES = [
   { path: "/", element: <p>Home page</p> },
   { path: "/login", element: <p>Login page</p> },
   { path: "/other", element: <p>Other page</p> },
+  { path: "/teacher", element: <p>Teacher page</p> },
 ];
 
 describe("AppHeader", () => {
@@ -41,5 +42,13 @@ describe("AppHeader", () => {
     expect(screen.getByRole("link", { name: "Atlantic School" })).toBeTruthy();
     expect(screen.queryByRole("combobox", { name: /Язык/ })).toBeNull();
     expect(screen.queryByRole("button", { name: /Steve/ })).toBeNull();
+  });
+
+  it.fails("signed in: the teacher panel takes the place of the links to the modes", async () => {
+    renderRoutes(PAGES, { path: "/other", session: testSession() });
+    fireEvent.click(await screen.findByRole("link", { name: "Панель учителя" }));
+    expect(await screen.findByText("Teacher page")).toBeTruthy();
+    expect(screen.queryByRole("link", { name: "McConstructor" })).toBeNull();
+    expect(screen.queryByRole("link", { name: /Python/ })).toBeNull();
   });
 });

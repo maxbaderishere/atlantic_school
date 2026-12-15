@@ -15,6 +15,7 @@ import { AppLayout } from "../src/features/app/AppLayout.tsx";
 import { SessionProvider } from "../src/features/auth/session.tsx";
 import { AppLinks } from "../src/shared/app-link.tsx";
 import { LocaleProvider } from "../src/shared/i18n.tsx";
+import { ThemeModeProvider } from "../src/shared/theme-mode.tsx";
 
 export function testSession(): Session {
   return { accessToken: "token-1", user: { id: "user-1", username: "maks", mc_nick: "Steve" } };
@@ -61,11 +62,15 @@ export function renderRoutes(
   );
   const { unmount } = render(
     <StrictMode>
-      <Theme theme={themes[defaultThemeSlug]}>
-        <LocaleProvider initial={locale}>
-          <RouterProvider router={router} />
-        </LocaleProvider>
-      </Theme>
+      <ThemeModeProvider>
+        {(mode) => (
+          <Theme theme={themes[defaultThemeSlug]} mode={mode}>
+            <LocaleProvider initial={locale}>
+              <RouterProvider router={router} />
+            </LocaleProvider>
+          </Theme>
+        )}
+      </ThemeModeProvider>
     </StrictMode>,
   );
   return { router, refresh, signOut, unmount };

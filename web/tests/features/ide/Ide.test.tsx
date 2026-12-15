@@ -90,6 +90,16 @@ describe("Ide", () => {
     });
   });
 
+  it.fails("the toolbar has no Python status: Start itself shows that the program can run", async () => {
+    const { runner } = setup();
+    await screen.findByRole("button", { name: "Старт" });
+    act(() => runner.ready());
+    await waitFor(() =>
+      expect(screen.getByRole("button", { name: "Старт" })).not.toHaveAttribute("aria-disabled"),
+    );
+    expect(screen.queryByText("Готов")).toBeNull();
+  });
+
   it("Start runs the program, Stop waits for its end", async () => {
     const { runner } = setup();
     await screen.findByRole("button", { name: "Старт" });

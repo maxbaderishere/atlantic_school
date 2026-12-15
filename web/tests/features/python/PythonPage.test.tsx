@@ -127,6 +127,15 @@ describe("PythonPage", { timeout: 20_000 }, () => {
     expect(screen.getByRole("log")).toBeTruthy();
   });
 
+  it.fails("the editor is light in the light theme and turns dark with the page", async () => {
+    const { monaco } = setup();
+    await pageLoaded();
+    await waitFor(() => expect(monaco.themes.get("current")).toBe("school-light"));
+    fireEvent.click(screen.getByRole("button", { name: /Steve/ }));
+    fireEvent.click(await screen.findByRole("menuitemradio", { name: "Тёмная тема" }));
+    await waitFor(() => expect(monaco.themes.get("current")).toBe("school-dark"));
+  });
+
   it("Start runs the open file with every file of the project", async () => {
     const files = { "main.py": "import house", "house.py": "x = 1" };
     const { runner } = setup({ projects: [{ id: 1, name: "Дом", files }], remembered: 1 });
