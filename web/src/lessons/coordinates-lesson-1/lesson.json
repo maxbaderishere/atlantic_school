@@ -12,12 +12,14 @@
     "steps": [
         { "id": "intro", "kind": "theory", "title": { "ru": "Координаты", "pt-br": "Coordenadas"}},
         { "id": "axes", "kind": "theory", "title": { "ru": "XYZ", "pt-br": "XYZ"}},
-        { "id": "find-coords", "kind": "theory", "title": { "ru": "Попробуй сказать координаты на блока на этих картинках", "pt-br": "Tente indicar as coordenadas do bloco nestas imagens"}},
+        { "id": "negative-numbers", "kind": "theory", "title": { "ru": "Отрицательные числа", "pt-br": "Numeros negavitos"}},
         { 
             "id": "find-coords-and-place",
             "kind": "task",
             "title": { "ru": "Куда нам надо поставить блок?", "pt-br": "Onde devemos colocar o bloco?" },
             "check": { "type": "run-ok" }
-        }
+        },
+        { "id": "check-awnser", "kind": "theory", "title": { "ru": "Проверь свою программу", "pt-br": "Verifique sua programa"}},
+        { "id": "outro", "kind": "theory", "title": { "ru": "Поздравляю!", "pt-br": "Parabens!"}}
     ]
 }

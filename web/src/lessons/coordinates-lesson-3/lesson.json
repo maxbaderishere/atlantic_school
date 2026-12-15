@@ -1,0 +1,49 @@
+{
+  "format": "lesson",
+  "version": 1,
+  "id": "coordinates-lesson-3",
+  "order": 4,
+  "language": "blocks",
+  "title": {
+    "ru": "Строим домик",
+    "pt-br": "Construir uma casinha"
+  },
+  "summary": {
+    "ru": "Применяем знания координат что бы построить домик",
+    "pt-br": "Usamos nosso conhecimento de coordenadas para construir uma casinha"
+  },
+  "steps": [
+    {
+      "id": "intro",
+      "kind": "theory",
+      "title": {
+        "ru": "Повторение",
+        "pt-br": "Repetição"
+      }
+    },
+    {
+      "id": "build-a-house-1",
+      "kind": "theory",
+      "title": {
+        "ru": "Придумываем как будет выглядеть наш дом",
+        "pt-br": "Estamos definindo como será a nossa casa"
+      }
+    },
+    {
+      "id": "build-a-house-2",
+      "kind": "theory",
+      "title": {
+        "ru": "Строим пол",
+        "pt-br": "Construindo um chao"
+      }
+    },
+    {
+      "id": "build-a-house-3",
+      "kind": "theory",
+      "title": {
+        "ru": "Строим стены",
+        "pt-br": "Construindo uns paredes"
+      }
+    }
+  ]
+}

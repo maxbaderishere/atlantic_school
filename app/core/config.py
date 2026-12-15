@@ -104,7 +104,7 @@ class AuthSettings(BaseSettings):
     refresh_token_days: PositiveInt = 30
     refresh_reuse_grace_seconds: PositiveInt = 30
     cookie_secure: bool = False
-    registration_invite_required: bool = True
+    registration_invite_required: bool = False
     login_max_failures: PositiveInt = 10
     login_lock_seconds: PositiveInt = 900
 
@@ -134,7 +134,6 @@ class Limits(BaseSettings):
     """
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore", env_ignore_empty=True)
-
     max_message_length: PositiveInt = 256
     max_entity_name_length: PositiveInt = 50
     max_item_count: PositiveInt = 64

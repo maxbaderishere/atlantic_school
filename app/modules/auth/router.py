@@ -15,8 +15,17 @@ from app.core.config import AuthSettings
 from app.core.dependencies import DbDep
 from app.core.exceptions import AuthenticationError
 from app.core.schemas import CommandResult
-from app.modules.auth.dependencies import AuthServiceDep, AuthSettingsDep, CurrentUserDep
-from app.modules.auth.schemas import RegisterRequest, RegistrationInfo, TokenResponse, UserInfo
+from app.modules.auth.dependencies import (
+    AuthServiceDep,
+    AuthSettingsDep,
+    CurrentUserDep,
+)
+from app.modules.auth.schemas import (
+    RegisterRequest,
+    RegistrationInfo,
+    TokenResponse,
+    UserInfo,
+)
 from app.modules.auth.service import TokenPair
 from app.modules.users.dependencies import WhitelistSyncDep
 from app.modules.users.repository import UserRepository
