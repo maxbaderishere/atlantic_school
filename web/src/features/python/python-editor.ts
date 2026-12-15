@@ -107,23 +107,23 @@ const THEME: Parameters<Monaco["editor"]["defineTheme"]>[1] = {
   base: "vs-dark",
   inherit: true,
   rules: [
-    { token: "keyword", foreground: "8ab0ff" }, // lapis
-    { token: "string", foreground: "7cc26a" }, // grass
-    { token: "number", foreground: "f5c75a" }, // gold
-    { token: "comment", foreground: "6b7785", fontStyle: "italic" },
+    { token: "keyword", foreground: "af98ff" }, // amethyst
+    { token: "string", foreground: "62c196" }, // emerald
+    { token: "number", foreground: "f1a849" }, // gold
+    { token: "comment", foreground: "7d8da3", fontStyle: "italic" },
   ],
   colors: {
-    "editor.background": "#222933",
-    "editor.foreground": "#e8edf2",
-    "editorLineNumber.foreground": "#6b7785",
-    "editorLineNumber.activeForeground": "#e8edf2",
-    "editor.lineHighlightBackground": "#2c3440",
-    "editor.selectionBackground": "#3567c866",
-    "editorCursor.foreground": "#f5c75a",
-    "editorIndentGuide.background1": "#2c3440",
-    "editorWidget.background": "#1b2129",
-    "editorWidget.border": "#3b4552",
-    "editorSuggestWidget.selectedBackground": "#3b4552",
+    "editor.background": "#0d141f",
+    "editor.foreground": "#e2e8f0",
+    "editorLineNumber.foreground": "#5b6e87",
+    "editorLineNumber.activeForeground": "#f1f5f9",
+    "editor.lineHighlightBackground": "#16202d",
+    "editor.selectionBackground": "#0ea5e944",
+    "editorCursor.foreground": "#10b981",
+    "editorIndentGuide.background1": "#1e293b",
+    "editorWidget.background": "#131b26",
+    "editorWidget.border": "#243245",
+    "editorSuggestWidget.selectedBackground": "#1b2636",
   },
 };
 

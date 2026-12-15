@@ -1,4 +1,4 @@
-// The Python IDE under React: the IDE around the file tabs and Monaco. Was static/ide.html and main.js.
+// The Python IDE under React: Documentation drawer on the start edge, FileTabs + Monaco editor canvas.
 import { Layout, LayoutContent, LayoutPanel, Stack, StackItem } from "@astryxdesign/core/Layout";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { JSX } from "react";
@@ -26,30 +26,23 @@ export interface PythonPageProps {
 
 /** localStorage key: "1" while the Documentation panel is open. */
 const DOCS_OPEN_KEY = "mcide.docsOpen";
-/**
- * The width of the Documentation panel: 360 as planned (the old page had 380), but at most 40% of a
- * narrow window, so the editor keeps the rest, as static/css/ide.css did with min(380px, 40vw).
- * A CSS value on purpose: LayoutPanel takes one, and no token sizes a side panel.
- */
-const DOCS_WIDTH = "min(360px, 40vw)";
+const DOCS_WIDTH = "min(380px, 40vw)";
 
 function readDocsOpen(): boolean {
   try {
     return localStorage.getItem(DOCS_OPEN_KEY) === "1";
   } catch {
-    // no storage: closed
     return false;
   }
 }
 
 export function PythonPage({ runner, createApi, editorOptions }: PythonPageProps): JSX.Element {
   const { locale, text } = useLocale();
-  // One editor per mounting.
   const [editor] = useState(() => createPythonEditor({ locale, ...editorOptions }));
   const [isDocsOpen, setIsDocsOpen] = useState(readDocsOpen);
   const manifest = useRef<Promise<McApi> | null>(null);
   const loadManifest = editorOptions?.loadMcApi ?? loadMcApi;
-  // One load of the manifest for the page; a failed one is tried again at the next opening.
+
   const loadDocs = useCallback((): Promise<McApi> => {
     manifest.current ??= loadManifest().catch((error: unknown) => {
       manifest.current = null;
@@ -57,24 +50,29 @@ export function PythonPage({ runner, createApi, editorOptions }: PythonPageProps
     });
     return manifest.current;
   }, [loadManifest]);
+
   const toggleDocs = (): void => {
     const next = !isDocsOpen;
     setIsDocsOpen(next);
     try {
       localStorage.setItem(DOCS_OPEN_KEY, next ? "1" : "0");
     } catch {
-      // private mode: the panel just does not remember
+      // private mode
     }
   };
+
   useEffect(() => {
     editor.setLocale(locale);
   }, [editor, locale]);
+
   return (
     <Ide page={editor} titleKey="titleIde" hasConsole runner={runner} createApi={createApi}>
       <Layout
+        height="fill"
+        padding={0}
         start={
           isDocsOpen ? (
-            <LayoutPanel width={DOCS_WIDTH} label={text.docsTitle} hasDivider>
+            <LayoutPanel width={DOCS_WIDTH} padding={0} label={text.docsTitle} hasDivider>
               <DocsPanel load={loadDocs} onClose={toggleDocs} />
             </LayoutPanel>
           ) : undefined
@@ -84,7 +82,6 @@ export function PythonPage({ runner, createApi, editorOptions }: PythonPageProps
           <Stack direction="vertical" height="100%">
             <FileTabs editor={editor} isDocsOpen={isDocsOpen} onToggleDocs={toggleDocs} />
             <StackItem size="fill">
-              {/* Monaco needs a DOM element to fill; Astryx has no such component. */}
               <main ref={(element) => editor.setContainer(element)} style={{ height: "100%" }} />
             </StackItem>
           </Stack>

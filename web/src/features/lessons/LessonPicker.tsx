@@ -1,10 +1,14 @@
-// The Lesson button of the IDE header and its dialog: free mode or one of the lessons.
+// Lesson selector dialog in the IDE header: free mode or structured lessons with progress.
+import { AcademicCapIcon, CheckCircleIcon, SparklesIcon } from "@heroicons/react/24/outline";
 import { Button } from "@astryxdesign/core/Button";
 import { Dialog, DialogHeader } from "@astryxdesign/core/Dialog";
+import { Divider } from "@astryxdesign/core/Divider";
 import { HStack } from "@astryxdesign/core/HStack";
+import { Icon } from "@astryxdesign/core/Icon";
 import { List, ListItem } from "@astryxdesign/core/List";
 import { ProgressBar } from "@astryxdesign/core/ProgressBar";
 import { Text } from "@astryxdesign/core/Text";
+import { Token } from "@astryxdesign/core/Token";
 import { VStack } from "@astryxdesign/core/VStack";
 import { useState } from "react";
 import type { JSX } from "react";
@@ -25,6 +29,9 @@ export interface LessonPickerProps {
   progressOf: (lessonId: string) => LessonProgress;
 }
 
+/** Wide enough for the lesson titles next to their progress. */
+const DIALOG_WIDTH = 560;
+
 export function LessonPicker({
   lessons,
   openLessonId,
@@ -35,44 +42,71 @@ export function LessonPicker({
   const [open, setOpen] = useState(false);
 
   const choose = (id: string | null): void => {
-    // Unsaved work is guarded by the router blocker of the project panel: one question.
     onChoose(id);
     setOpen(false);
   };
 
   return (
     <>
-      <Button label={text.lessonButton} onClick={() => setOpen(true)} />
-      <Dialog isOpen={open} onOpenChange={setOpen}>
+      <Button
+        label={text.lessonButton}
+        variant={openLessonId ? "primary" : "secondary"}
+        size="sm"
+        icon={<Icon icon={AcademicCapIcon} size="xsm" />}
+        onClick={() => setOpen(true)}
+      />
+      <Dialog isOpen={open} onOpenChange={setOpen} width={DIALOG_WIDTH}>
         <DialogHeader title={text.lessonsTitle} onOpenChange={setOpen} />
         <VStack gap={3} padding={4}>
-          {lessons.length === 0 ? <Text>{text.noLessons}</Text> : null}
+          {lessons.length === 0 ? <Text color="secondary">{text.noLessons}</Text> : null}
           <List>
-            <ListItem label={text.freeMode} isSelected={openLessonId === null} onClick={() => choose(null)} />
-            {(open ? lessons : []).map((lesson) => {
-              const { done, total, isComplete } = lessonProgress(lesson, progressOf(lesson.id));
-              return (
-                <ListItem
-                  key={lesson.id}
-                  label={lesson.title[locale]}
-                  description={lesson.summary[locale]}
-                  isSelected={lesson.id === openLessonId}
-                  endContent={
-                    <HStack gap={2} align="center">
-                      <ProgressBar
-                        label={fillIn(text.lessonProgress, { title: lesson.title[locale] })}
-                        isLabelHidden
-                        value={done}
-                        max={total}
-                      />
-                      {isComplete ? <Text type="supporting">{text.lessonDone}</Text> : null}
-                    </HStack>
-                  }
-                  onClick={() => choose(lesson.id)}
-                />
-              );
-            })}
+            <ListItem
+              label={text.freeMode}
+              startContent={<Icon icon={SparklesIcon} size="sm" color="accent" />}
+              isSelected={openLessonId === null}
+              onClick={() => choose(null)}
+            />
           </List>
+          {open && lessons.length > 0 ? <Divider variant="subtle" /> : null}
+          {open && lessons.length > 0 ? (
+            <List>
+              {lessons.map((lesson) => {
+                const { done, total, isComplete } = lessonProgress(lesson, progressOf(lesson.id));
+                return (
+                  <ListItem
+                    key={lesson.id}
+                    label={lesson.title[locale]}
+                    description={
+                      <Text type="supporting" color="secondary">
+                        {lesson.summary[locale]}
+                      </Text>
+                    }
+                    startContent={
+                      <Icon
+                        icon={isComplete ? CheckCircleIcon : AcademicCapIcon}
+                        size="sm"
+                        color={isComplete ? "success" : "secondary"}
+                      />
+                    }
+                    isSelected={lesson.id === openLessonId}
+                    endContent={
+                      <HStack gap={2} align="center">
+                        <ProgressBar
+                          label={fillIn(text.lessonProgress, { title: lesson.title[locale] })}
+                          isLabelHidden
+                          variant={isComplete ? "success" : "accent"}
+                          value={done}
+                          max={total}
+                        />
+                        {isComplete ? <Token label={text.lessonDone} size="sm" color="green" /> : null}
+                      </HStack>
+                    }
+                    onClick={() => choose(lesson.id)}
+                  />
+                );
+              })}
+            </List>
+          ) : null}
         </VStack>
       </Dialog>
     </>

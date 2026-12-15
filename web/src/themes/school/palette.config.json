@@ -1,0 +1,12 @@
+{
+  "recipe": "astryx-oklch-v2",
+  "vibrancy": 65,
+  "families": [
+    { "id": "emerald", "seed": "#10b981" },
+    { "id": "diamond", "seed": "#0ea5e9" },
+    { "id": "amethyst", "seed": "#8b5cf6" },
+    { "id": "slate", "seed": "#64748b" },
+    { "id": "gold", "seed": "#f59e0b" },
+    { "id": "redstone", "seed": "#ef4444" }
+  ]
+}

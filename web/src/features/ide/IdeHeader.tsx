@@ -1,8 +1,9 @@
-// The header of the IDE, a shade lighter than the main header (the `section` surface): on the left
-// green Start, red Stop and "Clear plot"; on the right the
-// project with My projects. It only shows what Ide gives it; the run and the project sessions live
-// in Ide.
+// IDE command bar: Run/Stop controls, plot reset, live Python runtime status indicator,
+// lesson trigger, and active project menu.
+import { Divider } from "@astryxdesign/core/Divider";
 import { HStack } from "@astryxdesign/core/HStack";
+import { StatusDot } from "@astryxdesign/core/StatusDot";
+import { Text } from "@astryxdesign/core/Text";
 import { Toolbar } from "@astryxdesign/core/Toolbar";
 import type { JSX, ReactNode } from "react";
 
@@ -36,14 +37,33 @@ export function IdeHeader({
   lessonControl,
 }: IdeHeaderProps): JSX.Element {
   const text = useText();
+
+  const statusVariant =
+    run.python.state === "error"
+      ? "error"
+      : run.python.state === "loading"
+        ? "warning"
+        : run.running
+          ? "accent"
+          : "success";
+  const statusText =
+    run.python.state === "error"
+      ? text.pythonStatusError
+      : run.python.state === "loading"
+        ? text.pythonStatusLoading
+        : run.running
+          ? text.pythonStatusRunning
+          : text.pythonStatusReady;
+
   return (
     <Toolbar
       label={text.ideToolbar}
       variant="section"
       dividers={["bottom"]}
-      gap={2}
+      size="sm"
+      gap={3}
       startContent={
-        <>
+        <HStack gap={2} align="center">
           <RunButtons
             canRun={run.canRun}
             preparing={run.python.state === "loading"}
@@ -52,10 +72,21 @@ export function IdeHeader({
             onStop={onStop}
           />
           <ResetPlotButton onReset={onResetPlot} />
-        </>
+          <Divider orientation="vertical" />
+          <HStack gap={1.5} align="center">
+            <StatusDot
+              variant={statusVariant}
+              isPulsing={run.running || run.python.state === "loading"}
+              label={statusText}
+            />
+            <Text type="supporting" color="secondary">
+              {statusText}
+            </Text>
+          </HStack>
+        </HStack>
       }
       endContent={
-        <HStack gap={2}>
+        <HStack gap={2} align="center">
           {lessonControl}
           <ProjectPanel session={projects} state={projectState} />
         </HStack>

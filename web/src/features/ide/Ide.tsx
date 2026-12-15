@@ -198,6 +198,7 @@ export function Ide({
               )}
               <LayoutPanel
                 {...(asidePanel.isCollapsed ? { width: COLLAPSED_PANEL_SIZE } : { resizable: asidePanel })}
+                padding={0}
                 role="complementary"
                 label={text.taskPanel}
               >

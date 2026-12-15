@@ -1,6 +1,4 @@
-// "Clear plot" (an eraser icon; the words are its tooltip and accessible name): puts the student's
-// plot in the Minecraft world back the way it was given out (POST /api/plot/reset) right away,
-// without asking. The answer comes once the plot is clear, in a few seconds.
+// "Clear plot" button: resets the student's Minecraft plot immediately with toast feedback.
 import { Button } from "@astryxdesign/core/Button";
 import { Icon } from "@astryxdesign/core/Icon";
 import { useToast } from "@astryxdesign/core/Toast";
@@ -51,7 +49,8 @@ export function ResetPlotButton({ onReset }: ResetPlotButtonProps): JSX.Element 
     <Button
       label={text.clearPlot}
       variant="secondary"
-      icon={<Icon icon={Eraser} />}
+      size="sm"
+      icon={<Icon icon={Eraser} size="xsm" />}
       isIconOnly
       tooltip={text.clearPlot}
       isLoading={isResetting}

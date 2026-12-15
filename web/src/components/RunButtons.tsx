@@ -1,7 +1,7 @@
-// Start and Stop side by side: Start is green, Stop is red (the `run` and `stop` button variants
-// of the school theme). Each stays in its place; only the one that can act now is enabled.
-import { PlayIcon, StopIcon } from "@heroicons/react/24/outline";
+// Start and Stop side by side with solid icons: Start is emerald, Stop is redstone.
+import { PlayIcon, StopIcon } from "@heroicons/react/24/solid";
 import { Button } from "@astryxdesign/core/Button";
+import { HStack } from "@astryxdesign/core/HStack";
 import { Icon } from "@astryxdesign/core/Icon";
 import type { JSX } from "react";
 
@@ -26,11 +26,12 @@ export function RunButtons({
 }: RunButtonsProps): JSX.Element {
   const text = useText();
   return (
-    <>
+    <HStack gap={1.5} align="center">
       <Button
         label={text.run}
         variant="run"
-        icon={<Icon icon={PlayIcon} />}
+        size="sm"
+        icon={<Icon icon={PlayIcon} size="xsm" />}
         isLoading={preparing}
         isDisabled={!canRun && !preparing}
         onClick={onRun}
@@ -38,10 +39,11 @@ export function RunButtons({
       <Button
         label={text.stop}
         variant="stop"
-        icon={<Icon icon={StopIcon} />}
+        size="sm"
+        icon={<Icon icon={StopIcon} size="xsm" />}
         isDisabled={stopDisabled}
         onClick={onStop}
       />
-    </>
+    </HStack>
   );
 }

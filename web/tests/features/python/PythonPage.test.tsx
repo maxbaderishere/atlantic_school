@@ -313,6 +313,16 @@ describe("PythonPage", { timeout: 20_000 }, () => {
     expect(localStorage.getItem("mcide.docsOpen")).toBe("0");
   });
 
+  it("a search in the Documentation opens the module it finds a function in", async () => {
+    setup({ storage: { "mcide.docsOpen": "1" } });
+    await pageLoaded();
+    await screen.findByText("mc.utils");
+    fireEvent.change(screen.getByPlaceholderText("Поиск модуля или функции…"), { target: { value: "wait" } });
+    await screen.findByText("wait");
+    expect(screen.getByRole("button", { name: /mc\.utils/ })).toHaveAttribute("aria-expanded", "true");
+    expect(screen.queryByText("mc.player")).toBeNull();
+  });
+
   it("the Documentation panel left open is open after a reload", async () => {
     setup({ storage: { "mcide.docsOpen": "1" } });
     await pageLoaded();

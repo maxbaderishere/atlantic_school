@@ -1,16 +1,14 @@
-// The school's theme: neutral with Inter, which has Cyrillic for the Russian interface
-// (Figtree of the neutral theme has Latin only). The font files come from
-// @fontsource-variable/inter, imported in main.tsx and served by our build (COEP: no CDN).
-//
-// Button variants of the IDE: `run` (Start) is green and `stop` (Stop) is red, solid, so a child
-// tells them apart at a glance. Neutral's own `destructive` is a muted red that reads as a hint.
-//
-// Card variant `loading`: the card over the IDE while Python loads (IdeLoading). Dark in both
-// colour modes and see-through: 65% transparent, so the editor shows faintly behind it.
+// Redesigned Atlantic School theme ("Emerald & Obsidian Studio"):
+// - Uses an OKLCH tonal palette generated in ./school.palette.ts (emerald, diamond, amethyst, gold, redstone).
+// - Keeps Inter Variable for UI copy (full Cyrillic + Portuguese Latin support) and JetBrains Mono Variable for code.
+// - Defines cohesive light & dark surfaces, vibrant semantic accents, and studio-styled Astryx components.
 import { defineTheme } from "@astryxdesign/core/theme";
 import { neutralTheme } from "@astryxdesign/theme-neutral";
 
+import { palette, white } from "./school.palette.ts";
+
 const FALLBACKS = '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif';
+const CODE_FALLBACKS = 'ui-monospace, "SF Mono", Monaco, Consolas, "Liberation Mono", monospace';
 
 export const schoolTheme = defineTheme({
   name: "school",
@@ -18,15 +16,130 @@ export const schoolTheme = defineTheme({
   typography: {
     body: { family: "Inter Variable", fallbacks: FALLBACKS },
     heading: { family: "Inter Variable", fallbacks: FALLBACKS },
+    code: { family: "JetBrains Mono Variable", fallbacks: CODE_FALLBACKS },
+  },
+  radius: {
+    base: 4,
+    multiplier: 1.25,
+  },
+  motion: {
+    tempo: 0.9,
+    character: "crisp",
+  },
+  tokens: {
+    // Crisp studio surfaces: cool alabaster in light mode, deep obsidian-slate in dark mode
+    "--color-background-body": ["#f3f6f9", "#0b1018"],
+    "--color-background-surface": [white, "#131b26"],
+    "--color-background-card": [white, "#16202d"],
+    "--color-background-popover": [white, "#192433"],
+    "--color-background-muted": ["#e8eef4", "#1b2636"],
+
+    // Text hierarchy
+    "--color-text-primary": ["#0f172a", "#f1f5f9"],
+    "--color-text-secondary": ["#475569", "#94a3b8"],
+    "--color-text-disabled": ["#94a3b8", "#475569"],
+
+    // Crisp structural borders
+    "--color-border": ["#dbe3ec", "#243245"],
+    "--color-border-emphasized": ["#c3d0de", "#364963"],
+    "--color-border-control": ["#8fa1b5", "#516581"],
+
+    // Emerald brand accent
+    "--color-accent": [palette.emerald.light["45"], palette.emerald.dark["60"]],
+    "--color-accent-muted": [palette.emerald.light["90"], palette.emerald.dark["20"]],
+    "--color-text-accent": [palette.emerald.light["35"], palette.emerald.dark["75"]],
+    "--color-icon-accent": [palette.emerald.light["40"], palette.emerald.dark["70"]],
+    "--color-on-accent": [white, "#031d12"],
+
+    // Semantic statuses (Emerald, Diamond, Gold, Redstone)
+    "--color-success": [palette.emerald.light["45"], palette.emerald.dark["55"]],
+    "--color-on-success": [white, "#031d12"],
+    "--color-success-muted": [palette.emerald.light["90"], palette.emerald.dark["20"]],
+    "--color-text-success": [palette.emerald.light["35"], palette.emerald.dark["75"]],
+
+    "--color-info": [palette.diamond.light["45"], palette.diamond.dark["65"]],
+    "--color-on-info": [white, "#021826"],
+    "--color-info-muted": [palette.diamond.light["90"], palette.diamond.dark["20"]],
+    "--color-text-info": [palette.diamond.light["35"], palette.diamond.dark["75"]],
+
+    "--color-warning": [palette.gold.light["60"], palette.gold.dark["65"]],
+    "--color-on-warning": ["#1f1300", "#1f1300"],
+    "--color-warning-muted": [palette.gold.light["90"], palette.gold.dark["20"]],
+    "--color-text-warning": [palette.gold.light["35"], palette.gold.dark["80"]],
+
+    "--color-error": [palette.redstone.light["45"], palette.redstone.dark["55"]],
+    "--color-on-error": [white, white],
+    "--color-error-muted": [palette.redstone.light["90"], palette.redstone.dark["20"]],
+    "--color-text-error": [palette.redstone.light["35"], palette.redstone.dark["75"]],
+
+    // Tinted palette surfaces for Cards & Badges
+    "--color-background-green": [palette.emerald.light["95"], palette.emerald.dark["15"]],
+    "--color-border-green": [palette.emerald.light["75"], palette.emerald.dark["35"]],
+    "--color-icon-green": [palette.emerald.light["40"], palette.emerald.dark["70"]],
+    "--color-text-green": [palette.emerald.light["30"], palette.emerald.dark["80"]],
+
+    "--color-background-blue": [palette.diamond.light["90"], palette.diamond.dark["15"]],
+    "--color-border-blue": [palette.diamond.light["75"], palette.diamond.dark["35"]],
+    "--color-icon-blue": [palette.diamond.light["40"], palette.diamond.dark["70"]],
+    "--color-text-blue": [palette.diamond.light["30"], palette.diamond.dark["80"]],
+
+    "--color-background-purple": [palette.amethyst.light["90"], palette.amethyst.dark["15"]],
+    "--color-border-purple": [palette.amethyst.light["75"], palette.amethyst.dark["35"]],
+    "--color-icon-purple": [palette.amethyst.light["40"], palette.amethyst.dark["75"]],
+    "--color-text-purple": [palette.amethyst.light["30"], palette.amethyst.dark["85"]],
+
+    "--color-background-cyan": [palette.diamond.light["90"], palette.diamond.dark["20"]],
+    "--color-border-cyan": [palette.diamond.light["70"], palette.diamond.dark["40"]],
+    "--color-icon-cyan": [palette.diamond.light["35"], palette.diamond.dark["75"]],
+    "--color-text-cyan": [palette.diamond.light["25"], palette.diamond.dark["85"]],
+
+    // CodeBlock syntax palette
+    "--color-syntax-background": ["#f8fafc", "#0d141f"],
+    "--color-syntax-keyword": [palette.amethyst.light["40"], palette.amethyst.dark["75"]],
+    "--color-syntax-function": [palette.diamond.light["40"], palette.diamond.dark["70"]],
+    "--color-syntax-string": [palette.emerald.light["40"], palette.emerald.dark["70"]],
+    "--color-syntax-number": [palette.gold.light["45"], palette.gold.dark["75"]],
+    "--color-syntax-type": [palette.amethyst.light["35"], palette.amethyst.dark["80"]],
+    "--color-syntax-comment": ["#64748b", "#7d8da3"],
   },
   components: {
+    "top-nav": {
+      base: {
+        backgroundColor: "var(--color-background-surface)",
+        borderBottom: "1px solid var(--color-border)",
+      },
+    },
+    toolbar: {
+      base: {
+        paddingInline: "var(--spacing-3)",
+      },
+    },
     card: {
+      base: {
+        borderRadius: "var(--radius-container)",
+      },
       "variant:loading": {
-        backgroundColor: "color-mix(in srgb, black 35%, transparent)",
-        borderColor: "transparent",
+        backgroundColor: "color-mix(in srgb, #080d14 82%, transparent)",
+        borderColor: "color-mix(in srgb, #ffffff 12%, transparent)",
+        backdropFilter: "blur(14px)",
+      },
+    },
+    "clickable-card": {
+      base: {
+        borderRadius: "var(--radius-container)",
+        transition:
+          "transform var(--duration-fast) var(--ease-standard), box-shadow var(--duration-fast) var(--ease-standard), border-color var(--duration-fast) var(--ease-standard)",
+        ":hover": {
+          transform: "translateY(-2px)",
+          boxShadow: "var(--shadow-med)",
+          borderColor: "var(--color-accent)",
+        },
       },
     },
     button: {
+      base: {
+        fontWeight: "600",
+      },
       "variant:run": {
         backgroundColor: "var(--color-success)",
         color: "var(--color-on-success)",
@@ -34,6 +147,12 @@ export const schoolTheme = defineTheme({
       "variant:stop": {
         backgroundColor: "var(--color-error)",
         color: "var(--color-on-error)",
+      },
+    },
+    dialog: {
+      base: {
+        borderRadius: "var(--radius-container)",
+        boxShadow: "var(--shadow-high)",
       },
     },
   },

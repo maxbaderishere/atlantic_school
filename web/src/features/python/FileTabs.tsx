@@ -1,8 +1,11 @@
-// The file tabs of the Python IDE. Was renderTabs, fileTab, commitName and nameField of static/js/editor.js.
+// IDE file tab bar: Documentation toggle button, file tabs, and inline create/rename/delete file actions.
 import { BookOpenIcon, PencilIcon, PlusIcon, TrashIcon } from "@heroicons/react/24/outline";
+import { Button } from "@astryxdesign/core/Button";
+import { Divider } from "@astryxdesign/core/Divider";
 import { HStack } from "@astryxdesign/core/Layout";
 import { Icon } from "@astryxdesign/core/Icon";
 import { IconButton } from "@astryxdesign/core/IconButton";
+import { Section } from "@astryxdesign/core/Section";
 import { Tab, TabList } from "@astryxdesign/core/TabList";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { useCallback, useState, useSyncExternalStore } from "react";
@@ -25,7 +28,6 @@ export interface FileTabsProps {
 
 export function FileTabs({ editor, isDocsOpen, onToggleDocs }: FileTabsProps): JSX.Element {
   const { text } = useLocale();
-  // Stable between renders, so React does not subscribe again on every redraw.
   const subscribe = useCallback((listener: () => void) => editor.subscribe(listener), [editor]);
   const getSnapshot = useCallback(() => editor.getSnapshot(), [editor]);
   const { files, open, maxFiles } = useSyncExternalStore(subscribe, getSnapshot);
@@ -59,7 +61,6 @@ export function FileTabs({ editor, isDocsOpen, onToggleDocs }: FileTabsProps): J
     }
   };
 
-  /** Uses the typed name; a bad one keeps the field open and says why. */
   const commit = (): void => {
     if (!naming) {
       return;
@@ -79,83 +80,94 @@ export function FileTabs({ editor, isDocsOpen, onToggleDocs }: FileTabsProps): J
   };
 
   return (
-    <HStack>
-      <IconButton
-        label={text.docs}
-        icon={<Icon icon={BookOpenIcon} />}
-        variant={isDocsOpen ? "secondary" : "ghost"}
-        size="sm"
-        aria-expanded={isDocsOpen}
-        onClick={onToggleDocs}
-      />
-      <TabList
-        role="tablist"
-        size="sm"
-        value={open}
-        onChange={(name) => {
-          editor.openFile(name);
-        }}
-      >
-        {files.map((name) => (
-          <Tab key={name} value={name} label={name} />
-        ))}
-      </TabList>
-      {naming ? (
-        <TextInput
-          label={naming.kind === "new" ? text.newFile : text.renameFile}
-          isLabelHidden
-          size="sm"
-          value={typed}
-          placeholder={text.fileNamePlaceholder}
-          hasAutoFocus
-          hasSpellCheck={false}
-          autoComplete="off"
-          status={error ? { type: "error", message: error } : undefined}
-          onChange={(value) => {
-            setTyped(value);
-          }}
-          onEnter={commit}
-          onBlur={stopNaming}
-          onKeyDown={(event) => {
-            if (event.key === "Escape") {
-              event.preventDefault();
-              stopNaming();
-            }
-          }}
-        />
-      ) : (
-        <>
-          <IconButton
-            label={text.newFile}
-            icon={<Icon icon={PlusIcon} />}
-            variant="ghost"
+    <Section variant="section" paddingInline={3} paddingBlock={1.5} dividers={["bottom"]}>
+      <HStack gap={2} align="center" justify="between">
+        <HStack gap={2} align="center">
+          <Button
+            label={text.docs}
+            icon={<Icon icon={BookOpenIcon} size="xsm" />}
+            variant={isDocsOpen ? "primary" : "secondary"}
             size="sm"
-            onClick={() => {
-              startNaming({ kind: "new" });
-            }}
+            aria-expanded={isDocsOpen}
+            onClick={onToggleDocs}
           />
-          {open !== ENTRY_FILE && (
+          <Divider orientation="vertical" />
+          <TabList
+            role="tablist"
+            size="sm"
+            value={open}
+            onChange={(name) => {
+              editor.openFile(name);
+            }}
+          >
+            {files.map((name) => (
+              <Tab key={name} value={name} label={name} />
+            ))}
+          </TabList>
+        </HStack>
+
+        <HStack gap={1} align="center">
+          {naming ? (
+            <TextInput
+              label={naming.kind === "new" ? text.newFile : text.renameFile}
+              isLabelHidden
+              size="sm"
+              value={typed}
+              placeholder={text.fileNamePlaceholder}
+              hasAutoFocus
+              hasSpellCheck={false}
+              autoComplete="off"
+              status={error ? { type: "error", message: error } : undefined}
+              onChange={(value) => {
+                setTyped(value);
+              }}
+              onEnter={commit}
+              onBlur={stopNaming}
+              onKeyDown={(event) => {
+                if (event.key === "Escape") {
+                  event.preventDefault();
+                  stopNaming();
+                }
+              }}
+            />
+          ) : (
             <>
               <IconButton
-                label={text.renameFile}
-                icon={<Icon icon={PencilIcon} />}
+                label={text.newFile}
+                tooltip={text.newFile}
+                icon={<Icon icon={PlusIcon} size="xsm" />}
                 variant="ghost"
                 size="sm"
                 onClick={() => {
-                  startNaming({ kind: "rename", name: open });
+                  startNaming({ kind: "new" });
                 }}
               />
-              <IconButton
-                label={text.deleteFile}
-                icon={<Icon icon={TrashIcon} />}
-                variant="ghost"
-                size="sm"
-                onClick={remove}
-              />
+              {open !== ENTRY_FILE && (
+                <>
+                  <IconButton
+                    label={text.renameFile}
+                    tooltip={text.renameFile}
+                    icon={<Icon icon={PencilIcon} size="xsm" />}
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => {
+                      startNaming({ kind: "rename", name: open });
+                    }}
+                  />
+                  <IconButton
+                    label={text.deleteFile}
+                    tooltip={text.deleteFile}
+                    icon={<Icon icon={TrashIcon} size="xsm" />}
+                    variant="ghost"
+                    size="sm"
+                    onClick={remove}
+                  />
+                </>
+              )}
             </>
           )}
-        </>
-      )}
-    </HStack>
+        </HStack>
+      </HStack>
+    </Section>
   );
 }

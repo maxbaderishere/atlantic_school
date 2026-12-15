@@ -73,7 +73,7 @@ tests/js/               node --test: примеры блоков, снапшот
                         (блоки → Python → настоящий pylib/atlantic_school с подменённым сервером), ошибки, проекты, тексты
 web/                    React-фронт: src/api (openapi.json, schema.ts — генерируются, types.ts, client.ts),
                         src/core — ядро без React, пары static/js (протокол, воркеры, runner, auth, shared, ide, constructor);
-                        src/shared — i18n.tsx (LocaleProvider, useText: язык без перезагрузки), app-link.tsx (ссылки Astryx через роутер);
+                        src/shared — i18n.tsx (LocaleProvider, useText: язык без перезагрузки), app-link.tsx (ссылки Astryx через роутер), theme-mode.tsx (светлая, тёмная или системная тема, хранится в localStorage);
                         src/components — RunButtons (зелёный Старт, красный Стоп: варианты run и stop темы school), Console, ProjectPanel, ProjectsDialog, AccountMenu, LocaleSwitcher, ResetPlotButton;
                         src/features — app (AppLayout: главная шапка AppHeader над каждой страницей — школа и личный кабинет),
                         auth (SessionProvider, RequireSession, LoginPage), home, ide (Ide: состояние — хук useIdeSession;

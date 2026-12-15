@@ -1,0 +1,202 @@
+{
+  "schemaVersion": 1,
+  "recipe": "astryx-oklch-v2",
+  "generatorVersion": "palette-generator-v1",
+  "candidateFormatVersion": "palette-typescript-v1",
+  "candidateSha256": "5d77bf8d3f2c3f7effc8c2ce15a75e7d9c2ec6a9e8b433185313fe8cb2a5dfb7",
+  "request": {
+    "recipe": "astryx-oklch-v2",
+    "vibrancy": 65,
+    "neutralProfile": "neutral-v1",
+    "modeStrategy": "light-and-dark",
+    "stops": [0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100],
+    "families": [
+      {
+        "id": "emerald",
+        "name": "emerald",
+        "seed": "#10b981",
+        "kind": "chromatic",
+        "anchors": []
+      },
+      {
+        "id": "diamond",
+        "name": "diamond",
+        "seed": "#0ea5e9",
+        "kind": "chromatic",
+        "anchors": []
+      },
+      {
+        "id": "amethyst",
+        "name": "amethyst",
+        "seed": "#8b5cf6",
+        "kind": "chromatic",
+        "anchors": []
+      },
+      {
+        "id": "slate",
+        "name": "slate",
+        "seed": "#64748b",
+        "kind": "chromatic",
+        "anchors": []
+      },
+      {
+        "id": "gold",
+        "name": "gold",
+        "seed": "#f59e0b",
+        "kind": "chromatic",
+        "anchors": []
+      },
+      {
+        "id": "redstone",
+        "name": "redstone",
+        "seed": "#ef4444",
+        "kind": "chromatic",
+        "anchors": []
+      }
+    ]
+  },
+  "diagnostics": {
+    "families": {
+      "emerald": {
+        "light": {
+          "monotonic": true,
+          "minimumAdjacentDeltaE": 4.224116331697356,
+          "maximumAdjacentDeltaE": 18.510399560164277,
+          "maximumHueDrift": 3.0501226465635227,
+          "hueIdentityRisk": null,
+          "gamutMappedStops": [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 60],
+          "anchors": []
+        },
+        "dark": {
+          "monotonic": true,
+          "minimumAdjacentDeltaE": 4.224116331697356,
+          "maximumAdjacentDeltaE": 18.510399560164277,
+          "maximumHueDrift": 3.0501226465635227,
+          "hueIdentityRisk": null,
+          "gamutMappedStops": [5, 10, 15, 20, 25, 30, 35, 40, 45, 50],
+          "anchors": []
+        }
+      },
+      "diamond": {
+        "light": {
+          "monotonic": true,
+          "minimumAdjacentDeltaE": 4.193810917016667,
+          "maximumAdjacentDeltaE": 18.47475992970282,
+          "maximumHueDrift": 5.857247666423291,
+          "hueIdentityRisk": null,
+          "gamutMappedStops": [5, 10, 15, 20, 25, 30, 35, 40, 45, 50],
+          "anchors": []
+        },
+        "dark": {
+          "monotonic": true,
+          "minimumAdjacentDeltaE": 4.101342648192179,
+          "maximumAdjacentDeltaE": 18.47475992970282,
+          "maximumHueDrift": 5.857247666423291,
+          "hueIdentityRisk": null,
+          "gamutMappedStops": [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 65],
+          "anchors": []
+        }
+      },
+      "amethyst": {
+        "light": {
+          "monotonic": true,
+          "minimumAdjacentDeltaE": 4.279670296367716,
+          "maximumAdjacentDeltaE": 20.527838005807475,
+          "maximumHueDrift": 1.3941235668492027,
+          "hueIdentityRisk": null,
+          "gamutMappedStops": [65, 70],
+          "anchors": []
+        },
+        "dark": {
+          "monotonic": true,
+          "minimumAdjacentDeltaE": 4.180891274713984,
+          "maximumAdjacentDeltaE": 19.661324323064164,
+          "maximumHueDrift": 1.375076092837503,
+          "hueIdentityRisk": null,
+          "gamutMappedStops": [70, 75],
+          "anchors": []
+        }
+      },
+      "slate": {
+        "light": {
+          "monotonic": true,
+          "minimumAdjacentDeltaE": 4.243427286174194,
+          "maximumAdjacentDeltaE": 19.336058666927737,
+          "maximumHueDrift": 2.920646565273728,
+          "hueIdentityRisk": null,
+          "gamutMappedStops": [10, 15, 20],
+          "anchors": []
+        },
+        "dark": {
+          "monotonic": true,
+          "minimumAdjacentDeltaE": 4.19268506682347,
+          "maximumAdjacentDeltaE": 18.720990874609313,
+          "maximumHueDrift": 2.3943893585714022,
+          "hueIdentityRisk": null,
+          "gamutMappedStops": [],
+          "anchors": []
+        }
+      },
+      "gold": {
+        "light": {
+          "monotonic": true,
+          "minimumAdjacentDeltaE": 4.305030802757583,
+          "maximumAdjacentDeltaE": 18.308472915927197,
+          "maximumHueDrift": 9.16827150091882,
+          "hueIdentityRisk": null,
+          "gamutMappedStops": [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 70, 80],
+          "anchors": []
+        },
+        "dark": {
+          "monotonic": true,
+          "minimumAdjacentDeltaE": 4.213909815308315,
+          "maximumAdjacentDeltaE": 18.308472915927197,
+          "maximumHueDrift": 9.16827150091882,
+          "hueIdentityRisk": null,
+          "gamutMappedStops": [5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 60, 65],
+          "anchors": []
+        }
+      },
+      "redstone": {
+        "light": {
+          "monotonic": true,
+          "minimumAdjacentDeltaE": 4.221778794943446,
+          "maximumAdjacentDeltaE": 19.896679473359143,
+          "maximumHueDrift": 3.9751396614558416,
+          "hueIdentityRisk": null,
+          "gamutMappedStops": [5, 10, 15, 20, 25, 30, 35, 40, 45, 65],
+          "anchors": []
+        },
+        "dark": {
+          "monotonic": true,
+          "minimumAdjacentDeltaE": 4.228529562690583,
+          "maximumAdjacentDeltaE": 19.896679473359143,
+          "maximumHueDrift": 3.998575675489633,
+          "hueIdentityRisk": null,
+          "gamutMappedStops": [5, 10, 15, 20, 25, 30, 70],
+          "anchors": []
+        }
+      }
+    },
+    "coordination": [
+      {
+        "mode": "light",
+        "stop": 50,
+        "closestFamilies": ["diamond", "slate"],
+        "minimumFamilyDeltaE": 5.409136270151884,
+        "strongestFamily": "redstone",
+        "weakestFamily": "gold",
+        "chromaRatio": 1.7559930342452101
+      },
+      {
+        "mode": "dark",
+        "stop": 50,
+        "closestFamilies": ["diamond", "slate"],
+        "minimumFamilyDeltaE": 4.405015293013551,
+        "strongestFamily": "redstone",
+        "weakestFamily": "gold",
+        "chromaRatio": 1.4892874705995658
+      }
+    ]
+  }
+}

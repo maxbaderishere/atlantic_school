@@ -1,13 +1,17 @@
-// Login page: one of two forms signs in or creates an account; "#register" in the address opens
-// the second one. A signed-in browser goes straight on to the page named by `next`.
-import { Button } from "@astryxdesign/core/Button";
+// Login & registration page: branded studio entry card with clear field icons, inline validation,
+// and seamless switching between #login and #register while preserving `next`.
 import { Banner } from "@astryxdesign/core/Banner";
+import { Button } from "@astryxdesign/core/Button";
 import { Card } from "@astryxdesign/core/Card";
 import { Center } from "@astryxdesign/core/Center";
-import { VStack } from "@astryxdesign/core/Layout";
+import { Divider } from "@astryxdesign/core/Divider";
+import { Icon } from "@astryxdesign/core/Icon";
+import { HStack, VStack } from "@astryxdesign/core/Layout";
 import { Link } from "@astryxdesign/core/Link";
 import { Heading, Text } from "@astryxdesign/core/Text";
 import { TextInput } from "@astryxdesign/core/TextInput";
+import { Token } from "@astryxdesign/core/Token";
+import { CubeIcon, KeyIcon, LockClosedIcon, UserIcon } from "@heroicons/react/24/outline";
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent, JSX } from "react";
 import { Navigate, useLocation } from "react-router";
@@ -19,8 +23,8 @@ import {
   signIn as coreSignIn,
 } from "../../core/auth.ts";
 import type { UiText } from "../../core/shared/ui-text.ts";
-import { useText } from "../../shared/i18n.tsx";
 import { AppLink } from "../../shared/app-link.tsx";
+import { useText } from "../../shared/i18n.tsx";
 import { useSession } from "./session.tsx";
 
 const USERNAME = /^[a-z0-9_.-]{3,32}$/;
@@ -59,7 +63,6 @@ export function LoginPage({
   const { state, reload } = useSession();
   const registering = location.hash === "#register";
 
-  // Each form keeps its own values and its own error, like the two forms of the old page.
   const [loginUsername, setLoginUsername] = useState("");
   const [loginPassword, setLoginPassword] = useState("");
   const [regUsername, setRegUsername] = useState("");
@@ -67,14 +70,11 @@ export function LoginPage({
   const [password2, setPassword2] = useState("");
   const [nick, setNick] = useState("");
   const [inviteCode, setInviteCode] = useState("");
-  // The field stays until the server says registration works without a code.
   const [needsInvite, setNeedsInvite] = useState(true);
   const [errors, setErrors] = useState<{ login: FormError | null; register: FormError | null }>({
     login: null,
     register: null,
   });
-  // An error is in the language it was made in: a language change drops both (adjusted during
-  // render, the documented way to reset state when a value changes).
   const [errorsText, setErrorsText] = useState(text);
   if (errorsText !== text) {
     setErrorsText(text);
@@ -196,8 +196,15 @@ export function LoginPage({
       padding={6}
       style={{ minHeight: "100%", backgroundColor: "var(--color-background-body)" }}
     >
-      <VStack gap={4} hAlign="center" style={{ width: "100%", maxWidth: 400 }}>
-        <Card padding={8} width="100%">
+      <VStack gap={5} hAlign="center" width="100%" maxWidth={440}>
+        <VStack gap={2} hAlign="center">
+          <Token label="Atlantic School" color="green" size="md" icon={<Icon icon={CubeIcon} size="xsm" />} />
+          <Text type="supporting" color="secondary" justify="center" textWrap="balance">
+            {registering ? text.registerSubtitle : text.loginSubtitle}
+          </Text>
+        </VStack>
+
+        <Card padding={8} width="100%" elevation="med">
           <form ref={formRef} aria-label={title} noValidate onSubmit={(event) => void handleSubmit(event)}>
             <VStack gap={4} hAlign="stretch">
               <VStack gap={1} hAlign="center">
@@ -206,13 +213,14 @@ export function LoginPage({
                 </Heading>
               </VStack>
 
-              <VStack gap={2}>
+              <VStack gap={3}>
                 {registering && needsInvite ? (
                   <TextInput
                     htmlName="invite_code"
                     autoComplete="off"
                     label={text.inviteCode}
                     description={text.inviteCodeHint}
+                    startIcon={<Icon icon={KeyIcon} size="sm" color="secondary" />}
                     value={inviteCode}
                     onChange={edit(setInviteCode)}
                     status={fieldStatus("invite_code")}
@@ -223,6 +231,7 @@ export function LoginPage({
                   autoComplete="username"
                   label={text.username}
                   description={registering ? text.usernameHint : undefined}
+                  startIcon={<Icon icon={UserIcon} size="sm" color="secondary" />}
                   hasAutoFocus={!registering}
                   value={username}
                   onChange={edit(setUsername)}
@@ -234,6 +243,7 @@ export function LoginPage({
                     autoComplete="nickname"
                     label={text.mcNick}
                     description={text.mcNickHint}
+                    startIcon={<Icon icon={CubeIcon} size="sm" color="secondary" />}
                     value={nick}
                     onChange={edit(setNick)}
                     status={fieldStatus("mc_nick")}
@@ -245,6 +255,7 @@ export function LoginPage({
                   autoComplete={registering ? "new-password" : "current-password"}
                   label={text.password}
                   description={registering ? text.passwordHint : undefined}
+                  startIcon={<Icon icon={LockClosedIcon} size="sm" color="secondary" />}
                   value={password}
                   onChange={edit(setPassword)}
                   status={fieldStatus("password")}
@@ -255,6 +266,7 @@ export function LoginPage({
                     type="password"
                     autoComplete="new-password"
                     label={text.password2}
+                    startIcon={<Icon icon={LockClosedIcon} size="sm" color="secondary" />}
                     value={password2}
                     onChange={edit(setPassword2)}
                     status={fieldStatus("password2")}
@@ -274,7 +286,9 @@ export function LoginPage({
                 isLoading={sending}
               />
 
-              <VStack hAlign="center">
+              <Divider variant="subtle" />
+
+              <HStack hAlign="center">
                 <Text type="supporting" color="secondary">
                   {registering ? text.haveAccount : text.noAccount}{" "}
                   <Link
@@ -285,7 +299,7 @@ export function LoginPage({
                     {registering ? text.toLogin : text.toRegister}
                   </Link>
                 </Text>
-              </VStack>
+              </HStack>
             </VStack>
           </form>
         </Card>

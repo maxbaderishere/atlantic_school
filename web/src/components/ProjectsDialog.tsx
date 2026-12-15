@@ -1,15 +1,18 @@
-// The "My projects" dialog: a name form on top (saving new work, renaming), the list of projects below.
-import { PencilIcon, TrashIcon } from "@heroicons/react/24/outline";
+// The "My projects" dialog: clean project manager modal with inline create/rename section and scrollable list.
+import { DocumentPlusIcon, DocumentTextIcon, PencilIcon, TrashIcon } from "@heroicons/react/24/outline";
 import { Banner } from "@astryxdesign/core/Banner";
 import { Button } from "@astryxdesign/core/Button";
 import { Dialog, DialogHeader } from "@astryxdesign/core/Dialog";
+import { Divider } from "@astryxdesign/core/Divider";
+import { HStack } from "@astryxdesign/core/HStack";
 import { Icon } from "@astryxdesign/core/Icon";
 import { IconButton } from "@astryxdesign/core/IconButton";
 import { List, ListItem } from "@astryxdesign/core/List";
+import { ScrollableArea } from "@astryxdesign/core/ScrollableArea";
+import { Section } from "@astryxdesign/core/Section";
 import { Text } from "@astryxdesign/core/Text";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { VStack } from "@astryxdesign/core/VStack";
-import { HStack } from "@astryxdesign/core/HStack";
 import { useCallback, useEffect, useImperativeHandle, useRef, useState } from "react";
 import type { FormEvent, JSX, Ref } from "react";
 
@@ -45,7 +48,6 @@ export function ProjectsDialog({ session, ref }: ProjectsDialogProps): JSX.Eleme
   const [listError, setListError] = useState("");
   const [projects, setProjects] = useState<ProjectSummary[] | null>(null);
   const nameInput = useRef<HTMLInputElement>(null);
-  // Bumped on every request for a name: the field takes focus and selects its text, as the old panel did.
   const [nameAsked, setNameAsked] = useState(0);
 
   useEffect(() => {
@@ -62,7 +64,6 @@ export function ProjectsDialog({ session, ref }: ProjectsDialogProps): JSX.Eleme
       : date.toLocaleString(locale, { dateStyle: "short", timeStyle: "short" });
   };
 
-  /** Runs a dialog action; a failure is shown in the dialog. */
   const attempt = async (action: () => Promise<unknown>, showError = setListError): Promise<boolean> => {
     showError("");
     try {
@@ -74,11 +75,9 @@ export function ProjectsDialog({ session, ref }: ProjectsDialogProps): JSX.Eleme
     }
   };
 
-  /** Unsaved work would be lost: ask first. */
   const mayDiscard = (): boolean =>
     session.state().project !== null || !session.hasUnsavedWork() || window.confirm(text.confirmDiscard);
 
-  /** Fills the list of projects from the server. */
   const refreshList = useCallback(async (): Promise<void> => {
     setProjects(null);
     setListError("");
@@ -97,7 +96,6 @@ export function ProjectsDialog({ session, ref }: ProjectsDialogProps): JSX.Eleme
     void refreshList();
   };
 
-  /** Shows the name form: for saving new work, or for renaming a project. */
   const askName = (what: Exclude<Naming, null>, initial = ""): void => {
     setNaming(what);
     setName(initial);
@@ -165,62 +163,92 @@ export function ProjectsDialog({ session, ref }: ProjectsDialogProps): JSX.Eleme
 
   return (
     <Dialog isOpen={open} onOpenChange={setOpen} purpose="form">
-      <DialogHeader title={text.myProjects} onOpenChange={setOpen} />
+      <DialogHeader
+        title={text.myProjects}
+        onOpenChange={setOpen}
+        endContent={
+          <Button
+            variant="primary"
+            size="sm"
+            icon={<Icon icon={DocumentPlusIcon} size="xsm" />}
+            label={text.newProject}
+            onClick={() => void startNew()}
+          />
+        }
+      />
       <VStack gap={3} padding={4}>
         {naming ? (
-          <form onSubmit={(event) => void submitName(event)}>
-            <VStack gap={2}>
-              <TextInput
-                label={text.projectName}
-                placeholder={text.projectName}
-                autoComplete="off"
-                ref={nameInput}
-                value={name}
-                onChange={(value) => setName(value.slice(0, 64))}
-              />
-              <HStack gap={2}>
-                <Button
-                  type="submit"
-                  variant="primary"
-                  label={naming.kind === "create" ? text.save : text.rename}
+          <Section variant="muted" padding={3} dividers={["top", "bottom"]}>
+            <form onSubmit={(event) => void submitName(event)}>
+              <VStack gap={2}>
+                <TextInput
+                  label={text.projectName}
+                  placeholder={text.projectName}
+                  autoComplete="off"
+                  ref={nameInput}
+                  value={name}
+                  onChange={(value) => setName(value.slice(0, 64))}
                 />
-                <Button label={text.cancel} onClick={hideName} />
-              </HStack>
-              {nameError ? <Banner role="alert" status="error" title={nameError} /> : null}
-            </VStack>
-          </form>
+                <HStack gap={2}>
+                  <Button
+                    type="submit"
+                    variant="primary"
+                    size="sm"
+                    label={naming.kind === "create" ? text.save : text.rename}
+                  />
+                  <Button label={text.cancel} variant="ghost" size="sm" onClick={hideName} />
+                </HStack>
+                {nameError ? <Banner role="alert" status="error" title={nameError} /> : null}
+              </VStack>
+            </form>
+          </Section>
         ) : null}
-        <Button variant="primary" label={text.newProject} onClick={() => void startNew()} />
         {listError ? <Banner role="alert" status="error" title={listError} /> : null}
         {projects === null ? null : projects.length === 0 ? (
-          <Text>{text.noProjects}</Text>
+          <Section variant="muted" padding={6}>
+            <VStack gap={2} hAlign="center">
+              <Icon icon={DocumentTextIcon} size="lg" color="secondary" />
+              <Text color="secondary" justify="center">
+                {text.noProjects}
+              </Text>
+            </VStack>
+          </Section>
         ) : (
-          <List>
-            {projects.map((project) => (
-              <ListItem
-                key={project.id}
-                label={project.name}
-                description={formatDate(project.updated_at)}
-                onClick={() => void openProject(project.id)}
-                isSelected={project.id === openId}
-                endContent={
-                  <HStack gap={1}>
-                    <IconButton
-                      label={text.rename}
-                      icon={<Icon icon={PencilIcon} />}
-                      onClick={() => askName({ kind: "rename", id: project.id }, project.name)}
-                    />
-                    <IconButton
-                      label={text.delete}
-                      icon={<Icon icon={TrashIcon} />}
-                      variant="destructive"
-                      onClick={() => void removeProject(project)}
-                    />
-                  </HStack>
-                }
-              />
-            ))}
-          </List>
+          <>
+            <Divider variant="subtle" />
+            <ScrollableArea label={text.myProjects} height={projects.length > 5 ? 320 : undefined}>
+              <List>
+                {projects.map((project) => (
+                  <ListItem
+                    key={project.id}
+                    label={project.name}
+                    description={formatDate(project.updated_at)}
+                    startContent={<Icon icon={DocumentTextIcon} size="sm" color="secondary" />}
+                    onClick={() => void openProject(project.id)}
+                    isSelected={project.id === openId}
+                    endContent={
+                      <HStack gap={1}>
+                        <IconButton
+                          label={text.rename}
+                          size="sm"
+                          variant="ghost"
+                          icon={<Icon icon={PencilIcon} size="xsm" />}
+                          onClick={() => askName({ kind: "rename", id: project.id }, project.name)}
+                        />
+                        <IconButton
+                          label={text.delete}
+                          size="sm"
+                          icon={<Icon icon={TrashIcon} size="xsm" />}
+                          variant="destructive"
+                          onClick={() => void removeProject(project)}
+                        />
+                      </HStack>
+                    }
+                  />
+                ))}
+              </List>
+            </ScrollableArea>
+          </>
         )}
       </VStack>
     </Dialog>

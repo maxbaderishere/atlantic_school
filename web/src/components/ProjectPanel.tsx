@@ -1,9 +1,12 @@
-// The project in the top bar: its name opens a menu (Save, My projects, New project); next to it, the save status.
-import { DropdownMenu, DropdownMenuItem } from "@astryxdesign/core/DropdownMenu";
+// Project menu in the IDE header: active project selector + live StatusDot save indicator.
+import { DropdownMenu, DropdownMenuDivider, DropdownMenuItem } from "@astryxdesign/core/DropdownMenu";
 import { HStack } from "@astryxdesign/core/HStack";
+import { Icon } from "@astryxdesign/core/Icon";
 import { Kbd } from "@astryxdesign/core/Kbd";
+import { StatusDot } from "@astryxdesign/core/StatusDot";
 import { Text } from "@astryxdesign/core/Text";
 import { Tooltip } from "@astryxdesign/core/Tooltip";
+import { ArrowDownTrayIcon, DocumentPlusIcon, FolderOpenIcon } from "@heroicons/react/24/outline";
 import { useCallback, useEffect, useRef } from "react";
 import type { CSSProperties, JSX } from "react";
 import { useBlocker } from "react-router";
@@ -36,7 +39,6 @@ export function ProjectPanel({
       if (err instanceof NeedsNameError) {
         dialogRef.current?.askCreateName();
       }
-      // other failures: the status turns red and says why
     }
   }, [session]);
 
@@ -44,7 +46,6 @@ export function ProjectPanel({
     if (!session) {
       return undefined;
     }
-    // Capture: before the editor sees the keys. event.code: the key "S" in any layout
     const onKeyDown = (event: KeyboardEvent): void => {
       if ((event.ctrlKey || event.metaKey) && !event.altKey && event.code === "KeyS") {
         event.preventDefault();
@@ -56,7 +57,7 @@ export function ProjectPanel({
     const onBeforeUnload = (event: BeforeUnloadEvent): void => {
       if (session.hasUnsavedWork()) {
         event.preventDefault();
-        event.returnValue = ""; // older browsers ask only with this
+        event.returnValue = "";
       }
     };
     window.addEventListener("keydown", onKeyDown, { capture: true });
@@ -67,8 +68,6 @@ export function ProjectPanel({
     };
   }, [session, saveNow]);
 
-  // A link inside the app leaves the page too: ask like beforeunload does (same page: no question).
-  // A change of the lesson replaces a program without a name: one question for it as well.
   const blocker = useBlocker(({ currentLocation, nextLocation }) => {
     if (session === null || !session.hasUnsavedWork()) {
       return false;
@@ -97,32 +96,23 @@ export function ProjectPanel({
   const statusText = state ? (state.project ? labels[state.status] : text.notSaved) : "";
   const isError = state?.status === "error";
   const isSaved = state?.project != null && state.status === "saved";
-  // the text variant: the plain warning yellow does not read on the light theme
   const warning: CSSProperties = { color: "var(--color-text-warning)" };
-  const error: CSSProperties = { color: "var(--color-error)" };
+  const error: CSSProperties = { color: "var(--color-text-error)" };
   const statusStyle = isError ? error : isSaved ? undefined : warning;
   const saveDisabled = state?.project != null && (state.status === "saved" || state.status === "saving");
+  const dotVariant = isError ? "error" : isSaved ? "success" : "warning";
 
   const status = (
-    <Text type="supporting" color={isSaved ? "secondary" : undefined} style={statusStyle}>
-      {statusText}
-    </Text>
+    <HStack gap={1.5} align="center">
+      {statusText ? <StatusDot variant={dotVariant} label={statusText} /> : null}
+      <Text type="supporting" color={isSaved ? "secondary" : undefined} style={statusStyle}>
+        {statusText}
+      </Text>
+    </HStack>
   );
 
   return (
     <HStack gap={2} align="center">
-      <DropdownMenu
-        button={{ label: name, variant: "ghost", isDisabled: session === null, tooltip: text.myProjects }}
-      >
-        <DropdownMenuItem
-          label={text.save}
-          endContent={<Kbd keys="Ctrl+S" />}
-          isDisabled={saveDisabled}
-          onClick={() => void saveNow()}
-        />
-        <DropdownMenuItem label={text.myProjects} onClick={() => dialogRef.current?.showList()} />
-        <DropdownMenuItem label={text.newProject} onClick={() => void dialogRef.current?.startNew()} />
-      </DropdownMenu>
       {state === null ? null : isError ? (
         <Tooltip content={fillIn(text.saveFailed, { error: describeProjectError(state.error, text) })}>
           {status}
@@ -130,6 +120,36 @@ export function ProjectPanel({
       ) : (
         status
       )}
+      <DropdownMenu
+        button={{
+          label: name,
+          variant: "secondary",
+          size: "sm",
+          icon: <Icon icon={FolderOpenIcon} size="xsm" />,
+          isDisabled: session === null,
+          tooltip: text.myProjects,
+        }}
+        alignment="end"
+      >
+        <DropdownMenuItem
+          label={text.save}
+          icon={<Icon icon={ArrowDownTrayIcon} size="sm" />}
+          endContent={<Kbd keys="Ctrl+S" />}
+          isDisabled={saveDisabled}
+          onClick={() => void saveNow()}
+        />
+        <DropdownMenuItem
+          label={text.myProjects}
+          icon={<Icon icon={FolderOpenIcon} size="sm" />}
+          onClick={() => dialogRef.current?.showList()}
+        />
+        <DropdownMenuDivider />
+        <DropdownMenuItem
+          label={text.newProject}
+          icon={<Icon icon={DocumentPlusIcon} size="sm" />}
+          onClick={() => void dialogRef.current?.startNew()}
+        />
+      </DropdownMenu>
       {session ? <ProjectsDialog ref={dialogRef} session={session} /> : null}
     </HStack>
   );
