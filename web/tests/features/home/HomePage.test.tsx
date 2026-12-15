@@ -1,6 +1,7 @@
 import { fireEvent, screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { uiText } from "../../../src/core/shared/ui-text.ts";
 import { HomePage } from "../../../src/features/home/HomePage.tsx";
 import { renderRoutes } from "../../render.tsx";
 
@@ -62,5 +63,17 @@ describe("HomePage", () => {
     expect(backdrop).toHaveTextContent("#include <iostream>");
     expect(backdrop).toHaveTextContent("console.log(");
     expect(backdrop).toHaveTextContent("def ");
+  });
+
+  it.fails("three steps tell how it works, the same for blocks and Python", () => {
+    renderRoutes([{ path: "/", element: <HomePage /> }]);
+    expect(screen.getByRole("heading", { name: "Как это работает" })).toBeInTheDocument();
+    const steps = screen.getAllByRole("heading", { level: 3 }).map((step) => step.textContent);
+    expect(steps).toEqual(["1. Напиши свой код", "2. Нажми «Старт»", "3. Посмотри, что получилось"]);
+    expect(screen.queryByText("Облачное сохранение")).toBeNull();
+  });
+
+  it.fails.each(["ru", "pt-br"] as const)("no text of the site mentions Scratch (%s)", (locale) => {
+    expect(Object.values(uiText(locale)).filter((text) => /scratch/i.test(text))).toEqual([]);
   });
 });
