@@ -233,3 +233,19 @@ def test_scripts_are_hidden_from_the_student(scripts: types.ModuleType) -> None:
 
     assert scripts.__all__ == []
     assert "run_scripts" not in mc.__all__
+
+
+@pytest.mark.xfail(strict=True, reason="B10")
+def test_call_now_runs_a_function_to_its_end_and_returns_its_value(scripts: types.ModuleType) -> None:
+    log: list[str] = []
+
+    def double(n: int) -> scripts.Script:  # type: ignore[name-defined]
+        log.append("start")
+        yield
+        yield from scripts.pause(0.5)
+        log.append("end")
+        return n * 2
+
+    assert scripts.call_now(double(4)) == 8
+    assert log == ["start", "end"]
+    assert scripts.clock.sleeps == [0.5]
