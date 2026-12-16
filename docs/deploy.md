@@ -69,6 +69,7 @@ docker compose logs -f caddy                     # первый сертифик
 - В DevTools на `/ide` в консоли `crossOriginIsolated` должно быть `true`. Если `false` — страница открыта
   не по HTTPS или потерялись заголовки COOP/COEP.
 - Пользователи: `docker compose exec api python -m app.cli create-user --username ... --nick ...`.
+- Первый админ: `docker compose exec api python -m app.cli set-role --username ... --role admin`. Учителей он назначает на сайте: «Панель учителя» → «Люди».
 - После `create-user` новый пользователь попадает в whitelist не сам, выполнить:
   `docker compose exec api python -m app.cli sync-whitelist` (иначе он зайдёт в Minecraft только после
   следующей синхронизации, например при регистрации другого пользователя или перезапуске `api`).

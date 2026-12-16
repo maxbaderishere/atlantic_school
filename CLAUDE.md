@@ -11,7 +11,7 @@
 - **Бэкенд:** Python 3.14, FastAPI, Pydantic v2 + pydantic-settings, PyJWT, redis-py (asyncio), `websockets`; зависимости через `uv`.
 - **Плагин McIde:** Java 21, Paper API 1.21.4, Java-WebSocket (перепакован через shadow), Gradle; тесты на JUnit 5 + MockBukkit 4.45.x (последняя линия на paper-api 1.21.4, не обновлять выше без обновления сервера).
 - **IDE:** без сборки, ES-модули в `static/js/`; Pyodide, Monaco и Blockly 13 с jsDelivr. Тесты фронтенда — `node --test` (Node 22+), Blockly из npm той же версии (`package.json` ↔ `BLOCKLY_VERSION` в `static/js/config.js`).
-- **Новый фронт** (`web/`, переезд по `docs/PLAN_react_migration.md`): Vite 8 + React 19 + TypeScript 5.9 strict, react-router 8, Vitest 5 + Testing Library, ESLint + Prettier. Типы API — `openapi-typescript` из `web/src/api/openapi.json`. Сборку `web/dist` по `/next/*` в Docker отдаёт сервис `web`, без Docker — FastAPI (`app/modules/pages/web_router.py`), пока старые страницы не заменены. Интерфейс — Astryx (`@astryxdesign/core`) с темой `school` на основе `neutral`, шрифт Inter Variable из npm. Python IDE (`/next/ide`) — Monaco из npm в своём чанке `monaco` (воркер через Vite `?worker`), шрифт редактора JetBrains Mono Variable из npm.
+- **Новый фронт** (`web/`, переезд по `docs/PLAN_react_migration.md`): Vite 8 + React 19 + TypeScript 5.9 strict, react-router 8, Vitest 5 + Testing Library, ESLint + Prettier. Типы API — `openapi-typescript` из `web/src/api/openapi.json`. Сборку `web/dist` по `/next/*` в Docker отдаёт сервис `web`, без Docker — FastAPI (`app/modules/pages/web_router.py`), пока старые страницы не заменены. Интерфейс — Astryx (`@astryxdesign/core`) с темой `school` на основе `neutral`, шрифт Inter Variable из npm. Python IDE (`/next/ide`) — Monaco из npm в своём чанке `monaco` (воркер через Vite `?worker`), шрифт редактора JetBrains Mono Variable из npm. Расписание (`/next/teacher`) — FullCalendar 7 из npm, только бесплатные плагины.
 - **McConstructor** (`/blocks`): блочный язык на Blockly. Блоки → Python → тот же воркер и пакет `atlantic_school` (в коде ученика — `mc`), бэкенд о блоках не знает.
 - **Инфраструктура:** `docker-compose.yml`: `mc` (`itzg/minecraft-server`, Paper 1.21.4, offline-mode, LuckPerms, FastAsyncWorldEdit), `api`, `redis`, `db`;
   `web` (`web/Dockerfile`, Caddy, `web/Caddyfile`) — вход сайта в Docker на :8080: сборка `web/` по `/next/*`, остальное в `api`; образы `api` и `web` собираются и перезапускаются отдельно;
@@ -32,7 +32,7 @@ IDE: Pyodide-воркер ──sync XHR + Bearer JWT──▶ POST /api/execute
 main.py                 FastAPI-приложение: lifespan создаёт сервисы модулей (McClient, Redis, БД, TokenService, LoginGuard,
                         лимитер, диспетчер) и подключает их роутеры
 app/
-  cli.py                python -m app.cli create-user / set-password; openapi_spec.py — openapi.json для web (npm run gen)
+  cli.py                python -m app.cli create-user / set-password / set-role; openapi_spec.py — openapi.json для web (npm run gen)
   core/                 общее для модулей: config.py (Settings, DatabaseSettings, AuthSettings, Limits, PROJECT_ROOT),
                         db/ (Base, engine, sessionmaker, init_db; models.py — реестр таблиц всех модулей для Alembic),
                         dependencies.py (get_db, DbDep), schemas.py (CommandResult — ответ команд и тело ошибок),
@@ -43,7 +43,10 @@ app/
                         в другой модуль ходят через его сервисы, протоколы и зависимости, не через репозитории и таблицы
     auth/               /api/auth (register, registration, login, refresh, logout, me): tokens (access JWT HS256, User = id + ник),
                         passwords (Argon2id), service (вход, ротация refresh), invites, login_guard (попытки входа); CurrentUserDep
-    users/              таблица users, UserService, whitelist (синхронизация с сервером)
+    users/              таблица users (role, name), UserService, roles.py (Role, Actor), whitelist (синхронизация с сервером)
+    people/             /api/people (админ): имена и роли; PeopleService — правила смены роли, его же зовёт CLI set-role
+    schedule/           /api/groups, /api/lessons: группы, уроки, участники и отзывы; overlap.py — пересечения, series.py — серии,
+                        lock.py — общая блокировка записи (только Postgres)
     projects/           /api/projects: таблица, сервис, schemas.py (конверт данных)
     plots/              /api/plot: таблица, PlotService (клетка по спирали, PlotLookup), assignment (player.join → плот →
                         plot.assign), reset (сброс плота)
@@ -76,7 +79,7 @@ web/                    React-фронт: src/api (openapi.json, schema.ts — �
                         src/shared — i18n.tsx (LocaleProvider, useText: язык без перезагрузки), app-link.tsx (ссылки Astryx через роутер), theme-mode.tsx (светлая, тёмная или системная тема, хранится в localStorage);
                         src/components — RunButtons (зелёный Старт, красный Стоп: варианты run и stop темы school), Console, ProjectPanel, ProjectsDialog, AccountMenu, LocaleSwitcher, ResetPlotButton;
                         src/features — app (AppLayout: главная шапка AppHeader над каждой страницей — школа и личный кабинет),
-                        auth (SessionProvider, RequireSession, LoginPage), home (CodeBackdrop — фон из строк кода), teacher (заглушка панели учителя), ide (Ide: состояние — хук useIdeSession;
+                        auth (SessionProvider, RequireSession, LoginPage), home (CodeBackdrop — фон из строк кода), teacher (панель учителя /teacher: вкладки «Расписание» — schedule/, «Группы», «Люди»; FullCalendar — только в schedule/ScheduleCalendar.tsx, свой чанк), ide (Ide: состояние — хук useIdeSession;
                         IdeHeader светлее главной — слева Старт, Стоп, «Очистить плот» и статус сохранения, справа урок и проект; канвас — children; карточка задания
                         урока справа — aside; пока Python и редактор не готовы, IDE inert под IdeLoading — тёмная полупрозрачная
                         карточка (вариант loading темы school) со спиннером, а при ошибке — «Перезагрузить»; run-session.ts — запуск без React),
@@ -122,6 +125,7 @@ uv run uvicorn main:app --reload            # IDE на http://localhost:8000/; m
                                             # сервер собирает из pylib/ сам (--reload перезапускает после правок)
 uv run alembic upgrade head                 # миграции на локальной БД (db в Docker)
 uv run python -m app.cli create-user --username maks --nick Steve   # пароль спросит дважды
+uv run python -m app.cli set-role --username maks --role admin      # первый админ; учителей назначает админ на сайте
 uv run alembic revision --autogenerate -m "..."   # новая миграция после правки app/modules/*/models.py
 cd web && npm run gen                       # после правки API: openapi.json (бэкенд) + schema.ts (тесты напомнят)
 ```
@@ -149,6 +153,7 @@ cd web && npm run gen                       # после правки API: opena
 - Главный поток IDE никогда не блокируется: Python и синхронные XHR работают только в воркере. Контракт «страница ⇄ воркер» описан только в `static/js/protocol.js`. Вывод ученика вставляется через text nodes, не через `innerHTML`.
 - Все ответы получают COOP/COEP: ресурсы с CDN грузить только в CORS-режиме, иначе пропадут `SharedArrayBuffer`, «Стоп» и `wait()`.
 - **Вход.** `/api/auth/login` (форма OAuth2: логин + пароль) отдаёт access JWT на 15 минут и ставит refresh-токен в HttpOnly-куку `mcide_refresh` (path `/api/auth`). `/api/auth/register` (JSON) создаёт пользователя и сразу входит так же; форма — `/login#register`. Страница не хранит токены: при загрузке она зовёт `/api/auth/refresh` (`static/js/auth.js`). Refresh вращается при каждом использовании, повтор старого после 30 с отзывает всю цепочку. В БД лежит только SHA-256 refresh-токена. Swagger: Authorize → логин и пароль.
+- **Роли и панель учителя.** Роль одна (`users.role`), на ручках панели её проверяют `StaffDep` (учитель или админ) и `AdminDep` (`app/modules/auth/dependencies.py`) — по базе на каждом запросе, не по токену. `admin` даёт и снимает только CLI. Учитель достаёт только своё: фильтр по владельцу стоит в самом запросе, чужое — 404 с тем же телом, что у несуществующего. Любая запись в расписание, группы и роли сначала берёт `ScheduleLock`, потом читает строки заново; пересечения решает только `OverlapChecker`. Новую ручку панели без проверки роли поймает `tests/test_panel_security.py`.
 - **McConstructor.** Блок — один модуль `defineBlock({...})` и строка в `blocks/index.js`; в общем коде нет `switch` по типам блоков. Генераторы вызывают только существующие функции `mc` (поле `python`, проверяет тест). Тексты на всех языках из `shared/locale.js` (ru, pt-br), тексты интерфейса — `shared/ui-text.js` и `data-text` в HTML. Входы блоков называются как аргументы функции `mc` заглавными (`x` → `X`): по ним `field` ошибки `mc` находит вход. Новое понятное объяснение ошибки — запись в `constructor/errors.js`. Координаты не округляются в генераторах: это делает `mc`. Ученик Python не видит, но после правки генератора — `npm run test:update` и прочитать diff снапшотов. Стеки «когда нажали» работают одновременно: каждый — генератор, `yield` после блока-команды с `python` и в начале прохода цикла, ждать — `g.pause()` (`yield from pause`), планировщик — `pylib/atlantic_school/_scripts.py`. Блокирующие вызовы (`mc.wait`) в генераторах блоков нельзя: они остановят все скрипты.
   Неверное описание или значение блока — понятная ошибка для разработчика (на английском), а не молчаливая подмена. В `web/` (старый `static/js` — до фазы 7): `defineBlock` проверяет описание (`define.ts`); значение выпадающего списка в shadow-входе задаётся только хелпером на `shadowOption` (`shadowMaterial`, `shadowItem`…): новый блок с выпадающим списком получает такой хелпер, литерал `{ shadow: { type: "mc_…", fields } }` не писать; предупреждение Blockly при загрузке блоков в тестах — ошибка (`failOnBlocklyWarnings` в `web/tests/core/constructor/harness.ts`).
 - Новая команда — ещё и пример в `app/modules/execution/schemas/command_examples.json` (тест проверяет, что у каждой команды он есть).
