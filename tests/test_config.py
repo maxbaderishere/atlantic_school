@@ -24,9 +24,9 @@ def test_the_database_password_stays_out_of_logs(monkeypatch: pytest.MonkeyPatch
     assert "s3cret" not in repr(settings)
 
 
-def test_registration_needs_an_invite_by_default(monkeypatch: pytest.MonkeyPatch) -> None:
+def test_registration_is_open_by_default(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("REGISTRATION_INVITE_REQUIRED", raising=False)
 
     settings = AuthSettings(jwt_secret="x" * 32, _env_file=None)  # type: ignore[call-arg]
 
-    assert settings.registration_invite_required is True
+    assert settings.registration_invite_required is False

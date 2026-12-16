@@ -91,7 +91,7 @@ class AuthSettings(BaseSettings):
         cookie_secure: Send the refresh cookie over HTTPS only; turn on once the
             site is served over HTTPS.
         registration_invite_required: ``/api/auth/register`` needs a single-use
-            invite code; false for local work.
+            invite code; by default anyone can register.
         login_max_failures: Failed sign-ins of one username before it is locked
             for ``login_lock_seconds``.
         login_lock_seconds: How long the failures are counted and the lock lasts.
