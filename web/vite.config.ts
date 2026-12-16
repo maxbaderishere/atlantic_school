@@ -99,6 +99,12 @@ export default defineConfig({
             { name: "astryx", test: /node_modules[\\/]@astryxdesign[\\/]/ },
             { name: "blockly", test: /node_modules[\\/]blockly[\\/]/ },
             { name: "monaco", test: /node_modules[\\/]monaco-editor[\\/]/ },
+            // FullCalendar (v7 brings Preact and the Temporal polyfill) is only in the chunk of the
+            // schedule tab of the teacher panel
+            {
+              name: "fullcalendar",
+              test: /node_modules[\\/](@fullcalendar|@full-ui|preact|temporal-polyfill)[\\/]/,
+            },
           ],
         },
       },

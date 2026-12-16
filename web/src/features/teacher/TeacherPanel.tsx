@@ -7,13 +7,13 @@ import { ADMIN_ROLES, RequireRole } from "../auth/session.tsx";
 import { GroupsPage } from "./GroupsPage.tsx";
 import { PanelFrame } from "./PanelFrame.tsx";
 import { PeoplePage } from "./PeoplePage.tsx";
-import { SchedulePlaceholder } from "./SchedulePlaceholder.tsx";
+import { SchedulePage } from "./schedule/SchedulePage.tsx";
 
 export function TeacherPanel(): JSX.Element {
   return (
     <PanelFrame>
       <Routes>
-        <Route index element={<SchedulePlaceholder />} />
+        <Route index element={<SchedulePage />} />
         <Route path="groups" element={<GroupsPage />} />
         <Route element={<RequireRole roles={ADMIN_ROLES} />}>
           <Route path="people" element={<PeoplePage />} />

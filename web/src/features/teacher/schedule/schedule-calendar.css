@@ -1,0 +1,55 @@
+/* FullCalendar in the colours of the Astryx theme. Only theme tokens: they follow the light and the
+   dark theme, so nothing here is written twice. The variables are the ones FullCalendar's classic
+   theme reads (its palette.css is not loaded). */
+.school-calendar {
+  --fc-classic-background: var(--color-background-card);
+  --fc-classic-foreground: var(--color-text-primary);
+  --fc-classic-muted-foreground: var(--color-text-secondary);
+  --fc-classic-faint-foreground: var(--color-text-secondary);
+  --fc-classic-border: var(--color-border);
+  --fc-classic-strong-border: var(--color-border-emphasized);
+  --fc-classic-faint: color-mix(in srgb, var(--color-text-primary) 4%, transparent);
+  --fc-classic-muted: color-mix(in srgb, var(--color-text-primary) 8%, transparent);
+  --fc-classic-strong: color-mix(in srgb, var(--color-text-primary) 14%, transparent);
+  --fc-classic-primary: var(--color-accent);
+  --fc-classic-primary-foreground: var(--color-on-accent);
+  --fc-classic-highlight: color-mix(in srgb, var(--color-accent) 18%, transparent);
+  --fc-classic-today: color-mix(in srgb, var(--color-accent) 10%, transparent);
+  --fc-classic-now: var(--color-error);
+  --fc-classic-ring-color: var(--color-accent);
+  --fc-classic-button: var(--color-background-muted);
+  --fc-classic-button-border: var(--color-border);
+  --fc-classic-button-strong: var(--color-background-muted);
+  --fc-classic-button-strong-border: var(--color-border-emphasized);
+  --fc-classic-button-outline: var(--color-accent);
+  --fc-classic-button-foreground: var(--color-text-primary);
+  --fc-classic-event: var(--color-background-blue);
+  --fc-classic-event-contrast: var(--color-text-blue);
+  --fc-classic-background-event: var(--color-background-green);
+  --fc-classic-small-dot-width: 8px;
+  --fc-classic-large-dot-width: 10px;
+
+  min-width: 0;
+  color: var(--color-text-primary);
+  background: var(--color-background-card);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+
+/* Lessons: the colour of the teacher's family, an edge of the same family, and a lesson that is over
+   or cancelled is quieter. The status is also in words (and the title of a cancelled lesson is struck out). */
+.school-lesson {
+  border: 1px solid var(--fc-event-color);
+  border-inline-start-width: 4px;
+  cursor: pointer;
+}
+
+.school-lesson-cancelled {
+  opacity: 0.75;
+  border-style: dashed;
+}
+
+.school-lesson-conducted {
+  border-inline-start-style: double;
+}

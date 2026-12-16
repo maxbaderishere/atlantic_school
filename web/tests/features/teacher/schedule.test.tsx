@@ -72,6 +72,20 @@ function pickGroup(dialog: HTMLElement, name: string): void {
   fireEvent.click(screen.getByRole("option", { name }));
 }
 
+/** What the alerts of `scope` say. Astryx adds a live region next to a banner, which fills in a moment later. */
+async function alertText(scope: { getAllByRole: typeof screen.getAllByRole }): Promise<string> {
+  let said = "";
+  await waitFor(() => {
+    said = scope
+      .getAllByRole("alert")
+      .map((alert) => alert.textContent ?? "")
+      .join(" ")
+      .trim();
+    expect(said).not.toBe("");
+  });
+  return said;
+}
+
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ["Date"], now: new Date(2026, 5, 10, 12, 30) });
 });
@@ -80,7 +94,7 @@ afterEach(() => {
 });
 
 describe("schedule, the teacher", () => {
-  it.fails("sees own lessons of the week; the calendar asks for that week and names the zone", async () => {
+  it("sees own lessons of the week; the calendar asks for that week and names the zone", async () => {
     const api = open();
     await shown(1);
     expect(lessonEl(2)).not.toBeNull();
@@ -94,13 +108,13 @@ describe("schedule, the teacher", () => {
     expect(screen.getByText(`Часовой пояс: ${zone}`)).toBeTruthy();
   });
 
-  it.fails("has no teacher filter; the admin has one", async () => {
+  it("has no teacher filter; the admin has one", async () => {
     open();
     await shown(1);
     expect(screen.queryByRole("button", { name: /Показать учителя/ })).toBeNull();
   });
 
-  it.fails("a status is readable without colour: text for conducted and cancelled", async () => {
+  it("a status is readable without colour: text for conducted and cancelled", async () => {
     open();
     const cancelled = await shown(4);
     expect(cancelled.textContent).toContain("Отменён");
@@ -109,7 +123,7 @@ describe("schedule, the teacher", () => {
     expect(lessonEl(1)).toHaveAttribute("data-status", "planned");
   });
 
-  it.fails("goes to the next week and asks for it", async () => {
+  it("goes to the next week and asks for it", async () => {
     const api = open();
     await shown(1);
     fireEvent.click(screen.getByRole("button", { name: "Вперёд" }));
@@ -119,7 +133,7 @@ describe("schedule, the teacher", () => {
     expect(calls.at(-1)?.query.get("from")).toBe(new Date(2026, 5, 15).toISOString());
   });
 
-  it.fails("ignores the late answer of an older range", async () => {
+  it("ignores the late answer of an older range", async () => {
     const api = open();
     await shown(1);
     const release = api.holdNextList();
@@ -133,7 +147,7 @@ describe("schedule, the teacher", () => {
     expect(lessonEl(1)).not.toBeNull();
   });
 
-  it.fails("the weekly view is the default, and day and month are one click away", async () => {
+  it("the weekly view is the default, and day and month are one click away", async () => {
     const api = open();
     await shown(1);
     fireEvent.click(screen.getByRole("radio", { name: "Месяц" }));
@@ -147,7 +161,7 @@ describe("schedule, the teacher", () => {
 });
 
 describe("schedule, the admin", () => {
-  it.fails("sees all lessons, each teacher by name in text, and filters by one teacher", async () => {
+  it("sees all lessons, each teacher by name in text, and filters by one teacher", async () => {
     const api = open(ADMIN);
     expect((await shown(1)).textContent).toContain("Борис Учителев");
     expect((await shown(3)).textContent).toContain("ClaraMC");
@@ -158,7 +172,7 @@ describe("schedule, the admin", () => {
     expect(api.lessonCalls("GET", "/api/lessons").at(-1)?.query.get("teacher_id")).toBe("3");
   });
 
-  it.fails("gives every teacher a colour of their own, the same on every load", async () => {
+  it("gives every teacher a colour of their own, the same on every load", async () => {
     open(ADMIN);
     const boris = await shown(1);
     const clara = await shown(3);
@@ -170,7 +184,7 @@ describe("schedule, the admin", () => {
 });
 
 describe("the form of a lesson", () => {
-  it.fails("a teacher picks only own groups and has no substitute teacher", async () => {
+  it("a teacher picks only own groups and has no substitute teacher", async () => {
     open();
     const dialog = await openForm();
     fireEvent.click(within(dialog).getByRole("button", { name: /^Группа/ }));
@@ -179,7 +193,7 @@ describe("the form of a lesson", () => {
     expect(within(dialog).queryByRole("button", { name: /^Учитель/ })).toBeNull();
   });
 
-  it.fails("the button starts at the next full hour for an hour and sends aware times", async () => {
+  it("the button starts at the next full hour for an hour and sends aware times", async () => {
     const api = open();
     const dialog = await openForm();
     expect(within(dialog).getByLabelText("Начало, время")).toHaveValue("13:00");
@@ -196,7 +210,7 @@ describe("the form of a lesson", () => {
     expect(api.lessons.some((l) => l.starts_at === new Date(2026, 5, 10, 13, 0).toISOString())).toBe(true);
   });
 
-  it.fails("an end past midnight is sent as the next day", async () => {
+  it("an end past midnight is sent as the next day", async () => {
     const api = open();
     const dialog = await openForm();
     pickGroup(dialog, "Python-1");
@@ -214,7 +228,7 @@ describe("the form of a lesson", () => {
     });
   });
 
-  it.fails("a series keeps the weekday of the first lesson, sends the zone and a local until", async () => {
+  it("a series keeps the weekday of the first lesson, sends the zone and a local until", async () => {
     const api = open();
     const dialog = await openForm();
     pickGroup(dialog, "Python-1");
@@ -222,7 +236,8 @@ describe("the form of a lesson", () => {
     // 10 June 2026 is a Wednesday: its box is ticked and cannot be switched off
     const wednesday = within(dialog).getByRole("checkbox", { name: "Ср" });
     expect(wednesday).toBeChecked();
-    expect(wednesday).toBeDisabled();
+    // Astryx marks a disabled control with aria-disabled
+    expect(wednesday).toHaveAttribute("aria-disabled", "true");
     fireEvent.click(within(dialog).getByRole("checkbox", { name: "Пт" }));
     fireEvent.click(within(dialog).getByRole("button", { name: "Сохранить" }));
     await waitFor(() => expect(api.lessonCalls("POST", "/api/lessons")).toHaveLength(1));
@@ -236,7 +251,7 @@ describe("the form of a lesson", () => {
     });
   });
 
-  it.fails("the admin may name a substitute teacher", async () => {
+  it("the admin may name a substitute teacher", async () => {
     const api = open(ADMIN);
     const dialog = await openForm();
     pickGroup(dialog, "Python-1");
@@ -247,7 +262,7 @@ describe("the form of a lesson", () => {
     expect(api.lessonCalls("POST", "/api/lessons")[0]?.body).toMatchObject({ group_id: 7, teacher_id: 3 });
   });
 
-  it.fails("a conflict names who is busy and when, in local time, and keeps the form open", async () => {
+  it("a conflict names who is busy and when, in local time, and keeps the form open", async () => {
     const api = open();
     const dialog = await openForm();
     pickGroup(dialog, "Python-1");
@@ -259,37 +274,37 @@ describe("the form of a lesson", () => {
       ],
     });
     fireEvent.click(within(dialog).getByRole("button", { name: "Сохранить" }));
-    const alert = await within(dialog).findByRole("alert");
-    expect(alert.textContent).toMatch(/Учитель Борис Учителев.*10 июня.*13:00.*14:00/);
-    expect(alert.textContent).toMatch(/Ученик Аня Ученикова.*10 июня.*13:30.*14:15/);
+    const alert = await alertText(within(dialog));
+    expect(alert).toMatch(/Учитель Борис Учителев.*10 июня.*13:00.*14:00/);
+    expect(alert).toMatch(/Ученик Аня Ученикова.*10 июня.*13:30.*14:15/);
     // A person without a name is shown by the nick
-    expect(alert.textContent).toMatch(/Ученик Steve.*11 июня.*0?9:00/);
-    expect(alert.textContent).not.toMatch(/conflict|Something went wrong/i);
+    expect(alert).toMatch(/Ученик Steve.*11 июня.*0?9:00/);
+    expect(alert).not.toMatch(/conflict|Something went wrong/i);
     expect(screen.getByRole("dialog")).toBe(dialog);
   });
 
-  it.fails("a 422 has its own text, not the server's English", async () => {
+  it("a 422 has its own text, not the server's English", async () => {
     const api = open();
     const dialog = await openForm();
     pickGroup(dialog, "Python-1");
     api.failNext(422, null, { errors: [{ loc: ["body"], msg: "ends_at must be after starts_at" }] });
     fireEvent.click(within(dialog).getByRole("button", { name: "Сохранить" }));
-    const alert = await within(dialog).findByRole("alert");
-    expect(alert.textContent).toContain("Проверьте время урока");
-    expect(alert.textContent).not.toMatch(/ends_at|Something went wrong/);
+    const alert = await alertText(within(dialog));
+    expect(alert).toContain("Проверьте время урока");
+    expect(alert).not.toMatch(/ends_at|Something went wrong/);
   });
 
-  it.fails("asks for a group before it sends anything", async () => {
+  it("asks for a group before it sends anything", async () => {
     const api = open();
     const dialog = await openForm();
     fireEvent.click(within(dialog).getByRole("button", { name: "Сохранить" }));
-    expect(await within(dialog).findByRole("alert")).toBeTruthy();
+    await alertText(within(dialog));
     expect(api.lessonCalls("POST", "/api/lessons")).toHaveLength(0);
   });
 });
 
 describe("the card of a lesson", () => {
-  it.fails("shows the group, the time, the teacher, the students by name and the status", async () => {
+  it("shows the group, the time, the teacher, the students by name and the status", async () => {
     open();
     const card = await openCard(1);
     expect(card.textContent).toContain("Python-1");
@@ -300,12 +315,12 @@ describe("the card of a lesson", () => {
     expect(card.textContent).toContain("Запланирован");
   });
 
-  it.fails("offers «conducted» after the start; before it, a disabled button says why", async () => {
+  it("offers «conducted» after the start; before it, a disabled button says why", async () => {
     const api = open();
     // Lesson 2 is tomorrow
     let card = await openCard(2);
     const early = within(card).getByRole("button", { name: "Отметить проведённым" });
-    expect(early).toBeDisabled();
+    expect(early).toHaveAttribute("aria-disabled", "true");
     expect(card.textContent).toContain("Урок ещё не начался");
     fireEvent.click(within(card).getByRole("button", { name: "Закрыть" }));
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
@@ -316,7 +331,7 @@ describe("the card of a lesson", () => {
     await waitFor(() => expect(lessonEl(1)).toHaveAttribute("data-status", "conducted"));
   });
 
-  it.fails("closed lessons cannot be moved, cancelled or conducted", async () => {
+  it("closed lessons cannot be moved, cancelled or conducted", async () => {
     open();
     const card = await openCard(4);
     expect(within(card).queryByRole("button", { name: "Перенести" })).toBeNull();
@@ -325,7 +340,7 @@ describe("the card of a lesson", () => {
     expect(card.textContent).toContain("Отменён");
   });
 
-  it.fails("cancels a single lesson after a confirmation", async () => {
+  it("cancels a single lesson after a confirmation", async () => {
     const api = open();
     const card = await openCard(1);
     fireEvent.click(within(card).getByRole("button", { name: "Отменить урок" }));
@@ -338,11 +353,12 @@ describe("the card of a lesson", () => {
     await waitFor(() => expect(lessonEl(1)).toHaveAttribute("data-status", "cancelled"));
   });
 
-  it.fails("a series asks for the scope: one lesson or this and the following ones", async () => {
+  it("a series asks for the scope: one lesson or this and the following ones", async () => {
     const api = open();
     const card = await openCard(2);
     fireEvent.click(within(card).getByRole("button", { name: "Отменить урок" }));
-    const confirm = await screen.findByRole("alertdialog");
+    // A series asks in a dialog with the scope: Astryx's AlertDialog has no room for the choice
+    const confirm = await screen.findByRole("dialog", { name: "Отменить урок?" });
     expect(within(confirm).getByRole("radio", { name: "Только этот урок" })).toBeChecked();
     fireEvent.click(within(confirm).getByRole("radio", { name: "Этот и все следующие" }));
     fireEvent.click(within(confirm).getByRole("button", { name: "Да, отменить" }));
@@ -350,7 +366,7 @@ describe("the card of a lesson", () => {
     expect(api.lessonCalls("POST", "/api/lessons/2/cancel")[0]?.body).toEqual({ scope: "following" });
   });
 
-  it.fails("keeping the lesson in the confirmation sends nothing", async () => {
+  it("keeping the lesson in the confirmation sends nothing", async () => {
     const api = open();
     const card = await openCard(1);
     fireEvent.click(within(card).getByRole("button", { name: "Отменить урок" }));
@@ -361,19 +377,19 @@ describe("the card of a lesson", () => {
     expect(api.lessonCalls("POST", "/api/lessons/1/cancel")).toHaveLength(0);
   });
 
-  it.fails("a teacher cannot delete or substitute; an admin deletes after a confirmation", async () => {
+  it("a teacher cannot delete or substitute; an admin deletes after a confirmation", async () => {
     open();
     const teacherCard = await openCard(1);
     expect(within(teacherCard).queryByRole("button", { name: "Удалить урок" })).toBeNull();
     expect(within(teacherCard).queryByRole("button", { name: "Заменить учителя" })).toBeNull();
   });
 
-  it.fails("the admin deletes a lesson, with the scope for a series", async () => {
+  it("the admin deletes a lesson, with the scope for a series", async () => {
     const api = open(ADMIN);
     const card = await openCard(2);
     expect(within(card).getByRole("button", { name: "Заменить учителя" })).toBeTruthy();
     fireEvent.click(within(card).getByRole("button", { name: "Удалить урок" }));
-    const confirm = await screen.findByRole("alertdialog");
+    const confirm = await screen.findByRole("dialog", { name: "Удалить урок?" });
     fireEvent.click(within(confirm).getByRole("radio", { name: "Этот и все следующие" }));
     fireEvent.click(within(confirm).getByRole("button", { name: "Да, удалить" }));
     await waitFor(() => expect(api.lessonCalls("DELETE", "/api/lessons/2")).toHaveLength(1));
@@ -381,7 +397,7 @@ describe("the card of a lesson", () => {
     await waitFor(() => expect(lessonEl(2)).toBeNull());
   });
 
-  it.fails("moves a lesson with the form: the time is prefilled and only the time is sent", async () => {
+  it("moves a lesson with the form: the time is prefilled and only the time is sent", async () => {
     const api = open();
     const card = await openCard(2);
     fireEvent.click(within(card).getByRole("button", { name: "Перенести" }));
@@ -401,7 +417,7 @@ describe("the card of a lesson", () => {
     });
   });
 
-  it.fails("when someone changed the lesson meanwhile, says so and loads the schedule again", async () => {
+  it("when someone changed the lesson meanwhile, says so and loads the schedule again", async () => {
     const api = open();
     const card = await openCard(1);
     const reads = api.lessonCalls("GET", "/api/lessons").length;
@@ -412,7 +428,7 @@ describe("the card of a lesson", () => {
     await waitFor(() => expect(api.lessonCalls("GET", "/api/lessons").length).toBeGreaterThan(reads));
   });
 
-  it.fails("a lesson that is gone says so and loads the schedule again", async () => {
+  it("a lesson that is gone says so and loads the schedule again", async () => {
     const api = open();
     const card = await openCard(1);
     const reads = api.lessonCalls("GET", "/api/lessons").length;
@@ -424,13 +440,13 @@ describe("the card of a lesson", () => {
 });
 
 describe("feedback", () => {
-  it.fails("a planned lesson has no feedback fields", async () => {
+  it("a planned lesson has no feedback fields", async () => {
     open();
     const card = await openCard(1);
     expect(within(card).queryByLabelText("Отзыв об уроке")).toBeNull();
   });
 
-  it.fails("a conducted lesson shows the saved texts and saves new ones as plain text", async () => {
+  it("a conducted lesson shows the saved texts and saves new ones as plain text", async () => {
     const api = open();
     const card = await openCard(5);
     const lesson = within(card).getByLabelText("Отзыв об уроке");
@@ -454,7 +470,7 @@ describe("feedback", () => {
     expect(lesson).toHaveValue("<b>Жирно</b> & **звёздочки**");
   });
 
-  it.fails("a text is at most 4000 characters", async () => {
+  it("a text is at most 4000 characters", async () => {
     open();
     const card = await openCard(5);
     const lesson = within(card).getByLabelText("Отзыв об уроке");
@@ -462,7 +478,7 @@ describe("feedback", () => {
     expect((lesson as HTMLTextAreaElement).value.length).toBeLessThanOrEqual(4000);
   });
 
-  it.fails("closing the card with unsaved text asks first and does not lose it silently", async () => {
+  it("closing the card with unsaved text asks first and does not lose it silently", async () => {
     const api = open();
     const card = await openCard(5);
     fireEvent.change(within(card).getByLabelText("Отзыв об уроке"), { target: { value: "Новый текст" } });
@@ -482,7 +498,7 @@ describe("feedback", () => {
     expect(api.lessonCalls("PUT", "/api/lessons/5/feedback")).toHaveLength(0);
   });
 
-  it.fails("an untouched card closes at once", async () => {
+  it("an untouched card closes at once", async () => {
     open();
     const card = await openCard(5);
     fireEvent.click(within(card).getByRole("button", { name: "Закрыть" }));
@@ -492,7 +508,7 @@ describe("feedback", () => {
 });
 
 describe("the schedule in Portuguese", () => {
-  it.fails("has no Russian text left on the screen, the form and the card", async () => {
+  it("has no Russian text left on the screen, the form and the card", async () => {
     const check = (): void => {
       const text = (document.body.textContent ?? "").replace("Русский", "");
       expect(text).not.toMatch(/[А-Яа-яЁё]/);
@@ -521,7 +537,7 @@ describe("the schedule in Portuguese", () => {
     const form = await screen.findByRole("dialog");
     check();
     fireEvent.click(within(form).getByRole("button", { name: /^Salvar/ }));
-    expect(await within(form).findByRole("alert")).toBeTruthy();
+    await alertText(within(form));
     check();
     fireEvent.click(within(form).getByRole("button", { name: /^Cancelar/ }));
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());

@@ -1,4 +1,4 @@
-// The API of the teacher panel: people and groups (lessons join them in the schedule task).
+// The API of the teacher panel: people, groups and lessons.
 // Every request goes through the typed client; a failed one throws PanelApiError with the
 // `data.code` of the answer and its extra data (the groups that hold a role).
 
@@ -15,6 +15,24 @@ export type GroupCreate = Schemas["GroupCreate"];
 export type GroupUpdate = Schemas["GroupUpdate"];
 export type PersonUpdate = Schemas["PersonUpdate"];
 export type Role = Person["role"];
+export type Lesson = Schemas["Lesson"];
+export type LessonStatus = Lesson["status"];
+export type LessonCreate = Schemas["LessonCreate"];
+export type LessonUpdate = Schemas["LessonUpdate"];
+export type Repeat = Schemas["Repeat"];
+export type FeedbackBody = Schemas["FeedbackBody"];
+export type ScheduleConflict = Schemas["ScheduleConflictItem"];
+/** One lesson, or this one and the following ones of its series. */
+export type Scope = Schemas["CancelBody"]["scope"];
+
+/** The range and the teacher a lesson list is asked for. */
+export interface LessonQuery {
+  /** ISO time, with a zone. */
+  from: string;
+  to: string;
+  /** Only this teacher's lessons (an admin only). */
+  teacherId?: number;
+}
 
 /** A request of the panel failed. */
 export class PanelApiError extends Error {
@@ -82,6 +100,7 @@ export function createPanelApi(fetchWithAuth: FetchWithAuth) {
   });
   const group = (id: number) => ({ params: { path: { group_id: id } } });
   const person = (id: number) => ({ params: { path: { person_id: id } } });
+  const lesson = (id: number) => ({ params: { path: { lesson_id: id } } });
 
   return {
     /** Admin only: every user, sorted by name or nick. */
@@ -96,6 +115,29 @@ export function createPanelApi(fetchWithAuth: FetchWithAuth) {
     updateGroup: (id: number, changes: GroupUpdate) =>
       unwrap<Group>(client.PATCH("/api/groups/{group_id}", { ...group(id), body: changes })),
     deleteGroup: (id: number) => unwrap<null>(client.DELETE("/api/groups/{group_id}", group(id))),
+    /** The lessons that overlap the range (at most 100 days): a teacher's own, an admin's all. */
+    listLessons: ({ from, to, teacherId }: LessonQuery) =>
+      unwrap<Lesson[]>(
+        client.GET("/api/lessons", { params: { query: { from, to, teacher_id: teacherId } } }),
+      ),
+    /** One lesson, or the whole series when `repeat` is given. */
+    createLessons: (body: LessonCreate) => unwrap<Lesson[]>(client.POST("/api/lessons", { body })),
+    /** Moves a planned lesson (both ends) and/or names a substitute (admin). */
+    updateLesson: (id: number, changes: LessonUpdate) =>
+      unwrap<Lesson>(client.PATCH("/api/lessons/{lesson_id}", { ...lesson(id), body: changes })),
+    /** The lessons that changed. */
+    cancelLesson: (id: number, scope: Scope) =>
+      unwrap<Lesson[]>(client.POST("/api/lessons/{lesson_id}/cancel", { ...lesson(id), body: { scope } })),
+    conductLesson: (id: number) =>
+      unwrap<Lesson>(client.POST("/api/lessons/{lesson_id}/conduct", lesson(id))),
+    /** The texts replace what was saved before. */
+    saveFeedback: (id: number, body: FeedbackBody) =>
+      unwrap<Lesson>(client.PUT("/api/lessons/{lesson_id}/feedback", { ...lesson(id), body })),
+    /** Admin only. */
+    deleteLesson: (id: number, scope: Scope) =>
+      unwrap<null>(
+        client.DELETE("/api/lessons/{lesson_id}", { params: { path: { lesson_id: id }, query: { scope } } }),
+      ),
   };
 }
 

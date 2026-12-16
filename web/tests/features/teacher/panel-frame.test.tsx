@@ -21,9 +21,9 @@ describe("the frame of the teacher panel", () => {
     expect(screen.getByRole("link", { name: "Люди" })).toHaveAttribute("href", "/teacher/people");
   });
 
-  it("the schedule tab keeps the placeholder and is the current one", async () => {
+  it("the schedule tab shows the calendar and is the current one", async () => {
     renderPanel("/teacher", server(), { role: "teacher" });
-    expect(await screen.findByText("Скоро здесь появятся расписание, уроки и задания.")).toBeTruthy();
+    expect(await screen.findByRole("button", { name: "Новый урок" })).toBeTruthy();
     expect(screen.getByRole("link", { name: "Расписание" })).toHaveAttribute("aria-current", "true");
   });
 

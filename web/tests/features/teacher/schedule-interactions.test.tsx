@@ -85,6 +85,20 @@ function pickGroup(dialog: HTMLElement, name: string): void {
   fireEvent.click(screen.getByRole("option", { name }));
 }
 
+/** What the alerts of `scope` say. Astryx adds a live region next to a banner, which fills in a moment later. */
+async function alertText(scope: { getAllByRole: typeof screen.getAllByRole }): Promise<string> {
+  let said = "";
+  await waitFor(() => {
+    said = scope
+      .getAllByRole("alert")
+      .map((alert) => alert.textContent ?? "")
+      .join(" ")
+      .trim();
+    expect(said).not.toBe("");
+  });
+  return said;
+}
+
 beforeEach(() => {
   bridge.props = null;
   vi.useFakeTimers({ toFake: ["Date"], now: new Date(2026, 5, 10, 12, 30) });
@@ -94,7 +108,7 @@ afterEach(() => {
 });
 
 describe("a click on an empty slot", () => {
-  it.fails("opens the form with that start and an hour, and creates the lesson", async () => {
+  it("opens the form with that start and an hour, and creates the lesson", async () => {
     const api = open();
     await ready();
     act(() => props().onSlotClick(new Date(2026, 5, 12, 15, 0), false));
@@ -111,7 +125,7 @@ describe("a click on an empty slot", () => {
     });
   });
 
-  it.fails("a click at 23:30 ends in the next day", async () => {
+  it("a click at 23:30 ends in the next day", async () => {
     open();
     await ready();
     act(() => props().onSlotClick(new Date(2026, 5, 12, 23, 30), false));
@@ -119,24 +133,21 @@ describe("a click on an empty slot", () => {
     expect(within(dialog).getByLabelText("Конец, время")).toHaveValue("00:30");
   });
 
-  it.fails(
-    "a day of the month view has no time: today it is the next full hour, another day 10:00",
-    async () => {
-      open();
-      await ready();
-      act(() => props().onSlotClick(new Date(2026, 5, 10), true));
-      let dialog = await screen.findByRole("dialog");
-      expect(within(dialog).getByLabelText("Начало, время")).toHaveValue("13:00");
-      fireEvent.click(within(dialog).getByRole("button", { name: "Отмена" }));
-      await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  it("a day of the month view has no time: today it is the next full hour, another day 10:00", async () => {
+    open();
+    await ready();
+    act(() => props().onSlotClick(new Date(2026, 5, 10), true));
+    let dialog = await screen.findByRole("dialog");
+    expect(within(dialog).getByLabelText("Начало, время")).toHaveValue("13:00");
+    fireEvent.click(within(dialog).getByRole("button", { name: "Отмена" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
 
-      act(() => props().onSlotClick(new Date(2026, 5, 20), true));
-      dialog = await screen.findByRole("dialog");
-      expect(within(dialog).getByLabelText("Начало, время")).toHaveValue("10:00");
-    },
-  );
+    act(() => props().onSlotClick(new Date(2026, 5, 20), true));
+    dialog = await screen.findByRole("dialog");
+    expect(within(dialog).getByLabelText("Начало, время")).toHaveValue("10:00");
+  });
 
-  it.fails("a click never selects a range: the page creates one hour only", async () => {
+  it("a click never selects a range: the page creates one hour only", async () => {
     open();
     await ready();
     // There is no way to pass a range to the page: its callback takes a point
@@ -145,7 +156,7 @@ describe("a click on an empty slot", () => {
 });
 
 describe("dragging a lesson", () => {
-  it.fails("only planned lessons can be dragged or resized", async () => {
+  it("only planned lessons can be dragged or resized", async () => {
     open();
     await ready();
     const byId = new Map(props().lessons.map((lesson) => [lesson.id, lesson]));
@@ -155,7 +166,7 @@ describe("dragging a lesson", () => {
     expect(byId.get(5)?.editable).toBe(false);
   });
 
-  it.fails("moves the lesson, locks it while the request runs, then takes the server's answer", async () => {
+  it("moves the lesson, locks it while the request runs, then takes the server's answer", async () => {
     const api = open();
     await ready();
     const release = api.holdLessons();
@@ -185,7 +196,7 @@ describe("dragging a lesson", () => {
     expect(revert).not.toHaveBeenCalled();
   });
 
-  it.fails("a conflict puts the lesson back and explains who is busy", async () => {
+  it("a conflict puts the lesson back and explains who is busy", async () => {
     const api = open();
     await ready();
     api.failNext(409, "schedule_conflict", {
@@ -201,9 +212,9 @@ describe("dragging a lesson", () => {
       }),
     );
     await waitFor(() => expect(revert).toHaveBeenCalledTimes(1));
-    const alert = await screen.findByRole("alert");
-    expect(alert.textContent).toMatch(/Ученик Аня Ученикова.*12 июня.*16:00.*17:00/);
-    expect(alert.textContent).not.toMatch(/Something went wrong/);
+    const alert = await alertText(screen);
+    expect(alert).toMatch(/Ученик Аня Ученикова.*12 июня.*16:00.*17:00/);
+    expect(alert).not.toMatch(/Something went wrong/);
     expect(
       props()
         .lessons.find((l) => l.id === 2)
@@ -212,7 +223,7 @@ describe("dragging a lesson", () => {
     expect(props().lessons.find((l) => l.id === 2)?.editable).toBe(true);
   });
 
-  it.fails("a lesson changed meanwhile goes back, is explained and the schedule is read again", async () => {
+  it("a lesson changed meanwhile goes back, is explained and the schedule is read again", async () => {
     const api = open();
     await ready();
     const reads = api.lessonCalls("GET", "/api/lessons").length;
@@ -227,11 +238,11 @@ describe("dragging a lesson", () => {
       }),
     );
     await waitFor(() => expect(revert).toHaveBeenCalledTimes(1));
-    expect((await screen.findByRole("alert")).textContent).toContain("уже изменили");
+    expect(await alertText(screen)).toContain("уже изменили");
     await waitFor(() => expect(api.lessonCalls("GET", "/api/lessons").length).toBeGreaterThan(reads));
   });
 
-  it.fails("a lost connection puts the lesson back and says so", async () => {
+  it("a lost connection puts the lesson back and says so", async () => {
     const api = open();
     await ready();
     api.failNext(500, null);
@@ -245,12 +256,12 @@ describe("dragging a lesson", () => {
       }),
     );
     await waitFor(() => expect(revert).toHaveBeenCalledTimes(1));
-    expect(await screen.findByRole("alert")).toBeTruthy();
+    await alertText(screen);
   });
 });
 
 describe("what the calendar shows", () => {
-  it.fails("the page reads the range the calendar reports, never more than 100 days", async () => {
+  it("the page reads the range the calendar reports, never more than 100 days", async () => {
     const api = open();
     await ready();
     act(() => props().onRange({ start: new Date(2026, 5, 29), end: new Date(2026, 6, 6), title: "next" }));
@@ -266,7 +277,7 @@ describe("what the calendar shows", () => {
     expect(days).toBeLessThanOrEqual(100);
   });
 
-  it.fails("a click on a lesson opens its card", async () => {
+  it("a click on a lesson opens its card", async () => {
     open();
     await ready();
     act(() => props().onLessonClick(1));

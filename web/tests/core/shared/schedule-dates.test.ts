@@ -12,10 +12,13 @@ interface ScheduleDates {
   slotStart: (clicked: Date, allDay: boolean, now: Date) => Date;
   rangeQuery: (start: Date, end: Date) => { from: string; to: string };
   defaultUntil: (start: Date) => string;
+  formatDay: (date: Date, locale: "ru" | "pt-br") => string;
+  formatTime: (date: Date) => string;
+  formatSpan: (start: Date, end: Date) => string;
   MAX_RANGE_DAYS: number;
 }
 
-// Not a static import: the module does not exist while these tests are expected to fail
+// Loaded by path, in the same way as before the module existed
 const MODULE = "../../../src/core/shared/schedule-dates.ts";
 const load = async (): Promise<ScheduleDates> => (await import(/* @vite-ignore */ MODULE)) as ScheduleDates;
 
@@ -34,18 +37,21 @@ describe.each(ZONES)("schedule dates in %s", (zone) => {
     }
   });
 
-  it.fails("names the zone of the browser", async () => {
-    expect((await load()).browserZone()).toBe(zone);
+  it("names the zone of the browser", async () => {
+    // ICU may name a zone by its older alias (Asia/Calcutta): compare what it calls the zone
+    expect((await load()).browserZone()).toBe(
+      Intl.DateTimeFormat("en", { timeZone: zone }).resolvedOptions().timeZone,
+    );
   });
 
-  it.fails("counts the weekdays from Monday = 0, as the server does", async () => {
+  it("counts the weekdays from Monday = 0, as the server does", async () => {
     const { apiWeekday } = await load();
     expect(apiWeekday(new Date(2026, 5, 8, 0, 30))).toBe(0);
     expect(apiWeekday(new Date(2026, 5, 10, 23, 30))).toBe(2);
     expect(apiWeekday(new Date(2026, 5, 14, 12, 0))).toBe(6);
   });
 
-  it.fails("writes and reads the wall clock of the form", async () => {
+  it("writes and reads the wall clock of the form", async () => {
     const { toLocalInput, fromLocalInput, localDateKey } = await load();
     const date = new Date(2026, 5, 10, 9, 5);
     expect(toLocalInput(date)).toBe("2026-06-10T09:05");
@@ -57,7 +63,7 @@ describe.each(ZONES)("schedule dates in %s", (zone) => {
     expect(localDateKey(new Date(2026, 5, 10, 23, 30))).toBe("2026-06-10");
   });
 
-  it.fails("a click on a time slot keeps that time; a month day takes a sensible hour", async () => {
+  it("a click on a time slot keeps that time; a month day takes a sensible hour", async () => {
     const { slotStart } = await load();
     const now = new Date(2026, 5, 10, 12, 30);
     expect(slotStart(new Date(2026, 5, 12, 15, 30), false, now).getTime()).toBe(
@@ -78,14 +84,14 @@ describe.each(ZONES)("schedule dates in %s", (zone) => {
     );
   });
 
-  it.fails("one hour later is one real hour, the end may be past midnight", async () => {
+  it("one hour later is one real hour, the end may be past midnight", async () => {
     const { addHours, toLocalInput } = await load();
     expect(toLocalInput(addHours(new Date(2026, 5, 10, 23, 30), 1))).toBe("2026-06-11T00:30");
     const start = new Date(2026, 5, 10, 9, 0);
     expect(addHours(start, 1).getTime() - start.getTime()).toBe(3_600_000);
   });
 
-  it.fails("asks the server for the visible range, at most 100 days", async () => {
+  it("asks the server for the visible range, at most 100 days", async () => {
     const { rangeQuery, MAX_RANGE_DAYS } = await load();
     const start = new Date(2026, 5, 8);
     const end = new Date(2026, 5, 15);
@@ -97,7 +103,17 @@ describe.each(ZONES)("schedule dates in %s", (zone) => {
     expect((new Date(to).getTime() - new Date(from).getTime()) / 86_400_000).toBeLessThanOrEqual(100);
   });
 
-  it.fails("a series ends four weeks after the first lesson by default, as a local date", async () => {
+  it("writes a day in the language and a time on the 24-hour clock, from the wall clock", async () => {
+    const { formatDay, formatTime, formatSpan } = await load();
+    const start = new Date(2026, 5, 10, 9, 5);
+    expect(formatDay(start, "ru")).toBe("10 июня");
+    expect(formatDay(start, "pt-br")).toBe("10 de junho");
+    expect(formatTime(start)).toBe("09:05");
+    expect(formatTime(new Date(2026, 5, 10, 21, 0))).toBe("21:00");
+    expect(formatSpan(start, new Date(2026, 5, 10, 10, 5))).toBe("09:05–10:05");
+  });
+
+  it("a series ends four weeks after the first lesson by default, as a local date", async () => {
     const { defaultUntil } = await load();
     expect(defaultUntil(new Date(2026, 5, 10, 23, 30))).toBe("2026-07-08");
   });
@@ -116,7 +132,7 @@ describe("one hour later across a change of the clocks", () => {
     }
   });
 
-  it.fails("adds a real hour on the night the clocks go forward", async () => {
+  it("adds a real hour on the night the clocks go forward", async () => {
     const { addHours, toLocalInput } = await load();
     // 2026-03-08 01:30 -> 03:30 local: one real hour
     expect(toLocalInput(addHours(new Date(2026, 2, 8, 1, 30), 1))).toBe("2026-03-08T03:30");
