@@ -10,9 +10,9 @@
 
 - **Бэкенд:** Python 3.14, FastAPI, Pydantic v2 + pydantic-settings, PyJWT, redis-py (asyncio), `websockets`; зависимости через `uv`.
 - **Плагин McIde:** Java 21, Paper API 1.21.4, Java-WebSocket (перепакован через shadow), Gradle; тесты на JUnit 5 + MockBukkit 4.45.x (последняя линия на paper-api 1.21.4, не обновлять выше без обновления сервера).
-- **IDE:** без сборки, ES-модули в `static/js/`; Pyodide, Monaco и Blockly 13 с jsDelivr. Тесты фронтенда — `node --test` (Node 22+), Blockly из npm той же версии (`package.json` ↔ `BLOCKLY_VERSION` в `static/js/config.js`).
-- **Новый фронт** (`web/`, переезд по `docs/PLAN_react_migration.md`): Vite 8 + React 19 + TypeScript 5.9 strict, react-router 8, Vitest 5 + Testing Library, ESLint + Prettier. Типы API — `openapi-typescript` из `web/src/api/openapi.json`. Сборку `web/dist` по `/next/*` в Docker отдаёт сервис `web`, без Docker — FastAPI (`app/modules/pages/web_router.py`), пока старые страницы не заменены. Интерфейс — Astryx (`@astryxdesign/core`) с темой `school` на основе `neutral`, шрифт Inter Variable из npm. Python IDE (`/next/ide`) — Monaco из npm в своём чанке `monaco` (воркер через Vite `?worker`), шрифт редактора JetBrains Mono Variable из npm. Расписание (`/next/teacher`) — FullCalendar 7 из npm, только бесплатные плагины.
-- **McConstructor** (`/blocks`): блочный язык на Blockly. Блоки → Python → тот же воркер и пакет `atlantic_school` (в коде ученика — `mc`), бэкенд о блоках не знает.
+- **IDE** (`web/`): Vite 8, React 19, TypeScript 5.9 strict, react-router 8, Vitest 5 + Testing Library, ESLint и Prettier. Сборку `web/dist` по `/next/*` отдаёт сервис `web` в Docker или FastAPI при локальном запуске (`app/modules/pages/web_router.py`). Интерфейс — Astryx с темой `school`. Редакторы используют Pyodide, Monaco и Blockly 13.
+  Типы API генерирует `openapi-typescript` из `web/src/api/openapi.json`. Расписание (`/next/teacher`) использует бесплатные плагины FullCalendar 7.
+- **McConstructor** (`/next/blocks`): блочный язык на Blockly. Блоки → Python → тот же воркер и пакет `atlantic_school` (в коде ученика — `mc`), бэкенд о блоках не знает.
 - **Инфраструктура:** `docker-compose.yml`: `mc` (`itzg/minecraft-server`, Paper 1.21.4, offline-mode, LuckPerms, FastAsyncWorldEdit), `api`, `redis`, `db`;
   `web` (`web/Dockerfile`, Caddy, `web/Caddyfile`) — вход сайта в Docker на :8080: сборка `web/` по `/next/*`, остальное в `api`; образы `api` и `web` собираются и перезапускаются отдельно;
   `caddy` (профиль `proxy`, `Caddyfile`, → `web`) и `ngrok` (→ `web`) — HTTPS на сервере, без него нет `SharedArrayBuffer`; развёртывание — `docs/deploy.md`.
@@ -54,28 +54,13 @@ app/
                         command_examples.json (примеры всех команд: Swagger, тест покрытия), dispatcher, services/
                         (PluginService, world/, player), queue_limiter (Redis), assets/ (mc.zip, mcide.zip и манифест mc
                         из pylib/ на старте сервера, mc_api.py — манифест, router.py отдаёт их)
-    pages/              страницы / (выбор режима), /blocks, /ide, /login; web_router.py — сборка web/ по /next/*
+    pages/              редиректы старых страниц; web_router.py — сборка web/ по /next/*
 pylib/atlantic_school/  пакет ученика (в Pyodide; в коде ученика — `mc`); сервер сам собирает из него /static/mc.zip и манифест /static/mc-api.json
 pylib/mcide_hints.py    подсказки IDE от Jedi (языковой воркер, свой Pyodide); mcide_check.py — ошибки до запуска; оба → /static/mcide.zip
 migrations/             Alembic (async, render_as_batch); в Docker api запускает alembic upgrade head
-static/                 home.html, blocks.html, ide.html, login.html, css, js/ (app-shell, main, login, auth, editor, console,
-                        runner, protocol, python-project, worker/py-worker, home, shared/ (materials, locale, ui-text,
-                        locale-switcher, projects-api, project-session, project-panel))
-  js/ide/               подсказки Python-IDE: mc-api.js (загрузка манифеста mc с сервера), mc-docs.js (тексты ru/pt-br),
-                        completion.js (логика без Monaco), jedi-hints.js (ответы Jedi), lang-client.js (воркер Jedi),
-                        hints.js (провайдеры Monaco, выбор слоя), reference.js + docs-panel.js (панель «Документация»: справочник mc
-                        по модулям из того же манифеста); план — docs/PLAN_ide_hints.md
-  js/constructor/       McConstructor: registry, toolbox, categories, program (генерация + строка → блок), define,
-                        generator-helpers, renderer ("mc": значки блока справа), errors (объяснения), error-marker (стрелка), project (шов под сохранение);
-                        ученик видит только блоки, Python генерируется при запуске;
-                        blocks/<категория>/<блок>.js — модуль на блок, blocks/index.js — строка на блок;
-                        операции — отдельные блоки без выпадающего списка; тело цикла — g.loopBody (yield в начале прохода);
-                        списки — с 1 через pylib/atlantic_school/_lists.py (g.lists())
 tests/                  pytest: ручка, токены, лимитер, McClient, CLI, страницы
-tests/js/               node --test: примеры блоков, снапшоты программ, контрактный тест реестра, run.test.js
-                        (блоки → Python → настоящий pylib/atlantic_school с подменённым сервером), ошибки, проекты, тексты
 web/                    React-фронт: src/api (openapi.json, schema.ts — генерируются, types.ts, client.ts),
-                        src/core — ядро без React, пары static/js (протокол, воркеры, runner, auth, shared, ide, constructor);
+                        src/core — ядро без React (протокол, воркеры, runner, auth, shared, ide, constructor);
                         src/shared — i18n.tsx (LocaleProvider, useText: язык без перезагрузки), app-link.tsx (ссылки Astryx через роутер), theme-mode.tsx (светлая, тёмная или системная тема, хранится в localStorage);
                         src/components — RunButtons (зелёный Старт, красный Стоп: варианты run и stop темы school), Console, ProjectPanel, ProjectsDialog, AccountMenu, LocaleSwitcher, ResetPlotButton;
                         src/features — app (AppLayout: главная шапка AppHeader над каждой страницей — школа и личный кабинет),
@@ -86,7 +71,7 @@ web/                    React-фронт: src/api (openapi.json, schema.ts — �
                         python (/ide: PythonPage; python-editor.ts — редактор без React: модель на файл, подсказки, подчёркивания,
                         объяснение ошибки и переход к строке запущенного файла; monaco-kit.ts — единственный импорт Monaco и шрифта;
                         FileTabs — вкладки и файлы, DocsPanel — «Документация» из core/ide/reference.ts, python-errors.ts — тексты ошибок для Python), status; src/themes/school — тема Astryx (schoolTheme.ts, остальное генерирует CLI);
-                        tests (Vitest), tests/core — пары tests/js;
+                        tests (Vitest), tests/core — тесты ядра, генераторов и выполнения Python;
                         scripts/vitest.mjs — запуск vitest (Windows: регистр буквы диска)
 plugin/                 Gradle multi-project, jar-ы в plugin/build/libs; тесты каждой части в <часть>/src/test:
   api/                  общее для плагинов (dev.codingschool.api): сервисы, журнал аудита (audit/), Locales, plots/ (интерфейсы плотов); вшит в jar Core
@@ -96,7 +81,7 @@ plugin/                 Gradle multi-project, jar-ы в plugin/build/libs; те�
   mcide/                McIde: config/, server/, tasks/, actions/ (каркас; world/{blocks,entities,effects}/, player/),
                         rules/ (правила игры), workspace/, protocol/
   classroom/            Classroom: правила школы в игре (/build, потом урок), depend Core, McIde; план — docs/PLAN_classroom.md
-docs/                   PLAN.md, architecture.md, design.md (дизайн «Слои», токены — static/css/school.css), deploy.md, adding-a-block.md, mc-ide-summaries.md, orchestration.md;
+docs/                   PLAN.md, architecture.md, design.md, deploy.md, adding-a-block.md, mc-ide-summaries.md, orchestration.md;
                         audits/ (отчёты аудитора), plans/done/ (готовые планы тем и файлы заданий)
 mc/                     данные сервера в Docker — не трогать, не в git
 server/                 старый локальный Paper — легаси, в работе не используется
@@ -110,12 +95,11 @@ cp .env.example .env                        # заполнить RCON_PASSWORD, 
 uv sync                                     # зависимости бэкенда, включая dev
 
 uv run pytest                               # тесты API
-npm install && npm test                     # тесты блоков McConstructor; npm run test:update — обновить снапшоты
-cd web && npm install                       # новый фронт: npm run dev (http://localhost:5173/next/, API с :8000 или MCIDE_API),
+cd web && npm install                       # фронтенд: npm run dev (http://localhost:5173/next/, API с :8000 или MCIDE_API),
                                             # npm test, npm run typecheck, npm run lint, npm run build, npm run gen (типы API)
 cd plugin && ./gradlew build                # сборка плагинов (McIde, Classroom) + тесты (JDK 21+); или в Docker, см. plugin/README.md
 
-docker compose up -d                        # mc + api + redis + db + web (api сам применяет миграции); сайт — http://localhost:8080/
+docker compose up -d                        # mc + api + redis + db + web (api сам применяет миграции); сайт — http://localhost:8080/next/
 docker compose up -d --build web            # пересобрать только фронт (api не трогается); --build api — только бэкенд
 docker compose restart mc                   # подхватить новый jar плагина
 docker compose --profile proxy up -d --build # на сервере: + caddy с HTTPS (DOMAIN, COOKIE_SECURE=true в .env)
@@ -149,13 +133,13 @@ cd web && npm run gen                       # после правки API: opena
 - **Очередь.** Работа в плагине идёт только через `TaskScheduler`: `Task.step` тратит не меньше одной единицы `Budget`. Блок, который задание читает или меняет, — одна единица. Если `step` вернул false, бюджет должен быть исчерпан. Лимит очереди (`MAX_QUEUE_SIZE`) проверяют и API (Redis, 429), и плагин (`queue_full`).
 - Лимиты для учеников задаются в `.env` и проверяются с двух сторон: в API (`Limits`) и в плагине (`config/Limits`, читает `McIdeConfig`, тест `McIdeConfigTest`). Очистка видимого текста должна совпадать: `app/modules/execution/schemas/args/text.py` ↔ `Texts.java` (тесты `test_text.py` ↔ `TextsTest`).
 - Новый код ошибки (плагина, API или `mc`) — сначала в `ErrorCode` (`app/core/errors.py`), тест `test_error_codes.py` сверяет его с `ErrorCode.java`, `app/core/exceptions.py` и `pylib/atlantic_school`. Код плагина, который вызван учеником, нужно ещё добавить в `_CLIENT_ERROR_STATUS` в `app/core/exception_handlers.py`, иначе он станет 502, и в `STUDENT_ERRORS` в `pylib/atlantic_school/_errors.py` (какую ошибку `mc.errors` получит ученик), иначе он станет просто `MinecraftError`.
-- `pylib/atlantic_school`: ученик пишет `import atlantic_school as mc`, в браузере прелюдия делает это сама, а `import mc` старых проектов — псевдоним воркера (`_legacy.py`). Функции синхронные, без `await`. Имена не перекрывают builtins. В каждом модуле есть `__all__` без служебных имён. Аргументы проверяются через `_checks.py`. **Ошибки:** ученик получает и ловит ошибки `mc.errors` (`WrongTypeError`, `OutOfWorldError`…, все — `MinecraftError` с `code` и `field`). Служебный `atlantic_school._errors.MCError` несёт код от API и плагина и не выходит наружу: `_client.execute` превращает его в ошибку ученика по `STUDENT_ERRORS` (`raise ... from None`). `mc.zip` и манифест подсказок сервер строит из `pylib/atlantic_school` на старте (`app/modules/execution/assets/`): новая функция в `__all__` сразу видна в подсказках IDE с текстом из docstring, ничего не генерируется руками. Служебный модуль (`__service__ = True`, как `models`) подсказки знают, а панель «Документация» не показывает; служебные аргументы (`__service_params__` в модуле, как `world`) не видны нигде. Ничего про `mc` не хардкодить во фронте — только читать манифест. Тексты на языке ученика — в `static/js/ide/mc-docs.js` (тест напомнит, но подсказки работают и без них), поэтому docstring-и `pylib/atlantic_school`: первая строка и `Args:` — то, что увидит ученик.
-- Главный поток IDE никогда не блокируется: Python и синхронные XHR работают только в воркере. Контракт «страница ⇄ воркер» описан только в `static/js/protocol.js`. Вывод ученика вставляется через text nodes, не через `innerHTML`.
+- `pylib/atlantic_school`: ученик пишет `import atlantic_school as mc`, в браузере прелюдия делает это сама, а `import mc` старых проектов — псевдоним воркера (`_legacy.py`). Функции синхронные, без `await`. Имена не перекрывают builtins. В каждом модуле есть `__all__` без служебных имён. Аргументы проверяются через `_checks.py`. **Ошибки:** ученик получает и ловит ошибки `mc.errors` (`WrongTypeError`, `OutOfWorldError`…, все — `MinecraftError` с `code` и `field`). Служебный `atlantic_school._errors.MCError` несёт код от API и плагина и не выходит наружу: `_client.execute` превращает его в ошибку ученика по `STUDENT_ERRORS` (`raise ... from None`). `mc.zip` и манифест подсказок сервер строит из `pylib/atlantic_school` на старте (`app/modules/execution/assets/`): новая функция в `__all__` сразу видна в подсказках IDE с текстом из docstring, ничего не генерируется руками. Служебный модуль (`__service__ = True`, как `models`) подсказки знают, а панель «Документация» не показывает; служебные аргументы (`__service_params__` в модуле, как `world`) не видны нигде. Ничего про `mc` не хардкодить во фронте — только читать манифест. Тексты на языке ученика — в `web/src/core/ide/mc-docs.ts` (тест напомнит, но подсказки работают и без них), поэтому docstring-и `pylib/atlantic_school`: первая строка и `Args:` — то, что увидит ученик.
+- Главный поток IDE никогда не блокируется: Python и синхронные XHR работают только в воркере. Контракт «страница ⇄ воркер» описан только в `web/src/core/protocol.ts`. Вывод ученика вставляется через text nodes, не через `innerHTML`.
 - Все ответы получают COOP/COEP: ресурсы с CDN грузить только в CORS-режиме, иначе пропадут `SharedArrayBuffer`, «Стоп» и `wait()`.
-- **Вход.** `/api/auth/login` (форма OAuth2: логин + пароль) отдаёт access JWT на 15 минут и ставит refresh-токен в HttpOnly-куку `mcide_refresh` (path `/api/auth`). `/api/auth/register` (JSON) создаёт пользователя и сразу входит так же; форма — `/login#register`. Страница не хранит токены: при загрузке она зовёт `/api/auth/refresh` (`static/js/auth.js`). Refresh вращается при каждом использовании, повтор старого после 30 с отзывает всю цепочку. В БД лежит только SHA-256 refresh-токена. Swagger: Authorize → логин и пароль.
+- **Вход.** `/api/auth/login` (форма OAuth2: логин + пароль) отдаёт access JWT на 15 минут и ставит refresh-токен в HttpOnly-куку `mcide_refresh` (path `/api/auth`). `/api/auth/register` (JSON) создаёт пользователя и сразу входит так же; форма — `/next/login#register`. Страница не хранит токены: при загрузке она зовёт `/api/auth/refresh` (`web/src/core/auth.ts`). Refresh вращается при каждом использовании, повтор старого после 30 с отзывает всю цепочку. В БД лежит только SHA-256 refresh-токена. Swagger: Authorize → логин и пароль.
 - **Роли и панель учителя.** Роль одна (`users.role`), на ручках панели её проверяют `StaffDep` (учитель или админ) и `AdminDep` (`app/modules/auth/dependencies.py`) — по базе на каждом запросе, не по токену. `admin` даёт и снимает только CLI. Учитель достаёт только своё: фильтр по владельцу стоит в самом запросе, чужое — 404 с тем же телом, что у несуществующего. Любая запись в расписание, группы и роли сначала берёт `ScheduleLock`, потом читает строки заново; пересечения решает только `OverlapChecker`. Новую ручку панели без проверки роли поймает `tests/test_panel_security.py`.
 - **McConstructor.** Блок — один модуль `defineBlock({...})` и строка в `blocks/index.js`; в общем коде нет `switch` по типам блоков. Генераторы вызывают только существующие функции `mc` (поле `python`, проверяет тест). Тексты на всех языках из `shared/locale.js` (ru, pt-br), тексты интерфейса — `shared/ui-text.js` и `data-text` в HTML. Входы блоков называются как аргументы функции `mc` заглавными (`x` → `X`): по ним `field` ошибки `mc` находит вход. Новое понятное объяснение ошибки — запись в `constructor/errors.js`. Координаты не округляются в генераторах: это делает `mc`. Ученик Python не видит, но после правки генератора — `npm run test:update` и прочитать diff снапшотов. Стеки «когда нажали» работают одновременно: каждый — генератор, `yield` после блока-команды с `python` и в начале прохода цикла, ждать — `g.pause()` (`yield from pause`), планировщик — `pylib/atlantic_school/_scripts.py`. Блокирующие вызовы (`mc.wait`) в генераторах блоков нельзя: они остановят все скрипты.
-  Неверное описание или значение блока — понятная ошибка для разработчика (на английском), а не молчаливая подмена. В `web/` (старый `static/js` — до фазы 7): `defineBlock` проверяет описание (`define.ts`); значение выпадающего списка в shadow-входе задаётся только хелпером на `shadowOption` (`shadowMaterial`, `shadowItem`…): новый блок с выпадающим списком получает такой хелпер, литерал `{ shadow: { type: "mc_…", fields } }` не писать; предупреждение Blockly при загрузке блоков в тестах — ошибка (`failOnBlocklyWarnings` в `web/tests/core/constructor/harness.ts`).
+  Неверное описание или значение блока — понятная ошибка для разработчика (на английском), а не молчаливая подмена. В `web/`: `defineBlock` проверяет описание (`define.ts`); значение выпадающего списка в shadow-входе задаётся только хелпером на `shadowOption` (`shadowMaterial`, `shadowItem`…): новый блок с выпадающим списком получает такой хелпер, литерал `{ shadow: { type: "mc_…", fields } }` не писать; предупреждение Blockly при загрузке блоков в тестах — ошибка (`failOnBlocklyWarnings` в `web/tests/core/constructor/harness.ts`).
 - Новая команда — ещё и пример в `app/modules/execution/schemas/command_examples.json` (тест проверяет, что у каждой команды он есть).
 - **Секреты** (пароли, токены, `DATABASE_URL`) только из `.env`, без значений по умолчанию в коде; в `config.py` — `SecretStr`.
 - **Проекты.** `projects.data` — конверт `{format, version, ...}`, `format` = язык проекта. `PATCH` с новыми `data` требует `revision` (409 `project_changed`, если проект изменили). Имена файлов Python: идентификатор + `.py`, не модуль stdlib/`mc` (`RESERVED_MODULES`), правила для IDE — `GET /api/projects/python-rules`. Блоки хранятся как

@@ -49,6 +49,16 @@ export interface BlockDescriptor {
    */
   entry?: boolean;
   /**
+   * Lies apart at the top of the workspace and defines what the scripts use (a function): its code
+   * goes before the scripts, wherever it lies.
+   */
+  topLevel?: boolean;
+  /**
+   * Only for a built-in block: changes each new block of this type after Blockly's own `init`
+   * (hides what McConstructor does not offer).
+   */
+  afterInit?: (block: BlocklyModule.Block) => void;
+  /**
    * Blockly JSON definition without `type`; `colour` and `tooltip` come from the category and
    * the docs. Texts are "%{BKY_KEY}" references to `messages`.
    */
@@ -118,6 +128,11 @@ function checkDescriptor(descriptor: BlockDescriptor): void {
   }
   if (!d.builtin && typeof d.generator !== "function") {
     throw new Error(`${name}: a block of ours needs a generator`);
+  }
+  if (d.afterInit !== undefined && !d.builtin) {
+    throw new Error(
+      `${name}: afterInit is only for a built-in block; a block of ours has its own definition`,
+    );
   }
 }
 

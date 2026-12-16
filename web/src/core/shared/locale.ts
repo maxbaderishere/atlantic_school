@@ -1,6 +1,6 @@
 // Languages of the school pages and the one the student picked.
 // Every block, category, material and interface text has a text in each language: the contract
-// tests (tests/js/) fail when one is missing. The codes are also the names of Blockly's own
+// tests fail when one is missing. The codes are also the names of Blockly's own
 // message files (msg/ru.js, msg/pt-br.js).
 
 export const LOCALES = Object.freeze(["ru", "pt-br"] as const);

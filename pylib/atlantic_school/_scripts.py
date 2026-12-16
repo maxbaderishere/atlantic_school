@@ -72,6 +72,27 @@ def walk_to(entity: Entity, x: object, y: object, z: object) -> Script:
             return
 
 
+def call_now(script: Script) -> object:
+    """Run a function of McConstructor to its end at once and return its value.
+
+    For a call where Python allows no ``yield`` (inside a list comprehension of
+    "turn each item"): the other scripts wait meanwhile, and a pause inside sleeps.
+
+    Args:
+        script: The generator the function call made.
+
+    Returns:
+        What the function returns.
+    """
+    while True:
+        try:
+            deadline = next(script)
+        except StopIteration as stop:
+            return stop.value
+        if deadline is not None:
+            _sleep(max(0.0, deadline - _clock()))
+
+
 def run_scripts(scripts: Iterable[Callable[[], Script]]) -> None:
     """Run the scripts side by side until all of them end.
 

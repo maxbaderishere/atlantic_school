@@ -1,6 +1,5 @@
-// Vite for the React front end. The app is served by FastAPI under BASE until it replaces the old
-// pages (docs/PLAN_react_migration.md, phase 7); in development Vite serves it and passes the API
-// and the old /static files to uvicorn on :8000.
+// In development Vite serves the app under BASE and forwards API requests and Python assets
+// under /static to uvicorn on :8000.
 //
 // Every response must be cross-origin isolated (COOP + COEP), or the Python worker has no
 // SharedArrayBuffer: no Stop and no wait(). FastAPI adds the headers in production

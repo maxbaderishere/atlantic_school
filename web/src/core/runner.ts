@@ -3,7 +3,7 @@
 //
 //   start()     -> if (!crossOriginIsolated) report it: Stop and wait() cannot work without it.
 //                  sab = new SharedArrayBuffer(4)
-//                  worker = new Worker("/static/js/worker/py-worker.js", { type: "module" })
+//                  start the Pyodide module worker
 //                  post ToWorker.INIT { interruptBuffer: sab, token }
 //   run(files)  -> post ToWorker.RUN; Run disabled, Stop enabled until DONE.
 //   stop()      -> new Uint8Array(sab)[0] = SIGINT

@@ -6,7 +6,7 @@ from pydantic import Field, PositiveFloat, PositiveInt, SecretStr
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
-"""Root of the repository (``pylib/``, ``static/``, ``web/``), found from this file, not from the cwd."""
+"""Root of the repository, used to locate ``pylib/`` and ``web/``."""
 
 MIN_SECRET_LENGTH = 32
 """Shortest JWT secret accepted: HS256 needs a key of at least 256 bits."""

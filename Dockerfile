@@ -17,9 +17,8 @@ COPY app ./app
 COPY src ./src
 COPY migrations ./migrations
 
-# The IDE pages, and the browser-side Python: the server builds mc.zip, mcide.zip and the
-# mc manifest from pylib/ when it starts (app/modules/execution/assets)
-COPY static ./static
+# Browser-side Python: the server builds mc.zip, mcide.zip and the mc manifest
+# from pylib/ when it starts (app/modules/execution/assets).
 COPY pylib ./pylib
 
 ENV PATH="/app/.venv/bin:$PATH"

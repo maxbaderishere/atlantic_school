@@ -1,5 +1,5 @@
 // @vitest-environment node
-// Static hints of the Python IDE (static/js/ide/): texts for every mc name, what the code before
+// Static hints of the Python IDE (src/core/ide/): texts for every mc name, what the code before
 // the cursor means, the menu, signatures, hovers, and the Monaco providers over a fake Monaco.
 
 import assert from "node:assert/strict";

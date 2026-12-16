@@ -5,10 +5,9 @@ for Stop (Pyodide interrupt buffer) and for ``wait()`` (``Atomics.wait``).
 Resources from the CDN are loaded in CORS mode (crossorigin attribute,
 module imports), so they pass ``require-corp``.
 
-The same middleware asks browsers to revalidate the pages and ``/static`` files
-on every load (``Cache-Control: no-cache``): the IDE is many ES modules, and a
-browser that kept some old ones next to new ones after an update cannot start
-the page at all. Unchanged files are answered ``304`` from their ``ETag``.
+The same middleware asks browsers to revalidate pages and Python assets under
+``/static`` on every load (``Cache-Control: no-cache``). The asset routes answer
+``304`` when the request's ETag matches.
 """
 
 from starlette.datastructures import MutableHeaders

@@ -21,13 +21,14 @@ def dist(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     return build
 
 
-@pytest.mark.parametrize("path", ["/next/", "/next/ide", "/next/blocks/anything"])
+@pytest.mark.parametrize("path", ["/next/", "/next/ide", "/next/blocks", "/next/blocks/anything"])
 async def test_pages_get_the_app(client: AsyncClient, dist: Path, path: str) -> None:
     response = await client.get(path)
 
     assert response.status_code == 200
     assert '<div id="root">' in response.text
     assert response.headers["Cache-Control"] == "no-cache"
+    assert "etag" in response.headers
     # The Python worker needs SharedArrayBuffer: no Stop and no wait() without these
     assert response.headers["Cross-Origin-Opener-Policy"] == "same-origin"
     assert response.headers["Cross-Origin-Embedder-Policy"] == "require-corp"
@@ -38,6 +39,31 @@ async def test_bare_prefix_redirects(client: AsyncClient, dist: Path) -> None:
 
     assert response.status_code == 308
     assert response.headers["location"] == "/next/"
+
+
+@pytest.mark.parametrize(
+    ("path", "target"),
+    [
+        ("/", "/next/"),
+        ("/blocks", "/next/blocks"),
+        ("/ide", "/next/ide"),
+        ("/login?next=%2Fblocks", "/next/login?next=%2Fblocks"),
+    ],
+)
+async def test_old_pages_redirect_to_the_app(client: AsyncClient, dist: Path, path: str, target: str) -> None:
+    response = await client.get(path)
+    assert response.status_code == 307
+    assert response.headers["location"] == target
+    assert (await client.get(target)).status_code == 200
+
+
+async def test_old_frontend_files_are_gone(client: AsyncClient) -> None:
+    assert (await client.get("/static/js/auth.js")).status_code == 404
+
+
+async def test_api_does_not_get_the_page_cache_policy(client: AsyncClient) -> None:
+    response = await client.post("/api/auth/refresh")
+    assert response.headers.get("Cache-Control") != "no-cache"
 
 
 async def test_hashed_assets_are_cached_for_good(client: AsyncClient, dist: Path) -> None:

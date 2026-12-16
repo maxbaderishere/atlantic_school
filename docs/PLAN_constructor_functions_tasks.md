@@ -240,7 +240,7 @@
 
 Одиночный запуск для любого теста группы: `cd web && npm test -- tests/core/constructor/run-functions.test.ts -t "<имя теста>"`.
 
-### B1. Сценарий: функция с параметром строит башню заданной высоты
+### ✅ B1. Сценарий: функция с параметром строит башню заданной высоты
 - **Исполнитель:** haiku
 - **Зависит от:** A1
 - **Файлы:** `web/tests/core/constructor/run-functions.test.ts` (новый)
@@ -272,7 +272,7 @@
 - **Проверка:** `cd web && npm test -- tests/core/constructor/run-functions.test.ts -t "a function with a parameter builds a tower of that height"`
 - **Коммит:** `Test a McConstructor function with a parameter`
 
-### B2. Сценарий: функция со значением возвращает его, и её можно вызвать в её же вызове
+### ✅ B2. Сценарий: функция со значением возвращает его, и её можно вызвать в её же вызове
 - **Исполнитель:** haiku
 - **Зависит от:** B1
 - **Файлы:** `web/tests/core/constructor/run-functions.test.ts`
@@ -295,7 +295,7 @@
 - **Проверка:** `cd web && npm test -- tests/core/constructor/run-functions.test.ts -t "a function with a value gives it back"`
 - **Коммит:** `Test a McConstructor function that gives a value`
 
-### B3. Сценарий: функция меняет переменную программы
+### ✅ B3. Сценарий: функция меняет переменную программы
 - **Исполнитель:** haiku
 - **Зависит от:** B2
 - **Файлы:** `web/tests/core/constructor/run-functions.test.ts`
@@ -320,7 +320,7 @@
 - **Проверка:** `cd web && npm test -- tests/core/constructor/run-functions.test.ts -t "a function changes a variable of the whole program"`
 - **Коммит:** `Test that a McConstructor function changes a shared variable`
 
-### B4. Сценарий: ошибка `mc` внутри функции указывает на блок внутри неё
+### ✅ B4. Сценарий: ошибка `mc` внутри функции указывает на блок внутри неё
 - **Исполнитель:** haiku
 - **Зависит от:** B3
 - **Файлы:** `web/tests/core/constructor/run-functions.test.ts`
@@ -346,7 +346,7 @@
 - **Проверка:** `cd web && npm test -- tests/core/constructor/run-functions.test.ts -t "an mc error inside a function points at the block inside it"`
 - **Коммит:** `Test that an error inside a McConstructor function points inside it`
 
-### B5. Сценарий: рекурсия считает вниз, другой скрипт тем временем работает
+### ✅ B5. Сценарий: рекурсия считает вниз, другой скрипт тем временем работает
 - **Исполнитель:** haiku
 - **Зависит от:** B4
 - **Файлы:** `web/tests/core/constructor/run-functions.test.ts`
@@ -384,7 +384,7 @@
 - **Проверка:** `cd web && npm test -- tests/core/constructor/run-functions.test.ts -t "a function that calls itself counts down while another script takes turns"`
 - **Коммит:** `Test a recursive McConstructor function beside another script`
 
-### B6. Сценарий: имена как у функций `mc` и Python не ломают программу
+### ✅ B6. Сценарий: имена как у функций `mc` и Python не ломают программу
 - **Исполнитель:** haiku
 - **Зависит от:** B5
 - **Файлы:** `web/tests/core/constructor/run-functions.test.ts`
@@ -414,7 +414,7 @@
 - **Проверка:** `cd web && npm test -- tests/core/constructor/run-functions.test.ts -t "functions and parameters named like mc and Python names do not break the program"`
 - **Коммит:** `Test McConstructor functions named like mc and Python names`
 
-### B7. Функции: категория, блоки и определения в программе
+### ✅ B7. Функции: категория, блоки и определения в программе
 - **Исполнитель:** sonnet
 - **Зависит от:** B1–B6
 - **Файлы:**
@@ -489,7 +489,7 @@
 - **Проверка:** `cd web && npm run typecheck && npm run lint && npm run format:check && npm test && npm run build`
 - **Коммит:** `Add McConstructor functions: definitions are generators, calls yield from them`
 
-### B8. Сценарий пакета: `call_now` выполняет функцию до конца и возвращает значение
+### ✅ B8. Сценарий пакета: `call_now` выполняет функцию до конца и возвращает значение
 - **Исполнитель:** haiku
 - **Зависит от:** B7
 - **Файлы:** `tests/test_pylib_scripts.py`
@@ -518,7 +518,7 @@
 - **Проверка:** `uv run pytest tests/test_pylib_scripts.py::test_call_now_runs_a_function_to_its_end_and_returns_its_value -v`
 - **Коммит:** `Test call_now of the McConstructor scripts`
 
-### B9. Сценарий: функция со значением внутри «каждый … превратить в»
+### ✅ B9. Сценарий: функция со значением внутри «каждый … превратить в»
 - **Исполнитель:** haiku
 - **Зависит от:** B7
 - **Файлы:** `web/tests/core/constructor/run-functions.test.ts`
@@ -545,7 +545,7 @@
 - **Проверка:** `cd web && npm test -- tests/core/constructor/run-functions.test.ts -t "a function with a value inside turn each item"`
 - **Коммит:** `Test a McConstructor function call inside turn each item`
 
-### B10. `call_now` и `g.noYield`: функция со значением внутри «каждый … превратить в»
+### ✅ B10. `call_now` и `g.noYield`: функция со значением внутри «каждый … превратить в»
 - **Исполнитель:** sonnet
 - **Зависит от:** B8, B9
 - **Файлы:**
@@ -573,6 +573,41 @@
 - **Готово, когда:** B8 и B9 зелёные; существующий пример `map.ts` не изменился; все проверки зелёные.
 - **Проверка:** `uv run pytest`; `cd web && npm run typecheck && npm run lint && npm run format:check && npm test && npm run build`
 - **Коммит:** `Run a function call at once inside turn each item with call_now`
+
+---
+
+## Исправления после аудита B
+
+Из `docs/audits/constructor_functions-B.md`: находки 1 и 2. Находки 3–5 — исправления не нужны, 6 — в `docs/bugs-found.md`.
+
+### ✅ BF1. Тесты: новая функция без комментария, языки и проекты с функциями
+- **Исполнитель:** sonnet
+- **Зависит от:** B10
+- **Файлы:** `web/tests/core/constructor/functions.test.ts`, `web/tests/core/constructor/run-functions.test.ts`, `web/tests/features/blocks/blocks-editor.test.ts`
+- **Сделать:**
+  1. `blocks-editor.test.ts`, ожидаемо падающий сценарий (`it.fails`): `a new function has no comment of its own`. Страница открыта на `ru`, в рабочей области создать (`workspace.newBlock`) `procedures_defnoreturn` и `procedures_defreturn`: у обоих `getCommentText()` равно `null`. То же после `setLocale("pt-br")` для новых блоков. Причина падения до BF2: текст «Опишите эту функцию…».
+  2. `functions.test.ts`, ожидаемо падающий (`test.fails`): `the tooltips of functions speak of functions, not procedures`. У новых `procedures_defnoreturn`, `procedures_defreturn` и у вызовов функции «башня» (`procedures_callnoreturn`, `procedures_callreturn`) подсказка (`getTooltip()`, русский) содержит «функци» в любом регистре и не содержит «процедур»; у вызовов в ней есть имя функции. Причина падения до BF2: «Создаёт процедуру…».
+  3. Обычные (зелёные сразу) тесты на то, что уже работает:
+     - `run-functions.test.ts`: `a call with a value inside the argument of a command call` — команда «сказать» (параметр `что`, внутри `say(variable("что"))`) вызвана с `callValue("удвоить", { n: shadowNumber(2) })`; сообщение — `["4"]`, ошибки нет;
+     - `functions.test.ts`: `switching the language keeps the colour and hides the checkbox` — после `localizeBlocks` на `pt-br`, потом снова на `ru` (тексты Blockly через `Blockly.setLocale`, образец — `localize.test.ts`) у нового `procedures_defreturn` цвет `#ff6680` и нет `STATEMENT_INPUT` у контейнера шестерёнки, `Blockly.Blocks.procedures_ifreturn` — `undefined`. В конце вернуть русский;
+     - `blocks-editor.test.ts`: `a project with a function keeps its program after a change of language and reopening` — открыть проект с функцией с параметром и её вызовом, запомнить `getFiles()["main.py"]`; после `setLocale("pt-br")` и после сохранения (`project.save`), `reset` и `open` этого же проекта `main.py` тот же, определение в рабочей области одно.
+- **Готово, когда:** два `fails`-теста падают без метки по указанной причине, три остальных зелёные.
+- **Проверка:** `cd web && npm run typecheck && npm run lint && npm run format:check && npm test`
+- **Коммит:** `Test functions without a comment, across languages and reopened projects`
+
+### ✅ BF2. Новая функция без комментария, подсказки говорят «функция»
+- **Исполнитель:** sonnet
+- **Зависит от:** BF1
+- **Файлы:** `web/src/core/constructor/blocks/functions/builtins.ts`, `web/tests/core/constructor/functions.test.ts`, `web/tests/features/blocks/blocks-editor.test.ts`
+- **Сделать:**
+  1. В `messages` определений, ru и pt-br: `PROCEDURES_DEFNORETURN_COMMENT: ""`, `PROCEDURES_DEFRETURN_COMMENT: ""`. Проверить по `node_modules/blockly/blocks_compressed.js`, что пустой текст отключает комментарий (если нет — блокер). Комментарий, который ученик добавит сам, остаётся.
+  2. Подсказки `…_TOOLTIP` четырёх блоков — тем же текстом, что `docs` (без повтора строк в модуле: константа). У вызовов Blockly подставляет имя вместо `%1`:
+     - ru: `Выполняет функцию «%1»: блоки внутри её определения.` и `Выполняет функцию «%1» и даёт значение, которое она вернула.`;
+     - pt-br: `Executa a função «%1»: os blocos de dentro da definição dela.` и `Executa a função «%1» e dá o valor que ela devolveu.`
+  3. Снять `.fails` с двух тестов BF1, ожидания не менять.
+- **Готово, когда:** все проверки зелёные, `examples`, `localize`, `contract` без правок ожиданий.
+- **Проверка:** `cd web && npm run typecheck && npm run lint && npm run format:check && npm test && npm run build`
+- **Коммит:** `No comment on a new McConstructor function, its tooltips say "function"`
 
 ---
 

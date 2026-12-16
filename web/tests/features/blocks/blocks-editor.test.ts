@@ -218,6 +218,82 @@ describe("createBlocksEditor", { timeout: 20_000 }, () => {
     warn.mockRestore();
   });
 
+  it("a new function has no comment of its own", async () => {
+    const { editor: e } = await opened();
+    const workspace = e.getWorkspace()!;
+    const create = (): void => {
+      for (const type of ["procedures_defnoreturn", "procedures_defreturn"]) {
+        expect(workspace.newBlock(type).getCommentText()).toBeNull();
+      }
+    };
+    create();
+    e.setLocale("pt-br");
+    create();
+  });
+
+  it("a project with a function keeps its program after a change of language and reopening", async () => {
+    const { editor: e } = await opened();
+    const project = {
+      format: "mcconstructor",
+      version: 1,
+      workspace: {
+        blocks: {
+          languageVersion: 0,
+          blocks: [
+            {
+              type: "mc_when_run",
+              x: 0,
+              y: 0,
+              next: {
+                block: {
+                  type: "procedures_callnoreturn",
+                  extraState: { name: "сказать", params: ["что"] },
+                  inputs: { ARG0: shadowText("hi") },
+                },
+              },
+            },
+            {
+              type: "procedures_defnoreturn",
+              x: 0,
+              y: 200,
+              fields: { NAME: "сказать" },
+              extraState: { params: [{ name: "что" }] },
+              inputs: {
+                STACK: {
+                  block: {
+                    type: "mc_message",
+                    inputs: {
+                      TEXT: { block: { type: "variables_get", fields: { VAR: { name: "что" } } } },
+                    },
+                  },
+                },
+              },
+            },
+          ],
+        },
+      },
+    };
+    const definitions = (): number =>
+      e
+        .getWorkspace()!
+        .getAllBlocks(false)
+        .filter((b) => b.type === "procedures_defnoreturn").length;
+    e.project.open(project);
+    const before = e.getFiles()["main.py"];
+    expect(before).toContain("def сказать(что):");
+    expect(definitions()).toBe(1);
+
+    e.setLocale("pt-br");
+    expect(e.getFiles()["main.py"]).toBe(before);
+    expect(definitions()).toBe(1);
+
+    const saved = e.project.save();
+    e.project.reset();
+    e.project.open(saved);
+    expect(e.getFiles()["main.py"]).toBe(before);
+    expect(definitions()).toBe(1);
+  });
+
   it("a dispose while the font loads leaves one workspace", async () => {
     const element = makeContainer();
     let release: () => void = () => {};

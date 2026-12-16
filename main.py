@@ -6,7 +6,6 @@ from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
-from fastapi.staticfiles import StaticFiles
 from redis.asyncio import Redis
 
 from app.core.config import AuthSettings, DatabaseSettings, Settings, from_env, limits
@@ -25,7 +24,7 @@ from app.modules.execution.queue_limiter import RedisQueueLimiter
 from app.modules.execution.router import commands_router
 from app.modules.execution.services.player import PlayerService
 from app.modules.execution.services.world import WorldService
-from app.modules.pages.router import STATIC_DIR, frontend_router
+from app.modules.pages.router import frontend_router
 from app.modules.pages.web_router import web_router
 from app.modules.people.router import people_router
 from app.modules.plots.assignment import PlotAssignment
@@ -118,5 +117,3 @@ app.include_router(router=my_lessons_router)
 app.include_router(router=frontend_router)
 app.include_router(router=assets_router)
 app.include_router(router=web_router)
-# After the routers: the mount must not shadow them
-app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")

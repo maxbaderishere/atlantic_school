@@ -122,25 +122,33 @@ export function typesIn(json: unknown): Set<string> {
 }
 
 /**
- * The bodies of the script functions of a program, dedented, without their `global` line:
- * what the blocks under each "when run" gave. Examples of blocks are written this way.
+ * What the blocks gave, in pieces: first the functions of the student, then the body of each script.
+ * Examples of blocks are written this way.
+ *  - A function is a top-level `def name(...):` that is not `def script...():`, whole: its indents,
+ *    its `global` line and its `yield`s stay.
+ *  - A script body is dedented and has no `global` line.
  * @param code A generated program.
- * @returns The bodies one after another, a blank line between two.
+ * @returns The pieces one after another, a blank line between two.
  */
 export function scriptBodies(code: string): string {
+  const functions: string[][] = [];
   const bodies: string[][] = [];
-  let body: string[] | null = null;
+  let piece: string[] | null = null;
+  let isScript = false;
   for (const line of code.split("\n")) {
-    if (/^def \w+\(\):$/.test(line)) {
-      body = [];
-      bodies.push(body);
-    } else if (body && line.startsWith("    ")) {
-      if (body.length > 0 || !line.startsWith("    global ")) {
-        body.push(line.slice(4));
+    if (/^def \S.*:$/.test(line)) {
+      isScript = /^def script\d*\(\):$/.test(line);
+      piece = isScript ? [] : [line];
+      (isScript ? bodies : functions).push(piece);
+    } else if (piece && line.startsWith("    ")) {
+      if (!isScript) {
+        piece.push(line);
+      } else if (piece.length > 0 || !line.startsWith("    global ")) {
+        piece.push(line.slice(4));
       }
     } else {
-      body = null;
+      piece = null;
     }
   }
-  return bodies.map((lines) => `${lines.join("\n")}\n`).join("\n");
+  return [...functions, ...bodies].map((lines) => `${lines.join("\n")}\n`).join("\n");
 }

@@ -34,6 +34,11 @@ export const ENTRY_TYPES: ReadonlySet<string> = new Set(
   BLOCKS.filter((block) => block.entry).map((block) => block.type),
 );
 
+/** Types of the blocks that lie apart and define what the scripts use (functions). */
+export const TOP_LEVEL_TYPES: ReadonlySet<string> = new Set(
+  BLOCKS.filter((block) => block.topLevel).map((block) => block.type),
+);
+
 /** What Blockly gives, in the browser or in Node. */
 export interface BlocklyKit {
   Blockly: typeof BlocklyModule;
@@ -48,6 +53,8 @@ export interface BlocklyKit {
  * tooltips. Generators are left as they are. Blockly's own texts for the language must be set
  * first (Blockly.setLocale): some blocks' messages replace Blockly's. Blocks created after it
  * have the new texts; blocks already in a workspace keep theirs until they are loaded again.
+ * A built-in block with `afterInit` is changed after its own `init`; the blocks a category lists
+ * in `hide` are removed from Blockly, so its dynamic flyout does not show them.
  */
 export function localizeBlocks({ Blockly }: BlocklyKit, locale: Locale): void {
   const colours = new Map(CATEGORIES.map((category) => [category.id, category.colour]));
@@ -74,6 +81,14 @@ export function localizeBlocks({ Blockly }: BlocklyKit, locale: Locale): void {
       };
     } else if (block.builtin) {
       recolourBuiltin(Blockly, block.type, colours.get(block.category));
+      if (block.afterInit) {
+        tuneBuiltin(Blockly, block.type, block.afterInit);
+      }
+    }
+  }
+  for (const category of CATEGORIES) {
+    for (const type of category.hide ?? []) {
+      delete (Blockly.Blocks as Record<string, unknown>)[type];
     }
   }
 }
@@ -118,7 +133,7 @@ export function installBlocks(kit: BlocklyKit, locale: Locale): void {
   );
 }
 
-/** `init` functions already wrapped by recolourBuiltin. */
+/** Definitions of Blockly blocks whose `init` recolourBuiltin has wrapped. */
 const recoloured = new WeakSet<object>();
 
 /**
@@ -131,14 +146,40 @@ const recoloured = new WeakSet<object>();
 function recolourBuiltin(Blockly: typeof BlocklyModule, type: string, colour: string | undefined): void {
   const definition = Blockly.Blocks[type] as { init?: (this: BlocklyModule.Block) => void } | undefined;
   const original = definition?.init;
-  if (!definition || !original || !colour || colour.startsWith("%{") || recoloured.has(original)) {
+  if (!definition || !original || !colour || colour.startsWith("%{") || recoloured.has(definition)) {
     return;
   }
   definition.init = function init(this: BlocklyModule.Block) {
     original.call(this);
     this.setColour(colour);
   };
-  recoloured.add(definition.init);
+  recoloured.add(definition);
+}
+
+/** Definitions of Blockly blocks whose `init` tuneBuiltin has wrapped. */
+const tunedInits = new WeakSet<object>();
+
+/**
+ * Runs `afterInit` on each new block of a Blockly type, after Blockly's own `init`.
+ * @param Blockly
+ * @param type
+ * @param afterInit
+ */
+function tuneBuiltin(
+  Blockly: typeof BlocklyModule,
+  type: string,
+  afterInit: (block: BlocklyModule.Block) => void,
+): void {
+  const definition = Blockly.Blocks[type] as { init?: (this: BlocklyModule.Block) => void } | undefined;
+  const original = definition?.init;
+  if (!definition || !original || tunedInits.has(definition)) {
+    return;
+  }
+  definition.init = function init(this: BlocklyModule.Block) {
+    original.call(this);
+    afterInit(this);
+  };
+  tunedInits.add(definition);
 }
 
 /**
@@ -157,7 +198,7 @@ function isCommand(block: Readonly<BlockDescriptor>, definition: BlocklyJson | u
  * @param generator The `pythonGenerator` installBlocks has tuned.
  */
 export function workspaceToProgram(workspace: BlocklyModule.Workspace, generator: PythonGenerator): Program {
-  return generateProgram(workspace, generator, ENTRY_TYPES);
+  return generateProgram(workspace, generator, ENTRY_TYPES, TOP_LEVEL_TYPES);
 }
 
 /**

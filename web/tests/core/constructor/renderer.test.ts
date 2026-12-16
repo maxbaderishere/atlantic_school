@@ -106,4 +106,27 @@ describe("the mc renderer", () => {
       dispose();
     }
   });
+
+  test.each([
+    ["procedures_defnoreturn", "procedures_callnoreturn"],
+    ["procedures_defreturn", "procedures_callreturn"],
+  ])("%s has its call arguments on one row", (definitionType, callType) => {
+    const { workspace, dispose } = renderedWorkspace();
+    try {
+      const params = ["x", "y", "z"];
+      const definition = block(workspace, definitionType, { params: params.map((name) => ({ name })) });
+      const name = definition.getField("NAME")?.getText();
+      assert.ok(name);
+      const call = block(workspace, callType, { name, params });
+      const info = infoOf(workspace, call);
+      info.measure();
+      const rows = rowKinds(info);
+      assert.deepEqual(
+        rows.map((row) => row.filter((kind) => kind.endsWith("-input"))).filter((row) => row.length),
+        [["inline-input", "inline-input", "inline-input"]],
+      );
+    } finally {
+      dispose();
+    }
+  });
 });

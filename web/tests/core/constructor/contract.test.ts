@@ -258,15 +258,8 @@ test("no entity of the list is forbidden by the plugin's default FORBIDDEN_ENTIT
 });
 
 test("the tests use the Blockly version the page loads", () => {
-  const manifest = JSON.parse(readFileSync(path.join(ROOT, "package.json"), "utf-8")) as {
-    devDependencies: { blockly: string };
-  };
   const webManifest = JSON.parse(readFileSync(path.join(ROOT, "web/package.json"), "utf-8")) as {
     dependencies: { blockly: string };
   };
-  const installed = JSON.parse(
-    readFileSync(path.join(ROOT, "web/node_modules/blockly/package.json"), "utf-8"),
-  ) as { version: string };
-  assert.equal(manifest.devDependencies.blockly, webManifest.dependencies.blockly);
-  assert.equal(installed.version, webManifest.dependencies.blockly);
+  assert.equal(Blockly.VERSION, webManifest.dependencies.blockly);
 });

@@ -13,7 +13,9 @@ import {
   callValue,
   defineFunction,
   defineValueFunction,
+  filledList,
   placeAt,
+  repeat,
   runWorkspace,
   say,
   said,
@@ -24,7 +26,7 @@ import {
 } from "./run-harness.ts";
 
 describe.skipIf(SKIP)("functions", { timeout: 30_000 }, () => {
-  test.fails("a function with a parameter builds a tower of that height", () => {
+  test("a function with a parameter builds a tower of that height", () => {
     const tower = defineFunction(
       "башня",
       ["высота"],
@@ -52,7 +54,7 @@ describe.skipIf(SKIP)("functions", { timeout: 30_000 }, () => {
     );
   });
 
-  test.fails("a function with a value gives it back", () => {
+  test("a function with a value gives it back", () => {
     const double = defineValueFunction(
       "удвоить",
       ["n"],
@@ -73,7 +75,27 @@ describe.skipIf(SKIP)("functions", { timeout: 30_000 }, () => {
     assert.deepEqual(said(result), ["8", "4"]);
   });
 
-  test.fails("a function changes a variable of the whole program", () => {
+  test("a call with a value inside the argument of a command call", () => {
+    const double = defineValueFunction(
+      "удвоить",
+      ["n"],
+      [],
+      plug({ type: "mc_math_multiply", inputs: { A: variable("n"), B: shadowNumber(2) } }),
+    );
+    const speak = defineFunction("сказать", ["что"], [say(variable("что"))]);
+    const result = runWorkspace(
+      workspaceOf(
+        double,
+        speak,
+        whenRun([callFunction("сказать", { что: callValue("удвоить", { n: shadowNumber(2) }) })]),
+      ),
+    );
+
+    assert.equal(result.error, null);
+    assert.deepEqual(said(result), ["4"]);
+  });
+
+  test("a function changes a variable of the whole program", () => {
     const addOne = defineFunction(
       "добавить",
       [],
@@ -95,7 +117,7 @@ describe.skipIf(SKIP)("functions", { timeout: 30_000 }, () => {
     assert.deepEqual(said(result), ["2"]);
   });
 
-  test.fails("an mc error inside a function points at the block inside it", () => {
+  test("an mc error inside a function points at the block inside it", () => {
     const build = defineFunction(
       "поставить камень",
       ["где"],
@@ -109,5 +131,88 @@ describe.skipIf(SKIP)("functions", { timeout: 30_000 }, () => {
     assert.deepEqual([result.blockId, result.input, result.pluggedId], ["inner", "X", "var-get"]);
     assert.equal(result.requests.length, 0);
     assert.match(result.message, /^Здесь \(координата x\) нужно число/);
+  });
+
+  test("a function that calls itself counts down while another script takes turns", () => {
+    const countdown = defineFunction(
+      "отсчёт",
+      ["n"],
+      [
+        {
+          type: "controls_if",
+          inputs: {
+            IF0: plug({ type: "mc_logic_gt", inputs: { A: variable("n"), B: shadowNumber(0) } }),
+            DO0: plug({
+              ...say(variable("n")),
+              next: {
+                block: callFunction("отсчёт", {
+                  n: plug({ type: "mc_math_subtract", inputs: { A: variable("n"), B: shadowNumber(1) } }),
+                }),
+              },
+            }),
+          },
+        },
+      ],
+    );
+    const result = runWorkspace(
+      workspaceOf(
+        countdown,
+        whenRun([callFunction("отсчёт", { n: shadowNumber(3) })]),
+        whenRun([repeat(3, say(shadowText("b")))]),
+      ),
+    );
+
+    assert.equal(result.error, null);
+    assert.deepEqual(said(result), ["3", "b", "2", "b", "1", "b"]);
+  });
+
+  test("functions and parameters named like mc and Python names do not break the program", () => {
+    const placeFn = defineFunction("place", ["len"], [say(variable("len"))]);
+    const pauseFn = defineFunction("pause", [], [say(shadowText("пауза"))]);
+    const result = runWorkspace(
+      workspaceOf(
+        placeFn,
+        pauseFn,
+        whenRun([
+          callFunction("place", { len: shadowText("a") }),
+          callFunction("pause"),
+          placeAt("p", shadowNumber(0), shadowNumber(64), shadowNumber(0)),
+        ]),
+      ),
+    );
+
+    assert.equal(result.error, null);
+    assert.deepEqual(result.requests, [
+      { type: "player", name: "message", args: { text: "a" } },
+      { type: "player", name: "message", args: { text: "пауза" } },
+      { type: "world", name: "place", args: { x: 0, y: 64, z: 0, block: "stone" } },
+    ]);
+  });
+
+  test("a function with a value inside turn each item", () => {
+    const square = defineValueFunction(
+      "квадрат",
+      ["n"],
+      [],
+      plug({ type: "mc_math_multiply", inputs: { A: variable("n"), B: variable("n") } }),
+    );
+    const result = runWorkspace(
+      workspaceOf(
+        square,
+        whenRun([
+          ...filledList("список", 1, 2, 3),
+          say(
+            plug({
+              type: "mc_list_map",
+              fields: { VAR: { name: "элемент" } },
+              inputs: { LIST: variable("список"), EXPR: callValue("квадрат", { n: variable("элемент") }) },
+            }),
+          ),
+        ]),
+      ),
+    );
+
+    assert.equal(result.error, null);
+    assert.deepEqual(said(result), ["[1, 4, 9]"]);
   });
 });
