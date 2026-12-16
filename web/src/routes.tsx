@@ -10,14 +10,24 @@ import { LoginPage } from "./features/auth/LoginPage.tsx";
 import { RequireRole, RequireSession, STAFF_ROLES, SessionProvider } from "./features/auth/session.tsx";
 import { HomePage } from "./features/home/HomePage.tsx";
 import { StatusPage } from "./features/status/StatusPage.tsx";
-import { TeacherPage } from "./features/teacher/TeacherPage.tsx";
 
 const BlocksPage = lazy(() =>
   import("./features/blocks/BlocksPage.tsx").then((module) => ({ default: module.BlocksPage })),
 );
 
+// The panel of teachers and admins: its own chunk, students never download it
+const TeacherPanel = lazy(() =>
+  import("./features/teacher/TeacherPanel.tsx").then((module) => ({ default: module.TeacherPanel })),
+);
+
 const PythonPage = lazy(() =>
   import("./features/python/PythonPage.tsx").then((module) => ({ default: module.PythonPage })),
+);
+
+const panel = (
+  <Suspense fallback={null}>
+    <TeacherPanel />
+  </Suspense>
 );
 
 export const routes: RouteObject[] = [
@@ -38,8 +48,8 @@ export const routes: RouteObject[] = [
             path: "/teacher",
             element: <RequireRole roles={STAFF_ROLES} />,
             children: [
-              { index: true, element: <TeacherPage /> },
-              { path: "*", element: <TeacherPage /> },
+              { index: true, element: panel },
+              { path: "*", element: panel },
             ],
           },
           {

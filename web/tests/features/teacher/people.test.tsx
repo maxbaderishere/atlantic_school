@@ -12,10 +12,16 @@ const GROUPS: [number, string, number, number[]][] = [[8, "Minecraft", 3, [10, 1
 
 const server = (people: Person[] = PEOPLE) => fakePanelServer({ people, groups: GROUPS, lessons: { 3: 2 } });
 
+/** The error banner; Astryx has an empty live region with the same role, hence the text to look for. */
+const alertWith = async (match: RegExp): Promise<HTMLElement> => {
+  const found = await screen.findByText(match);
+  return found.closest<HTMLElement>("[role=alert]")!;
+};
+
 const row = (login: RegExp): Promise<HTMLElement> => screen.findByRole("row", { name: login });
 
 describe("people", () => {
-  it.fails("lists name, login, nick and role; the nick stands in for a missing name", async () => {
+  it("lists name, login, nick and role; the nick stands in for a missing name", async () => {
     renderPanel("/teacher/people", server());
     const boris = await row(/\bboris\b/);
     expect(within(boris).getByText("Борис Учителев")).toBeTruthy();
@@ -26,13 +32,13 @@ describe("people", () => {
     expect(within(await row(/\bclara\b/)).getAllByText("ClaraMC")).toHaveLength(2);
   });
 
-  it.fails("marks a disabled person", async () => {
+  it("marks a disabled person", async () => {
     renderPanel("/teacher/people", server());
     expect(within(await row(/\bsonya\b/)).getByText("Отключён")).toBeTruthy();
     expect(within(await row(/\bvera\b/)).queryByText("Отключён")).toBeNull();
   });
 
-  it.fails("an admin's row has no role switch", async () => {
+  it("an admin's row has no role switch", async () => {
     renderPanel("/teacher/people", server());
     const ada = await row(/\bada\b/);
     expect(within(ada).getByText("Администратор")).toBeTruthy();
@@ -40,7 +46,7 @@ describe("people", () => {
     expect(within(await row(/\bvera\b/)).getByRole("switch")).toBeTruthy();
   });
 
-  it.fails("sets a name", async () => {
+  it("sets a name", async () => {
     const api = server();
     renderPanel("/teacher/people", api);
     fireEvent.click(await screen.findByRole("button", { name: "Изменить имя: Аня Ученикова" }));
@@ -55,7 +61,7 @@ describe("people", () => {
     expect(within(await row(/\banya\b/)).getByText("Анна Новая")).toBeTruthy();
   });
 
-  it.fails("clears a name: an empty field sends null and the nick comes back", async () => {
+  it("clears a name: an empty field sends null and the nick comes back", async () => {
     const api = server();
     renderPanel("/teacher/people", api);
     fireEvent.click(await screen.findByRole("button", { name: "Изменить имя: Борис Учителев" }));
@@ -68,7 +74,7 @@ describe("people", () => {
     expect(within(await row(/\bboris\b/)).getAllByText("BorisMC")).toHaveLength(2);
   });
 
-  it.fails("makes a teacher and unmakes one", async () => {
+  it("makes a teacher and unmakes one", async () => {
     const api = server();
     renderPanel("/teacher/people", api);
     const vera = await row(/\bvera\b/);
@@ -86,11 +92,11 @@ describe("people", () => {
     expect(api.callsTo("PATCH", "/api/people/2")[0]?.body).toEqual({ role: "student" });
   });
 
-  it.fails("role_in_use names the groups and the number of lessons, and the role stays", async () => {
+  it("role_in_use names the groups and the number of lessons, and the role stays", async () => {
     renderPanel("/teacher/people", server());
     const clara = await row(/\bclara\b/);
     fireEvent.click(within(clara).getByRole("switch", { name: "Учитель: ClaraMC" }));
-    const alert = await screen.findByRole("alert");
+    const alert = await alertWith(/Нельзя/);
     expect(alert.textContent).toContain("Нельзя снять роль учителя");
     expect(alert.textContent).toContain("Группы: Minecraft.");
     expect(alert.textContent).toContain("Запланированных уроков: 2.");
@@ -98,16 +104,16 @@ describe("people", () => {
     expect(within(clara).getByText("Учитель")).toBeTruthy();
   });
 
-  it.fails("a student in groups cannot become a teacher: the groups are named", async () => {
+  it("a student in groups cannot become a teacher: the groups are named", async () => {
     renderPanel("/teacher/people", server());
     fireEvent.click(within(await row(/\banya\b/)).getByRole("switch", { name: "Учитель: Аня Ученикова" }));
-    const alert = await screen.findByRole("alert");
+    const alert = await alertWith(/Нельзя/);
     expect(alert.textContent).toContain("учителем");
     expect(alert.textContent).toContain("Группы: Minecraft.");
     expect(alert.textContent).not.toContain("уроков");
   });
 
-  it.fails("a failed change says so in words, not in the server's English", async () => {
+  it("a failed change says so in words, not in the server's English", async () => {
     const api = server();
     renderPanel("/teacher/people", api);
     const vera = await row(/\bvera\b/);
@@ -118,7 +124,7 @@ describe("people", () => {
     expect(within(vera).getByRole("switch")).not.toBeChecked();
   });
 
-  it.fails("finds people by name, login or nick", async () => {
+  it("finds people by name, login or nick", async () => {
     renderPanel("/teacher/people", server());
     await row(/\bvera\b/);
     fireEvent.change(screen.getByPlaceholderText("Поиск по имени, логину и нику"), {
@@ -132,7 +138,7 @@ describe("people", () => {
     expect(await screen.findByText("Никого не найдено.")).toBeTruthy();
   });
 
-  it.fails("shows names as plain text, never as markup", async () => {
+  it("shows names as plain text, never as markup", async () => {
     const evil: Person = { ...VERA, name: '<img src=x onerror="alert(1)">' };
     renderPanel("/teacher/people", server([ADMIN, evil]));
     const vera = await row(/\bvera\b/);
@@ -140,7 +146,7 @@ describe("people", () => {
     expect(document.querySelector("img[src='x']")).toBeNull();
   });
 
-  it.fails("shows a loading state, then the table", async () => {
+  it("shows a loading state, then the table", async () => {
     const api = server();
     const release = api.hold();
     renderPanel("/teacher/people", api);
@@ -149,7 +155,7 @@ describe("people", () => {
     expect(await row(/\bvera\b/)).toBeTruthy();
   });
 
-  it.fails("a failed request says so and 'try again' loads it", async () => {
+  it("a failed request says so and 'try again' loads it", async () => {
     const api = server();
     api.failWith = 503;
     renderPanel("/teacher/people", api);

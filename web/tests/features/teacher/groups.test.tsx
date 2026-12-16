@@ -41,7 +41,7 @@ function searchStudents(dialog: HTMLElement, query: string): HTMLElement {
 }
 
 describe("groups, the admin", () => {
-  it.fails("sees every group with its teacher and its students; a missing name is the nick", async () => {
+  it("sees every group with its teacher and its students; a missing name is the nick", async () => {
     renderPanel("/teacher/groups", server());
     const python = await screen.findByRole("row", { name: /Python-1/ });
     expect(within(python).getByText("Борис Учителев")).toBeTruthy();
@@ -52,7 +52,7 @@ describe("groups, the admin", () => {
     expect(minecraft.textContent).toContain("Steve");
   });
 
-  it.fails("creates a group with a teacher and students", async () => {
+  it("creates a group with a teacher and students", async () => {
     const api = server();
     renderPanel("/teacher/groups", api);
     const dialog = await openDialog("Новая группа");
@@ -67,7 +67,7 @@ describe("groups, the admin", () => {
     expect(post?.body).toEqual({ name: "Python-2", teacher_id: 2, member_ids: [10] });
   });
 
-  it.fails("a taken name is shown at the name field and the form stays open", async () => {
+  it("a taken name is shown at the name field and the form stays open", async () => {
     renderPanel("/teacher/groups", server());
     const dialog = await openDialog("Новая группа");
     fireEvent.change(within(dialog).getByLabelText("Название"), { target: { value: "Python-1" } });
@@ -79,7 +79,7 @@ describe("groups, the admin", () => {
     expect(dialog.contains(message)).toBe(true);
   });
 
-  it.fails("does not send a group without a name or a teacher", async () => {
+  it("does not send a group without a name or a teacher", async () => {
     const api = server();
     renderPanel("/teacher/groups", api);
     const dialog = await openDialog("Новая группа");
@@ -88,7 +88,7 @@ describe("groups, the admin", () => {
     expect(api.callsTo("POST", "/api/groups")).toHaveLength(0);
   });
 
-  it.fails("edits a group: the students who stay, a disabled one too, go back in member_ids", async () => {
+  it("edits a group: the students who stay, a disabled one too, go back in member_ids", async () => {
     const api = server();
     renderPanel("/teacher/groups", api);
     const dialog = await openDialog("Изменить группу «Minecraft»");
@@ -103,7 +103,7 @@ describe("groups, the admin", () => {
     expect(await screen.findByRole("row", { name: /Minecraft-2/ })).toBeTruthy();
   });
 
-  it.fails("changes nothing, sends nothing when the form was not touched", async () => {
+  it("changes nothing, sends nothing when the form was not touched", async () => {
     const api = server();
     renderPanel("/teacher/groups", api);
     const dialog = await openDialog("Изменить группу «Python-1»");
@@ -112,7 +112,7 @@ describe("groups, the admin", () => {
     expect(api.callsTo("PATCH", "/api/groups/7")).toHaveLength(0);
   });
 
-  it.fails("a disabled person is marked as such and cannot be newly added", async () => {
+  it("a disabled person is marked as such and cannot be newly added", async () => {
     const api = server();
     renderPanel("/teacher/groups", api);
     const dialog = await openDialog("Изменить группу «Python-1»");
@@ -126,7 +126,7 @@ describe("groups, the admin", () => {
     expect(api.callsTo("PATCH", "/api/groups/7")).toHaveLength(0);
   });
 
-  it.fails("finds one student among a hundred by search and picks by click", async () => {
+  it("finds one student among a hundred by search and picks by click", async () => {
     const api = server([...PEOPLE, ...manyStudents(100)]);
     renderPanel("/teacher/groups", api);
     const dialog = await openDialog("Новая группа");
@@ -140,7 +140,7 @@ describe("groups, the admin", () => {
     expect(api.callsTo("POST", "/api/groups")[0]?.body).toMatchObject({ member_ids: [1076] });
   });
 
-  it.fails("picks a student with the keyboard alone", async () => {
+  it("picks a student with the keyboard alone", async () => {
     const api = server([...PEOPLE, ...manyStudents(100)]);
     renderPanel("/teacher/groups", api);
     const dialog = await openDialog("Новая группа");
@@ -154,7 +154,7 @@ describe("groups, the admin", () => {
     expect(api.callsTo("POST", "/api/groups")[0]?.body).toMatchObject({ member_ids: [1041] });
   });
 
-  it.fails("deletes a group only after a confirmation", async () => {
+  it("deletes a group only after a confirmation", async () => {
     const api = server();
     renderPanel("/teacher/groups", api);
     fireEvent.click(await screen.findByRole("button", { name: "Удалить группу «Python-1»" }));
@@ -173,7 +173,7 @@ describe("groups, the admin", () => {
     expect(api.callsTo("DELETE", "/api/groups/7")).toHaveLength(1);
   });
 
-  it.fails("says why a group with lessons stays", async () => {
+  it("says why a group with lessons stays", async () => {
     const api = server();
     // The server of this test answers 409 group_has_lessons to the delete
     const handle = api.handle.bind(api);
@@ -191,7 +191,7 @@ describe("groups, the admin", () => {
     expect(screen.getByRole("row", { name: /Python-1/ })).toBeTruthy();
   });
 
-  it.fails("shows names as plain text, never as markup", async () => {
+  it("shows names as plain text, never as markup", async () => {
     const evil: Person = { ...ANYA, id: 50, name: '<img src=x onerror="alert(1)"><b>bold</b>' };
     renderPanel("/teacher/groups", server([...PEOPLE, evil], [[7, "<i>Python</i>", 2, [50]]]));
     expect(await screen.findByText("<i>Python</i>")).toBeTruthy();
@@ -203,44 +203,42 @@ describe("groups, the admin", () => {
 });
 
 describe("groups, the teacher", () => {
-  it.fails(
-    "sees own groups with the students, without edit buttons and without the people list",
-    async () => {
-      const api = server(PEOPLE, [[7, "Python-1", 2, [10, 11]]]);
-      renderPanel("/teacher/groups", api, { role: "teacher" });
-      const row = await screen.findByRole("row", { name: /Python-1/ });
-      expect(row.textContent).toContain("Аня Ученикова");
-      expect(screen.queryByRole("button", { name: "Новая группа" })).toBeNull();
-      expect(screen.queryByRole("button", { name: /Изменить группу/ })).toBeNull();
-      expect(screen.queryByRole("button", { name: /Удалить группу/ })).toBeNull();
-      expect(api.callsTo("GET", "/api/people")).toHaveLength(0);
-    },
-  );
+  it("sees own groups with the students, without edit buttons and without the people list", async () => {
+    const api = server(PEOPLE, [[7, "Python-1", 2, [10, 11]]]);
+    renderPanel("/teacher/groups", api, { role: "teacher" });
+    const row = await screen.findByRole("row", { name: /Python-1/ });
+    expect(row.textContent).toContain("Аня Ученикова");
+    expect(screen.queryByRole("button", { name: "Новая группа" })).toBeNull();
+    expect(screen.queryByRole("button", { name: /Изменить группу/ })).toBeNull();
+    expect(screen.queryByRole("button", { name: /Удалить группу/ })).toBeNull();
+    expect(api.callsTo("GET", "/api/people")).toHaveLength(0);
+  });
 
-  it.fails("says there are no groups yet", async () => {
+  it("says there are no groups yet", async () => {
     renderPanel("/teacher/groups", server(PEOPLE, []), { role: "teacher" });
     expect(await screen.findByText("Вам пока не назначили ни одной группы.")).toBeTruthy();
   });
 });
 
 describe("groups, states of the screen", () => {
-  it.fails("an admin with no groups gets an empty state and the way to make one", async () => {
+  it("an admin with no groups gets an empty state and the way to make one", async () => {
     renderPanel("/teacher/groups", server(PEOPLE, []));
     expect(await screen.findByText("Групп пока нет.")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Новая группа" })).toBeTruthy();
   });
 
-  it.fails("shows a loading state until the list comes", async () => {
+  it("shows a loading state until the list comes", async () => {
     const api = server();
     const release = api.hold();
     renderPanel("/teacher/groups", api);
     expect(await screen.findByText("Загрузка…")).toBeTruthy();
     release();
     expect(await screen.findByRole("row", { name: /Python-1/ })).toBeTruthy();
-    expect(screen.queryByText("Загрузка…")).toBeNull();
+    // The announcement of the spinner may stay in its live region for a moment
+    await waitFor(() => expect(screen.queryByText("Загрузка…")).toBeNull());
   });
 
-  it.fails("a failed request says so and 'try again' loads it", async () => {
+  it("a failed request says so and 'try again' loads it", async () => {
     const api = server();
     api.failWith = 500;
     renderPanel("/teacher/groups", api);

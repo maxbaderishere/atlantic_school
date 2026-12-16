@@ -96,6 +96,9 @@ export type Role = Session["user"]["role"];
 /** Roles that may open the teacher panel. */
 export const STAFF_ROLES: readonly Role[] = ["teacher", "admin"];
 
+/** Roles that may open the admin-only screens of the panel. */
+export const ADMIN_ROLES: readonly Role[] = ["admin"];
+
 /** True when the session is signed in and its role is one of `roles`. */
 export function hasRole(state: SessionState, roles: readonly Role[]): boolean {
   return state.status === "signedIn" && roles.includes(state.session.user.role);

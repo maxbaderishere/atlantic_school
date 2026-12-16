@@ -19,13 +19,14 @@ const server = () =>
   });
 
 function expectNoMissingTexts(): void {
-  const shown = document.body.textContent ?? "";
+  // The language switcher names the languages in their own words
+  const shown = (document.body.textContent ?? "").replace("Русский", "");
   expect(shown).not.toMatch(/[А-Яа-яЁё]/);
   expect(shown).not.toMatch(/\{\w+\}|undefined/);
 }
 
 describe("the panel in Portuguese", () => {
-  it.fails("the frame and the tabs", async () => {
+  it("the frame and the tabs", async () => {
     renderPanel("/teacher", server(), { locale: "pt-br" });
     expect(await screen.findByRole("link", { name: "Agenda" })).toBeTruthy();
     expect(screen.getByRole("link", { name: "Grupos" })).toBeTruthy();
@@ -33,7 +34,7 @@ describe("the panel in Portuguese", () => {
     expectNoMissingTexts();
   });
 
-  it.fails("groups, the form and the confirmation", async () => {
+  it("groups, the form and the confirmation", async () => {
     renderPanel("/teacher/groups", server(), { locale: "pt-br" });
     expect(await screen.findByRole("row", { name: /Python-1/ })).toBeTruthy();
     expectNoMissingTexts();
@@ -44,17 +45,17 @@ describe("the panel in Portuguese", () => {
     expectNoMissingTexts();
   });
 
-  it.fails("people, a role in use and a failure", async () => {
+  it("people, a role in use and a failure", async () => {
     const api = server();
     renderPanel("/teacher/people", api, { locale: "pt-br" });
     const bruno = await screen.findByRole("row", { name: /\bbruno\b/ });
     expectNoMissingTexts();
     fireEvent.click(within(bruno).getByRole("switch"));
-    expect(await screen.findByRole("alert")).toBeTruthy();
+    expect(await screen.findByText(/Não dá para tirar/)).toBeTruthy();
     expectNoMissingTexts();
   });
 
-  it.fails("an empty list and a failed request", async () => {
+  it("an empty list and a failed request", async () => {
     const api = server();
     api.failWith = 500;
     renderPanel("/teacher/groups", api, { locale: "pt-br" });
