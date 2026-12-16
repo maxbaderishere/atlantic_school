@@ -246,3 +246,29 @@ def test_users_from_before_roles_become_students(tmp_path: Path) -> None:
         engine.dispose()
 
     assert rows == [("student", None)]
+
+
+# --- Security ---
+
+@pytest.mark.parametrize("extra", [{"role": "admin"}, {"name": "Teacher Anna"}])
+async def test_registration_refuses_a_role_or_a_name(client: AsyncClient, extra: dict[str, str]) -> None:
+    body = {"username": "newbie", "password": PASSWORD, "mc_nick": "Newbie", **extra}
+
+    response = await client.post("/api/auth/register", json=body)
+
+    assert response.status_code == 422
+
+
+@pytest.mark.xfail(strict=True, reason=TASK)
+def test_cli_logs_a_role_change_without_names(
+    database: Path, caplog: pytest.LogCaptureFixture, capsys: pytest.CaptureFixture[str],
+) -> None:
+    assert main(["create-user", "--username", "secretname", "--nick", "SecretNick", "--password", "secret1"]) == 0
+
+    with caplog.at_level("INFO"):
+        assert main(["set-role", "--username", "secretname", "--role", "teacher"]) == 0
+
+    logged = "\n".join(record.getMessage() for record in caplog.records)
+    assert "teacher" in logged
+    assert "secretname" not in logged
+    assert "SecretNick" not in logged
