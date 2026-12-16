@@ -1,6 +1,5 @@
 // The teacher panel (/teacher): a placeholder for the schedule, the lessons and the tasks
-// (docs/PLAN.md, 2.6). The server has no roles yet, so every signed-in user can open it; the real
-// panel must be for teachers only.
+// (docs/PLAN.md, 2.6). Teachers and admins only: routes.tsx puts it under RequireRole.
 import { Button } from "@astryxdesign/core/Button";
 import { Center } from "@astryxdesign/core/Center";
 import { EmptyState } from "@astryxdesign/core/EmptyState";

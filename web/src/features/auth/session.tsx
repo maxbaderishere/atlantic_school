@@ -91,6 +91,29 @@ export function useSignedIn(): Session {
   return state.session;
 }
 
+export type Role = Session["user"]["role"];
+
+/** Roles that may open the teacher panel. */
+export const STAFF_ROLES: readonly Role[] = ["teacher", "admin"];
+
+/** True when the session is signed in and its role is one of `roles`. */
+export function hasRole(state: SessionState, roles: readonly Role[]): boolean {
+  return state.status === "signedIn" && roles.includes(state.session.user.role);
+}
+
+/**
+ * Lets only the given roles through; others go to the home page. Renders nothing until the session
+ * is known, so a wrong role never sees the page. Nest it inside RequireSession (guests, loading and
+ * failures are handled there). The server enforces rights; this only hides.
+ */
+export function RequireRole({ roles }: { roles: readonly Role[] }): JSX.Element | null {
+  const { state } = useSession();
+  if (state.status !== "signedIn") {
+    return null;
+  }
+  return hasRole(state, roles) ? <Outlet /> : <Navigate to="/" replace />;
+}
+
 export function RequireSession(): JSX.Element | null {
   const { state, reload } = useSession();
   const text = useText();

@@ -55,7 +55,7 @@ describe("AppHeader", () => {
     }
   });
 
-  it.fails("a student does not see the panel link", async () => {
+  it("a student does not see the panel link", async () => {
     renderRoutes(PAGES, { path: "/other", session: testSession("student") });
     await screen.findByRole("button", { name: /Steve/ });
     expect(screen.queryByRole("link", { name: "Панель учителя" })).toBeNull();

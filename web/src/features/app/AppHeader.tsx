@@ -14,7 +14,7 @@ import { LocaleSwitcher } from "../../components/LocaleSwitcher.tsx";
 import { AppLink } from "../../shared/app-link.tsx";
 import { useText } from "../../shared/i18n.tsx";
 import { useThemeMode } from "../../shared/theme-mode.tsx";
-import { useSession } from "../auth/session.tsx";
+import { STAFF_ROLES, hasRole, useSession } from "../auth/session.tsx";
 
 export function AppHeader(): JSX.Element {
   const { state, signOut } = useSession();
@@ -36,15 +36,15 @@ export function AppHeader(): JSX.Element {
   let navItems: ReactNode = null;
   let account: ReactNode = null;
   if (state.status === "signedIn") {
-    // Every user sees it until the server knows who is a teacher (features/teacher/TeacherPage.tsx)
-    navItems = (
+    // Only teachers and admins; the server enforces rights, this only hides the link
+    navItems = hasRole(state, STAFF_ROLES) ? (
       <TopNavItem
         label={text.teacherPanel}
         href="/teacher"
         as={AppLink}
         isSelected={pathname.startsWith("/teacher")}
       />
-    );
+    ) : null;
     account = (
       <HStack gap={2} align="center">
         {themeToggle}

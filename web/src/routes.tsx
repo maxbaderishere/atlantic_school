@@ -7,7 +7,7 @@ import type { RouteObject } from "react-router";
 
 import { AppLayout } from "./features/app/AppLayout.tsx";
 import { LoginPage } from "./features/auth/LoginPage.tsx";
-import { RequireSession, SessionProvider } from "./features/auth/session.tsx";
+import { RequireRole, RequireSession, STAFF_ROLES, SessionProvider } from "./features/auth/session.tsx";
 import { HomePage } from "./features/home/HomePage.tsx";
 import { StatusPage } from "./features/status/StatusPage.tsx";
 import { TeacherPage } from "./features/teacher/TeacherPage.tsx";
@@ -33,7 +33,15 @@ export const routes: RouteObject[] = [
       {
         element: <RequireSession />,
         children: [
-          { path: "/teacher", element: <TeacherPage /> },
+          {
+            // Every address below /teacher is guarded too: a student never reaches the panel
+            path: "/teacher",
+            element: <RequireRole roles={STAFF_ROLES} />,
+            children: [
+              { index: true, element: <TeacherPage /> },
+              { path: "*", element: <TeacherPage /> },
+            ],
+          },
           {
             path: "/blocks",
             element: (

@@ -38,14 +38,14 @@ function routes(roles: string[]): Parameters<typeof renderRoutes>[0] {
 const STAFF = ["teacher", "admin"];
 
 describe("RequireRole", () => {
-  it.fails("a student at /teacher lands on the home page", async () => {
+  it("a student at /teacher lands on the home page", async () => {
     const { router } = renderRoutes(routes(STAFF), { path: "/teacher", session: testSession("student") });
     expect(await screen.findByText("home")).toBeTruthy();
     expect(router.state.location.pathname).toBe("/");
     expect(screen.queryByText("panel")).toBeNull();
   });
 
-  it.fails("a student at an address below /teacher lands on the home page", async () => {
+  it("a student at an address below /teacher lands on the home page", async () => {
     renderRoutes(routes(STAFF), { path: "/teacher/groups", session: testSession("student") });
     expect(await screen.findByText("home")).toBeTruthy();
     expect(screen.queryByText("panel below")).toBeNull();
@@ -60,7 +60,7 @@ describe("RequireRole", () => {
     expect(refresh).toHaveBeenCalled();
   });
 
-  it.fails("a student never sees the panel on the way to the home page", async () => {
+  it("a student never sees the panel on the way to the home page", async () => {
     const seen: boolean[] = [];
     const observer = new MutationObserver(() => seen.push(screen.queryByText("panel") !== null));
     observer.observe(document.body, { childList: true, subtree: true });
@@ -84,7 +84,7 @@ describe("RequireRole", () => {
     }
   });
 
-  it.fails("an admin-only route keeps a teacher out and lets an admin in", async () => {
+  it("an admin-only route keeps a teacher out and lets an admin in", async () => {
     const teacher = renderRoutes(routes(["admin"]), { path: "/teacher", session: testSession("teacher") });
     expect(await screen.findByText("home")).toBeTruthy();
     expect(screen.queryByText("panel")).toBeNull();
