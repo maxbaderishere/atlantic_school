@@ -35,8 +35,9 @@ IDE ученика ──HTTP + JWT──▶ coding_school_api ──WebSocket�
 Нужна только Docker, Java и Gradle ставить не надо:
 
 ```sh
-cd plugin
-docker run --rm -v "$PWD:/home/gradle/project" -w /home/gradle/project gradle:jdk21 gradle build --no-daemon
+# из корня репозитория; static нужна тестам: они сверяют списки звуков, частиц и эффектов
+docker run --rm -v "$PWD/plugin:/home/gradle/project/plugin" -v "$PWD/static:/home/gradle/project/static:ro" \
+  -w /home/gradle/project/plugin gradle:jdk21 gradle build --no-daemon
 ```
 
 Если на машине есть JDK 21, можно собрать и без Docker: `./gradlew build`.
