@@ -1,10 +1,20 @@
 import { screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 
 import { ADMIN, BORIS, fakePanelServer } from "./fake-panel-server.ts";
 import { renderPanel } from "./render-panel.tsx";
+import { warmUp, WARM_UP_TIMEOUT_MS } from "./warm-up.tsx";
 
 const server = () => fakePanelServer({ people: [ADMIN, BORIS] });
+
+// Two tests end on the home page, which a teacher is sent to: its first render is cold
+beforeAll(
+  () =>
+    warmUp("/", server(), (timeout) =>
+      screen.findByRole("heading", { name: /Где будем программировать/ }, { timeout }),
+    ),
+  WARM_UP_TIMEOUT_MS,
+);
 
 describe("the frame of the teacher panel", () => {
   it("a teacher has the tabs Schedule and Groups, and no People tab", async () => {
