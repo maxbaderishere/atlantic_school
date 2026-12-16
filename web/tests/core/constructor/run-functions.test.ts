@@ -75,6 +75,26 @@ describe.skipIf(SKIP)("functions", { timeout: 30_000 }, () => {
     assert.deepEqual(said(result), ["8", "4"]);
   });
 
+  test("a call with a value inside the argument of a command call", () => {
+    const double = defineValueFunction(
+      "удвоить",
+      ["n"],
+      [],
+      plug({ type: "mc_math_multiply", inputs: { A: variable("n"), B: shadowNumber(2) } }),
+    );
+    const speak = defineFunction("сказать", ["что"], [say(variable("что"))]);
+    const result = runWorkspace(
+      workspaceOf(
+        double,
+        speak,
+        whenRun([callFunction("сказать", { что: callValue("удвоить", { n: shadowNumber(2) }) })]),
+      ),
+    );
+
+    assert.equal(result.error, null);
+    assert.deepEqual(said(result), ["4"]);
+  });
+
   test("a function changes a variable of the whole program", () => {
     const addOne = defineFunction(
       "добавить",
