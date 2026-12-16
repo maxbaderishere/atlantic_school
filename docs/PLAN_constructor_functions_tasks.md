@@ -346,7 +346,7 @@
 - **Проверка:** `cd web && npm test -- tests/core/constructor/run-functions.test.ts -t "an mc error inside a function points at the block inside it"`
 - **Коммит:** `Test that an error inside a McConstructor function points inside it`
 
-### B5. Сценарий: рекурсия считает вниз, другой скрипт тем временем работает
+### ✅ B5. Сценарий: рекурсия считает вниз, другой скрипт тем временем работает
 - **Исполнитель:** haiku
 - **Зависит от:** B4
 - **Файлы:** `web/tests/core/constructor/run-functions.test.ts`
