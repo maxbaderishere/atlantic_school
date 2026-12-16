@@ -220,6 +220,114 @@ export interface paths {
         patch: operations["update_group_api_groups__group_id__patch"];
         trace?: never;
     };
+    "/api/lessons": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Lessons
+         * @description List the lessons that overlap the range, by start: a teacher gets his own, an admin all (or one teacher's).
+         */
+        get: operations["list_lessons_api_lessons_get"];
+        put?: never;
+        /**
+         * Create Lessons
+         * @description Create a lesson, or a series with `repeat`; one conflict refuses the whole series.
+         */
+        post: operations["create_lessons_api_lessons_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/lessons/{lesson_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete Lessons
+         * @description Delete a lesson, or it and the later lessons of its series that are not conducted (admin only).
+         */
+        delete: operations["delete_lessons_api_lessons__lesson_id__delete"];
+        options?: never;
+        head?: never;
+        /**
+         * Update Lesson
+         * @description Move a planned lesson; an admin may also hand it to a substitute with `teacher_id`.
+         */
+        patch: operations["update_lesson_api_lessons__lesson_id__patch"];
+        trace?: never;
+    };
+    "/api/lessons/{lesson_id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cancel Lesson
+         * @description Cancel a planned lesson, or it and the following planned lessons of its series (only your own).
+         */
+        post: operations["cancel_lesson_api_lessons__lesson_id__cancel_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/lessons/{lesson_id}/conduct": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Conduct Lesson
+         * @description Mark a planned lesson conducted once it has started; its participants are fixed from now on.
+         */
+        post: operations["conduct_lesson_api_lessons__lesson_id__conduct_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/lessons/{lesson_id}/feedback": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Save Feedback
+         * @description Save the feedback of a conducted lesson and of its students; it replaces what was saved.
+         */
+        put: operations["save_feedback_api_lessons__lesson_id__feedback_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/people": {
         parameters: {
             query?: never;
@@ -433,6 +541,20 @@ export interface components {
             scope: string;
             /** Username */
             username: string;
+        };
+        /**
+         * CancelBody
+         * @description How much to cancel.
+         *
+         *     Attributes:
+         *         scope: This lesson, or this and the following ones of its series.
+         */
+        CancelBody: {
+            /**
+             * Scope
+             * @enum {string}
+             */
+            scope: "one" | "following";
         };
         /**
          * ClearEffects
@@ -916,13 +1038,13 @@ export interface components {
          *     Attributes:
          *         code: Why, when the error has a code.
          *         errors: The wrong fields of a 422 answer.
-         *         conflicts: Who is busy and when, for ``schedule_conflict``.
+         *         conflicts: Who is busy and when (the existing lessons, at most 20), for ``schedule_conflict``.
          *         groups: Names of the groups that hold a role, for ``role_in_use``.
          *         lessons: How many planned lessons hold a role, for ``role_in_use``.
          */
         ErrorData: {
             /** Code */
-            code?: ("bad_request" | "unauthorized" | "unknown_action" | "unknown_block" | "unknown_entity" | "unknown_item" | "forbidden_item" | "unknown_particle" | "unknown_sound" | "unknown_effect" | "forbidden_effect" | "world_not_found" | "out_of_world" | "player_not_found" | "too_many_blocks" | "out_of_workspace" | "not_your_entity" | "entity_gone" | "no_path" | "cannot_walk" | "entity_frozen" | "too_far" | "target_blocked" | "target_in_air" | "plot_reset" | "queue_full" | "internal_error" | "username_taken" | "nick_taken" | "taken" | "too_many_requests" | "too_many_attempts" | "project_error" | "project_not_found" | "name_taken" | "too_many_projects" | "project_changed" | "wrong_format" | "no_plot" | "invalid_invite" | "forbidden" | "person_not_found" | "admin_role" | "role_in_use" | "wrong_role" | "group_not_found" | "group_name_taken" | "not_a_number" | "not_a_text" | "invalid_argument" | "signed_out" | "unavailable" | "entity_stuck") | null;
+            code?: ("bad_request" | "unauthorized" | "unknown_action" | "unknown_block" | "unknown_entity" | "unknown_item" | "forbidden_item" | "unknown_particle" | "unknown_sound" | "unknown_effect" | "forbidden_effect" | "world_not_found" | "out_of_world" | "player_not_found" | "too_many_blocks" | "out_of_workspace" | "not_your_entity" | "entity_gone" | "no_path" | "cannot_walk" | "entity_frozen" | "too_far" | "target_blocked" | "target_in_air" | "plot_reset" | "queue_full" | "internal_error" | "username_taken" | "nick_taken" | "taken" | "too_many_requests" | "too_many_attempts" | "project_error" | "project_not_found" | "name_taken" | "too_many_projects" | "project_changed" | "wrong_format" | "no_plot" | "invalid_invite" | "forbidden" | "person_not_found" | "admin_role" | "role_in_use" | "wrong_role" | "group_not_found" | "group_name_taken" | "group_has_lessons" | "lesson_not_found" | "lesson_closed" | "lesson_not_started" | "lesson_not_conducted" | "schedule_conflict" | "not_a_number" | "not_a_text" | "invalid_argument" | "signed_out" | "unavailable" | "entity_stuck") | null;
             /** Conflicts */
             conflicts?: components["schemas"]["ScheduleConflictItem"][] | null;
             /** Errors */
@@ -950,6 +1072,20 @@ export interface components {
              * @constant
              */
             ok: false;
+        };
+        /**
+         * FeedbackBody
+         * @description All feedback of a lesson; it replaces what was saved before.
+         *
+         *     Attributes:
+         *         feedback: The text about the lesson, may be empty.
+         *         participants: Texts about students; a student not listed gets an empty text.
+         */
+        FeedbackBody: {
+            /** Feedback */
+            feedback: string;
+            /** Participants */
+            participants: components["schemas"]["ParticipantFeedback"][];
         };
         /**
          * Fill
@@ -1156,6 +1292,20 @@ export interface components {
             teacher_id: number;
         };
         /**
+         * GroupRef
+         * @description The group of a lesson.
+         *
+         *     Attributes:
+         *         id: The group's id.
+         *         name: Its name.
+         */
+        GroupRef: {
+            /** Id */
+            id: number;
+            /** Name */
+            name: string;
+        };
+        /**
          * GroupUpdate
          * @description What changes in a group; what is absent stays.
          *
@@ -1169,6 +1319,94 @@ export interface components {
             member_ids?: number[] | null;
             /** Name */
             name?: string | null;
+            /** Teacher Id */
+            teacher_id?: number | null;
+        };
+        /**
+         * Lesson
+         * @description A lesson as the panel shows it.
+         *
+         *     Attributes:
+         *         id: The lesson's id.
+         *         group: Its group.
+         *         teacher: Who teaches it.
+         *         participants: The group's current members while it is planned or cancelled; the students
+         *             recorded when it was conducted afterwards.
+         *         starts_at: Start, UTC.
+         *         ends_at: End, UTC.
+         *         series_id: Shared by the lessons of one series; null for a single lesson.
+         *         status: ``planned``, ``conducted`` or ``cancelled``.
+         *         feedback: The teacher's text about the lesson.
+         */
+        Lesson: {
+            /**
+             * Ends At
+             * Format: date-time
+             */
+            ends_at: string;
+            /** Feedback */
+            feedback: string;
+            group: components["schemas"]["GroupRef"];
+            /** Id */
+            id: number;
+            /** Participants */
+            participants: components["schemas"]["Participant"][];
+            /** Series Id */
+            series_id: string | null;
+            /**
+             * Starts At
+             * Format: date-time
+             */
+            starts_at: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "planned" | "conducted" | "cancelled";
+            teacher: components["schemas"]["PersonRef"];
+        };
+        /**
+         * LessonCreate
+         * @description A new lesson, or a series of them.
+         *
+         *     Attributes:
+         *         group_id: The group.
+         *         starts_at: Start, with a time zone.
+         *         ends_at: End, with a time zone; at most 8 hours after the start.
+         *         teacher_id: The teacher; by default the group's. Only an admin names another.
+         *         repeat: Makes a series: the lesson as given, then one on each listed weekday up to ``until``.
+         */
+        LessonCreate: {
+            /**
+             * Ends At
+             * Format: date-time
+             */
+            ends_at: string;
+            /** Group Id */
+            group_id: number;
+            repeat?: components["schemas"]["Repeat"] | null;
+            /**
+             * Starts At
+             * Format: date-time
+             */
+            starts_at: string;
+            /** Teacher Id */
+            teacher_id?: number | null;
+        };
+        /**
+         * LessonUpdate
+         * @description What changes in a planned lesson: its time (both ends) and/or its teacher.
+         *
+         *     Attributes:
+         *         starts_at: New start.
+         *         ends_at: New end.
+         *         teacher_id: The substitute (admin only).
+         */
+        LessonUpdate: {
+            /** Ends At */
+            ends_at?: string | null;
+            /** Starts At */
+            starts_at?: string | null;
             /** Teacher Id */
             teacher_id?: number | null;
         };
@@ -1225,6 +1463,39 @@ export interface components {
         MessageArgs: {
             /** Text */
             text: string;
+        };
+        /**
+         * Participant
+         * @description A student of a lesson.
+         *
+         *     Attributes:
+         *         feedback: The teacher's text about the student; empty until the lesson is conducted.
+         */
+        Participant: {
+            /** Feedback */
+            feedback: string;
+            /** Id */
+            id: number;
+            /** Mc Nick */
+            mc_nick: string;
+            /** Name */
+            name: string | null;
+            /** Username */
+            username: string;
+        };
+        /**
+         * ParticipantFeedback
+         * @description The teacher's text about one student of a lesson.
+         *
+         *     Attributes:
+         *         student_id: The student, a participant of the lesson.
+         *         feedback: The text, may be empty.
+         */
+        ParticipantFeedback: {
+            /** Feedback */
+            feedback: string;
+            /** Student Id */
+            student_id: number;
         };
         /**
          * Person
@@ -1669,6 +1940,26 @@ export interface components {
         RegistrationInfo: {
             /** Invite Required */
             invite_required: boolean;
+        };
+        /**
+         * Repeat
+         * @description How a lesson repeats.
+         *
+         *     Attributes:
+         *         weekdays: Days of the week, 0 = Monday ... 6 = Sunday.
+         *         until: The last local date of a lesson, inclusive.
+         *         timezone: IANA zone whose wall clock the lessons keep across changes of the clocks.
+         */
+        Repeat: {
+            /** Timezone */
+            timezone: string;
+            /**
+             * Until
+             * Format: date
+             */
+            until: string;
+            /** Weekdays */
+            weekdays: number[];
         };
         /**
          * ScheduleConflictItem
@@ -2433,6 +2724,386 @@ export interface operations {
                 content?: never;
             };
             /** @description `data.code` = `group_name_taken`: the name is taken; `wrong_role`: the teacher is a student or a member is not a student */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The request cannot be carried out; `data.code` says why */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResult"];
+                };
+            };
+            /** @description The server or the Minecraft server failed */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResult"];
+                };
+            };
+        };
+    };
+    list_lessons_api_lessons_get: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+                teacher_id?: number | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Lesson"][];
+                };
+            };
+            /** @description `data.code` = `person_not_found`: a teacher asked for the lessons of another teacher */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The request cannot be carried out; `data.code` says why */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResult"];
+                };
+            };
+            /** @description The server or the Minecraft server failed */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResult"];
+                };
+            };
+        };
+    };
+    create_lessons_api_lessons_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LessonCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Lesson"][];
+                };
+            };
+            /** @description `data.code` = `group_not_found` or `person_not_found` */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `data.code` = `schedule_conflict` (`data.conflicts` say who is busy and when), `lesson_closed`, `lesson_not_started` or `lesson_not_conducted` */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The request cannot be carried out; `data.code` says why */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResult"];
+                };
+            };
+            /** @description The server or the Minecraft server failed */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResult"];
+                };
+            };
+        };
+    };
+    delete_lessons_api_lessons__lesson_id__delete: {
+        parameters: {
+            query?: {
+                scope?: "one" | "following";
+            };
+            header?: never;
+            path: {
+                lesson_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `data.code` = `lesson_not_found`: no such lesson, or it is another teacher's (the same answer) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The request cannot be carried out; `data.code` says why */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResult"];
+                };
+            };
+            /** @description The server or the Minecraft server failed */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResult"];
+                };
+            };
+        };
+    };
+    update_lesson_api_lessons__lesson_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                lesson_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LessonUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Lesson"];
+                };
+            };
+            /** @description `data.code` = `lesson_not_found`: no such lesson, or it is another teacher's (the same answer) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `data.code` = `schedule_conflict` (`data.conflicts` say who is busy and when), `lesson_closed`, `lesson_not_started` or `lesson_not_conducted` */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The request cannot be carried out; `data.code` says why */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResult"];
+                };
+            };
+            /** @description The server or the Minecraft server failed */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResult"];
+                };
+            };
+        };
+    };
+    cancel_lesson_api_lessons__lesson_id__cancel_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                lesson_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CancelBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Lesson"][];
+                };
+            };
+            /** @description `data.code` = `lesson_not_found`: no such lesson, or it is another teacher's (the same answer) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `data.code` = `schedule_conflict` (`data.conflicts` say who is busy and when), `lesson_closed`, `lesson_not_started` or `lesson_not_conducted` */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The request cannot be carried out; `data.code` says why */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResult"];
+                };
+            };
+            /** @description The server or the Minecraft server failed */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResult"];
+                };
+            };
+        };
+    };
+    conduct_lesson_api_lessons__lesson_id__conduct_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                lesson_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Lesson"];
+                };
+            };
+            /** @description `data.code` = `lesson_not_found`: no such lesson, or it is another teacher's (the same answer) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `data.code` = `schedule_conflict` (`data.conflicts` say who is busy and when), `lesson_closed`, `lesson_not_started` or `lesson_not_conducted` */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The request cannot be carried out; `data.code` says why */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResult"];
+                };
+            };
+            /** @description The server or the Minecraft server failed */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResult"];
+                };
+            };
+        };
+    };
+    save_feedback_api_lessons__lesson_id__feedback_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                lesson_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FeedbackBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Lesson"];
+                };
+            };
+            /** @description `data.code` = `lesson_not_found`: no such lesson, or it is another teacher's (the same answer) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `data.code` = `schedule_conflict` (`data.conflicts` say who is busy and when), `lesson_closed`, `lesson_not_started` or `lesson_not_conducted` */
             409: {
                 headers: {
                     [name: string]: unknown;

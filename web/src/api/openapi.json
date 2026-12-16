@@ -102,6 +102,25 @@
         "title": "Body_login_api_auth_login_post",
         "type": "object"
       },
+      "CancelBody": {
+        "additionalProperties": false,
+        "description": "How much to cancel.\n\nAttributes:\n    scope: This lesson, or this and the following ones of its series.",
+        "properties": {
+          "scope": {
+            "enum": [
+              "one",
+              "following"
+            ],
+            "title": "Scope",
+            "type": "string"
+          }
+        },
+        "required": [
+          "scope"
+        ],
+        "title": "CancelBody",
+        "type": "object"
+      },
       "ClearEffects": {
         "description": "Take every potion effect, or one of them, off the caller.",
         "properties": {
@@ -844,7 +863,7 @@
         "type": "object"
       },
       "ErrorData": {
-        "description": "Details of an error, for the program rather than the person.\n\nAttributes:\n    code: Why, when the error has a code.\n    errors: The wrong fields of a 422 answer.\n    conflicts: Who is busy and when, for ``schedule_conflict``.\n    groups: Names of the groups that hold a role, for ``role_in_use``.\n    lessons: How many planned lessons hold a role, for ``role_in_use``.",
+        "description": "Details of an error, for the program rather than the person.\n\nAttributes:\n    code: Why, when the error has a code.\n    errors: The wrong fields of a 422 answer.\n    conflicts: Who is busy and when (the existing lessons, at most 20), for ``schedule_conflict``.\n    groups: Names of the groups that hold a role, for ``role_in_use``.\n    lessons: How many planned lessons hold a role, for ``role_in_use``.",
         "properties": {
           "code": {
             "anyOf": [
@@ -897,6 +916,12 @@
                   "wrong_role",
                   "group_not_found",
                   "group_name_taken",
+                  "group_has_lessons",
+                  "lesson_not_found",
+                  "lesson_closed",
+                  "lesson_not_started",
+                  "lesson_not_conducted",
+                  "schedule_conflict",
                   "not_a_number",
                   "not_a_text",
                   "invalid_argument",
@@ -997,6 +1022,31 @@
           "error"
         ],
         "title": "ErrorResult",
+        "type": "object"
+      },
+      "FeedbackBody": {
+        "additionalProperties": false,
+        "description": "All feedback of a lesson; it replaces what was saved before.\n\nAttributes:\n    feedback: The text about the lesson, may be empty.\n    participants: Texts about students; a student not listed gets an empty text.",
+        "properties": {
+          "feedback": {
+            "maxLength": 4000,
+            "title": "Feedback",
+            "type": "string"
+          },
+          "participants": {
+            "items": {
+              "$ref": "#/components/schemas/ParticipantFeedback"
+            },
+            "maxItems": 200,
+            "title": "Participants",
+            "type": "array"
+          }
+        },
+        "required": [
+          "feedback",
+          "participants"
+        ],
+        "title": "FeedbackBody",
         "type": "object"
       },
       "Fill": {
@@ -1335,6 +1385,25 @@
         "title": "GroupCreate",
         "type": "object"
       },
+      "GroupRef": {
+        "description": "The group of a lesson.\n\nAttributes:\n    id: The group's id.\n    name: Its name.",
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "GroupRef",
+        "type": "object"
+      },
       "GroupUpdate": {
         "additionalProperties": false,
         "description": "What changes in a group; what is absent stays.\n\nAttributes:\n    name: New name.\n    teacher_id: New teacher.\n    member_ids: The whole new list of students.",
@@ -1382,6 +1451,170 @@
           }
         },
         "title": "GroupUpdate",
+        "type": "object"
+      },
+      "Lesson": {
+        "description": "A lesson as the panel shows it.\n\nAttributes:\n    id: The lesson's id.\n    group: Its group.\n    teacher: Who teaches it.\n    participants: The group's current members while it is planned or cancelled; the students\n        recorded when it was conducted afterwards.\n    starts_at: Start, UTC.\n    ends_at: End, UTC.\n    series_id: Shared by the lessons of one series; null for a single lesson.\n    status: ``planned``, ``conducted`` or ``cancelled``.\n    feedback: The teacher's text about the lesson.",
+        "properties": {
+          "ends_at": {
+            "format": "date-time",
+            "title": "Ends At",
+            "type": "string"
+          },
+          "feedback": {
+            "title": "Feedback",
+            "type": "string"
+          },
+          "group": {
+            "$ref": "#/components/schemas/GroupRef"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "participants": {
+            "items": {
+              "$ref": "#/components/schemas/Participant"
+            },
+            "title": "Participants",
+            "type": "array"
+          },
+          "series_id": {
+            "anyOf": [
+              {
+                "format": "uuid",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Series Id"
+          },
+          "starts_at": {
+            "format": "date-time",
+            "title": "Starts At",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "planned",
+              "conducted",
+              "cancelled"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "teacher": {
+            "$ref": "#/components/schemas/PersonRef"
+          }
+        },
+        "required": [
+          "id",
+          "group",
+          "teacher",
+          "participants",
+          "starts_at",
+          "ends_at",
+          "series_id",
+          "status",
+          "feedback"
+        ],
+        "title": "Lesson",
+        "type": "object"
+      },
+      "LessonCreate": {
+        "additionalProperties": false,
+        "description": "A new lesson, or a series of them.\n\nAttributes:\n    group_id: The group.\n    starts_at: Start, with a time zone.\n    ends_at: End, with a time zone; at most 8 hours after the start.\n    teacher_id: The teacher; by default the group's. Only an admin names another.\n    repeat: Makes a series: the lesson as given, then one on each listed weekday up to ``until``.",
+        "properties": {
+          "ends_at": {
+            "format": "date-time",
+            "title": "Ends At",
+            "type": "string"
+          },
+          "group_id": {
+            "minimum": 1.0,
+            "title": "Group Id",
+            "type": "integer"
+          },
+          "repeat": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Repeat"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "starts_at": {
+            "format": "date-time",
+            "title": "Starts At",
+            "type": "string"
+          },
+          "teacher_id": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Teacher Id"
+          }
+        },
+        "required": [
+          "group_id",
+          "starts_at",
+          "ends_at"
+        ],
+        "title": "LessonCreate",
+        "type": "object"
+      },
+      "LessonUpdate": {
+        "additionalProperties": false,
+        "description": "What changes in a planned lesson: its time (both ends) and/or its teacher.\n\nAttributes:\n    starts_at: New start.\n    ends_at: New end.\n    teacher_id: The substitute (admin only).",
+        "properties": {
+          "ends_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ends At"
+          },
+          "starts_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Starts At"
+          },
+          "teacher_id": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Teacher Id"
+          }
+        },
+        "title": "LessonUpdate",
         "type": "object"
       },
       "McConstructorProjectData": {
@@ -1452,6 +1685,69 @@
           "text"
         ],
         "title": "MessageArgs",
+        "type": "object"
+      },
+      "Participant": {
+        "description": "A student of a lesson.\n\nAttributes:\n    feedback: The teacher's text about the student; empty until the lesson is conducted.",
+        "properties": {
+          "feedback": {
+            "title": "Feedback",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "mc_nick": {
+            "title": "Mc Nick",
+            "type": "string"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "username": {
+            "title": "Username",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "mc_nick",
+          "username",
+          "feedback"
+        ],
+        "title": "Participant",
+        "type": "object"
+      },
+      "ParticipantFeedback": {
+        "additionalProperties": false,
+        "description": "The teacher's text about one student of a lesson.\n\nAttributes:\n    student_id: The student, a participant of the lesson.\n    feedback: The text, may be empty.",
+        "properties": {
+          "feedback": {
+            "maxLength": 4000,
+            "title": "Feedback",
+            "type": "string"
+          },
+          "student_id": {
+            "minimum": 1.0,
+            "title": "Student Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "student_id",
+          "feedback"
+        ],
+        "title": "ParticipantFeedback",
         "type": "object"
       },
       "Person": {
@@ -2210,6 +2506,41 @@
           "invite_required"
         ],
         "title": "RegistrationInfo",
+        "type": "object"
+      },
+      "Repeat": {
+        "additionalProperties": false,
+        "description": "How a lesson repeats.\n\nAttributes:\n    weekdays: Days of the week, 0 = Monday ... 6 = Sunday.\n    until: The last local date of a lesson, inclusive.\n    timezone: IANA zone whose wall clock the lessons keep across changes of the clocks.",
+        "properties": {
+          "timezone": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Timezone",
+            "type": "string"
+          },
+          "until": {
+            "format": "date",
+            "title": "Until",
+            "type": "string"
+          },
+          "weekdays": {
+            "items": {
+              "maximum": 6.0,
+              "minimum": 0.0,
+              "type": "integer"
+            },
+            "maxItems": 7,
+            "minItems": 1,
+            "title": "Weekdays",
+            "type": "array"
+          }
+        },
+        "required": [
+          "weekdays",
+          "until",
+          "timezone"
+        ],
+        "title": "Repeat",
         "type": "object"
       },
       "ScheduleConflictItem": {
@@ -3818,6 +4149,525 @@
         "summary": "Update Group",
         "tags": [
           "groups"
+        ]
+      }
+    },
+    "/api/lessons": {
+      "get": {
+        "description": "List the lessons that overlap the range, by start: a teacher gets his own, an admin all (or one teacher's).",
+        "operationId": "list_lessons_api_lessons_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "from",
+            "required": true,
+            "schema": {
+              "format": "date-time",
+              "title": "From",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "to",
+            "required": true,
+            "schema": {
+              "format": "date-time",
+              "title": "To",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "teacher_id",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Teacher Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Lesson"
+                  },
+                  "title": "Response List Lessons Api Lessons Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "`data.code` = `person_not_found`: a teacher asked for the lessons of another teacher"
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "The request cannot be carried out; `data.code` says why"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "The server or the Minecraft server failed"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "List Lessons",
+        "tags": [
+          "lessons"
+        ]
+      },
+      "post": {
+        "description": "Create a lesson, or a series with `repeat`; one conflict refuses the whole series.",
+        "operationId": "create_lessons_api_lessons_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LessonCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Lesson"
+                  },
+                  "title": "Response Create Lessons Api Lessons Post",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "`data.code` = `group_not_found` or `person_not_found`"
+          },
+          "409": {
+            "description": "`data.code` = `schedule_conflict` (`data.conflicts` say who is busy and when), `lesson_closed`, `lesson_not_started` or `lesson_not_conducted`"
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "The request cannot be carried out; `data.code` says why"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "The server or the Minecraft server failed"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Create Lessons",
+        "tags": [
+          "lessons"
+        ]
+      }
+    },
+    "/api/lessons/{lesson_id}": {
+      "delete": {
+        "description": "Delete a lesson, or it and the later lessons of its series that are not conducted (admin only).",
+        "operationId": "delete_lessons_api_lessons__lesson_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "lesson_id",
+            "required": true,
+            "schema": {
+              "minimum": 1,
+              "title": "Lesson Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "scope",
+            "required": false,
+            "schema": {
+              "default": "one",
+              "enum": [
+                "one",
+                "following"
+              ],
+              "title": "Scope",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "`data.code` = `lesson_not_found`: no such lesson, or it is another teacher's (the same answer)"
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "The request cannot be carried out; `data.code` says why"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "The server or the Minecraft server failed"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Delete Lessons",
+        "tags": [
+          "lessons"
+        ]
+      },
+      "patch": {
+        "description": "Move a planned lesson; an admin may also hand it to a substitute with `teacher_id`.",
+        "operationId": "update_lesson_api_lessons__lesson_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "lesson_id",
+            "required": true,
+            "schema": {
+              "minimum": 1,
+              "title": "Lesson Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LessonUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Lesson"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "`data.code` = `lesson_not_found`: no such lesson, or it is another teacher's (the same answer)"
+          },
+          "409": {
+            "description": "`data.code` = `schedule_conflict` (`data.conflicts` say who is busy and when), `lesson_closed`, `lesson_not_started` or `lesson_not_conducted`"
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "The request cannot be carried out; `data.code` says why"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "The server or the Minecraft server failed"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Update Lesson",
+        "tags": [
+          "lessons"
+        ]
+      }
+    },
+    "/api/lessons/{lesson_id}/cancel": {
+      "post": {
+        "description": "Cancel a planned lesson, or it and the following planned lessons of its series (only your own).",
+        "operationId": "cancel_lesson_api_lessons__lesson_id__cancel_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "lesson_id",
+            "required": true,
+            "schema": {
+              "minimum": 1,
+              "title": "Lesson Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CancelBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Lesson"
+                  },
+                  "title": "Response Cancel Lesson Api Lessons  Lesson Id  Cancel Post",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "`data.code` = `lesson_not_found`: no such lesson, or it is another teacher's (the same answer)"
+          },
+          "409": {
+            "description": "`data.code` = `schedule_conflict` (`data.conflicts` say who is busy and when), `lesson_closed`, `lesson_not_started` or `lesson_not_conducted`"
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "The request cannot be carried out; `data.code` says why"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "The server or the Minecraft server failed"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Cancel Lesson",
+        "tags": [
+          "lessons"
+        ]
+      }
+    },
+    "/api/lessons/{lesson_id}/conduct": {
+      "post": {
+        "description": "Mark a planned lesson conducted once it has started; its participants are fixed from now on.",
+        "operationId": "conduct_lesson_api_lessons__lesson_id__conduct_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "lesson_id",
+            "required": true,
+            "schema": {
+              "minimum": 1,
+              "title": "Lesson Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Lesson"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "`data.code` = `lesson_not_found`: no such lesson, or it is another teacher's (the same answer)"
+          },
+          "409": {
+            "description": "`data.code` = `schedule_conflict` (`data.conflicts` say who is busy and when), `lesson_closed`, `lesson_not_started` or `lesson_not_conducted`"
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "The request cannot be carried out; `data.code` says why"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "The server or the Minecraft server failed"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Conduct Lesson",
+        "tags": [
+          "lessons"
+        ]
+      }
+    },
+    "/api/lessons/{lesson_id}/feedback": {
+      "put": {
+        "description": "Save the feedback of a conducted lesson and of its students; it replaces what was saved.",
+        "operationId": "save_feedback_api_lessons__lesson_id__feedback_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "lesson_id",
+            "required": true,
+            "schema": {
+              "minimum": 1,
+              "title": "Lesson Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/FeedbackBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Lesson"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "`data.code` = `lesson_not_found`: no such lesson, or it is another teacher's (the same answer)"
+          },
+          "409": {
+            "description": "`data.code` = `schedule_conflict` (`data.conflicts` say who is busy and when), `lesson_closed`, `lesson_not_started` or `lesson_not_conducted`"
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "The request cannot be carried out; `data.code` says why"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "The server or the Minecraft server failed"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Save Feedback",
+        "tags": [
+          "lessons"
         ]
       }
     },
