@@ -45,8 +45,7 @@ test('a function with a value has no "allow statements" checkbox', () => {
   }
 });
 
-// Fails until BF2: the tooltips still speak of "procedures".
-test.fails("the tooltips of functions speak of functions, not procedures", () => {
+test("the tooltips of functions speak of functions, not procedures", () => {
   const workspace = new Blockly.Workspace();
   try {
     Blockly.serialization.workspaces.load(

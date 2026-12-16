@@ -6,6 +6,28 @@ import type * as BlocklyModule from "blockly";
 
 import { defineBlock, plug, shadowMaterial, shadowNumber } from "../../define.ts";
 
+// Texts of the calls: Blockly puts the function's name in place of %1 (and the same text is `docs`).
+const CALL_NORETURN = {
+  ru: "Выполняет функцию «%1»: блоки внутри её определения.",
+  "pt-br": "Executa a função «%1»: os blocos de dentro da definição dela.",
+};
+const CALL_RETURN = {
+  ru: "Выполняет функцию «%1» и даёт значение, которое она вернула.",
+  "pt-br": "Executa a função «%1» e dá o valor que ela devolveu.",
+};
+const DEF_NORETURN = {
+  ru:
+    "Свой блок — функция. Блоки внутри выполнятся, когда вызовешь её по имени. " +
+    "Шестерёнка добавляет параметры: значения, которые передают в функцию.",
+  "pt-br":
+    "Seu próprio bloco — uma função. Os blocos de dentro são executados quando você a chama pelo nome. " +
+    "A engrenagem adiciona parâmetros: valores que são passados para a função.",
+};
+const DEF_RETURN = {
+  ru: "Функция, которая возвращает значение: её вызов можно вставить в другой блок.",
+  "pt-br": "Uma função que devolve um valor: a chamada dela pode ser encaixada em outro bloco.",
+};
+
 /** place(0, <height>, 0, "stone"): the body of the examples. */
 const placeAtHeight = () =>
   plug({
@@ -64,20 +86,24 @@ export default [
     builtin: true,
     topLevel: true,
     messages: {
-      ru: { PROCEDURES_DEFNORETURN_TITLE: "функция", PROCEDURES_DEFNORETURN_PROCEDURE: "сделать что-то" },
-      "pt-br": { PROCEDURES_DEFNORETURN_TITLE: "função", PROCEDURES_DEFNORETURN_PROCEDURE: "fazer algo" },
-    },
-    docs: {
       ru: {
-        description:
-          "Свой блок — функция. Блоки внутри выполнятся, когда вызовешь её по имени. " +
-          "Шестерёнка добавляет параметры: значения, которые передают в функцию.",
+        PROCEDURES_DEFNORETURN_TITLE: "функция",
+        PROCEDURES_DEFNORETURN_PROCEDURE: "сделать что-то",
+        PROCEDURES_DEFNORETURN_COMMENT: "",
+        PROCEDURES_DEFNORETURN_TOOLTIP: DEF_NORETURN.ru,
+        PROCEDURES_CALLNORETURN_TOOLTIP: CALL_NORETURN.ru,
       },
       "pt-br": {
-        description:
-          "Seu próprio bloco — uma função. Os blocos de dentro são executados quando você a chama pelo nome. " +
-          "A engrenagem adiciona parâmetros: valores que são passados para a função.",
+        PROCEDURES_DEFNORETURN_TITLE: "função",
+        PROCEDURES_DEFNORETURN_PROCEDURE: "fazer algo",
+        PROCEDURES_DEFNORETURN_COMMENT: "",
+        PROCEDURES_DEFNORETURN_TOOLTIP: DEF_NORETURN["pt-br"],
+        PROCEDURES_CALLNORETURN_TOOLTIP: CALL_NORETURN["pt-br"],
       },
+    },
+    docs: {
+      ru: { description: DEF_NORETURN.ru },
+      "pt-br": { description: DEF_NORETURN["pt-br"] },
     },
     examples: [
       {
@@ -100,14 +126,24 @@ export default [
     topLevel: true,
     afterInit: hideAllowStatements,
     messages: {
-      ru: { PROCEDURES_DEFRETURN_TITLE: "функция", PROCEDURES_DEFRETURN_PROCEDURE: "посчитать что-то" },
-      "pt-br": { PROCEDURES_DEFRETURN_TITLE: "função", PROCEDURES_DEFRETURN_PROCEDURE: "calcular algo" },
+      ru: {
+        PROCEDURES_DEFRETURN_TITLE: "функция",
+        PROCEDURES_DEFRETURN_PROCEDURE: "посчитать что-то",
+        PROCEDURES_DEFRETURN_COMMENT: "",
+        PROCEDURES_DEFRETURN_TOOLTIP: DEF_RETURN.ru,
+        PROCEDURES_CALLRETURN_TOOLTIP: CALL_RETURN.ru,
+      },
+      "pt-br": {
+        PROCEDURES_DEFRETURN_TITLE: "função",
+        PROCEDURES_DEFRETURN_PROCEDURE: "calcular algo",
+        PROCEDURES_DEFRETURN_COMMENT: "",
+        PROCEDURES_DEFRETURN_TOOLTIP: DEF_RETURN["pt-br"],
+        PROCEDURES_CALLRETURN_TOOLTIP: CALL_RETURN["pt-br"],
+      },
     },
     docs: {
-      ru: { description: "Функция, которая возвращает значение: её вызов можно вставить в другой блок." },
-      "pt-br": {
-        description: "Uma função que devolve um valor: a chamada dela pode ser encaixada em outro bloco.",
-      },
+      ru: { description: DEF_RETURN.ru },
+      "pt-br": { description: DEF_RETURN["pt-br"] },
     },
     examples: [
       {
@@ -158,8 +194,8 @@ export default [
       return wrapped ? `yield from ${wrapped[1]}\n` : `yield from ${code}`;
     },
     docs: {
-      ru: { description: "Выполняет функцию: блоки внутри её определения." },
-      "pt-br": { description: "Executa a função: os blocos de dentro da definição dela." },
+      ru: { description: CALL_NORETURN.ru },
+      "pt-br": { description: CALL_NORETURN["pt-br"] },
     },
     examples: [
       {
@@ -184,8 +220,8 @@ export default [
       return [`(yield from ${code})`, g.Order.ATOMIC];
     },
     docs: {
-      ru: { description: "Выполняет функцию и даёт значение, которое она вернула." },
-      "pt-br": { description: "Executa a função e dá o valor que ela devolveu." },
+      ru: { description: CALL_RETURN.ru },
+      "pt-br": { description: CALL_RETURN["pt-br"] },
     },
     examples: [
       {

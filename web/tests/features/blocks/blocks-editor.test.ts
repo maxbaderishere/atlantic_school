@@ -218,8 +218,7 @@ describe("createBlocksEditor", { timeout: 20_000 }, () => {
     warn.mockRestore();
   });
 
-  // Fails until BF2: a new function has the comment "Опишите эту функцию…".
-  it.fails("a new function has no comment of its own", async () => {
+  it("a new function has no comment of its own", async () => {
     const { editor: e } = await opened();
     const workspace = e.getWorkspace()!;
     const create = (): void => {
