@@ -70,7 +70,7 @@ export interface RunSnapshot {
 export interface RunSession {
   subscribe(listener: () => void): () => void;
   getSnapshot(): RunSnapshot;
-  /** log.system(loadingPython), then runner.start; false: log.system(runUnavailable). */
+  /** runner.start; false: log.system(runUnavailable). */
   start(token: string): boolean;
   editorLoaded(): void;
   editorFailed(error: unknown): void;
@@ -152,13 +152,11 @@ export function createRunSession(options: {
     },
     getSnapshot: () => snapshot,
     start(token) {
-      log.system(getText().loadingPython);
       const started = runner.start({
         token,
         onReady() {
           pythonReady = true;
           python = { state: "ready" };
-          log.system(getText().pythonReady);
           notify();
         },
         onStdout: (chunk) => log.write(chunk, "stdout"),

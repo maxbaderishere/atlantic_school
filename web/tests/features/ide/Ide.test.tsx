@@ -84,9 +84,7 @@ describe("Ide", () => {
     act(() => runner.ready());
     await waitFor(() => {
       expect(screen.getByRole("button", { name: "Старт" })).not.toHaveAttribute("aria-disabled");
-      expect(
-        within(screen.getByRole("log")).getByText(/Python готов. Нажми «Старт» или Ctrl\+Enter./),
-      ).toBeTruthy();
+      expect(screen.getByRole("log")).toBeEmptyDOMElement();
     });
   });
 

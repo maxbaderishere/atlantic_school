@@ -11,6 +11,7 @@ What the student does not need is left out: names starting with ``_`` (unless th
 does), and names an ``mc`` module imports for itself (``execute``, ``Literal``, ``Atomics``): only
 the names in its ``__all__``, plus the submodules for the ``mc`` package, are offered. The private
 modules of ``mc`` (``atlantic_school._errors`` with ``MCError``, ``atlantic_school._client``) offer nothing at all.
+Service arguments of ``mc`` (``__service_params__`` of a module, such as ``world``) are not shown either.
 """
 
 import importlib.util
@@ -19,7 +20,7 @@ from typing import Any
 
 import jedi
 from jedi.api.environment import InterpreterEnvironment
-from mcide_check import check, public_names
+from mcide_check import check, public_names, service_params
 
 __all__ = ["Hints", "public_names"]
 
@@ -57,6 +58,7 @@ class Hints:
         self._project = jedi.Project(path=str(self._dir), added_sys_path=mc_parent)
         self._environment = InterpreterEnvironment()
         self._public = public_names()
+        self._service_params = service_params()
 
     def set_files(self, files: dict[str, str]) -> None:
         """Writes the project's files; a file no longer in the project is removed.
@@ -132,7 +134,9 @@ class Hints:
         if not found:
             return None
         signature = found[0]
-        parts = [param.to_string() for param in signature.params]
+        hidden = self._hidden_params(signature)
+        shown = [index for index, param in enumerate(signature.params) if param.name not in hidden]
+        parts = [signature.params[index].to_string() for index in shown]
         start = len(signature.name) + 1
         ranges = []
         for part in parts:
@@ -142,7 +146,7 @@ class Hints:
         returns = signature.to_string().rpartition(") -> ")
         if returns[1]:
             label += f" -> {returns[2]}"
-        active = signature.index if signature.index is not None else -1
+        active = shown.index(signature.index) if signature.index in shown else -1
         return {
             "label": label,
             "params": ranges,
@@ -204,6 +208,8 @@ class Hints:
         if jedi_type(completion) == "module" and name in HIDDEN_MODULES:
             return False
         parent = jedi_parent(completion)
+        if parent is not None and jedi_type(completion) == "param" and name.rstrip("=") in self._hidden_params(parent):
+            return False
         where = parent.full_name if parent is not None else None
         if parent is None or jedi_type(parent) != "module" or not where or where.split(".")[0] != "atlantic_school":
             return True
@@ -211,12 +217,23 @@ class Hints:
         # atlantic_school._client) offers nothing. self._public is keyed by the student's name, mc.
         return name in self._public.get("mc" + where[len("atlantic_school"):], frozenset())
 
-    @staticmethod
-    def _signature_text(name: Any) -> str | None:
+    def _hidden_params(self, function: Any) -> frozenset[str]:
+        """Service arguments of a function of ``mc``, by the submodule it is in; none for the rest."""
+        module = ".".join((student_name(function.full_name) or "").split(".")[:2])
+        return self._service_params.get(module, frozenset())
+
+    def _signature_text(self, name: Any) -> str | None:
         if jedi_type(name) not in ("function", "class"):
             return None
         signatures = name.get_signatures()
-        return signatures[0].to_string() if signatures else None
+        if not signatures:
+            return None
+        text: str = signatures[0].to_string()
+        hidden = self._hidden_params(name)
+        for param in signatures[0].params:
+            if param.name in hidden:
+                text = text.replace(f", {param.to_string()}", "")
+        return text
 
 
 def jedi_type(name: Any) -> str:

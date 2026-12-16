@@ -3,8 +3,6 @@
 import ast
 from pathlib import Path
 
-import pytest
-
 from app.modules.execution.assets import mc_api
 from app.modules.execution.assets.bundle import PYLIB_DIR
 
@@ -33,7 +31,6 @@ def test_only_the_values_of_mc_are_a_service_module() -> None:
     assert "Pos" in [cls.name for cls in manifest.classes], "the hints still know it"
 
 
-@pytest.mark.xfail(strict=True, reason="service arguments")
 def test_service_arguments_stay_out_of_the_manifest() -> None:
     manifest = mc_api.build(MC_DIR)
     assert not [fn.name for fn in manifest.functions if "world" in [p.name for p in fn.params]]
@@ -41,7 +38,7 @@ def test_service_arguments_stay_out_of_the_manifest() -> None:
 
 def test_place_signature_and_texts() -> None:
     place = next(f for f in mc_api.build(MC_DIR).functions if f.name == "place")
-    assert [p.name for p in place.params] == ["x", "y", "z", "block", "mode", "world"]
+    assert [p.name for p in place.params] == ["x", "y", "z", "block", "mode"]
     mode = place.params[4]
     assert mode.default == "None"
     assert mode.options == ["replace", "destroy", "keep"]

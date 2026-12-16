@@ -78,6 +78,23 @@ def public_names(package_dir: Path | None = None) -> dict[str, frozenset[str]]:
     return names
 
 
+def service_params() -> dict[str, frozenset[str]]:
+    """Arguments the student is not told of, per submodule of ``mc``: its ``__service_params__``."""
+    spec = importlib.util.find_spec(MODULE)
+    if spec is None or not spec.submodule_search_locations:
+        return {}
+    hidden: dict[str, frozenset[str]] = {}
+    for path in sorted(Path(next(iter(spec.submodule_search_locations))).iterdir()):
+        source = path / "__init__.py" if path.is_dir() else path
+        if path.name.startswith("_") or source.suffix != ".py" or not source.is_file():
+            continue
+        for node in ast.parse(source.read_text(encoding="utf-8")).body:
+            if (isinstance(node, ast.Assign) and isinstance(node.targets[0], ast.Name)
+                    and node.targets[0].id == "__service_params__"):
+                hidden[f"{PACKAGE}.{path.stem}"] = frozenset(ast.literal_eval(node.value))
+    return hidden
+
+
 def _module_all(path: Path) -> frozenset[str] | None:
     """The module's ``__all__``, or None when it has none."""
     for node in ast.parse(path.read_text(encoding="utf-8")).body:

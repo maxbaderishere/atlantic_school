@@ -15,3 +15,6 @@ __all__: list[str] = []
 __all__ += blocks.__all__
 __all__ += entities.__all__
 __all__ += effects.__all__
+
+__service_params__ = ["world"]
+"""Arguments the student never passes: the IDE's hints and documentation leave them out."""

@@ -54,7 +54,7 @@ import { NO_MC_API } from "./mc-api.js";
 
 /**
  * @typedef {object} SignatureHint
- * @property {string} label Whole signature, such as "place(x, y, z, block, mode=None, world=None)".
+ * @property {string} label Whole signature, such as "place(x, y, z, block, mode=None)".
  * @property {string} [documentation]
  * @property {{ label: [number, number], documentation?: string }[]} params Where each argument is in
  *   `label`, as [start, end): a name may also occur earlier, "y" in "spawn_entity(x, y".
@@ -723,7 +723,7 @@ export function documentWords(sources, before = "") {
  * @param {string} name
  * @param {McParam[]} params
  * @param {string} [returns] Shown unless it is None.
- * @returns {string} Such as "place(x, y, z, block, mode=None, world=None)".
+ * @returns {string} Such as "place(x, y, z, block, mode=None)".
  */
 function signatureLabel(name, params, returns) {
   const tail = returns && returns !== "None" ? ` -> ${returns}` : "";

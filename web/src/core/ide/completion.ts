@@ -70,7 +70,7 @@ export interface Suggestion {
 }
 
 export interface SignatureHint {
-  /** Whole signature, such as "place(x, y, z, block, mode=None, world=None)". */
+  /** Whole signature, such as "place(x, y, z, block, mode=None)". */
   label: string;
   documentation?: string;
   /**
@@ -807,7 +807,7 @@ export function documentWords(sources: string[], before = ""): string[] {
 
 /**
  * @param returns Shown unless it is None.
- * @returns Such as "place(x, y, z, block, mode=None, world=None)".
+ * @returns Such as "place(x, y, z, block, mode=None)".
  */
 function signatureLabel(name: string, params: McParam[], returns?: string): string {
   const tail = returns && returns !== "None" ? ` -> ${returns}` : "";

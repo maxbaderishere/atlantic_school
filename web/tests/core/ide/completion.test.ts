@@ -116,7 +116,7 @@ test("bare mc names only once imported: the prelude runs `import mc` alone", () 
 test("the menu: mc first, then the student's words, builtins, keywords, snippets", () => {
   const items = suggest(`${STAR}pr`, "ru", ["wall_height = 5\nprint(wall_height)"]);
   const place = items.find((item) => item.label === "place")!;
-  assert.equal(place.detail, "place(x, y, z, block, mode=None, world=None)");
+  assert.equal(place.detail, "place(x, y, z, block, mode=None)");
   assert.match(place.documentation!, /Ставит блок/);
   assert.match(place.documentation!, /`block` — какой блок/);
   assert.ok(labels(items).includes("print"));
@@ -210,14 +210,14 @@ test("the student's names for mc modules", () => {
 
 test("the signature in a call: the argument being typed is marked", () => {
   const hint = signatureAt("mc.world.spawn_entity(1, ", "ru")!;
-  assert.equal(hint.label, "spawn_entity(x, y, z, entity, name=None, world=None) -> Entity");
+  assert.equal(hint.label, "spawn_entity(x, y, z, entity, name=None) -> Entity");
   assert.deepEqual(
     hint.params.map((param) => hint.label.slice(...param.label)),
-    ["x", "y", "z", "entity", "name=None", "world=None"],
+    ["x", "y", "z", "entity", "name=None"],
   );
   assert.equal(hint.activeParam, 1);
   assert.equal(hint.params[1]!.documentation, "высота y");
-  assert.equal(signatureAt('mc.place(1, 2, 3, "a", world=', "ru")!.activeParam, 5);
+  assert.equal(signatureAt('mc.place(1, 2, 3, "a", mode=', "ru")!.activeParam, 4);
   assert.equal(signatureAt("mc.teleport(", "pt-br")!.documentation, MC_DOCS["pt-br"].teleport!.summary);
   assert.match(signatureAt("mc.player.get_player_pos(", "ru")!.label, /-> tuple\[float/);
 

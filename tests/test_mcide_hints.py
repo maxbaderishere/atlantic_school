@@ -117,6 +117,19 @@ def test_signatures(hints: Hints) -> None:
     assert hints.signatures("x = 1", "main.py", 1, 6) is None
 
 
+def test_service_arguments_are_not_shown(hints: Hints) -> None:
+    """The student has one world: ``world`` still works, but nothing offers it."""
+    call = 'mc.world.place(1, 2, 3, "stone", '
+    offered = names_at_end(hints, call)
+    assert "mode=" in offered
+    assert "world=" not in offered
+    signature = hints.signatures(call, "main.py", 1, len(call) + 1)
+    assert "world" not in signature["label"]
+    assert signature["active"] == 4
+    hover = hints.hover("mc.world.get_block", "main.py", 1, 12)
+    assert hover["signature"] == "get_block(x: float, y: float, z: float) -> str"
+
+
 def test_hover_and_describe(hints: Hints) -> None:
     source = "import house\nhouse.build(2)"
     hover = hints.hover(source, "main.py", 2, 9)

@@ -174,7 +174,6 @@ export const MC_DOCS: Readonly<Record<Locale, Record<string, NameDoc>>> = Object
         sound: 'какой звук, например "entity.cat.ambient" или "block.note_block.harp"',
         volume: "громкость от 0 до 1",
         pitch: "тон от 0.5 (низко) до 2 (высоко), 1 — как есть",
-        world: "название мира; без него — основной мир",
       },
     },
     spawn_particle: {
@@ -186,7 +185,6 @@ export const MC_DOCS: Readonly<Record<Locale, Record<string, NameDoc>>> = Object
         particle: 'какие частицы, например "heart", "flame" или "note"',
         count: "сколько, от 1 до 100",
         spread: "на сколько блоков разлетаются, от 0 до 5",
-        world: "название мира; без него — основной мир",
       },
     },
     drop_item: {
@@ -198,7 +196,6 @@ export const MC_DOCS: Readonly<Record<Locale, Record<string, NameDoc>>> = Object
         z: "координата z",
         item: 'id предмета, например "apple" или блок "torch"',
         count: "сколько штук, от 1 до 64",
-        world: "название мира; без него — основной мир",
       },
     },
     fill: {
@@ -212,7 +209,6 @@ export const MC_DOCS: Readonly<Record<Locale, Record<string, NameDoc>>> = Object
         z2: "z второго угла",
         block: 'какой блок, например "glass"',
         mode: '"hollow" — только стены, внутри пусто; "outline" — только стены; "keep" — только воздух',
-        world: "название мира; без него — основной мир",
       },
     },
     get_block: {
@@ -221,7 +217,6 @@ export const MC_DOCS: Readonly<Record<Locale, Record<string, NameDoc>>> = Object
         x: "координата x",
         y: "высота y",
         z: "координата z",
-        world: "название мира; без него — основной мир",
       },
     },
     place: {
@@ -232,7 +227,6 @@ export const MC_DOCS: Readonly<Record<Locale, Record<string, NameDoc>>> = Object
         z: "координата z",
         block: 'какой блок, например "stone" или "oak_planks"',
         mode: '"replace" — заменить; "destroy" — сломать старый блок; "keep" — ставить только в воздух',
-        world: "название мира; без него — основной мир",
       },
     },
     place_many: {
@@ -241,19 +235,16 @@ export const MC_DOCS: Readonly<Record<Locale, Record<string, NameDoc>>> = Object
       params: {
         blocks: 'список блоков [x, y, z, блок], например [[0, 0, 0, "stone"], [1, 0, 0, "glass"]]',
         mode: '"replace" — заменить; "destroy" — сломать старые блоки; "keep" — ставить только в воздух',
-        world: "название мира; без него — основной мир",
       },
     },
     spawn_entity: {
-      summary:
-        "Создаёт существо в точке (x, y, z): свинью, зомби, лошадь… Возвращает существо (Entity) — строку с его UUID, чтобы потом найти это существо.",
+      summary: "Создаёт существо в точке (x, y, z): свинью, зомби, лошадь… Возвращает призванное существо.",
       params: {
         x: "координата x",
         y: "высота y",
         z: "координата z",
         entity: 'какое существо, например "pig"',
         name: "имя над головой; без него — без имени",
-        world: "название мира; без него — основной мир",
       },
     },
     entities_near: {
@@ -264,7 +255,6 @@ export const MC_DOCS: Readonly<Record<Locale, Record<string, NameDoc>>> = Object
         y: "высота y",
         z: "координата z",
         radius: "как далеко искать, в блоках; по умолчанию 16",
-        world: "название мира; без него — основной мир",
       },
     },
   },
@@ -442,7 +432,6 @@ export const MC_DOCS: Readonly<Record<Locale, Record<string, NameDoc>>> = Object
         sound: 'que som, por exemplo "entity.cat.ambient" ou "block.note_block.harp"',
         volume: "volume de 0 a 1",
         pitch: "tom de 0.5 (grave) a 2 (agudo), 1 é o som normal",
-        world: "nome do mundo; sem ele, o mundo principal",
       },
     },
     spawn_particle: {
@@ -454,7 +443,6 @@ export const MC_DOCS: Readonly<Record<Locale, Record<string, NameDoc>>> = Object
         particle: 'que partículas, por exemplo "heart", "flame" ou "note"',
         count: "quantas, de 1 a 100",
         spread: "por quantos blocos se espalham, de 0 a 5",
-        world: "nome do mundo; sem ele, o mundo principal",
       },
     },
     drop_item: {
@@ -466,7 +454,6 @@ export const MC_DOCS: Readonly<Record<Locale, Record<string, NameDoc>>> = Object
         z: "coordenada z",
         item: 'id do item, por exemplo "apple" ou um bloco "torch"',
         count: "quantos, de 1 a 64",
-        world: "nome do mundo; sem ele, o mundo principal",
       },
     },
     fill: {
@@ -480,7 +467,6 @@ export const MC_DOCS: Readonly<Record<Locale, Record<string, NameDoc>>> = Object
         z2: "z do segundo canto",
         block: 'qual bloco, por exemplo "glass"',
         mode: '"hollow" — só paredes, vazio por dentro; "outline" — só paredes; "keep" — só no ar',
-        world: "nome do mundo; sem ele, o mundo principal",
       },
     },
     get_block: {
@@ -489,7 +475,6 @@ export const MC_DOCS: Readonly<Record<Locale, Record<string, NameDoc>>> = Object
         x: "coordenada x",
         y: "altura y",
         z: "coordenada z",
-        world: "nome do mundo; sem ele, o mundo principal",
       },
     },
     place: {
@@ -500,7 +485,6 @@ export const MC_DOCS: Readonly<Record<Locale, Record<string, NameDoc>>> = Object
         z: "coordenada z",
         block: 'qual bloco, por exemplo "stone" ou "oak_planks"',
         mode: '"replace" — trocar; "destroy" — quebrar o bloco antigo; "keep" — colocar só no ar',
-        world: "nome do mundo; sem ele, o mundo principal",
       },
     },
     place_many: {
@@ -509,19 +493,16 @@ export const MC_DOCS: Readonly<Record<Locale, Record<string, NameDoc>>> = Object
       params: {
         blocks: 'lista de blocos [x, y, z, bloco], por exemplo [[0, 0, 0, "stone"], [1, 0, 0, "glass"]]',
         mode: '"replace" — trocar; "destroy" — quebrar os blocos antigos; "keep" — colocar só no ar',
-        world: "nome do mundo; sem ele, o mundo principal",
       },
     },
     spawn_entity: {
-      summary:
-        "Cria uma criatura no ponto (x, y, z): porco, zumbi, cavalo… Devolve a criatura (Entity), um texto com o UUID dela, para achar essa criatura depois.",
+      summary: "Cria uma criatura no ponto (x, y, z): porco, zumbi, cavalo… Devolve a criatura criada.",
       params: {
         x: "coordenada x",
         y: "altura y",
         z: "coordenada z",
         entity: 'qual criatura, por exemplo "pig"',
         name: "nome acima da cabeça; sem ele, sem nome",
-        world: "nome do mundo; sem ele, o mundo principal",
       },
     },
     entities_near: {
@@ -532,7 +513,6 @@ export const MC_DOCS: Readonly<Record<Locale, Record<string, NameDoc>>> = Object
         y: "altura y",
         z: "coordenada z",
         radius: "até que distância procurar, em blocos; por padrão 16",
-        world: "nome do mundo; sem ele, o mundo principal",
       },
     },
   },

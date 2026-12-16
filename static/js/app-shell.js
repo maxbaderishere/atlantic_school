@@ -105,7 +105,6 @@ export async function startPage(page) {
   if (consolePanel) {
     output.initConsole(consolePanel);
   }
-  log.system(text.loadingPython);
 
   let pythonReady = false;
   let editorReady = false;
@@ -182,7 +181,6 @@ export async function startPage(page) {
     onReady() {
       pythonReady = true;
       setStatus("ready", text.pythonReady);
-      log.system(text.pythonReady);
       updateButtons();
     },
     onStdout: (chunk) => log.write(chunk, "stdout"),

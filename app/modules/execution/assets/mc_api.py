@@ -207,6 +207,15 @@ def is_service(tree: ast.Module) -> bool:
                and node.value.value is True for node in tree.body)
 
 
+def service_params(tree: ast.Module) -> list[str]:
+    """Arguments in the module's ``__service_params__``: they work, but the student is not told of them."""
+    for node in tree.body:
+        if (isinstance(node, ast.Assign) and isinstance(node.targets[0], ast.Name)
+                and node.targets[0].id == "__service_params__"):
+            return list(ast.literal_eval(node.value))
+    return []
+
+
 def init_order(mc_dir: Path) -> list[str]:
     """Submodules in the order ``mc/__init__.py`` (or a subpackage's ``__init__.py``) adds their ``__all__``."""
     tree = ast.parse((mc_dir / "__init__.py").read_text(encoding="utf-8"))
@@ -316,6 +325,10 @@ def build(package_dir: Path) -> Manifest:
         tree = parse(path if path.is_file() else package_dir / module / "__init__.py")
         manifest.modules.append(Module(module, parse_docstring(tree).summary, is_service(tree)))
         read_module(manifest, package_dir, module, module, aliases)
+        hidden = service_params(tree)
+        for function in manifest.functions:
+            if function.module == module:
+                function.params = [param for param in function.params if param.name not in hidden]
     return manifest
 
 

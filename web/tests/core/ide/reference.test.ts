@@ -119,7 +119,7 @@ test("a service module of mc is not in the documentation: the student never call
   }
 });
 
-test.fails("no function shows the world argument: it is a service one, students have one world", () => {
+test("no function shows the world argument: it is a service one, students have one world", () => {
   for (const locale of LOCALES) {
     for (const section of mcReference(MC_API, locale)) {
       for (const entry of section.entries) {
@@ -130,7 +130,7 @@ test.fails("no function shows the world argument: it is a service one, students 
   }
 });
 
-test.fails("spawn_entity says it returns the spawned mob, without a word about UUID", () => {
+test("spawn_entity says it returns the spawned mob, without a word about UUID", () => {
   const entries = mcReference(MC_API, "ru").flatMap((section) => section.entries);
   const summary = entries.find((entry) => entry.name === "spawn_entity")?.summary ?? "";
   assert.match(summary, /Возвращает призванное существо\.$/);

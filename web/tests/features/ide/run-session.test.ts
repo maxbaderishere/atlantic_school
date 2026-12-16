@@ -33,17 +33,15 @@ const details: ErrorDetails = {
 
 describe("run session", () => {
   it("Run is possible once Python and the editor are both ready", () => {
-    const { runner, lines, session } = setup();
+    const { runner, session } = setup();
     session.start("t");
     runner.ready();
     expect(session.getSnapshot().canRun).toBe(false);
     session.editorLoaded();
     expect(session.getSnapshot().canRun).toBe(true);
-    expect(lines).toContainEqual(["system", "Загрузка Python…\n"]);
-    expect(lines).toContainEqual(["system", "Python готов. Нажми «Старт» или Ctrl+Enter.\n"]);
   });
 
-  it.fails("the console stays empty until the program writes: starting Python is not its business", () => {
+  it("the console stays empty until the program writes: starting Python is not its business", () => {
     const { runner, lines, session } = setup();
     session.start("t");
     runner.ready();
@@ -129,7 +127,10 @@ describe("run session", () => {
     session.start("t");
     state.text = uiText("pt-br");
     runner.ready();
-    expect(lines.at(-1)).toEqual(["system", "Python pronto. Clique em «Executar» ou Ctrl+Enter.\n"]);
+    session.editorLoaded();
+    session.run();
+    runner.handlers.onStopped!();
+    expect(lines.at(-1)).toEqual(["system", "Programa parado.\n"]);
   });
 
   it("reports how each run ended", () => {
