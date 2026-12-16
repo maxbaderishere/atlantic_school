@@ -69,7 +69,10 @@ describe("lesson progress", () => {
     setupLessons({
       path: "/ide?lesson=loops",
       storage: saved,
-      session: { accessToken: "token-2", user: { id: "user-2", username: "lena", mc_nick: "Alex" } },
+      session: {
+        accessToken: "token-2",
+        user: { id: "user-2", username: "lena", mc_nick: "Alex", role: "student" },
+      },
     });
 
     const panel2 = await lessonPanel();

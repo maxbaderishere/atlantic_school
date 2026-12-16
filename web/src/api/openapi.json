@@ -854,6 +854,7 @@
                   "wrong_format",
                   "no_plot",
                   "invalid_invite",
+                  "forbidden",
                   "not_a_number",
                   "not_a_text",
                   "invalid_argument",
@@ -2229,7 +2230,7 @@
         "type": "object"
       },
       "UserInfo": {
-        "description": "The signed-in user.\n\nAttributes:\n    id: User id.\n    username: Login.\n    mc_nick: Minecraft nick; player commands act on this player.",
+        "description": "The signed-in user.\n\nAttributes:\n    id: User id.\n    username: Login.\n    mc_nick: Minecraft nick; player commands act on this player.\n    role: ``student``, ``teacher`` or ``admin``; the front end only hides what the role may not use.",
         "properties": {
           "id": {
             "title": "Id",
@@ -2237,6 +2238,15 @@
           },
           "mc_nick": {
             "title": "Mc Nick",
+            "type": "string"
+          },
+          "role": {
+            "enum": [
+              "student",
+              "teacher",
+              "admin"
+            ],
+            "title": "Role",
             "type": "string"
           },
           "username": {
@@ -2247,7 +2257,8 @@
         "required": [
           "id",
           "username",
-          "mc_nick"
+          "mc_nick",
+          "role"
         ],
         "title": "UserInfo",
         "type": "object"

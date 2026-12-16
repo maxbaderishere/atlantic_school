@@ -7,10 +7,12 @@ from fastapi.security import OAuth2PasswordBearer
 
 from app.core.config import AuthSettings
 from app.core.dependencies import DbDep
-from app.core.exceptions import AuthenticationError
+from app.core.exceptions import AuthenticationError, ForbiddenError
 from app.modules.auth.login_guard import LoginGuard
 from app.modules.auth.service import AuthService
 from app.modules.auth.tokens import TokenService, User
+from app.modules.users.roles import STAFF_ROLES, Actor
+from app.modules.users.service import UserService
 
 # Swagger's Authorize dialog asks for the login and password and posts them here
 _oauth2 = OAuth2PasswordBearer(
@@ -83,3 +85,43 @@ async def get_current_user(
 
 
 CurrentUserDep = Annotated[User, Depends(get_current_user)]
+
+
+async def get_actor(user: CurrentUserDep, session: DbDep) -> Actor:
+    """Return the signed-in user with the role the database has now.
+
+    The role is never read from the token, so a dismissed teacher loses access at once.
+
+    Raises:
+        AuthenticationError: No token, or the user is missing or disabled.
+    """
+    actor = await UserService(session).actor(int(user.id))
+    if actor is None:
+        raise AuthenticationError("User is disabled")
+    return actor
+
+
+async def get_staff(actor: Annotated[Actor, Depends(get_actor)]) -> Actor:
+    """Return the actor if they are a teacher or an admin.
+
+    Raises:
+        ForbiddenError: The user is a student.
+    """
+    if actor.role not in STAFF_ROLES:
+        raise ForbiddenError("This is for teachers and admins")
+    return actor
+
+
+async def get_admin(actor: Annotated[Actor, Depends(get_actor)]) -> Actor:
+    """Return the actor if they are an admin.
+
+    Raises:
+        ForbiddenError: The user is not an admin.
+    """
+    if actor.role != "admin":
+        raise ForbiddenError("This is for admins")
+    return actor
+
+
+StaffDep = Annotated[Actor, Depends(get_staff)]
+AdminDep = Annotated[Actor, Depends(get_admin)]

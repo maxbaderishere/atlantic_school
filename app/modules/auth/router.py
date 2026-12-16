@@ -44,7 +44,7 @@ def _token_response(pair: TokenPair, settings: AuthSettings,
     body = TokenResponse(
         access_token=pair.access_token,
         expires_in=pair.access_expires_in,
-        user=UserInfo(id=pair.user.id, username=pair.username, mc_nick=pair.user.nick),
+        user=UserInfo(id=pair.user.id, username=pair.username, mc_nick=pair.user.nick, role=pair.role),
     )
     response = JSONResponse(body.model_dump(), status_code=status_code, headers={"Cache-Control": "no-store"})
     response.set_cookie(
@@ -157,4 +157,4 @@ async def me(user: CurrentUserDep, session: DbDep) -> UserInfo:
     stored = await UserRepository(session).get(int(user.id))
     if stored is None or not stored.is_active:
         raise AuthenticationError("User is disabled")
-    return UserInfo(id=str(stored.id), username=stored.username, mc_nick=stored.mc_nick)
+    return UserInfo(id=str(stored.id), username=stored.username, mc_nick=stored.mc_nick, role=stored.role)

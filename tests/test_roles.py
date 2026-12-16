@@ -22,7 +22,6 @@ from app.modules.users.models import UserModel
 from app.modules.users.service import UserService
 
 PASSWORD = "correct-horse"
-TASK = "B1"
 
 
 async def make_user(session: AsyncSession, username: str, role: str, nick: str) -> UserModel:
@@ -44,7 +43,7 @@ async def guarded(
 ) -> AsyncIterator[AsyncClient]:
     """A small app with one route for staff and one for admins."""
     deps = importlib.import_module("app.modules.auth.dependencies")
-    staff_dep, admin_dep = deps.StaffDep, deps.AdminDep
+    staff_dep, admin_dep = deps.get_staff, deps.get_admin
     application = FastAPI()
     register_exception_handlers(application)
 
@@ -66,7 +65,6 @@ async def guarded(
         yield http
 
 
-@pytest.mark.xfail(strict=True, reason=TASK)
 async def test_a_new_user_is_a_student_without_a_name(session: AsyncSession) -> None:
     user = await UserService(session).create_user("maks", PASSWORD, "Steve")
 
@@ -74,7 +72,6 @@ async def test_a_new_user_is_a_student_without_a_name(session: AsyncSession) -> 
     assert user.name is None
 
 
-@pytest.mark.xfail(strict=True, reason=TASK)
 @pytest.mark.parametrize(("role", "staff_status", "admin_status"), [
     ("student", 403, 403), ("teacher", 200, 403), ("admin", 200, 200),
 ])
@@ -89,7 +86,6 @@ async def test_routes_let_in_by_role(
     assert (await guarded.get("/admin", headers=headers)).status_code == admin_status
 
 
-@pytest.mark.xfail(strict=True, reason=TASK)
 async def test_a_refusal_has_the_forbidden_code(
     guarded: AsyncClient, session: AsyncSession, tokens: TokenService,
 ) -> None:
@@ -101,13 +97,11 @@ async def test_a_refusal_has_the_forbidden_code(
     assert response.json()["data"] == {"code": "forbidden"}
 
 
-@pytest.mark.xfail(strict=True, reason=TASK)
 @pytest.mark.parametrize("path", ["/staff", "/admin"])
 async def test_a_guest_gets_401(guarded: AsyncClient, path: str) -> None:
     assert (await guarded.get(path)).status_code == 401
 
 
-@pytest.mark.xfail(strict=True, reason=TASK)
 async def test_a_user_who_is_gone_or_disabled_gets_401(
     guarded: AsyncClient, session: AsyncSession, tokens: TokenService,
 ) -> None:
@@ -123,7 +117,6 @@ async def test_a_user_who_is_gone_or_disabled_gets_401(
     assert (await guarded.get("/admin", headers=headers)).status_code == 401
 
 
-@pytest.mark.xfail(strict=True, reason=TASK)
 async def test_a_dismissed_teacher_loses_access_with_the_same_token(
     guarded: AsyncClient, session: AsyncSession, tokens: TokenService,
 ) -> None:
@@ -139,7 +132,6 @@ async def test_a_dismissed_teacher_loses_access_with_the_same_token(
 
 # --- The role in the sign-in answers ---
 
-@pytest.mark.xfail(strict=True, reason=TASK)
 @pytest.mark.parametrize("role", ["student", "teacher", "admin"])
 async def test_login_and_me_tell_the_role(client: AsyncClient, session: AsyncSession, role: str) -> None:
     await make_user(session, "maks", role, "Steve")
@@ -151,7 +143,6 @@ async def test_login_and_me_tell_the_role(client: AsyncClient, session: AsyncSes
     assert me.json()["role"] == role
 
 
-@pytest.mark.xfail(strict=True, reason=TASK)
 async def test_refresh_tells_the_current_role(client: AsyncClient, session: AsyncSession) -> None:
     user = await make_user(session, "maks", "student", "Steve")
     await client.post("/api/auth/login", data={"username": "maks", "password": PASSWORD})
@@ -163,7 +154,6 @@ async def test_refresh_tells_the_current_role(client: AsyncClient, session: Asyn
     assert refreshed.json()["user"]["role"] == "teacher"
 
 
-@pytest.mark.xfail(strict=True, reason=TASK)
 async def test_registration_makes_a_student(client: AsyncClient) -> None:
     response = await client.post("/api/auth/register", json={
         "username": "newbie", "password": PASSWORD, "mc_nick": "Newbie",
@@ -194,7 +184,6 @@ def stored_role(db: Path, username: str) -> str:
         engine.dispose()
 
 
-@pytest.mark.xfail(strict=True, reason=TASK)
 @pytest.mark.parametrize("role", ["teacher", "admin", "student"])
 def test_cli_sets_a_role(database: Path, capsys: pytest.CaptureFixture[str], role: str) -> None:
     assert main(["create-user", "--username", "maks", "--nick", "Steve", "--password", "secret1"]) == 0
@@ -205,7 +194,6 @@ def test_cli_sets_a_role(database: Path, capsys: pytest.CaptureFixture[str], rol
     assert role in capsys.readouterr().out
 
 
-@pytest.mark.xfail(strict=True, reason=TASK)
 def test_cli_refuses_an_unknown_role_or_user(database: Path, capsys: pytest.CaptureFixture[str]) -> None:
     assert main(["create-user", "--username", "maks", "--nick", "Steve", "--password", "secret1"]) == 0
     capsys.readouterr()
@@ -219,7 +207,6 @@ def test_cli_refuses_an_unknown_role_or_user(database: Path, capsys: pytest.Capt
 
 # --- Migration ---
 
-@pytest.mark.xfail(strict=True, reason=TASK)
 def test_users_from_before_roles_become_students(tmp_path: Path) -> None:
     from alembic import command
     from alembic.config import Config
@@ -259,7 +246,6 @@ async def test_registration_refuses_a_role_or_a_name(client: AsyncClient, extra:
     assert response.status_code == 422
 
 
-@pytest.mark.xfail(strict=True, reason=TASK)
 def test_cli_logs_a_role_change_without_names(
     database: Path, caplog: pytest.LogCaptureFixture, capsys: pytest.CaptureFixture[str],
 ) -> None:

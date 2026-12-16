@@ -44,7 +44,7 @@ async def test_login_gives_an_access_token_and_a_refresh_cookie(client: AsyncCli
     body = response.json()
     assert body["token_type"] == "bearer"
     assert body["expires_in"] == 15 * 60
-    assert body["user"] == {"id": str(maks.id), "username": "maks", "mc_nick": "Steve"}
+    assert body["user"] == {"id": str(maks.id), "username": "maks", "mc_nick": "Steve", "role": "student"}
     assert response.headers["Cache-Control"] == "no-store"
 
     cookie = response.headers["set-cookie"]
@@ -62,7 +62,6 @@ async def test_the_access_token_runs_commands_for_the_users_nick(
     assert plugin.calls == [("player.position", {"player": "Steve"}, str(maks.public_id))]
 
 
-@pytest.mark.xfail(strict=True, reason="B1")
 async def test_me_names_the_signed_in_user(client: AsyncClient, maks: UserModel) -> None:
     response = await client.get("/api/auth/me", headers=bearer(await login(client)))
 

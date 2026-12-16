@@ -21,6 +21,11 @@ class UserRepository:
         """Return the user with this id, or None."""
         return await self._session.get(UserModel, user_id)
 
+    async def get_active(self, user_id: int) -> UserModel | None:
+        """Return the user with this id if they exist and are not disabled, or None."""
+        user = await self._session.get(UserModel, user_id)
+        return user if user is not None and user.is_active else None
+
     async def get_by_username(self, username: str) -> UserModel | None:
         """Return the user with this login (already in lower case), or None."""
         result = await self._session.execute(select(UserModel).where(UserModel.username == username))

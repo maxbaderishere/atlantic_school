@@ -11,6 +11,10 @@ Change a password (signs the user out everywhere)::
 
 The password is asked without echo; ``--password`` gives it on the command line instead.
 
+Give a user a role (student, teacher or admin; only the CLI gives or takes admin)::
+
+    uv run python -m app.cli set-role --username maks --role teacher
+
 Print single-use invite codes for registration (shown only once)::
 
     uv run python -m app.cli create-invite --count 5
@@ -37,6 +41,7 @@ from app.core.db.session import create_engine, create_sessionmaker
 from app.core.exceptions import AppError, PluginError
 from app.infrastructure.mc_client import McClient
 from app.modules.auth.invites import InviteService
+from app.modules.users.roles import ROLES
 from app.modules.users.service import UserService
 from app.modules.users.whitelist import WhitelistSync
 
@@ -79,6 +84,12 @@ def _set_password(args: argparse.Namespace) -> int:
     password = _ask_password(args.password)
     asyncio.run(_with_session(lambda session: UserService(session).set_password(args.username, password)))
     print(f"Password of {args.username} changed; the user is signed out everywhere")
+    return 0
+
+
+def _set_role(args: argparse.Namespace) -> int:
+    user = asyncio.run(_with_session(lambda session: UserService(session).set_role(args.username, args.role)))
+    print(f"Role of {user.username} is now {user.role}")
     return 0
 
 
@@ -143,6 +154,11 @@ def main(argv: list[str] | None = None) -> int:
     reset.add_argument("--username", required=True)
     reset.add_argument("--password", help="new password; asked without echo if omitted")
     reset.set_defaults(run=_set_password)
+
+    role = commands.add_parser("set-role", help="give a user a role")
+    role.add_argument("--username", required=True)
+    role.add_argument("--role", required=True, choices=ROLES)
+    role.set_defaults(run=_set_role)
 
     invite = commands.add_parser("create-invite", help="print single-use registration codes")
     invite.add_argument("--count", type=int, default=1, help="how many codes, 1-100 (default 1)")

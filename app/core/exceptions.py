@@ -22,6 +22,12 @@ class AuthenticationError(AppError):
     """The request has no access token, or the token is invalid or expired."""
 
 
+class ForbiddenError(AppError):
+    """The user is signed in but their role does not allow this; answered with 403."""
+
+    code = "forbidden"
+
+
 class UserExistsError(AppError):
     """The login or the Minecraft nick of a new user is already taken; answered with 409.
 

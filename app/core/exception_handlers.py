@@ -9,6 +9,7 @@ from fastapi.responses import JSONResponse
 from app.core.exceptions import (
     AppError,
     AuthenticationError,
+    ForbiddenError,
     InvalidInviteError,
     NoPlotError,
     PluginActionError,
@@ -129,6 +130,12 @@ async def _authentication(_: Request, exc: Exception) -> JSONResponse:
     )
 
 
+async def _forbidden(_: Request, exc: Exception) -> JSONResponse:
+    """Answer 403 when the user's role does not allow the request."""
+    assert isinstance(exc, ForbiddenError)
+    return _error(status.HTTP_403_FORBIDDEN, exc.detail, {"code": exc.code})
+
+
 async def _no_plot(_: Request, exc: Exception) -> JSONResponse:
     """Answer 409 when the user has no plot yet."""
     assert isinstance(exc, NoPlotError)
@@ -198,6 +205,7 @@ def register_exception_handlers(app: FastAPI) -> None:
     app.add_exception_handler(PluginConnectionError, _plugin_connection)
     app.add_exception_handler(PluginAuthError, _plugin_auth)
     app.add_exception_handler(AuthenticationError, _authentication)
+    app.add_exception_handler(ForbiddenError, _forbidden)
     app.add_exception_handler(NoPlotError, _no_plot)
     app.add_exception_handler(InvalidInviteError, _invalid_invite)
     app.add_exception_handler(UserExistsError, _user_exists)

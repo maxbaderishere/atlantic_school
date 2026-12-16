@@ -6,6 +6,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from app.modules.auth.passwords import MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH
 from app.modules.auth.tokens import NICK_PATTERN
+from app.modules.users.roles import Role
 from app.modules.users.service import USERNAME_PATTERN, normalize_username
 
 
@@ -59,11 +60,13 @@ class UserInfo(BaseModel):
         id: User id.
         username: Login.
         mc_nick: Minecraft nick; player commands act on this player.
+        role: ``student``, ``teacher`` or ``admin``; the front end only hides what the role may not use.
     """
 
     id: str
     username: str
     mc_nick: str
+    role: Role
 
 
 class TokenResponse(BaseModel):

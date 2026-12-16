@@ -15,7 +15,7 @@ function Wrap({ children }: { children: ReactNode }) {
   );
 }
 
-const user = { id: "user-1", username: "maks", mc_nick: "Steve" };
+const user = { id: "user-1", username: "maks", mc_nick: "Steve", role: "student" as const };
 
 describe("AccountMenu", () => {
   beforeEach(() => localStorage.clear());

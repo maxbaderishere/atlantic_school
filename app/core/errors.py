@@ -57,6 +57,7 @@ ApiErrorCode = Literal[
     "wrong_format",
     "no_plot",
     "invalid_invite",
+    "forbidden",
 ]
 """Codes of the API's own errors (``app/core/exceptions.py``)."""
 

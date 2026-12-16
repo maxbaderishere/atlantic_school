@@ -1,7 +1,9 @@
 """Managing users: creating them and changing passwords."""
 
+import logging
 import re
 from datetime import UTC, datetime
+from typing import cast
 
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -12,6 +14,9 @@ from app.modules.auth.refresh_token_repository import RefreshTokenRepository
 from app.modules.auth.tokens import NICK_PATTERN
 from app.modules.users.models import UserModel
 from app.modules.users.repository import UserRepository
+from app.modules.users.roles import ROLES, Actor, Role
+
+logger = logging.getLogger(__name__)
 
 USERNAME_PATTERN = re.compile(r"[a-z0-9_.-]{3,32}")
 """A login: 3 to 32 lower-case letters, digits, ``_``, ``.`` or ``-``."""
@@ -82,3 +87,27 @@ class UserService:
         user.password_hash = hash_password(password)
         await self._refresh_tokens.revoke_user(user.id, datetime.now(UTC))
         await self._session.commit()
+
+    async def actor(self, user_id: int) -> Actor | None:
+        """Return who the user is now, from the database, or None for a missing or disabled user."""
+        user = await self._users.get_active(user_id)
+        return None if user is None else Actor(id=user.id, role=user.role)
+
+    async def set_role(self, username: str, role: str) -> UserModel:
+        """Give a user a role.
+
+        The change is logged by the user's id, never by their names.
+
+        Raises:
+            ValueError: No such user, or the role is unknown.
+        """
+        if role not in ROLES:
+            raise ValueError(f"unknown role '{role}' (one of {', '.join(ROLES)})")
+        user = await self._users.get_by_username(normalize_username(username))
+        if user is None:
+            raise ValueError(f"no user '{username}'")
+        old: Role = user.role
+        user.role = cast(Role, role)
+        await self._session.commit()
+        logger.info("Role of user %s changed from %s to %s", user.id, old, role)
+        return user

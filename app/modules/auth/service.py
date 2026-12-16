@@ -30,6 +30,7 @@ from app.modules.auth.refresh_token_repository import RefreshTokenRepository
 from app.modules.auth.tokens import TokenService, User
 from app.modules.users.models import UserModel
 from app.modules.users.repository import UserRepository
+from app.modules.users.roles import Role
 from app.modules.users.service import UserService, normalize_username
 
 logger = logging.getLogger(__name__)
@@ -49,6 +50,7 @@ class TokenPair:
         refresh_expires_in: Seconds the refresh token is valid.
         user: Whom the tokens belong to.
         username: The user's login.
+        role: The user's role when the tokens were issued.
     """
 
     access_token: str
@@ -57,6 +59,7 @@ class TokenPair:
     refresh_expires_in: int
     user: User
     username: str
+    role: Role
 
 
 def hash_token(token: str) -> str:
@@ -211,4 +214,5 @@ class AuthService:
             refresh_expires_in=int(refresh_lifetime.total_seconds()),
             user=principal,
             username=user.username,
+            role=user.role,
         )
