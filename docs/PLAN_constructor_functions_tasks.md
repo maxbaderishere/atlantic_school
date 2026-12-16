@@ -545,7 +545,7 @@
 - **Проверка:** `cd web && npm test -- tests/core/constructor/run-functions.test.ts -t "a function with a value inside turn each item"`
 - **Коммит:** `Test a McConstructor function call inside turn each item`
 
-### B10. `call_now` и `g.noYield`: функция со значением внутри «каждый … превратить в»
+### ✅ B10. `call_now` и `g.noYield`: функция со значением внутри «каждый … превратить в»
 - **Исполнитель:** sonnet
 - **Зависит от:** B8, B9
 - **Файлы:**
