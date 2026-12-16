@@ -13,6 +13,7 @@ import {
   manyStudents,
 } from "./fake-panel-server.ts";
 import type { Person } from "./fake-panel-server.ts";
+import { conflict } from "./fake-schedule-server.ts";
 import { renderPanel } from "./render-panel.tsx";
 
 const PEOPLE = [ADMIN, BORIS, CLARA, ANYA, BORYA, NAMELESS, SLEEPY];
@@ -247,5 +248,52 @@ describe("groups, states of the screen", () => {
     api.failWith = null;
     fireEvent.click(screen.getByRole("button", { name: "Попробовать ещё раз" }));
     expect(await screen.findByRole("row", { name: /Python-1/ })).toBeTruthy();
+  });
+});
+
+describe("groups, a schedule conflict", () => {
+  /** What the alerts of the dialog say; Astryx adds a live region that fills in a moment later. */
+  async function alertText(dialog: HTMLElement): Promise<string> {
+    let said = "";
+    await waitFor(() => {
+      said = within(dialog)
+        .getAllByRole("alert")
+        .map((alert) => alert.textContent ?? "")
+        .join(" ")
+        .trim();
+      expect(said).not.toBe("");
+    });
+    return said;
+  }
+
+  it.fails("adding a busy student says who is busy and when, not «HTTP 409»", async () => {
+    const api = server();
+    renderPanel("/teacher/groups", api);
+    const dialog = await openDialog("Изменить группу «Python-1»");
+    api.failNextGroupWrite(409, "schedule_conflict", {
+      conflicts: [conflict("student", 12, PEOPLE, new Date(2026, 5, 10, 13, 0))],
+    });
+    searchStudents(dialog, "Steve");
+    fireEvent.click(screen.getByRole("option", { name: /Steve/ }));
+    fireEvent.click(within(dialog).getByRole("button", { name: "Сохранить" }));
+    const said = await alertText(dialog);
+    expect(said).toMatch(/Ученик Steve.*10 июня.*13:00.*14:00/);
+    expect(said).not.toMatch(/HTTP|Ошибка сервера/);
+  });
+
+  it.fails("changing the teacher to a busy one says who is busy and when", async () => {
+    const api = server();
+    renderPanel("/teacher/groups", api);
+    const dialog = await openDialog("Изменить группу «Python-1»");
+    api.failNextGroupWrite(409, "schedule_conflict", {
+      conflicts: [conflict("teacher", 3, PEOPLE, new Date(2026, 5, 11, 9, 30), 90)],
+    });
+    pickTeacher(dialog, "ClaraMC");
+    fireEvent.click(within(dialog).getByRole("button", { name: "Сохранить" }));
+    const said = await alertText(dialog);
+    expect(said).toMatch(/Учитель ClaraMC.*11 июня.*0?9:30.*11:00/);
+    expect(said).not.toMatch(/HTTP|Ошибка сервера/);
+    // The dialog stays open, so the admin can pick someone else
+    expect(screen.getByRole("dialog")).toBe(dialog);
   });
 });

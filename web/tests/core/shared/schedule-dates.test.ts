@@ -78,9 +78,20 @@ describe.each(ZONES)("schedule dates in %s", (zone) => {
       new Date(2026, 5, 20, 10, 0).getTime(),
     );
     expect(slotStart(new Date(2026, 5, 3), true, now).getTime()).toBe(new Date(2026, 5, 3, 10, 0).getTime());
-    // Today but the next full hour is tomorrow: 10:00 of the clicked day
-    expect(slotStart(new Date(2026, 5, 10), true, new Date(2026, 5, 10, 23, 40)).getTime()).toBe(
-      new Date(2026, 5, 10, 10, 0).getTime(),
+  });
+
+  it.fails("today after 23:00 never proposes a time that has passed: tomorrow 10:00", async () => {
+    const { slotStart } = await load();
+    const late = new Date(2026, 5, 10, 23, 40);
+    expect(slotStart(new Date(2026, 5, 10), true, late).getTime()).toBe(
+      new Date(2026, 5, 11, 10, 0).getTime(),
+    );
+    expect(slotStart(new Date(2026, 5, 10), true, new Date(2026, 5, 10, 23, 0)).getTime()).toBe(
+      new Date(2026, 5, 11, 10, 0).getTime(),
+    );
+    // Before 23:00 the next full hour is still today
+    expect(slotStart(new Date(2026, 5, 10), true, new Date(2026, 5, 10, 22, 59)).getTime()).toBe(
+      new Date(2026, 5, 10, 23, 0).getTime(),
     );
   });
 

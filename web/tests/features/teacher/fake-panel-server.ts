@@ -74,6 +74,7 @@ export function fakePanelServer({ people, groups = [], lessons = {} }: FakeServe
   let nextGroupId = 100;
   const calls: Call[] = [];
   let gate: Promise<void> | null = null;
+  let groupFailure: { status: number; code: string | null; data: Record<string, unknown> } | null = null;
 
   const server = {
     calls,
@@ -87,6 +88,10 @@ export function fakePanelServer({ people, groups = [], lessons = {} }: FakeServe
         gate = null;
         release();
       };
+    },
+    /** The next write to /api/groups answers like this (once). */
+    failNextGroupWrite(status: number, code: string | null, data: Record<string, unknown> = {}): void {
+      groupFailure = { status, code, data };
     },
     callsTo(method: string, path: string): Call[] {
       return calls.filter((call) => call.method === method && call.path === path);
@@ -118,6 +123,11 @@ export function fakePanelServer({ people, groups = [], lessons = {} }: FakeServe
       }
       if (server.failWith !== null) {
         return error(server.failWith, null);
+      }
+      if (groupFailure && method !== "GET" && url.pathname.startsWith("/api/groups")) {
+        const { status, code, data } = groupFailure;
+        groupFailure = null;
+        return error(status, code, data);
       }
       const person = /^\/api\/people\/(\d+)$/.exec(url.pathname);
       const group = /^\/api\/groups\/(\d+)$/.exec(url.pathname);

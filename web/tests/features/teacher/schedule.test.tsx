@@ -10,12 +10,7 @@ import type { LessonSeed, Person } from "./fake-schedule-server.ts";
 import { renderPanel } from "./render-panel.tsx";
 
 // The calendar is a lazy chunk; loading it here keeps its cold start out of the waits of the tests
-const CALENDAR = "../../../src/features/teacher/schedule/ScheduleCalendar.tsx";
-try {
-  await import(/* @vite-ignore */ CALENDAR);
-} catch {
-  // not written yet: the tests fail for that, as expected
-}
+await import("../../../src/features/teacher/schedule/ScheduleCalendar.tsx");
 
 const PEOPLE = [ADMIN, BORIS, CLARA, ANYA, BORYA, NAMELESS];
 const GROUPS: [number, string, number, number[]][] = [
@@ -300,6 +295,74 @@ describe("the form of a lesson", () => {
     fireEvent.click(within(dialog).getByRole("button", { name: "Сохранить" }));
     await alertText(within(dialog));
     expect(api.lessonCalls("POST", "/api/lessons")).toHaveLength(0);
+  });
+});
+
+describe("what the schedule says about the answers of the server", () => {
+  async function failOn(actor: Person, status: number, code: string): Promise<string> {
+    const { server } = setup(actor);
+    renderPanel("/teacher", server, { role: actor.role === "admin" ? "admin" : "teacher" });
+    fireEvent.click(await shown(2));
+    const card = await screen.findByRole("dialog");
+    fireEvent.click(within(card).getByRole("button", { name: "Перенести" }));
+    const form = await screen.findByRole("dialog", { name: /Перенести/ });
+    server.failNext(status, code);
+    fireEvent.click(within(form).getByRole("button", { name: "Сохранить" }));
+    return alertText(within(form));
+  }
+
+  it.fails(
+    "moving an ended lesson by someone else than the group's teacher: 403 has its own text",
+    async () => {
+      const said = await failOn(BORIS, 403, "forbidden");
+      expect(said).toContain("прошедший урок");
+      expect(said).not.toMatch(/forbidden|Something went wrong/);
+    },
+  );
+
+  it.fails("a lesson whose teacher is no longer a teacher: the admin is asked for a substitute", async () => {
+    const said = await failOn(ADMIN, 409, "wrong_role");
+    expect(said).toContain("больше не учитель");
+    expect(said).toContain("замен");
+  });
+
+  it.fails("a substitute who is disabled or gone has a text of its own", async () => {
+    const said = await failOn(ADMIN, 404, "person_not_found");
+    expect(said).toContain("отключён");
+  });
+
+  it.fails("a series of more than 200 lessons names the limit", async () => {
+    const api = open();
+    const dialog = await openForm();
+    pickGroup(dialog, "Python-1");
+    fireEvent.click(within(dialog).getByRole("switch", { name: "Повторять" }));
+    api.failNext(422, null, {
+      errors: [{ loc: ["body", "repeat"], msg: "Value error, a series has at most 200 lessons" }],
+    });
+    fireEvent.click(within(dialog).getByRole("button", { name: "Сохранить" }));
+    const said = await alertText(within(dialog));
+    expect(said).toContain("200");
+    expect(said).not.toContain("Проверьте время урока");
+  });
+
+  it.fails("with a teacher filter on, a lesson handed to a substitute leaves the list", async () => {
+    const api = open(ADMIN);
+    await shown(1);
+    fireEvent.click(screen.getByRole("button", { name: /Показать учителя/ }));
+    fireEvent.click(screen.getByRole("option", { name: "Борис Учителев" }));
+    await waitFor(() =>
+      expect(api.lessonCalls("GET", "/api/lessons").at(-1)?.query.get("teacher_id")).toBe("2"),
+    );
+    const card = await openCard(1);
+    fireEvent.click(within(card).getByRole("button", { name: "Заменить учителя" }));
+    const form = await screen.findByRole("dialog", { name: /Заменить/ });
+    fireEvent.click(within(form).getByRole("button", { name: /^Учитель/ }));
+    fireEvent.click(screen.getByRole("option", { name: "ClaraMC" }));
+    fireEvent.click(within(form).getByRole("button", { name: "Сохранить" }));
+    await waitFor(() => expect(api.lessonCalls("PATCH", "/api/lessons/1")).toHaveLength(1));
+    await waitFor(() => expect(lessonEl(1)).toBeNull());
+    // The list was asked for again, still for Boris
+    expect(api.lessonCalls("GET", "/api/lessons").at(-1)?.query.get("teacher_id")).toBe("2");
   });
 });
 

@@ -147,11 +147,20 @@ describe("a click on an empty slot", () => {
     expect(within(dialog).getByLabelText("Начало, время")).toHaveValue("10:00");
   });
 
-  it("a click never selects a range: the page creates one hour only", async () => {
-    open();
+  it.fails("the button after 23:00 does not propose a time that has passed", async () => {
+    vi.setSystemTime(new Date(2026, 5, 10, 23, 10));
+    const api = open();
     await ready();
-    // There is no way to pass a range to the page: its callback takes a point
-    expect(props().onSlotClick.length).toBeLessThanOrEqual(2);
+    fireEvent.click(screen.getByRole("button", { name: "Новый урок" }));
+    const dialog = await screen.findByRole("dialog");
+    pickGroup(dialog, "Python-1");
+    fireEvent.click(within(dialog).getByRole("button", { name: "Сохранить" }));
+    await waitFor(() => expect(api.lessonCalls("POST", "/api/lessons")).toHaveLength(1));
+    // Not 10:00 of today, which has passed: 10:00 of tomorrow, for an hour
+    expect(api.lessonCalls("POST", "/api/lessons")[0]?.body).toMatchObject({
+      starts_at: new Date(2026, 5, 11, 10, 0).toISOString(),
+      ends_at: new Date(2026, 5, 11, 11, 0).toISOString(),
+    });
   });
 });
 
