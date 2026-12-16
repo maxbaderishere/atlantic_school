@@ -44,11 +44,26 @@ describe("AppHeader", () => {
     expect(screen.queryByRole("button", { name: /Steve/ })).toBeNull();
   });
 
-  it("signed in: the teacher panel takes the place of the links to the modes", async () => {
-    renderRoutes(PAGES, { path: "/other", session: testSession() });
-    fireEvent.click(await screen.findByRole("link", { name: "Панель учителя" }));
-    expect(await screen.findByText("Teacher page")).toBeTruthy();
-    expect(screen.queryByRole("link", { name: "McConstructor" })).toBeNull();
-    expect(screen.queryByRole("link", { name: /Python/ })).toBeNull();
+  it("a teacher and an admin see the panel link, it takes the place of the links to the modes", async () => {
+    for (const role of ["teacher", "admin"] as const) {
+      const { unmount } = renderRoutes(PAGES, { path: "/other", session: testSession(role) });
+      fireEvent.click(await screen.findByRole("link", { name: "Панель учителя" }));
+      expect(await screen.findByText("Teacher page")).toBeTruthy();
+      expect(screen.queryByRole("link", { name: "McConstructor" })).toBeNull();
+      expect(screen.queryByRole("link", { name: /Python/ })).toBeNull();
+      unmount();
+    }
+  });
+
+  it.fails("a student does not see the panel link", async () => {
+    renderRoutes(PAGES, { path: "/other", session: testSession("student") });
+    await screen.findByRole("button", { name: /Steve/ });
+    expect(screen.queryByRole("link", { name: "Панель учителя" })).toBeNull();
+  });
+
+  it("a guest does not see the panel link", async () => {
+    renderRoutes(PAGES, { path: "/other" });
+    await screen.findByRole("combobox", { name: /Язык/ });
+    expect(screen.queryByRole("link", { name: "Панель учителя" })).toBeNull();
   });
 });

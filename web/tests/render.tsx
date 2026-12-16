@@ -17,10 +17,11 @@ import { AppLinks } from "../src/shared/app-link.tsx";
 import { LocaleProvider } from "../src/shared/i18n.tsx";
 import { ThemeModeProvider } from "../src/shared/theme-mode.tsx";
 
-export function testSession(): Session {
+/** A signed-in user; a student unless the test asks for another role. */
+export function testSession(role: Session["user"]["role"] = "student"): Session {
   return {
     accessToken: "token-1",
-    user: { id: "user-1", username: "maks", mc_nick: "Steve", role: "student" },
+    user: { id: "user-1", username: "maks", mc_nick: "Steve", role },
   };
 }
 
