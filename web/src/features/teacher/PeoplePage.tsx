@@ -23,6 +23,7 @@ import type { UiText } from "../../core/shared/ui-text.ts";
 import { useText } from "../../shared/i18n.tsx";
 import { NameDialog } from "./NameDialog.tsx";
 import { RemoteView } from "./RemoteView.tsx";
+import { useNarrow } from "./use-narrow.ts";
 import { describePanelError, describeRoleInUse } from "./panel-errors.ts";
 import { usePanelApi } from "./use-panel-api.ts";
 import { useRemote } from "./use-remote.ts";
@@ -43,6 +44,7 @@ function matches(person: Person, query: string): boolean {
 
 export function PeoplePage(): JSX.Element {
   const text = useText();
+  const narrow = useNarrow();
   const api = usePanelApi();
   const load = useCallback(() => api.listPeople(), [api]);
   const { state, reload, update } = useRemote(load);
@@ -86,8 +88,21 @@ export function PeoplePage(): JSX.Element {
         </HStack>
       ),
     },
-    { key: "username", header: text.peopleLogin, renderCell: (person) => <Text>{person.username}</Text> },
-    { key: "mc_nick", header: text.peopleNick, renderCell: (person) => <Text>{person.mc_nick}</Text> },
+    // A phone keeps the name, the role and the actions: the login and the nick do not fit beside them
+    ...(narrow
+      ? []
+      : [
+          {
+            key: "username",
+            header: text.peopleLogin,
+            renderCell: (person: Person) => <Text>{person.username}</Text>,
+          },
+          {
+            key: "mc_nick",
+            header: text.peopleNick,
+            renderCell: (person: Person) => <Text>{person.mc_nick}</Text>,
+          },
+        ]),
     {
       key: "role",
       header: text.peopleRole,

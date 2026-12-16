@@ -156,7 +156,6 @@ export function LessonCard({
       <Dialog isOpen onOpenChange={(open) => (open ? undefined : requestClose())} purpose="form" width={560}>
         <DialogHeader
           title={lesson.group.name}
-          subtitle={`${formatDay(start, locale)}, ${formatSpan(start, end)}`}
           onOpenChange={(open) => (open ? undefined : requestClose())}
         />
         <VStack gap={4} padding={4}>

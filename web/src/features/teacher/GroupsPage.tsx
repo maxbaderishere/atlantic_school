@@ -22,6 +22,7 @@ import { useText } from "../../shared/i18n.tsx";
 import { useSignedIn } from "../auth/session.tsx";
 import { GroupDialog } from "./GroupDialog.tsx";
 import { RemoteView } from "./RemoteView.tsx";
+import { useNarrow } from "./use-narrow.ts";
 import { describePanelError } from "./panel-errors.ts";
 import { usePanelApi } from "./use-panel-api.ts";
 import { useRemote } from "./use-remote.ts";
@@ -37,6 +38,7 @@ type Editing = { group: Group | null } | null;
 
 export function GroupsPage(): JSX.Element {
   const text = useText();
+  const narrow = useNarrow();
   const api = usePanelApi();
   const isAdmin = useSignedIn().user.role === "admin";
   const [editing, setEditing] = useState<Editing>(null);
@@ -61,8 +63,23 @@ export function GroupsPage(): JSX.Element {
   };
 
   const columns = (): TableColumn<Group>[] => [
-    { key: "name", header: text.groupName, renderCell: (group) => <Text>{group.name}</Text> },
-    ...(isAdmin
+    {
+      key: "name",
+      header: text.groupName,
+      renderCell: (group) =>
+        // A phone shows the teacher under the name: a column of their own would squeeze the words
+        narrow && isAdmin ? (
+          <VStack gap={0}>
+            <Text>{group.name}</Text>
+            <Text size="sm" color="secondary">
+              {personLabel(group.teacher)}
+            </Text>
+          </VStack>
+        ) : (
+          <Text>{group.name}</Text>
+        ),
+    },
+    ...(isAdmin && !narrow
       ? [
           {
             key: "teacher",

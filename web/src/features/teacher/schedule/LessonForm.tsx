@@ -2,7 +2,7 @@
 // move (the time) or a substitution (the teacher). The times are the wall clock of the browser's zone;
 // they go to the server as aware times.
 import { Button } from "@astryxdesign/core/Button";
-import { CheckboxList, CheckboxListItem } from "@astryxdesign/core/CheckboxList";
+import { CheckboxInput } from "@astryxdesign/core/CheckboxInput";
 import { DateInput } from "@astryxdesign/core/DateInput";
 import type { DateInputProps } from "@astryxdesign/core/DateInput";
 import { DateTimeInput } from "@astryxdesign/core/DateTimeInput";
@@ -11,6 +11,7 @@ import { Dialog, DialogHeader } from "@astryxdesign/core/Dialog";
 import { HStack } from "@astryxdesign/core/HStack";
 import { Selector } from "@astryxdesign/core/Selector";
 import { Switch } from "@astryxdesign/core/Switch";
+import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import { useState } from "react";
 import type { FormEvent, JSX } from "react";
@@ -224,22 +225,30 @@ export function LessonForm({
               <Switch label={text.lessonRepeat} value={repeat} onChange={setRepeat} />
               {repeat ? (
                 <>
-                  <CheckboxList
-                    label={text.lessonWeekdays}
-                    description={text.lessonWeekdayFixed}
-                    value={checkedDays}
-                    onChange={(values) => setDays(values)}
-                    density="compact"
-                  >
-                    {WEEKDAY_KEYS.map((key, index) => (
-                      <CheckboxListItem
-                        key={key}
-                        value={String(index)}
-                        label={text[key]}
-                        isDisabled={index === firstDay}
-                      />
-                    ))}
-                  </CheckboxList>
+                  <VStack gap={1} role="group" aria-label={text.lessonWeekdays}>
+                    <Text weight="semibold" size="sm">
+                      {text.lessonWeekdays}
+                    </Text>
+                    <HStack gap={3} wrap="wrap">
+                      {WEEKDAY_KEYS.map((key, index) => (
+                        <CheckboxInput
+                          key={key}
+                          label={text[key]}
+                          size="sm"
+                          value={checkedDays.includes(String(index))}
+                          isDisabled={index === firstDay}
+                          onChange={(on) =>
+                            setDays(
+                              on ? [...days, String(index)] : days.filter((day) => day !== String(index)),
+                            )
+                          }
+                        />
+                      ))}
+                    </HStack>
+                    <Text size="sm" color="secondary">
+                      {text.lessonWeekdayFixed}
+                    </Text>
+                  </VStack>
                   <DateInput
                     label={text.lessonUntil}
                     value={untilValue as ISODateString | undefined}
