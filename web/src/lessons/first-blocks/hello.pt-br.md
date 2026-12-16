@@ -2,7 +2,7 @@ Escreva no chat a palavra «Oi!».
 
 Pegue o bloco «escrever no chat» e encaixe embaixo do bloco «quando clicar em «Executar»».
 
-![Bloco embaixo do bloco «Executar»](images/hello.pt-br.png)
+![Bloco embaixo do bloco «Executar»](images/hello.pt-br.webp)
 
 Aperte «Executar» — a tarefa será verificada sozinha.
 
