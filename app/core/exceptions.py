@@ -171,3 +171,71 @@ class ProjectFormatError(ProjectError):
     """The project's data is of another language than the project; answered with 422."""
 
     code = "wrong_format"
+
+
+class PanelError(AppError):
+    """A request of the teacher's panel cannot be carried out.
+
+    Attributes:
+        code: Machine-readable reason, sent in ``data.code``.
+    """
+
+    code: str
+
+
+class PersonNotFoundError(PanelError):
+    """No such (active) person; answered with 404.
+
+    The same answer for a person that does not exist and one the caller may not see.
+    """
+
+    code = "person_not_found"
+
+
+class AdminRoleError(PanelError):
+    """An admin's role is changed only by the command line; answered with 409."""
+
+    code = "admin_role"
+
+
+class WrongRoleError(PanelError):
+    """The person has the wrong role for this place in a group; answered with 409."""
+
+    code = "wrong_role"
+
+
+class RoleInUseError(PanelError):
+    """The role cannot be taken: groups (or planned lessons) still hold it; answered with 409.
+
+    Attributes:
+        groups: Names of the groups that hold the role.
+        lessons: How many planned lessons that have not ended hold it.
+    """
+
+    code = "role_in_use"
+
+    def __init__(self, groups: list[str], lessons: int) -> None:
+        """Store what holds the role and describe it.
+
+        Args:
+            groups: Names of the groups that hold the role.
+            lessons: How many planned lessons hold it.
+        """
+        parts = [f"groups: {', '.join(groups)}"] if groups else []
+        if lessons:
+            parts.append(f"planned lessons: {lessons}")
+        super().__init__(f"The role is in use ({'; '.join(parts)})")
+        self.groups = groups
+        self.lessons = lessons
+
+
+class GroupNotFoundError(PanelError):
+    """No such group, or not the caller's; answered with 404."""
+
+    code = "group_not_found"
+
+
+class GroupNameTakenError(PanelError):
+    """Another group has this name; answered with 409."""
+
+    code = "group_name_taken"

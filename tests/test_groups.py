@@ -10,12 +10,10 @@ from sqlalchemy import create_engine, inspect
 
 from tests.panel import School, school  # noqa: F401  (the fixture)
 
-TASK = "B2: people and groups"
 ROOT = Path(__file__).resolve().parents[1]
 PERSON_REF = {"id", "name", "mc_nick", "username"}
 
 
-@pytest.mark.xfail(strict=True, reason=TASK)
 async def test_the_admin_creates_a_group_with_a_teacher_and_students(school: School) -> None:
     admin = await school.person("boss", "admin")
     anna = await school.person("anna", "teacher", nick="Annie", name="Anna Smith")
@@ -37,7 +35,6 @@ async def test_the_admin_creates_a_group_with_a_teacher_and_students(school: Sch
     assert all(set(m) == PERSON_REF for m in group["members"])
 
 
-@pytest.mark.xfail(strict=True, reason=TASK)
 async def test_an_admin_may_teach_a_group_and_a_member_listed_twice_counts_once(school: School) -> None:
     admin = await school.person("boss", "admin")
     bob = await school.person("bob")
@@ -52,7 +49,6 @@ async def test_an_admin_may_teach_a_group_and_a_member_listed_twice_counts_once(
     assert [m["id"] for m in response.json()["members"]] == [bob.id]
 
 
-@pytest.mark.xfail(strict=True, reason=TASK)
 async def test_a_teacher_sees_only_own_groups_and_the_admin_sees_all(school: School) -> None:
     admin = await school.person("boss", "admin")
     anna = await school.person("anna", "teacher")
@@ -71,7 +67,6 @@ async def test_a_teacher_sees_only_own_groups_and_the_admin_sees_all(school: Sch
     assert sorted(g["name"] for g in everything.json()) == ["A group", "B group", "C group"]
 
 
-@pytest.mark.xfail(strict=True, reason=TASK)
 async def test_a_teacher_with_no_groups_sees_an_empty_list(school: School) -> None:
     anna = await school.person("anna", "teacher")
 
@@ -81,7 +76,6 @@ async def test_a_teacher_with_no_groups_sees_an_empty_list(school: School) -> No
     assert response.json() == []
 
 
-@pytest.mark.xfail(strict=True, reason=TASK)
 async def test_a_student_can_be_in_groups_of_different_teachers(school: School) -> None:
     admin = await school.person("boss", "admin")
     anna = await school.person("anna", "teacher")
@@ -96,7 +90,6 @@ async def test_a_student_can_be_in_groups_of_different_teachers(school: School) 
         assert [m["id"] for m in groups[0]["members"]] == [bob.id]
 
 
-@pytest.mark.xfail(strict=True, reason=TASK)
 async def test_the_teacher_of_a_group_cannot_be_a_student(school: School) -> None:
     admin = await school.person("boss", "admin")
     bob = await school.person("bob")
@@ -110,7 +103,6 @@ async def test_the_teacher_of_a_group_cannot_be_a_student(school: School) -> Non
     assert (await school.client.get("/api/groups", headers=school.headers(admin))).json() == []
 
 
-@pytest.mark.xfail(strict=True, reason=TASK)
 @pytest.mark.parametrize("role", ["teacher", "admin"])
 async def test_a_member_of_a_group_must_be_a_student(school: School, role: str) -> None:
     admin = await school.person("boss", "admin")
@@ -126,7 +118,6 @@ async def test_a_member_of_a_group_must_be_a_student(school: School, role: str) 
     assert (await school.client.get("/api/groups", headers=school.headers(admin))).json() == []
 
 
-@pytest.mark.xfail(strict=True, reason=TASK)
 async def test_unknown_or_disabled_people_are_not_found(school: School) -> None:
     admin = await school.person("boss", "admin")
     anna = await school.person("anna", "teacher")
@@ -149,7 +140,6 @@ async def test_unknown_or_disabled_people_are_not_found(school: School) -> None:
         assert response.json()["data"] == {"code": "person_not_found"}
 
 
-@pytest.mark.xfail(strict=True, reason=TASK)
 @pytest.mark.parametrize("name", ["", "   ", "x" * 65])
 async def test_a_group_name_is_1_to_64_characters(school: School, name: str) -> None:
     admin = await school.person("boss", "admin")
@@ -161,7 +151,6 @@ async def test_a_group_name_is_1_to_64_characters(school: School, name: str) -> 
     assert response.status_code == 422
 
 
-@pytest.mark.xfail(strict=True, reason=TASK)
 async def test_group_names_are_unique(school: School) -> None:
     admin = await school.person("boss", "admin")
     anna = await school.person("anna", "teacher")
@@ -182,7 +171,6 @@ async def test_group_names_are_unique(school: School) -> None:
     assert unchanged.status_code == 200
 
 
-@pytest.mark.xfail(strict=True, reason=TASK)
 async def test_two_requests_with_one_name_make_one_group(school: School) -> None:
     admin = await school.person("boss", "admin")
     anna = await school.person("anna", "teacher")
@@ -196,7 +184,6 @@ async def test_two_requests_with_one_name_make_one_group(school: School) -> None
     assert sorted([first.status_code, second.status_code]) == [201, 409]
 
 
-@pytest.mark.xfail(strict=True, reason=TASK)
 async def test_the_admin_changes_name_teacher_and_members(school: School) -> None:
     admin = await school.person("boss", "admin")
     anna = await school.person("anna", "teacher")
@@ -218,7 +205,6 @@ async def test_the_admin_changes_name_teacher_and_members(school: School) -> Non
     assert [g["name"] for g in (await school.client.get("/api/groups", headers=school.headers(olga))).json()] == ["Python 2"]
 
 
-@pytest.mark.xfail(strict=True, reason=TASK)
 async def test_a_partial_change_keeps_the_rest_and_an_empty_list_empties_the_group(school: School) -> None:
     admin = await school.person("boss", "admin")
     anna = await school.person("anna", "teacher")
@@ -234,7 +220,6 @@ async def test_a_partial_change_keeps_the_rest_and_an_empty_list_empties_the_gro
     assert emptied.json()["members"] == []
 
 
-@pytest.mark.xfail(strict=True, reason=TASK)
 async def test_a_change_with_nothing_in_it_or_with_a_wrong_person_is_refused(school: School) -> None:
     admin = await school.person("boss", "admin")
     anna = await school.person("anna", "teacher")
@@ -254,7 +239,6 @@ async def test_a_change_with_nothing_in_it_or_with_a_wrong_person_is_refused(sch
     assert (kept["teacher"]["id"], [m["id"] for m in kept["members"]]) == (anna.id, [bob.id])
 
 
-@pytest.mark.xfail(strict=True, reason=TASK)
 async def test_changing_or_deleting_an_unknown_group_is_404(school: School) -> None:
     admin = await school.person("boss", "admin")
     headers = school.headers(admin)
@@ -267,7 +251,6 @@ async def test_changing_or_deleting_an_unknown_group_is_404(school: School) -> N
         assert response.json()["data"] == {"code": "group_not_found"}
 
 
-@pytest.mark.xfail(strict=True, reason=TASK)
 async def test_the_admin_deletes_a_group_and_its_students_stay(school: School) -> None:
     admin = await school.person("boss", "admin")
     anna = await school.person("anna", "teacher")
@@ -282,7 +265,6 @@ async def test_the_admin_deletes_a_group_and_its_students_stay(school: School) -
     assert {p["username"] for p in people.json()} == {"boss", "anna", "bob"}
 
 
-@pytest.mark.xfail(strict=True, reason=TASK)
 async def test_a_teacher_cannot_change_groups_whatever_their_ids(school: School) -> None:
     admin = await school.person("boss", "admin")
     anna = await school.person("anna", "teacher")
@@ -302,7 +284,6 @@ async def test_a_teacher_cannot_change_groups_whatever_their_ids(school: School)
     assert [g["name"] for g in (await school.client.get("/api/groups", headers=school.headers(admin))).json()] == ["Python 1"]
 
 
-@pytest.mark.xfail(strict=True, reason=TASK)
 @pytest.mark.parametrize(("method", "url", "body"), [
     ("POST", "/api/groups", {"name": "G", "teacher_id": 1, "member_ids": [], "id": 5}),
     ("PATCH", "/api/groups/1", {"name": "G", "created_at": "2020-01-01"}),
@@ -315,7 +296,6 @@ async def test_group_requests_forbid_extra_fields(school: School, method: str, u
     assert response.status_code == 422
 
 
-@pytest.mark.xfail(strict=True, reason=TASK)
 async def test_group_changes_are_logged_without_names(school: School, caplog: pytest.LogCaptureFixture) -> None:
     admin = await school.person("boss", "admin")
     anna = await school.person("anna", "teacher", nick="Annie")
@@ -331,7 +311,6 @@ async def test_group_changes_are_logged_without_names(school: School, caplog: py
     assert "Annie" not in logged
 
 
-@pytest.mark.xfail(strict=True, reason=TASK)
 def test_the_migration_makes_the_group_tables(tmp_path: Path) -> None:
     db = tmp_path / "groups.db"
     config = Config(str(ROOT / "alembic.ini"))

@@ -8,6 +8,7 @@ the code really sends: the plugin's ``ErrorCode.java``, the ``code`` of every ``
 A new code goes into one of the three lists here, then wherever the tests point.
 """
 
+from datetime import datetime
 from typing import Literal, get_args
 
 from pydantic import BaseModel
@@ -58,6 +59,12 @@ ApiErrorCode = Literal[
     "no_plot",
     "invalid_invite",
     "forbidden",
+    "person_not_found",
+    "admin_role",
+    "role_in_use",
+    "wrong_role",
+    "group_not_found",
+    "group_name_taken",
 ]
 """Codes of the API's own errors (``app/core/exceptions.py``)."""
 
@@ -90,16 +97,56 @@ class ValidationIssue(BaseModel):
     msg: str
 
 
+class ConflictPerson(BaseModel):
+    """A person named in a schedule conflict: only what the caller may already know.
+
+    Attributes:
+        id: The person's id.
+        name: Real name, if an admin set it.
+        mc_nick: Minecraft nick.
+        username: Login.
+    """
+
+    id: int
+    name: str | None
+    mc_nick: str
+    username: str
+
+
+class ScheduleConflictItem(BaseModel):
+    """One busy person and the time of the existing lesson that makes them busy.
+
+    Never says whose lesson or which group it is.
+
+    Attributes:
+        who: Whether the busy person is the lesson's teacher or one of its students.
+        person: The busy person.
+        starts_at: Start of the existing lesson.
+        ends_at: End of the existing lesson.
+    """
+
+    who: Literal["teacher", "student"]
+    person: ConflictPerson
+    starts_at: datetime
+    ends_at: datetime
+
+
 class ErrorData(BaseModel):
     """Details of an error, for the program rather than the person.
 
     Attributes:
         code: Why, when the error has a code.
         errors: The wrong fields of a 422 answer.
+        conflicts: Who is busy and when, for ``schedule_conflict``.
+        groups: Names of the groups that hold a role, for ``role_in_use``.
+        lessons: How many planned lessons hold a role, for ``role_in_use``.
     """
 
     code: ErrorCode | None = None
     errors: list[ValidationIssue] | None = None
+    conflicts: list[ScheduleConflictItem] | None = None
+    groups: list[str] | None = None
+    lessons: int | None = None
 
 
 class ErrorResult(BaseModel):

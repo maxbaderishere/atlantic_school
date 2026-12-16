@@ -41,6 +41,7 @@ from app.core.db.session import create_engine, create_sessionmaker
 from app.core.exceptions import AppError, PluginError
 from app.infrastructure.mc_client import McClient
 from app.modules.auth.invites import InviteService
+from app.modules.people.service import PeopleService
 from app.modules.users.roles import ROLES
 from app.modules.users.service import UserService
 from app.modules.users.whitelist import WhitelistSync
@@ -88,7 +89,7 @@ def _set_password(args: argparse.Namespace) -> int:
 
 
 def _set_role(args: argparse.Namespace) -> int:
-    user = asyncio.run(_with_session(lambda session: UserService(session).set_role(args.username, args.role)))
+    user = asyncio.run(_with_session(lambda session: PeopleService(session).set_role_by_username(args.username, args.role)))
     print(f"Role of {user.username} is now {user.role}")
     return 0
 

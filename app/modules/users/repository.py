@@ -1,5 +1,7 @@
 """Users table."""
 
+from collections.abc import Iterable
+
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -55,6 +57,21 @@ class UserRepository:
         """
         result = await self._session.execute(select(UserModel.mc_nick).where(UserModel.is_active.is_(True)))
         return sorted(result.scalars().all(), key=str.lower)
+
+    async def get_many(self, user_ids: Iterable[int]) -> list[UserModel]:
+        """Return the users with these ids (those that exist), in no particular order."""
+        ids = set(user_ids)
+        if not ids:
+            return []
+        result = await self._session.execute(select(UserModel).where(UserModel.id.in_(ids)))
+        return list(result.scalars().all())
+
+    async def list_all(self, role: str | None = None) -> list[UserModel]:
+        """Return all users, or those with this role, in no particular order."""
+        query = select(UserModel)
+        if role is not None:
+            query = query.where(UserModel.role == role)
+        return list((await self._session.execute(query)).scalars().all())
 
     async def add(self, username: str, password_hash: str, mc_nick: str) -> UserModel:
         """Add a user; it gets its id when the session flushes.

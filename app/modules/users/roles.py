@@ -8,6 +8,19 @@ Role = Literal["student", "teacher", "admin"]
 
 ROLES: tuple[str, ...] = get_args(Role)
 
+def parse_role(value: str) -> Role:
+    """Return the role named by a text.
+
+    Raises:
+        ValueError: The text is no role.
+    """
+    match value:
+        case "student" | "teacher" | "admin":
+            return value
+        case _:
+            raise ValueError(f"unknown role '{value}' (one of {', '.join(ROLES)})")
+
+
 STAFF_ROLES: frozenset[str] = frozenset({"teacher", "admin"})
 """Roles that may use the teacher's panel."""
 

@@ -1,7 +1,7 @@
 """Who may call the panel's endpoints: every route of /api/people, /api/groups and /api/lessons, taken from the app."""
 
 import re
-from collections.abc import Iterator
+from collections.abc import Iterable, Iterator
 
 import pytest
 from fastapi.routing import APIRoute
@@ -11,7 +11,6 @@ from main import app
 from tests.panel import School, school  # noqa: F401  (the fixture)
 
 PREFIXES = ("/api/people", "/api/groups", "/api/lessons")
-TASK = "B2: people and groups"
 
 
 def _calls(dependant: object) -> Iterator[object]:
@@ -20,15 +19,26 @@ def _calls(dependant: object) -> Iterator[object]:
         yield from _calls(sub)
 
 
+def _endpoints(routes: Iterable[object]) -> Iterator[tuple[str, set[str], object]]:
+    """Yield ``(path, methods, dependant)`` of every endpoint, also of routers FastAPI includes lazily."""
+    for route in routes:
+        if hasattr(route, "effective_candidates"):
+            yield from _endpoints(route.effective_candidates())
+        elif hasattr(route, "original_route") and hasattr(route.original_route, "dependant"):
+            yield route.path, route.methods, route.original_route.dependant
+        elif isinstance(route, APIRoute):
+            yield route.path, route.methods, route.dependant
+
+
 def _panel_routes() -> list[tuple[str, str, str | None]]:
     """``(method, path, needed)`` of every panel endpoint; ``needed`` is "admin", "staff" or None."""
     found = []
-    for route in app.routes:
-        if not isinstance(route, APIRoute) or not route.path.startswith(PREFIXES):
+    for path, methods, dependant in _endpoints(app.routes):
+        if not path.startswith(PREFIXES):
             continue
-        calls = set(_calls(route.dependant))
+        calls = set(_calls(dependant))
         needed = "admin" if get_admin in calls else "staff" if get_staff in calls else None
-        found.extend((method, route.path, needed) for method in sorted(route.methods))
+        found.extend((method, path, needed) for method in sorted(methods))
     return found
 
 
@@ -40,7 +50,6 @@ def _url(path: str) -> str:
     return re.sub(r"\{[^}]+\}", "1", path)
 
 
-@pytest.mark.xfail(strict=True, reason=TASK)
 def test_the_panel_has_routes_for_people_and_groups() -> None:
     paths = {path for _, path, _ in ROUTES}
 

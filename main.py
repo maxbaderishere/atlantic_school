@@ -27,10 +27,12 @@ from app.modules.execution.services.player import PlayerService
 from app.modules.execution.services.world import WorldService
 from app.modules.pages.router import STATIC_DIR, frontend_router
 from app.modules.pages.web_router import web_router
+from app.modules.people.router import people_router
 from app.modules.plots.assignment import PlotAssignment
 from app.modules.plots.reset import PlotReset
 from app.modules.plots.router import plot_router
 from app.modules.projects.router import projects_router
+from app.modules.schedule.router import groups_router
 from app.modules.users.whitelist import WhitelistSync
 from app.openapi_spec import install as install_valid_openapi
 
@@ -107,6 +109,8 @@ app.include_router(router=auth_router)
 app.include_router(router=commands_router)
 app.include_router(router=plot_router)
 app.include_router(router=projects_router)
+app.include_router(router=people_router)
+app.include_router(router=groups_router)
 app.include_router(router=frontend_router)
 app.include_router(router=assets_router)
 app.include_router(router=web_router)

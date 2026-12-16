@@ -10,10 +10,8 @@ from app.core.db.base import Base
 from tests.panel import School, school  # noqa: F401  (the fixture)
 
 PERSON_FIELDS = {"id", "name", "mc_nick", "username", "role", "is_active"}
-TASK = "B2: people and groups"
 
 
-@pytest.mark.xfail(strict=True, reason=TASK)
 async def test_the_admin_lists_people_sorted_by_name_or_nick_ignoring_case(school: School) -> None:
     admin = await school.person("boss", "admin", nick="Boss")
     await school.person("anna", name="zoya")
@@ -27,7 +25,6 @@ async def test_the_admin_lists_people_sorted_by_name_or_nick_ignoring_case(schoo
     assert all(set(p) == PERSON_FIELDS for p in response.json())
 
 
-@pytest.mark.xfail(strict=True, reason=TASK)
 async def test_people_can_be_filtered_by_role(school: School) -> None:
     admin = await school.person("boss", "admin")
     await school.person("anna", "teacher")
@@ -38,7 +35,6 @@ async def test_people_can_be_filtered_by_role(school: School) -> None:
     assert [p["username"] for p in response.json()] == ["anna"]
 
 
-@pytest.mark.xfail(strict=True, reason=TASK)
 async def test_a_role_filter_that_is_not_a_role_is_refused(school: School) -> None:
     admin = await school.person("boss", "admin")
 
@@ -47,7 +43,6 @@ async def test_a_role_filter_that_is_not_a_role_is_refused(school: School) -> No
     assert response.status_code == 422
 
 
-@pytest.mark.xfail(strict=True, reason=TASK)
 async def test_the_answer_has_no_secrets(school: School) -> None:
     admin = await school.person("boss", "admin")
 
@@ -60,7 +55,6 @@ async def test_the_answer_has_no_secrets(school: School) -> None:
     assert str(admin.public_id) not in body
 
 
-@pytest.mark.xfail(strict=True, reason=TASK)
 async def test_the_admin_sets_a_name_trimmed_and_clears_it_with_null(school: School) -> None:
     admin = await school.person("boss", "admin")
     anna = await school.person("anna", nick="Annie")
@@ -76,7 +70,6 @@ async def test_the_admin_sets_a_name_trimmed_and_clears_it_with_null(school: Sch
     assert cleared.json()["name"] is None
 
 
-@pytest.mark.xfail(strict=True, reason=TASK)
 @pytest.mark.parametrize("body", [
     {}, {"name": ""}, {"name": "   "}, {"name": "x" * 65}, {"role": "admin"}, {"role": "principal"},
     {"name": "A", "nick": "Hacker"}, {"is_active": False},
@@ -90,7 +83,6 @@ async def test_a_bad_change_is_refused(school: School, body: dict[str, object]) 
     assert response.status_code == 422
 
 
-@pytest.mark.xfail(strict=True, reason=TASK)
 async def test_the_admin_makes_and_unmakes_a_teacher(school: School) -> None:
     admin = await school.person("boss", "admin")
     anna = await school.person("anna")
@@ -103,7 +95,6 @@ async def test_the_admin_makes_and_unmakes_a_teacher(school: School) -> None:
     assert unmade.json()["role"] == "student"
 
 
-@pytest.mark.xfail(strict=True, reason=TASK)
 async def test_a_name_and_a_role_change_together(school: School) -> None:
     admin = await school.person("boss", "admin")
     anna = await school.person("anna")
@@ -115,7 +106,6 @@ async def test_a_name_and_a_role_change_together(school: School) -> None:
     assert (response.json()["name"], response.json()["role"]) == ("Anna", "teacher")
 
 
-@pytest.mark.xfail(strict=True, reason=TASK)
 async def test_an_unknown_person_is_404(school: School) -> None:
     admin = await school.person("boss", "admin")
 
@@ -125,7 +115,6 @@ async def test_an_unknown_person_is_404(school: School) -> None:
     assert response.json()["data"] == {"code": "person_not_found"}
 
 
-@pytest.mark.xfail(strict=True, reason=TASK)
 @pytest.mark.parametrize("own", [True, False])
 async def test_the_role_of_an_admin_is_not_changed_by_the_site_even_the_own_one(school: School, own: bool) -> None:
     admin = await school.person("boss", "admin")
@@ -137,7 +126,6 @@ async def test_the_role_of_an_admin_is_not_changed_by_the_site_even_the_own_one(
     assert response.json()["data"] == {"code": "admin_role"}
 
 
-@pytest.mark.xfail(strict=True, reason=TASK)
 async def test_an_admin_may_get_a_name(school: School) -> None:
     admin = await school.person("boss", "admin")
 
@@ -147,7 +135,6 @@ async def test_an_admin_may_get_a_name(school: School) -> None:
     assert response.json()["role"] == "admin"
 
 
-@pytest.mark.xfail(strict=True, reason=TASK)
 async def test_a_teacher_with_groups_cannot_be_made_a_student(school: School) -> None:
     admin = await school.person("boss", "admin")
     anna = await school.person("anna", "teacher")
@@ -164,7 +151,6 @@ async def test_a_teacher_with_groups_cannot_be_made_a_student(school: School) ->
     assert anna.role == "teacher"
 
 
-@pytest.mark.xfail(strict=True, reason=TASK)
 async def test_a_teacher_whose_groups_are_gone_can_be_made_a_student(school: School) -> None:
     admin = await school.person("boss", "admin")
     anna = await school.person("anna", "teacher")
@@ -176,7 +162,6 @@ async def test_a_teacher_whose_groups_are_gone_can_be_made_a_student(school: Sch
     assert response.status_code == 200
 
 
-@pytest.mark.xfail(strict=True, reason=TASK)
 async def test_a_student_in_a_group_cannot_be_made_a_teacher(school: School) -> None:
     admin = await school.person("boss", "admin")
     anna = await school.person("anna", "teacher")
@@ -189,7 +174,6 @@ async def test_a_student_in_a_group_cannot_be_made_a_teacher(school: School) -> 
     assert response.json()["data"] == {"code": "role_in_use", "groups": ["Python 1"], "lessons": 0}
 
 
-@pytest.mark.xfail(strict=True, reason=TASK)
 async def test_the_same_role_again_is_not_blocked(school: School) -> None:
     admin = await school.person("boss", "admin")
     anna = await school.person("anna", "teacher")
@@ -200,7 +184,6 @@ async def test_the_same_role_again_is_not_blocked(school: School) -> None:
     assert response.status_code == 200
 
 
-@pytest.mark.xfail(strict=True, reason=TASK)
 async def test_role_and_name_changes_are_logged_by_id_without_names(
     school: School, caplog: pytest.LogCaptureFixture,
 ) -> None:
@@ -258,7 +241,6 @@ def cli_group(db: Path, name: str, teacher_id: int, member_ids: tuple[int, ...] 
         run_sql(db, "INSERT INTO group_members (group_id, student_id) VALUES (:g, :s)", g=group_id, s=member)
 
 
-@pytest.mark.xfail(strict=True, reason=TASK)
 def test_cli_refuses_to_take_the_role_of_a_teacher_with_groups(
     database: Path, capsys: pytest.CaptureFixture[str],
 ) -> None:
@@ -273,7 +255,6 @@ def test_cli_refuses_to_take_the_role_of_a_teacher_with_groups(
     assert stored_role(database, "anna") == "teacher"
 
 
-@pytest.mark.xfail(strict=True, reason=TASK)
 def test_cli_refuses_to_make_a_student_of_a_group_a_teacher_or_admin(
     database: Path, capsys: pytest.CaptureFixture[str],
 ) -> None:
@@ -287,7 +268,6 @@ def test_cli_refuses_to_make_a_student_of_a_group_a_teacher_or_admin(
     assert stored_role(database, "bob") == "student"
 
 
-@pytest.mark.xfail(strict=True, reason=TASK)
 def test_cli_cannot_make_a_student_of_an_admin_who_teaches_groups(database: Path) -> None:
     boss = cli_user(database, "boss", "admin")
     cli_group(database, "Python 1", boss)
@@ -297,7 +277,6 @@ def test_cli_cannot_make_a_student_of_an_admin_who_teaches_groups(database: Path
     assert stored_role(database, "boss") == "admin"
 
 
-@pytest.mark.xfail(strict=True, reason=TASK)
 def test_cli_moves_between_admin_and_teacher_even_with_groups(database: Path) -> None:
     anna = cli_user(database, "anna", "teacher")
     cli_group(database, "Python 1", anna)

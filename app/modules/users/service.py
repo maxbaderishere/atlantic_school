@@ -1,9 +1,8 @@
 """Managing users: creating them and changing passwords."""
 
-import logging
 import re
+from collections.abc import Iterable
 from datetime import UTC, datetime
-from typing import cast
 
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -14,9 +13,7 @@ from app.modules.auth.refresh_token_repository import RefreshTokenRepository
 from app.modules.auth.tokens import NICK_PATTERN
 from app.modules.users.models import UserModel
 from app.modules.users.repository import UserRepository
-from app.modules.users.roles import ROLES, Actor, Role
-
-logger = logging.getLogger(__name__)
+from app.modules.users.roles import Actor, Role
 
 USERNAME_PATTERN = re.compile(r"[a-z0-9_.-]{3,32}")
 """A login: 3 to 32 lower-case letters, digits, ``_``, ``.`` or ``-``."""
@@ -25,6 +22,11 @@ USERNAME_PATTERN = re.compile(r"[a-z0-9_.-]{3,32}")
 def normalize_username(username: str) -> str:
     """Return the login as stored: stripped and in lower case."""
     return username.strip().lower()
+
+
+def sort_people[P: UserModel](people: Iterable[P]) -> list[P]:
+    """Sort people by name, or by nick when they have no name, ignoring letter case."""
+    return sorted(people, key=lambda person: (person.name or person.mc_nick).lower())
 
 
 def _check_password(password: str) -> None:
@@ -93,21 +95,28 @@ class UserService:
         user = await self._users.get_active(user_id)
         return None if user is None else Actor(id=user.id, role=user.role)
 
-    async def set_role(self, username: str, role: str) -> UserModel:
-        """Give a user a role.
+    async def get(self, user_id: int) -> UserModel | None:
+        """Return the user with this id, or None."""
+        return await self._users.get(user_id)
 
-        The change is logged by the user's id, never by their names.
+    async def get_by_username(self, username: str) -> UserModel | None:
+        """Return the user with this login (any letter case), or None."""
+        return await self._users.get_by_username(normalize_username(username))
 
-        Raises:
-            ValueError: No such user, or the role is unknown.
-        """
-        if role not in ROLES:
-            raise ValueError(f"unknown role '{role}' (one of {', '.join(ROLES)})")
-        user = await self._users.get_by_username(normalize_username(username))
-        if user is None:
-            raise ValueError(f"no user '{username}'")
-        old: Role = user.role
-        user.role = cast(Role, role)
-        await self._session.commit()
-        logger.info("Role of user %s changed from %s to %s", user.id, old, role)
-        return user
+    async def get_many(self, user_ids: Iterable[int]) -> list[UserModel]:
+        """Return the users with these ids that exist, in no particular order."""
+        return await self._users.get_many(user_ids)
+
+    async def people(self, role: str | None = None) -> list[UserModel]:
+        """Return all users, or those with this role, sorted by name or nick, ignoring letter case."""
+        return sort_people(await self._users.list_all(role))
+
+    @staticmethod
+    def set_role(user: UserModel, role: Role) -> None:
+        """Change the user's role. Does not commit: the caller checks the rules and commits."""
+        user.role = role
+
+    @staticmethod
+    def set_name(user: UserModel, name: str | None) -> None:
+        """Change the user's real name (None clears it). Does not commit."""
+        user.name = name

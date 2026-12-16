@@ -172,6 +172,94 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/groups": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Groups
+         * @description List the groups: a teacher gets his own, an admin gets all of them.
+         */
+        get: operations["list_groups_api_groups_get"];
+        put?: never;
+        /**
+         * Create Group
+         * @description Create a group with its teacher and students (admin only).
+         */
+        post: operations["create_group_api_groups_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/groups/{group_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete Group
+         * @description Delete a group; its students stay (admin only).
+         */
+        delete: operations["delete_group_api_groups__group_id__delete"];
+        options?: never;
+        head?: never;
+        /**
+         * Update Group
+         * @description Change a group's name, teacher or students; `member_ids` replaces the list (admin only).
+         */
+        patch: operations["update_group_api_groups__group_id__patch"];
+        trace?: never;
+    };
+    "/api/people": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List People
+         * @description List the people, sorted by name or nick; `role` keeps only one role (admin only).
+         */
+        get: operations["list_people_api_people_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/people/{person_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Update Person
+         * @description Set or clear a person's name and/or make or unmake a teacher (admin only).
+         */
+        patch: operations["update_person_api_people__person_id__patch"];
+        trace?: never;
+    };
     "/api/plot/reset": {
         parameters: {
             query?: never;
@@ -423,6 +511,26 @@ export interface components {
             error?: string | null;
             /** Ok */
             ok: boolean;
+        };
+        /**
+         * ConflictPerson
+         * @description A person named in a schedule conflict: only what the caller may already know.
+         *
+         *     Attributes:
+         *         id: The person's id.
+         *         name: Real name, if an admin set it.
+         *         mc_nick: Minecraft nick.
+         *         username: Login.
+         */
+        ConflictPerson: {
+            /** Id */
+            id: number;
+            /** Mc Nick */
+            mc_nick: string;
+            /** Name */
+            name: string | null;
+            /** Username */
+            username: string;
         };
         /**
          * DropItem
@@ -808,12 +916,21 @@ export interface components {
          *     Attributes:
          *         code: Why, when the error has a code.
          *         errors: The wrong fields of a 422 answer.
+         *         conflicts: Who is busy and when, for ``schedule_conflict``.
+         *         groups: Names of the groups that hold a role, for ``role_in_use``.
+         *         lessons: How many planned lessons hold a role, for ``role_in_use``.
          */
         ErrorData: {
             /** Code */
-            code?: ("bad_request" | "unauthorized" | "unknown_action" | "unknown_block" | "unknown_entity" | "unknown_item" | "forbidden_item" | "unknown_particle" | "unknown_sound" | "unknown_effect" | "forbidden_effect" | "world_not_found" | "out_of_world" | "player_not_found" | "too_many_blocks" | "out_of_workspace" | "not_your_entity" | "entity_gone" | "no_path" | "cannot_walk" | "entity_frozen" | "too_far" | "target_blocked" | "target_in_air" | "plot_reset" | "queue_full" | "internal_error" | "username_taken" | "nick_taken" | "taken" | "too_many_requests" | "too_many_attempts" | "project_error" | "project_not_found" | "name_taken" | "too_many_projects" | "project_changed" | "wrong_format" | "no_plot" | "invalid_invite" | "forbidden" | "not_a_number" | "not_a_text" | "invalid_argument" | "signed_out" | "unavailable" | "entity_stuck") | null;
+            code?: ("bad_request" | "unauthorized" | "unknown_action" | "unknown_block" | "unknown_entity" | "unknown_item" | "forbidden_item" | "unknown_particle" | "unknown_sound" | "unknown_effect" | "forbidden_effect" | "world_not_found" | "out_of_world" | "player_not_found" | "too_many_blocks" | "out_of_workspace" | "not_your_entity" | "entity_gone" | "no_path" | "cannot_walk" | "entity_frozen" | "too_far" | "target_blocked" | "target_in_air" | "plot_reset" | "queue_full" | "internal_error" | "username_taken" | "nick_taken" | "taken" | "too_many_requests" | "too_many_attempts" | "project_error" | "project_not_found" | "name_taken" | "too_many_projects" | "project_changed" | "wrong_format" | "no_plot" | "invalid_invite" | "forbidden" | "person_not_found" | "admin_role" | "role_in_use" | "wrong_role" | "group_not_found" | "group_name_taken" | "not_a_number" | "not_a_text" | "invalid_argument" | "signed_out" | "unavailable" | "entity_stuck") | null;
+            /** Conflicts */
+            conflicts?: components["schemas"]["ScheduleConflictItem"][] | null;
             /** Errors */
             errors?: components["schemas"]["ValidationIssue"][] | null;
+            /** Groups */
+            groups?: string[] | null;
+            /** Lessons */
+            lessons?: number | null;
         };
         /**
          * ErrorResult
@@ -1003,6 +1120,59 @@ export interface components {
             item: string;
         };
         /**
+         * Group
+         * @description A group as the panel shows it.
+         *
+         *     Attributes:
+         *         id: The group's id.
+         *         name: Its name.
+         *         teacher: Its teacher.
+         *         members: Its students, sorted by name or nick.
+         */
+        Group: {
+            /** Id */
+            id: number;
+            /** Members */
+            members: components["schemas"]["PersonRef"][];
+            /** Name */
+            name: string;
+            teacher: components["schemas"]["PersonRef"];
+        };
+        /**
+         * GroupCreate
+         * @description A new group.
+         *
+         *     Attributes:
+         *         name: Unique name, 1-64 characters, trimmed.
+         *         teacher_id: A teacher or an admin.
+         *         member_ids: Students of the group.
+         */
+        GroupCreate: {
+            /** Member Ids */
+            member_ids: number[];
+            /** Name */
+            name: string;
+            /** Teacher Id */
+            teacher_id: number;
+        };
+        /**
+         * GroupUpdate
+         * @description What changes in a group; what is absent stays.
+         *
+         *     Attributes:
+         *         name: New name.
+         *         teacher_id: New teacher.
+         *         member_ids: The whole new list of students.
+         */
+        GroupUpdate: {
+            /** Member Ids */
+            member_ids?: number[] | null;
+            /** Name */
+            name?: string | null;
+            /** Teacher Id */
+            teacher_id?: number | null;
+        };
+        /**
          * McConstructorProjectData
          * @description McConstructor blocks of a project. The Python of the blocks is not stored:
          *     the page generates it again, so it follows the current generators and language.
@@ -1055,6 +1225,67 @@ export interface components {
         MessageArgs: {
             /** Text */
             text: string;
+        };
+        /**
+         * Person
+         * @description A person as the admin sees them in the people list.
+         *
+         *     Attributes:
+         *         role: ``student``, ``teacher`` or ``admin``.
+         *         is_active: A disabled user cannot sign in.
+         */
+        Person: {
+            /** Id */
+            id: number;
+            /** Is Active */
+            is_active: boolean;
+            /** Mc Nick */
+            mc_nick: string;
+            /** Name */
+            name: string | null;
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "student" | "teacher" | "admin";
+            /** Username */
+            username: string;
+        };
+        /**
+         * PersonRef
+         * @description A person as groups and lessons name them: no role, no secrets.
+         *
+         *     Attributes:
+         *         id: The user's id.
+         *         name: Real name, set by an admin; the UI shows the nick while it is null.
+         *         mc_nick: Minecraft nick.
+         *         username: Login.
+         */
+        PersonRef: {
+            /** Id */
+            id: number;
+            /** Mc Nick */
+            mc_nick: string;
+            /** Name */
+            name: string | null;
+            /** Username */
+            username: string;
+        };
+        /**
+         * PersonUpdate
+         * @description What changes in a person; what is absent stays.
+         *
+         *     The site makes and unmakes only teachers: ``admin`` is no value of ``role``.
+         *
+         *     Attributes:
+         *         name: The real name, 1-64 characters, trimmed; null clears it.
+         *         role: ``student`` or ``teacher``.
+         */
+        PersonUpdate: {
+            /** Name */
+            name?: string | null;
+            /** Role */
+            role?: ("student" | "teacher") | null;
         };
         /**
          * Place
@@ -1438,6 +1669,36 @@ export interface components {
         RegistrationInfo: {
             /** Invite Required */
             invite_required: boolean;
+        };
+        /**
+         * ScheduleConflictItem
+         * @description One busy person and the time of the existing lesson that makes them busy.
+         *
+         *     Never says whose lesson or which group it is.
+         *
+         *     Attributes:
+         *         who: Whether the busy person is the lesson's teacher or one of its students.
+         *         person: The busy person.
+         *         starts_at: Start of the existing lesson.
+         *         ends_at: End of the existing lesson.
+         */
+        ScheduleConflictItem: {
+            /**
+             * Ends At
+             * Format: date-time
+             */
+            ends_at: string;
+            person: components["schemas"]["ConflictPerson"];
+            /**
+             * Starts At
+             * Format: date-time
+             */
+            starts_at: string;
+            /**
+             * Who
+             * @enum {string}
+             */
+            who: "teacher" | "student";
         };
         /**
          * SetTime
@@ -1980,6 +2241,301 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["CommandResult"];
                 };
+            };
+            /** @description The request cannot be carried out; `data.code` says why */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResult"];
+                };
+            };
+            /** @description The server or the Minecraft server failed */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResult"];
+                };
+            };
+        };
+    };
+    list_groups_api_groups_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Group"][];
+                };
+            };
+            /** @description The request cannot be carried out; `data.code` says why */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResult"];
+                };
+            };
+            /** @description The server or the Minecraft server failed */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResult"];
+                };
+            };
+        };
+    };
+    create_group_api_groups_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GroupCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Group"];
+                };
+            };
+            /** @description `data.code` = `group_not_found`, or `person_not_found` for a teacher or student that does not exist */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `data.code` = `group_name_taken`: the name is taken; `wrong_role`: the teacher is a student or a member is not a student */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The request cannot be carried out; `data.code` says why */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResult"];
+                };
+            };
+            /** @description The server or the Minecraft server failed */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResult"];
+                };
+            };
+        };
+    };
+    delete_group_api_groups__group_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                group_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `data.code` = `group_not_found`, or `person_not_found` for a teacher or student that does not exist */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The request cannot be carried out; `data.code` says why */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResult"];
+                };
+            };
+            /** @description The server or the Minecraft server failed */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResult"];
+                };
+            };
+        };
+    };
+    update_group_api_groups__group_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                group_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GroupUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Group"];
+                };
+            };
+            /** @description `data.code` = `group_not_found`, or `person_not_found` for a teacher or student that does not exist */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `data.code` = `group_name_taken`: the name is taken; `wrong_role`: the teacher is a student or a member is not a student */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The request cannot be carried out; `data.code` says why */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResult"];
+                };
+            };
+            /** @description The server or the Minecraft server failed */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResult"];
+                };
+            };
+        };
+    };
+    list_people_api_people_get: {
+        parameters: {
+            query?: {
+                role?: ("student" | "teacher" | "admin") | null;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Person"][];
+                };
+            };
+            /** @description The request cannot be carried out; `data.code` says why */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResult"];
+                };
+            };
+            /** @description The server or the Minecraft server failed */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResult"];
+                };
+            };
+        };
+    };
+    update_person_api_people__person_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                person_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PersonUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Person"];
+                };
+            };
+            /** @description `data.code` = `person_not_found` */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `data.code` = `admin_role`: an admin's role changes only from the command line; `role_in_use`: `data.groups` and `data.lessons` say what holds the role */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description The request cannot be carried out; `data.code` says why */
             "4XX": {

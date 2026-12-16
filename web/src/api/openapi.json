@@ -229,6 +229,42 @@
         "title": "CommandResult",
         "type": "object"
       },
+      "ConflictPerson": {
+        "description": "A person named in a schedule conflict: only what the caller may already know.\n\nAttributes:\n    id: The person's id.\n    name: Real name, if an admin set it.\n    mc_nick: Minecraft nick.\n    username: Login.",
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "mc_nick": {
+            "title": "Mc Nick",
+            "type": "string"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "username": {
+            "title": "Username",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "mc_nick",
+          "username"
+        ],
+        "title": "ConflictPerson",
+        "type": "object"
+      },
       "DropItem": {
         "description": "Drop items in the centre of a block.",
         "properties": {
@@ -808,7 +844,7 @@
         "type": "object"
       },
       "ErrorData": {
-        "description": "Details of an error, for the program rather than the person.\n\nAttributes:\n    code: Why, when the error has a code.\n    errors: The wrong fields of a 422 answer.",
+        "description": "Details of an error, for the program rather than the person.\n\nAttributes:\n    code: Why, when the error has a code.\n    errors: The wrong fields of a 422 answer.\n    conflicts: Who is busy and when, for ``schedule_conflict``.\n    groups: Names of the groups that hold a role, for ``role_in_use``.\n    lessons: How many planned lessons hold a role, for ``role_in_use``.",
         "properties": {
           "code": {
             "anyOf": [
@@ -855,6 +891,12 @@
                   "no_plot",
                   "invalid_invite",
                   "forbidden",
+                  "person_not_found",
+                  "admin_role",
+                  "role_in_use",
+                  "wrong_role",
+                  "group_not_found",
+                  "group_name_taken",
                   "not_a_number",
                   "not_a_text",
                   "invalid_argument",
@@ -870,6 +912,20 @@
             ],
             "title": "Code"
           },
+          "conflicts": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ScheduleConflictItem"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Conflicts"
+          },
           "errors": {
             "anyOf": [
               {
@@ -883,6 +939,31 @@
               }
             ],
             "title": "Errors"
+          },
+          "groups": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Groups"
+          },
+          "lessons": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lessons"
           }
         },
         "title": "ErrorData",
@@ -1190,6 +1271,119 @@
         "title": "GiveArgs",
         "type": "object"
       },
+      "Group": {
+        "description": "A group as the panel shows it.\n\nAttributes:\n    id: The group's id.\n    name: Its name.\n    teacher: Its teacher.\n    members: Its students, sorted by name or nick.",
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "members": {
+            "items": {
+              "$ref": "#/components/schemas/PersonRef"
+            },
+            "title": "Members",
+            "type": "array"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "teacher": {
+            "$ref": "#/components/schemas/PersonRef"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "teacher",
+          "members"
+        ],
+        "title": "Group",
+        "type": "object"
+      },
+      "GroupCreate": {
+        "additionalProperties": false,
+        "description": "A new group.\n\nAttributes:\n    name: Unique name, 1-64 characters, trimmed.\n    teacher_id: A teacher or an admin.\n    member_ids: Students of the group.",
+        "properties": {
+          "member_ids": {
+            "items": {
+              "minimum": 1.0,
+              "type": "integer"
+            },
+            "maxItems": 200,
+            "title": "Member Ids",
+            "type": "array"
+          },
+          "name": {
+            "maxLength": 64,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "teacher_id": {
+            "minimum": 1.0,
+            "title": "Teacher Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "name",
+          "teacher_id",
+          "member_ids"
+        ],
+        "title": "GroupCreate",
+        "type": "object"
+      },
+      "GroupUpdate": {
+        "additionalProperties": false,
+        "description": "What changes in a group; what is absent stays.\n\nAttributes:\n    name: New name.\n    teacher_id: New teacher.\n    member_ids: The whole new list of students.",
+        "properties": {
+          "member_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "minimum": 1.0,
+                  "type": "integer"
+                },
+                "maxItems": 200,
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Member Ids"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "teacher_id": {
+            "anyOf": [
+              {
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Teacher Id"
+          }
+        },
+        "title": "GroupUpdate",
+        "type": "object"
+      },
       "McConstructorProjectData": {
         "additionalProperties": false,
         "description": "McConstructor blocks of a project. The Python of the blocks is not stored:\nthe page generates it again, so it follows the current generators and language.\n\nAttributes:\n    format: Always ``mcconstructor``.\n    version: Version of the format, set by the page.\n    workspace: ``Blockly.serialization.workspaces.save()`` of the workspace: block\n        types, field values and variable names, the same in every interface language.",
@@ -1258,6 +1452,129 @@
           "text"
         ],
         "title": "MessageArgs",
+        "type": "object"
+      },
+      "Person": {
+        "description": "A person as the admin sees them in the people list.\n\nAttributes:\n    role: ``student``, ``teacher`` or ``admin``.\n    is_active: A disabled user cannot sign in.",
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "is_active": {
+            "title": "Is Active",
+            "type": "boolean"
+          },
+          "mc_nick": {
+            "title": "Mc Nick",
+            "type": "string"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "role": {
+            "enum": [
+              "student",
+              "teacher",
+              "admin"
+            ],
+            "title": "Role",
+            "type": "string"
+          },
+          "username": {
+            "title": "Username",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "mc_nick",
+          "username",
+          "role",
+          "is_active"
+        ],
+        "title": "Person",
+        "type": "object"
+      },
+      "PersonRef": {
+        "description": "A person as groups and lessons name them: no role, no secrets.\n\nAttributes:\n    id: The user's id.\n    name: Real name, set by an admin; the UI shows the nick while it is null.\n    mc_nick: Minecraft nick.\n    username: Login.",
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "mc_nick": {
+            "title": "Mc Nick",
+            "type": "string"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "username": {
+            "title": "Username",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "mc_nick",
+          "username"
+        ],
+        "title": "PersonRef",
+        "type": "object"
+      },
+      "PersonUpdate": {
+        "additionalProperties": false,
+        "description": "What changes in a person; what is absent stays.\n\nThe site makes and unmakes only teachers: ``admin`` is no value of ``role``.\n\nAttributes:\n    name: The real name, 1-64 characters, trimmed; null clears it.\n    role: ``student`` or ``teacher``.",
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "role": {
+            "anyOf": [
+              {
+                "enum": [
+                  "student",
+                  "teacher"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Role"
+          }
+        },
+        "title": "PersonUpdate",
         "type": "object"
       },
       "Place": {
@@ -1893,6 +2210,40 @@
           "invite_required"
         ],
         "title": "RegistrationInfo",
+        "type": "object"
+      },
+      "ScheduleConflictItem": {
+        "description": "One busy person and the time of the existing lesson that makes them busy.\n\nNever says whose lesson or which group it is.\n\nAttributes:\n    who: Whether the busy person is the lesson's teacher or one of its students.\n    person: The busy person.\n    starts_at: Start of the existing lesson.\n    ends_at: End of the existing lesson.",
+        "properties": {
+          "ends_at": {
+            "format": "date-time",
+            "title": "Ends At",
+            "type": "string"
+          },
+          "person": {
+            "$ref": "#/components/schemas/ConflictPerson"
+          },
+          "starts_at": {
+            "format": "date-time",
+            "title": "Starts At",
+            "type": "string"
+          },
+          "who": {
+            "enum": [
+              "teacher",
+              "student"
+            ],
+            "title": "Who",
+            "type": "string"
+          }
+        },
+        "required": [
+          "who",
+          "person",
+          "starts_at",
+          "ends_at"
+        ],
+        "title": "ScheduleConflictItem",
         "type": "object"
       },
       "SetTime": {
@@ -3227,6 +3578,395 @@
         "summary": "Execute",
         "tags": [
           "commands"
+        ]
+      }
+    },
+    "/api/groups": {
+      "get": {
+        "description": "List the groups: a teacher gets his own, an admin gets all of them.",
+        "operationId": "list_groups_api_groups_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Group"
+                  },
+                  "title": "Response List Groups Api Groups Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "The request cannot be carried out; `data.code` says why"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "The server or the Minecraft server failed"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "List Groups",
+        "tags": [
+          "groups"
+        ]
+      },
+      "post": {
+        "description": "Create a group with its teacher and students (admin only).",
+        "operationId": "create_group_api_groups_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GroupCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Group"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "`data.code` = `group_not_found`, or `person_not_found` for a teacher or student that does not exist"
+          },
+          "409": {
+            "description": "`data.code` = `group_name_taken`: the name is taken; `wrong_role`: the teacher is a student or a member is not a student"
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "The request cannot be carried out; `data.code` says why"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "The server or the Minecraft server failed"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Create Group",
+        "tags": [
+          "groups"
+        ]
+      }
+    },
+    "/api/groups/{group_id}": {
+      "delete": {
+        "description": "Delete a group; its students stay (admin only).",
+        "operationId": "delete_group_api_groups__group_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "group_id",
+            "required": true,
+            "schema": {
+              "minimum": 1,
+              "title": "Group Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "`data.code` = `group_not_found`, or `person_not_found` for a teacher or student that does not exist"
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "The request cannot be carried out; `data.code` says why"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "The server or the Minecraft server failed"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Delete Group",
+        "tags": [
+          "groups"
+        ]
+      },
+      "patch": {
+        "description": "Change a group's name, teacher or students; `member_ids` replaces the list (admin only).",
+        "operationId": "update_group_api_groups__group_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "group_id",
+            "required": true,
+            "schema": {
+              "minimum": 1,
+              "title": "Group Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GroupUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Group"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "`data.code` = `group_not_found`, or `person_not_found` for a teacher or student that does not exist"
+          },
+          "409": {
+            "description": "`data.code` = `group_name_taken`: the name is taken; `wrong_role`: the teacher is a student or a member is not a student"
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "The request cannot be carried out; `data.code` says why"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "The server or the Minecraft server failed"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Update Group",
+        "tags": [
+          "groups"
+        ]
+      }
+    },
+    "/api/people": {
+      "get": {
+        "description": "List the people, sorted by name or nick; `role` keeps only one role (admin only).",
+        "operationId": "list_people_api_people_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "role",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "student",
+                    "teacher",
+                    "admin"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Role"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Person"
+                  },
+                  "title": "Response List People Api People Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "The request cannot be carried out; `data.code` says why"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "The server or the Minecraft server failed"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "List People",
+        "tags": [
+          "people"
+        ]
+      }
+    },
+    "/api/people/{person_id}": {
+      "patch": {
+        "description": "Set or clear a person's name and/or make or unmake a teacher (admin only).",
+        "operationId": "update_person_api_people__person_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "person_id",
+            "required": true,
+            "schema": {
+              "minimum": 1,
+              "title": "Person Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PersonUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Person"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "`data.code` = `person_not_found`"
+          },
+          "409": {
+            "description": "`data.code` = `admin_role`: an admin's role changes only from the command line; `role_in_use`: `data.groups` and `data.lessons` say what holds the role"
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "The request cannot be carried out; `data.code` says why"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "The server or the Minecraft server failed"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Update Person",
+        "tags": [
+          "people"
         ]
       }
     },

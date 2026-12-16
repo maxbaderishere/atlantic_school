@@ -8,6 +8,9 @@ its ``models`` here.
 from app.modules.auth.models import InviteModel, RefreshTokenModel
 from app.modules.plots.models import PlotModel
 from app.modules.projects.models import ProjectModel
+from app.modules.schedule.models import GroupMemberModel, GroupModel
 from app.modules.users.models import UserModel
 
-__all__ = ["InviteModel", "PlotModel", "ProjectModel", "RefreshTokenModel", "UserModel"]
+__all__ = [
+    "GroupMemberModel", "GroupModel", "InviteModel", "PlotModel", "ProjectModel", "RefreshTokenModel", "UserModel",
+]

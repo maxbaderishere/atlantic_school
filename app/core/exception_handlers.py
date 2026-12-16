@@ -7,11 +7,16 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 
 from app.core.exceptions import (
+    AdminRoleError,
     AppError,
     AuthenticationError,
     ForbiddenError,
+    GroupNameTakenError,
+    GroupNotFoundError,
     InvalidInviteError,
     NoPlotError,
+    PanelError,
+    PersonNotFoundError,
     PluginActionError,
     PluginAuthError,
     PluginConnectionError,
@@ -21,8 +26,10 @@ from app.core.exceptions import (
     ProjectLimitError,
     ProjectNameTakenError,
     ProjectNotFoundError,
+    RoleInUseError,
     TooManyRequestsError,
     UserExistsError,
+    WrongRoleError,
 )
 from app.core.schemas import CommandResult
 
@@ -170,6 +177,26 @@ async def _project(_: Request, exc: Exception) -> JSONResponse:
     return _error(status_code, exc.detail, {"code": exc.code})
 
 
+_PANEL_ERROR_STATUS: dict[type[PanelError], int] = {
+    PersonNotFoundError: status.HTTP_404_NOT_FOUND,
+    GroupNotFoundError: status.HTTP_404_NOT_FOUND,
+    AdminRoleError: status.HTTP_409_CONFLICT,
+    WrongRoleError: status.HTTP_409_CONFLICT,
+    RoleInUseError: status.HTTP_409_CONFLICT,
+    GroupNameTakenError: status.HTTP_409_CONFLICT,
+}
+
+
+async def _panel(_: Request, exc: Exception) -> JSONResponse:
+    """Answer 404/409 with ``data.code`` (and what holds a role) for the teacher's panel."""
+    assert isinstance(exc, PanelError)
+    status_code = _PANEL_ERROR_STATUS.get(type(exc), status.HTTP_400_BAD_REQUEST)
+    data: dict = {"code": exc.code}
+    if isinstance(exc, RoleInUseError):
+        data |= {"groups": exc.groups, "lessons": exc.lessons}
+    return _error(status_code, exc.detail, data)
+
+
 async def _too_many_requests(_: Request, exc: Exception) -> JSONResponse:
     """Answer 429 when the user's command queue is full or sign-ins are throttled."""
     assert isinstance(exc, TooManyRequestsError)
@@ -211,5 +238,6 @@ def register_exception_handlers(app: FastAPI) -> None:
     app.add_exception_handler(UserExistsError, _user_exists)
     app.add_exception_handler(TooManyRequestsError, _too_many_requests)
     app.add_exception_handler(ProjectError, _project)
+    app.add_exception_handler(PanelError, _panel)
     app.add_exception_handler(AppError, _app_error)
     app.add_exception_handler(RequestValidationError, _validation)
