@@ -384,7 +384,7 @@
 - **Проверка:** `cd web && npm test -- tests/core/constructor/run-functions.test.ts -t "a function that calls itself counts down while another script takes turns"`
 - **Коммит:** `Test a recursive McConstructor function beside another script`
 
-### B6. Сценарий: имена как у функций `mc` и Python не ломают программу
+### ✅ B6. Сценарий: имена как у функций `mc` и Python не ломают программу
 - **Исполнитель:** haiku
 - **Зависит от:** B5
 - **Файлы:** `web/tests/core/constructor/run-functions.test.ts`
