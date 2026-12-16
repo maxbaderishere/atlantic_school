@@ -25,7 +25,7 @@ import {
 } from "./run-harness.ts";
 
 describe.skipIf(SKIP)("functions", { timeout: 30_000 }, () => {
-  test.fails("a function with a parameter builds a tower of that height", () => {
+  test("a function with a parameter builds a tower of that height", () => {
     const tower = defineFunction(
       "башня",
       ["высота"],
@@ -53,7 +53,7 @@ describe.skipIf(SKIP)("functions", { timeout: 30_000 }, () => {
     );
   });
 
-  test.fails("a function with a value gives it back", () => {
+  test("a function with a value gives it back", () => {
     const double = defineValueFunction(
       "удвоить",
       ["n"],
@@ -74,7 +74,7 @@ describe.skipIf(SKIP)("functions", { timeout: 30_000 }, () => {
     assert.deepEqual(said(result), ["8", "4"]);
   });
 
-  test.fails("a function changes a variable of the whole program", () => {
+  test("a function changes a variable of the whole program", () => {
     const addOne = defineFunction(
       "добавить",
       [],
@@ -96,7 +96,7 @@ describe.skipIf(SKIP)("functions", { timeout: 30_000 }, () => {
     assert.deepEqual(said(result), ["2"]);
   });
 
-  test.fails("an mc error inside a function points at the block inside it", () => {
+  test("an mc error inside a function points at the block inside it", () => {
     const build = defineFunction(
       "поставить камень",
       ["где"],
@@ -112,7 +112,7 @@ describe.skipIf(SKIP)("functions", { timeout: 30_000 }, () => {
     assert.match(result.message, /^Здесь \(координата x\) нужно число/);
   });
 
-  test.fails("a function that calls itself counts down while another script takes turns", () => {
+  test("a function that calls itself counts down while another script takes turns", () => {
     const countdown = defineFunction(
       "отсчёт",
       ["n"],
@@ -145,7 +145,7 @@ describe.skipIf(SKIP)("functions", { timeout: 30_000 }, () => {
     assert.deepEqual(said(result), ["3", "b", "2", "b", "1", "b"]);
   });
 
-  test.fails("functions and parameters named like mc and Python names do not break the program", () => {
+  test("functions and parameters named like mc and Python names do not break the program", () => {
     const placeFn = defineFunction("place", ["len"], [say(variable("len"))]);
     const pauseFn = defineFunction("pause", [], [say(shadowText("пауза"))]);
     const result = runWorkspace(

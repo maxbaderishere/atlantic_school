@@ -13,8 +13,13 @@ export interface Category {
   /** A CSS colour, a hue, or a "%{BKY_...}" reference. */
   colour: string;
   name: Record<Locale, string>;
-  /** Blockly's dynamic category: "VARIABLE", later "PROCEDURE". */
+  /** Blockly's dynamic category: "VARIABLE" or "PROCEDURE". */
   custom?: string;
+  /**
+   * Blocks Blockly's dynamic flyout (`custom`) would show and McConstructor does not offer:
+   * registry.ts removes their definitions.
+   */
+  hide?: readonly string[];
 }
 
 export const CATEGORIES: readonly Category[] = Object.freeze([
@@ -33,5 +38,13 @@ export const CATEGORIES: readonly Category[] = Object.freeze([
     colour: "%{BKY_VARIABLES_HUE}",
     custom: "VARIABLE",
     name: { ru: "Переменные", "pt-br": "Variáveis" },
+  },
+  {
+    id: "functions",
+    order: 70,
+    colour: "#ff6680",
+    custom: "PROCEDURE",
+    hide: ["procedures_ifreturn"],
+    name: { ru: "Функции", "pt-br": "Funções" },
   },
 ]);

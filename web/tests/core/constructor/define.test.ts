@@ -43,6 +43,11 @@ describe("defineBlock", () => {
       'defineBlock("mc_test"): a block of ours needs a definition',
     ],
     ["no generator", { generator: undefined }, 'defineBlock("mc_test"): a block of ours needs a generator'],
+    [
+      "afterInit on a block of ours",
+      { afterInit: () => undefined },
+      'defineBlock("mc_test"): afterInit is only for a built-in block; a block of ours has its own definition',
+    ],
   ];
   for (const [title, patch, message] of cases) {
     test(`throws: ${title}`, () => {

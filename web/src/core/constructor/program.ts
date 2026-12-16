@@ -7,8 +7,14 @@
 //     from atlantic_school import *
 //     from atlantic_school._scripts import pause, run_scripts, walk_to
 //
+//     def башня(высота):             # a function block: a generator, lying wherever in the workspace
+//         yield
+//         place(0, высота, 0, "stone")
+//         yield
+//
 //     def script():
 //         global счёт
+//         yield from башня(3)        # a call of the function
 //         place(0, 0, 0, "stone")
 //         yield                      # after each block that calls `mc` (registry.js)
 //         while True:
@@ -94,11 +100,14 @@ export interface Program {
  * same the student reads in the Python panel.
  * @param generator The configured `pythonGenerator`.
  * @param entryTypes Types of the blocks a program starts at.
+ * @param topLevelTypes Types of the blocks that define what the scripts use (functions): their code
+ * goes before the scripts. Nothing is generated for them when there is no script.
  */
 export function generateProgram(
   workspace: BlocklyModule.Workspace,
   generator: PythonGenerator,
   entryTypes: ReadonlySet<string>,
+  topLevelTypes: ReadonlySet<string>,
 ): Program {
   const internals = generator as unknown as GeneratorInternals;
   const prefix = generator.STATEMENT_PREFIX;
@@ -126,6 +135,15 @@ export function generateProgram(
       return traceLines(generator.finish(""));
     }
     internals.definitions_.import_mc_scripts = RUNTIME_IMPORT;
+    for (const block of workspace.getTopBlocks(true)) {
+      if (topLevelTypes.has(block.type) && block.isEnabled()) {
+        // Blockly's own generator of a function puts it into definitions_ and returns null
+        const definition = generator.blockToCode(block);
+        if (typeof definition === "string" && definition.trim()) {
+          internals.definitions_[`%${block.id}`] = definition;
+        }
+      }
+    }
     const code = `${scripts.join("\n")}\nrun_scripts([${names.join(", ")}])\n`;
     return traceLines(generator.finish(code));
   } finally {
