@@ -580,7 +580,7 @@
 
 Из `docs/audits/constructor_functions-B.md`: находки 1 и 2. Находки 3–5 — исправления не нужны, 6 — в `docs/bugs-found.md`.
 
-### BF1. Тесты: новая функция без комментария, языки и проекты с функциями
+### ✅ BF1. Тесты: новая функция без комментария, языки и проекты с функциями
 - **Исполнитель:** sonnet
 - **Зависит от:** B10
 - **Файлы:** `web/tests/core/constructor/functions.test.ts`, `web/tests/core/constructor/run-functions.test.ts`, `web/tests/features/blocks/blocks-editor.test.ts`
@@ -595,7 +595,7 @@
 - **Проверка:** `cd web && npm run typecheck && npm run lint && npm run format:check && npm test`
 - **Коммит:** `Test functions without a comment, across languages and reopened projects`
 
-### BF2. Новая функция без комментария, подсказки говорят «функция»
+### ✅ BF2. Новая функция без комментария, подсказки говорят «функция»
 - **Исполнитель:** sonnet
 - **Зависит от:** BF1
 - **Файлы:** `web/src/core/constructor/blocks/functions/builtins.ts`, `web/tests/core/constructor/functions.test.ts`, `web/tests/features/blocks/blocks-editor.test.ts`
