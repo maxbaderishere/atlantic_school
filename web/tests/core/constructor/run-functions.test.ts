@@ -113,27 +113,33 @@ describe.skipIf(SKIP)("functions", { timeout: 30_000 }, () => {
   });
 
   test.fails("a function that calls itself counts down while another script takes turns", () => {
-    const countdown = defineFunction("отсчёт", ["n"], [
-      {
-        type: "controls_if",
-        inputs: {
-          IF0: plug({ type: "mc_logic_gt", inputs: { A: variable("n"), B: shadowNumber(0) } }),
-          DO0: plug({
-            ...say(variable("n")),
-            next: {
-              block: callFunction("отсчёт", {
-                n: plug({ type: "mc_math_subtract", inputs: { A: variable("n"), B: shadowNumber(1) } }),
-              }),
-            },
-          }),
+    const countdown = defineFunction(
+      "отсчёт",
+      ["n"],
+      [
+        {
+          type: "controls_if",
+          inputs: {
+            IF0: plug({ type: "mc_logic_gt", inputs: { A: variable("n"), B: shadowNumber(0) } }),
+            DO0: plug({
+              ...say(variable("n")),
+              next: {
+                block: callFunction("отсчёт", {
+                  n: plug({ type: "mc_math_subtract", inputs: { A: variable("n"), B: shadowNumber(1) } }),
+                }),
+              },
+            }),
+          },
         },
-      },
-    ]);
-    const result = runWorkspace(workspaceOf(
-      countdown,
-      whenRun([callFunction("отсчёт", { n: shadowNumber(3) })]),
-      whenRun([repeat(3, say(shadowText("b")))]),
-    ));
+      ],
+    );
+    const result = runWorkspace(
+      workspaceOf(
+        countdown,
+        whenRun([callFunction("отсчёт", { n: shadowNumber(3) })]),
+        whenRun([repeat(3, say(shadowText("b")))]),
+      ),
+    );
 
     assert.equal(result.error, null);
     assert.deepEqual(said(result), ["3", "b", "2", "b", "1", "b"]);
