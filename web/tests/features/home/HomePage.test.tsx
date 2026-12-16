@@ -67,13 +67,17 @@ describe("HomePage", () => {
 
   it("three steps tell how it works, the same for blocks and Python", () => {
     renderRoutes([{ path: "/", element: <HomePage /> }]);
-    expect(screen.getByRole("heading", { name: "Как это работает" })).toBeInTheDocument();
     const steps = screen.getAllByRole("heading", { level: 3 }).map((step) => step.textContent);
     expect(steps).toEqual(["1. Напиши свой код", "2. Нажми «Старт»", "3. Посмотри, что получилось"]);
-    expect(screen.queryByText("Облачное сохранение")).toBeNull();
+    expect(screen.queryByText("Как это работает")).toBeNull();
   });
 
   it.each(["ru", "pt-br"] as const)("no text of the site mentions Scratch (%s)", (locale) => {
     expect(Object.values(uiText(locale)).filter((text) => /scratch/i.test(text))).toEqual([]);
+  });
+
+  it("both cards end with just Открыть: their titles already name the modes", () => {
+    renderRoutes([{ path: "/", element: <HomePage /> }]);
+    expect(screen.getAllByText("Открыть")).toHaveLength(2);
   });
 });

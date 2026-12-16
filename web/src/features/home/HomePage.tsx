@@ -1,5 +1,5 @@
 // Home page: studio launcher with personalized greeting, two rich mode cards (McConstructor & Python MC),
-// and the three steps of how it works, over a backdrop of code.
+// and the three steps from code to Minecraft, over a backdrop of code.
 import { Card } from "@astryxdesign/core/Card";
 import { ClickableCard } from "@astryxdesign/core/ClickableCard";
 import { CodeBlock } from "@astryxdesign/core/CodeBlock";
@@ -109,7 +109,7 @@ export function HomePage(): JSX.Element {
                         <FeatureRow text={text.blocksFeature2} color="success" />
                         <FeatureRow text={text.blocksFeature3} color="success" />
                       </VStack>
-                      <CardAction label={text.blocksAction} />
+                      <CardAction label={text.openMode} />
                     </VStack>
                   </VStack>
                 </ClickableCard>
@@ -144,7 +144,7 @@ export function HomePage(): JSX.Element {
                         <FeatureRow text={text.ideFeature2} color="info" />
                         <FeatureRow text={text.ideFeature3} color="info" />
                       </VStack>
-                      <CardAction label={text.ideAction} />
+                      <CardAction label={text.openMode} />
                     </VStack>
                   </VStack>
                 </ClickableCard>
@@ -152,26 +152,23 @@ export function HomePage(): JSX.Element {
 
               {/* The same three steps for blocks and Python */}
               <Card padding={6} maxWidth={1000} width="100%" elevation="low">
-                <VStack gap={5}>
-                  <Heading level={2}>{text.howTitle}</Heading>
-                  <Grid columns={{ minWidth: 240, max: 3 }} gap={6}>
-                    <HowStep
-                      icon={CodeBracketIcon}
-                      title={`1. ${text.howStep1Title}`}
-                      description={text.howStep1Desc}
-                    />
-                    <HowStep
-                      icon={PlayIcon}
-                      title={`2. ${text.howStep2Title}`}
-                      description={text.howStep2Desc}
-                    />
-                    <HowStep
-                      icon={CubeTransparentIcon}
-                      title={`3. ${text.howStep3Title}`}
-                      description={text.howStep3Desc}
-                    />
-                  </Grid>
-                </VStack>
+                <Grid columns={{ minWidth: 240, max: 3 }} gap={6}>
+                  <HowStep
+                    icon={CodeBracketIcon}
+                    title={`1. ${text.howStep1Title}`}
+                    description={text.howStep1Desc}
+                  />
+                  <HowStep
+                    icon={PlayIcon}
+                    title={`2. ${text.howStep2Title}`}
+                    description={text.howStep2Desc}
+                  />
+                  <HowStep
+                    icon={CubeTransparentIcon}
+                    title={`3. ${text.howStep3Title}`}
+                    description={text.howStep3Desc}
+                  />
+                </Grid>
               </Card>
             </VStack>
           </LayoutContent>
