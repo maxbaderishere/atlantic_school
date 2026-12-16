@@ -159,3 +159,44 @@ async def test_an_admin_dismissed_meanwhile_cannot_finish_a_lesson_he_began(
 
         with pytest.raises(ForbiddenError):
             await service(mine).create(actor, body)
+
+
+@pytest.mark.xfail(strict=True, reason="B3 fixes: every lesson write takes the lock")
+@pytest.mark.parametrize("what", ["cancel", "cancel following", "feedback", "delete"])
+async def test_cancel_feedback_and_delete_take_the_lock_before_reading_the_lesson(
+    world: World, school: School, journal: list[str], what: str,
+) -> None:
+    lesson = await school.lesson(world.anna, world.alpha["id"], when(PAST, 0, 10))
+    planned = await school.lesson(world.anna, world.alpha["id"], when(FUTURE, 0, 10))
+    await school.conduct(world.anna, lesson)
+    requests: dict[str, Callable[[], Awaitable[Any]]] = {
+        "cancel": lambda: school.post(world.anna, f"/api/lessons/{planned['id']}/cancel", {"scope": "one"}),
+        "cancel following": lambda: school.post(world.anna, f"/api/lessons/{planned['id']}/cancel", {"scope": "following"}),
+        "feedback": lambda: school.client.put(
+            f"/api/lessons/{lesson['id']}/feedback", json={"feedback": "x", "participants": []},
+            headers=school.headers(world.anna),
+        ),
+        "delete": lambda: school.client.delete(f"/api/lessons/{planned['id']}", headers=school.headers(world.admin)),
+    }
+    journal.clear()
+
+    response = await requests[what]()
+
+    assert response.status_code in {200, 204}, response.text
+    assert_locked_before_the_schedule_is_read(journal)
+
+
+@pytest.mark.xfail(strict=True, reason="B3 fixes: every lesson write takes the lock")
+async def test_a_teacher_dismissed_meanwhile_cannot_cancel(
+    world: World, school: School, sessions: async_sessionmaker[AsyncSession],
+) -> None:
+    planned = await school.lesson(world.anna, world.alpha["id"], when(FUTURE, 0, 10))
+    service = importlib.import_module("app.modules.schedule.lesson_service").LessonService
+    schemas = importlib.import_module("app.modules.schedule.lesson_schemas")
+    async with sessions() as mine:
+        actor = await UserService(mine).actor(world.anna.id)
+        assert actor is not None
+        await school.change(world.anna, role="student")
+
+        with pytest.raises(ForbiddenError):
+            await service(mine).cancel(actor, planned["id"], schemas.CancelBody(scope="one"))
