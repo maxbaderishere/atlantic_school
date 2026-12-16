@@ -43,6 +43,14 @@ describe("run session", () => {
     expect(lines).toContainEqual(["system", "Python готов. Нажми «Старт» или Ctrl+Enter.\n"]);
   });
 
+  it.fails("the console stays empty until the program writes: starting Python is not its business", () => {
+    const { runner, lines, session } = setup();
+    session.start("t");
+    runner.ready();
+    session.editorLoaded();
+    expect(lines).toEqual([]);
+  });
+
   it("run clears the console and runs the entry file of the page", () => {
     const { runner, lines, session } = setup({ getEntry: () => "house.py" });
     session.start("t");
