@@ -83,7 +83,7 @@ class UserService:
             ValueError: No such user, or the password is too short.
         """
         _check_password(password)
-        user = await self._users.get_by_username(normalize_username(username))
+        user = await self._users.get_by_username(normalize_username(username), for_update=True)
         if user is None:
             raise ValueError(f"no user '{username}'")
         user.password_hash = hash_password(password)

@@ -69,6 +69,30 @@ class UserInfo(BaseModel):
     role: Role
 
 
+class Profile(UserInfo):
+    """The signed-in user as the personal account shows them.
+
+    Attributes:
+        name: Real name, set only by an admin; null until then.
+    """
+
+    name: str | None
+
+
+class PasswordChange(BaseModel):
+    """A new password for the signed-in user.
+
+    Attributes:
+        current_password: The password used until now.
+        new_password: The new one, 6-128 characters.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    current_password: Annotated[str, Field(max_length=MAX_PASSWORD_LENGTH)]
+    new_password: Annotated[str, Field(min_length=MIN_PASSWORD_LENGTH, max_length=MAX_PASSWORD_LENGTH)]
+
+
 class TokenResponse(BaseModel):
     """An access token, in the OAuth2 shape Swagger expects.
 

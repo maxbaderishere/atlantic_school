@@ -58,6 +58,7 @@ ApiErrorCode = Literal[
     "wrong_format",
     "no_plot",
     "invalid_invite",
+    "wrong_password",
     "forbidden",
     "person_not_found",
     "admin_role",

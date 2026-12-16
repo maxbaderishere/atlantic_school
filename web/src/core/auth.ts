@@ -15,6 +15,17 @@ const LOGIN_PAGE = "/login";
 const DEFAULT_PAGE = "/";
 /** Another tab may have just replaced the refresh cookie: one retry picks up the new one. */
 const REFRESH_RETRY_DELAY_MS = 300;
+export const MIN_PASSWORD = 6;
+export const MAX_PASSWORD = 128;
+
+export function validPasswordLength(password: string): boolean {
+  const length = Array.from(password).length;
+  return length >= MIN_PASSWORD && length <= MAX_PASSWORD;
+}
+
+export function retryAfterMinutes(response: Response): number {
+  return Math.ceil(Number(response.headers.get("Retry-After") || 60) / 60);
+}
 
 export interface Session {
   /** For "Authorization: Bearer". */
@@ -61,6 +72,7 @@ export async function requireSession(): Promise<Session> {
  * @param session
  */
 export function authorizedFetch(session: Session): (url: string, init?: RequestInit) => Promise<Response> {
+  let renewing: Promise<Session | null> | undefined;
   const send = (url: string, init: RequestInit) =>
     fetch(url, {
       ...init,
@@ -71,15 +83,26 @@ export function authorizedFetch(session: Session): (url: string, init?: RequestI
       },
     });
   return async (url: string, init: RequestInit = {}) => {
+    const sentWith = session.accessToken;
     const response = await send(url, init);
     if (response.status !== 401) {
       return response;
     }
-    const renewed = await refreshSession();
-    if (!renewed) {
-      return response; // signed out meanwhile: the caller sees the 401
+    if (session.accessToken === sentWith) {
+      renewing ??= refreshSession()
+        .then((renewed) => {
+          if (renewed && session.accessToken === sentWith) {
+            session.accessToken = renewed.accessToken;
+          }
+          return renewed;
+        })
+        .finally(() => {
+          renewing = undefined;
+        });
+      if (!(await renewing)) {
+        return response; // signed out meanwhile: the caller sees the 401
+      }
     }
-    session.accessToken = renewed.accessToken;
     return send(url, init);
   };
 }
@@ -107,8 +130,7 @@ export async function signIn(
     return { ok: false, error: text.wrongPassword };
   }
   if (response.status === 429) {
-    const minutes = Math.ceil(Number(response.headers.get("Retry-After") || 60) / 60);
-    return { ok: false, error: fillIn(text.tooManyAttempts, { minutes }) };
+    return { ok: false, error: fillIn(text.tooManyAttempts, { minutes: retryAfterMinutes(response) }) };
   }
   return { ok: false, error: fillIn(text.signInFailed, { status: response.status }) };
 }

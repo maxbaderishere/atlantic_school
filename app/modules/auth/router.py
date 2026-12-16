@@ -13,6 +13,7 @@ from fastapi.security import OAuth2PasswordRequestForm
 
 from app.core.config import AuthSettings
 from app.core.dependencies import DbDep
+from app.core.errors import ErrorResult
 from app.core.exceptions import AuthenticationError
 from app.core.schemas import CommandResult
 from app.modules.auth.dependencies import (
@@ -21,6 +22,8 @@ from app.modules.auth.dependencies import (
     CurrentUserDep,
 )
 from app.modules.auth.schemas import (
+    PasswordChange,
+    Profile,
     RegisterRequest,
     RegistrationInfo,
     TokenResponse,
@@ -147,9 +150,33 @@ async def logout(
     return response
 
 
+@auth_router.post(
+    "/password",
+    response_model=TokenResponse,
+    responses={
+        status.HTTP_400_BAD_REQUEST: {
+            "model": ErrorResult,
+            "description": "`data.code` = `wrong_password`: the current one is wrong",
+        },
+    },
+)
+async def change_password(
+    body: PasswordChange, user: CurrentUserDep, auth: AuthServiceDep, settings: AuthSettingsDep,
+) -> JSONResponse:
+    """Change the signed-in user's own password.
+
+    Revokes existing refresh tokens and returns a new token pair for this browser, just like ``/login``.
+    Access tokens already issued expire on their original schedule.
+    Wrong current passwords count as failed sign-ins (429).
+    """
+    return _token_response(
+        await auth.change_password(int(user.id), body.current_password, body.new_password), settings,
+    )
+
+
 @auth_router.get("/me")
-async def me(user: CurrentUserDep, session: DbDep) -> UserInfo:
-    """Return the signed-in user.
+async def me(user: CurrentUserDep, session: DbDep) -> Profile:
+    """Return the signed-in user, with the name an admin gave.
 
     Raises:
         AuthenticationError: The user no longer exists.
@@ -157,4 +184,6 @@ async def me(user: CurrentUserDep, session: DbDep) -> UserInfo:
     stored = await UserRepository(session).get(int(user.id))
     if stored is None or not stored.is_active:
         raise AuthenticationError("User is disabled")
-    return UserInfo(id=str(stored.id), username=stored.username, mc_nick=stored.mc_nick, role=stored.role)
+    return Profile(
+        id=str(stored.id), username=stored.username, mc_nick=stored.mc_nick, role=stored.role, name=stored.name,
+    )

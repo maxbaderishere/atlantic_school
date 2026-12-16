@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { inviteRequired, nextPage, register, signIn } from "../../src/core/auth.ts";
+import { authorizedFetch, inviteRequired, nextPage, register, signIn } from "../../src/core/auth.ts";
 import { uiText } from "../../src/core/shared/ui-text.ts";
 
 function stubFetch(response: () => Response): void {
@@ -12,6 +12,30 @@ function stubFetch(response: () => Response): void {
 
 afterEach(() => {
   vi.unstubAllGlobals();
+});
+
+it("renews an expired access token once for concurrent requests from the same client", async () => {
+  const session = {
+    accessToken: "expired",
+    user: { id: "1", username: "maks", mc_nick: "Steve", role: "student" as const },
+  };
+  const renew = vi.fn(() => Response.json({ access_token: "fresh", user: session.user }));
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (url: string, init: RequestInit) => {
+      if (url === "/api/auth/refresh") {
+        return renew();
+      }
+      const authorized = new Headers(init.headers).get("Authorization") === "Bearer fresh";
+      return new Response(null, { status: authorized ? 200 : 401 });
+    }),
+  );
+
+  const fetch = authorizedFetch(session);
+  const results = await Promise.all([fetch("/api/auth/me"), fetch("/api/my/lessons")]);
+
+  expect(results.map((response) => response.status)).toEqual([200, 200]);
+  expect(renew).toHaveBeenCalledTimes(1);
 });
 
 describe("auth messages", () => {

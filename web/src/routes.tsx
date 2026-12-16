@@ -5,6 +5,7 @@
 import { Suspense, lazy } from "react";
 import type { RouteObject } from "react-router";
 
+import { AccountPage } from "./features/app/AccountPage.tsx";
 import { AppLayout } from "./features/app/AppLayout.tsx";
 import { LoginPage } from "./features/auth/LoginPage.tsx";
 import { RequireRole, RequireSession, STAFF_ROLES, SessionProvider } from "./features/auth/session.tsx";
@@ -43,6 +44,7 @@ export const routes: RouteObject[] = [
       {
         element: <RequireSession />,
         children: [
+          { path: "/account", element: <AccountPage /> },
           {
             // Every address below /teacher is guarded too: a student never reaches the panel
             path: "/teacher",

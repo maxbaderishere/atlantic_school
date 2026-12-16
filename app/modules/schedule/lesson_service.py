@@ -25,7 +25,9 @@ from app.modules.schedule.lesson_schemas import (
     Lesson,
     LessonCreate,
     LessonQuery,
+    LessonRange,
     LessonUpdate,
+    MyLesson,
     Scope,
 )
 from app.modules.schedule.lesson_views import LessonViews
@@ -74,6 +76,11 @@ class LessonService:
         else:
             raise PersonNotFoundError("No such person")
         return await self._views.build(await self._lessons.find(query.from_, query.to, teacher_id))
+
+    async def of_student(self, student_id: int, within: LessonRange) -> list[MyLesson]:
+        """Return the lessons the user has as a student that overlap the range, by start."""
+        lessons = await self._lessons.find_of_student(within.from_, within.to, student_id)
+        return await self._views.build_for_student(lessons)
 
     async def create(self, actor: Actor, body: LessonCreate) -> list[Lesson]:
         """Create a lesson, or a series of them; one conflict refuses all.

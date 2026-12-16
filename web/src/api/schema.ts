@@ -56,7 +56,7 @@ export interface paths {
         };
         /**
          * Me
-         * @description Return the signed-in user.
+         * @description Return the signed-in user, with the name an admin gave.
          *
          *     Raises:
          *         AuthenticationError: The user no longer exists.
@@ -64,6 +64,30 @@ export interface paths {
         get: operations["me_api_auth_me_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Change Password
+         * @description Change the signed-in user's own password.
+         *
+         *     Revokes existing refresh tokens and returns a new token pair for this browser, just like ``/login``.
+         *     Access tokens already issued expire on their original schedule.
+         *     Wrong current passwords count as failed sign-ins (429).
+         */
+        post: operations["change_password_api_auth_password_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -321,6 +345,28 @@ export interface paths {
          * @description Save the feedback of a conducted lesson and of its students; it replaces what was saved.
          */
         put: operations["save_feedback_api_lessons__lesson_id__feedback_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/my/lessons": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * My Lessons
+         * @description List the user's own lessons as a student that overlap the range, by start; cancelled ones too.
+         *
+         *     Any role may ask; a teacher who is in no group gets an empty list.
+         */
+        get: operations["my_lessons_api_my_lessons_get"];
+        put?: never;
         post?: never;
         delete?: never;
         options?: never;
@@ -1044,7 +1090,7 @@ export interface components {
          */
         ErrorData: {
             /** Code */
-            code?: ("bad_request" | "unauthorized" | "unknown_action" | "unknown_block" | "unknown_entity" | "unknown_item" | "forbidden_item" | "unknown_particle" | "unknown_sound" | "unknown_effect" | "forbidden_effect" | "world_not_found" | "out_of_world" | "player_not_found" | "too_many_blocks" | "out_of_workspace" | "not_your_entity" | "entity_gone" | "no_path" | "cannot_walk" | "entity_frozen" | "too_far" | "target_blocked" | "target_in_air" | "plot_reset" | "queue_full" | "internal_error" | "username_taken" | "nick_taken" | "taken" | "too_many_requests" | "too_many_attempts" | "project_error" | "project_not_found" | "name_taken" | "too_many_projects" | "project_changed" | "wrong_format" | "no_plot" | "invalid_invite" | "forbidden" | "person_not_found" | "admin_role" | "role_in_use" | "wrong_role" | "group_not_found" | "group_name_taken" | "group_has_lessons" | "lesson_not_found" | "lesson_closed" | "lesson_not_started" | "lesson_not_conducted" | "schedule_conflict" | "not_a_number" | "not_a_text" | "invalid_argument" | "signed_out" | "unavailable" | "entity_stuck") | null;
+            code?: ("bad_request" | "unauthorized" | "unknown_action" | "unknown_block" | "unknown_entity" | "unknown_item" | "forbidden_item" | "unknown_particle" | "unknown_sound" | "unknown_effect" | "forbidden_effect" | "world_not_found" | "out_of_world" | "player_not_found" | "too_many_blocks" | "out_of_workspace" | "not_your_entity" | "entity_gone" | "no_path" | "cannot_walk" | "entity_frozen" | "too_far" | "target_blocked" | "target_in_air" | "plot_reset" | "queue_full" | "internal_error" | "username_taken" | "nick_taken" | "taken" | "too_many_requests" | "too_many_attempts" | "project_error" | "project_not_found" | "name_taken" | "too_many_projects" | "project_changed" | "wrong_format" | "no_plot" | "invalid_invite" | "wrong_password" | "forbidden" | "person_not_found" | "admin_role" | "role_in_use" | "wrong_role" | "group_not_found" | "group_name_taken" | "group_has_lessons" | "lesson_not_found" | "lesson_closed" | "lesson_not_started" | "lesson_not_conducted" | "schedule_conflict" | "not_a_number" | "not_a_text" | "invalid_argument" | "signed_out" | "unavailable" | "entity_stuck") | null;
             /** Conflicts */
             conflicts?: components["schemas"]["ScheduleConflictItem"][] | null;
             /** Errors */
@@ -1465,6 +1511,56 @@ export interface components {
             text: string;
         };
         /**
+         * MyLesson
+         * @description A lesson as its student sees it.
+         *
+         *     Without classmates and without feedback: only the lesson's teacher and the admin read that.
+         *
+         *     Attributes:
+         *         id: The lesson's id.
+         *         group: Name of the group.
+         *         teacher: Who teaches it.
+         *         starts_at: Start, UTC.
+         *         ends_at: End, UTC.
+         *         status: ``planned``, ``conducted`` or ``cancelled``.
+         */
+        MyLesson: {
+            /**
+             * Ends At
+             * Format: date-time
+             */
+            ends_at: string;
+            /** Group */
+            group: string;
+            /** Id */
+            id: number;
+            /**
+             * Starts At
+             * Format: date-time
+             */
+            starts_at: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "planned" | "conducted" | "cancelled";
+            teacher: components["schemas"]["MyTeacher"];
+        };
+        /**
+         * MyTeacher
+         * @description The teacher of a lesson as a student sees them: no login, no id.
+         *
+         *     Attributes:
+         *         name: Real name, set by an admin; the UI shows the nick while it is null.
+         *         mc_nick: Minecraft nick.
+         */
+        MyTeacher: {
+            /** Mc Nick */
+            mc_nick: string;
+            /** Name */
+            name: string | null;
+        };
+        /**
          * Participant
          * @description A student of a lesson.
          *
@@ -1496,6 +1592,20 @@ export interface components {
             feedback: string;
             /** Student Id */
             student_id: number;
+        };
+        /**
+         * PasswordChange
+         * @description A new password for the signed-in user.
+         *
+         *     Attributes:
+         *         current_password: The password used until now.
+         *         new_password: The new one, 6-128 characters.
+         */
+        PasswordChange: {
+            /** Current Password */
+            current_password: string;
+            /** New Password */
+            new_password: string;
         };
         /**
          * Person
@@ -1715,6 +1825,28 @@ export interface components {
          * @description Arguments for reading the caller's position (``player.position``): none.
          */
         PositionArgs: Record<string, never>;
+        /**
+         * Profile
+         * @description The signed-in user as the personal account shows them.
+         *
+         *     Attributes:
+         *         name: Real name, set only by an admin; null until then.
+         */
+        Profile: {
+            /** Id */
+            id: string;
+            /** Mc Nick */
+            mc_nick: string;
+            /** Name */
+            name: string | null;
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "student" | "teacher" | "admin";
+            /** Username */
+            username: string;
+        };
         /**
          * Project
          * @description A project with its data.
@@ -2356,7 +2488,58 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["UserInfo"];
+                    "application/json": components["schemas"]["Profile"];
+                };
+            };
+            /** @description The request cannot be carried out; `data.code` says why */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResult"];
+                };
+            };
+            /** @description The server or the Minecraft server failed */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResult"];
+                };
+            };
+        };
+    };
+    change_password_api_auth_password_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PasswordChange"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TokenResponse"];
+                };
+            };
+            /** @description `data.code` = `wrong_password`: the current one is wrong */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResult"];
                 };
             };
             /** @description The request cannot be carried out; `data.code` says why */
@@ -3109,6 +3292,47 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+            /** @description The request cannot be carried out; `data.code` says why */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResult"];
+                };
+            };
+            /** @description The server or the Minecraft server failed */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResult"];
+                };
+            };
+        };
+    };
+    my_lessons_api_my_lessons_get: {
+        parameters: {
+            query: {
+                from: string;
+                to: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MyLesson"][];
+                };
             };
             /** @description The request cannot be carried out; `data.code` says why */
             "4XX": {

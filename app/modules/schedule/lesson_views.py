@@ -5,7 +5,7 @@ from collections.abc import Sequence
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.schedule.lesson_repository import LessonRepository
-from app.modules.schedule.lesson_schemas import GroupRef, Lesson, Participant
+from app.modules.schedule.lesson_schemas import GroupRef, Lesson, MyLesson, MyTeacher, Participant
 from app.modules.schedule.models import LessonModel
 from app.modules.schedule.repository import GroupRepository
 from app.modules.users.schemas import PersonRef
@@ -61,6 +61,22 @@ class LessonViews:
                 series_id=lesson.series_id,
                 status=lesson.status,
                 feedback=lesson.feedback if lesson.status == "conducted" else "",
+            )
+            for lesson in lessons
+        ]
+
+    async def build_for_student(self, lessons: Sequence[LessonModel]) -> list[MyLesson]:
+        """Return the lessons as their student sees them, in the same order: no classmates, no feedback."""
+        groups = {group.id: group for group in await self._groups.get_many(lesson.group_id for lesson in lessons)}
+        teachers = {user.id: user for user in await self._users.get_many(lesson.teacher_id for lesson in lessons)}
+        return [
+            MyLesson(
+                id=lesson.id,
+                group=groups[lesson.group_id].name,
+                teacher=MyTeacher.model_validate(teachers[lesson.teacher_id]),
+                starts_at=lesson.starts_at,
+                ends_at=lesson.ends_at,
+                status=lesson.status,
             )
             for lesson in lessons
         ]

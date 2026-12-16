@@ -3,10 +3,10 @@
 from collections.abc import Collection, Iterable
 from datetime import datetime
 
-from sqlalchemy import delete, func, select
+from sqlalchemy import and_, delete, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.modules.schedule.models import LessonModel, LessonParticipantModel, LessonStatus
+from app.modules.schedule.models import GroupMemberModel, LessonModel, LessonParticipantModel, LessonStatus
 
 
 class LessonRepository:
@@ -40,6 +40,35 @@ class LessonRepository:
         )
         if teacher_id is not None:
             query = query.where(LessonModel.teacher_id == teacher_id)
+        return list((await self._session.execute(query)).scalars().all())
+
+    async def find_of_student(self, range_start: datetime, range_end: datetime, student_id: int) -> list[LessonModel]:
+        """Return the student's lessons that overlap the range, by start.
+
+        Whose lesson it is follows ``participants_fixed``: the recorded students, or the group's members now.
+        """
+        recorded = (
+            select(LessonParticipantModel.lesson_id)
+            .where(LessonParticipantModel.lesson_id == LessonModel.id, LessonParticipantModel.student_id == student_id)
+            .exists()
+        )
+        member = (
+            select(GroupMemberModel.group_id)
+            .where(GroupMemberModel.group_id == LessonModel.group_id, GroupMemberModel.student_id == student_id)
+            .exists()
+        )
+        query = (
+            select(LessonModel)
+            .where(
+                LessonModel.starts_at < range_end,
+                LessonModel.ends_at > range_start,
+                or_(
+                    and_(LessonModel.participants_fixed.is_(True), recorded),
+                    and_(LessonModel.participants_fixed.is_(False), member),
+                ),
+            )
+            .order_by(LessonModel.starts_at, LessonModel.id)
+        )
         return list((await self._session.execute(query)).scalars().all())
 
     async def add_all(self, lessons: list[LessonModel]) -> None:

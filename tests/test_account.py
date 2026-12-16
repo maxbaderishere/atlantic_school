@@ -13,8 +13,6 @@ from tests.panel import FUTURE, PASSWORD, School, World, school, when, world  # 
 
 NEW_PASSWORD = "brand-new-password"
 
-pending = pytest.mark.xfail(strict=True, reason="personal account")
-
 
 async def login(client: AsyncClient, username: str, password: str = PASSWORD) -> Response:
     return await client.post("/api/auth/login", data={"username": username, "password": password})
@@ -35,7 +33,6 @@ async def my_lessons(school: School, who: UserModel, start: datetime = FUTURE, d
 
 # --- Who I am ---
 
-@pending
 async def test_the_profile_has_the_name_the_admin_gave(school: School) -> None:
     bob = await school.person("bob", name="Боб Строитель")
 
@@ -48,7 +45,6 @@ async def test_the_profile_has_the_name_the_admin_gave(school: School) -> None:
 
 # --- My password ---
 
-@pending
 async def test_the_new_password_works_and_the_old_one_does_not(school: School) -> None:
     bob = await school.person("bob")
 
@@ -58,7 +54,6 @@ async def test_the_new_password_works_and_the_old_one_does_not(school: School) -
     assert (await login(school.client, "bob", NEW_PASSWORD)).status_code == 200
 
 
-@pending
 async def test_a_new_password_ends_the_other_sign_ins_but_keeps_this_one(school: School) -> None:
     bob = await school.person("bob")
     other_device = (await login(school.client, "bob")).cookies[REFRESH_COOKIE]
@@ -73,7 +68,6 @@ async def test_a_new_password_ends_the_other_sign_ins_but_keeps_this_one(school:
     assert (await school.client.post("/api/auth/refresh")).status_code == 401
 
 
-@pending
 async def test_a_wrong_current_password_changes_nothing(school: School) -> None:
     bob = await school.person("bob")
 
@@ -86,7 +80,6 @@ async def test_a_wrong_current_password_changes_nothing(school: School) -> None:
     assert (await login(school.client, "bob")).status_code == 200
 
 
-@pending
 async def test_guessing_the_current_password_is_locked_like_the_sign_in(school: School) -> None:
     bob = await school.person("bob")
     for _ in range(LOGIN_MAX_FAILURES):
@@ -98,7 +91,6 @@ async def test_guessing_the_current_password_is_locked_like_the_sign_in(school: 
     assert response.json()["data"] == {"code": "too_many_attempts"}
 
 
-@pending
 @pytest.mark.parametrize("password", ["short", "x" * 129])
 async def test_the_new_password_follows_the_rules_of_registration(school: School, password: str) -> None:
     bob = await school.person("bob")
@@ -109,14 +101,12 @@ async def test_the_new_password_follows_the_rules_of_registration(school: School
     assert [error["loc"] for error in response.json()["data"]["errors"]] == [["body", "new_password"]]
 
 
-@pending
 async def test_changing_the_password_needs_a_sign_in(school: School) -> None:
     body = {"current_password": PASSWORD, "new_password": NEW_PASSWORD}
 
     assert (await school.client.post("/api/auth/password", json=body)).status_code == 401
 
 
-@pending
 async def test_a_disabled_user_cannot_change_the_password(school: School) -> None:
     bob = await school.person("bob")
     await school.change(bob, is_active=False)
@@ -126,7 +116,6 @@ async def test_a_disabled_user_cannot_change_the_password(school: School) -> Non
 
 # --- My lessons ---
 
-@pending
 async def test_a_student_sees_the_lessons_of_the_group_and_nothing_private(world: World, school: School) -> None:
     second = await school.lesson(world.anna, world.alpha["id"], when(FUTURE, 2))
     first = await school.lesson(world.anna, world.alpha["id"], when(FUTURE, 1))
@@ -146,7 +135,6 @@ async def test_a_student_sees_the_lessons_of_the_group_and_nothing_private(world
     }
 
 
-@pending
 async def test_a_cancelled_lesson_stays_in_the_list_as_cancelled(world: World, school: School) -> None:
     lesson = await school.lesson(world.anna, world.alpha["id"], when(FUTURE, 1))
     await school.cancel(world.anna, lesson)
@@ -154,7 +142,6 @@ async def test_a_cancelled_lesson_stays_in_the_list_as_cancelled(world: World, s
     assert [(x["id"], x["status"]) for x in await my_lessons(school, world.bob)] == [(lesson["id"], "cancelled")]
 
 
-@pending
 async def test_lessons_follow_the_student_who_changes_the_group(world: World, school: School) -> None:
     cancelled = await school.lesson(world.anna, world.alpha["id"], when(FUTURE, 1))
     await school.cancel(world.anna, cancelled)
@@ -168,7 +155,6 @@ async def test_lessons_follow_the_student_who_changes_the_group(world: World, sc
     assert [x["id"] for x in await my_lessons(school, world.dan)] == [ahead["id"]]
 
 
-@pending
 async def test_a_lesson_that_is_going_on_is_in_the_list(world: World, school: School) -> None:
     now = datetime.now(UTC)
     lesson = await school.lesson(world.anna, world.alpha["id"], now - timedelta(minutes=10))
@@ -176,14 +162,12 @@ async def test_a_lesson_that_is_going_on_is_in_the_list(world: World, school: Sc
     assert [x["id"] for x in await my_lessons(school, world.bob, start=now)] == [lesson["id"]]
 
 
-@pending
 async def test_a_teacher_has_no_lessons_as_a_student(world: World, school: School) -> None:
     await school.lesson(world.anna, world.alpha["id"], when(FUTURE, 1))
 
     assert await my_lessons(school, world.anna) == []
 
 
-@pending
 async def test_my_lessons_need_a_sign_in_and_a_sane_range(world: World, school: School) -> None:
     day = {"from": FUTURE.isoformat(), "to": (FUTURE + timedelta(days=1)).isoformat()}
     too_wide = day | {"to": (FUTURE + timedelta(days=101)).isoformat()}
@@ -196,7 +180,6 @@ async def test_my_lessons_need_a_sign_in_and_a_sane_range(world: World, school: 
     assert (await school.client.get(url, params=other, headers=headers)).status_code == 422
 
 
-@pending
 async def test_a_disabled_student_gets_401(world: World, school: School) -> None:
     await school.change(world.bob, is_active=False)
     day = {"from": FUTURE.isoformat(), "to": (FUTURE + timedelta(days=1)).isoformat()}

@@ -21,7 +21,7 @@ from datetime import UTC, datetime, timedelta
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import AuthSettings
-from app.core.exceptions import AuthenticationError, InvalidInviteError
+from app.core.exceptions import AuthenticationError, InvalidInviteError, WrongPasswordError
 from app.modules.auth.invite_repository import InviteRepository
 from app.modules.auth.invites import hash_invite
 from app.modules.auth.login_guard import LoginGuard
@@ -102,7 +102,7 @@ class AuthService:
         username = normalize_username(username)
         await self._guard.check(username)
 
-        user = await self._users.get_by_username(username)
+        user = await self._users.get_by_username(username, for_update=True)
         valid = verify_password(user.password_hash if user else None, password)
         if user is None or not valid or not user.is_active:
             await self._guard.failed(username)
@@ -152,6 +152,35 @@ class AuthService:
         logger.info("User %s registered with nick %s", user.username, user.mc_nick)
         return pair
 
+    async def change_password(self, user_id: int, current: str, new: str) -> TokenPair:
+        """Change the password, revoke existing refresh tokens, and issue a new pair.
+
+        Args:
+            user_id: The signed-in user.
+            current: The password used until now, as typed.
+            new: The new password, already checked against the rules.
+
+        Raises:
+            AuthenticationError: The user is gone or disabled.
+            LoginThrottledError: Too many wrong passwords; counted together with failed sign-ins.
+            WrongPasswordError: The current password is wrong.
+        """
+        user = await self._users.get_for_update(user_id)
+        if user is None or not user.is_active:
+            raise AuthenticationError("User is disabled")
+        await self._guard.check(user.username)
+        if not verify_password(user.password_hash, current):
+            await self._guard.failed(user.username)
+            raise WrongPasswordError("The current password is wrong")
+        await self._guard.succeeded(user.username)
+
+        user.password_hash = hash_password(new)
+        await self._refresh_tokens.revoke_user(user.id, datetime.now(UTC))
+        pair = await self._issue(user, family=uuid.uuid4().hex)
+        await self._session.commit()
+        logger.info("User %s changed the password", user.username)
+        return pair
+
     async def refresh(self, refresh_token: str | None) -> TokenPair:
         """Replace a refresh token with a new pair of tokens.
 
@@ -161,10 +190,19 @@ class AuthService:
         """
         if not refresh_token:
             raise AuthenticationError(_SIGNED_OUT)
-        now = datetime.now(UTC)
-        stored = await self._refresh_tokens.get_for_update(hash_token(refresh_token))
+        token_hash = hash_token(refresh_token)
+        user_id = await self._refresh_tokens.owner_id(token_hash)
+        if user_id is None:
+            raise AuthenticationError(_SIGNED_OUT)
+        # Lock in the same order as a password change so rotation cannot create
+        # a token that escapes revocation.
+        user = await self._users.get_for_update(user_id)
+        if user is None or not user.is_active:
+            raise AuthenticationError(_SIGNED_OUT)
+        stored = await self._refresh_tokens.get_for_update(token_hash)
         if stored is None:
             raise AuthenticationError(_SIGNED_OUT)
+        now = datetime.now(UTC)
 
         if stored.revoked_at is not None:
             grace = timedelta(seconds=self._settings.refresh_reuse_grace_seconds)
@@ -176,10 +214,6 @@ class AuthService:
 
         if _utc(stored.expires_at) <= now:
             raise AuthenticationError(_SIGNED_OUT)
-        user = await self._users.get(stored.user_id)
-        if user is None or not user.is_active:
-            raise AuthenticationError(_SIGNED_OUT)
-
         stored.revoked_at = now
         pair = await self._issue(user, family=stored.family)
         await self._session.commit()

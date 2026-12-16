@@ -1,4 +1,4 @@
-// Account menu: student avatar, Minecraft nick & login, language switcher, and sign out.
+// Account menu: identity, personal account, language switcher, and sign out.
 import {
   DropdownMenu,
   DropdownMenuDivider,
@@ -10,7 +10,7 @@ import { Avatar } from "@astryxdesign/core/Avatar";
 import { HStack, VStack } from "@astryxdesign/core/Layout";
 import { Text } from "@astryxdesign/core/Text";
 import { Token } from "@astryxdesign/core/Token";
-import { ArrowRightStartOnRectangleIcon, CubeIcon } from "@heroicons/react/24/outline";
+import { ArrowRightStartOnRectangleIcon, CubeIcon, UserCircleIcon } from "@heroicons/react/24/outline";
 import { Icon } from "@astryxdesign/core/Icon";
 import type { JSX } from "react";
 
@@ -46,6 +46,12 @@ export function AccountMenu({ user, onSignOut }: { user: UserInfo; onSignOut: ()
         </HStack>
       }
     >
+      <DropdownMenuItem
+        label={text.accountTitle}
+        icon={<Icon icon={UserCircleIcon} size="sm" />}
+        href="/account"
+      />
+      <DropdownMenuDivider />
       <DropdownMenuRadioGroup
         label={text.language}
         value={locale}

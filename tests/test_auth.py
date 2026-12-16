@@ -65,7 +65,9 @@ async def test_the_access_token_runs_commands_for_the_users_nick(
 async def test_me_names_the_signed_in_user(client: AsyncClient, maks: UserModel) -> None:
     response = await client.get("/api/auth/me", headers=bearer(await login(client)))
 
-    assert response.json() == {"id": str(maks.id), "username": "maks", "mc_nick": "Steve", "role": "student"}
+    assert response.json() == {
+        "id": str(maks.id), "username": "maks", "mc_nick": "Steve", "role": "student", "name": None,
+    }
 
 
 async def test_the_login_ignores_case_and_spaces(client: AsyncClient, maks: UserModel) -> None:

@@ -23,6 +23,10 @@ class UserRepository:
         """Return the user with this id, or None."""
         return await self._session.get(UserModel, user_id)
 
+    async def get_for_update(self, user_id: int) -> UserModel | None:
+        """Read the current user row and lock it until the transaction ends."""
+        return await self._session.get(UserModel, user_id, populate_existing=True, with_for_update=True)
+
     async def get_active(self, user_id: int, *, refresh: bool = False) -> UserModel | None:
         """Return the user with this id if they exist and are not disabled, or None.
 
@@ -33,9 +37,12 @@ class UserRepository:
         user = await self._session.get(UserModel, user_id, populate_existing=refresh)
         return user if user is not None and user.is_active else None
 
-    async def get_by_username(self, username: str) -> UserModel | None:
+    async def get_by_username(self, username: str, *, for_update: bool = False) -> UserModel | None:
         """Return the user with this login (already in lower case), or None."""
-        result = await self._session.execute(select(UserModel).where(UserModel.username == username))
+        query = select(UserModel).where(UserModel.username == username)
+        if for_update:
+            query = query.with_for_update().execution_options(populate_existing=True)
+        result = await self._session.execute(query)
         return result.scalar_one_or_none()
 
     async def username_taken(self, username: str) -> bool:

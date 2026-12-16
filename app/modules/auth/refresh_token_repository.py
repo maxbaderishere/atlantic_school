@@ -26,6 +26,13 @@ class RefreshTokenRepository:
         ))
         await self._session.flush()
 
+    async def owner_id(self, token_hash: str) -> int | None:
+        """Find the user to lock before taking a refresh-token lock."""
+        result = await self._session.execute(
+            select(RefreshTokenModel.user_id).where(RefreshTokenModel.token_hash == token_hash),
+        )
+        return result.scalar_one_or_none()
+
     async def get_for_update(self, token_hash: str) -> RefreshTokenModel | None:
         """Return the token with this hash and lock its row until commit, or None.
 

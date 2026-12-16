@@ -98,6 +98,15 @@ class InvalidInviteError(AppError):
     code = "invalid_invite"
 
 
+class WrongPasswordError(AppError):
+    """The current password typed to change it is wrong; answered with 400.
+
+    Not 401: the user is signed in, and a page renews its access token on 401.
+    """
+
+    code = "wrong_password"
+
+
 class PluginError(AppError):
     """Error talking to the Minecraft server through the plugin."""
 

@@ -909,6 +909,7 @@
                   "wrong_format",
                   "no_plot",
                   "invalid_invite",
+                  "wrong_password",
                   "forbidden",
                   "person_not_found",
                   "admin_role",
@@ -1694,6 +1695,77 @@
         "title": "MessageArgs",
         "type": "object"
       },
+      "MyLesson": {
+        "description": "A lesson as its student sees it.\n\nWithout classmates and without feedback: only the lesson's teacher and the admin read that.\n\nAttributes:\n    id: The lesson's id.\n    group: Name of the group.\n    teacher: Who teaches it.\n    starts_at: Start, UTC.\n    ends_at: End, UTC.\n    status: ``planned``, ``conducted`` or ``cancelled``.",
+        "properties": {
+          "ends_at": {
+            "format": "date-time",
+            "title": "Ends At",
+            "type": "string"
+          },
+          "group": {
+            "title": "Group",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "starts_at": {
+            "format": "date-time",
+            "title": "Starts At",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "planned",
+              "conducted",
+              "cancelled"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "teacher": {
+            "$ref": "#/components/schemas/MyTeacher"
+          }
+        },
+        "required": [
+          "id",
+          "group",
+          "teacher",
+          "starts_at",
+          "ends_at",
+          "status"
+        ],
+        "title": "MyLesson",
+        "type": "object"
+      },
+      "MyTeacher": {
+        "description": "The teacher of a lesson as a student sees them: no login, no id.\n\nAttributes:\n    name: Real name, set by an admin; the UI shows the nick while it is null.\n    mc_nick: Minecraft nick.",
+        "properties": {
+          "mc_nick": {
+            "title": "Mc Nick",
+            "type": "string"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          }
+        },
+        "required": [
+          "name",
+          "mc_nick"
+        ],
+        "title": "MyTeacher",
+        "type": "object"
+      },
       "Participant": {
         "description": "A student of a lesson.\n\nAttributes:\n    feedback: The teacher's text about the student; empty until the lesson is conducted.",
         "properties": {
@@ -1756,6 +1828,29 @@
           "feedback"
         ],
         "title": "ParticipantFeedback",
+        "type": "object"
+      },
+      "PasswordChange": {
+        "additionalProperties": false,
+        "description": "A new password for the signed-in user.\n\nAttributes:\n    current_password: The password used until now.\n    new_password: The new one, 6-128 characters.",
+        "properties": {
+          "current_password": {
+            "maxLength": 128,
+            "title": "Current Password",
+            "type": "string"
+          },
+          "new_password": {
+            "maxLength": 128,
+            "minLength": 6,
+            "title": "New Password",
+            "type": "string"
+          }
+        },
+        "required": [
+          "current_password",
+          "new_password"
+        ],
+        "title": "PasswordChange",
         "type": "object"
       },
       "Person": {
@@ -2161,6 +2256,52 @@
         "description": "Arguments for reading the caller's position (``player.position``): none.",
         "properties": {},
         "title": "PositionArgs",
+        "type": "object"
+      },
+      "Profile": {
+        "description": "The signed-in user as the personal account shows them.\n\nAttributes:\n    name: Real name, set only by an admin; null until then.",
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "mc_nick": {
+            "title": "Mc Nick",
+            "type": "string"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "role": {
+            "enum": [
+              "student",
+              "teacher",
+              "admin"
+            ],
+            "title": "Role",
+            "type": "string"
+          },
+          "username": {
+            "title": "Username",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "username",
+          "mc_nick",
+          "role",
+          "name"
+        ],
+        "title": "Profile",
         "type": "object"
       },
       "Project": {
@@ -3091,14 +3232,14 @@
     },
     "/api/auth/me": {
       "get": {
-        "description": "Return the signed-in user.\n\nRaises:\n    AuthenticationError: The user no longer exists.",
+        "description": "Return the signed-in user, with the name an admin gave.\n\nRaises:\n    AuthenticationError: The user no longer exists.",
         "operationId": "me_api_auth_me_get",
         "responses": {
           "200": {
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/UserInfo"
+                  "$ref": "#/components/schemas/Profile"
                 }
               }
             },
@@ -3131,6 +3272,73 @@
           }
         ],
         "summary": "Me",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/auth/password": {
+      "post": {
+        "description": "Change the signed-in user's own password.\n\nRevokes existing refresh tokens and returns a new token pair for this browser, just like ``/login``.\nAccess tokens already issued expire on their original schedule.\nWrong current passwords count as failed sign-ins (429).",
+        "operationId": "change_password_api_auth_password_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasswordChange"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TokenResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "`data.code` = `wrong_password`: the current one is wrong"
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "The request cannot be carried out; `data.code` says why"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "The server or the Minecraft server failed"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Change Password",
         "tags": [
           "auth"
         ]
@@ -4682,6 +4890,79 @@
           }
         ],
         "summary": "Save Feedback",
+        "tags": [
+          "lessons"
+        ]
+      }
+    },
+    "/api/my/lessons": {
+      "get": {
+        "description": "List the user's own lessons as a student that overlap the range, by start; cancelled ones too.\n\nAny role may ask; a teacher who is in no group gets an empty list.",
+        "operationId": "my_lessons_api_my_lessons_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "from",
+            "required": true,
+            "schema": {
+              "format": "date-time",
+              "title": "From",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "to",
+            "required": true,
+            "schema": {
+              "format": "date-time",
+              "title": "To",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/MyLesson"
+                  },
+                  "title": "Response My Lessons Api My Lessons Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "The request cannot be carried out; `data.code` says why"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "The server or the Minecraft server failed"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "My Lessons",
         "tags": [
           "lessons"
         ]

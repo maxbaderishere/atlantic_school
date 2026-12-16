@@ -123,5 +123,6 @@ async def get_admin(actor: Annotated[Actor, Depends(get_actor)]) -> Actor:
     return actor
 
 
+ActorDep = Annotated[Actor, Depends(get_actor)]
 StaffDep = Annotated[Actor, Depends(get_staff)]
 AdminDep = Annotated[Actor, Depends(get_admin)]

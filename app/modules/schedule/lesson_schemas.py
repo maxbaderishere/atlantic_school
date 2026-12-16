@@ -130,20 +130,18 @@ class LessonUpdate(BaseModel):
         return self
 
 
-class LessonQuery(BaseModel):
-    """The calendar range of the lesson list.
+class LessonRange(BaseModel):
+    """The calendar range of a lesson list.
 
     Attributes:
         from_: Start of the range.
         to: End of the range; at most 100 days after its start.
-        teacher_id: Only this teacher's lessons (an admin may ask for any; a teacher only for himself).
     """
 
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
     from_: CalendarDateTime = Field(alias="from")
     to: CalendarDateTime
-    teacher_id: EntityId | None = None
 
     @model_validator(mode="after")
     def _valid(self) -> Self:
@@ -152,6 +150,16 @@ class LessonQuery(BaseModel):
         if self.to - self.from_ > MAX_RANGE:
             raise ValueError("the range is at most 100 days")
         return self
+
+
+class LessonQuery(LessonRange):
+    """What the panel asks the lesson list for.
+
+    Attributes:
+        teacher_id: Only this teacher's lessons (an admin may ask for any; a teacher only for himself).
+    """
+
+    teacher_id: EntityId | None = None
 
 
 class CancelBody(BaseModel):
@@ -248,3 +256,39 @@ class Lesson(BaseModel):
     series_id: UUID | None
     status: LessonStatus
     feedback: str
+
+
+class MyTeacher(BaseModel):
+    """The teacher of a lesson as a student sees them: no login, no id.
+
+    Attributes:
+        name: Real name, set by an admin; the UI shows the nick while it is null.
+        mc_nick: Minecraft nick.
+    """
+
+    model_config = ConfigDict(from_attributes=True)
+
+    name: str | None
+    mc_nick: str
+
+
+class MyLesson(BaseModel):
+    """A lesson as its student sees it.
+
+    Without classmates and without feedback: only the lesson's teacher and the admin read that.
+
+    Attributes:
+        id: The lesson's id.
+        group: Name of the group.
+        teacher: Who teaches it.
+        starts_at: Start, UTC.
+        ends_at: End, UTC.
+        status: ``planned``, ``conducted`` or ``cancelled``.
+    """
+
+    id: int
+    group: str
+    teacher: MyTeacher
+    starts_at: datetime
+    ends_at: datetime
+    status: LessonStatus

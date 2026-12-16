@@ -35,6 +35,7 @@ from app.core.exceptions import (
     ScheduleConflictError,
     TooManyRequestsError,
     UserExistsError,
+    WrongPasswordError,
     WrongRoleError,
 )
 from app.core.schemas import CommandResult
@@ -161,6 +162,12 @@ async def _invalid_invite(_: Request, exc: Exception) -> JSONResponse:
     return _error(status.HTTP_400_BAD_REQUEST, exc.detail, {"code": exc.code})
 
 
+async def _wrong_password(_: Request, exc: Exception) -> JSONResponse:
+    """Answer 400 when the current password typed to change it is wrong."""
+    assert isinstance(exc, WrongPasswordError)
+    return _error(status.HTTP_400_BAD_REQUEST, exc.detail, {"code": exc.code})
+
+
 async def _user_exists(_: Request, exc: Exception) -> JSONResponse:
     """Answer 409 when a new user's login or nick is taken."""
     assert isinstance(exc, UserExistsError)
@@ -249,6 +256,7 @@ def register_exception_handlers(app: FastAPI) -> None:
     app.add_exception_handler(ForbiddenError, _forbidden)
     app.add_exception_handler(NoPlotError, _no_plot)
     app.add_exception_handler(InvalidInviteError, _invalid_invite)
+    app.add_exception_handler(WrongPasswordError, _wrong_password)
     app.add_exception_handler(UserExistsError, _user_exists)
     app.add_exception_handler(TooManyRequestsError, _too_many_requests)
     app.add_exception_handler(ProjectError, _project)

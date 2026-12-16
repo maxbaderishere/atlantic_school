@@ -21,6 +21,7 @@ import {
   nextPage,
   register as coreRegister,
   signIn as coreSignIn,
+  validPasswordLength,
 } from "../../core/auth.ts";
 import type { UiText } from "../../core/shared/ui-text.ts";
 import { AppLink } from "../../shared/app-link.tsx";
@@ -29,8 +30,6 @@ import { useSession } from "./session.tsx";
 
 const USERNAME = /^[a-z0-9_.-]{3,32}$/;
 const NICK = /^[A-Za-z0-9_]{3,16}$/;
-const MIN_PASSWORD = 6;
-const MAX_PASSWORD = 128;
 
 interface FormError {
   message: string;
@@ -133,7 +132,7 @@ export function LoginPage({
     if (!NICK.test(nick.trim())) {
       return text.badNick;
     }
-    if (password.length < MIN_PASSWORD || password.length > MAX_PASSWORD) {
+    if (!validPasswordLength(password)) {
       return text.badPassword;
     }
     if (password !== password2) {
