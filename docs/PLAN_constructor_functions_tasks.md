@@ -414,7 +414,7 @@
 - **Проверка:** `cd web && npm test -- tests/core/constructor/run-functions.test.ts -t "functions and parameters named like mc and Python names do not break the program"`
 - **Коммит:** `Test McConstructor functions named like mc and Python names`
 
-### B7. Функции: категория, блоки и определения в программе
+### ✅ B7. Функции: категория, блоки и определения в программе
 - **Исполнитель:** sonnet
 - **Зависит от:** B1–B6
 - **Файлы:**
