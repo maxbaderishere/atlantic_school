@@ -12,7 +12,6 @@ from sqlalchemy import create_engine, text
 from tests.panel import FUTURE, PAST, School, World, school, when, world  # noqa: F401  (the fixtures)
 
 ROOT = Path(__file__).resolve().parents[1]
-XFAIL = pytest.mark.xfail(strict=True, reason="audit 6: members of old lessons are fixed")
 
 
 async def members(school: School, who: Any, lesson: dict[str, Any]) -> list[str]:
@@ -26,7 +25,6 @@ async def regroup(school: School, world: World, usernames: list[Any]) -> None:
     assert response.status_code == 200, response.text
 
 
-@XFAIL
 async def test_a_lesson_that_ended_unmarked_keeps_its_students_when_the_group_changes(world: World, school: School) -> None:
     eve = await school.person("eve")
     ended = await school.lesson(world.admin, world.alpha["id"], when(PAST), teacher_id=world.olga.id)
@@ -39,7 +37,6 @@ async def test_a_lesson_that_ended_unmarked_keeps_its_students_when_the_group_ch
     assert await members(school, world.anna, ahead) == ["cat", "eve"]     # a lesson ahead follows the group
 
 
-@XFAIL
 async def test_a_cancelled_lesson_keeps_its_students_when_the_group_changes(world: World, school: School) -> None:
     eve = await school.person("eve")
     lesson = await school.lesson(world.admin, world.alpha["id"], when(FUTURE), teacher_id=world.olga.id)
@@ -55,7 +52,6 @@ async def test_a_cancelled_lesson_keeps_its_students_when_the_group_changes(worl
     assert [await members(school, world.olga, x) for x in following] == [["bob", "cat"]] * len(following)
 
 
-@XFAIL
 async def test_conducting_late_records_the_students_of_that_time(world: World, school: School) -> None:
     eve = await school.person("eve")
     ended = await school.lesson(world.anna, world.alpha["id"], when(PAST))
@@ -66,7 +62,6 @@ async def test_conducting_late_records_the_students_of_that_time(world: World, s
     assert [p["username"] for p in conducted["participants"]] == ["bob", "cat"]
 
 
-@XFAIL
 async def test_a_group_that_was_empty_stays_empty_for_its_old_lessons(world: World, school: School) -> None:
     gamma = await school.group(world.admin, "Gamma", world.anna)
     ended = await school.lesson(world.anna, gamma["id"], when(PAST))
@@ -79,7 +74,6 @@ async def test_a_group_that_was_empty_stays_empty_for_its_old_lessons(world: Wor
     assert [p["username"] for p in (await school.conduct(world.anna, ended))["participants"]] == []
 
 
-@XFAIL
 async def test_a_lesson_that_ended_still_busies_the_student_who_left(world: World, school: School) -> None:
     ended = await school.lesson(world.anna, world.alpha["id"], when(PAST, 0, 10))
     await regroup(school, world, [world.cat])
@@ -91,7 +85,6 @@ async def test_a_lesson_that_ended_still_busies_the_student_who_left(world: Worl
     assert [c["person"]["username"] for c in clash["data"]["conflicts"]] == ["bob"]
 
 
-@XFAIL
 async def test_a_lesson_moved_back_to_the_future_follows_the_group_again(world: World, school: School) -> None:
     eve = await school.person("eve")
     lesson = await school.lesson(world.anna, world.alpha["id"], when(PAST))
@@ -128,7 +121,6 @@ async def test_a_lesson_going_on_now_follows_the_group(world: World, school: Sch
     assert started["id"]
 
 
-@XFAIL
 def test_the_migration_fixes_the_members_of_old_lessons(tmp_path: Path) -> None:
     db = tmp_path / "members.db"
     config = Config(str(ROOT / "alembic.ini"))

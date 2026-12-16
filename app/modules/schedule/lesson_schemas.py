@@ -230,8 +230,8 @@ class Lesson(BaseModel):
         id: The lesson's id.
         group: Its group.
         teacher: Who teaches it.
-        participants: The group's current members while it is planned or cancelled; the students
-            recorded when it was conducted afterwards.
+        participants: The group's current members while the lesson is planned and has not ended; the
+            students the group had when it was conducted, cancelled or over afterwards.
         starts_at: Start, UTC.
         ends_at: End, UTC.
         series_id: Shared by the lessons of one series; null for a single lesson.

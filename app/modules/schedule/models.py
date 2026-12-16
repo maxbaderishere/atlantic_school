@@ -4,7 +4,7 @@ import uuid
 from datetime import datetime
 from typing import Literal
 
-from sqlalchemy import DateTime, ForeignKey, Index, String, Text, Uuid, func
+from sqlalchemy import DateTime, ForeignKey, Index, String, Text, Uuid, false, func
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.db.base import Base
@@ -61,6 +61,10 @@ class LessonModel(Base):
         series_id: Shared by the lessons made in one go from a repeat rule; null for a single lesson.
         status: ``planned``, ``conducted`` or ``cancelled``.
         feedback: The teacher's text about the lesson; only a conducted lesson has one.
+        participants_fixed: Whether the students of the lesson are the rows of ``lesson_participants``
+            (true: it was conducted, cancelled, or ended while the group changed) or the group's
+            current members (false: a planned lesson that has not ended, or has ended but the group
+            has not changed since). A flag, because an empty group has no rows to tell the two apart.
         created_at: When the lesson was created.
     """
 
@@ -75,11 +79,12 @@ class LessonModel(Base):
     series_id: Mapped[uuid.UUID | None] = mapped_column(Uuid, index=True, default=None)
     status: Mapped[LessonStatus] = mapped_column(String(16), default="planned", server_default="planned")
     feedback: Mapped[str] = mapped_column(Text, default="", server_default="")
+    participants_fixed: Mapped[bool] = mapped_column(default=False, server_default=false())
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
 
 class LessonParticipantModel(Base):
-    """A student who took part in a conducted lesson: the group's members at the moment it was conducted.
+    """A student of a lesson whose members are fixed: the group's members when it was conducted, cancelled or ended.
 
     Attributes:
         lesson_id: The lesson.

@@ -58,6 +58,18 @@ class LessonRepository:
             query = query.where(LessonModel.teacher_id == teacher_id)
         return list((await self._session.execute(query)).scalars().all())
 
+    async def ended_loose_of_group(self, group_id: int, now: datetime) -> list[LessonModel]:
+        """Return the group's planned lessons that have ended and whose students are not fixed yet."""
+        query = select(LessonModel).where(
+            LessonModel.group_id == group_id, LessonModel.status == "planned",
+            LessonModel.ends_at <= now, LessonModel.participants_fixed.is_(False),
+        )
+        return list((await self._session.execute(query)).scalars().all())
+
+    async def delete_participants(self, lesson_ids: list[int]) -> None:
+        """Delete the recorded students of these lessons."""
+        await self._session.execute(delete(LessonParticipantModel).where(LessonParticipantModel.lesson_id.in_(lesson_ids)))
+
     async def following_in_series(
         self, anchor: LessonModel, statuses: Collection[LessonStatus], teacher_id: int | None,
     ) -> list[LessonModel]:
@@ -95,7 +107,7 @@ class LessonRepository:
         """Delete the lessons and their participants."""
         if not lesson_ids:
             return
-        await self._session.execute(delete(LessonParticipantModel).where(LessonParticipantModel.lesson_id.in_(lesson_ids)))
+        await self.delete_participants(lesson_ids)
         await self._session.execute(delete(LessonModel).where(LessonModel.id.in_(lesson_ids)))
 
     async def count_of_group(self, group_id: int) -> int:

@@ -14,6 +14,7 @@ from app.core.exceptions import (
     PersonNotFoundError,
     WrongRoleError,
 )
+from app.modules.schedule.lesson_members import LessonMembers
 from app.modules.schedule.lesson_repository import LessonRepository
 from app.modules.schedule.lock import ScheduleLock
 from app.modules.schedule.models import GroupModel, LessonModel
@@ -63,6 +64,7 @@ class GroupService:
         self._groups = GroupRepository(session)
         self._lessons = LessonRepository(session)
         self._overlap = OverlapChecker(session)
+        self._members = LessonMembers(session)
         self._users = UserService(session)
 
     @staticmethod
@@ -130,6 +132,7 @@ class GroupService:
                 group.teacher_id = new_teacher
                 await self._lessons.hand_over(taken_over, new_teacher)
             if member_ids is not None:
+                await self._members.fix_ended(group.id, self._now())   # lessons that ended keep the old students
                 await self._groups.set_members(group.id, member_ids)
             await self._session.commit()
         except IntegrityError as err:

@@ -1458,7 +1458,7 @@
         "type": "object"
       },
       "Lesson": {
-        "description": "A lesson as the panel shows it.\n\nAttributes:\n    id: The lesson's id.\n    group: Its group.\n    teacher: Who teaches it.\n    participants: The group's current members while it is planned or cancelled; the students\n        recorded when it was conducted afterwards.\n    starts_at: Start, UTC.\n    ends_at: End, UTC.\n    series_id: Shared by the lessons of one series; null for a single lesson.\n    status: ``planned``, ``conducted`` or ``cancelled``.\n    feedback: The teacher's text about the lesson.",
+        "description": "A lesson as the panel shows it.\n\nAttributes:\n    id: The lesson's id.\n    group: Its group.\n    teacher: Who teaches it.\n    participants: The group's current members while the lesson is planned and has not ended; the\n        students the group had when it was conducted, cancelled or over afterwards.\n    starts_at: Start, UTC.\n    ends_at: End, UTC.\n    series_id: Shared by the lessons of one series; null for a single lesson.\n    status: ``planned``, ``conducted`` or ``cancelled``.\n    feedback: The teacher's text about the lesson.",
         "properties": {
           "ends_at": {
             "format": "date-time",

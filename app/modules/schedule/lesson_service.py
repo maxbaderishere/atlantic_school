@@ -17,6 +17,7 @@ from app.core.exceptions import (
     PersonNotFoundError,
     WrongRoleError,
 )
+from app.modules.schedule.lesson_members import LessonMembers
 from app.modules.schedule.lesson_repository import LessonRepository
 from app.modules.schedule.lesson_schemas import (
     CancelBody,
@@ -57,6 +58,7 @@ class LessonService:
         self._users = UserService(session)
         self._overlap = OverlapChecker(session)
         self._views = LessonViews(session)
+        self._members = LessonMembers(session)
 
     async def calendar(self, actor: Actor, query: LessonQuery) -> list[Lesson]:
         """Return the lessons that overlap the range, by start: a teacher's own, or an admin's all (or one teacher's).
@@ -137,7 +139,9 @@ class LessonService:
         if teacher_id != lesson.teacher_id or (moves and ends_at > now):
             await self._check_teacher(teacher_id)
         if (teacher_id, starts_at, ends_at) != (lesson.teacher_id, lesson.starts_at, lesson.ends_at):
-            members = (await self._groups.members_of([lesson.group_id]))[lesson.group_id]
+            if ends_at > now:
+                await self._members.release(lesson)   # it will be taught: it follows the group again
+            members = await self._members.students_of(lesson)
             await self._overlap.ensure_free(Check([(starts_at, ends_at)], teacher_id, members, ignore=[lesson.id]))
             lesson.teacher_id, lesson.starts_at, lesson.ends_at = teacher_id, starts_at, ends_at
         await self._session.commit()
@@ -160,6 +164,7 @@ class LessonService:
         lessons = [lesson]
         if body.scope == "following":
             lessons += await self._lessons.following_in_series(lesson, {"planned"}, self._owner(me))
+        await self._members.fix(lessons)   # a cancelled lesson keeps the students of the day it was cancelled
         for each in lessons:
             each.status = "cancelled"
         await self._session.commit()
@@ -179,8 +184,7 @@ class LessonService:
         self._require_planned(lesson)
         if datetime.now(UTC) < lesson.starts_at:
             raise LessonNotStartedError("The lesson has not started yet")
-        members = (await self._groups.members_of([lesson.group_id]))[lesson.group_id]
-        await self._lessons.record_participants(lesson.id, members)
+        await self._members.fix([lesson])   # the students of the day it ended, if the group changed since
         lesson.status = "conducted"
         await self._session.commit()
         logger.info("Lesson %s conducted, marked by user %s", lesson.id, actor.id)

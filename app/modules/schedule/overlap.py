@@ -61,9 +61,10 @@ class Busy:
 class OverlapChecker:
     """Finds the people a lesson would clash with.
 
-    A teacher is busy in every planned or conducted lesson he teaches. A student is busy in the planned
-    lessons of the groups he is a member of now, and in the conducted lessons he took part in (as recorded
-    when they were conducted, whatever his groups are today). Cancelled lessons count for nobody.
+    A teacher is busy in every planned or conducted lesson he teaches. A student is busy in the lessons
+    whose students are fixed (``participants_fixed``: conducted, or ended while the group changed) that he
+    is recorded in, and in the planned lessons that still follow the group of which he is a member now.
+    Cancelled lessons count for nobody.
     Intervals are half open: a lesson that starts when another ends does not overlap it.
     """
 
@@ -138,13 +139,15 @@ class OverlapChecker:
             planned = await self._session.execute(
                 select(GroupMemberModel.student_id, LessonModel.starts_at, LessonModel.ends_at)
                 .join(LessonModel, LessonModel.group_id == GroupMemberModel.group_id)
-                .where(GroupMemberModel.student_id.in_(students), LessonModel.status == "planned", *in_range, *not_ignored),
+                .where(GroupMemberModel.student_id.in_(students), LessonModel.status == "planned",
+                       LessonModel.participants_fixed.is_(False), *in_range, *not_ignored),
             )
             conducted = await self._session.execute(
                 select(LessonParticipantModel.student_id, LessonModel.starts_at, LessonModel.ends_at)
                 .join(LessonModel, LessonModel.id == LessonParticipantModel.lesson_id)
                 .where(
-                    LessonParticipantModel.student_id.in_(students), LessonModel.status == "conducted",
+                    LessonParticipantModel.student_id.in_(students), LessonModel.status != "cancelled",
+                    LessonModel.participants_fixed.is_(True),
                     *in_range, *not_ignored,
                 ),
             )

@@ -732,7 +732,8 @@ def test_the_migration_makes_the_lesson_tables(tmp_path: Path) -> None:
         inspector = inspect(engine)
         assert {"lessons", "lesson_participants"} <= set(inspector.get_table_names())
         assert {c["name"] for c in inspector.get_columns("lessons")} == {
-            "id", "group_id", "teacher_id", "starts_at", "ends_at", "series_id", "status", "feedback", "created_at",
+            "id", "group_id", "teacher_id", "starts_at", "ends_at", "series_id", "status", "feedback", "participants_fixed",
+            "created_at",
         }
         assert {c["name"] for c in inspector.get_columns("lesson_participants")} == {"lesson_id", "student_id", "feedback"}
         assert {tuple(i["column_names"]) for i in inspector.get_indexes("lessons")} == {
