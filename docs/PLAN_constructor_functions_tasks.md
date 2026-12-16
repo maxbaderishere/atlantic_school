@@ -518,7 +518,7 @@
 - **Проверка:** `uv run pytest tests/test_pylib_scripts.py::test_call_now_runs_a_function_to_its_end_and_returns_its_value -v`
 - **Коммит:** `Test call_now of the McConstructor scripts`
 
-### B9. Сценарий: функция со значением внутри «каждый … превратить в»
+### ✅ B9. Сценарий: функция со значением внутри «каждый … превратить в»
 - **Исполнитель:** haiku
 - **Зависит от:** B7
 - **Файлы:** `web/tests/core/constructor/run-functions.test.ts`
