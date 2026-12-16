@@ -293,3 +293,45 @@ def test_cli_still_gives_admin_to_a_student_without_groups(database: Path) -> No
     assert main(["set-role", "--username", "bob", "--role", "admin"]) == 0
 
     assert stored_role(database, "bob") == "admin"
+
+
+def cli_lesson(db: Path, group_id: int, teacher_id: int, starts_at: str, status: str = "planned") -> None:
+    run_sql(
+        db,
+        "INSERT INTO lessons (group_id, teacher_id, starts_at, ends_at, status, feedback) "
+        "VALUES (:g, :t, :s, :s, :st, '')",
+        g=group_id, t=teacher_id, s=starts_at, st=status,
+    )
+
+
+@pytest.mark.xfail(strict=True, reason="B3 lessons: planned lessons that have not ended hold the role")
+def test_cli_refuses_to_take_the_role_of_a_teacher_with_a_planned_lesson_ahead(
+    database: Path, capsys: pytest.CaptureFixture[str],
+) -> None:
+    boss = cli_user(database, "boss", "admin")
+    lena = cli_user(database, "lena", "teacher")
+    cli_group(database, "Python 1", boss)
+    group_id = run_sql(database, "SELECT id FROM groups")[0][0]
+    cli_lesson(database, group_id, lena, "2040-03-05 10:00:00.000000")
+    capsys.readouterr()
+
+    code = main(["set-role", "--username", "lena", "--role", "student"])
+
+    assert code == 2
+    assert "planned lessons: 1" in capsys.readouterr().err
+    assert stored_role(database, "lena") == "teacher"
+
+
+@pytest.mark.xfail(strict=True, reason="B3 lessons: lessons that ended or were closed do not hold the role")
+def test_cli_lets_go_of_a_teacher_whose_lessons_are_over_or_closed(database: Path) -> None:
+    boss = cli_user(database, "boss", "admin")
+    lena = cli_user(database, "lena", "teacher")
+    cli_group(database, "Python 1", boss)
+    group_id = run_sql(database, "SELECT id FROM groups")[0][0]
+    cli_lesson(database, group_id, lena, "2021-03-01 10:00:00.000000")
+    cli_lesson(database, group_id, lena, "2040-03-05 10:00:00.000000", "cancelled")
+    cli_lesson(database, group_id, lena, "2021-03-08 10:00:00.000000", "conducted")
+
+    assert main(["set-role", "--username", "lena", "--role", "student"]) == 0
+
+    assert stored_role(database, "lena") == "student"

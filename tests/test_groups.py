@@ -327,3 +327,54 @@ def test_the_migration_makes_the_group_tables(tmp_path: Path) -> None:
         assert {c["name"] for c in inspect(engine).get_columns("group_members")} == {"group_id", "student_id", "joined_at"}
     finally:
         engine.dispose()
+
+
+# --- B3: members who stay are accepted as they are ---
+
+@pytest.mark.xfail(strict=True, reason="B3 lessons: only newly added people are checked")
+async def test_a_disabled_student_who_stays_does_not_block_a_change_of_the_list(school: School) -> None:
+    admin = await school.person("boss", "admin")
+    anna = await school.person("anna", "teacher")
+    bob, cat = await school.person("bob"), await school.person("cat")
+    group = await school.group(admin, "Python 1", anna, [bob])
+    await school.change(bob, is_active=False)
+
+    response = await school.client.patch(
+        f"/api/groups/{group['id']}", json={"member_ids": [bob.id, cat.id]}, headers=school.headers(admin),
+    )
+
+    assert response.status_code == 200
+    assert [m["username"] for m in response.json()["members"]] == ["bob", "cat"]
+
+
+@pytest.mark.xfail(strict=True, reason="B3 lessons: only a newly set teacher is checked")
+async def test_a_disabled_teacher_who_stays_does_not_block_a_rename(school: School) -> None:
+    admin = await school.person("boss", "admin")
+    anna = await school.person("anna", "teacher")
+    group = await school.group(admin, "Python 1", anna)
+    await school.change(anna, is_active=False)
+
+    response = await school.client.patch(
+        f"/api/groups/{group['id']}", json={"name": "Python 2", "teacher_id": anna.id}, headers=school.headers(admin),
+    )
+
+    assert response.status_code == 200
+    assert response.json()["name"] == "Python 2"
+
+
+async def test_a_newly_added_person_must_still_be_active_and_a_student(school: School) -> None:
+    admin = await school.person("boss", "admin")
+    anna, olga = await school.person("anna", "teacher"), await school.person("olga", "teacher")
+    bob, cat = await school.person("bob"), await school.person("cat")
+    group = await school.group(admin, "Python 1", anna, [bob])
+    await school.change(cat, is_active=False)
+    url, headers = f"/api/groups/{group['id']}", school.headers(admin)
+
+    disabled = await school.client.patch(url, json={"member_ids": [bob.id, cat.id]}, headers=headers)
+    teacher = await school.client.patch(url, json={"member_ids": [bob.id, olga.id]}, headers=headers)
+    await school.change(olga, is_active=False)
+    new_teacher = await school.client.patch(url, json={"teacher_id": olga.id}, headers=headers)
+
+    assert (disabled.status_code, disabled.json()["data"]) == (404, {"code": "person_not_found"})
+    assert (teacher.status_code, teacher.json()["data"]) == (409, {"code": "wrong_role"})
+    assert (new_teacher.status_code, new_teacher.json()["data"]) == (404, {"code": "person_not_found"})

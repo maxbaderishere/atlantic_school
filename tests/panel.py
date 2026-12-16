@@ -1,6 +1,7 @@
 """Helpers of the teacher panel tests: people with roles, their tokens and groups made through the API."""
 
-from datetime import timedelta
+from dataclasses import dataclass
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 import pytest
@@ -12,6 +13,17 @@ from app.modules.users.models import UserModel
 from app.modules.users.service import UserService
 
 PASSWORD = "correct-horse"
+
+FUTURE = datetime(2040, 3, 5, tzinfo=UTC)
+"""A Monday far ahead: a lesson there has not started, whatever the time of day the tests run."""
+
+PAST = datetime(2021, 3, 1, tzinfo=UTC)
+"""A Monday long ago: a lesson there has started and ended."""
+
+
+def when(base: datetime, day: int = 0, hour: int = 10, minute: int = 0) -> datetime:
+    """Return a moment ``day`` days after ``base`` at ``hour``:``minute`` UTC."""
+    return base.replace(hour=hour, minute=minute) + timedelta(days=day)
 
 
 class School:
@@ -57,6 +69,105 @@ class School:
         )
         assert response.status_code == 201, response.text
         return response.json()
+
+
+    async def lessons(
+        self,
+        who: UserModel,
+        group_id: int,
+        starts: datetime,
+        minutes: int = 60,
+        expect: int = 201,
+        **extra: Any,
+    ) -> list[dict[str, Any]]:
+        """Create lessons through the API as ``who`` and return their JSON (``expect`` is the status)."""
+        body = {
+            "group_id": group_id,
+            "starts_at": starts.isoformat(),
+            "ends_at": (starts + timedelta(minutes=minutes)).isoformat(),
+            **extra,
+        }
+        response = await self.client.post("/api/lessons", json=body, headers=self.headers(who))
+        assert response.status_code == expect, response.text
+        return response.json()
+
+    async def lesson(
+        self, who: UserModel, group_id: int, starts: datetime, minutes: int = 60, **extra: Any,
+    ) -> dict[str, Any]:
+        """Create one lesson through the API and return its JSON."""
+        return (await self.lessons(who, group_id, starts, minutes, **extra))[0]
+
+    async def post(self, who: UserModel, url: str, body: dict[str, Any] | None = None) -> Any:
+        """POST as ``who``."""
+        return await self.client.post(url, json=body, headers=self.headers(who))
+
+    async def patch(self, who: UserModel, url: str, body: dict[str, Any]) -> Any:
+        """PATCH as ``who``."""
+        return await self.client.patch(url, json=body, headers=self.headers(who))
+
+    async def conduct(self, who: UserModel, lesson: dict[str, Any]) -> dict[str, Any]:
+        """Mark the lesson conducted through the API and return its JSON."""
+        response = await self.post(who, f"/api/lessons/{lesson['id']}/conduct")
+        assert response.status_code == 200, response.text
+        return response.json()
+
+    async def cancel(self, who: UserModel, lesson: dict[str, Any], scope: str = "one") -> list[dict[str, Any]]:
+        """Cancel the lesson through the API and return the lessons that changed."""
+        response = await self.post(who, f"/api/lessons/{lesson['id']}/cancel", {"scope": scope})
+        assert response.status_code == 200, response.text
+        return response.json()
+
+    async def calendar(self, who: UserModel, **query: Any) -> list[dict[str, Any]]:
+        """List the lessons ``who`` sees in a wide range around ``FUTURE`` and ``PAST``."""
+        params = {"from": (PAST - timedelta(days=1)).isoformat(), "to": (PAST + timedelta(days=90)).isoformat()} | query
+        response = await self.client.get("/api/lessons", params=params, headers=self.headers(who))
+        assert response.status_code == 200, response.text
+        return response.json()
+
+    async def future_calendar(self, who: UserModel, **query: Any) -> list[dict[str, Any]]:
+        """List the lessons ``who`` sees in the 90 days from ``FUTURE``."""
+        params = {"from": (FUTURE - timedelta(days=1)).isoformat(), "to": (FUTURE + timedelta(days=90)).isoformat()}
+        response = await self.client.get("/api/lessons", params=params | query, headers=self.headers(who))
+        assert response.status_code == 200, response.text
+        return response.json()
+
+
+@dataclass
+class World:
+    """A school with two teachers, their groups and students.
+
+    Attributes:
+        admin: An admin.
+        anna: A teacher; teaches ``alpha`` (bob, cat).
+        olga: A teacher; teaches ``beta`` (dan).
+        bob: A student of ``alpha``.
+        cat: A student of ``alpha``.
+        dan: A student of ``beta``.
+        alpha: Anna's group, as the API shows it.
+        beta: Olga's group, as the API shows it.
+    """
+
+    admin: UserModel
+    anna: UserModel
+    olga: UserModel
+    bob: UserModel
+    cat: UserModel
+    dan: UserModel
+    alpha: dict[str, Any]
+    beta: dict[str, Any]
+
+
+@pytest.fixture
+async def world(school: School) -> World:
+    admin = await school.person("boss", "admin")
+    anna = await school.person("anna", "teacher", nick="Annie")
+    olga = await school.person("olga", "teacher", nick="Olly")
+    bob = await school.person("bob")
+    cat = await school.person("cat")
+    dan = await school.person("dan")
+    alpha = await school.group(admin, "Alpha", anna, [bob, cat])
+    beta = await school.group(admin, "Beta", olga, [dan])
+    return World(admin, anna, olga, bob, cat, dan, alpha, beta)
 
 
 @pytest.fixture
