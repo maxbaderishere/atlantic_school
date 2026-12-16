@@ -11,6 +11,21 @@ from main import app
 from tests.panel import School, school  # noqa: F401  (the fixture)
 
 PREFIXES = ("/api/people", "/api/groups", "/api/lessons")
+EXPECTED_ROLES = {
+    ("GET", "/api/people"): "admin",
+    ("PATCH", "/api/people/{person_id}"): "admin",
+    ("GET", "/api/groups"): "staff",
+    ("POST", "/api/groups"): "admin",
+    ("PATCH", "/api/groups/{group_id}"): "admin",
+    ("DELETE", "/api/groups/{group_id}"): "admin",
+    ("GET", "/api/lessons"): "staff",
+    ("POST", "/api/lessons"): "staff",
+    ("PATCH", "/api/lessons/{lesson_id}"): "staff",
+    ("POST", "/api/lessons/{lesson_id}/cancel"): "staff",
+    ("POST", "/api/lessons/{lesson_id}/conduct"): "staff",
+    ("PUT", "/api/lessons/{lesson_id}/feedback"): "staff",
+    ("DELETE", "/api/lessons/{lesson_id}"): "admin",
+}
 
 
 def _calls(dependant: object) -> Iterator[object]:
@@ -50,17 +65,8 @@ def _url(path: str) -> str:
     return re.sub(r"\{[^}]+\}", "1", path)
 
 
-def test_the_panel_has_routes_for_people_and_groups() -> None:
-    paths = {path for _, path, _ in ROUTES}
-
-    assert any(p.startswith("/api/people") for p in paths)
-    assert any(p.startswith("/api/groups") for p in paths)
-    assert any(p.startswith("/api/lessons") for p in paths)
-
-
-@pytest.mark.parametrize(("method", "path", "needed"), ROUTES, ids=IDS)
-def test_every_panel_route_checks_a_role(method: str, path: str, needed: str | None) -> None:
-    assert needed is not None, f"{method} {path} has neither StaffDep nor AdminDep"
+def test_every_panel_route_requires_its_expected_role() -> None:
+    assert {(method, path): needed for method, path, needed in ROUTES} == EXPECTED_ROLES
 
 
 @pytest.mark.parametrize(("method", "path", "needed"), ROUTES, ids=IDS)
@@ -104,12 +110,17 @@ async def test_a_dismissed_teacher_gets_403_with_the_same_token(
     assert response.status_code == 403
 
 
-@pytest.mark.parametrize(("method", "path", "needed"), ROUTES, ids=IDS)
+@pytest.mark.parametrize(
+    ("method", "path"),
+    [
+        pytest.param(method, path, id=f"{method} {path}")
+        for (method, path), role in EXPECTED_ROLES.items()
+        if role == "admin"
+    ],
+)
 async def test_a_teacher_gets_403_on_admin_routes_before_any_lookup(
-    school: School, method: str, path: str, needed: str | None,  # noqa: F811
+    school: School, method: str, path: str,  # noqa: F811
 ) -> None:
-    if needed != "admin":
-        pytest.skip("a route for staff")
     anna = await school.person("anna", "teacher")
 
     # the body is wrong and the id does not exist: the answer is still 403, not 422 or 404

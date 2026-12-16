@@ -174,14 +174,20 @@ async def test_a_student_in_a_group_cannot_be_made_a_teacher(school: School) -> 
     assert response.json()["data"] == {"code": "role_in_use", "groups": ["Python 1"], "lessons": 0}
 
 
-async def test_the_same_role_again_is_not_blocked(school: School) -> None:
+async def test_the_same_role_again_is_not_blocked_or_logged_as_a_change(
+    school: School, caplog: pytest.LogCaptureFixture,
+) -> None:
     admin = await school.person("boss", "admin")
     anna = await school.person("anna", "teacher")
     await school.group(admin, "Python 1", anna)
 
-    response = await school.client.patch(f"/api/people/{anna.id}", json={"role": "teacher"}, headers=school.headers(admin))
+    with caplog.at_level("INFO", logger="app.modules.people.service"):
+        response = await school.client.patch(
+            f"/api/people/{anna.id}", json={"role": "teacher"}, headers=school.headers(admin),
+        )
 
     assert response.status_code == 200
+    assert not any(record.name == "app.modules.people.service" for record in caplog.records)
 
 
 async def test_role_and_name_changes_are_logged_by_id_without_names(
@@ -196,7 +202,7 @@ async def test_role_and_name_changes_are_logged_by_id_without_names(
         )
 
     logged = "\n".join(record.getMessage() for record in caplog.records)
-    assert "teacher" in logged
+    assert f"Role of user {anna.id} changed from student to teacher by user {admin.id}" in logged
     assert "Secret Surname" not in logged
     assert "Annie" not in logged
     assert "anna" not in logged

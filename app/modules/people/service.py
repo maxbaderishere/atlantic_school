@@ -50,6 +50,7 @@ class PeopleService:
         if user is None:
             raise PersonNotFoundError("No such person")
         await self._users.refresh(user)
+        previous_role = user.role
         if body.role is not None:
             await self._change_role(user, body.role, by_cli=False)
         if "name" in body.model_fields_set:
@@ -57,8 +58,10 @@ class PeopleService:
         await self._session.commit()
         if "name" in body.model_fields_set:
             logger.info("Name of user %s changed by user %s", user.id, actor.id)
-        if body.role is not None:
-            logger.info("Role of user %s set to %s by user %s", user.id, body.role, actor.id)
+        if user.role != previous_role:
+            logger.info(
+                "Role of user %s changed from %s to %s by user %s", user.id, previous_role, user.role, actor.id,
+            )
         return Person.model_validate(user)
 
     async def set_role_by_username(self, username: str, role: str) -> UserModel:
@@ -74,9 +77,13 @@ class PeopleService:
         if user is None:
             raise ValueError(f"no user '{username}'")
         await self._users.refresh(user)
+        previous_role = user.role
         await self._change_role(user, new_role, by_cli=True)
         await self._session.commit()
-        logger.info("Role of user %s set to %s from the command line", user.id, role)
+        if user.role != previous_role:
+            logger.info(
+                "Role of user %s changed from %s to %s from the command line", user.id, previous_role, user.role,
+            )
         return user
 
     async def _change_role(self, user: UserModel, role: Role, *, by_cli: bool) -> None:

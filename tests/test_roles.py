@@ -253,8 +253,13 @@ def test_cli_logs_a_role_change_without_names(
 
     with caplog.at_level("INFO"):
         assert main(["set-role", "--username", "secretname", "--role", "teacher"]) == 0
+        assert main(["set-role", "--username", "secretname", "--role", "teacher"]) == 0
 
     logged = "\n".join(record.getMessage() for record in caplog.records)
-    assert "teacher" in logged
+    role_events = [
+        record.getMessage() for record in caplog.records if record.name == "app.modules.people.service"
+    ]
+    assert len(role_events) == 1
+    assert "changed from student to teacher from the command line" in role_events[0]
     assert "secretname" not in logged
     assert "SecretNick" not in logged
