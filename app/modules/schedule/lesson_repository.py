@@ -178,4 +178,3 @@ class LessonRepository:
         for row in rows:
             row.feedback = feedback.get(row.student_id, "")
         await self._session.flush()
-
