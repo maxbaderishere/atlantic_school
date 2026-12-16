@@ -25,6 +25,12 @@ def test_modules_and_their_texts() -> None:
     assert modules["world"].startswith("Functions of the `world` group"), "``x`` becomes `x`"
 
 
+def test_only_the_values_of_mc_are_a_service_module() -> None:
+    manifest = mc_api.build(MC_DIR)
+    assert [module.name for module in manifest.modules if module.service] == ["models"]
+    assert "Pos" in [cls.name for cls in manifest.classes], "the hints still know it"
+
+
 def test_place_signature_and_texts() -> None:
     place = next(f for f in mc_api.build(MC_DIR).functions if f.name == "place")
     assert [p.name for p in place.params] == ["x", "y", "z", "block", "mode", "world"]

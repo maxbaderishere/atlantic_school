@@ -16,7 +16,10 @@ test("every public function and class of mc is in its submodule's section, once"
   const listed = reference.flatMap((section) =>
     section.entries.map((entry) => `${section.module}.${entry.name}`),
   );
-  const expected = [...MC_API.functions, ...MC_API.classes].map((item) => `${item.module}.${item.name}`);
+  const service = MC_API.modules.filter((module) => module.service).map((module) => module.name);
+  const expected = [...MC_API.functions, ...MC_API.classes]
+    .filter((item) => !service.includes(item.module))
+    .map((item) => `${item.module}.${item.name}`);
   assert.deepEqual([...listed].sort(), [...expected].sort());
   assert.ok(
     listed.every((name) => !name.split(".")[1]?.startsWith("_")),
@@ -108,7 +111,7 @@ test("a name without a text yet shows its docstring", () => {
   });
 });
 
-test.fails("a service module of mc is not in the documentation: the student never calls it", () => {
+test("a service module of mc is not in the documentation: the student never calls it", () => {
   for (const locale of LOCALES) {
     const titles = mcReference(MC_API, locale).map((section) => section.title);
     assert.ok(titles.includes("mc.world"));

@@ -1,21 +1,16 @@
-// Project menu in the IDE header: active project selector + live StatusDot save indicator.
+// Project menu in the IDE header: the name of the open project, saving and the list of projects.
 import { DropdownMenu, DropdownMenuDivider, DropdownMenuItem } from "@astryxdesign/core/DropdownMenu";
 import { HStack } from "@astryxdesign/core/HStack";
 import { Icon } from "@astryxdesign/core/Icon";
 import { Kbd } from "@astryxdesign/core/Kbd";
-import { StatusDot } from "@astryxdesign/core/StatusDot";
-import { Text } from "@astryxdesign/core/Text";
-import { Tooltip } from "@astryxdesign/core/Tooltip";
 import { ArrowDownTrayIcon, DocumentPlusIcon, FolderOpenIcon } from "@heroicons/react/24/outline";
 import { useCallback, useEffect, useRef } from "react";
-import type { CSSProperties, JSX } from "react";
+import type { JSX } from "react";
 import { useBlocker } from "react-router";
 
 import { NeedsNameError } from "../core/shared/project-session.ts";
 import type { ProjectSession, ProjectState } from "../core/shared/project-session.ts";
-import { fillIn } from "../core/shared/ui-text.ts";
 import { useText } from "../shared/i18n.tsx";
-import { describeProjectError } from "./project-errors.ts";
 import { ProjectsDialog } from "./ProjectsDialog.tsx";
 import type { ProjectsDialogHandle } from "./ProjectsDialog.tsx";
 
@@ -92,34 +87,10 @@ export function ProjectPanel({
   }, [blocker, text.confirmDiscard]);
 
   const name = state?.project?.name ?? text.untitled;
-  const labels = { saved: text.saved, changed: text.changed, saving: text.saving, error: text.notSaved };
-  const statusText = state ? (state.project ? labels[state.status] : text.notSaved) : "";
-  const isError = state?.status === "error";
-  const isSaved = state?.project != null && state.status === "saved";
-  const warning: CSSProperties = { color: "var(--color-text-warning)" };
-  const error: CSSProperties = { color: "var(--color-text-error)" };
-  const statusStyle = isError ? error : isSaved ? undefined : warning;
   const saveDisabled = state?.project != null && (state.status === "saved" || state.status === "saving");
-  const dotVariant = isError ? "error" : isSaved ? "success" : "warning";
-
-  const status = (
-    <HStack gap={1.5} align="center">
-      {statusText ? <StatusDot variant={dotVariant} label={statusText} /> : null}
-      <Text type="supporting" color={isSaved ? "secondary" : undefined} style={statusStyle}>
-        {statusText}
-      </Text>
-    </HStack>
-  );
 
   return (
     <HStack gap={2} align="center">
-      {state === null ? null : isError ? (
-        <Tooltip content={fillIn(text.saveFailed, { error: describeProjectError(state.error, text) })}>
-          {status}
-        </Tooltip>
-      ) : (
-        status
-      )}
       <DropdownMenu
         button={{
           label: name,

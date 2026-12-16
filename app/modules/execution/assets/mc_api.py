@@ -80,6 +80,8 @@ class Module:
 
     name: str
     doc: str
+    service: bool = False
+    """The module says ``__service__ = True``: the hints know it, the documentation leaves it out."""
 
 
 @dataclass
@@ -198,6 +200,13 @@ def module_all(tree: ast.Module) -> list[str]:
     raise ValueError("every mc submodule defines __all__")
 
 
+def is_service(tree: ast.Module) -> bool:
+    """Whether the module says ``__service__ = True``."""
+    return any(isinstance(node, ast.Assign) and isinstance(node.targets[0], ast.Name)
+               and node.targets[0].id == "__service__" and isinstance(node.value, ast.Constant)
+               and node.value.value is True for node in tree.body)
+
+
 def init_order(mc_dir: Path) -> list[str]:
     """Submodules in the order ``mc/__init__.py`` (or a subpackage's ``__init__.py``) adds their ``__all__``."""
     tree = ast.parse((mc_dir / "__init__.py").read_text(encoding="utf-8"))
@@ -305,7 +314,7 @@ def build(package_dir: Path) -> Manifest:
     for module in init_order(package_dir):
         path = package_dir / f"{module}.py"
         tree = parse(path if path.is_file() else package_dir / module / "__init__.py")
-        manifest.modules.append(Module(module, parse_docstring(tree).summary))
+        manifest.modules.append(Module(module, parse_docstring(tree).summary, is_service(tree)))
         read_module(manifest, package_dir, module, module, aliases)
     return manifest
 

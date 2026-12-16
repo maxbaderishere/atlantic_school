@@ -4,6 +4,7 @@ import { Link, RouterProvider, createMemoryRouter } from "react-router";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 
 import { ProjectPanel } from "../../src/components/ProjectPanel.tsx";
+import { ProjectStatus } from "../../src/components/ProjectStatus.tsx";
 import { defaultThemeSlug, themes } from "../../src/astryx-themes.ts";
 import type { ProjectSession, ProjectState } from "../../src/core/shared/project-session.ts";
 import { LocaleProvider } from "../../src/shared/i18n.tsx";
@@ -13,7 +14,15 @@ import { fakeSession } from "./fake-projects.ts";
 function panel(session: ProjectSession | null, state: ProjectState | null) {
   // useBlocker needs a data router
   const router = createMemoryRouter([
-    { path: "/", element: <ProjectPanel session={session} state={state} /> },
+    {
+      path: "/",
+      element: (
+        <>
+          <ProjectStatus state={state} />
+          <ProjectPanel session={session} state={state} />
+        </>
+      ),
+    },
   ]);
   return (
     <Theme theme={themes[defaultThemeSlug]}>

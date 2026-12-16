@@ -12,7 +12,11 @@ import { LOCALES } from "../../../static/js/shared/locale.js";
 test("every public function and class of mc is in its submodule's section, once", () => {
   const reference = mcReference(MC_API, "ru");
   const listed = reference.flatMap((section) => section.entries.map((entry) => `${section.module}.${entry.name}`));
-  const expected = [...MC_API.functions, ...MC_API.classes].map((item) => `${item.module}.${item.name}`);
+  const service = MC_API.modules.filter((module) => module.service).map((module) => module.name);
+  assert.deepEqual(service, ["models"]);
+  const expected = [...MC_API.functions, ...MC_API.classes]
+    .filter((item) => !service.includes(item.module))
+    .map((item) => `${item.module}.${item.name}`);
   assert.deepEqual([...listed].sort(), [...expected].sort());
   assert.ok(listed.every((name) => !name.split(".")[1].startsWith("_")), "no private names");
 });

@@ -1,9 +1,10 @@
-// IDE command bar: Run/Stop controls, plot reset, lesson trigger, and active project menu.
+// IDE command bar: Run/Stop controls, plot reset and the save status; on the right the lesson trigger and active project menu.
 import { HStack } from "@astryxdesign/core/HStack";
 import { Toolbar } from "@astryxdesign/core/Toolbar";
 import type { JSX, ReactNode } from "react";
 
 import { ProjectPanel } from "../../components/ProjectPanel.tsx";
+import { ProjectStatus } from "../../components/ProjectStatus.tsx";
 import { ResetPlotButton } from "../../components/ResetPlotButton.tsx";
 import { RunButtons } from "../../components/RunButtons.tsx";
 import type { ProjectSession, ProjectState } from "../../core/shared/project-session.ts";
@@ -51,6 +52,7 @@ export function IdeHeader({
             onStop={onStop}
           />
           <ResetPlotButton onReset={onResetPlot} />
+          <ProjectStatus state={projectState} />
         </HStack>
       }
       endContent={

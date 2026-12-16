@@ -40,11 +40,14 @@ const PACKAGE = "mc";
 
 /**
  * The reference of mc, one section per submodule. Submodules with functions come first (the most
- * functions first), then those with only classes, such as the errors.
+ * functions first), then those with only classes, such as the errors. Service modules are left out.
  */
 export function mcReference(api: McApi, locale: Locale): RefSection[] {
   const docs = MC_DOCS[locale];
-  const modules = [...new Set([...api.functions, ...api.classes].map((item) => item.module))];
+  const service = new Set(api.modules.filter((module) => module.service).map((module) => module.name));
+  const modules = [...new Set([...api.functions, ...api.classes].map((item) => item.module))].filter(
+    (module) => !service.has(module),
+  );
   const functionCount = (module: string): number => api.functions.filter((fn) => fn.module === module).length;
   modules.sort((a, b) => functionCount(b) - functionCount(a) || a.localeCompare(b));
   const moduleDocs = new Map(api.modules.map((module) => [module.name, module.doc]));

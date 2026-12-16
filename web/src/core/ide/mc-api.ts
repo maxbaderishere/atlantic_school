@@ -50,6 +50,8 @@ export interface McModule {
   /** "mc" itself, then its submodules, such as "world". */
   name: string;
   doc: string;
+  /** A module the student never calls, such as "models": the documentation leaves it out. */
+  service?: boolean;
 }
 
 export interface McApi {

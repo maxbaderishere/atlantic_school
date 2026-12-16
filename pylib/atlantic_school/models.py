@@ -4,6 +4,9 @@ from dataclasses import dataclass
 
 __all__ = ["Model", "Pos"]
 
+__service__ = True
+"""The student gets these values but never calls the module: the IDE's documentation leaves it out."""
+
 PosUnpacked = tuple[float, float, float, float, float]
 
 

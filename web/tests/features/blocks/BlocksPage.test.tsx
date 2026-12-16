@@ -269,7 +269,7 @@ describe("BlocksPage", { timeout: 20_000 }, () => {
     );
   });
 
-  it.fails("the save status is on the left; the lesson and the project keep the right corner", async () => {
+  it("the save status is on the left; the lesson and the project keep the right corner", async () => {
     setup();
     const status = await screen.findByText("Не сохранено");
     const after = (element: Element, other: Element): boolean =>
