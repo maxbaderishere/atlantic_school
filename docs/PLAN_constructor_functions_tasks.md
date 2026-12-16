@@ -576,6 +576,41 @@
 
 ---
 
+## Исправления после аудита B
+
+Из `docs/audits/constructor_functions-B.md`: находки 1 и 2. Находки 3–5 — исправления не нужны, 6 — в `docs/bugs-found.md`.
+
+### BF1. Тесты: новая функция без комментария, языки и проекты с функциями
+- **Исполнитель:** sonnet
+- **Зависит от:** B10
+- **Файлы:** `web/tests/core/constructor/functions.test.ts`, `web/tests/core/constructor/run-functions.test.ts`, `web/tests/features/blocks/blocks-editor.test.ts`
+- **Сделать:**
+  1. `blocks-editor.test.ts`, ожидаемо падающий сценарий (`it.fails`): `a new function has no comment of its own`. Страница открыта на `ru`, в рабочей области создать (`workspace.newBlock`) `procedures_defnoreturn` и `procedures_defreturn`: у обоих `getCommentText()` равно `null`. То же после `setLocale("pt-br")` для новых блоков. Причина падения до BF2: текст «Опишите эту функцию…».
+  2. `functions.test.ts`, ожидаемо падающий (`test.fails`): `the tooltips of functions speak of functions, not procedures`. У новых `procedures_defnoreturn`, `procedures_defreturn` и у вызовов функции «башня» (`procedures_callnoreturn`, `procedures_callreturn`) подсказка (`getTooltip()`, русский) содержит «функци» в любом регистре и не содержит «процедур»; у вызовов в ней есть имя функции. Причина падения до BF2: «Создаёт процедуру…».
+  3. Обычные (зелёные сразу) тесты на то, что уже работает:
+     - `run-functions.test.ts`: `a call with a value inside the argument of a command call` — команда «сказать» (параметр `что`, внутри `say(variable("что"))`) вызвана с `callValue("удвоить", { n: shadowNumber(2) })`; сообщение — `["4"]`, ошибки нет;
+     - `functions.test.ts`: `switching the language keeps the colour and hides the checkbox` — после `localizeBlocks` на `pt-br`, потом снова на `ru` (тексты Blockly через `Blockly.setLocale`, образец — `localize.test.ts`) у нового `procedures_defreturn` цвет `#ff6680` и нет `STATEMENT_INPUT` у контейнера шестерёнки, `Blockly.Blocks.procedures_ifreturn` — `undefined`. В конце вернуть русский;
+     - `blocks-editor.test.ts`: `a project with a function keeps its program after a change of language and reopening` — открыть проект с функцией с параметром и её вызовом, запомнить `getFiles()["main.py"]`; после `setLocale("pt-br")` и после сохранения (`project.save`), `reset` и `open` этого же проекта `main.py` тот же, определение в рабочей области одно.
+- **Готово, когда:** два `fails`-теста падают без метки по указанной причине, три остальных зелёные.
+- **Проверка:** `cd web && npm run typecheck && npm run lint && npm run format:check && npm test`
+- **Коммит:** `Test functions without a comment, across languages and reopened projects`
+
+### BF2. Новая функция без комментария, подсказки говорят «функция»
+- **Исполнитель:** sonnet
+- **Зависит от:** BF1
+- **Файлы:** `web/src/core/constructor/blocks/functions/builtins.ts`, `web/tests/core/constructor/functions.test.ts`, `web/tests/features/blocks/blocks-editor.test.ts`
+- **Сделать:**
+  1. В `messages` определений, ru и pt-br: `PROCEDURES_DEFNORETURN_COMMENT: ""`, `PROCEDURES_DEFRETURN_COMMENT: ""`. Проверить по `node_modules/blockly/blocks_compressed.js`, что пустой текст отключает комментарий (если нет — блокер). Комментарий, который ученик добавит сам, остаётся.
+  2. Подсказки `…_TOOLTIP` четырёх блоков — тем же текстом, что `docs` (без повтора строк в модуле: константа). У вызовов Blockly подставляет имя вместо `%1`:
+     - ru: `Выполняет функцию «%1»: блоки внутри её определения.` и `Выполняет функцию «%1» и даёт значение, которое она вернула.`;
+     - pt-br: `Executa a função «%1»: os blocos de dentro da definição dela.` и `Executa a função «%1» e dá o valor que ela devolveu.`
+  3. Снять `.fails` с двух тестов BF1, ожидания не менять.
+- **Готово, когда:** все проверки зелёные, `examples`, `localize`, `contract` без правок ожиданий.
+- **Проверка:** `cd web && npm run typecheck && npm run lint && npm run format:check && npm test && npm run build`
+- **Коммит:** `No comment on a new McConstructor function, its tooltips say "function"`
+
+---
+
 ## Группа C. Текст
 
 Сценарии — в `web/tests/core/constructor/run-text.test.ts`, `describe.skipIf(SKIP)("text blocks", { timeout: 30_000 }, ...)`. Файл создаёт C1. Одиночный запуск: `cd web && npm test -- tests/core/constructor/run-text.test.ts -t "<имя>"`.
