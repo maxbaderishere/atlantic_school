@@ -311,27 +311,24 @@ describe("what the schedule says about the answers of the server", () => {
     return alertText(within(form));
   }
 
-  it.fails(
-    "moving an ended lesson by someone else than the group's teacher: 403 has its own text",
-    async () => {
-      const said = await failOn(BORIS, 403, "forbidden");
-      expect(said).toContain("прошедший урок");
-      expect(said).not.toMatch(/forbidden|Something went wrong/);
-    },
-  );
+  it("moving an ended lesson by someone else than the group's teacher: 403 has its own text", async () => {
+    const said = await failOn(BORIS, 403, "forbidden");
+    expect(said).toContain("прошедший урок");
+    expect(said).not.toMatch(/forbidden|Something went wrong/);
+  });
 
-  it.fails("a lesson whose teacher is no longer a teacher: the admin is asked for a substitute", async () => {
+  it("a lesson whose teacher is no longer a teacher: the admin is asked for a substitute", async () => {
     const said = await failOn(ADMIN, 409, "wrong_role");
     expect(said).toContain("больше не учитель");
     expect(said).toContain("замен");
   });
 
-  it.fails("a substitute who is disabled or gone has a text of its own", async () => {
+  it("a substitute who is disabled or gone has a text of its own", async () => {
     const said = await failOn(ADMIN, 404, "person_not_found");
     expect(said).toContain("отключён");
   });
 
-  it.fails("a series of more than 200 lessons names the limit", async () => {
+  it("a series of more than 200 lessons names the limit", async () => {
     const api = open();
     const dialog = await openForm();
     pickGroup(dialog, "Python-1");
@@ -345,7 +342,7 @@ describe("what the schedule says about the answers of the server", () => {
     expect(said).not.toContain("Проверьте время урока");
   });
 
-  it.fails("with a teacher filter on, a lesson handed to a substitute leaves the list", async () => {
+  it("with a teacher filter on, a lesson handed to a substitute leaves the list", async () => {
     const api = open(ADMIN);
     await shown(1);
     fireEvent.click(screen.getByRole("button", { name: /Показать учителя/ }));

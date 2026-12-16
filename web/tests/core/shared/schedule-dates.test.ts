@@ -80,7 +80,7 @@ describe.each(ZONES)("schedule dates in %s", (zone) => {
     expect(slotStart(new Date(2026, 5, 3), true, now).getTime()).toBe(new Date(2026, 5, 3, 10, 0).getTime());
   });
 
-  it.fails("today after 23:00 never proposes a time that has passed: tomorrow 10:00", async () => {
+  it("today after 23:00 never proposes a time that has passed: tomorrow 10:00", async () => {
     const { slotStart } = await load();
     const late = new Date(2026, 5, 10, 23, 40);
     expect(slotStart(new Date(2026, 5, 10), true, late).getTime()).toBe(

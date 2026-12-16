@@ -20,6 +20,17 @@ export interface LessonProblem {
   stale: boolean;
 }
 
+/** The most lessons a series may have, when that is what a 422 complains about; else null. */
+function seriesLimit(err: PanelApiError): number | null {
+  for (const issue of err.data?.errors ?? []) {
+    const found = /at most (\d+) lessons/.exec(issue.msg);
+    if (found) {
+      return Number(found[1]);
+    }
+  }
+  return null;
+}
+
 /** "Учитель Борис занят 10 июня, 13:00–14:00" for one busy person. */
 export function conflictLine(conflict: ScheduleConflict, text: UiText, locale: Locale): string {
   const start = new Date(conflict.starts_at);
@@ -54,9 +65,19 @@ export function describeLessonProblem(err: unknown, text: UiText, locale: Locale
         return { message: text.lessonNotStarted, lines: [], stale: false };
       case "lesson_not_conducted":
         return { message: text.lessonNotConducted, lines: [], stale: true };
+      // On the schedule these three have a reason of their own, not the generic one of the other screens
+      case "forbidden":
+        return { message: text.lessonForbidden, lines: [], stale: false };
+      case "wrong_role":
+        return { message: text.lessonWrongRole, lines: [], stale: false };
+      case "person_not_found":
+        return { message: text.lessonPersonGone, lines: [], stale: false };
     }
     if (err.status === 422) {
-      return { message: text.lessonInvalidTime, lines: [], stale: false };
+      const limit = seriesLimit(err);
+      const message =
+        limit === null ? text.lessonInvalidTime : fillIn(text.lessonSeriesTooLong, { max: limit });
+      return { message, lines: [], stale: false };
     }
   }
   return { message: describePanelError(err, text), lines: [], stale: false };

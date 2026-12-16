@@ -1,7 +1,8 @@
 // Colours of teachers in the admin's calendar: a fixed set of the theme's own families, so they
 // follow the light and the dark theme and keep the contrast the theme gives them (text on background).
-// (Cyan is left out: in the light theme it has the very background of blue.)
-// The same teacher always gets the same colour: it depends on the id alone.
+// Cyan is left out: in the light theme it has the very background of blue.
+// Colours go by the position in the sorted list of teachers, so the teachers of one list never share
+// a colour until there are more of them than colours.
 
 export const TEACHER_PALETTES = [
   "blue",
@@ -10,17 +11,22 @@ export const TEACHER_PALETTES = [
   "purple",
   "teal",
   "pink",
-  "cyan",
   "yellow",
   "red",
 ] as const;
 
 export type TeacherPalette = (typeof TEACHER_PALETTES)[number];
 
-/** The colour of a teacher. Two teachers may share one when there are more than eight; the name is in the text. */
-export function teacherPalette(teacherId: number): TeacherPalette {
+/**
+ * @param teacherIds Every teacher of the list the page works with, in any order.
+ * @returns The colour of a teacher: by the position of the id among the sorted ones, the same on every
+ *   call for the same list. A teacher the list lacks gets one by the id.
+ */
+export function paletteAssigner(teacherIds: readonly number[]): (teacherId: number) => TeacherPalette {
   const count = TEACHER_PALETTES.length;
-  return TEACHER_PALETTES[((teacherId % count) + count) % count]!;
+  const position = new Map([...new Set(teacherIds)].sort((a, b) => a - b).map((id, index) => [id, index]));
+  return (teacherId) =>
+    TEACHER_PALETTES[(position.get(teacherId) ?? ((teacherId % count) + count) % count) % count]!;
 }
 
 /** CSS colours of a family: the background of a lesson, its text and its edge. */

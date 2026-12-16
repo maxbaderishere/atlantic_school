@@ -39,7 +39,7 @@ import { LessonForm } from "./LessonForm.tsx";
 import type { FormMode } from "./LessonForm.tsx";
 import { statusLabel } from "./lesson-status.ts";
 import { ProblemBanner } from "./ProblemBanner.tsx";
-import { teacherPalette } from "./teacher-palette.ts";
+import { paletteAssigner } from "./teacher-palette.ts";
 
 // FullCalendar is a chunk of its own, loaded only when this tab opens
 const ScheduleCalendar = lazy(() =>
@@ -163,6 +163,13 @@ function ScheduleBody({ meta, isAdmin }: { meta: Meta; isAdmin: boolean }): JSX.
     });
   };
 
+  const teachers = useMemo(
+    () => meta.people.filter((person) => person.role === "teacher" || person.role === "admin"),
+    [meta.people],
+  );
+  // The colour of a teacher is their place in the list the admin loaded: it holds while the page is open
+  const colourOf = useMemo(() => paletteAssigner(teachers.map((person) => person.id)), [teachers]);
+
   const calendarLessons = useMemo<CalendarLesson[]>(
     () =>
       lessons.map((lesson) => ({
@@ -174,16 +181,12 @@ function ScheduleBody({ meta, isAdmin }: { meta: Meta; isAdmin: boolean }): JSX.
         statusLabel: statusLabel(lesson.status, text),
         teacherId: lesson.teacher.id,
         teacherName: isAdmin ? personLabel(lesson.teacher) : null,
-        palette: teacherPalette(lesson.teacher.id),
+        palette: colourOf(lesson.teacher.id),
         editable: lesson.status === "planned" && !saving.has(lesson.id),
       })),
-    [lessons, isAdmin, saving, text],
+    [lessons, isAdmin, saving, text, colourOf],
   );
 
-  const teachers = useMemo(
-    () => meta.people.filter((person) => person.role === "teacher" || person.role === "admin"),
-    [meta.people],
-  );
   const teacherOptions = teachers.map((person) => ({ value: String(person.id), label: personLabel(person) }));
 
   const card = cardId === null ? null : (lessons.find((lesson) => lesson.id === cardId) ?? null);
@@ -288,7 +291,10 @@ function ScheduleBody({ meta, isAdmin }: { meta: Meta; isAdmin: boolean }): JSX.
           onClose={() => setForm(null)}
           onSaved={(saved) => {
             setForm(null);
-            if (form.kind === "create") {
+            const handedOver =
+              form.kind !== "create" && saved.some((lesson) => lesson.teacher.id !== form.lesson.teacher.id);
+            if (form.kind === "create" || (handedOver && teacherFilter !== null)) {
+              // A lesson given to a substitute no longer belongs to the teacher the list is filtered by
               reloadLessons();
             } else {
               merge(saved);

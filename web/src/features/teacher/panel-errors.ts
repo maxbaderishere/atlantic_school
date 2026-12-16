@@ -26,10 +26,38 @@ export function describePanelError(err: unknown, text: UiText): string {
       return text.roleAdminLocked;
     case "forbidden":
       return text.panelForbidden;
+    case "role_in_use":
+      return text.panelRoleInUse;
+    case "lesson_not_found":
+      return text.lessonNotFound;
+    case "lesson_closed":
+      return text.lessonChanged;
+    case "lesson_not_started":
+      return text.lessonNotStarted;
+    case "lesson_not_conducted":
+      return text.lessonNotConducted;
+    case "schedule_conflict":
+      return text.conflictTitle;
+    case "too_many_requests":
+      return text.panelTooMany;
     case "network":
       return text.networkError;
     default:
-      return fillIn(text.serverError, { status: err.status });
+      return statusText(err.status, text);
+  }
+}
+
+/** An answer without a code of its own: the framework's, by status. */
+function statusText(status: number, text: UiText): string {
+  switch (status) {
+    case 401:
+      return text.panelSignedOut;
+    case 422:
+      return text.panelInvalid;
+    case 429:
+      return text.panelTooMany;
+    default:
+      return fillIn(text.serverError, { status });
   }
 }
 

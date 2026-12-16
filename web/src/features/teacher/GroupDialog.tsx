@@ -13,8 +13,11 @@ import type { FormEvent, JSX } from "react";
 import { PanelApiError, personLabel } from "../../core/shared/panel-api.ts";
 import type { Group, GroupUpdate, Person } from "../../core/shared/panel-api.ts";
 import type { UiText } from "../../core/shared/ui-text.ts";
-import { useText } from "../../shared/i18n.tsx";
+import { useLocale } from "../../shared/i18n.tsx";
 import { describePanelError } from "./panel-errors.ts";
+import { describeLessonProblem } from "./schedule/lesson-errors.ts";
+import type { LessonProblem } from "./schedule/lesson-errors.ts";
+import { ProblemBanner } from "./schedule/ProblemBanner.tsx";
 import { usePanelApi } from "./use-panel-api.ts";
 
 export interface GroupDialogProps {
@@ -70,7 +73,7 @@ function withCurrent(people: Person[], current: Group | null, role: "teacher" | 
 }
 
 export function GroupDialog({ group, people, onClose, onSaved }: GroupDialogProps): JSX.Element {
-  const text = useText();
+  const { text, locale } = useLocale();
   const api = usePanelApi();
   const initialMembers = useMemo(() => (group ? group.members.map((m) => String(m.id)) : []), [group]);
   const [name, setName] = useState(group?.name ?? "");
@@ -78,6 +81,8 @@ export function GroupDialog({ group, people, onClose, onSaved }: GroupDialogProp
   const [members, setMembers] = useState<string[]>(initialMembers);
   const [nameError, setNameError] = useState("");
   const [formError, setFormError] = useState("");
+  // A student or the teacher is busy at a lesson of the group: who and when, as on the schedule
+  const [conflict, setConflict] = useState<LessonProblem | null>(null);
   const [busy, setBusy] = useState(false);
 
   const teacherOptions = useMemo(
@@ -93,6 +98,7 @@ export function GroupDialog({ group, people, onClose, onSaved }: GroupDialogProp
     event.preventDefault();
     setNameError("");
     setFormError("");
+    setConflict(null);
     const trimmed = name.trim();
     if (!trimmed || teacher === null) {
       setFormError(text.groupFormInvalid);
@@ -122,6 +128,8 @@ export function GroupDialog({ group, people, onClose, onSaved }: GroupDialogProp
     } catch (err) {
       if (err instanceof PanelApiError && err.code === "group_name_taken") {
         setNameError(text.groupNameTaken);
+      } else if (err instanceof PanelApiError && err.code === "schedule_conflict") {
+        setConflict({ ...describeLessonProblem(err, text, locale), message: text.groupConflictTitle });
       } else {
         setFormError(describePanelError(err, text));
       }
@@ -169,6 +177,7 @@ export function GroupDialog({ group, people, onClose, onSaved }: GroupDialogProp
             emptyText={text.groupNoStudents}
             triggerDisplay="badges"
           />
+          {conflict ? <ProblemBanner problem={conflict} /> : null}
           {formError ? <Banner role="alert" status="error" title={formError} /> : null}
           <HStack gap={2} hAlign="end">
             <Button label={text.cancel} variant="ghost" onClick={onClose} />

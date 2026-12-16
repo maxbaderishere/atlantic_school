@@ -147,7 +147,7 @@ describe("a click on an empty slot", () => {
     expect(within(dialog).getByLabelText("Начало, время")).toHaveValue("10:00");
   });
 
-  it.fails("the button after 23:00 does not propose a time that has passed", async () => {
+  it("the button after 23:00 does not propose a time that has passed", async () => {
     vi.setSystemTime(new Date(2026, 5, 10, 23, 10));
     const api = open();
     await ready();

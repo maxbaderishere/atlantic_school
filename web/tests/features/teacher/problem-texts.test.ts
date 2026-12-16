@@ -36,7 +36,7 @@ const generic = (locale: Locale, status: number): string => fillIn(UI_TEXT[local
 describe.each(LOCALES)("texts of the answers, %s", (locale) => {
   const text = UI_TEXT[locale];
 
-  it.fails("groups and people: no code falls back to «HTTP nnn»", () => {
+  it("groups and people: no code falls back to «HTTP nnn»", () => {
     for (const [code, status] of CODES) {
       const said = describePanelError(new PanelApiError(status, code, "English"), text);
       expect(said, code).not.toBe(generic(locale, status));
@@ -49,7 +49,7 @@ describe.each(LOCALES)("texts of the answers, %s", (locale) => {
     }
   });
 
-  it.fails("the schedule: no code falls back to «HTTP nnn» either", () => {
+  it("the schedule: no code falls back to «HTTP nnn» either", () => {
     for (const [code, status] of CODES) {
       const said = describeLessonProblem(new PanelApiError(status, code, "English"), text, locale).message;
       expect(said, code).not.toBe(generic(locale, status));
@@ -57,7 +57,7 @@ describe.each(LOCALES)("texts of the answers, %s", (locale) => {
     }
   });
 
-  it.fails("the schedule explains forbidden, wrong_role and person_not_found in its own words", () => {
+  it("the schedule explains forbidden, wrong_role and person_not_found in its own words", () => {
     const lesson = (code: string, status: number): string =>
       describeLessonProblem(new PanelApiError(status, code, "English"), text, locale).message;
     const panel = (code: string, status: number): string =>
@@ -75,7 +75,7 @@ describe.each(LOCALES)("texts of the answers, %s", (locale) => {
     ).toBe(3);
   });
 
-  it.fails("a series over the limit names the limit", () => {
+  it("a series over the limit names the limit", () => {
     const err = new PanelApiError(422, null, "Invalid request", {
       errors: [{ loc: ["body", "repeat"], msg: "Value error, a series has at most 200 lessons" }],
     });

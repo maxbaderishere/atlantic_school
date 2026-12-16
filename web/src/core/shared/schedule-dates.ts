@@ -64,7 +64,8 @@ export function addHours(date: Date, hours: number): Date {
  * @param clicked The clicked point.
  * @param allDay True for a day of the month view, which has no time.
  * @param now The current time.
- * @returns The clicked time; for a day of the month view the next full hour when it is today, else 10:00.
+ * @returns The clicked time; for a day of the month view the next full hour when it is today (after 23:00 tomorrow
+ *   10:00, never a time that has passed), else 10:00.
  */
 export function slotStart(clicked: Date, allDay: boolean, now: Date): Date {
   if (!allDay) {
@@ -75,7 +76,11 @@ export function slotStart(clicked: Date, allDay: boolean, now: Date): Date {
     return day;
   }
   const nextHour = new Date(now.getFullYear(), now.getMonth(), now.getDate(), now.getHours() + 1);
-  return localDateKey(nextHour) === localDateKey(now) ? nextHour : day;
+  if (localDateKey(nextHour) === localDateKey(now)) {
+    return nextHour;
+  }
+  // After 23:00 the next full hour is tomorrow, and 10:00 of today has passed: tomorrow 10:00
+  return new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, DEFAULT_HOUR);
 }
 
 /**

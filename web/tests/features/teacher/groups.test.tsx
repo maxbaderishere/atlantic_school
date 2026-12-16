@@ -266,7 +266,7 @@ describe("groups, a schedule conflict", () => {
     return said;
   }
 
-  it.fails("adding a busy student says who is busy and when, not «HTTP 409»", async () => {
+  it("adding a busy student says who is busy and when, not «HTTP 409»", async () => {
     const api = server();
     renderPanel("/teacher/groups", api);
     const dialog = await openDialog("Изменить группу «Python-1»");
@@ -281,7 +281,7 @@ describe("groups, a schedule conflict", () => {
     expect(said).not.toMatch(/HTTP|Ошибка сервера/);
   });
 
-  it.fails("changing the teacher to a busy one says who is busy and when", async () => {
+  it("changing the teacher to a busy one says who is busy and when", async () => {
     const api = server();
     renderPanel("/teacher/groups", api);
     const dialog = await openDialog("Изменить группу «Python-1»");

@@ -86,7 +86,11 @@ export function fakeScheduleServer({ actor, lessons: seeds = [], ...panelOptions
   const json = (status: number, body: unknown): Response =>
     new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
   const error = (status: number, code: string | null, data: Record<string, unknown> = {}): Response =>
-    json(status, { ok: false, error: "Something went wrong", data: code ? { code, ...data } : null });
+    json(status, {
+      ok: false,
+      error: "Something went wrong",
+      data: code ? { code, ...data } : Object.keys(data).length > 0 ? data : null,
+    });
 
   const mine = (lesson: Lesson): boolean => actor.role === "admin" || lesson.teacher.id === actor.id;
   const find = (id: number): Lesson | undefined => stored.find((l) => l.id === id && mine(l));
