@@ -51,7 +51,15 @@ const VARIABLE_DEFINITIONS = "variables";
 const INDENT = "    ";
 
 /** Names the program uses besides `mc`'s functions: students' variables never take them. */
-const RUNTIME_NAMES = ["pause", "run_scripts", "walk_to", "mc", "atlantic_school", ...LIST_HELPERS];
+const RUNTIME_NAMES = [
+  "pause",
+  "run_scripts",
+  "walk_to",
+  "call_now",
+  "mc",
+  "atlantic_school",
+  ...LIST_HELPERS,
+];
 /** The worker's prelude imports only `mc`: block generators call its names bare, so import them. */
 const RUNTIME_IMPORT =
   "from atlantic_school import *\nfrom atlantic_school._scripts import pause, run_scripts, walk_to";

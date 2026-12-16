@@ -50,6 +50,12 @@ export interface Helpers {
    */
   lists: () => void;
   /**
+   * Code where Python allows no `yield` (a list comprehension): each `(yield from f(...))` of a
+   * function call becomes `call_now(f(...))`, which runs the function to its end at once; imports
+   * `call_now` only when it is needed.
+   */
+  noYield: (code: string) => string;
+  /**
    * Blockly's own generator of this block:
    * for a built-in block that only changes some cases.
    */
@@ -115,6 +121,12 @@ export function createHelpers(
       // `definitions_` is protected in Blockly's typings.
       const internals = generator as unknown as { definitions_: Record<string, string> };
       internals.definitions_[`import_${module}`] = `import ${module}`;
+    },
+    noYield: (code) => {
+      if (!code.includes("(yield from ")) return code;
+      const internals = generator as unknown as { definitions_: Record<string, string> };
+      internals.definitions_.import_mc_call_now = "from atlantic_school._scripts import call_now";
+      return code.replaceAll("(yield from ", "call_now(");
     },
     lists: () => {
       const internals = generator as unknown as { definitions_: Record<string, string> };

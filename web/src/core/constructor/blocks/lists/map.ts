@@ -21,7 +21,7 @@ export default defineBlock({
     output: "Array",
   }),
   generator: (block, g) => [
-    `[${g.value(block, "EXPR", g.Order.NONE, "None")} for ${g.variable(block, "VAR")} in ${g.value(block, "LIST", g.Order.CONDITIONAL, "[]")}]`,
+    `[${g.noYield(g.value(block, "EXPR", g.Order.NONE, "None"))} for ${g.variable(block, "VAR")} in ${g.value(block, "LIST", g.Order.CONDITIONAL, "[]")}]`,
     g.Order.ATOMIC,
   ],
   messages: {
@@ -67,6 +67,60 @@ export default defineBlock({
         },
       ],
       python: filledListPython(1, 2, 3) + "message([элемент * 2 for элемент in список])\nyield\n",
+    },
+    {
+      workspace: {
+        blocks: {
+          languageVersion: 0,
+          blocks: [
+            {
+              type: "mc_when_run",
+              x: 0,
+              y: 0,
+              next: {
+                block: {
+                  type: "mc_message",
+                  inputs: {
+                    TEXT: plug({
+                      type: "mc_list_map",
+                      fields: { VAR: { name: "элемент" } },
+                      inputs: {
+                        LIST: plug({ type: "variables_get", fields: { VAR: { name: "список" } } }),
+                        EXPR: plug({
+                          type: "procedures_callreturn",
+                          extraState: { name: "квадрат", params: ["n"] },
+                          inputs: {
+                            ARG0: plug({ type: "variables_get", fields: { VAR: { name: "элемент" } } }),
+                          },
+                        }),
+                      },
+                    }),
+                  },
+                },
+              },
+            },
+            {
+              type: "procedures_defreturn",
+              x: 0,
+              y: 200,
+              fields: { NAME: "квадрат" },
+              extraState: { params: [{ name: "n" }] },
+              inputs: {
+                RETURN: plug({
+                  type: "mc_math_multiply",
+                  inputs: {
+                    A: plug({ type: "variables_get", fields: { VAR: { name: "n" } } }),
+                    B: plug({ type: "variables_get", fields: { VAR: { name: "n" } } }),
+                  },
+                }),
+              },
+            },
+          ],
+        },
+      },
+      python:
+        "def квадрат(n):\n    global элемент, список\n    yield\n    return n * n\n\n" +
+        "message([call_now(квадрат(элемент)) for элемент in список])\nyield\n",
     },
   ],
 });

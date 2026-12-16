@@ -235,7 +235,6 @@ def test_scripts_are_hidden_from_the_student(scripts: types.ModuleType) -> None:
     assert "run_scripts" not in mc.__all__
 
 
-@pytest.mark.xfail(strict=True, reason="B10")
 def test_call_now_runs_a_function_to_its_end_and_returns_its_value(scripts: types.ModuleType) -> None:
     log: list[str] = []
 

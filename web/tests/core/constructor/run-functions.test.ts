@@ -169,7 +169,7 @@ describe.skipIf(SKIP)("functions", { timeout: 30_000 }, () => {
     ]);
   });
 
-  test.fails("a function with a value inside turn each item", () => {
+  test("a function with a value inside turn each item", () => {
     const square = defineValueFunction(
       "квадрат",
       ["n"],
