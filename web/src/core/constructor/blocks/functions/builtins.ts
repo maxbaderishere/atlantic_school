@@ -185,6 +185,7 @@ export default [
     category: "functions",
     order: 40,
     builtin: true,
+    afterInit: (block) => block.setInputsInline(true),
     // Blockly's call as a command is `имя(...)\n`, but it takes the code of the call with a value
     // from `forBlock`, which is already ours: `(yield from имя(...))\n`. A generator function is run
     // by `yield from`, so the command is that call without the parentheses.
@@ -215,6 +216,7 @@ export default [
     category: "functions",
     order: 50,
     builtin: true,
+    afterInit: (block) => block.setInputsInline(true),
     generator: (_block, g) => {
       const [code] = g.builtin() as [string, number];
       return [`(yield from ${code})`, g.Order.ATOMIC];
