@@ -55,6 +55,7 @@ def test_the_panel_has_routes_for_people_and_groups() -> None:
 
     assert any(p.startswith("/api/people") for p in paths)
     assert any(p.startswith("/api/groups") for p in paths)
+    assert any(p.startswith("/api/lessons") for p in paths)
 
 
 @pytest.mark.parametrize(("method", "path", "needed"), ROUTES, ids=IDS)
