@@ -23,9 +23,14 @@ class UserRepository:
         """Return the user with this id, or None."""
         return await self._session.get(UserModel, user_id)
 
-    async def get_active(self, user_id: int) -> UserModel | None:
-        """Return the user with this id if they exist and are not disabled, or None."""
-        user = await self._session.get(UserModel, user_id)
+    async def get_active(self, user_id: int, *, refresh: bool = False) -> UserModel | None:
+        """Return the user with this id if they exist and are not disabled, or None.
+
+        Args:
+            user_id: The user's id.
+            refresh: Read the row again even if the session already holds this user.
+        """
+        user = await self._session.get(UserModel, user_id, populate_existing=refresh)
         return user if user is not None and user.is_active else None
 
     async def get_by_username(self, username: str) -> UserModel | None:
@@ -58,12 +63,22 @@ class UserRepository:
         result = await self._session.execute(select(UserModel.mc_nick).where(UserModel.is_active.is_(True)))
         return sorted(result.scalars().all(), key=str.lower)
 
+    async def refresh(self, user: UserModel) -> None:
+        """Read the user's row again: what other requests committed since it was loaded replaces what the session holds."""
+        await self._session.refresh(user)
+
     async def get_many(self, user_ids: Iterable[int]) -> list[UserModel]:
-        """Return the users with these ids (those that exist), in no particular order."""
+        """Return the users with these ids (those that exist), in no particular order.
+
+        The rows are always read afresh: a user the session loaded earlier gets the role and
+        activity other requests have committed since, so checks made after the schedule lock see them.
+        """
         ids = set(user_ids)
         if not ids:
             return []
-        result = await self._session.execute(select(UserModel).where(UserModel.id.in_(ids)))
+        result = await self._session.execute(
+            select(UserModel).where(UserModel.id.in_(ids)).execution_options(populate_existing=True),
+        )
         return list(result.scalars().all())
 
     async def list_all(self, role: str | None = None) -> list[UserModel]:

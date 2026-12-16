@@ -1,0 +1,245 @@
+"""Lessons: who may touch them, how they change, and who may not be in two at once."""
+
+import logging
+from datetime import UTC, datetime
+from uuid import uuid4
+
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.core.exceptions import (
+    ForbiddenError,
+    GroupNotFoundError,
+    LessonClosedError,
+    LessonNotConductedError,
+    LessonNotFoundError,
+    LessonNotStartedError,
+    PersonNotFoundError,
+    WrongRoleError,
+)
+from app.modules.schedule.lesson_repository import LessonRepository
+from app.modules.schedule.lesson_schemas import (
+    CancelBody,
+    FeedbackBody,
+    Lesson,
+    LessonCreate,
+    LessonQuery,
+    LessonUpdate,
+    Scope,
+)
+from app.modules.schedule.lesson_views import LessonViews
+from app.modules.schedule.lock import ScheduleLock
+from app.modules.schedule.models import LessonModel
+from app.modules.schedule.overlap import Check, OverlapChecker
+from app.modules.schedule.repository import GroupRepository
+from app.modules.users.roles import STAFF_ROLES, Actor
+from app.modules.users.service import UserService
+
+logger = logging.getLogger(__name__)
+
+
+class LessonService:
+    """Lessons of the schedule. Commits its own changes.
+
+    A teacher reaches only the lessons he teaches: every lookup filters by him in the query, and a
+    lesson of someone else is answered exactly like one that does not exist. An admin reaches all.
+    """
+
+    def __init__(self, session: AsyncSession) -> None:
+        """Store the session.
+
+        Args:
+            session: The request's database session.
+        """
+        self._session = session
+        self._lessons = LessonRepository(session)
+        self._groups = GroupRepository(session)
+        self._users = UserService(session)
+        self._overlap = OverlapChecker(session)
+        self._views = LessonViews(session)
+
+    async def calendar(self, actor: Actor, query: LessonQuery) -> list[Lesson]:
+        """Return the lessons that overlap the range, by start: a teacher's own, or an admin's all (or one teacher's).
+
+        Raises:
+            PersonNotFoundError: A teacher asks for another teacher's lessons; the same answer
+                whether that person exists or not.
+        """
+        if actor.role == "admin":
+            teacher_id = query.teacher_id
+        elif query.teacher_id in (None, actor.id):
+            teacher_id = actor.id
+        else:
+            raise PersonNotFoundError("No such person")
+        return await self._views.build(await self._lessons.find(query.from_, query.to, teacher_id))
+
+    async def create(self, actor: Actor, body: LessonCreate) -> list[Lesson]:
+        """Create a lesson, or a series of them; one conflict refuses all.
+
+        Raises:
+            GroupNotFoundError: No such group, or a teacher's request for a group that is not his.
+            ForbiddenError: A teacher names another teacher.
+            PersonNotFoundError: The named teacher does not exist or is disabled.
+            WrongRoleError: The named teacher is a student.
+            ScheduleConflictError: The teacher or a student is busy at one of the times.
+        """
+        me = await self._begin(actor)
+        group = await self._groups.get(body.group_id, None if me.role == "admin" else me.id)
+        if group is None:
+            raise GroupNotFoundError("No such group")
+        teacher_id = group.teacher_id
+        if body.teacher_id is not None:
+            if me.role != "admin" and body.teacher_id != me.id:
+                raise ForbiddenError("Only an admin may name another teacher")
+            teacher_id = body.teacher_id
+            if teacher_id != group.teacher_id:
+                await self._check_teacher(teacher_id)
+        windows = body.windows()
+        members = (await self._groups.members_of([group.id]))[group.id]
+        await self._overlap.ensure_free(Check(windows, teacher_id, members))
+        series_id = uuid4() if body.repeat is not None else None
+        lessons = [
+            LessonModel(group_id=group.id, teacher_id=teacher_id, starts_at=start, ends_at=end, series_id=series_id)
+            for start, end in windows
+        ]
+        await self._lessons.add_all(lessons)
+        await self._session.commit()
+        logger.info("Lessons %s created by user %s", [lesson.id for lesson in lessons], actor.id)
+        return await self._views.build(lessons)
+
+    async def update(self, actor: Actor, lesson_id: int, body: LessonUpdate) -> Lesson:
+        """Move a planned lesson and/or hand it to a substitute (admin only).
+
+        Raises:
+            LessonNotFoundError: No such lesson, or not the teacher's.
+            ForbiddenError: A teacher names another teacher.
+            LessonClosedError: The lesson is not planned.
+            PersonNotFoundError: The substitute does not exist or is disabled.
+            WrongRoleError: The substitute is a student.
+            ScheduleConflictError: The teacher or a student is busy at the new time.
+        """
+        me = await self._begin(actor)
+        lesson = await self._owned(me, lesson_id)
+        if body.teacher_id is not None and me.role != "admin" and body.teacher_id != me.id:
+            raise ForbiddenError("Only an admin may name another teacher")
+        self._require_planned(lesson)
+        teacher_id = body.teacher_id or lesson.teacher_id
+        if teacher_id != lesson.teacher_id:
+            await self._check_teacher(teacher_id)
+        starts_at = body.starts_at.astimezone(UTC) if body.starts_at else lesson.starts_at
+        ends_at = body.ends_at.astimezone(UTC) if body.ends_at else lesson.ends_at
+        if (teacher_id, starts_at, ends_at) != (lesson.teacher_id, lesson.starts_at, lesson.ends_at):
+            members = (await self._groups.members_of([lesson.group_id]))[lesson.group_id]
+            await self._overlap.ensure_free(Check([(starts_at, ends_at)], teacher_id, members, ignore=[lesson.id]))
+            lesson.teacher_id, lesson.starts_at, lesson.ends_at = teacher_id, starts_at, ends_at
+        await self._session.commit()
+        logger.info("Lesson %s changed by user %s: %s", lesson.id, actor.id, ", ".join(sorted(body.model_fields_set)))
+        return (await self._views.build([lesson]))[0]
+
+    async def cancel(self, actor: Actor, lesson_id: int, body: CancelBody) -> list[Lesson]:
+        """Cancel a planned lesson, or it and the planned ones after it in its series (only the actor's own).
+
+        Returns:
+            The lessons that were cancelled.
+
+        Raises:
+            LessonNotFoundError: No such lesson, or not the teacher's.
+            LessonClosedError: The lesson is not planned.
+        """
+        lesson = await self._owned(actor, lesson_id)
+        self._require_planned(lesson)
+        lessons = [lesson]
+        if body.scope == "following":
+            lessons += await self._lessons.following_in_series(lesson, {"planned"}, self._owner(actor))
+        for each in lessons:
+            each.status = "cancelled"
+        await self._session.commit()
+        logger.info("Lessons %s cancelled by user %s", [each.id for each in lessons], actor.id)
+        return await self._views.build(lessons)
+
+    async def conduct(self, actor: Actor, lesson_id: int) -> Lesson:
+        """Mark a planned lesson conducted after its start; the group's members become its participants for good.
+
+        Raises:
+            LessonNotFoundError: No such lesson, or not the teacher's.
+            LessonClosedError: The lesson is not planned.
+            LessonNotStartedError: The lesson has not started yet.
+        """
+        me = await self._begin(actor)
+        lesson = await self._owned(me, lesson_id)
+        self._require_planned(lesson)
+        if datetime.now(UTC) < lesson.starts_at:
+            raise LessonNotStartedError("The lesson has not started yet")
+        members = (await self._groups.members_of([lesson.group_id]))[lesson.group_id]
+        await self._lessons.record_participants(lesson.id, members)
+        lesson.status = "conducted"
+        await self._session.commit()
+        logger.info("Lesson %s conducted, marked by user %s", lesson.id, actor.id)
+        return (await self._views.build([lesson]))[0]
+
+    async def save_feedback(self, actor: Actor, lesson_id: int, body: FeedbackBody) -> Lesson:
+        """Save the feedback of a conducted lesson, replacing what was there.
+
+        This is the one place feedback is written, so whatever must follow a saved feedback
+        (a message to the students, later) is added here.
+
+        Raises:
+            LessonNotFoundError: No such lesson, or not the teacher's.
+            LessonNotConductedError: The lesson is not conducted.
+            PersonNotFoundError: A listed student did not take part in the lesson.
+        """
+        lesson = await self._owned(actor, lesson_id)
+        if lesson.status != "conducted":
+            raise LessonNotConductedError("Feedback is written on a conducted lesson")
+        recorded = (await self._lessons.participants_of([lesson.id])).get(lesson.id, {})
+        if any(item.student_id not in recorded for item in body.participants):
+            raise PersonNotFoundError("No such person")
+        lesson.feedback = body.feedback
+        await self._lessons.write_participant_feedback(lesson.id, {i.student_id: i.feedback for i in body.participants})
+        await self._session.commit()
+        logger.info("Feedback of lesson %s saved by user %s", lesson.id, actor.id)
+        return (await self._views.build([lesson]))[0]
+
+    async def delete(self, actor: Actor, lesson_id: int, scope: Scope) -> None:
+        """Delete a lesson, or it and the later lessons of its series that are not conducted (admin only).
+
+        Raises:
+            LessonNotFoundError: No such lesson.
+        """
+        lesson = await self._lessons.get(lesson_id)
+        if lesson is None:
+            raise LessonNotFoundError("No such lesson")
+        doomed = [lesson]
+        if scope == "following":
+            doomed += await self._lessons.following_in_series(lesson, {"planned", "cancelled"}, None)
+        ids = [each.id for each in doomed]
+        await self._lessons.delete(ids)
+        await self._session.commit()
+        logger.info("Lessons %s deleted by user %s", ids, actor.id)
+
+    async def _begin(self, actor: Actor) -> Actor:
+        """Take the schedule lock, then read the actor afresh: he may have been dismissed meanwhile."""
+        await ScheduleLock.acquire(self._session)
+        return await self._users.reload_actor(actor, STAFF_ROLES)
+
+    @staticmethod
+    def _owner(actor: Actor) -> int | None:
+        """The teacher whose lessons the actor reaches: himself, or None (all) for an admin."""
+        return None if actor.role == "admin" else actor.id
+
+    async def _owned(self, actor: Actor, lesson_id: int) -> LessonModel:
+        lesson = await self._lessons.get(lesson_id, self._owner(actor))
+        if lesson is None:
+            raise LessonNotFoundError("No such lesson")
+        return lesson
+
+    @staticmethod
+    def _require_planned(lesson: LessonModel) -> None:
+        if lesson.status != "planned":
+            raise LessonClosedError("The lesson is not planned any more")
+
+    async def _check_teacher(self, teacher_id: int) -> None:
+        found = await self._users.get_many([teacher_id])
+        if not found or not found[0].is_active:
+            raise PersonNotFoundError("No such person")
+        if found[0].role not in STAFF_ROLES:
+            raise WrongRoleError("A lesson is taught by a teacher or an admin")

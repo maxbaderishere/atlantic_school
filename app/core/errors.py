@@ -65,6 +65,12 @@ ApiErrorCode = Literal[
     "wrong_role",
     "group_not_found",
     "group_name_taken",
+    "group_has_lessons",
+    "lesson_not_found",
+    "lesson_closed",
+    "lesson_not_started",
+    "lesson_not_conducted",
+    "schedule_conflict",
 ]
 """Codes of the API's own errors (``app/core/exceptions.py``)."""
 
@@ -137,7 +143,7 @@ class ErrorData(BaseModel):
     Attributes:
         code: Why, when the error has a code.
         errors: The wrong fields of a 422 answer.
-        conflicts: Who is busy and when, for ``schedule_conflict``.
+        conflicts: Who is busy and when (the existing lessons, at most 20), for ``schedule_conflict``.
         groups: Names of the groups that hold a role, for ``role_in_use``.
         lessons: How many planned lessons hold a role, for ``role_in_use``.
     """

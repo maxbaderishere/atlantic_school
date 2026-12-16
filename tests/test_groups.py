@@ -331,7 +331,6 @@ def test_the_migration_makes_the_group_tables(tmp_path: Path) -> None:
 
 # --- B3: members who stay are accepted as they are ---
 
-@pytest.mark.xfail(strict=True, reason="B3 lessons: only newly added people are checked")
 async def test_a_disabled_student_who_stays_does_not_block_a_change_of_the_list(school: School) -> None:
     admin = await school.person("boss", "admin")
     anna = await school.person("anna", "teacher")
@@ -347,7 +346,6 @@ async def test_a_disabled_student_who_stays_does_not_block_a_change_of_the_list(
     assert [m["username"] for m in response.json()["members"]] == ["bob", "cat"]
 
 
-@pytest.mark.xfail(strict=True, reason="B3 lessons: only a newly set teacher is checked")
 async def test_a_disabled_teacher_who_stays_does_not_block_a_rename(school: School) -> None:
     admin = await school.person("boss", "admin")
     anna = await school.person("anna", "teacher")

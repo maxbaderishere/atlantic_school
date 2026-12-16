@@ -19,8 +19,6 @@ from app.modules.users.roles import Actor
 from app.modules.users.service import UserService
 from tests.panel import FUTURE, PAST, School, World, school, when, world  # noqa: F401  (the fixtures)
 
-pytestmark = pytest.mark.xfail(strict=True, reason="B3 lessons")
-
 SCHEDULE_TABLES = re.compile(r"\b(groups|group_members|lessons|lesson_participants)\b")
 
 

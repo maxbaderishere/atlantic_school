@@ -8,11 +8,13 @@ import pytest
 from httpx import AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.modules.auth.passwords import hash_password
 from app.modules.auth.tokens import TokenService, User
 from app.modules.users.models import UserModel
-from app.modules.users.service import UserService
 
 PASSWORD = "correct-horse"
+PASSWORD_HASH = hash_password(PASSWORD)
+"""Hashed once: Argon2 is slow on purpose, and the people of these tests never sign in."""
 
 FUTURE = datetime(2040, 3, 5, tzinfo=UTC)
 """A Monday far ahead: a lesson there has not started, whatever the time of day the tests run."""
@@ -41,9 +43,10 @@ class School:
 
     async def person(self, username: str, role: str = "student", nick: str | None = None, name: str | None = None) -> UserModel:
         """Create a user with a role (written straight into the table) and, maybe, a name."""
-        user = await UserService(self.session).create_user(username, PASSWORD, nick or username.capitalize())
-        user.role = role
-        user.name = name
+        user = UserModel(
+            username=username, password_hash=PASSWORD_HASH, mc_nick=nick or username.capitalize(), role=role, name=name,
+        )
+        self.session.add(user)
         await self.session.commit()
         return user
 

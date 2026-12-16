@@ -8,8 +8,6 @@ import pytest
 
 from tests.panel import FUTURE, PAST, School, World, school, when, world  # noqa: F401  (the fixtures)
 
-pytestmark = pytest.mark.xfail(strict=True, reason="B3 lessons")
-
 CONFLICT_KEYS = {"who", "person", "starts_at", "ends_at"}
 
 
@@ -78,8 +76,9 @@ async def test_a_cancelled_lesson_does_not_block_anybody(world: World, school: S
     shared = await school.group(world.admin, "Shared", world.olga, [world.bob])
     await school.cancel(world.anna, mine)
 
-    again = await school.lessons(world.anna, world.alpha["id"], when(FUTURE, 0, 10))
-    other = await school.lessons(world.olga, shared["id"], when(FUTURE, 0, 10))
+    gamma = await school.group(world.admin, "Gamma", world.anna)
+    again = await school.lessons(world.anna, gamma["id"], when(FUTURE, 0, 10))   # the teacher is free again
+    other = await school.lessons(world.olga, shared["id"], when(FUTURE, 0, 10))  # and so is the student
 
     assert again and other
 

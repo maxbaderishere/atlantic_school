@@ -1,11 +1,17 @@
-"""Tables of the groups and their members."""
+"""Tables of the groups, their members, the lessons and the students who took part in them."""
 
+import uuid
 from datetime import datetime
+from typing import Literal
 
-from sqlalchemy import DateTime, ForeignKey, String, func
+from sqlalchemy import DateTime, ForeignKey, Index, String, Text, Uuid, func
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.db.base import Base
+from app.core.db.types import UtcDateTime
+
+LessonStatus = Literal["planned", "conducted", "cancelled"]
+"""``planned`` until a teacher says it was ``conducted`` or ``cancelled``; nothing goes back to planned."""
 
 
 class GroupModel(Base):
@@ -41,3 +47,48 @@ class GroupMemberModel(Base):
     group_id: Mapped[int] = mapped_column(ForeignKey("groups.id", ondelete="CASCADE"), primary_key=True)
     student_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True, index=True)
     joined_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class LessonModel(Base):
+    """A lesson of a group at a time, taught by one teacher (not always the group's).
+
+    Attributes:
+        id: Primary key.
+        group_id: The group; a group with lessons cannot be deleted.
+        teacher_id: Who teaches this lesson: the group's teacher, or a substitute.
+        starts_at: Start, UTC.
+        ends_at: End, UTC; later than the start.
+        series_id: Shared by the lessons made in one go from a repeat rule; null for a single lesson.
+        status: ``planned``, ``conducted`` or ``cancelled``.
+        feedback: The teacher's text about the lesson; only a conducted lesson has one.
+        created_at: When the lesson was created.
+    """
+
+    __tablename__ = "lessons"
+    __table_args__ = (Index("ix_lessons_teacher_id_starts_at", "teacher_id", "starts_at"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    group_id: Mapped[int] = mapped_column(ForeignKey("groups.id", ondelete="RESTRICT"), index=True)
+    teacher_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="RESTRICT"))
+    starts_at: Mapped[datetime] = mapped_column(UtcDateTime())
+    ends_at: Mapped[datetime] = mapped_column(UtcDateTime())
+    series_id: Mapped[uuid.UUID | None] = mapped_column(Uuid, index=True, default=None)
+    status: Mapped[LessonStatus] = mapped_column(String(16), default="planned", server_default="planned")
+    feedback: Mapped[str] = mapped_column(Text, default="", server_default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class LessonParticipantModel(Base):
+    """A student who took part in a conducted lesson: the group's members at the moment it was conducted.
+
+    Attributes:
+        lesson_id: The lesson.
+        student_id: The student.
+        feedback: The teacher's text about this student in this lesson.
+    """
+
+    __tablename__ = "lesson_participants"
+
+    lesson_id: Mapped[int] = mapped_column(ForeignKey("lessons.id", ondelete="CASCADE"), primary_key=True)
+    student_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    feedback: Mapped[str] = mapped_column(Text, default="", server_default="")

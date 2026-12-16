@@ -44,9 +44,12 @@ class PeopleService:
             AdminRoleError: The role of an admin is in the request.
             RoleInUseError: Groups or planned lessons hold the role the person has now.
         """
+        await self._groups.lock_schedule()
+        await self._users.reload_actor(actor, {"admin"})
         user = await self._users.get(person_id)
         if user is None:
             raise PersonNotFoundError("No such person")
+        await self._users.refresh(user)
         if body.role is not None:
             await self._change_role(user, body.role, by_cli=False)
         if "name" in body.model_fields_set:
@@ -66,9 +69,11 @@ class PeopleService:
             RoleInUseError: Groups or planned lessons hold the role the user has now.
         """
         new_role = parse_role(role)
+        await self._groups.lock_schedule()
         user = await self._users.get_by_username(username)
         if user is None:
             raise ValueError(f"no user '{username}'")
+        await self._users.refresh(user)
         await self._change_role(user, new_role, by_cli=True)
         await self._session.commit()
         logger.info("Role of user %s set to %s from the command line", user.id, role)

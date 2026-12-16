@@ -1,0 +1,66 @@
+"""Lessons as the panel shows them, built with a fixed number of queries however many there are."""
+
+from collections.abc import Sequence
+
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.modules.schedule.lesson_repository import LessonRepository
+from app.modules.schedule.lesson_schemas import GroupRef, Lesson, Participant
+from app.modules.schedule.models import LessonModel
+from app.modules.schedule.repository import GroupRepository
+from app.modules.users.schemas import PersonRef
+from app.modules.users.service import UserService, sort_people
+
+
+class LessonViews:
+    """Turns lesson rows into ``Lesson`` answers: groups, people and participants are read in bulk."""
+
+    def __init__(self, session: AsyncSession) -> None:
+        """Store the session.
+
+        Args:
+            session: The request's database session.
+        """
+        self._groups = GroupRepository(session)
+        self._lessons = LessonRepository(session)
+        self._users = UserService(session)
+
+    async def build(self, lessons: Sequence[LessonModel]) -> list[Lesson]:
+        """Return the lessons as answers, in the same order.
+
+        A conducted lesson shows the students recorded when it was conducted, with their feedback;
+        any other shows the group's current members with no feedback.
+        """
+        if not lessons:
+            return []
+        groups = {group.id: group for group in await self._groups.get_many(lesson.group_id for lesson in lessons)}
+        open_groups = [lesson.group_id for lesson in lessons if lesson.status != "conducted"]
+        members = await self._groups.members_of(open_groups)
+        recorded = await self._lessons.participants_of(lesson.id for lesson in lessons if lesson.status == "conducted")
+        wanted = {lesson.teacher_id for lesson in lessons}
+        wanted |= {student for ids in members.values() for student in ids}
+        wanted |= {student for row in recorded.values() for student in row}
+        people = {user.id: user for user in await self._users.get_many(wanted)}
+
+        def participants(lesson: LessonModel) -> list[Participant]:
+            feedback = recorded.get(lesson.id, {}) if lesson.status == "conducted" else {}
+            ids = feedback.keys() if lesson.status == "conducted" else members[lesson.group_id]
+            return [
+                Participant(**PersonRef.model_validate(student).model_dump(), feedback=feedback.get(student.id, ""))
+                for student in sort_people(people[student_id] for student_id in ids)
+            ]
+
+        return [
+            Lesson(
+                id=lesson.id,
+                group=GroupRef(id=lesson.group_id, name=groups[lesson.group_id].name),
+                teacher=PersonRef.model_validate(people[lesson.teacher_id]),
+                participants=participants(lesson),
+                starts_at=lesson.starts_at,
+                ends_at=lesson.ends_at,
+                series_id=lesson.series_id,
+                status=lesson.status,
+                feedback=lesson.feedback if lesson.status == "conducted" else "",
+            )
+            for lesson in lessons
+        ]

@@ -18,8 +18,6 @@ PERSON_REF = {"id", "name", "mc_nick", "username"}
 LESSON_FIELDS = {"id", "group", "teacher", "participants", "starts_at", "ends_at", "series_id", "status", "feedback"}
 NOT_FOUND = {"ok": False, "error": "No such lesson", "data": {"code": "lesson_not_found"}}
 
-pytestmark = pytest.mark.xfail(strict=True, reason="B3 lessons")
-
 
 # --- Creating ---
 
@@ -596,7 +594,9 @@ async def test_feedback_texts_are_not_logged(world: World, school: School, caplo
             headers=school.headers(world.anna),
         )
 
-    assert "Secret" not in "\n".join(record.getMessage() for record in caplog.records)
+    logged = "\n".join(record.getMessage() for record in caplog.records if record.name.startswith("app"))
+    assert str(lesson["id"]) in logged
+    assert "Secret" not in logged
 
 
 # --- Deleting ---

@@ -11,9 +11,14 @@ from app.core.exceptions import (
     AppError,
     AuthenticationError,
     ForbiddenError,
+    GroupHasLessonsError,
     GroupNameTakenError,
     GroupNotFoundError,
     InvalidInviteError,
+    LessonClosedError,
+    LessonNotConductedError,
+    LessonNotFoundError,
+    LessonNotStartedError,
     NoPlotError,
     PanelError,
     PersonNotFoundError,
@@ -27,6 +32,7 @@ from app.core.exceptions import (
     ProjectNameTakenError,
     ProjectNotFoundError,
     RoleInUseError,
+    ScheduleConflictError,
     TooManyRequestsError,
     UserExistsError,
     WrongRoleError,
@@ -184,16 +190,24 @@ _PANEL_ERROR_STATUS: dict[type[PanelError], int] = {
     WrongRoleError: status.HTTP_409_CONFLICT,
     RoleInUseError: status.HTTP_409_CONFLICT,
     GroupNameTakenError: status.HTTP_409_CONFLICT,
+    GroupHasLessonsError: status.HTTP_409_CONFLICT,
+    LessonNotFoundError: status.HTTP_404_NOT_FOUND,
+    LessonClosedError: status.HTTP_409_CONFLICT,
+    LessonNotStartedError: status.HTTP_409_CONFLICT,
+    LessonNotConductedError: status.HTTP_409_CONFLICT,
+    ScheduleConflictError: status.HTTP_409_CONFLICT,
 }
 
 
 async def _panel(_: Request, exc: Exception) -> JSONResponse:
-    """Answer 404/409 with ``data.code`` (and what holds a role) for the teacher's panel."""
+    """Answer 404/409 with ``data.code`` (and what holds a role, or who is busy) for the teacher's panel."""
     assert isinstance(exc, PanelError)
     status_code = _PANEL_ERROR_STATUS.get(type(exc), status.HTTP_400_BAD_REQUEST)
     data: dict = {"code": exc.code}
     if isinstance(exc, RoleInUseError):
         data |= {"groups": exc.groups, "lessons": exc.lessons}
+    if isinstance(exc, ScheduleConflictError):
+        data |= {"conflicts": [conflict.model_dump(mode="json") for conflict in exc.conflicts]}
     return _error(status_code, exc.detail, data)
 
 

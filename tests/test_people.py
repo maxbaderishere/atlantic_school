@@ -304,7 +304,6 @@ def cli_lesson(db: Path, group_id: int, teacher_id: int, starts_at: str, status:
     )
 
 
-@pytest.mark.xfail(strict=True, reason="B3 lessons: planned lessons that have not ended hold the role")
 def test_cli_refuses_to_take_the_role_of_a_teacher_with_a_planned_lesson_ahead(
     database: Path, capsys: pytest.CaptureFixture[str],
 ) -> None:
@@ -322,7 +321,6 @@ def test_cli_refuses_to_take_the_role_of_a_teacher_with_a_planned_lesson_ahead(
     assert stored_role(database, "lena") == "teacher"
 
 
-@pytest.mark.xfail(strict=True, reason="B3 lessons: lessons that ended or were closed do not hold the role")
 def test_cli_lets_go_of_a_teacher_whose_lessons_are_over_or_closed(database: Path) -> None:
     boss = cli_user(database, "boss", "admin")
     lena = cli_user(database, "lena", "teacher")

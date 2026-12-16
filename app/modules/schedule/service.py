@@ -2,12 +2,22 @@
 
 import logging
 from dataclasses import dataclass
+from datetime import UTC, datetime
 
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.exceptions import GroupNameTakenError, GroupNotFoundError, PersonNotFoundError, WrongRoleError
-from app.modules.schedule.models import GroupModel
+from app.core.exceptions import (
+    GroupHasLessonsError,
+    GroupNameTakenError,
+    GroupNotFoundError,
+    PersonNotFoundError,
+    WrongRoleError,
+)
+from app.modules.schedule.lesson_repository import LessonRepository
+from app.modules.schedule.lock import ScheduleLock
+from app.modules.schedule.models import GroupModel, LessonModel
+from app.modules.schedule.overlap import Check, OverlapChecker
 from app.modules.schedule.repository import GroupRepository
 from app.modules.schedule.schemas import Group, GroupCreate, GroupUpdate
 from app.modules.users.models import UserModel
@@ -39,7 +49,8 @@ class GroupService:
     """Groups of students. Commits its own changes.
 
     The rules of who holds a role live here (``role_holds``): a teacher holds the groups
-    he teaches, a student holds the groups he is a member of.
+    he teaches and the planned lessons that have not ended, a student holds the groups he is a member of.
+    Every write takes the schedule lock first and reads the people afresh (``lock_schedule``).
     """
 
     def __init__(self, session: AsyncSession) -> None:
@@ -50,7 +61,21 @@ class GroupService:
         """
         self._session = session
         self._groups = GroupRepository(session)
+        self._lessons = LessonRepository(session)
+        self._overlap = OverlapChecker(session)
         self._users = UserService(session)
+
+    @staticmethod
+    def _now() -> datetime:
+        return datetime.now(UTC)
+
+    async def lock_schedule(self) -> None:
+        """Take the schedule lock until the end of the transaction: the checks that follow run one request at a time.
+
+        Whoever calls this reads the rows he checks afterwards, not before: objects the session
+        loaded earlier may be stale (``UserService.reload_actor`` and ``refresh`` read them again).
+        """
+        await ScheduleLock.acquire(self._session)
 
     async def list_for(self, actor: Actor) -> list[Group]:
         """Return the groups the actor may see: a teacher his own, an admin all of them."""
@@ -65,6 +90,7 @@ class GroupService:
             WrongRoleError: The teacher is a student, or a member is not a student.
             GroupNameTakenError: Another group has this name, also when it was taken a moment ago.
         """
+        await self._begin(actor)
         member_ids = set(body.member_ids)
         await self._check_people(body.teacher_id, member_ids)
         try:
@@ -85,15 +111,24 @@ class GroupService:
             PersonNotFoundError: The new teacher or a student does not exist or is disabled.
             WrongRoleError: The new teacher is a student, or a member is not a student.
             GroupNameTakenError: Another group has the new name.
+            ScheduleConflictError: A new student or the new teacher is busy at the time of one of the
+                group's planned lessons that have not ended.
         """
+        await self._begin(actor)
         group = await self._get(group_id)
         member_ids = None if body.member_ids is None else set(body.member_ids)
-        await self._check_people(body.teacher_id, member_ids or set())
+        # People who stay are accepted as they are (a student may have been disabled since he joined);
+        # only those who join now, and a teacher set now, have to exist, be active and have the role.
+        added = set() if member_ids is None else member_ids - set((await self._groups.members_of([group.id]))[group.id])
+        new_teacher = body.teacher_id if body.teacher_id not in (None, group.teacher_id) else None
+        await self._check_people(new_teacher, added)
+        taken_over = await self._check_schedule(group, new_teacher, added)
         try:
             if body.name is not None and body.name != group.name:
                 group.name = body.name
-            if body.teacher_id is not None:
-                group.teacher_id = body.teacher_id
+            if new_teacher is not None:
+                group.teacher_id = new_teacher
+                await self._lessons.hand_over(taken_over, new_teacher)
             if member_ids is not None:
                 await self._groups.set_members(group.id, member_ids)
             await self._session.commit()
@@ -108,8 +143,12 @@ class GroupService:
 
         Raises:
             GroupNotFoundError: No such group.
+            GroupHasLessonsError: The group has lessons, of any status.
         """
+        await self._begin(actor)
         group = await self._get(group_id)
+        if await self._lessons.count_of_group(group.id):
+            raise GroupHasLessonsError("The group has lessons")
         await self._groups.delete(group)
         await self._session.commit()
         logger.info("Group %s deleted by user %s", group_id, actor.id)
@@ -117,12 +156,43 @@ class GroupService:
     async def role_holds(self, user_id: int, new_role: str) -> RoleHold:
         """Return what keeps the user from getting this role.
 
-        A new student must teach no groups. A new teacher or admin must be a member of none,
-        because only students are members.
+        A new student must teach no groups and no planned lesson that has not ended. A new teacher
+        or admin must be a member of no group, because only students are members.
         """
         if new_role == "student":
-            return RoleHold(await self._groups.names_taught_by(user_id), 0)
+            lessons = await self._lessons.count_planned_ahead_of_teacher(user_id, self._now())
+            return RoleHold(await self._groups.names_taught_by(user_id), lessons)
         return RoleHold(await self._groups.names_with_member(user_id), 0)
+
+    async def _begin(self, actor: Actor) -> None:
+        """Take the schedule lock, then check the actor is still an admin: he may have been dismissed meanwhile."""
+        await self.lock_schedule()
+        await self._users.reload_actor(actor, {"admin"})
+
+    async def _check_schedule(self, group: GroupModel, new_teacher: int | None, added: set[int]) -> list[LessonModel]:
+        """Check the change against the group's planned lessons that have not ended.
+
+        New students must be free at the time of every such lesson; the new teacher at the time of the
+        lessons he takes over, which are those of the old teacher (a substitute's stay his).
+
+        Returns:
+            The lessons the new teacher takes over; empty when the teacher stays.
+
+        Raises:
+            ScheduleConflictError: Someone is busy.
+        """
+        if not added and new_teacher is None:
+            return []
+        ahead = await self._lessons.planned_ahead_of_group(group.id, self._now())
+        taken_over = [lesson for lesson in ahead if new_teacher is not None and lesson.teacher_id == group.teacher_id]
+        checks = [Check([(lesson.starts_at, lesson.ends_at) for lesson in ahead], student_ids=added)]
+        if new_teacher is not None:
+            checks.append(Check(
+                [(lesson.starts_at, lesson.ends_at) for lesson in taken_over], new_teacher,
+                ignore=[lesson.id for lesson in taken_over],
+            ))
+        await self._overlap.ensure_free(*checks)
+        return taken_over
 
     async def _get(self, group_id: int) -> GroupModel:
         group = await self._groups.get(group_id)

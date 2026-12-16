@@ -1,6 +1,7 @@
 """Groups and their members in the database."""
 
 from collections import defaultdict
+from collections.abc import Iterable
 
 from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -19,9 +20,23 @@ class GroupRepository:
         """
         self._session = session
 
-    async def get(self, group_id: int) -> GroupModel | None:
-        """Return the group with this id, or None."""
-        return await self._session.get(GroupModel, group_id)
+    async def get(self, group_id: int, teacher_id: int | None = None) -> GroupModel | None:
+        """Return the group with this id, or None; with ``teacher_id`` only if that teacher teaches it.
+
+        The row is read afresh: what other requests committed since the session loaded it counts.
+        """
+        query = select(GroupModel).where(GroupModel.id == group_id).execution_options(populate_existing=True)
+        if teacher_id is not None:
+            query = query.where(GroupModel.teacher_id == teacher_id)
+        return (await self._session.execute(query)).scalar_one_or_none()
+
+    async def get_many(self, group_ids: Iterable[int]) -> list[GroupModel]:
+        """Return the groups with these ids that exist."""
+        ids = set(group_ids)
+        if not ids:
+            return []
+        query = select(GroupModel).where(GroupModel.id.in_(ids)).execution_options(populate_existing=True)
+        return list((await self._session.execute(query)).scalars().all())
 
     async def find(self, teacher_id: int | None = None) -> list[GroupModel]:
         """Return all groups, or those of one teacher, by name."""

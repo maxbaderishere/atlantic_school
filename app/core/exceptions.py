@@ -1,5 +1,7 @@
 """Application exceptions."""
 
+from app.core.errors import ScheduleConflictItem
+
 
 class AppError(Exception):
     """Base class for application errors.
@@ -239,3 +241,55 @@ class GroupNameTakenError(PanelError):
     """Another group has this name; answered with 409."""
 
     code = "group_name_taken"
+
+
+class GroupHasLessonsError(PanelError):
+    """The group has lessons (even cancelled ones) and cannot be deleted; answered with 409."""
+
+    code = "group_has_lessons"
+
+
+class LessonNotFoundError(PanelError):
+    """No such lesson, or not the caller's; answered with 404.
+
+    The same answer, word for word, for a lesson that does not exist and one of another teacher.
+    """
+
+    code = "lesson_not_found"
+
+
+class LessonClosedError(PanelError):
+    """The lesson is not planned any more (conducted or cancelled); answered with 409."""
+
+    code = "lesson_closed"
+
+
+class LessonNotStartedError(PanelError):
+    """The lesson cannot be marked conducted before it starts; answered with 409."""
+
+    code = "lesson_not_started"
+
+
+class LessonNotConductedError(PanelError):
+    """Feedback is written only on a conducted lesson; answered with 409."""
+
+    code = "lesson_not_conducted"
+
+
+class ScheduleConflictError(PanelError):
+    """Someone would be in two lessons at once; answered with 409.
+
+    Attributes:
+        conflicts: Who is busy and the time of the lesson that makes them busy, sorted by time.
+    """
+
+    code = "schedule_conflict"
+
+    def __init__(self, conflicts: list[ScheduleConflictItem]) -> None:
+        """Store the conflicts.
+
+        Args:
+            conflicts: The busy people and the times of their existing lessons.
+        """
+        super().__init__("Someone is already busy at this time")
+        self.conflicts = conflicts

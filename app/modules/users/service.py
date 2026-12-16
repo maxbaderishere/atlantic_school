@@ -1,13 +1,13 @@
 """Managing users: creating them and changing passwords."""
 
 import re
-from collections.abc import Iterable
+from collections.abc import Collection, Iterable
 from datetime import UTC, datetime
 
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.exceptions import UserExistsError
+from app.core.exceptions import AuthenticationError, ForbiddenError, UserExistsError
 from app.modules.auth.passwords import MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH, hash_password
 from app.modules.auth.refresh_token_repository import RefreshTokenRepository
 from app.modules.auth.tokens import NICK_PATTERN
@@ -90,10 +90,43 @@ class UserService:
         await self._refresh_tokens.revoke_user(user.id, datetime.now(UTC))
         await self._session.commit()
 
-    async def actor(self, user_id: int) -> Actor | None:
-        """Return who the user is now, from the database, or None for a missing or disabled user."""
-        user = await self._users.get_active(user_id)
+    async def actor(self, user_id: int, *, refresh: bool = False) -> Actor | None:
+        """Return who the user is now, from the database, or None for a missing or disabled user.
+
+        Args:
+            user_id: The user's id.
+            refresh: Read the row again even if this session loaded it earlier, so a role changed
+                in the meantime is seen (after the schedule lock is taken).
+        """
+        user = await self._users.get_active(user_id, refresh=refresh)
         return None if user is None else Actor(id=user.id, role=user.role)
+
+    async def reload_actor(self, actor: Actor, allowed: Collection[str]) -> Actor:
+        """Read who the actor is now, afresh, and check the role still allows what he is doing.
+
+        For writes: after the schedule lock is taken, what the request began with may be out of date.
+
+        Args:
+            actor: The actor the request began with.
+            allowed: The roles that may do it.
+
+        Returns:
+            The actor as the database has him now.
+
+        Raises:
+            AuthenticationError: The user is gone or disabled.
+            ForbiddenError: His role is not among the allowed ones any more.
+        """
+        current = await self.actor(actor.id, refresh=True)
+        if current is None:
+            raise AuthenticationError("User is disabled")
+        if current.role not in allowed:
+            raise ForbiddenError("This is not allowed for your role")
+        return current
+
+    async def refresh(self, user: UserModel) -> None:
+        """Read the user's row again, replacing what this session holds."""
+        await self._users.refresh(user)
 
     async def get(self, user_id: int) -> UserModel | None:
         """Return the user with this id, or None."""
