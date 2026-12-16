@@ -20,6 +20,7 @@ export interface ResetPlotButtonProps {
 function describe(err: unknown, text: UiText): string {
   if (err instanceof PlotApiError) {
     if (err.code === "no_plot") return text.plotClearNoPlot;
+    if (err.code === "player_not_found") return text.plotClearOffline;
     if (err.code === "too_many_requests") {
       return fillIn(text.plotClearWait, { seconds: err.retryAfter ?? 30 });
     }

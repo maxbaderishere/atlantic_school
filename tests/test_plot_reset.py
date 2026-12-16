@@ -1,6 +1,5 @@
 """POST /api/plot/reset: the student's own plot, the cooldown in Redis and the plugin's answer."""
 
-import pytest
 from fakeredis.aioredis import FakeRedis
 from httpx import AsyncClient
 
@@ -18,7 +17,7 @@ async def test_resets_the_callers_plot_for_them(
     assert response.status_code == 200
     assert response.json() == {"ok": True, "data": {}, "error": None}
     assert plots.asked == [7]
-    assert plugin.calls == [("plot.reset", {"world": "plots", "gx": 1, "gz": 0}, STEVE_PUBLIC_ID)]
+    assert plugin.calls == [("plot.reset", {"world": "plots", "gx": 1, "gz": 0, "player": "Steve"}, STEVE_PUBLIC_ID)]
     assert plugin.players == ["Steve"]
     assert plugin.timeouts == [PLOT_RESET_TIMEOUT]
 
@@ -89,7 +88,6 @@ async def test_an_unreachable_plugin_is_unavailable(
     assert response.status_code == 503
 
 
-@pytest.mark.xfail(strict=True, reason="plot reset only while the student is in the game")
 async def test_a_student_who_is_not_in_the_game_is_told_so_and_may_retry_at_once(
     client: AsyncClient, auth: dict[str, str], plugin: FakePlugin,
 ) -> None:

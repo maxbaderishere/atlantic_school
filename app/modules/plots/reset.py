@@ -57,7 +57,8 @@ class PlotReset:
         Raises:
             PlotResetCooldownError: The user reset their plot less than the
                 cooldown ago.
-            PluginActionError: The plugin could not reset the plot.
+            PluginActionError: The plugin could not reset the plot, or the student
+                is not in the game (``player_not_found``).
             PluginConnectionError: The plugin could not be reached or did not
                 answer in time.
         """
@@ -65,7 +66,11 @@ class PlotReset:
         await self._start_cooldown(key)
         try:
             await self._plugin.request(
-                "plot.reset", plot.as_args(), owner=user.public_id, player=user.nick, timeout=self._timeout,
+                "plot.reset",
+                plot.as_args() | {"player": user.nick},
+                owner=user.public_id,
+                player=user.nick,
+                timeout=self._timeout,
             )
         except PluginError:
             await self._end_cooldown(key)

@@ -69,6 +69,7 @@ class PlotResetActionTest {
         server = MockBukkit.mock();
         server.addSimpleWorld("world");
         plotsWorld = server.addSimpleWorld("plots");
+        server.addPlayer("Steve");
     }
 
     @AfterEach
@@ -84,7 +85,12 @@ class PlotResetActionTest {
     }
 
     private static Call resetCall(String owner, int gx, int gz) {
-        return Calls.call("{\"world\": \"plots\", \"gx\": " + gx + ", \"gz\": " + gz + "}", owner,
+        return resetCall(owner, gx, gz, "Steve");
+    }
+
+    private static Call resetCall(String owner, int gx, int gz, String player) {
+        return Calls.call("{\"world\": \"plots\", \"gx\": " + gx + ", \"gz\": " + gz
+                        + ", \"player\": \"" + player + "\"}", owner,
                 WholeWorld.INSTANCE, BlockMarker.NONE);
     }
 
@@ -185,6 +191,19 @@ class PlotResetActionTest {
         ActionException error = assertThrows(ActionException.class, () -> action().start(resetCall("u1", 1, 0)));
 
         assertEquals(ErrorCode.INTERNAL_ERROR, error.code());
+        scheduler.tick();
+        assertEquals(List.of("mine"), outcomes);
+    }
+
+    @Test
+    void aStudentWhoIsNotInTheGameChangesNothing() {
+        scheduler.submit(studentJob("u1", "mine"));
+
+        ActionException error = assertThrows(ActionException.class,
+                () -> action().start(resetCall("u1", 1, 0, "Alex")));
+
+        assertEquals(ErrorCode.PLAYER_NOT_FOUND, error.code());
+        assertTrue(resetCells.isEmpty());
         scheduler.tick();
         assertEquals(List.of("mine"), outcomes);
     }

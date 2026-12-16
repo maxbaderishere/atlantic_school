@@ -10,6 +10,7 @@ import dev.codingschool.api.plots.Plots;
 import dev.codingschool.mcide.McIdeAudit;
 import dev.codingschool.mcide.actions.Action;
 import dev.codingschool.mcide.actions.Call;
+import dev.codingschool.mcide.actions.player.Players;
 import dev.codingschool.mcide.actions.world.entities.OwnedEntities;
 import dev.codingschool.mcide.protocol.ActionException;
 import dev.codingschool.mcide.protocol.Args;
@@ -36,7 +37,8 @@ import org.bukkit.util.BoundingBox;
 /**
  * {@code plot.reset}: puts the student's plot back the way it was given out, for the "Clear plot"
  * button of the IDE. Sent by the API for the student ({@code owner}), with the plot's cell in the
- * arguments ({@code world}, {@code gx}, {@code gz}) from the API database.
+ * arguments ({@code world}, {@code gx}, {@code gz}) from the API database, and the student's nick
+ * ({@code player}): a student who is not in the game may not reset ({@code player_not_found}).
  *
  * <p>In order: the student's queued and running requests are cancelled ({@code plot_reset}), Core
  * pastes the default plot off the main thread ({@link PlotReset}), then, on the main thread, the
@@ -103,6 +105,8 @@ public final class PlotResetAction implements Action {
         if (service == null) {
             throw new ActionException(ErrorCode.INTERNAL_ERROR, "Plot reset is not available on this server");
         }
+        // Before anything is cancelled or changed: the plot is cleared only while its student is in the game
+        Players.find(args);
         scheduler.cancel(owner, ErrorCode.PLOT_RESET, "Your plot was reset: the commands sent before were cancelled");
         CompletableFuture<Void> pasting = service.reset(cell);
         return new Waiting(owner, cell, world, pasting);

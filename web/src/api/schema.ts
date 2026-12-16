@@ -189,7 +189,8 @@ export interface paths {
          *     the world to the sky; the commands the user's code sent before are
          *     cancelled. The answer comes once the plot is clear, in a few seconds.
          *     Needs ``Authorization: Bearer <token>``. A user without a plot gets 409
-         *     ``no_plot``; a second reset within the cooldown gets 429
+         *     ``no_plot``; one who is not in the game gets 404 ``player_not_found`` and
+         *     the plot stays as it is; a second reset within the cooldown gets 429
          *     ``too_many_requests`` with ``Retry-After``.
          *
          *     Args:
