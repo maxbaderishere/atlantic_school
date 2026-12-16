@@ -26,12 +26,15 @@ class Check:
         teacher_id: The teacher who would teach all of them, or None to leave teachers out.
         student_ids: The students who would attend all of them.
         ignore: Existing lessons that do not count: the one being moved, the ones being handed over.
+        among_themselves: Also look for windows that clash with each other (lessons that already exist
+            and that these people would all be given): each such window is reported as busy.
     """
 
     windows: Sequence[tuple[datetime, datetime]]
     teacher_id: int | None = None
     student_ids: Collection[int] = ()
     ignore: Collection[int] = field(default_factory=tuple)
+    among_themselves: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -110,6 +113,14 @@ class OverlapChecker:
         in_range = (LessonModel.starts_at < last, LessonModel.ends_at > first)
         not_ignored = () if not check.ignore else (LessonModel.id.not_in(set(check.ignore)),)
         found: set[Busy] = set()
+        people: list[tuple[Literal["teacher", "student"], int]] = []
+        if check.teacher_id is not None:
+            people.append(("teacher", check.teacher_id))
+        people += [("student", student_id) for student_id in check.student_ids]
+        if check.among_themselves:
+            for i, (start, end) in enumerate(check.windows):
+                if any(start < other_end and end > other_start for j, (other_start, other_end) in enumerate(check.windows) if j != i):
+                    found.update(Busy(who, person_id, start, end) for who, person_id in people)
 
         def add(who: Literal["teacher", "student"], person_id: int, starts_at: datetime, ends_at: datetime) -> None:
             if any(starts_at < end and ends_at > start for start, end in check.windows):

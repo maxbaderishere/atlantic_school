@@ -123,11 +123,19 @@ class LessonService:
         if body.teacher_id is not None and me.role != "admin" and body.teacher_id != me.id:
             raise ForbiddenError("Only an admin may name another teacher")
         self._require_planned(lesson)
+        now = datetime.now(UTC)
+        moves = body.starts_at is not None
+        if moves and lesson.ends_at <= now and me.role != "admin":
+            # an ended lesson is a record of what was taught: only the group's teacher corrects its time
+            group = await self._groups.get(lesson.group_id)
+            if group is None or group.teacher_id != me.id:
+                raise ForbiddenError("Only the teacher of the group or an admin moves a lesson that has ended")
         teacher_id = body.teacher_id or lesson.teacher_id
-        if teacher_id != lesson.teacher_id:
-            await self._check_teacher(teacher_id)
         starts_at = body.starts_at.astimezone(UTC) if body.starts_at else lesson.starts_at
         ends_at = body.ends_at.astimezone(UTC) if body.ends_at else lesson.ends_at
+        # a lesson that will be taught must have a teacher who can teach it, also when only the time moves
+        if teacher_id != lesson.teacher_id or (moves and ends_at > now):
+            await self._check_teacher(teacher_id)
         if (teacher_id, starts_at, ends_at) != (lesson.teacher_id, lesson.starts_at, lesson.ends_at):
             members = (await self._groups.members_of([lesson.group_id]))[lesson.group_id]
             await self._overlap.ensure_free(Check([(starts_at, ends_at)], teacher_id, members, ignore=[lesson.id]))

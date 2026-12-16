@@ -1,10 +1,6 @@
 """Rules the audit found missing: who moves an ended lesson, who may teach after a move, lessons that clash in a group."""
 
-import pytest
-
 from tests.panel import FUTURE, PAST, School, World, school, when, world  # noqa: F401  (the fixtures)
-
-XFAIL = pytest.mark.xfail(strict=True, reason="audit rules 2-4")
 
 
 def _move(day: int, hour: int = 10) -> dict[str, str]:
@@ -14,7 +10,6 @@ def _move(day: int, hour: int = 10) -> dict[str, str]:
 
 # --- 2: an ended lesson is moved only by the teacher of its group or an admin ---
 
-@XFAIL
 async def test_the_substitute_of_a_lesson_that_ended_cannot_move_it(world: World, school: School) -> None:
     ended = await school.lesson(world.admin, world.alpha["id"], when(PAST), teacher_id=world.olga.id)
     url = f"/api/lessons/{ended['id']}"
@@ -26,7 +21,6 @@ async def test_the_substitute_of_a_lesson_that_ended_cannot_move_it(world: World
     assert by_group_teacher.status_code == 404   # not hers: ownership first
 
 
-@XFAIL
 async def test_the_group_teacher_and_the_admin_may_still_move_an_ended_lesson(world: World, school: School) -> None:
     mine = await school.lesson(world.anna, world.alpha["id"], when(PAST))
     other = await school.lesson(world.anna, world.alpha["id"], when(PAST, 7))
@@ -59,7 +53,6 @@ async def test_a_substitute_still_moves_an_own_lesson_that_has_not_ended_and_clo
 
 # --- 3: after a move that ends in the future the teacher must be able to teach ---
 
-@XFAIL
 async def test_a_move_that_ends_ahead_needs_an_active_teacher(world: World, school: School) -> None:
     lesson = await school.lesson(world.anna, world.alpha["id"], when(FUTURE))
     url = f"/api/lessons/{lesson['id']}"
@@ -73,7 +66,6 @@ async def test_a_move_that_ends_ahead_needs_an_active_teacher(world: World, scho
     assert with_substitute.json()["teacher"]["id"] == world.olga.id
 
 
-@XFAIL
 async def test_a_move_that_ends_ahead_refuses_a_teacher_who_became_a_student(world: World, school: School) -> None:
     lesson = await school.lesson(world.anna, world.alpha["id"], when(FUTURE))
     await school.change(world.anna, role="student")
@@ -101,7 +93,6 @@ async def _empty_group_with_clashing_lessons(world: World, school: School) -> di
     return gamma
 
 
-@XFAIL
 async def test_a_student_cannot_join_a_group_whose_planned_lessons_clash(world: World, school: School) -> None:
     gamma = await _empty_group_with_clashing_lessons(world, school)
 

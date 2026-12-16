@@ -172,8 +172,10 @@ class GroupService:
     async def _check_schedule(self, group: GroupModel, new_teacher: int | None, added: set[int]) -> list[LessonModel]:
         """Check the change against the group's planned lessons that have not ended.
 
-        New students must be free at the time of every such lesson; the new teacher at the time of the
-        lessons he takes over, which are those of the old teacher (a substitute's stay his).
+        New students must be free at the time of every such lesson, and those lessons must not clash with
+        each other (a group without students may have lessons of several teachers at once); the new teacher
+        must be free at the time of the lessons he takes over, which are those of the old teacher (a
+        substitute's stay his), and they must not clash with each other either.
 
         Returns:
             The lessons the new teacher takes over; empty when the teacher stays.
@@ -185,11 +187,11 @@ class GroupService:
             return []
         ahead = await self._lessons.planned_ahead_of_group(group.id, self._now())
         taken_over = [lesson for lesson in ahead if new_teacher is not None and lesson.teacher_id == group.teacher_id]
-        checks = [Check([(lesson.starts_at, lesson.ends_at) for lesson in ahead], student_ids=added)]
+        checks = [Check([(lesson.starts_at, lesson.ends_at) for lesson in ahead], student_ids=added, among_themselves=True)]
         if new_teacher is not None:
             checks.append(Check(
                 [(lesson.starts_at, lesson.ends_at) for lesson in taken_over], new_teacher,
-                ignore=[lesson.id for lesson in taken_over],
+                ignore=[lesson.id for lesson in taken_over], among_themselves=True,
             ))
         await self._overlap.ensure_free(*checks)
         return taken_over
