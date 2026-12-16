@@ -144,4 +144,27 @@ describe.skipIf(SKIP)("functions", { timeout: 30_000 }, () => {
     assert.equal(result.error, null);
     assert.deepEqual(said(result), ["3", "b", "2", "b", "1", "b"]);
   });
+
+  test.fails("functions and parameters named like mc and Python names do not break the program", () => {
+    const placeFn = defineFunction("place", ["len"], [say(variable("len"))]);
+    const pauseFn = defineFunction("pause", [], [say(shadowText("пауза"))]);
+    const result = runWorkspace(
+      workspaceOf(
+        placeFn,
+        pauseFn,
+        whenRun([
+          callFunction("place", { len: shadowText("a") }),
+          callFunction("pause"),
+          placeAt("p", shadowNumber(0), shadowNumber(64), shadowNumber(0)),
+        ]),
+      ),
+    );
+
+    assert.equal(result.error, null);
+    assert.deepEqual(result.requests, [
+      { type: "player", name: "message", args: { text: "a" } },
+      { type: "player", name: "message", args: { text: "пауза" } },
+      { type: "world", name: "place", args: { x: 0, y: 64, z: 0, block: "stone" } },
+    ]);
+  });
 });
