@@ -2,12 +2,13 @@
 // jsdom, so a click on a slot and a drag are made by calling the callbacks the page gives the calendar.
 // The clock is fixed (Wednesday 10 June 2026, 12:30 local).
 import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ADMIN, ANYA, BORIS, BORYA, CLARA } from "./fake-panel-server.ts";
 import { conflict, fakeScheduleServer } from "./fake-schedule-server.ts";
 import type { LessonSeed } from "./fake-schedule-server.ts";
 import { renderPanel } from "./render-panel.tsx";
+import { warmUpSchedule, WARM_UP_TIMEOUT_MS } from "./warm-up.tsx";
 
 // The props of the calendar as the page gives them (the page's own type is checked by the compiler)
 interface FakeLesson {
@@ -98,6 +99,9 @@ async function alertText(scope: { getAllByRole: typeof screen.getAllByRole }): P
   });
   return said;
 }
+
+// The fake calendar always shows the week of 8 June 2026
+beforeAll(() => warmUpSchedule(new Date(2026, 5, 10, 10, 0)), WARM_UP_TIMEOUT_MS);
 
 beforeEach(() => {
   bridge.props = null;

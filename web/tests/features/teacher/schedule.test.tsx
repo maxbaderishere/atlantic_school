@@ -2,12 +2,13 @@
 // errors. The clock is fixed (Wednesday 10 June 2026, 12:30 local) and every lesson is built from local
 // wall-clock times, so the expectations hold in any time zone of the machine.
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ADMIN, ANYA, BORIS, BORYA, CLARA, NAMELESS } from "./fake-panel-server.ts";
 import { conflict, fakeScheduleServer } from "./fake-schedule-server.ts";
 import type { LessonSeed, Person } from "./fake-schedule-server.ts";
 import { renderPanel } from "./render-panel.tsx";
+import { warmUpSchedule, WARM_UP_TIMEOUT_MS } from "./warm-up.tsx";
 
 // The calendar is a lazy chunk; loading it here keeps its cold start out of the waits of the tests
 await import("../../../src/features/teacher/schedule/ScheduleCalendar.tsx");
@@ -80,6 +81,8 @@ async function alertText(scope: { getAllByRole: typeof screen.getAllByRole }): P
   });
   return said;
 }
+
+beforeAll(() => warmUpSchedule(), WARM_UP_TIMEOUT_MS);
 
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ["Date"], now: new Date(2026, 5, 10, 12, 30) });
