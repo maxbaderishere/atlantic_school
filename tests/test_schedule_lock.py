@@ -161,7 +161,6 @@ async def test_an_admin_dismissed_meanwhile_cannot_finish_a_lesson_he_began(
             await service(mine).create(actor, body)
 
 
-@pytest.mark.xfail(strict=True, reason="B3 fixes: every lesson write takes the lock")
 @pytest.mark.parametrize("what", ["cancel", "cancel following", "feedback", "delete"])
 async def test_cancel_feedback_and_delete_take_the_lock_before_reading_the_lesson(
     world: World, school: School, journal: list[str], what: str,
@@ -186,7 +185,6 @@ async def test_cancel_feedback_and_delete_take_the_lock_before_reading_the_lesso
     assert_locked_before_the_schedule_is_read(journal)
 
 
-@pytest.mark.xfail(strict=True, reason="B3 fixes: every lesson write takes the lock")
 async def test_a_teacher_dismissed_meanwhile_cannot_cancel(
     world: World, school: School, sessions: async_sessionmaker[AsyncSession],
 ) -> None:

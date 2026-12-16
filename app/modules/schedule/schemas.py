@@ -4,6 +4,7 @@ from typing import Annotated, Self
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, model_validator
 
+from app.core.schemas import EntityId
 from app.modules.users.schemas import PersonRef
 
 GroupName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=64)]
@@ -11,7 +12,6 @@ GroupName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1
 MAX_GROUP_MEMBERS = 200
 """Most students one group may hold in a single request."""
 
-PersonId = Annotated[int, Field(ge=1)]
 
 
 class GroupCreate(BaseModel):
@@ -26,8 +26,8 @@ class GroupCreate(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     name: GroupName
-    teacher_id: PersonId
-    member_ids: Annotated[list[PersonId], Field(max_length=MAX_GROUP_MEMBERS)]
+    teacher_id: EntityId
+    member_ids: Annotated[list[EntityId], Field(max_length=MAX_GROUP_MEMBERS)]
 
 
 class GroupUpdate(BaseModel):
@@ -42,8 +42,8 @@ class GroupUpdate(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     name: GroupName | None = None
-    teacher_id: PersonId | None = None
-    member_ids: Annotated[list[PersonId], Field(max_length=MAX_GROUP_MEMBERS)] | None = None
+    teacher_id: EntityId | None = None
+    member_ids: Annotated[list[EntityId], Field(max_length=MAX_GROUP_MEMBERS)] | None = None
 
     @model_validator(mode="after")
     def _not_empty(self) -> Self:

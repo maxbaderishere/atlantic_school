@@ -2,8 +2,9 @@
 
 from typing import Annotated
 
-from fastapi import APIRouter, Path, Query, Response, status
+from fastapi import APIRouter, Query, Response, status
 
+from app.core.schemas import PathId
 from app.modules.auth.dependencies import AdminDep, StaffDep
 from app.modules.schedule.dependencies import LessonServiceDep
 from app.modules.schedule.lesson_schemas import (
@@ -18,7 +19,7 @@ from app.modules.schedule.lesson_schemas import (
 
 lessons_router = APIRouter(tags=["lessons"], prefix="/api/lessons")
 
-LessonId = Annotated[int, Path(ge=1)]
+LessonId = PathId
 
 _NOT_FOUND = {status.HTTP_404_NOT_FOUND: {
     "description": "`data.code` = `lesson_not_found`: no such lesson, or it is another teacher's (the same answer)",

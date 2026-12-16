@@ -20,7 +20,6 @@ HOUR_AT_THE_EXTREMES = [
 """Lessons of one hour, so the only thing wrong with them is where they lie."""
 
 
-@pytest.mark.xfail(strict=True, reason="B3 fixes: limits")
 @pytest.mark.parametrize(("starts", "ends"), HOUR_AT_THE_EXTREMES)
 async def test_extreme_times_of_a_lesson_are_422(world: World, school: School, starts: str, ends: str) -> None:
     body = {"group_id": world.alpha["id"], "starts_at": starts, "ends_at": ends}
@@ -30,7 +29,6 @@ async def test_extreme_times_of_a_lesson_are_422(world: World, school: School, s
     assert response.status_code == 422
 
 
-@pytest.mark.xfail(strict=True, reason="B3 fixes: limits")
 @pytest.mark.parametrize(("starts", "ends"), HOUR_AT_THE_EXTREMES)
 async def test_extreme_times_of_a_move_are_422(world: World, school: School, starts: str, ends: str) -> None:
     lesson = await school.lesson(world.anna, world.alpha["id"], when(FUTURE))
@@ -40,7 +38,6 @@ async def test_extreme_times_of_a_move_are_422(world: World, school: School, sta
     assert response.status_code == 422
 
 
-@pytest.mark.xfail(strict=True, reason="B3 fixes: limits")
 @pytest.mark.parametrize(("starts", "ends"), HOUR_AT_THE_EXTREMES)
 async def test_extreme_times_of_a_range_are_422(world: World, school: School, starts: str, ends: str) -> None:
     response = await school.client.get(
@@ -50,7 +47,6 @@ async def test_extreme_times_of_a_range_are_422(world: World, school: School, st
     assert response.status_code == 422
 
 
-@pytest.mark.xfail(strict=True, reason="B3 fixes: limits")
 @pytest.mark.parametrize(("start", "until"), [
     ("9999-12-31T10:00:00Z", "9999-12-31"),
     ("0001-01-01T10:00:00Z", "0001-01-02"),
@@ -69,7 +65,6 @@ async def test_extreme_end_of_a_series_is_422(world: World, school: School, star
     assert response.status_code == 422
 
 
-@pytest.mark.xfail(strict=True, reason="B3 fixes: limits")
 async def test_a_lesson_inside_the_range_is_fine(world: World, school: School) -> None:
     lessons = await school.lessons(world.admin, world.alpha["id"], when(FUTURE), repeat={
         "weekdays": [0], "until": "2040-03-12", "timezone": "UTC",
@@ -111,7 +106,6 @@ def _id_requests(world: World) -> list[tuple[str, str, Any, dict[str, Any] | Non
     ]
 
 
-@pytest.mark.xfail(strict=True, reason="B3 fixes: limits")
 @pytest.mark.parametrize("index", range(17))
 async def test_an_id_that_the_database_cannot_hold_is_422(world: World, school: School, index: int) -> None:
     await school.lesson(world.anna, world.alpha["id"], when(FUTURE))

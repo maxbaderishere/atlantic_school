@@ -1,12 +1,13 @@
 """Bodies, query and answers of the lesson endpoints."""
 
-from datetime import UTC, date, datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from typing import Annotated, Literal, Self
 from uuid import UUID
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from pydantic import AwareDatetime, BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
+from app.core.schemas import CalendarDate, CalendarDateTime, EntityId
 from app.modules.schedule.models import LessonStatus
 from app.modules.schedule.series import expand_series
 from app.modules.users.schemas import PersonRef
@@ -20,7 +21,6 @@ MAX_RANGE = timedelta(days=100)
 MAX_FEEDBACK_LENGTH = 4000
 """The longest feedback text."""
 
-PersonId = Annotated[int, Field(ge=1)]
 Feedback = Annotated[str, Field(max_length=MAX_FEEDBACK_LENGTH)]
 Scope = Literal["one", "following"]
 """One lesson, or this one and the following ones of its series."""
@@ -57,7 +57,7 @@ class Repeat(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     weekdays: Annotated[list[Annotated[int, Field(ge=0, le=6)]], Field(min_length=1, max_length=7)]
-    until: date
+    until: CalendarDate
     timezone: Annotated[str, Field(min_length=1, max_length=64)]
 
     @field_validator("timezone")
@@ -80,10 +80,10 @@ class LessonCreate(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
 
-    group_id: PersonId
-    starts_at: AwareDatetime
-    ends_at: AwareDatetime
-    teacher_id: PersonId | None = None
+    group_id: EntityId
+    starts_at: CalendarDateTime
+    ends_at: CalendarDateTime
+    teacher_id: EntityId | None = None
     repeat: Repeat | None = None
 
     @model_validator(mode="after")
@@ -113,9 +113,9 @@ class LessonUpdate(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
 
-    starts_at: AwareDatetime | None = None
-    ends_at: AwareDatetime | None = None
-    teacher_id: PersonId | None = None
+    starts_at: CalendarDateTime | None = None
+    ends_at: CalendarDateTime | None = None
+    teacher_id: EntityId | None = None
 
     @model_validator(mode="after")
     def _valid(self) -> Self:
@@ -141,9 +141,9 @@ class LessonQuery(BaseModel):
 
     model_config = ConfigDict(extra="forbid", populate_by_name=True)
 
-    from_: AwareDatetime = Field(alias="from")
-    to: AwareDatetime
-    teacher_id: PersonId | None = None
+    from_: CalendarDateTime = Field(alias="from")
+    to: CalendarDateTime
+    teacher_id: EntityId | None = None
 
     @model_validator(mode="after")
     def _valid(self) -> Self:
@@ -176,7 +176,7 @@ class ParticipantFeedback(BaseModel):
 
     model_config = ConfigDict(extra="forbid")
 
-    student_id: PersonId
+    student_id: EntityId
     feedback: Feedback
 
 

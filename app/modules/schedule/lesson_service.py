@@ -1,6 +1,7 @@
 """Lessons: who may touch them, how they change, and who may not be in two at once."""
 
 import logging
+from collections.abc import Collection
 from datetime import UTC, datetime
 from uuid import uuid4
 
@@ -145,11 +146,12 @@ class LessonService:
             LessonNotFoundError: No such lesson, or not the teacher's.
             LessonClosedError: The lesson is not planned.
         """
-        lesson = await self._owned(actor, lesson_id)
+        me = await self._begin(actor)
+        lesson = await self._owned(me, lesson_id)
         self._require_planned(lesson)
         lessons = [lesson]
         if body.scope == "following":
-            lessons += await self._lessons.following_in_series(lesson, {"planned"}, self._owner(actor))
+            lessons += await self._lessons.following_in_series(lesson, {"planned"}, self._owner(me))
         for each in lessons:
             each.status = "cancelled"
         await self._session.commit()
@@ -187,7 +189,8 @@ class LessonService:
             LessonNotConductedError: The lesson is not conducted.
             PersonNotFoundError: A listed student did not take part in the lesson.
         """
-        lesson = await self._owned(actor, lesson_id)
+        me = await self._begin(actor)
+        lesson = await self._owned(me, lesson_id)
         if lesson.status != "conducted":
             raise LessonNotConductedError("Feedback is written on a conducted lesson")
         recorded = (await self._lessons.participants_of([lesson.id])).get(lesson.id, {})
@@ -205,6 +208,7 @@ class LessonService:
         Raises:
             LessonNotFoundError: No such lesson.
         """
+        await self._begin(actor, {"admin"})
         lesson = await self._lessons.get(lesson_id)
         if lesson is None:
             raise LessonNotFoundError("No such lesson")
@@ -216,10 +220,14 @@ class LessonService:
         await self._session.commit()
         logger.info("Lessons %s deleted by user %s", ids, actor.id)
 
-    async def _begin(self, actor: Actor) -> Actor:
-        """Take the schedule lock, then read the actor afresh: he may have been dismissed meanwhile."""
+    async def _begin(self, actor: Actor, allowed: Collection[str] = STAFF_ROLES) -> Actor:
+        """Take the schedule lock, then read the actor afresh: he may have been dismissed meanwhile.
+
+        Every write starts here and reads the lesson only afterwards, so two writes of one lesson
+        (a cancel and a conduct) take turns and the second sees what the first did.
+        """
         await ScheduleLock.acquire(self._session)
-        return await self._users.reload_actor(actor, STAFF_ROLES)
+        return await self._users.reload_actor(actor, allowed)
 
     @staticmethod
     def _owner(actor: Actor) -> int | None:

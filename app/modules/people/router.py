@@ -1,9 +1,8 @@
 """People of the school for the admin: the list, names, and making or unmaking teachers."""
 
-from typing import Annotated
+from fastapi import APIRouter, status
 
-from fastapi import APIRouter, Path, status
-
+from app.core.schemas import PathId
 from app.modules.auth.dependencies import AdminDep
 from app.modules.people.dependencies import PeopleServiceDep
 from app.modules.people.schemas import PersonUpdate
@@ -29,7 +28,7 @@ async def list_people(actor: AdminDep, people: PeopleServiceDep, role: Role | No
     responses={status.HTTP_404_NOT_FOUND: {"description": "`data.code` = `person_not_found`"}} | _CONFLICT,
 )
 async def update_person(
-    actor: AdminDep, person_id: Annotated[int, Path(ge=1)], body: PersonUpdate, people: PeopleServiceDep,
+    actor: AdminDep, person_id: PathId, body: PersonUpdate, people: PeopleServiceDep,
 ) -> Person:
     """Set or clear a person's name and/or make or unmake a teacher (admin only)."""
     return await people.update(actor, person_id, body)

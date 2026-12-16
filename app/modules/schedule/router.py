@@ -1,16 +1,15 @@
 """Groups of the teacher's panel: a teacher reads his own, the admin makes and changes them."""
 
-from typing import Annotated
+from fastapi import APIRouter, Response, status
 
-from fastapi import APIRouter, Path, Response, status
-
+from app.core.schemas import PathId
 from app.modules.auth.dependencies import AdminDep, StaffDep
 from app.modules.schedule.dependencies import GroupServiceDep
 from app.modules.schedule.schemas import Group, GroupCreate, GroupUpdate
 
 groups_router = APIRouter(tags=["groups"], prefix="/api/groups")
 
-GroupId = Annotated[int, Path(ge=1)]
+GroupId = PathId
 
 _NOT_FOUND = {status.HTTP_404_NOT_FOUND: {
     "description": "`data.code` = `group_not_found`, or `person_not_found` for a teacher or student that does not exist",

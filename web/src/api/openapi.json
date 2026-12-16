@@ -1358,6 +1358,7 @@
         "properties": {
           "member_ids": {
             "items": {
+              "maximum": 2147483647.0,
               "minimum": 1.0,
               "type": "integer"
             },
@@ -1372,6 +1373,7 @@
             "type": "string"
           },
           "teacher_id": {
+            "maximum": 2147483647.0,
             "minimum": 1.0,
             "title": "Teacher Id",
             "type": "integer"
@@ -1412,6 +1414,7 @@
             "anyOf": [
               {
                 "items": {
+                  "maximum": 2147483647.0,
                   "minimum": 1.0,
                   "type": "integer"
                 },
@@ -1440,6 +1443,7 @@
           "teacher_id": {
             "anyOf": [
               {
+                "maximum": 2147483647.0,
                 "minimum": 1.0,
                 "type": "integer"
               },
@@ -1533,6 +1537,7 @@
             "type": "string"
           },
           "group_id": {
+            "maximum": 2147483647.0,
             "minimum": 1.0,
             "title": "Group Id",
             "type": "integer"
@@ -1555,6 +1560,7 @@
           "teacher_id": {
             "anyOf": [
               {
+                "maximum": 2147483647.0,
                 "minimum": 1.0,
                 "type": "integer"
               },
@@ -1604,6 +1610,7 @@
           "teacher_id": {
             "anyOf": [
               {
+                "maximum": 2147483647.0,
                 "minimum": 1.0,
                 "type": "integer"
               },
@@ -1738,6 +1745,7 @@
             "type": "string"
           },
           "student_id": {
+            "maximum": 2147483647.0,
             "minimum": 1.0,
             "title": "Student Id",
             "type": "integer"
@@ -4034,6 +4042,7 @@
             "name": "group_id",
             "required": true,
             "schema": {
+              "maximum": 2147483647,
               "minimum": 1,
               "title": "Group Id",
               "type": "integer"
@@ -4087,6 +4096,7 @@
             "name": "group_id",
             "required": true,
             "schema": {
+              "maximum": 2147483647,
               "minimum": 1,
               "title": "Group Id",
               "type": "integer"
@@ -4184,6 +4194,7 @@
             "schema": {
               "anyOf": [
                 {
+                  "maximum": 2147483647,
                   "minimum": 1,
                   "type": "integer"
                 },
@@ -4320,6 +4331,7 @@
             "name": "lesson_id",
             "required": true,
             "schema": {
+              "maximum": 2147483647,
               "minimum": 1,
               "title": "Lesson Id",
               "type": "integer"
@@ -4387,6 +4399,7 @@
             "name": "lesson_id",
             "required": true,
             "schema": {
+              "maximum": 2147483647,
               "minimum": 1,
               "title": "Lesson Id",
               "type": "integer"
@@ -4462,6 +4475,7 @@
             "name": "lesson_id",
             "required": true,
             "schema": {
+              "maximum": 2147483647,
               "minimum": 1,
               "title": "Lesson Id",
               "type": "integer"
@@ -4541,6 +4555,7 @@
             "name": "lesson_id",
             "required": true,
             "schema": {
+              "maximum": 2147483647,
               "minimum": 1,
               "title": "Lesson Id",
               "type": "integer"
@@ -4606,6 +4621,7 @@
             "name": "lesson_id",
             "required": true,
             "schema": {
+              "maximum": 2147483647,
               "minimum": 1,
               "title": "Lesson Id",
               "type": "integer"
@@ -4755,6 +4771,7 @@
             "name": "person_id",
             "required": true,
             "schema": {
+              "maximum": 2147483647,
               "minimum": 1,
               "title": "Person Id",
               "type": "integer"
