@@ -48,17 +48,10 @@ describe("AccountMenu", () => {
     expect(screen.getByRole("menuitem", { name: "Sair" })).toBeTruthy();
   });
 
-  it("the theme is light or dark; before a choice the one on the screen is marked", () => {
+  it("has no theme switch: the button next to the menu does that", () => {
     render(<AccountMenu user={user} onSignOut={vi.fn()} />, { wrapper: Wrap });
     fireEvent.click(screen.getByRole("button", { name: /Steve/ }));
-    expect(screen.queryByRole("menuitemradio", { name: "Как в системе" })).toBeNull();
-    expect(screen.getByRole("menuitemradio", { name: "Светлая тема" })).toHaveAttribute(
-      "aria-checked",
-      "true",
-    );
-    expect(screen.getByRole("menuitemradio", { name: "Тёмная тема" })).toHaveAttribute(
-      "aria-checked",
-      "false",
-    );
+    const radios = screen.getAllByRole("menuitemradio").map((radio) => radio.textContent);
+    expect(radios).toEqual(["Русский", "Português"]);
   });
 });

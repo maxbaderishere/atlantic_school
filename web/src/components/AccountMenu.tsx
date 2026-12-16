@@ -1,4 +1,4 @@
-// Account menu: student avatar, Minecraft nick & login, language switcher, color mode switcher, and sign out.
+// Account menu: student avatar, Minecraft nick & login, language switcher, and sign out.
 import {
   DropdownMenu,
   DropdownMenuDivider,
@@ -18,8 +18,6 @@ import type { components } from "../api/schema.ts";
 import { LOCALE_NAMES, LOCALES } from "../core/shared/locale.ts";
 import type { Locale } from "../core/shared/locale.ts";
 import { useLocale } from "../shared/i18n.tsx";
-import { useThemeMode } from "../shared/theme-mode.tsx";
-import type { ThemeMode } from "../shared/theme-mode.tsx";
 
 type UserInfo = components["schemas"]["UserInfo"];
 
@@ -29,7 +27,6 @@ const MENU_MAX_HEIGHT = 480;
 export function AccountMenu({ user, onSignOut }: { user: UserInfo; onSignOut: () => void }): JSX.Element {
   const context = useLocale();
   const { locale, text } = context;
-  const { resolvedMode, setMode } = useThemeMode();
 
   return (
     <DropdownMenu
@@ -57,16 +54,6 @@ export function AccountMenu({ user, onSignOut }: { user: UserInfo; onSignOut: ()
         {LOCALES.map((l) => (
           <DropdownMenuRadioItem key={l} value={l} label={LOCALE_NAMES[l]} />
         ))}
-      </DropdownMenuRadioGroup>
-      <DropdownMenuDivider />
-      {/* Until the student picks one, the theme follows the system: the one on the screen is marked. */}
-      <DropdownMenuRadioGroup
-        label={text.themeMode}
-        value={resolvedMode}
-        onChange={(v) => setMode(v as ThemeMode)}
-      >
-        <DropdownMenuRadioItem value="light" label={text.themeLight} />
-        <DropdownMenuRadioItem value="dark" label={text.themeDark} />
       </DropdownMenuRadioGroup>
       <DropdownMenuDivider />
       <DropdownMenuItem

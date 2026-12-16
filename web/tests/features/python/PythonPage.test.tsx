@@ -131,8 +131,7 @@ describe("PythonPage", { timeout: 20_000 }, () => {
     const { monaco } = setup();
     await pageLoaded();
     await waitFor(() => expect(monaco.themes.get("current")).toBe("school-light"));
-    fireEvent.click(screen.getByRole("button", { name: /Steve/ }));
-    fireEvent.click(await screen.findByRole("menuitemradio", { name: "Тёмная тема" }));
+    fireEvent.click(screen.getByRole("button", { name: "Тёмная тема" }));
     await waitFor(() => expect(monaco.themes.get("current")).toBe("school-dark"));
   });
 
