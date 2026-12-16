@@ -489,7 +489,7 @@
 - **Проверка:** `cd web && npm run typecheck && npm run lint && npm run format:check && npm test && npm run build`
 - **Коммит:** `Add McConstructor functions: definitions are generators, calls yield from them`
 
-### B8. Сценарий пакета: `call_now` выполняет функцию до конца и возвращает значение
+### ✅ B8. Сценарий пакета: `call_now` выполняет функцию до конца и возвращает значение
 - **Исполнитель:** haiku
 - **Зависит от:** B7
 - **Файлы:** `tests/test_pylib_scripts.py`
