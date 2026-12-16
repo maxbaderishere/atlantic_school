@@ -240,7 +240,7 @@
 
 Одиночный запуск для любого теста группы: `cd web && npm test -- tests/core/constructor/run-functions.test.ts -t "<имя теста>"`.
 
-### B1. Сценарий: функция с параметром строит башню заданной высоты
+### ✅ B1. Сценарий: функция с параметром строит башню заданной высоты
 - **Исполнитель:** haiku
 - **Зависит от:** A1
 - **Файлы:** `web/tests/core/constructor/run-functions.test.ts` (новый)
@@ -272,7 +272,7 @@
 - **Проверка:** `cd web && npm test -- tests/core/constructor/run-functions.test.ts -t "a function with a parameter builds a tower of that height"`
 - **Коммит:** `Test a McConstructor function with a parameter`
 
-### B2. Сценарий: функция со значением возвращает его, и её можно вызвать в её же вызове
+### ✅ B2. Сценарий: функция со значением возвращает его, и её можно вызвать в её же вызове
 - **Исполнитель:** haiku
 - **Зависит от:** B1
 - **Файлы:** `web/tests/core/constructor/run-functions.test.ts`
@@ -295,7 +295,7 @@
 - **Проверка:** `cd web && npm test -- tests/core/constructor/run-functions.test.ts -t "a function with a value gives it back"`
 - **Коммит:** `Test a McConstructor function that gives a value`
 
-### B3. Сценарий: функция меняет переменную программы
+### ✅ B3. Сценарий: функция меняет переменную программы
 - **Исполнитель:** haiku
 - **Зависит от:** B2
 - **Файлы:** `web/tests/core/constructor/run-functions.test.ts`
@@ -320,7 +320,7 @@
 - **Проверка:** `cd web && npm test -- tests/core/constructor/run-functions.test.ts -t "a function changes a variable of the whole program"`
 - **Коммит:** `Test that a McConstructor function changes a shared variable`
 
-### B4. Сценарий: ошибка `mc` внутри функции указывает на блок внутри неё
+### ✅ B4. Сценарий: ошибка `mc` внутри функции указывает на блок внутри неё
 - **Исполнитель:** haiku
 - **Зависит от:** B3
 - **Файлы:** `web/tests/core/constructor/run-functions.test.ts`
