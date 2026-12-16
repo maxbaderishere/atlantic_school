@@ -107,3 +107,11 @@ test("a name without a text yet shows its docstring", () => {
     members: [],
   });
 });
+
+test.fails("a service module of mc is not in the documentation: the student never calls it", () => {
+  for (const locale of LOCALES) {
+    const titles = mcReference(MC_API, locale).map((section) => section.title);
+    assert.ok(titles.includes("mc.world"));
+    assert.ok(!titles.includes("mc.models"));
+  }
+});

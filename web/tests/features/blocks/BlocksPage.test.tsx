@@ -268,4 +268,13 @@ describe("BlocksPage", { timeout: 20_000 }, () => {
       "Erro Aqui (texto ou número) precisa de um número, mas veio outra coisa. Talvez a variável tenha um texto.",
     );
   });
+
+  it.fails("the save status is on the left; the lesson and the project keep the right corner", async () => {
+    setup();
+    const status = await screen.findByText("Не сохранено");
+    const after = (element: Element, other: Element): boolean =>
+      Boolean(element.compareDocumentPosition(other) & Node.DOCUMENT_POSITION_FOLLOWING);
+    expect(after(screen.getByRole("button", { name: "Очистить плот" }), status)).toBe(true);
+    expect(after(status, screen.getByRole("button", { name: "Урок" }))).toBe(true);
+  });
 });
