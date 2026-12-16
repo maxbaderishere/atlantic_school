@@ -1,10 +1,10 @@
-"""The React front end (``web/``), built into ``web/dist``, served under ``/next/`` next to the old pages.
+"""The React front end (``web/``), built into ``web/dist`` and served under ``/next/``.
 
 This router serves it when the API runs outside Docker. In Docker the front end is a service of its own
 (``web/Dockerfile``, ``web/Caddyfile``) that serves the build the same way and sits in front of the API,
 so the API image has no ``web/dist`` and this router is never reached there.
 
-Phase 7 of ``docs/PLAN_react_migration.md`` moves it to ``/``. A file of the build is served as is;
+A file of the build is served as is;
 any other path is a page of the app, which its router draws, so it gets ``index.html``.
 Files under ``assets/`` have a hash in their names: they never change and are cached for good.
 ``index.html`` gets ``Cache-Control: no-cache`` from the isolation middleware, so a new build is

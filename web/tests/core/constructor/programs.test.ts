@@ -1,18 +1,16 @@
 // @vitest-environment node
-// Whole programs, as a student would build them: their Python is compared with the snapshot file
-// of the old node:test run (tests/js/constructor/programs.test.js.snapshot), which is read-only here.
+// Compare generated Python with the program snapshots captured before the React migration.
 
 import assert from "node:assert/strict";
-import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { test } from "vitest";
 
 import { shadowMaterial, shadowNumber, shadowText, plug } from "../../../src/core/constructor/define.ts";
 import type { BlocklyJson } from "../../../src/core/constructor/define.ts";
-import { ROOT } from "../../paths.ts";
 import { toPython, underWhenRun } from "./harness.ts";
 import { readOldSnapshots } from "./old-snapshots.ts";
 
-const OLD = readOldSnapshots(path.join(ROOT, "tests/js/constructor/programs.test.js.snapshot"));
+const OLD = readOldSnapshots(fileURLToPath(new URL("./programs.legacy.snapshot", import.meta.url)));
 
 const variable = (name: string) => plug({ type: "variables_get", fields: { VAR: { name } } });
 const add = (a: BlocklyJson, b: BlocklyJson) => plug({ type: "mc_math_add", inputs: { A: a, B: b } });

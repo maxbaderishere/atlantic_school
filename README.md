@@ -40,8 +40,7 @@ IDE: Pyodide-воркер ──sync XHR + Bearer JWT──▶ POST /api/execute
 |---|---|
 | Бэкенд | Python 3.14, FastAPI, Pydantic v2, SQLAlchemy (async) + Alembic, PostgreSQL, Redis, PyJWT, Argon2id; зависимости через `uv` |
 | Плагины | Java 21, Paper API 1.21.4, Gradle, JUnit 5 + MockBukkit |
-| IDE | ES-модули без сборки (`static/`), Pyodide, Monaco, Blockly 13 |
-| Новый фронт | `web/`: Vite + React 19 + TypeScript, Vitest; переезд по [docs/PLAN_react_migration.md](docs/PLAN_react_migration.md) |
+| IDE | `web/`: Vite, React 19, TypeScript, Pyodide, Monaco, Blockly 13 и Vitest |
 | Сервер | Docker Compose: Paper (`itzg/minecraft-server`, LuckPerms, FastAsyncWorldEdit), api, web (React-фронт и вход сайта), redis, db, caddy (HTTPS) |
 
 ## Быстрый старт
@@ -74,9 +73,9 @@ IDE: Pyodide-воркер ──sync XHR + Bearer JWT──▶ POST /api/execute
    docker compose exec api python -m app.cli set-password --username maks   # сменить пароль
    ```
 
-   Ученик может и сам зарегистрироваться на `/login#register`.
+   Ученик может и сам зарегистрироваться на `/next/login#register`.
 
-5. Открыть <http://localhost:8080/> (сервис `web`: новый фронт по `/next/`, остальное — из `api`), войти и выбрать Python или блоки. В Minecraft зайти
+5. Открыть <http://localhost:8080/next/> (сервис `web`), войти и выбрать Python или блоки. В Minecraft зайти
    на `localhost:25565` под тем же ником.
 
 Swagger — <http://localhost:8000/docs> (Authorize → логин и пароль); JSON-примеры всех команд —
@@ -93,7 +92,7 @@ uv run alembic upgrade head
 uv run uvicorn main:app --reload
 ```
 
-### Новый фронт
+### Фронтенд
 
 ```sh
 cd web && npm install
@@ -114,8 +113,7 @@ docker compose --profile proxy up -d --build   # + caddy; DOMAIN и COOKIE_SECUR
 
 ```sh
 uv run pytest                       # API (SQLite в памяти и fakeredis вместо настоящих сервисов)
-npm install && npm test             # блоки McConstructor; npm run test:update обновляет снапшоты
-cd web && npm test                  # новый фронт; ещё npm run typecheck и npm run lint
+npm --prefix web test               # React и блоки McConstructor; test:update в web/ обновляет снапшоты
 cd plugin && ./gradlew test         # плагины (JUnit + MockBukkit)
 ```
 
@@ -125,11 +123,10 @@ cd plugin && ./gradlew test         # плагины (JUnit + MockBukkit)
 main.py          приложение FastAPI
 app/             API: роутеры, схемы команд, сервисы, БД и репозитории, вход, клиент плагина
 pylib/           пакет ученика atlantic_school и подсказки IDE (сервер сам собирает из него mc.zip)
-static/          текущая IDE: Python-редактор, McConstructor, страницы входа и выбора режима
-web/             новый фронт на React
+web/             React-приложение и тесты фронтенда (Vitest)
 plugin/          плагины Paper: api, core, mcide, classroom
 migrations/      миграции Alembic
-tests/           тесты API (pytest) и фронтенда (node --test)
+tests/           тесты API (pytest)
 docs/            планы, архитектура, развёртывание, аудиты
 mc/              данные сервера Minecraft в Docker, не в git
 ```

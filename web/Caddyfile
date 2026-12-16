@@ -1,5 +1,5 @@
 # The site's entry point inside Docker (service web): the React build under /next/,
-# everything else (API, old pages, /static) goes on to api:8000. The HTTPS caddy (profile proxy)
+# everything else (API, redirects, Python assets under /static) goes on to api:8000. The HTTPS caddy (profile proxy)
 # and ngrok forward here. Mirrors app/modules/pages/web_router.py, which serves the build
 # when the API runs outside Docker.
 {

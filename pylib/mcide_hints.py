@@ -1,6 +1,6 @@
 """Hints of the Python IDE from Jedi: completions, signatures and hovers that know types.
 
-Runs in the IDE's language worker (static/js/worker/lang-worker.js), in a Pyodide of its own,
+Runs in the IDE's language worker (web/src/core/worker/lang-worker.ts), in a Pyodide of its own,
 and in pytest. Never in the worker that runs the student's code. Jedi only reads the code;
 nothing of the student's runs here.
 

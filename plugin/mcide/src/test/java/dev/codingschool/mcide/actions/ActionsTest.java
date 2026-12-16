@@ -753,7 +753,7 @@ class ActionsTest {
 
     @Test
     void everyEffectOfTheStudentsListIsKnownAndAllowed() throws Exception {
-        java.util.List<String> ids = idsIn("effects.js");
+        java.util.List<String> ids = idsIn("effects.ts");
         assertFalse(ids.isEmpty());
         Set<NamespacedKey> forbidden = Set.of(
                 NamespacedKey.minecraft("bad_omen"), NamespacedKey.minecraft("raid_omen"), NamespacedKey.minecraft("trial_omen"));
@@ -792,16 +792,16 @@ class ActionsTest {
                 failure(particles, call("{\"x\": 0, \"y\": 9999, \"z\": 0, \"particle\": \"heart\"}")));
     }
 
-    /** Ids of the student's dropdown lists in static/js/shared/, as written there. */
+    /** Ids of the student's dropdown lists in web/src/core/shared/, as written there. */
     private static java.util.List<String> idsIn(String file) throws java.io.IOException {
-        String source = java.nio.file.Files.readString(java.nio.file.Path.of("../../static/js/shared", file));
+        String source = java.nio.file.Files.readString(java.nio.file.Path.of("../../web/src/core/shared", file));
         return java.util.regex.Pattern.compile("\\{ id: \"([a-z0-9_.]+)\"").matcher(source).results()
                 .map(match -> match.group(1)).toList();
     }
 
     @Test
     void everyParticleOfTheStudentsListCanBeShown() throws Exception {
-        java.util.List<String> ids = idsIn("particles.js");
+        java.util.List<String> ids = idsIn("particles.ts");
         assertFalse(ids.isEmpty());
         for (String id : ids) {
             SpawnParticleAction.parse(id);  // throws for an unknown particle or one that needs data
@@ -837,7 +837,7 @@ class ActionsTest {
 
     @Test
     void everySoundOfTheStudentsListIsKnown() throws Exception {
-        java.util.List<String> ids = idsIn("sounds.js");
+        java.util.List<String> ids = idsIn("sounds.ts");
         assertFalse(ids.isEmpty());
         for (String id : ids) {
             PlaySoundAction.key(id);  // throws for an unknown sound

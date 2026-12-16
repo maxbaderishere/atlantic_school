@@ -6,9 +6,6 @@ __pycache__
 mc
 server
 
-# Built inside the image from pylib/atlantic_school
-static/mc.zip
-
 # Front-end test dependencies
 node_modules
 

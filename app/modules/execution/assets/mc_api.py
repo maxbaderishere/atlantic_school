@@ -7,7 +7,7 @@ new module: nothing is generated or committed by hand.
 The module is read with ``ast``, not imported: ``atlantic_school.utils`` needs ``js`` and ``pyodide_js``,
 which exist only in Pyodide. Only names in a submodule's ``__all__`` are described, the same
 names ``from atlantic_school import *`` gives the student. Docstrings give the texts the IDE falls back on
-when ``static/js/ide/mc-docs.js`` has none in the student's language.
+when ``web/src/core/ide/mc-docs.ts`` has none in the student's language.
 
 Stdlib only: the front-end tests run it as a script to get the manifest::
 
@@ -333,7 +333,7 @@ def build(package_dir: Path) -> Manifest:
 
 
 def to_json(manifest: Manifest) -> str:
-    """The manifest as the IDE reads it (``static/js/ide/mc-api.js``)."""
+    """The manifest as the IDE reads it (``web/src/core/ide/mc-api.ts``)."""
     return json.dumps(asdict(manifest), ensure_ascii=False, separators=(",", ":"))
 
 

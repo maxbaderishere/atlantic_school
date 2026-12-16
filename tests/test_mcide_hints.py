@@ -9,7 +9,7 @@ import pytest
 
 from mcide_hints import Hints, public_names
 
-JEDI_IN_PYODIDE = "0.19.2"  # pyodide-lock.json of PYODIDE_URL in static/js/config.js
+JEDI_IN_PYODIDE = "0.19.2"  # pyodide-lock.json of PYODIDE_URL in web/src/core/config.ts
 
 WORLD_DIR = Path(__file__).resolve().parent.parent / "pylib" / "atlantic_school" / "world"
 WORLD = sorted((
