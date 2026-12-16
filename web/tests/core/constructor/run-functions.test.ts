@@ -13,6 +13,7 @@ import {
   callValue,
   defineFunction,
   defineValueFunction,
+  filledList,
   placeAt,
   repeat,
   runWorkspace,
@@ -166,5 +167,32 @@ describe.skipIf(SKIP)("functions", { timeout: 30_000 }, () => {
       { type: "player", name: "message", args: { text: "пауза" } },
       { type: "world", name: "place", args: { x: 0, y: 64, z: 0, block: "stone" } },
     ]);
+  });
+
+  test.fails("a function with a value inside turn each item", () => {
+    const square = defineValueFunction(
+      "квадрат",
+      ["n"],
+      [],
+      plug({ type: "mc_math_multiply", inputs: { A: variable("n"), B: variable("n") } }),
+    );
+    const result = runWorkspace(
+      workspaceOf(
+        square,
+        whenRun([
+          ...filledList("список", 1, 2, 3),
+          say(
+            plug({
+              type: "mc_list_map",
+              fields: { VAR: { name: "элемент" } },
+              inputs: { LIST: variable("список"), EXPR: callValue("квадрат", { n: variable("элемент") }) },
+            }),
+          ),
+        ]),
+      ),
+    );
+
+    assert.equal(result.error, null);
+    assert.deepEqual(said(result), ["[1, 4, 9]"]);
   });
 });
