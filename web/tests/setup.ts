@@ -6,6 +6,11 @@ import "@testing-library/jest-dom/vitest";
 // These stand-ins only fill the gaps; real browsers use the native API. Files that run in the
 // node environment (`// @vitest-environment node`) have no DOM, so they are skipped.
 if (typeof HTMLDialogElement !== "undefined") {
+  // findBy... and waitFor give up after 1 s by default: too short when the test files run side by
+  // side on a busy machine. A passing test does not wait longer.
+  const { configure } = await import("@testing-library/react");
+  configure({ asyncUtilTimeout: 5000 });
+
   const dialogProto = HTMLDialogElement.prototype;
   if (!dialogProto.showModal) {
     dialogProto.showModal = function showModal(this: HTMLDialogElement) {
