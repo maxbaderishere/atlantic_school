@@ -42,7 +42,7 @@ export const CATEGORIES: readonly Category[] = Object.freeze([
   {
     id: "functions",
     order: 70,
-    colour: "#ff6680",
+    colour: "rgb(16, 112, 130)",
     custom: "PROCEDURE",
     hide: ["procedures_ifreturn"],
     name: { ru: "Функции", "pt-br": "Funções" },

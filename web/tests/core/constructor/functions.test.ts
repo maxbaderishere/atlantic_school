@@ -7,6 +7,7 @@ import * as ptMessages from "blockly/msg/pt-br";
 import * as ruMessages from "blockly/msg/ru";
 import { test } from "vitest";
 
+import { CATEGORIES } from "../../../src/core/constructor/categories.ts";
 import { localizeBlocks } from "../../../src/core/constructor/registry.ts";
 import type { Locale } from "../../../src/core/shared/locale.ts";
 import { Blockly, pythonGenerator } from "./harness.ts";
@@ -85,8 +86,16 @@ test("switching the language keeps the colour and hides the checkbox", () => {
   const check = (): void => {
     const workspace = new Blockly.Workspace();
     try {
+      const category = CATEGORIES.find(({ id }) => id === "functions");
+      assert.ok(category);
+      const colour = Blockly.utils.colour.parse(category.colour);
+      assert.ok(colour);
+      assert.notEqual(colour, workspace.newBlock("mc_list_map").getColour());
       const block = workspace.newBlock("procedures_defreturn");
-      assert.equal(block.getColour(), "#ff6680");
+      for (const type of ["procedures_defnoreturn", "procedures_callnoreturn", "procedures_callreturn"]) {
+        assert.equal(workspace.newBlock(type).getColour(), colour);
+      }
+      assert.equal(block.getColour(), colour);
       const container = (
         block as unknown as { decompose: (w: Blockly.Workspace) => Blockly.Block }
       ).decompose(workspace);
