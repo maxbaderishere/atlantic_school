@@ -509,23 +509,21 @@ describe("feedback", () => {
     expect(within(card).queryByLabelText("Отзыв об уроке")).toBeNull();
   });
 
-  it("a conducted lesson shows the saved texts and saves new ones as plain text", async () => {
+  it("edits only the lesson feedback as plain text and preserves student feedback", async () => {
     const api = open();
     const card = await openCard(5);
     const lesson = within(card).getByLabelText("Отзыв об уроке");
     expect(lesson).toHaveValue("Хорошо поработали");
-    expect(within(card).getByLabelText("Отзыв: Аня Ученикова")).toHaveValue("Молодец");
-    expect(within(card).getByLabelText("Отзыв: Боря Ученичков")).toHaveValue("");
+    expect(within(card).getByRole("textbox")).toBe(lesson);
 
     fireEvent.change(lesson, { target: { value: "<b>Жирно</b> & **звёздочки**" } });
-    fireEvent.change(within(card).getByLabelText("Отзыв: Боря Ученичков"), { target: { value: "Опоздал" } });
     fireEvent.click(within(card).getByRole("button", { name: "Сохранить отзыв" }));
     await waitFor(() => expect(api.lessonCalls("PUT", "/api/lessons/5/feedback")).toHaveLength(1));
     expect(api.lessonCalls("PUT", "/api/lessons/5/feedback")[0]?.body).toEqual({
       feedback: "<b>Жирно</b> & **звёздочки**",
       participants: [
         { student_id: 10, feedback: "Молодец" },
-        { student_id: 11, feedback: "Опоздал" },
+        { student_id: 11, feedback: "" },
       ],
     });
     // The text is a text: no tag, no emphasis

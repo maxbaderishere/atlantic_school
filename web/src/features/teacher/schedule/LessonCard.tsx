@@ -46,14 +46,6 @@ export interface LessonCardProps {
 
 type Confirm = "cancel" | "delete" | null;
 
-/** Texts typed in the card and not saved yet: undefined means "as saved". */
-interface Edits {
-  lesson?: string;
-  students: Record<number, string>;
-}
-
-const NO_EDITS: Edits = { students: {} };
-
 export function LessonCard({
   lesson,
   isAdmin,
@@ -70,7 +62,7 @@ export function LessonCard({
   const [confirm, setConfirm] = useState<Confirm>(null);
   const [askDiscard, setAskDiscard] = useState(false);
   const [problem, setProblem] = useState<LessonProblem | null>(null);
-  const [edits, setEdits] = useState<Edits>(NO_EDITS);
+  const [draft, setDraft] = useState<string>();
   const [busy, setBusy] = useState(false);
   const [saved, setSaved] = useState(false);
 
@@ -80,13 +72,8 @@ export function LessonCard({
   const started = start <= now;
   const series = lesson.series_id !== null;
 
-  const lessonText = edits.lesson ?? lesson.feedback;
-  const studentText = (id: number, savedText: string): string => edits.students[id] ?? savedText;
-  const dirty =
-    (edits.lesson !== undefined && edits.lesson !== lesson.feedback) ||
-    lesson.participants.some(
-      (p) => edits.students[p.id] !== undefined && edits.students[p.id] !== p.feedback,
-    );
+  const lessonText = draft ?? lesson.feedback;
+  const dirty = lessonText !== lesson.feedback;
 
   const requestClose = (): void => (dirty ? setAskDiscard(true) : onClose());
 
@@ -133,12 +120,13 @@ export function LessonCard({
     run(async () => {
       const answer = await api.saveFeedback(lesson.id, {
         feedback: lessonText,
+        // The API clears omitted participant feedback, so keep existing comments intact.
         participants: lesson.participants.map((p) => ({
           student_id: p.id,
-          feedback: studentText(p.id, p.feedback),
+          feedback: p.feedback,
         })),
       });
-      setEdits(NO_EDITS);
+      setDraft(undefined);
       setSaved(true);
       onChanged([answer]);
     });
@@ -193,23 +181,11 @@ export function LessonCard({
                 value={lessonText}
                 rows={3}
                 htmlMaxLength={FEEDBACK_MAX}
-                onChange={(value) => setEdits({ ...edits, lesson: value.slice(0, FEEDBACK_MAX) })}
+                onChange={(value) => {
+                  setDraft(value.slice(0, FEEDBACK_MAX));
+                  setSaved(false);
+                }}
               />
-              {lesson.participants.map((participant) => (
-                <TextArea
-                  key={participant.id}
-                  label={fillIn(text.feedbackStudent, { name: personLabel(participant) })}
-                  value={studentText(participant.id, participant.feedback)}
-                  rows={2}
-                  htmlMaxLength={FEEDBACK_MAX}
-                  onChange={(value) =>
-                    setEdits({
-                      ...edits,
-                      students: { ...edits.students, [participant.id]: value.slice(0, FEEDBACK_MAX) },
-                    })
-                  }
-                />
-              ))}
               <HStack gap={2} vAlign="center">
                 <Button
                   label={text.feedbackSave}
