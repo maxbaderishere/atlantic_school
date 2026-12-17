@@ -82,7 +82,7 @@ describe("lesson panel", () => {
     await waitFor(() => expect(screen.queryByRole("dialog", { name: "Уроки" })).toBeNull());
   });
 
-  it.fails("a long list of lessons scrolls under the title of the dialog", async () => {
+  it("a long list of lessons scrolls under the title of the dialog", async () => {
     setupLessons();
     const dialog = await openPicker();
     // jsdom has no layout: the scroll area of Astryx is found by its class
