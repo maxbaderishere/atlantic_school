@@ -32,7 +32,7 @@ afterEach(() => {
 });
 
 describe("landing page", () => {
-  it.fails("tells a parent what the school does, for whom, and offers a trial lesson", async () => {
+  it("tells a parent what the school does, for whom, and offers a trial lesson", async () => {
     await open();
     expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(/Minecraft/);
     expect(screen.getByText(/7–10 лет/)).toBeInTheDocument();
@@ -40,21 +40,21 @@ describe("landing page", () => {
     expect(document.documentElement.lang).toBe("ru");
   });
 
-  it.fails("speaks Portuguese to a parent whose browser does", async () => {
+  it("speaks Portuguese to a parent whose browser does", async () => {
     await open(["pt-BR", "en"]);
     expect(screen.getAllByRole("button", { name: "Agendar aula experimental" }).length).toBeGreaterThan(0);
     expect(document.documentElement.lang).toBe("pt-br");
     expect(document.body.textContent).not.toMatch(/[а-яё]/i);
   });
 
-  it.fails("keeps the language picked in the app, whatever the browser's is", async () => {
+  it("keeps the language picked in the app, whatever the browser's is", async () => {
     const landingLocale = await load<() => string>("landing-locale.ts", "landingLocale");
     vi.spyOn(navigator, "languages", "get").mockReturnValue(["ru-RU"]);
     localStorage.setItem("mcide:locale", "pt-br");
     expect(landingLocale()).toBe("pt-br");
   });
 
-  it.fails("lists all 24 lessons of the course under its six parts", async () => {
+  it("lists all 24 lessons of the course under its six parts", async () => {
     await open();
     const program = screen.getByRole("region", { name: /24 урока/ });
     expect(within(program).getAllByRole("heading", { level: 3 })).toHaveLength(6);
@@ -62,14 +62,14 @@ describe("landing page", () => {
     expect(within(program).getByText("Мост через ручей")).toBeInTheDocument();
   });
 
-  it.fails("shows the whole 45 minutes of a lesson", async () => {
+  it("shows the whole 45 minutes of a lesson", async () => {
     await open();
     const lesson = screen.getByRole("region", { name: /45 минут/ });
     expect(within(lesson).getByText("0–5 мин")).toBeInTheDocument();
     expect(within(lesson).getByText("40–45 мин")).toBeInTheDocument();
   });
 
-  it.fails("its buttons are placeholders: a click leaves the page as it is", async () => {
+  it("its buttons are placeholders: a click leaves the page as it is", async () => {
     await open();
     const before = document.body.innerHTML;
     const address = location.href;
@@ -79,14 +79,14 @@ describe("landing page", () => {
     expect(screen.queryAllByRole("link")).toEqual([]);
   });
 
-  it.fails("says it is not an official Minecraft product", async () => {
+  it("says it is not an official Minecraft product", async () => {
     await open();
     expect(screen.getByText(/не является официальным продуктом Minecraft/i)).toBeInTheDocument();
   });
 });
 
 describe("the house of the picture", () => {
-  it.fails("is what its program builds: walls, a roof, an open door and two windows", async () => {
+  it("is what its program builds: walls, a roof, an open door and two windows", async () => {
     const build = await load<(steps?: number) => Map<string, string>>("house-program.ts", "buildHouse");
     const house = build();
     const at = (x: number, y: number, z: number) => house.get([x, y, z].join(","));

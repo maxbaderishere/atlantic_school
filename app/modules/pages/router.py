@@ -8,7 +8,6 @@ from app.modules.pages.web_router import WEB_PREFIX
 frontend_router = APIRouter(tags=["frontend"])
 
 
-@frontend_router.get("/", include_in_schema=False)
 @frontend_router.get("/blocks", include_in_schema=False)
 @frontend_router.get("/ide", include_in_schema=False)
 @frontend_router.get("/login", include_in_schema=False)

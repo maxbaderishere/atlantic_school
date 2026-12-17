@@ -1,4 +1,4 @@
-# The site's entry point inside Docker (service web): the React build under /next/,
+# The site's entry point inside Docker (service web): the landing page at /, the React build under /next/,
 # everything else (API, redirects, Python assets under /static) goes on to api:8000. The HTTPS caddy (profile proxy)
 # and ngrok forward here. Mirrors app/modules/pages/web_router.py, which serves the build
 # when the API runs outside Docker.
@@ -15,6 +15,18 @@
 	encode zstd gzip
 
 	redir /next /next/ 308
+
+	# The landing page: landing.html of the same build, its files are under /next/assets/
+	handle / {
+		root * /srv
+		header {
+			Cross-Origin-Opener-Policy same-origin
+			Cross-Origin-Embedder-Policy require-corp
+			Cache-Control "no-cache"
+		}
+		rewrite * /landing.html
+		file_server
+	}
 
 	handle_path /next/* {
 		root * /srv

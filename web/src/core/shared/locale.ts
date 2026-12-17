@@ -23,17 +23,25 @@ function isLocale(value: unknown): value is Locale {
 }
 
 /**
+ * The language the student picked, or null when they have not picked one.
+ * @param storage localStorage by default.
+ */
+export function savedLocale(storage?: Pick<Storage, "getItem">): Locale | null {
+  try {
+    // Read lazily: a blocked localStorage throws from the getter itself.
+    const saved = (storage ?? globalThis.localStorage)?.getItem(STORAGE_KEY);
+    return isLocale(saved) ? saved : null;
+  } catch {
+    return null; // storage blocked by the browser
+  }
+}
+
+/**
  * The language the student picked, or the default one.
  * @param storage localStorage by default.
  */
 export function readLocale(storage?: Pick<Storage, "getItem">): Locale {
-  try {
-    // Read lazily: a blocked localStorage throws from the getter itself.
-    const saved = (storage ?? globalThis.localStorage)?.getItem(STORAGE_KEY);
-    return isLocale(saved) ? saved : DEFAULT_LOCALE;
-  } catch {
-    return DEFAULT_LOCALE; // storage blocked by the browser
-  }
+  return savedLocale(storage) ?? DEFAULT_LOCALE;
 }
 
 /**

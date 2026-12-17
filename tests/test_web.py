@@ -35,7 +35,6 @@ async def test_pages_get_the_app(client: AsyncClient, dist: Path, path: str) -> 
     assert response.headers["Cross-Origin-Embedder-Policy"] == "require-corp"
 
 
-@pytest.mark.xfail(strict=True, reason="landing page at /")
 async def test_the_site_opens_with_the_landing_page(client: AsyncClient, dist: Path) -> None:
     response = await client.get("/")
 
@@ -54,7 +53,6 @@ async def test_bare_prefix_redirects(client: AsyncClient, dist: Path) -> None:
 @pytest.mark.parametrize(
     ("path", "target"),
     [
-        ("/", "/next/"),
         ("/blocks", "/next/blocks"),
         ("/ide", "/next/ide"),
         ("/login?next=%2Fblocks", "/next/login?next=%2Fblocks"),

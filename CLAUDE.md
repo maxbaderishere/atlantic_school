@@ -14,7 +14,7 @@
   Типы API генерирует `openapi-typescript` из `web/src/api/openapi.json`. Расписание (`/next/teacher`) использует бесплатные плагины FullCalendar 7.
 - **McConstructor** (`/next/blocks`): блочный язык на Blockly. Блоки → Python → тот же воркер и пакет `atlantic_school` (в коде ученика — `mc`), бэкенд о блоках не знает.
 - **Инфраструктура:** `docker-compose.yml`: `mc` (`itzg/minecraft-server`, Paper 1.21.4, offline-mode, LuckPerms, FastAsyncWorldEdit), `api`, `redis`, `db`;
-  `web` (`web/Dockerfile`, Caddy, `web/Caddyfile`) — вход сайта в Docker на :8080: сборка `web/` по `/next/*`, остальное в `api`; образы `api` и `web` собираются и перезапускаются отдельно;
+  `web` (`web/Dockerfile`, Caddy, `web/Caddyfile`) — вход сайта в Docker на :8080: лендинг по `/`, сборка `web/` по `/next/*`, остальное в `api`; образы `api` и `web` собираются и перезапускаются отдельно;
   `caddy` (профиль `proxy`, `Caddyfile`, → `web`) и `ngrok` (→ `web`) — HTTPS на сервере, без него нет `SharedArrayBuffer`; развёртывание — `docs/deploy.md`.
 
 ## Путь команды
@@ -54,7 +54,7 @@ app/
                         command_examples.json (примеры всех команд: Swagger, тест покрытия), dispatcher, services/
                         (PluginService, world/, player), queue_limiter (Redis), assets/ (mc.zip, mcide.zip и манифест mc
                         из pylib/ на старте сервера, mc_api.py — манифест, router.py отдаёт их)
-    pages/              редиректы старых страниц; web_router.py — сборка web/ по /next/*
+    pages/              редиректы старых страниц; web_router.py — лендинг по /, сборка web/ по /next/*
 pylib/atlantic_school/  пакет ученика (в Pyodide; в коде ученика — `mc`); сервер сам собирает из него /static/mc.zip и манифест /static/mc-api.json
 pylib/mcide_hints.py    подсказки IDE от Jedi (языковой воркер, свой Pyodide); mcide_check.py — ошибки до запуска; оба → /static/mcide.zip
 migrations/             Alembic (async, render_as_batch); в Docker api запускает alembic upgrade head
@@ -64,7 +64,7 @@ web/                    React-фронт: src/api (openapi.json, schema.ts — �
                         src/shared — i18n.tsx (LocaleProvider, useText: язык без перезагрузки), app-link.tsx (ссылки Astryx через роутер), theme-mode.tsx (светлая, тёмная или системная тема, хранится в localStorage);
                         src/components — RunButtons (зелёный Старт, красный Стоп: варианты run и stop темы school), Console, ProjectPanel, ProjectsDialog, AccountMenu, LocaleSwitcher, ResetPlotButton;
                         src/features — app (AppLayout: главная шапка AppHeader над каждой страницей — школа и личный кабинет),
-                        auth (SessionProvider, RequireSession, LoginPage), home (CodeBackdrop — фон из строк кода), teacher (панель учителя /teacher: вкладки «Расписание» — schedule/, «Группы», «Люди»; FullCalendar — только в schedule/ScheduleCalendar.tsx, свой чанк), ide (Ide: состояние — хук useIdeSession;
+                        auth (SessionProvider, RequireSession, LoginPage), home (CodeBackdrop — фон из строк кода), landing (лендинг для родителей по `/`: своя точка входа landing.html + src/landing.tsx, без роутера и сессии; тексты — landing-text.ts, язык — из браузера, кнопки пока заглушки `signUp` и `signIn` в LandingPage.tsx; дом на картинке строит программа house-program.ts), teacher (панель учителя /teacher: вкладки «Расписание» — schedule/, «Группы», «Люди»; FullCalendar — только в schedule/ScheduleCalendar.tsx, свой чанк), ide (Ide: состояние — хук useIdeSession;
                         IdeHeader светлее главной — слева Старт, Стоп, «Очистить плот» и статус сохранения, справа урок и проект; канвас — children; карточка задания
                         урока справа — aside; пока Python и редактор не готовы, IDE inert под IdeLoading — тёмная полупрозрачная
                         карточка (вариант loading темы school) со спиннером, а при ошибке — «Перезагрузить»; run-session.ts — запуск без React),

@@ -4,6 +4,8 @@ This router serves it when the API runs outside Docker. In Docker the front end 
 (``web/Dockerfile``, ``web/Caddyfile``) that serves the build the same way and sits in front of the API,
 so the API image has no ``web/dist`` and this router is never reached there.
 
+``/`` is the landing page of the school: ``landing.html`` of the same build, apart from the app.
+
 A file of the build is served as is;
 any other path is a page of the app, which its router draws, so it gets ``index.html``.
 Files under ``assets/`` have a hash in their names: they never change and are cached for good.
@@ -27,6 +29,18 @@ IMMUTABLE = "public, max-age=31536000, immutable"
 web_router = APIRouter(tags=["frontend"])
 
 
+NOT_BUILT = "The React front end is not built: npm run build in web/"
+
+
+@web_router.get("/", include_in_schema=False)
+async def landing_page() -> FileResponse:
+    """The page for parents the site opens with."""
+    landing = WEB_DIST / "landing.html"
+    if not landing.is_file():
+        raise HTTPException(status.HTTP_404_NOT_FOUND, NOT_BUILT)
+    return FileResponse(landing)
+
+
 @web_router.get(WEB_PREFIX, include_in_schema=False)
 async def web_root() -> RedirectResponse:
     """The app's paths are below ``/next/``."""
@@ -39,7 +53,7 @@ async def web_app(path: str) -> FileResponse:
     dist = WEB_DIST.resolve()
     index = dist / "index.html"
     if not index.is_file():
-        raise HTTPException(status.HTTP_404_NOT_FOUND, "The React front end is not built: npm run build in web/")
+        raise HTTPException(status.HTTP_404_NOT_FOUND, NOT_BUILT)
     file = (dist / path).resolve()
     if path and file.is_file() and file.is_relative_to(dist):
         headers = {"Cache-Control": IMMUTABLE} if file.relative_to(dist).parts[0] == "assets" else None

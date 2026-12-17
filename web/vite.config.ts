@@ -55,6 +55,19 @@ function blocklyMedia(): Plugin {
   };
 }
 
+// The site opens with the landing page at /, outside BASE (web/Caddyfile and web_router.py do the same)
+function landingAtRoot(): Plugin {
+  return {
+    name: "landing-at-root",
+    configureServer(server) {
+      server.middlewares.use((req, _res, next) => {
+        if (req.url === "/" || req.url?.startsWith("/?")) req.url = `${BASE}landing.html`;
+        next();
+      });
+    },
+  };
+}
+
 const API_SERVER = process.env.MCIDE_API ?? "http://localhost:8000";
 
 const ISOLATION_HEADERS = {
@@ -68,7 +81,7 @@ const proxy = Object.fromEntries(
 
 export default defineConfig({
   base: BASE,
-  plugins: [react(), blocklyMedia()],
+  plugins: [react(), blocklyMedia(), landingAtRoot()],
   server: { headers: ISOLATION_HEADERS, proxy },
   preview: { headers: ISOLATION_HEADERS, proxy },
   build: {
@@ -83,6 +96,11 @@ export default defineConfig({
     // Monaco is only in the chunk of the lazy /ide route; it is one piece of about 4016 kB, hence 4100.
     chunkSizeWarningLimit: 4100,
     rolldownOptions: {
+      // The app and the landing page: two pages that share the libraries' chunks
+      input: {
+        app: path.resolve(import.meta.dirname, "index.html"),
+        landing: path.resolve(import.meta.dirname, "landing.html"),
+      },
       output: {
         codeSplitting: {
           groups: [

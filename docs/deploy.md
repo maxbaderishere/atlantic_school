@@ -98,7 +98,8 @@ docker compose logs -f caddy                     # первый сертифик
    как сказано в комментарии сервиса `playit` в `docker-compose.yml`). Порт 25565 на хосте опубликован только
    на `127.0.0.1`, поэтому снаружи в игру можно попасть лишь через playit.
 4. **Адреса для тестеров:**
-   - сайт: `https://sequel-coherent-celtic.ngrok-free.dev`;
+   - сайт для учеников: `https://sequel-coherent-celtic.ngrok-free.dev/next/`;
+   - лендинг для родителей: `https://sequel-coherent-celtic.ngrok-free.dev/` (кнопки пока заглушки, войти через него нельзя);
    - IDE: `https://sequel-coherent-celtic.ngrok-free.dev/ide`;
    - Minecraft: `lr-signal.tun.ply.gg`.
 
