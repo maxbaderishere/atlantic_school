@@ -14,6 +14,7 @@ def dist(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     build = tmp_path / "dist"
     (build / "assets").mkdir(parents=True)
     (build / "index.html").write_text('<!doctype html><div id="root"></div>', encoding="utf-8")
+    (build / "landing.html").write_text('<!doctype html><div id="landing"></div>', encoding="utf-8")
     (build / "assets" / "index-abc123.js").write_text("console.log(1)", encoding="utf-8")
     (build / "favicon.svg").write_text("<svg/>", encoding="utf-8")
     (tmp_path / "secret.txt").write_text("not served", encoding="utf-8")
@@ -32,6 +33,15 @@ async def test_pages_get_the_app(client: AsyncClient, dist: Path, path: str) -> 
     # The Python worker needs SharedArrayBuffer: no Stop and no wait() without these
     assert response.headers["Cross-Origin-Opener-Policy"] == "same-origin"
     assert response.headers["Cross-Origin-Embedder-Policy"] == "require-corp"
+
+
+@pytest.mark.xfail(strict=True, reason="landing page at /")
+async def test_the_site_opens_with_the_landing_page(client: AsyncClient, dist: Path) -> None:
+    response = await client.get("/")
+
+    assert response.status_code == 200
+    assert '<div id="landing">' in response.text
+    assert response.headers["Cache-Control"] == "no-cache"
 
 
 async def test_bare_prefix_redirects(client: AsyncClient, dist: Path) -> None:

@@ -1,0 +1,100 @@
+// The school's landing page: what a parent reads there. Its buttons are placeholders for now.
+import { Theme } from "@astryxdesign/core/theme";
+import { fireEvent, render, screen, within } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import type { ComponentType } from "react";
+
+import { defaultThemeSlug, themes } from "../../../src/astryx-themes.ts";
+
+const modules = import.meta.glob<Record<string, unknown>>("../../../src/features/landing/*.{ts,tsx}");
+
+/** Looked up by name: the files do not exist until the page is written. */
+async function load<T>(file: string, name: string): Promise<T> {
+  const read = modules[`../../../src/features/landing/${file}`];
+  if (!read) throw new Error(`No ${file}`);
+  return (await read())[name] as T;
+}
+
+/** Opens the page in a browser with these languages. */
+async function open(languages: string[] = ["ru-RU"]): Promise<void> {
+  localStorage.clear();
+  vi.spyOn(navigator, "languages", "get").mockReturnValue(languages);
+  const Landing = await load<ComponentType>("Landing.tsx", "Landing");
+  render(
+    <Theme theme={themes[defaultThemeSlug]}>
+      <Landing />
+    </Theme>,
+  );
+}
+
+afterEach(() => {
+  vi.restoreAllMocks();
+});
+
+describe("landing page", () => {
+  it.fails("tells a parent what the school does, for whom, and offers a trial lesson", async () => {
+    await open();
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(/Minecraft/);
+    expect(screen.getByText(/7–10 лет/)).toBeInTheDocument();
+    expect(screen.getAllByRole("button", { name: "Записаться на пробный урок" }).length).toBeGreaterThan(0);
+    expect(document.documentElement.lang).toBe("ru");
+  });
+
+  it.fails("speaks Portuguese to a parent whose browser does", async () => {
+    await open(["pt-BR", "en"]);
+    expect(screen.getAllByRole("button", { name: "Agendar aula experimental" }).length).toBeGreaterThan(0);
+    expect(document.documentElement.lang).toBe("pt-br");
+    expect(document.body.textContent).not.toMatch(/[а-яё]/i);
+  });
+
+  it.fails("keeps the language picked in the app, whatever the browser's is", async () => {
+    const landingLocale = await load<() => string>("landing-locale.ts", "landingLocale");
+    vi.spyOn(navigator, "languages", "get").mockReturnValue(["ru-RU"]);
+    localStorage.setItem("mcide:locale", "pt-br");
+    expect(landingLocale()).toBe("pt-br");
+  });
+
+  it.fails("lists all 24 lessons of the course under its six parts", async () => {
+    await open();
+    const program = screen.getByRole("region", { name: /24 урока/ });
+    expect(within(program).getAllByRole("heading", { level: 3 })).toHaveLength(6);
+    expect(within(program).getAllByRole("listitem")).toHaveLength(24);
+    expect(within(program).getByText("Мост через ручей")).toBeInTheDocument();
+  });
+
+  it.fails("shows the whole 45 minutes of a lesson", async () => {
+    await open();
+    const lesson = screen.getByRole("region", { name: /45 минут/ });
+    expect(within(lesson).getByText("0–5 мин")).toBeInTheDocument();
+    expect(within(lesson).getByText("40–45 мин")).toBeInTheDocument();
+  });
+
+  it.fails("its buttons are placeholders: a click leaves the page as it is", async () => {
+    await open();
+    const before = document.body.innerHTML;
+    const address = location.href;
+    for (const button of screen.getAllByRole("button")) fireEvent.click(button);
+    expect(document.body.innerHTML).toBe(before);
+    expect(location.href).toBe(address);
+    expect(screen.queryAllByRole("link")).toEqual([]);
+  });
+
+  it.fails("says it is not an official Minecraft product", async () => {
+    await open();
+    expect(screen.getByText(/не является официальным продуктом Minecraft/i)).toBeInTheDocument();
+  });
+});
+
+describe("the house of the picture", () => {
+  it.fails("is what its program builds: walls, a roof, an open door and two windows", async () => {
+    const build = await load<(steps?: number) => Map<string, string>>("house-program.ts", "buildHouse");
+    const house = build();
+    const at = (x: number, y: number, z: number) => house.get([x, y, z].join(","));
+    expect(at(0, 0, 0)).toBe("planks");
+    expect(at(2, 4, 2)).toBe("planks");
+    expect([at(2, 0, 0), at(2, 1, 0)]).toEqual([undefined, undefined]);
+    expect([at(1, 1, 0), at(3, 1, 0)]).toEqual(["glass", "glass"]);
+    expect(at(2, 1, 2)).toBeUndefined();
+    expect(build(0).size).toBe(0);
+  });
+});
