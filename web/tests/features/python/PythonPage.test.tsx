@@ -12,7 +12,7 @@ import { PythonPage } from "../../../src/features/python/PythonPage.tsx";
 import { fakeApi } from "../../components/fake-projects.ts";
 import { MC_API } from "../../core/ide/mc-api-fixture.ts";
 import { renderRoutes, testSession } from "../../render.tsx";
-import { fakeRunner } from "../ide/fake-runner.ts";
+import { fakePlotApi, fakeRunner, runStarted } from "../ide/fake-runner.ts";
 import { fakeLangClient, fakeMonaco } from "./fake-monaco.ts";
 
 /** Where project-session remembers the open Python project. */
@@ -57,6 +57,7 @@ function setup(options: SetupOptions = {}) {
               <PythonPage
                 runner={runner}
                 createApi={() => api.api}
+                createPlotApi={fakePlotApi}
                 editorOptions={{
                   loadMonaco: () => Promise.resolve(monaco.asMonaco as unknown as Monaco),
                   rules: Promise.resolve(options.rules ?? FALLBACK_RULES),
@@ -143,6 +144,7 @@ describe("PythonPage", { timeout: 20_000 }, () => {
     expect(openTab()).toBe("house.py");
     await readyToRun(runner);
     fireEvent.click(screen.getByRole("button", { name: "Старт" }));
+    await runStarted(runner);
     expect(runner.runs[0]!.entry).toBe("house.py");
     expect(runner.runs[0]!.files).toEqual(files);
   });
@@ -176,6 +178,7 @@ describe("PythonPage", { timeout: 20_000 }, () => {
     expect(monaco.model("house.py")!.getValue()).toBe("");
     expect(screen.queryByRole("textbox", { name: "Новый файл" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Старт" }));
+    await runStarted(runner);
     expect(runner.runs[0]!.entry).toBe("house.py");
     expect(Object.keys(runner.runs[0]!.files)).toEqual(["main.py", "house.py"]);
   });
@@ -416,6 +419,7 @@ describe("PythonPage", { timeout: 20_000 }, () => {
     await pageLoaded();
     await readyToRun(runner);
     fireEvent.click(screen.getByRole("button", { name: "Старт" }));
+    await runStarted(runner);
     act(() =>
       runner.handlers.onError!(
         'Traceback (most recent call last):\n  File "main.py", line 2, in <module>\nWrongTypeError: x must be a number',
@@ -447,6 +451,7 @@ describe("PythonPage", { timeout: 20_000 }, () => {
       expect(screen.getByRole("button", { name: "Executar" })).not.toHaveAttribute("aria-disabled"),
     );
     fireEvent.click(screen.getByRole("button", { name: "Executar" }));
+    await runStarted(runner);
     act(() =>
       runner.handlers.onError!(
         "Traceback (most recent call last):\n  File \"main.py\", line 1, in <module>\nNameError: name 'pirnt' is not defined",
@@ -478,6 +483,7 @@ describe("PythonPage", { timeout: 20_000 }, () => {
     await screen.findByRole("tab", { name: "house.py" }, { timeout: 15_000 });
     await readyToRun(runner);
     fireEvent.click(screen.getByRole("button", { name: "Старт" }));
+    await runStarted(runner);
     expect(runner.runs[0]!.entry).toBe("main.py");
     fireEvent.click(fileTab("house.py"));
     expect(openTab()).toBe("house.py");

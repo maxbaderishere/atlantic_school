@@ -7,7 +7,7 @@ import { Ide } from "../../../src/features/ide/Ide.tsx";
 import type { EditorPage } from "../../../src/features/ide/Ide.tsx";
 import { renderRoutes, testSession } from "../../render.tsx";
 import { fakeApi, fakeEditor } from "../../components/fake-projects.ts";
-import { fakeRunner } from "./fake-runner.ts";
+import { fakePlotApi, fakeRunner, runStarted } from "./fake-runner.ts";
 
 /** Where project-session remembers the open project: `mcide:project:<language>:<user id>`. */
 const REMEMBERED_KEY = "mcide:project:python:user-1";
@@ -58,6 +58,7 @@ function setup(options: SetupOptions = {}) {
                 reloadPage={reloadPage}
                 runner={runner}
                 createApi={() => api.api}
+                createPlotApi={fakePlotApi}
                 aside={options.aside}
               >
                 <main>editor</main>
@@ -106,6 +107,7 @@ describe("Ide", () => {
       expect(screen.getByRole("button", { name: "Старт" })).not.toHaveAttribute("aria-disabled"),
     );
     fireEvent.click(screen.getByRole("button", { name: "Старт" }));
+    await runStarted(runner);
     expect(runner.runs.length).toBe(1);
     const stop = await screen.findByRole("button", { name: "Стоп" });
     expect(stop).not.toHaveAttribute("aria-disabled");
@@ -275,6 +277,7 @@ describe("Ide", () => {
       expect(screen.getByRole("button", { name: "Старт" })).not.toHaveAttribute("aria-disabled"),
     );
     act(() => onRun());
+    await runStarted(runner);
     expect(runner.runs).toEqual([{ files: { "main.py": "print(1)" }, entry: undefined }]);
     expect(await screen.findByRole("button", { name: "Стоп" })).toBeTruthy();
   });

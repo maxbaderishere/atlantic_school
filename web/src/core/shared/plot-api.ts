@@ -1,5 +1,5 @@
-// The /api/plot endpoints: the signed-in student's own plot in the Minecraft world.
-// See app/modules/plots/router.py. No pair in static/js: the button lives only in the new front.
+// The signed-in student's own plot and player in the Minecraft world: the /api/plot endpoints
+// (app/modules/plots/router.py) and the check before a run that the student is in the game. No pair in static/js: the button lives only in the new front.
 
 import { createApiClient } from "../../api/client.ts";
 import type { FetchWithAuth } from "../../api/client.ts";
@@ -30,6 +30,18 @@ export class PlotApiError extends Error {
   }
 }
 
+/** The answer of a failed request as an error. */
+function refusal(error: unknown, response: Response): PlotApiError {
+  const answer = error as Partial<components["schemas"]["ErrorResult"]> | null | undefined;
+  const retryAfter = Number(response.headers.get("Retry-After"));
+  return new PlotApiError(
+    response.status,
+    answer?.data?.code ?? null,
+    answer?.error ?? `HTTP ${response.status}`,
+    Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter : null,
+  );
+}
+
 /**
  * @param fetchWithAuth fetch that adds the access token (auth.ts authorizedFetch).
  */
@@ -51,16 +63,19 @@ export function createPlotApi(fetchWithAuth: FetchWithAuth) {
      */
     async reset(): Promise<void> {
       const { error, response } = await client.POST("/api/plot/reset");
-      if (!response.ok) {
-        const answer = error as Partial<components["schemas"]["ErrorResult"]> | null | undefined;
-        const retryAfter = Number(response.headers.get("Retry-After"));
-        throw new PlotApiError(
-          response.status,
-          answer?.data?.code ?? null,
-          answer?.error ?? `HTTP ${response.status}`,
-          Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter : null,
-        );
-      }
+      if (!response.ok) throw refusal(error, response);
+    },
+
+    /**
+     * Resolves if the student's player is in the game: asks the server where they stand.
+     * @throws {PlotApiError} "player_not_found" (404), "no_plot" (409), or the plugin could not
+     *   be asked.
+     */
+    async checkPlayer(): Promise<void> {
+      const { error, response } = await client.POST("/api/execute", {
+        body: { type: "player", name: "position", args: {} },
+      });
+      if (!response.ok) throw refusal(error, response);
     },
   };
 }

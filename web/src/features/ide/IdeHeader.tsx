@@ -46,7 +46,7 @@ export function IdeHeader({
         <HStack gap={2} align="center">
           <RunButtons
             canRun={run.canRun}
-            preparing={run.python.state === "loading"}
+            preparing={run.python.state === "loading" || run.checking}
             stopDisabled={run.stopDisabled}
             onRun={onRun}
             onStop={onStop}

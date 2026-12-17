@@ -3,6 +3,7 @@ import { useEffect, useState } from "react";
 import type { JSX } from "react";
 
 import type { Session } from "../../core/auth.ts";
+import type { PlotApi } from "../../core/shared/plot-api.ts";
 import type { ProjectsApi } from "../../core/shared/projects-api.ts";
 import { useLocale } from "../../shared/i18n.tsx";
 import { Ide } from "../ide/Ide.tsx";
@@ -15,9 +16,11 @@ export interface BlocksPageProps {
   runner?: RunnerLike;
   /** The projects API of the session by default (Ide). */
   createApi?: (session: Session) => ProjectsApi;
+  /** The plot API of the session by default (Ide). */
+  createPlotApi?: (session: Session) => PlotApi;
 }
 
-export function BlocksPage({ runner, createApi }: BlocksPageProps): JSX.Element {
+export function BlocksPage({ runner, createApi, createPlotApi }: BlocksPageProps): JSX.Element {
   const { locale } = useLocale();
   // One editor per mounting.
   const [editor] = useState(() => createBlocksEditor({ locale }));
@@ -30,6 +33,7 @@ export function BlocksPage({ runner, createApi }: BlocksPageProps): JSX.Element 
       titleKey="titleBlocks"
       runner={runner}
       createApi={createApi}
+      createPlotApi={createPlotApi}
       lessons={lessonsOf("blocks")}
     >
       {/* Blockly needs a DOM element to fill; Astryx has no such component. */}

@@ -47,7 +47,7 @@ export interface IdeProps {
   aside?: ReactNode;
   runner?: RunnerLike;
   createApi?: (session: Session) => ProjectsApi;
-  /** The plot API of the session by default: "Clear plot" in IdeHeader. */
+  /** The plot API of the session by default: "Clear plot" in IdeHeader and the check before a run. */
   createPlotApi?: (session: Session) => PlotApi;
   /** Reload on the loading card after a failed start; reloads the document by default. */
   reloadPage?: () => void;

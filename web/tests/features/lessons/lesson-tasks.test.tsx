@@ -2,6 +2,7 @@
 import { act, fireEvent, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
+import { runStarted } from "../ide/fake-runner.ts";
 import { lessonPanel, readyToRun, runProgram, savedStorage, setupLessons } from "./lesson-setup.tsx";
 
 describe("lesson tasks", () => {
@@ -149,6 +150,7 @@ describe("lesson tasks", () => {
     await within(panel).findByRole("heading", { name: "Что такое программа" });
 
     fireEvent.click(screen.getByRole("button", { name: "Старт" }));
+    await runStarted(runner);
     fireEvent.click(await within(panel).findByRole("button", { name: "← Назад" }));
     fireEvent.click(within(panel).getByText("Скажи привет"));
     await within(panel).findByText("Ещё не сделано");

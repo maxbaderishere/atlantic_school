@@ -10,7 +10,7 @@ import { BlocksPage } from "../../../src/features/blocks/BlocksPage.tsx";
 import { Blockly } from "../../core/constructor/harness.ts";
 import { fakeApi } from "../../components/fake-projects.ts";
 import { renderRoutes, testSession } from "../../render.tsx";
-import { fakeRunner } from "../ide/fake-runner.ts";
+import { fakePlotApi, fakeRunner, runStarted } from "../ide/fake-runner.ts";
 
 /** Where project-session remembers the open project of McConstructor. */
 const REMEMBERED_KEY = "mcide:project:mcconstructor:user-1";
@@ -79,7 +79,12 @@ function setup(options: SetupOptions = {}) {
     [
       {
         element: <RequireSession />,
-        children: [{ path: "/blocks", element: <BlocksPage runner={runner} createApi={() => api.api} /> }],
+        children: [
+          {
+            path: "/blocks",
+            element: <BlocksPage runner={runner} createApi={() => api.api} createPlotApi={fakePlotApi} />,
+          },
+        ],
       },
       { path: "/login", element: <p>login</p> },
     ],
@@ -126,6 +131,7 @@ describe("BlocksPage", { timeout: 20_000 }, () => {
       expect(screen.getByRole("button", { name: "Старт" })).not.toHaveAttribute("aria-disabled"),
     );
     fireEvent.click(screen.getByRole("button", { name: "Старт" }));
+    await runStarted(runner);
     expect(runner.runs.length).toBe(1);
     expect(Object.keys(runner.runs[0]!.files)).toEqual(["main.py"]);
     expect(runner.runs[0]!.files["main.py"]).toContain('message("hi")');
@@ -173,6 +179,7 @@ describe("BlocksPage", { timeout: 20_000 }, () => {
       expect(screen.getByRole("button", { name: "Старт" })).not.toHaveAttribute("aria-disabled"),
     );
     fireEvent.keyDown(document, { key: "Enter", ctrlKey: true });
+    await runStarted(runner);
     expect(runner.runs.length).toBe(1);
     expect(runner.runs[0]!.files["main.py"]).toContain('message("hi")');
   });
@@ -218,6 +225,7 @@ describe("BlocksPage", { timeout: 20_000 }, () => {
       expect(screen.getByRole("button", { name: "Старт" })).not.toHaveAttribute("aria-disabled"),
     );
     fireEvent.click(screen.getByRole("button", { name: "Старт" }));
+    await runStarted(runner);
     const code = runner.runs[0]!.files["main.py"]!;
     const line = code.split("\n").findIndex((text) => text.includes("message(")) + 1;
     act(() =>
@@ -251,6 +259,7 @@ describe("BlocksPage", { timeout: 20_000 }, () => {
       expect(screen.getByRole("button", { name: "Executar" })).not.toHaveAttribute("aria-disabled"),
     );
     fireEvent.click(screen.getByRole("button", { name: "Executar" }));
+    await runStarted(runner);
     const code = runner.runs[0]!.files["main.py"]!;
     const line = code.split("\n").findIndex((text) => text.includes("message(")) + 1;
     act(() =>

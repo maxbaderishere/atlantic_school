@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { ConsoleLog } from "../../../src/components/console-log.ts";
 import type { ErrorDetails } from "../../../src/core/protocol.ts";
 import { uiText } from "../../../src/core/shared/ui-text.ts";
@@ -7,7 +7,8 @@ import { createRunSession, statusTooltip } from "../../../src/features/ide/run-s
 import type { RunPage } from "../../../src/features/ide/run-session.ts";
 import { fakeRunner } from "./fake-runner.ts";
 
-function setup(extra: Partial<RunPage> = {}) {
+function setup(extra: Partial<RunPage> = {}, checkPlayer: () => Promise<void> = async () => {}) {
+  const onRefused = vi.fn();
   const runner = fakeRunner();
   const lines: [string, string][] = [];
   const log: ConsoleLog = {
@@ -18,8 +19,8 @@ function setup(extra: Partial<RunPage> = {}) {
   };
   const page: RunPage = { getFiles: () => ({ "main.py": "print(1)" }), ...extra };
   const state: { text: UiText } = { text: uiText("ru") };
-  const session = createRunSession({ runner, getText: () => state.text, log, page });
-  return { runner, lines, session, state };
+  const session = createRunSession({ runner, getText: () => state.text, log, page, checkPlayer, onRefused });
+  return { runner, lines, session, state, onRefused };
 }
 
 const details: ErrorDetails = {
@@ -49,24 +50,24 @@ describe("run session", () => {
     expect(lines).toEqual([]);
   });
 
-  it("run clears the console and runs the entry file of the page", () => {
+  it("run clears the console and runs the entry file of the page", async () => {
     const { runner, lines, session } = setup({ getEntry: () => "house.py" });
     session.start("t");
     runner.ready();
     session.editorLoaded();
     const before = lines.length;
-    session.run();
+    await session.run();
     expect(runner.runs[0]).toEqual({ files: { "main.py": "print(1)" }, entry: "house.py" });
     expect(lines[before]).toEqual(["clear", ""]);
     expect(session.getSnapshot()).toMatchObject({ running: true, canRun: false });
   });
 
-  it("Stop waits for the end of the program", () => {
+  it("Stop waits for the end of the program", async () => {
     const { runner, lines, session } = setup();
     session.start("t");
     runner.ready();
     session.editorLoaded();
-    session.run();
+    await session.run();
     session.stop();
     expect(runner.stops).toBe(1);
     expect(session.getSnapshot().stopDisabled).toBe(true);
@@ -122,47 +123,74 @@ describe("run session", () => {
     );
   });
 
-  it("messages follow the language switched meanwhile", () => {
+  it("messages follow the language switched meanwhile", async () => {
     const { runner, lines, session, state } = setup();
     session.start("t");
     state.text = uiText("pt-br");
     runner.ready();
     session.editorLoaded();
-    session.run();
+    await session.run();
     runner.handlers.onStopped!();
     expect(lines.at(-1)).toEqual(["system", "Programa parado.\n"]);
   });
 
-  it("reports how each run ended", () => {
+  it("reports how each run ended", async () => {
     const { runner, session } = setup();
     session.start("t");
     runner.ready();
     session.editorLoaded();
     expect(session.getSnapshot().lastRun).toBeNull();
-    session.run();
+    await session.run();
     runner.done();
     expect(session.getSnapshot().lastRun).toEqual({ count: 1, outcome: "ok" });
-    session.run();
+    await session.run();
     runner.handlers.onError!("Traceback…", details);
     runner.done();
     expect(session.getSnapshot().lastRun).toEqual({ count: 2, outcome: "error" });
-    session.run();
+    await session.run();
     session.stop();
     runner.handlers.onStopped!();
     runner.done();
     expect(session.getSnapshot().lastRun).toEqual({ count: 3, outcome: "stopped" });
   });
 
-  it("a stop outweighs an error of the same run", () => {
+  it("a stop outweighs an error of the same run", async () => {
     const { runner, session } = setup();
     session.start("t");
     runner.ready();
     session.editorLoaded();
-    session.run();
+    await session.run();
     runner.handlers.onError!("Traceback…", details);
     runner.handlers.onStopped!();
     runner.done();
     expect(session.getSnapshot().lastRun).toEqual({ count: 1, outcome: "stopped" });
+  });
+
+  it("a refused run leaves the console and the last run as they were", async () => {
+    const reason = new Error("offline");
+    const { runner, lines, session, onRefused } = setup({}, () => Promise.reject(reason));
+    session.start("t");
+    runner.ready();
+    session.editorLoaded();
+    await session.run();
+    expect(onRefused).toHaveBeenCalledWith(reason);
+    expect(runner.runs).toEqual([]);
+    expect(lines).toEqual([]);
+    expect(session.getSnapshot()).toMatchObject({ canRun: true, checking: false, lastRun: null });
+  });
+
+  it.each(["stop", "dispose"] as const)("%s while the player is checked: nothing runs", async (end) => {
+    let inGame = (): void => {};
+    const { runner, session } = setup({}, () => new Promise((resolve) => (inGame = resolve)));
+    session.start("t");
+    runner.ready();
+    session.editorLoaded();
+    const run = session.run();
+    expect(session.getSnapshot()).toMatchObject({ canRun: false, checking: true });
+    session[end]();
+    inGame();
+    await run;
+    expect(runner.runs).toEqual([]);
   });
 
   it("dispose ends the runner", () => {

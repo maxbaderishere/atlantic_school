@@ -102,7 +102,7 @@ public class McIdePlugin extends JavaPlugin {
                 audit, Clock.systemUTC(), getLogger());
         RequestHandler handler = new RequestHandler(config.server().token(), ActionRegistry.defaults(config.limits(), plots,
                 new BukkitWhitelist(getServer()), audit, Clock.systemUTC(), plotReset),
-                scheduler, workspaces, marks, audit, joins::greet, Clock.systemUTC(), getLogger());
+                scheduler, workspaces, marks, nick -> getServer().getPlayerExact(nick) != null, audit, joins::greet, Clock.systemUTC(), getLogger());
         server = new ApiServer(new InetSocketAddress(config.server().host(), config.server().port()), handler, getLogger());
         if (plots != null) {
             PlayerEvents events = new PlayerEvents(PlayerWorkspaces.of(plots, getServer()::getPlayer),

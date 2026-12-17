@@ -10,7 +10,7 @@ import { Ide } from "../../../src/features/ide/Ide.tsx";
 import type { EditorPage } from "../../../src/features/ide/Ide.tsx";
 import { fakeApi, fakeEditor } from "../../components/fake-projects.ts";
 import { renderRoutes, testSession } from "../../render.tsx";
-import { fakeRunner } from "../ide/fake-runner.ts";
+import { fakePlotApi, fakeRunner, runStarted } from "../ide/fake-runner.ts";
 import { fixtureLessons } from "./lesson-fixtures.ts";
 
 export interface SetupLessonsOptions {
@@ -60,6 +60,7 @@ export function setupLessons(options: SetupLessonsOptions = {}) {
                 hasConsole
                 runner={runner}
                 createApi={() => api.api}
+                createPlotApi={fakePlotApi}
                 lessons={options.lessons ?? fixtureLessons()}
                 taskChecks={options.taskChecks}
               >
@@ -114,6 +115,7 @@ export async function runProgram(
   outcome: "ok" | "error" | "stopped",
 ): Promise<void> {
   fireEvent.click(screen.getByRole("button", { name: "Старт" }));
+  await runStarted(runner);
   if (outcome === "error") {
     act(() =>
       runner.handlers.onError!("Traceback…", {

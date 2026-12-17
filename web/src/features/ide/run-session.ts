@@ -2,6 +2,8 @@
 // errors are shown. The page (Ide) subscribes with useSyncExternalStore.
 //
 // Run is enabled once both Python and the editor are loaded, and while no program runs.
+// A press first asks the server whether the student's player is in the game (`checkPlayer`); the
+// program starts only if they are. The plugin refuses the commands of absent players as well.
 // Stop is enabled while a program runs; after a press it waits for the program to end
 // (a request to the server in progress finishes first).
 
@@ -61,6 +63,8 @@ export interface RunSnapshot {
   /** The page's editor has loaded. */
   editorReady: boolean;
   canRun: boolean;
+  /** Run was pressed: the server is asked whether the player is in the game. */
+  checking: boolean;
   running: boolean;
   stopDisabled: boolean;
   /** The last finished run; null before the first one ends. */
@@ -74,7 +78,9 @@ export interface RunSession {
   start(token: string): boolean;
   editorLoaded(): void;
   editorFailed(error: unknown): void;
-  run(): void;
+  /** Checks the player, then starts the program; resolves once it has started or was refused. */
+  run(): Promise<void>;
+  /** Stops the program, or gives up a run that still waits for the check. */
   stop(): void;
   dispose(): void;
 }
@@ -85,8 +91,12 @@ export function createRunSession(options: {
   getText: () => UiText;
   log: ConsoleLog;
   page: RunPage;
+  /** Resolves if the student's player is in the game, rejects with the reason if not. */
+  checkPlayer: () => Promise<void>;
+  /** The program was not started: checkPlayer rejected with this. */
+  onRefused: (reason: unknown) => void;
 }): RunSession {
-  const { runner, getText, log, page } = options;
+  const { runner, getText, log, page, checkPlayer, onRefused } = options;
   let pythonReady = false;
   let editorReady = false;
   let stopRequested = false;
@@ -94,9 +104,11 @@ export function createRunSession(options: {
   let lastRun: FinishedRun | null = null;
   /** The outcome of the run in progress; null when no run was started by run(). */
   let outcome: RunOutcome | null = null;
+  /** The check of the last press of Run while it lasts; a check that is no longer here was given up. */
+  let check: symbol | null = null;
   const listeners = new Set<() => void>();
 
-  const canRun = (): boolean => pythonReady && editorReady && !runner.isRunning();
+  const canRun = (): boolean => pythonReady && editorReady && check === null && !runner.isRunning();
 
   const makeSnapshot = (): RunSnapshot => {
     const running = runner.isRunning();
@@ -104,6 +116,7 @@ export function createRunSession(options: {
       python,
       editorReady,
       canRun: canRun(),
+      checking: check !== null,
       running,
       stopDisabled: !running || stopRequested,
       lastRun,
@@ -191,8 +204,24 @@ export function createRunSession(options: {
       log.error(fillIn(getText().editorFailed, { error }));
       notify();
     },
-    run() {
+    async run() {
       if (!canRun()) return;
+      const current = Symbol("check");
+      check = current;
+      notify();
+      try {
+        await checkPlayer();
+      } catch (reason) {
+        if (check !== current) return;
+        check = null;
+        notify();
+        onRefused(reason);
+        return;
+      }
+      if (check !== current) return;
+      check = null;
+      notify();
+      if (!canRun()) return; // Python died meanwhile
       log.clear();
       page.onRunStart?.();
       if (runner.run(page.getFiles(), page.getEntry?.())) {
@@ -201,6 +230,10 @@ export function createRunSession(options: {
       }
     },
     stop() {
+      if (check !== null) {
+        check = null;
+        notify();
+      }
       if (!runner.isRunning()) return;
       runner.stop();
       stopRequested = true;
@@ -208,6 +241,7 @@ export function createRunSession(options: {
       notify();
     },
     dispose() {
+      check = null;
       runner.dispose();
       listeners.clear();
     },

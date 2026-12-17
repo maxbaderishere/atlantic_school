@@ -6,6 +6,7 @@ import type { JSX } from "react";
 import type { McApi } from "../../core/ide/mc-api.ts";
 import { loadMcApi } from "../../core/ide/mc-api.ts";
 import type { Session } from "../../core/auth.ts";
+import type { PlotApi } from "../../core/shared/plot-api.ts";
 import type { ProjectsApi } from "../../core/shared/projects-api.ts";
 import { useLocale } from "../../shared/i18n.tsx";
 import { useThemeMode } from "../../shared/theme-mode.tsx";
@@ -21,6 +22,8 @@ export interface PythonPageProps {
   runner?: RunnerLike;
   /** The projects API of the session by default (Ide). */
   createApi?: (session: Session) => ProjectsApi;
+  /** The plot API of the session by default (Ide). */
+  createPlotApi?: (session: Session) => PlotApi;
   /** Tests give fake Monaco, Jedi, rules and manifest; the real ones by default. */
   editorOptions?: Omit<PythonEditorOptions, "locale">;
 }
@@ -37,7 +40,12 @@ function readDocsOpen(): boolean {
   }
 }
 
-export function PythonPage({ runner, createApi, editorOptions }: PythonPageProps): JSX.Element {
+export function PythonPage({
+  runner,
+  createApi,
+  createPlotApi,
+  editorOptions,
+}: PythonPageProps): JSX.Element {
   const { locale, text } = useLocale();
   const { resolvedMode } = useThemeMode();
   const [editor] = useState(() => createPythonEditor({ locale, theme: resolvedMode, ...editorOptions }));
@@ -72,7 +80,14 @@ export function PythonPage({ runner, createApi, editorOptions }: PythonPageProps
   }, [editor, resolvedMode]);
 
   return (
-    <Ide page={editor} titleKey="titleIde" hasConsole runner={runner} createApi={createApi}>
+    <Ide
+      page={editor}
+      titleKey="titleIde"
+      hasConsole
+      runner={runner}
+      createApi={createApi}
+      createPlotApi={createPlotApi}
+    >
       <Layout
         height="fill"
         padding={0}

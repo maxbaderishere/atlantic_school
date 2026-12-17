@@ -1,5 +1,19 @@
+import { waitFor } from "@testing-library/react";
+import { expect } from "vitest";
+
 import type { RunnerCallbacks } from "../../../src/core/runner.ts";
+import type { PlotApi } from "../../../src/core/shared/plot-api.ts";
 import type { RunnerLike } from "../../../src/features/ide/run-session.ts";
+
+/** The plot API of a student who is in the game. */
+export function fakePlotApi(): PlotApi {
+  return { reset: async () => {}, checkPlayer: async () => {} };
+}
+
+/** Waits for the program to start: Start first asks the server about the player. */
+export async function runStarted(runner: RunnerLike): Promise<void> {
+  await waitFor(() => expect(runner.isRunning()).toBe(true));
+}
 
 /** A runner that does nothing by itself: the test calls ready() and done(). */
 export function fakeRunner(): RunnerLike & {

@@ -9,7 +9,7 @@ import { useText } from "../shared/i18n.tsx";
 
 export interface RunButtonsProps {
   canRun: boolean;
-  /** Python is still loading: Start shows a spinner in its own colour, not a grey disabled button. */
+  /** Python is still loading or the player is being checked: Start shows a spinner in its own colour, not a grey disabled button. */
   preparing?: boolean;
   /** Nothing runs, or Stop was already asked for. */
   stopDisabled: boolean;

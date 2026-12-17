@@ -63,3 +63,17 @@ test("a fetch that throws is a network error", async () => {
   assert.equal(error.status, 0);
   assert.equal(error.code, "network");
 });
+
+test("the check before a run asks where the player is and carries the refusal's code", async () => {
+  const { fetch, calls } = fakeFetch(() =>
+    json(404, { ok: false, error: "not online", data: { code: "player_not_found" } }),
+  );
+
+  const error = await createPlotApi(fetch)
+    .checkPlayer()
+    .catch((err: unknown) => err);
+
+  assert.deepEqual(calls, [{ url: "/api/execute", method: "POST" }]);
+  assert.ok(error instanceof PlotApiError);
+  assert.equal(error.code, "player_not_found");
+});

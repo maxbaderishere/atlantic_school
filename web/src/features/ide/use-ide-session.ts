@@ -4,6 +4,7 @@
 // changes without a reload: texts are read through `getText` at the moment of writing, and the page
 // and its runner stay as they are. In StrictMode the start effect runs twice; its cleanup ends the
 // worker, the project session and the page's editor (`dispose`).
+import { useToast } from "@astryxdesign/core/Toast";
 import { useCallback, useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } from "react";
 
 import { NO_CONSOLE, createConsoleLog } from "../../components/console-log.ts";
@@ -11,12 +12,14 @@ import type { ConsoleStore } from "../../components/console-log.ts";
 import { authorizedFetch } from "../../core/auth.ts";
 import type { Session } from "../../core/auth.ts";
 import * as coreRunner from "../../core/runner.ts";
-import { createPlotApi } from "../../core/shared/plot-api.ts";
+import { PlotApiError, createPlotApi } from "../../core/shared/plot-api.ts";
 import type { PlotApi } from "../../core/shared/plot-api.ts";
 import { createProjectSession } from "../../core/shared/project-session.ts";
 import type { ProjectAdapter, ProjectSession, ProjectState } from "../../core/shared/project-session.ts";
 import { createProjectsApi } from "../../core/shared/projects-api.ts";
 import type { ProjectsApi } from "../../core/shared/projects-api.ts";
+import { fillIn } from "../../core/shared/ui-text.ts";
+import type { UiText } from "../../core/shared/ui-text.ts";
 import { useText } from "../../shared/i18n.tsx";
 import { useSignedIn } from "../auth/session.tsx";
 import { createRunSession } from "./run-session.ts";
@@ -39,7 +42,7 @@ export interface IdeSessionOptions {
   runner?: RunnerLike;
   /** The projects API of the session by default. */
   createApi?: (session: Session) => ProjectsApi;
-  /** The plot API of the session by default: "Clear plot". */
+  /** The plot API of the session by default: "Clear plot" and the check before a run. */
   createPlotApi?: (session: Session) => PlotApi;
 }
 
@@ -64,10 +67,22 @@ const NO_RUN: RunSnapshot = {
   python: { state: "loading" },
   editorReady: false,
   canRun: false,
+  checking: false,
   running: false,
   stopDisabled: true,
   lastRun: null,
 };
+/** Why the program did not start, in the student's words. */
+function describeRefusal(reason: unknown, text: UiText): string {
+  if (reason instanceof PlotApiError) {
+    if (reason.code === "player_not_found") return text.runOffline;
+    if (reason.code === "no_plot") return text.plotClearNoPlot;
+    if (reason.status === 503) return text.runServerDown;
+  }
+  const message = (reason as { message?: string } | null | undefined)?.message ?? String(reason);
+  return fillIn(text.runCheckFailed, { error: message });
+}
+
 const NEVER = (): (() => void) => () => {};
 
 export function useIdeSession({
@@ -79,6 +94,7 @@ export function useIdeSession({
 }: IdeSessionOptions): IdeSession {
   const session = useSignedIn();
   const text = useText();
+  const showToast = useToast();
   const textRef = useRef(text);
   useEffect(() => {
     textRef.current = text;
@@ -100,11 +116,14 @@ export function useIdeSession({
       getText: () => textRef.current,
       log: hasConsole ? consoleLog : NO_CONSOLE,
       page,
+      checkPlayer: () => makePlotApi(session).checkPlayer(),
+      // A toast, not the console: McConstructor has none
+      onRefused: (reason) => showToast({ body: describeRefusal(reason, textRef.current), type: "error" }),
     });
     setRun(runSession);
     runSession.start(session.accessToken);
     page
-      .load({ onRun: () => runSession.run() })
+      .load({ onRun: () => void runSession.run() })
       .then(async () => {
         if (!active) return;
         runSession.editorLoaded();
@@ -146,7 +165,7 @@ export function useIdeSession({
     projectState,
     projectsReady,
     consoleLog,
-    onRun: () => run?.run(),
+    onRun: () => void run?.run(),
     onStop: () => run?.stop(),
     // The program stops first: what it sends after the reset would build on the fresh plot
     resetPlot: async () => {

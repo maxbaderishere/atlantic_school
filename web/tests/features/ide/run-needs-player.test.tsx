@@ -70,14 +70,14 @@ describe.each([
   { name: "Python", hasConsole: true },
   { name: "McConstructor", hasConsole: false },
 ])("running a program in $name", ({ hasConsole }) => {
-  it.fails("a student who is not on the server is asked to join, and nothing runs", async () => {
+  it("a student who is not on the server is asked to join, and nothing runs", async () => {
     const { runner } = await openIde(hasConsole, () => refusal(404, "player_not_found"));
     pressStart();
     expect((await screen.findAllByText(OFFLINE, {}, { timeout: 1000 })).length).toBeGreaterThan(0);
     expect(runner.runs).toEqual([]);
   });
 
-  it.fails("after joining the server the same Start works", async () => {
+  it("after joining the server the same Start works", async () => {
     const { runner, server } = await openIde(hasConsole, () => refusal(404, "player_not_found"));
     pressStart();
     await screen.findAllByText(OFFLINE, {}, { timeout: 1000 });
@@ -88,22 +88,22 @@ describe.each([
   });
 });
 
-it.fails("a student without a plot is asked to join the server", async () => {
+it("a student without a plot is asked to join the server", async () => {
   const { runner } = await openIde(true, () => refusal(409, "no_plot"));
   pressStart();
   await screen.findAllByText(/У тебя ещё нет плота/, {}, { timeout: 1000 });
   expect(runner.runs).toEqual([]);
 });
 
-it.fails("with the Minecraft server down nothing runs and the student learns why", async () => {
+it("with the Minecraft server down nothing runs and the student learns why", async () => {
   const { runner } = await openIde(true, () => refusal(503, null));
   pressStart();
   await screen.findAllByText(/Сервер Minecraft сейчас недоступен/, {}, { timeout: 1000 });
   expect(runner.runs).toEqual([]);
 });
 
-it.fails("a second press while the server is asked does not start a second program", async () => {
-  let reply = (_: Response): void => {};
+it("a second press while the server is asked does not start a second program", async () => {
+  let reply: (answer: Response) => void = () => {};
   const { runner, fetch } = await openIde(true, () => new Promise((resolve) => (reply = resolve)));
   pressStart();
   pressStart();

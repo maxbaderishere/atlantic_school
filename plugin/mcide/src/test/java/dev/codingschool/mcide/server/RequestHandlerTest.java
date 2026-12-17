@@ -22,8 +22,10 @@ import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.logging.Logger;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -82,6 +84,7 @@ class RequestHandlerTest {
 
     private static final Instant NOW = Instant.parse("2026-12-04T10:15:30Z");
 
+    private final Set<String> online = new HashSet<>(Set.of("Steve"));
     private final List<PlotCell> plots = new ArrayList<>();
     private final List<AuditEntry> audit = new ArrayList<>();
     private final List<String> players = new ArrayList<>();
@@ -102,7 +105,7 @@ class RequestHandlerTest {
                     players.add(player);
                     return BlockMarker.NONE;
                 },
-                audit::add, s -> sentBeforeGreeting.add(((FakeSession) s).sent.size()),
+                online::contains, audit::add, s -> sentBeforeGreeting.add(((FakeSession) s).sent.size()),
                 Clock.fixed(NOW, ZoneOffset.UTC), Logger.getLogger("test"));
         session = new FakeSession();
     }
@@ -225,6 +228,26 @@ class RequestHandlerTest {
 
         // The marker is picked when the action starts, on the main thread; no player, no marks
         assertEquals(Arrays.asList("Steve", null), players);
+    }
+
+    @Test
+    void refusesTheCodeOfAPlayerWhoIsNotInTheGame() {
+        signIn();
+        String request = "{\"id\": 16, \"action\": \"test.echo\", \"owner\": \"42\", \"player\": \"Steve\","
+                + " \"args\": {\"value\": \"hi\", \"x\": 0, \"y\": 0, \"z\": 0}}";
+        handler.handle(session, request);
+        // They leave while the command waits in the queue
+        online.clear();
+        scheduler.tick();
+
+        assertEquals("player_not_found", errorCode(session.last()));
+        assertTrue(players.isEmpty(), "the action did not start");
+
+        online.add("Steve");
+        handler.handle(session, request);
+        scheduler.tick();
+
+        assertTrue(session.last().get("ok").getAsBoolean());
     }
 
     @Test

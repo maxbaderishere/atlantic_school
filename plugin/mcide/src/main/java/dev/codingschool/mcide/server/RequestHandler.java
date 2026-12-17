@@ -22,6 +22,7 @@ import java.time.Clock;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Consumer;
+import java.util.function.Predicate;
 import java.util.logging.Logger;
 
 /**
@@ -30,7 +31,8 @@ import java.util.logging.Logger;
  * <p>Runs on the socket threads. It checks the token, finds the action and puts a {@link Job} into
  * the owner's queue; the workspace is the request's {@code plot};
  * the scheduler starts the action on the main thread and the job's completion
- * sends the response. No Bukkit calls here, so it is tested without a server.
+ * sends the response. A request on behalf of a player runs only while they are in the game:
+ * otherwise it fails with {@code player_not_found}. No Bukkit calls here, so it is tested without a server.
  *
  * <p>Connections of the API go to the audit log: {@code api.connect} for a right token,
  * {@code api.auth_failed} for a wrong one, with the address in the details.
@@ -43,6 +45,7 @@ public final class RequestHandler {
     private final TaskScheduler scheduler;
     private final Workspaces workspaces;
     private final BlockMarkers markers;
+    private final Predicate<String> online;
     private final AuditLog audit;
     private final Consumer<Session> onAuthenticated;
     private final Clock clock;
@@ -51,17 +54,21 @@ public final class RequestHandler {
     /**
      * Creates the handler.
      *
+     * @param online          whether the player with this exact name is in the game; asked on the
+     *                        main thread when a request starts
      * @param onAuthenticated called on the socket thread after a right token, for example to tell
      *                        the API who is already in the game
      */
     public RequestHandler(String token, ActionRegistry actions, TaskScheduler scheduler,
-                          Workspaces workspaces, BlockMarkers markers, AuditLog audit,
+                          Workspaces workspaces, BlockMarkers markers,
+                          Predicate<String> online, AuditLog audit,
                           Consumer<Session> onAuthenticated, Clock clock, Logger log) {
         this.token = token.getBytes(StandardCharsets.UTF_8);
         this.actions = actions;
         this.scheduler = scheduler;
         this.workspaces = workspaces;
         this.markers = markers;
+        this.online = online;
         this.audit = audit;
         this.onAuthenticated = onAuthenticated;
         this.clock = clock;
@@ -95,8 +102,12 @@ public final class RequestHandler {
 
         Job job = new Job(
                 action.get().queue(request.owner()),
-                () -> action.get().start(new Call(new Args(request.args()), request.owner(),
-                        workspaces.forRequest(request.plot(), request.player()), markers.forPlayer(request.player()))),
+                () -> {
+                    requireOnline(request.player());
+                    return action.get().start(new Call(new Args(request.args()), request.owner(),
+                            workspaces.forRequest(request.plot(), request.player()),
+                            markers.forPlayer(request.player())));
+                },
                 new Job.Completion() {
                     @Override
                     public void succeeded(JsonObject data) {
@@ -111,6 +122,13 @@ public final class RequestHandler {
         if (!scheduler.submit(job)) {
             session.send(Responses.error(request.id(), ErrorCode.QUEUE_FULL,
                     "Too many commands at once: wait for the previous ones"));
+        }
+    }
+
+    /** Requests of the API itself have no player and always pass. */
+    private void requireOnline(String player) throws ActionException {
+        if (player != null && !online.test(player)) {
+            throw new ActionException(ErrorCode.PLAYER_NOT_FOUND, "Player '" + player + "' is not online");
         }
     }
 
