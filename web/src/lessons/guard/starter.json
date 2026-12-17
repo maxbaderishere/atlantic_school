@@ -1,0 +1,83 @@
+{
+  "format": "mcconstructor",
+  "version": 1,
+  "workspace": {
+    "blocks": {
+      "languageVersion": 0,
+      "blocks": [
+        {
+          "type": "mc_when_run",
+          "x": 40,
+          "y": 48,
+          "next": {
+            "block": {
+              "type": "mc_place",
+              "inputs": {
+                "BLOCK": { "shadow": { "type": "mc_material", "fields": { "MATERIAL": "stone" } } },
+                "X": { "shadow": { "type": "math_number", "fields": { "NUM": -3 } } },
+                "Y": { "shadow": { "type": "math_number", "fields": { "NUM": 0 } } },
+                "Z": { "shadow": { "type": "math_number", "fields": { "NUM": 4 } } }
+              },
+              "next": {
+                "block": {
+                  "type": "mc_place",
+                  "inputs": {
+                    "BLOCK": { "shadow": { "type": "mc_material", "fields": { "MATERIAL": "blue_wool" } } },
+                    "X": { "shadow": { "type": "math_number", "fields": { "NUM": -3 } } },
+                    "Y": { "shadow": { "type": "math_number", "fields": { "NUM": 1 } } },
+                    "Z": { "shadow": { "type": "math_number", "fields": { "NUM": 6 } } }
+                  },
+                  "next": {
+                    "block": {
+                      "type": "controls_if",
+                      "inputs": {
+                        "IF0": {
+                          "block": {
+                            "type": "mc_logic_eq",
+                            "inputs": {
+                              "A": {
+                                "block": {
+                                  "type": "mc_get_block",
+                                  "inputs": {
+                                    "X": { "shadow": { "type": "math_number", "fields": { "NUM": -3 } } },
+                                    "Y": { "shadow": { "type": "math_number", "fields": { "NUM": 0 } } },
+                                    "Z": { "shadow": { "type": "math_number", "fields": { "NUM": 4 } } }
+                                  }
+                                }
+                              },
+                              "B": {
+                                "block": {
+                                  "type": "mc_material",
+                                  "fields": {
+                                    "MATERIAL": "gold_block"
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "DO0": {
+                          "block": {
+                            "type": "mc_place",
+                            "inputs": {
+                              "BLOCK": {
+                                "shadow": { "type": "mc_material", "fields": { "MATERIAL": "glowstone" } }
+                              },
+                              "X": { "shadow": { "type": "math_number", "fields": { "NUM": -3 } } },
+                              "Y": { "shadow": { "type": "math_number", "fields": { "NUM": 1 } } },
+                              "Z": { "shadow": { "type": "math_number", "fields": { "NUM": 6 } } }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

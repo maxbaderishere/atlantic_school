@@ -54,7 +54,7 @@ export function useLessonMode({
   /** A run is in progress: the task open when it starts is the one its end checks. */
   running?: boolean;
   checks?: TaskChecks;
-  /** The project session of the page: each lesson has a project of its own in it. */
+  /** The project session of the page. A sequence of lessons can share one project. */
   projects?: ProjectSession | null;
   projectsReady?: boolean;
 }): LessonMode {
@@ -218,15 +218,17 @@ export function useLessonMode({
           projectId: open !== null && owned.projectIds().includes(open) ? null : open,
         });
       }
-      const known = heldRef.current.userId === userId ? heldRef.current.byLesson[current.id] : undefined;
-      const wanted = (known ?? owned.load(current.id)).projectId;
+      // Only the first lesson owns the project ID, including when a later one opens first.
+      const source = lessons?.find((item) => item.id === current.projectLesson) ?? current;
+      const known = heldRef.current.userId === userId ? heldRef.current.byLesson[source.id] : undefined;
+      const wanted = (known ?? owned.load(source.id)).projectId;
       if (wanted !== null && projects.state().project?.id === wanted) return;
       const create = async (): Promise<void> => {
         const taken = (await projects.list()).map((project) => project.name);
-        const name = lessonProjectName(current.title[localized.current.locale], taken);
-        await projects.createFrom(name, current.starter);
+        const name = lessonProjectName(source.title[localized.current.locale], taken);
+        await projects.createFrom(name, source.starter);
         const made = projects.state().project?.id ?? null;
-        saveProgress(current.id, (progressNow) => ({ ...progressNow, projectId: made }));
+        saveProgress(source.id, (progressNow) => ({ ...progressNow, projectId: made }));
       };
       if (wanted === null) {
         await create();
@@ -248,7 +250,7 @@ export function useLessonMode({
       });
     // saveProgress only reads refs and stable setters; the lesson and project session trigger.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [lessonId, projects, projectsReady, language]);
+  }, [lessonId, projects, projectsReady, language, lessons]);
 
   return {
     lesson,

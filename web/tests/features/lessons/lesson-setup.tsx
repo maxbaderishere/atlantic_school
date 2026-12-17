@@ -14,6 +14,7 @@ import { fakeRunner } from "../ide/fake-runner.ts";
 import { fixtureLessons } from "./lesson-fixtures.ts";
 
 export interface SetupLessonsOptions {
+  lessons?: ReturnType<typeof fixtureLessons>;
   path?: string;
   locale?: Locale;
   session?: Session;
@@ -59,7 +60,7 @@ export function setupLessons(options: SetupLessonsOptions = {}) {
                 hasConsole
                 runner={runner}
                 createApi={() => api.api}
-                lessons={fixtureLessons()}
+                lessons={options.lessons ?? fixtureLessons()}
                 taskChecks={options.taskChecks}
               >
                 <main>editor</main>

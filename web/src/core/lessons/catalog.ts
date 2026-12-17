@@ -78,5 +78,19 @@ export function buildCatalog(files: LessonFiles): Lesson[] {
     if (entry.starter !== undefined) source.starter = entry.starter;
     lessons.push(readLesson(source));
   }
+  for (const lesson of lessons) {
+    if (!lesson.projectLesson) continue;
+    const source = lessons.find((item) => item.id === lesson.projectLesson);
+    if (
+      !source ||
+      source.language !== lesson.language ||
+      source.order >= lesson.order ||
+      source.projectLesson
+    ) {
+      throw new LessonError(
+        `Lesson "${lesson.id}": projectLesson must name an earlier, independent lesson of the same language`,
+      );
+    }
+  }
   return lessons.sort((a, b) => a.order - b.order || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
 }

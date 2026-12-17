@@ -5,28 +5,39 @@
   "order": 3,
   "language": "blocks",
   "title": {
-    "ru": "Продолжаем работать с координатами",
-    "pt-br": "Continuamos trabalhando com coordenadas"
+    "ru": "Рисуем блоками",
+    "pt-br": "Desenhos com blocos"
   },
   "summary": {
-    "ru": "Строим по координатам",
-    "pt-br": "Construção com base em coordenadas"
+    "ru": "3. Научись строить целый ряд одной командой.",
+    "pt-br": "3. Construa uma fileira inteira com um comando."
   },
   "steps": [
     {
       "id": "intro",
       "kind": "theory",
       "title": {
-        "ru": "Повторение",
-        "pt-br": "Repetição"
+        "ru": "Сколько здесь брёвен?",
+        "pt-br": "Quantos troncos cabem aqui?"
+      }
+    },
+    {
+      "id": "stem",
+      "kind": "task",
+      "title": {
+        "ru": "Столб без дырок",
+        "pt-br": "Um poste sem buracos"
+      },
+      "check": {
+        "type": "run-ok"
       }
     },
     {
       "id": "torch",
       "kind": "task",
       "title": {
-        "ru": "Строим факел",
-        "pt-br": "Construindo uma tocha"
+        "ru": "Зажги факел",
+        "pt-br": "Acenda a tocha"
       },
       "check": {
         "type": "run-ok"
@@ -36,30 +47,30 @@
       "id": "flower",
       "kind": "task",
       "title": {
-        "ru": "Строим цветок",
-        "pt-br": "Construindo uma flor"
+        "ru": "Рисунок на выбор • цветок",
+        "pt-br": "Desenho à escolha • flor"
       },
       "check": {
-        "type": "run-ok"
+        "type": "none"
       }
     },
     {
       "id": "heart",
       "kind": "task",
       "title": {
-        "ru": "Строим сердечко",
-        "pt-br": "Construindo um coração"
+        "ru": "Рисунок на выбор • сердце",
+        "pt-br": "Desenho à escolha • coração"
       },
       "check": {
-        "type": "run-ok"
+        "type": "none"
       }
     },
     {
       "id": "outro",
       "kind": "theory",
       "title": {
-        "ru": "Поздравляю!",
-        "pt-br": "Parabéns!"
+        "ru": "Одна команда или много?",
+        "pt-br": "Um comando ou vários?"
       }
     }
   ]

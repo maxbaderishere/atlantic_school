@@ -1,0 +1,67 @@
+{
+  "format": "lesson",
+  "version": 1,
+  "id": "choice",
+  "order": 23,
+  "language": "blocks",
+  "title": {
+    "ru": "Добавь выбор",
+    "pt-br": "Adicione uma escolha"
+  },
+  "summary": {
+    "ru": "23. Задай правило победы и помоги при ошибке.",
+    "pt-br": "23. Crie uma regra de vitória e uma dica para erros."
+  },
+  "projectLesson": "adventure",
+  "steps": [
+    {
+      "id": "intro",
+      "kind": "theory",
+      "title": {
+        "ru": "Два пути в одной игре",
+        "pt-br": "Dois caminhos no jogo"
+      }
+    },
+    {
+      "id": "rule",
+      "kind": "task",
+      "title": {
+        "ru": "Правило победы",
+        "pt-br": "Regra de vitória"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "try",
+      "kind": "task",
+      "title": {
+        "ru": "Ещё одна попытка",
+        "pt-br": "Outra tentativa"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "three",
+      "kind": "task",
+      "title": {
+        "ru": "Проведи три испытания",
+        "pt-br": "Faça três testes"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "outro",
+      "kind": "theory",
+      "title": {
+        "ru": "Секрет готов",
+        "pt-br": "Segredo pronto"
+      }
+    }
+  ]
+}

@@ -1,11 +1,5 @@
-## O que é um bloco
+No Minecraft, você constrói com cubos. Aqui você monta um **programa** com comandos que se encaixam como peças.
 
-Um programa de blocos é como um jogo de montar: você encaixa os blocos um embaixo do outro e eles rodam de cima para baixo.
+![Três blocos encaixados](images/blocks.svg)
 
-![Blocos um embaixo do outro](images/blocks.svg)
-
-- Cada bloco é um comando para o Minecraft.
-- O primeiro bloco é «quando clicar em «Executar»». O programa começa por ele.
-- Aperte o botão verde «Executar» e os blocos embaixo dele vão funcionar.
-
-Agora vêm duas tarefas. Boa sorte!
+Ache o bloco amarelo **“quando clicar em «Executar»”**. É aqui que o programa começa. Passe o dedo de cima para baixo. Os comandos vão seguir essa ordem.

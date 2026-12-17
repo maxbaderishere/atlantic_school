@@ -1,0 +1,66 @@
+{
+  "format": "lesson",
+  "version": 1,
+  "id": "orchestra",
+  "order": 7,
+  "language": "blocks",
+  "title": {
+    "ru": "Оркестр у причала",
+    "pt-br": "Orquestra no cais"
+  },
+  "summary": {
+    "ru": "7. Сыграй две ноты и задай ритм.",
+    "pt-br": "7. Toque duas notas e crie um ritmo."
+  },
+  "steps": [
+    {
+      "id": "intro",
+      "kind": "theory",
+      "title": {
+        "ru": "Поймай ритм",
+        "pt-br": "Pegue o ritmo"
+      }
+    },
+    {
+      "id": "tone",
+      "kind": "task",
+      "title": {
+        "ru": "Выше или ниже?",
+        "pt-br": "Mais agudo ou mais grave?"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "pair",
+      "kind": "task",
+      "title": {
+        "ru": "Сыграй пару",
+        "pt-br": "Toque a dupla"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "concert",
+      "kind": "task",
+      "title": {
+        "ru": "Мини-концерт",
+        "pt-br": "Miniconcerto"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "outro",
+      "kind": "theory",
+      "title": {
+        "ru": "Смена инструмента",
+        "pt-br": "Troca de instrumento"
+      }
+    }
+  ]
+}

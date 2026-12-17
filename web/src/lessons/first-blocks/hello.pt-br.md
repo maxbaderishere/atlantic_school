@@ -1,15 +1,11 @@
-Escreva no chat a palavra «Oi!».
+Abra **Outros**. Arraste “escrever no chat” para baixo do bloco amarelo. Escreva “Oi!”.
 
-Pegue o bloco «escrever no chat» e encaixe embaixo do bloco «quando clicar em «Executar»».
-
-![Bloco embaixo do bloco «Executar»](images/hello.pt-br.webp)
-
-Aperte «Executar» — a tarefa será verificada sozinha.
+Clique em **Executar** e olhe o chat do Minecraft. Que palavra apareceu?
 
 :::hint
-Procure o bloco «escrever no chat» na seção «Outros» à esquerda.
+Se o comando ficou cinza, está solto. Aproxime as peças até elas se encaixarem.
 :::
 
 :::hint
-Arraste o bloco até ele grudar embaixo do bloco «quando clicar em «Executar»». Depois aperte «Executar».
+![Saudação ligada ao início](images/hello.pt-br.webp)
 :::

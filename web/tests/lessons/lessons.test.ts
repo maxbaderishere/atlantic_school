@@ -51,6 +51,37 @@ function folders(): string[] {
 }
 
 describe("lessons of the app", () => {
+  it("the course has complete translations and a task to run in every lesson", () => {
+    const course = LESSONS.filter((lesson) => lesson.language === "blocks");
+    expect(course.slice(0, 24).map(({ order }) => order)).toEqual(
+      Array.from({ length: 24 }, (_, i) => i + 1),
+    );
+    for (const lesson of course) {
+      expect(
+        lesson.steps.some((step) => step.kind === "task" && step.check.type === "run-ok"),
+        lesson.id,
+      ).toBe(true);
+      for (const step of lesson.steps) {
+        const label = `${lesson.id}/${step.id}`;
+        expect(step.body.ru.trim(), label).not.toBe("");
+        expect(step.body["pt-br"].trim(), label).not.toBe("");
+        const hints = step.kind === "task" ? step.hints["pt-br"] : [];
+        expect([step.title["pt-br"], step.body["pt-br"], ...hints].join(" "), label).not.toMatch(/[а-яё]/i);
+      }
+    }
+  });
+
+  it("the last three stages share the adventure project and reject an unknown source", () => {
+    const stages = LESSONS.filter(
+      (lesson) => lesson.order >= 22 && lesson.order <= 24 && lesson.language === "blocks",
+    );
+    expect(stages.map((lesson) => lesson.projectLesson)).toEqual(["adventure", "adventure", "adventure"]);
+    const catalog = allFiles();
+    const path = Object.keys(catalog.lessons).find((key) => key.endsWith("/route/lesson.json"))!;
+    catalog.lessons[path] = { ...Object(catalog.lessons[path]), projectLesson: "unknown" };
+    expect(() => buildCatalog(catalog)).toThrow(/projectLesson/);
+  });
+
   it("every lesson folder reads without errors", () => {
     const lessons = buildCatalog(allFiles());
     expect(lessons.map((lesson) => lesson.id)).toContain("template");

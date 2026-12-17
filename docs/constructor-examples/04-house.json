@@ -1,0 +1,136 @@
+{
+  "format": "mcconstructor",
+  "version": 1,
+  "workspace": {
+    "blocks": {
+      "languageVersion": 0,
+      "blocks": [
+        {
+          "type": "mc_when_run",
+          "x": 64,
+          "y": 64,
+          "next": {
+            "block": {
+              "type": "mc_fill",
+              "inputs": {
+                "BLOCK": { "shadow": { "type": "mc_material", "fields": { "MATERIAL": "oak_planks" } } },
+                "X1": { "shadow": { "type": "math_number", "fields": { "NUM": 0 } } },
+                "Y1": { "shadow": { "type": "math_number", "fields": { "NUM": -1 } } },
+                "Z1": { "shadow": { "type": "math_number", "fields": { "NUM": 0 } } },
+                "X2": { "shadow": { "type": "math_number", "fields": { "NUM": 4 } } },
+                "Y2": { "shadow": { "type": "math_number", "fields": { "NUM": -1 } } },
+                "Z2": { "shadow": { "type": "math_number", "fields": { "NUM": 4 } } }
+              },
+              "next": {
+                "block": {
+                  "type": "mc_fill",
+                  "inputs": {
+                    "BLOCK": { "shadow": { "type": "mc_material", "fields": { "MATERIAL": "oak_planks" } } },
+                    "X1": { "shadow": { "type": "math_number", "fields": { "NUM": 0 } } },
+                    "Y1": { "shadow": { "type": "math_number", "fields": { "NUM": 0 } } },
+                    "Z1": { "shadow": { "type": "math_number", "fields": { "NUM": 0 } } },
+                    "X2": { "shadow": { "type": "math_number", "fields": { "NUM": 4 } } },
+                    "Y2": { "shadow": { "type": "math_number", "fields": { "NUM": 3 } } },
+                    "Z2": { "shadow": { "type": "math_number", "fields": { "NUM": 0 } } }
+                  },
+                  "next": {
+                    "block": {
+                      "type": "mc_fill",
+                      "inputs": {
+                        "BLOCK": { "shadow": { "type": "mc_material", "fields": { "MATERIAL": "oak_planks" } } },
+                        "X1": { "shadow": { "type": "math_number", "fields": { "NUM": 0 } } },
+                        "Y1": { "shadow": { "type": "math_number", "fields": { "NUM": 0 } } },
+                        "Z1": { "shadow": { "type": "math_number", "fields": { "NUM": 4 } } },
+                        "X2": { "shadow": { "type": "math_number", "fields": { "NUM": 4 } } },
+                        "Y2": { "shadow": { "type": "math_number", "fields": { "NUM": 3 } } },
+                        "Z2": { "shadow": { "type": "math_number", "fields": { "NUM": 4 } } }
+                      },
+                      "next": {
+                        "block": {
+                          "type": "mc_fill",
+                          "inputs": {
+                            "BLOCK": { "shadow": { "type": "mc_material", "fields": { "MATERIAL": "oak_planks" } } },
+                            "X1": { "shadow": { "type": "math_number", "fields": { "NUM": 0 } } },
+                            "Y1": { "shadow": { "type": "math_number", "fields": { "NUM": 0 } } },
+                            "Z1": { "shadow": { "type": "math_number", "fields": { "NUM": 1 } } },
+                            "X2": { "shadow": { "type": "math_number", "fields": { "NUM": 0 } } },
+                            "Y2": { "shadow": { "type": "math_number", "fields": { "NUM": 3 } } },
+                            "Z2": { "shadow": { "type": "math_number", "fields": { "NUM": 3 } } }
+                          },
+                          "next": {
+                            "block": {
+                              "type": "mc_fill",
+                              "inputs": {
+                                "BLOCK": { "shadow": { "type": "mc_material", "fields": { "MATERIAL": "oak_planks" } } },
+                                "X1": { "shadow": { "type": "math_number", "fields": { "NUM": 4 } } },
+                                "Y1": { "shadow": { "type": "math_number", "fields": { "NUM": 0 } } },
+                                "Z1": { "shadow": { "type": "math_number", "fields": { "NUM": 1 } } },
+                                "X2": { "shadow": { "type": "math_number", "fields": { "NUM": 4 } } },
+                                "Y2": { "shadow": { "type": "math_number", "fields": { "NUM": 3 } } },
+                                "Z2": { "shadow": { "type": "math_number", "fields": { "NUM": 3 } } }
+                              },
+                              "next": {
+                                "block": {
+                                  "type": "mc_fill",
+                                  "inputs": {
+                                    "BLOCK": { "shadow": { "type": "mc_material", "fields": { "MATERIAL": "oak_planks" } } },
+                                    "X1": { "shadow": { "type": "math_number", "fields": { "NUM": 0 } } },
+                                    "Y1": { "shadow": { "type": "math_number", "fields": { "NUM": 4 } } },
+                                    "Z1": { "shadow": { "type": "math_number", "fields": { "NUM": 0 } } },
+                                    "X2": { "shadow": { "type": "math_number", "fields": { "NUM": 4 } } },
+                                    "Y2": { "shadow": { "type": "math_number", "fields": { "NUM": 4 } } },
+                                    "Z2": { "shadow": { "type": "math_number", "fields": { "NUM": 4 } } }
+                                  },
+                                  "next": {
+                                    "block": {
+                                      "type": "mc_fill",
+                                      "inputs": {
+                                        "BLOCK": { "shadow": { "type": "mc_material", "fields": { "MATERIAL": "air" } } },
+                                        "X1": { "shadow": { "type": "math_number", "fields": { "NUM": 2 } } },
+                                        "Y1": { "shadow": { "type": "math_number", "fields": { "NUM": 0 } } },
+                                        "Z1": { "shadow": { "type": "math_number", "fields": { "NUM": 0 } } },
+                                        "X2": { "shadow": { "type": "math_number", "fields": { "NUM": 2 } } },
+                                        "Y2": { "shadow": { "type": "math_number", "fields": { "NUM": 1 } } },
+                                        "Z2": { "shadow": { "type": "math_number", "fields": { "NUM": 0 } } }
+                                      },
+                                      "next": {
+                                        "block": {
+                                          "type": "mc_place",
+                                          "inputs": {
+                                            "BLOCK": { "shadow": { "type": "mc_material", "fields": { "MATERIAL": "glass" } } },
+                                            "X": { "shadow": { "type": "math_number", "fields": { "NUM": 1 } } },
+                                            "Y": { "shadow": { "type": "math_number", "fields": { "NUM": 1 } } },
+                                            "Z": { "shadow": { "type": "math_number", "fields": { "NUM": 0 } } }
+                                          },
+                                          "next": {
+                                            "block": {
+                                              "type": "mc_place",
+                                              "inputs": {
+                                                "BLOCK": { "shadow": { "type": "mc_material", "fields": { "MATERIAL": "glass" } } },
+                                                "X": { "shadow": { "type": "math_number", "fields": { "NUM": 3 } } },
+                                                "Y": { "shadow": { "type": "math_number", "fields": { "NUM": 1 } } },
+                                                "Z": { "shadow": { "type": "math_number", "fields": { "NUM": 0 } } }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

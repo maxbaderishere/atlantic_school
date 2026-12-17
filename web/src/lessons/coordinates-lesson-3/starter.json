@@ -2,6 +2,15 @@
   "format": "mcconstructor",
   "version": 1,
   "workspace": {
-    "blocks": { "languageVersion": 0, "blocks": [{ "type": "mc_when_run", "x": 40, "y": 40 }] }
+    "blocks": {
+      "languageVersion": 0,
+      "blocks": [
+        {
+          "type": "mc_when_run",
+          "x": 40,
+          "y": 48
+        }
+      ]
+    }
   }
 }

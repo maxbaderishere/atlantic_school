@@ -2,9 +2,31 @@
 import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it, onTestFinished, vi } from "vitest";
 
+import { fixtureLessons } from "./lesson-fixtures.ts";
 import { lessonPanel, openPicker, setupLessons, toolbar } from "./lesson-setup.tsx";
 
 describe("lesson project", () => {
+  it("a continuation opened first uses the original starter and keeps edits between lessons", async () => {
+    const original = fixtureLessons().find((lesson) => lesson.id === "loops")!;
+    const next = {
+      ...original,
+      id: "more",
+      projectLesson: original.id,
+      starter: null,
+      title: { ru: "Продолжение", "pt-br": "Continuação" },
+    };
+    const { api, editor, router } = setupLessons({ path: "/ide?lesson=more", lessons: [original, next] });
+    await within(await toolbar()).findByRole("button", { name: /Циклы/ });
+    expect(editor.text).toBe("# loops");
+    act(() => editor.type("# my work"));
+    await act(() => router.navigate("/ide?lesson=loops"));
+    await within(await lessonPanel()).findByText("Циклы");
+    await act(() => router.navigate("/ide?lesson=more"));
+    await within(await lessonPanel()).findByText("Продолжение");
+    expect(api.calls.filter(([kind]) => kind === "create")).toHaveLength(1);
+    expect(editor.text).toBe("# my work");
+  });
+
   it("the first visit of a lesson makes its project with the starter program", async () => {
     const { api, editor } = setupLessons({ path: "/ide?lesson=loops" });
     const bar = await toolbar();

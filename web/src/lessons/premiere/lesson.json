@@ -1,0 +1,78 @@
+{
+  "format": "lesson",
+  "version": 1,
+  "id": "premiere",
+  "order": 24,
+  "language": "blocks",
+  "title": {
+    "ru": "Премьера игры",
+    "pt-br": "Estreia do jogo"
+  },
+  "summary": {
+    "ru": "24. Пригласи гостя, улучши игру и покажи код.",
+    "pt-br": "24. Convide alguém, melhore o jogo e mostre o código."
+  },
+  "projectLesson": "adventure",
+  "steps": [
+    {
+      "id": "intro",
+      "kind": "theory",
+      "title": {
+        "ru": "Сегодня ты автор",
+        "pt-br": "Hoje você é o autor"
+      }
+    },
+    {
+      "id": "guest",
+      "kind": "task",
+      "title": {
+        "ru": "Дай другу сыграть",
+        "pt-br": "Convide alguém para jogar"
+      },
+      "check": {
+        "type": "none"
+      }
+    },
+    {
+      "id": "fix",
+      "kind": "task",
+      "title": {
+        "ru": "Сделай игру понятнее",
+        "pt-br": "Deixe o jogo mais claro"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "change",
+      "kind": "task",
+      "title": {
+        "ru": "Новый секрет",
+        "pt-br": "Novo segredo"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "demo",
+      "kind": "task",
+      "title": {
+        "ru": "Покажи, как это работает",
+        "pt-br": "Mostre como funciona"
+      },
+      "check": {
+        "type": "none"
+      }
+    },
+    {
+      "id": "outro",
+      "kind": "theory",
+      "title": {
+        "ru": "Город открыт!",
+        "pt-br": "A cidade está aberta!"
+      }
+    }
+  ]
+}

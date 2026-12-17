@@ -1,19 +1,15 @@
-Agora coloque um bloco no mundo do Minecraft.
+Mantenha a saudação. Em **Mundo**, pegue “colocar”. Encaixe embaixo da mensagem, escolha pedra e deixe os três zeros.
 
-Pegue o bloco «colocar» e encaixe embaixo do bloco «quando clicar em «Executar»». Escolha qualquer material, por exemplo pedra.
+Clique em “Executar”. Ache a pedra no terreno e confira o chat.
 
-![Bloco colocado](images/place.webp)
-
-Para ver os cordinados - click on rmb 
-
-![coordinados](images/coords.webp)
-
-Aperte «Executar» — a tarefa será verificada sozinha.
+![Pedra no terreno](images/place.webp)
 
 :::hint
-Procure o bloco «colocar» na seção «Mundo» à esquerda.
+Clique com o botão direito num cubo no jogo para ver o endereço dele.
+
+![Coordenadas do bloco](images/coords.webp)
 :::
 
 :::hint
-Pode deixar os números como estão. É só encaixar o bloco embaixo de «Executar» e apertar «Executar».
+![Exemplo no construtor. Primeiros blocos](images/answer.pt-br.webp)
 :::

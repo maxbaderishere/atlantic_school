@@ -1,0 +1,66 @@
+{
+  "format": "lesson",
+  "version": 1,
+  "id": "festival",
+  "order": 8,
+  "language": "blocks",
+  "title": {
+    "ru": "Праздник открытия",
+    "pt-br": "Festa de inauguração"
+  },
+  "summary": {
+    "ru": "8. Соедини музыку, свет и объявление.",
+    "pt-br": "8. Junte música, luz e um anúncio."
+  },
+  "steps": [
+    {
+      "id": "intro",
+      "kind": "theory",
+      "title": {
+        "ru": "Репетиция",
+        "pt-br": "Ensaio"
+      }
+    },
+    {
+      "id": "music",
+      "kind": "task",
+      "title": {
+        "ru": "Звук и свет",
+        "pt-br": "Som e luz"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "chat",
+      "kind": "task",
+      "title": {
+        "ru": "Одно объявление",
+        "pt-br": "Um anúncio só"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "show",
+      "kind": "task",
+      "title": {
+        "ru": "Финальный аккорд",
+        "pt-br": "Acorde final"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "outro",
+      "kind": "theory",
+      "title": {
+        "ru": "Праздничные искры",
+        "pt-br": "Brilhos de festa"
+      }
+    }
+  ]
+}

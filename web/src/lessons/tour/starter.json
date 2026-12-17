@@ -1,0 +1,141 @@
+{
+  "format": "mcconstructor",
+  "version": 1,
+  "workspace": {
+    "blocks": {
+      "languageVersion": 0,
+      "blocks": [
+        {
+          "type": "mc_when_run",
+          "x": 40,
+          "y": 48,
+          "next": {
+            "block": {
+              "type": "mc_spawn_entity",
+              "fields": {
+                "VAR": {
+                  "name": "Pip"
+                }
+              },
+              "inputs": {
+                "ENTITY": { "shadow": { "type": "mc_entity", "fields": { "ENTITY": "pig" } } },
+                "X": { "shadow": { "type": "math_number", "fields": { "NUM": 0 } } },
+                "Y": { "shadow": { "type": "math_number", "fields": { "NUM": 0 } } },
+                "Z": { "shadow": { "type": "math_number", "fields": { "NUM": 8 } } }
+              },
+              "next": {
+                "block": {
+                  "type": "mc_entity_name",
+                  "inputs": {
+                    "ENTITY": {
+                      "block": {
+                        "type": "variables_get",
+                        "fields": {
+                          "VAR": {
+                            "name": "Pip"
+                          }
+                        }
+                      }
+                    },
+                    "NAME": { "shadow": { "type": "text", "fields": { "TEXT": "Pip" } } }
+                  },
+                  "next": {
+                    "block": {
+                      "type": "mc_entity_walk_to",
+                      "inputs": {
+                        "ENTITY": {
+                          "block": {
+                            "type": "variables_get",
+                            "fields": {
+                              "VAR": {
+                                "name": "Pip"
+                              }
+                            }
+                          }
+                        },
+                        "X": { "shadow": { "type": "math_number", "fields": { "NUM": 2 } } },
+                        "Y": { "shadow": { "type": "math_number", "fields": { "NUM": 0 } } },
+                        "Z": { "shadow": { "type": "math_number", "fields": { "NUM": 8 } } }
+                      },
+                      "next": {
+                        "block": {
+                          "type": "mc_wait",
+                          "inputs": {
+                            "SECONDS": { "shadow": { "type": "math_number", "fields": { "NUM": 3 } } }
+                          },
+                          "next": {
+                            "block": {
+                              "type": "mc_entity_remove",
+                              "inputs": {
+                                "ENTITY": {
+                                  "block": {
+                                    "type": "variables_get",
+                                    "fields": {
+                                      "VAR": {
+                                        "name": "Pip"
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "procedures_defnoreturn",
+          "x": 40,
+          "y": 405,
+          "fields": {
+            "NAME": "Ding"
+          },
+          "inputs": {
+            "STACK": {
+              "block": {
+                "type": "mc_play_sound",
+                "inputs": {
+                  "SOUND": {
+                    "shadow": { "type": "mc_sound", "fields": { "SOUND": "block.note_block.harp" } }
+                  },
+                  "PITCH": { "shadow": { "type": "math_number", "fields": { "NUM": 1 } } },
+                  "X": { "shadow": { "type": "math_number", "fields": { "NUM": 2 } } },
+                  "Y": { "shadow": { "type": "math_number", "fields": { "NUM": 2 } } },
+                  "Z": { "shadow": { "type": "math_number", "fields": { "NUM": 8 } } }
+                },
+                "next": {
+                  "block": {
+                    "type": "mc_wait",
+                    "inputs": {
+                      "SECONDS": { "shadow": { "type": "math_number", "fields": { "NUM": 1 } } }
+                    },
+                    "next": {
+                      "block": {
+                        "type": "mc_play_sound",
+                        "inputs": {
+                          "SOUND": {
+                            "shadow": { "type": "mc_sound", "fields": { "SOUND": "block.note_block.harp" } }
+                          },
+                          "PITCH": { "shadow": { "type": "math_number", "fields": { "NUM": 2 } } },
+                          "X": { "shadow": { "type": "math_number", "fields": { "NUM": 2 } } },
+                          "Y": { "shadow": { "type": "math_number", "fields": { "NUM": 2 } } },
+                          "Z": { "shadow": { "type": "math_number", "fields": { "NUM": 8 } } }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

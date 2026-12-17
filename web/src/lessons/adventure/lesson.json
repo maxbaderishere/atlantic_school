@@ -1,0 +1,66 @@
+{
+  "format": "lesson",
+  "version": 1,
+  "id": "adventure",
+  "order": 21,
+  "language": "blocks",
+  "title": {
+    "ru": "Моё приключение",
+    "pt-br": "Minha aventura"
+  },
+  "summary": {
+    "ru": "21. Придумай игру и отметь три места на карте.",
+    "pt-br": "21. Invente um jogo e marque três lugares no mapa."
+  },
+  "steps": [
+    {
+      "id": "intro",
+      "kind": "theory",
+      "title": {
+        "ru": "Твой город, твои правила",
+        "pt-br": "Sua cidade, suas regras"
+      }
+    },
+    {
+      "id": "story",
+      "kind": "task",
+      "title": {
+        "ru": "Придумай цель",
+        "pt-br": "Invente uma missão"
+      },
+      "check": {
+        "type": "none"
+      }
+    },
+    {
+      "id": "map",
+      "kind": "task",
+      "title": {
+        "ru": "Карта на бумаге",
+        "pt-br": "Mapa no papel"
+      },
+      "check": {
+        "type": "none"
+      }
+    },
+    {
+      "id": "marks",
+      "kind": "task",
+      "title": {
+        "ru": "Расставь метки",
+        "pt-br": "Coloque as marcas"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "outro",
+      "kind": "theory",
+      "title": {
+        "ru": "Проба маршрута",
+        "pt-br": "Primeiro passeio"
+      }
+    }
+  ]
+}

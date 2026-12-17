@@ -4,30 +4,68 @@
   "id": "coordinates-lesson-1",
   "order": 2,
   "language": "blocks",
-  "title": { "ru": "Знакомство с координатами", "pt-br": "Introdução às coordenadas" },
+  "title": {
+    "ru": "Знакомство с координатами",
+    "pt-br": "Introdução às coordenadas"
+  },
   "summary": {
-    "ru": "Что такое координаты?",
-    "pt-br": "O que são coordenadas?"
+    "ru": "2. Найди золото в пяти шагах от алмаза.",
+    "pt-br": "2. Ache o ouro a cinco passos do diamante."
   },
   "steps": [
-    { "id": "intro", "kind": "theory", "title": { "ru": "Координаты", "pt-br": "Coordenadas" } },
-    { "id": "axes", "kind": "theory", "title": { "ru": "XYZ", "pt-br": "XYZ" } },
+    {
+      "id": "intro",
+      "kind": "theory",
+      "title": {
+        "ru": "Где спрятан клад?",
+        "pt-br": "Onde está o tesouro?"
+      }
+    },
+    {
+      "id": "axes",
+      "kind": "task",
+      "title": {
+        "ru": "Что меняет высоту?",
+        "pt-br": "O que muda a altura?"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
     {
       "id": "negative-numbers",
       "kind": "theory",
-      "title": { "ru": "Отрицательные числа", "pt-br": "Numeros negavitos" }
+      "title": {
+        "ru": "Шаг за ноль",
+        "pt-br": "Um passo além do zero"
+      }
     },
     {
       "id": "find-coords-and-place",
       "kind": "task",
-      "title": { "ru": "Куда нам надо поставить блок?", "pt-br": "Onde devemos colocar o bloco?" },
-      "check": { "type": "run-ok" }
+      "title": {
+        "ru": "Пять шагов к золоту",
+        "pt-br": "Cinco passos até o ouro"
+      },
+      "check": {
+        "type": "run-ok"
+      }
     },
     {
       "id": "check-awnser",
       "kind": "theory",
-      "title": { "ru": "Проверь свою программу", "pt-br": "Verifique sua programa" }
+      "title": {
+        "ru": "Сверь адреса",
+        "pt-br": "Confira os endereços"
+      }
     },
-    { "id": "outro", "kind": "theory", "title": { "ru": "Поздравляю!", "pt-br": "Parabens!" } }
+    {
+      "id": "outro",
+      "kind": "theory",
+      "title": {
+        "ru": "Загадка для друга",
+        "pt-br": "Desafio para um colega"
+      }
+    }
   ]
 }

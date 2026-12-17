@@ -1,0 +1,66 @@
+{
+  "format": "lesson",
+  "version": 1,
+  "id": "beacon",
+  "order": 6,
+  "language": "blocks",
+  "title": {
+    "ru": "Маяк",
+    "pt-br": "Farol"
+  },
+  "summary": {
+    "ru": "6. Повтори сигнал три раза с помощью цикла.",
+    "pt-br": "6. Repita o sinal três vezes com um laço."
+  },
+  "steps": [
+    {
+      "id": "intro",
+      "kind": "theory",
+      "title": {
+        "ru": "Капитан ждёт",
+        "pt-br": "O capitão está esperando"
+      }
+    },
+    {
+      "id": "once",
+      "kind": "task",
+      "title": {
+        "ru": "Одна вспышка",
+        "pt-br": "Uma piscada"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "repeat",
+      "kind": "task",
+      "title": {
+        "ru": "Три вспышки",
+        "pt-br": "Três piscadas"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "code",
+      "kind": "task",
+      "title": {
+        "ru": "Новый сигнал",
+        "pt-br": "Novo sinal"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "outro",
+      "kind": "theory",
+      "title": {
+        "ru": "Ошибка маячника",
+        "pt-br": "O erro do faroleiro"
+      }
+    }
+  ]
+}

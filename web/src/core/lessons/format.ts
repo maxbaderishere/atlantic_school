@@ -40,6 +40,8 @@ export type LessonStep = TheoryStep | TaskStep;
 
 export interface Lesson {
   id: string;
+  /** Continue the named lesson's project while keeping separate step progress. */
+  projectLesson?: string;
   order: number;
   language: LessonLanguage;
   title: LocalizedText;
@@ -136,7 +138,7 @@ function readVersion1(folder: LessonFolder, fail: Fail): Lesson {
   const json = folder.json as Record<string, unknown>;
   onlyKeys(
     json,
-    ["format", "version", "id", "order", "language", "title", "summary", "steps"],
+    ["format", "version", "id", "order", "language", "title", "summary", "steps", "projectLesson"],
     "lesson.json",
     fail,
     file,
@@ -244,8 +246,14 @@ function readVersion1(folder: LessonFolder, fail: Fail): Lesson {
     starter = data;
   }
 
+  const projectLesson = json["projectLesson"];
+  if (projectLesson !== undefined && starter !== null)
+    fail(file, "a lesson continuing a project cannot have its own starter");
   return {
     id,
+    ...(projectLesson === undefined
+      ? {}
+      : { projectLesson: readId(projectLesson, "projectLesson", fail, file) }),
     order: order,
     language: language_,
     title,

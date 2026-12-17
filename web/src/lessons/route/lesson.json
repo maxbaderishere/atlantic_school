@@ -1,0 +1,67 @@
+{
+  "format": "lesson",
+  "version": 1,
+  "id": "route",
+  "order": 22,
+  "language": "blocks",
+  "title": {
+    "ru": "Собери маршрут",
+    "pt-br": "Monte a rota"
+  },
+  "summary": {
+    "ru": "22. Продолжи игру и построй дорогу циклом.",
+    "pt-br": "22. Continue o jogo e construa um caminho com um laço."
+  },
+  "projectLesson": "adventure",
+  "steps": [
+    {
+      "id": "intro",
+      "kind": "theory",
+      "title": {
+        "ru": "Вернись к карте",
+        "pt-br": "Volte ao mapa"
+      }
+    },
+    {
+      "id": "start",
+      "kind": "task",
+      "title": {
+        "ru": "Первая плитка",
+        "pt-br": "Primeira peça"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "loop",
+      "kind": "task",
+      "title": {
+        "ru": "Соедини места",
+        "pt-br": "Ligue os lugares"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "test",
+      "kind": "task",
+      "title": {
+        "ru": "Пройди как гость",
+        "pt-br": "Teste como visitante"
+      },
+      "check": {
+        "type": "none"
+      }
+    },
+    {
+      "id": "outro",
+      "kind": "theory",
+      "title": {
+        "ru": "Место для секрета",
+        "pt-br": "Lugar para o segredo"
+      }
+    }
+  ]
+}

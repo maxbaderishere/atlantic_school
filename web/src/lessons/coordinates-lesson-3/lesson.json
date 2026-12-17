@@ -6,43 +6,82 @@
   "language": "blocks",
   "title": {
     "ru": "Строим домик",
-    "pt-br": "Construir uma casinha"
+    "pt-br": "Construindo uma casa"
   },
   "summary": {
-    "ru": "Применяем знания координат что бы построить домик",
-    "pt-br": "Usamos nosso conhecimento de coordenadas para construir uma casinha"
+    "ru": "4. Собери дом с окнами и проходом.",
+    "pt-br": "4. Monte uma casa com janelas e entrada."
   },
   "steps": [
     {
       "id": "intro",
       "kind": "theory",
       "title": {
-        "ru": "Повторение",
-        "pt-br": "Repetição"
+        "ru": "Найди детали",
+        "pt-br": "Ache as partes"
       }
     },
     {
       "id": "build-a-house-1",
-      "kind": "theory",
+      "kind": "task",
       "title": {
-        "ru": "Придумываем как будет выглядеть наш дом",
-        "pt-br": "Estamos definindo como será a nossa casa"
+        "ru": "Нарисуй план",
+        "pt-br": "Desenhe a planta"
+      },
+      "check": {
+        "type": "none"
       }
     },
     {
       "id": "build-a-house-2",
-      "kind": "theory",
+      "kind": "task",
       "title": {
-        "ru": "Строим пол",
-        "pt-br": "Construindo um chao"
+        "ru": "Пол из досок",
+        "pt-br": "Piso de madeira"
+      },
+      "check": {
+        "type": "run-ok"
       }
     },
     {
       "id": "build-a-house-3",
+      "kind": "task",
+      "title": {
+        "ru": "Четыре стены",
+        "pt-br": "Quatro paredes"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "roof",
+      "kind": "task",
+      "title": {
+        "ru": "Крыша и вход",
+        "pt-br": "Teto e entrada"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "windows",
+      "kind": "task",
+      "title": {
+        "ru": "Впусти свет",
+        "pt-br": "Deixe a luz entrar"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "outro",
       "kind": "theory",
       "title": {
-        "ru": "Строим стены",
-        "pt-br": "Construindo uns paredes"
+        "ru": "Новоселье",
+        "pt-br": "Casa nova"
       }
     }
   ]
