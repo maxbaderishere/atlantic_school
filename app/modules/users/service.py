@@ -136,6 +136,10 @@ class UserService:
         """Return the user with this login (any letter case), or None."""
         return await self._users.get_by_username(normalize_username(username))
 
+    async def get_by_nick(self, nick: str) -> UserModel | None:
+        """Return the user with this Minecraft nick (any letter case), or None."""
+        return await self._users.get_by_nick(nick)
+
     async def get_many(self, user_ids: Iterable[int]) -> list[UserModel]:
         """Return the users with these ids that exist, in no particular order."""
         return await self._users.get_many(user_ids)

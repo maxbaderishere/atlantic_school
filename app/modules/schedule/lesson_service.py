@@ -2,7 +2,7 @@
 
 import logging
 from collections.abc import Collection
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 from uuid import uuid4
 
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -17,6 +17,7 @@ from app.core.exceptions import (
     PersonNotFoundError,
     WrongRoleError,
 )
+from app.modules.schedule.classroom_schemas import ClassroomSlot
 from app.modules.schedule.lesson_members import LessonMembers
 from app.modules.schedule.lesson_repository import LessonRepository
 from app.modules.schedule.lesson_schemas import (
@@ -39,6 +40,8 @@ from app.modules.users.roles import STAFF_ROLES, Actor
 from app.modules.users.service import UserService
 
 logger = logging.getLogger(__name__)
+CLASSROOM_START_WINDOW = timedelta(minutes=15)
+"""How far from now, either way, the start of a lesson may be for the game to open it."""
 
 
 class LessonService:
@@ -191,11 +194,55 @@ class LessonService:
         self._require_planned(lesson)
         if datetime.now(UTC) < lesson.starts_at:
             raise LessonNotStartedError("The lesson has not started yet")
+        await self._mark_conducted(lesson, me)
+        return (await self._views.build([lesson]))[0]
+
+    async def classroom_slot(self, actor: Actor) -> ClassroomSlot:
+        """Return the actor's planned lesson whose start is nearest, at most fifteen minutes away either way.
+
+        Raises:
+            LessonNotFoundError: No such lesson.
+        """
+        now = datetime.now(UTC)
+        window = CLASSROOM_START_WINDOW
+        candidates = await self._lessons.find(now, now + window + timedelta(microseconds=1), actor.id)
+        lesson = min(
+            (each for each in candidates if each.status == "planned" and each.starts_at >= now - window),
+            key=lambda each: (abs(each.starts_at - now), each.starts_at, each.id),
+            default=None,
+        )
+        if lesson is None:
+            raise LessonNotFoundError("No planned lesson within fifteen minutes of its start")
+        students = await self._users.get_many(await self._members.students_of(lesson))
+        return ClassroomSlot(
+            id=lesson.id, ends_at=lesson.ends_at,
+            students={s.mc_nick: str(s.public_id) for s in students if s.is_active},
+        )
+
+    async def finish_classroom(self, actor: Actor, lesson_id: int) -> None:
+        """Finish a game session, including one started early. A retried finish is harmless.
+
+        Raises:
+            LessonNotFoundError: No such lesson, or the actor does not teach it.
+            LessonClosedError: The lesson was cancelled.
+            LessonNotStartedError: The start window has not opened yet.
+        """
+        me = await self._begin(actor)
+        lesson = await self._lessons.get(lesson_id, me.id)
+        if lesson is None:
+            raise LessonNotFoundError("No such lesson")
+        if lesson.status == "conducted":
+            return
+        self._require_planned(lesson)
+        if datetime.now(UTC) < lesson.starts_at - CLASSROOM_START_WINDOW:
+            raise LessonNotStartedError("The lesson has not reached its start window")
+        await self._mark_conducted(lesson, me)
+
+    async def _mark_conducted(self, lesson: LessonModel, actor: Actor) -> None:
         await self._members.fix([lesson])   # the students of the day it ended, if the group changed since
         lesson.status = "conducted"
         await self._session.commit()
         logger.info("Lesson %s conducted, marked by user %s", lesson.id, actor.id)
-        return (await self._views.build([lesson]))[0]
 
     async def save_feedback(self, actor: Actor, lesson_id: int, body: FeedbackBody) -> Lesson:
         """Save the feedback of a conducted lesson, replacing what was there.
