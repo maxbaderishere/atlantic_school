@@ -21,6 +21,7 @@ from app.modules.execution.assets.bundle import pylib_assets
 from app.modules.execution.assets.router import assets_router
 from app.modules.execution.dispatcher import CommandDispatcher
 from app.modules.execution.queue_limiter import RedisQueueLimiter
+from app.modules.execution.events import PlayerEvents
 from app.modules.execution.router import commands_router
 from app.modules.execution.services.player import PlayerService
 from app.modules.execution.services.world import WorldService
@@ -84,7 +85,16 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     app.state.plot_reset = PlotReset(
         plugin, redis, cooldown=settings.plot_reset_cooldown, timeout=settings.plot_reset_timeout,
     )
-    plugin.set_event_handler(PlotAssignment(app.state.sessionmaker, plugin).handle)
+    assignment = PlotAssignment(app.state.sessionmaker, plugin)
+    app.state.player_events = PlayerEvents()
+
+    async def handle_event(name: str, data: dict) -> None:
+        if name == "player.action":
+            app.state.player_events.publish(data)
+        else:
+            await assignment.handle(name, data)
+
+    plugin.set_event_handler(handle_event)
     whitelist = WhitelistSync(app.state.sessionmaker, plugin)
     app.state.whitelist = whitelist
     plugin.set_connect_handler(whitelist.sync)

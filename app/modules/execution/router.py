@@ -2,12 +2,13 @@
 
 from typing import Annotated
 
-from fastapi import APIRouter, Body
+from fastapi import APIRouter, Body, Request
 
 from app.core.exceptions import NoPlotError
 from app.core.schemas import CommandResult
 from app.modules.auth.dependencies import CurrentUserDep
 from app.modules.execution.dependencies import DispatcherDep, QueueLimiterDep
+from app.modules.execution.events import EventPoll
 from app.modules.execution.schemas.commands import AnyCommand
 from app.modules.execution.schemas.examples import load_command_examples
 from app.modules.plots.dependencies import PlotLookupDep
@@ -45,3 +46,9 @@ async def execute(
         raise NoPlotError("You have no plot yet: join the Minecraft server to get one")
     async with queue.slot(user.id):
         return await dispatcher.dispatch(cmd, user, plot)
+
+
+@commands_router.post("/events")
+async def poll_events(body: EventPoll, user: CurrentUserDep, request: Request) -> CommandResult:
+    """Read the signed-in player's recent actions since this program's last poll."""
+    return CommandResult(ok=True, data=request.app.state.player_events.poll(user.nick, body.cursor))

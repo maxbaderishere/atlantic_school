@@ -27,6 +27,22 @@ const byType = (type: string) => (details: ErrorDetails) => details.type === typ
 /** The first match wins: specific ones first. */
 export const EXPLANATIONS: readonly Explanation[] = Object.freeze([
   {
+    id: "missing_event",
+    when: byType("MissingEventError"),
+    text: {
+      ru: "Координаты и тип блока события доступны внутри сценария действия игрока.",
+      "pt-br": "Use as coordenadas e o tipo de bloco dentro de um evento do jogador.",
+    },
+  },
+  {
+    id: "invalid_interval",
+    when: byType("InvalidIntervalError"),
+    text: {
+      ru: "Для таймера укажи число секунд больше нуля.",
+      "pt-br": "Use um intervalo maior que zero para o temporizador.",
+    },
+  },
+  {
     id: "not_a_number",
     when: byCode("not_a_number"),
     text: {

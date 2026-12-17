@@ -51,18 +51,26 @@ def execute(type_: str, name: str, args: dict[str, Any]) -> Any:
         MinecraftError: The server refused the command, could not be reached, the IDE is not
             signed in, or the queue stayed full for every attempt; a subclass by the code.
     """
+    return _post(_URL, {"type": type_, "name": name, "args": args})
+
+
+def poll_events(cursor: int | None) -> dict[str, Any]:
+    """Fetch actions after this run's cursor, or start listening with a fresh cursor."""
+    return _post("/api/events", {"cursor": cursor})
+
+
+def _post(url: str, payload: dict[str, Any]) -> Any:
+    """Send a worker request with the same token renewal and error mapping for commands and events."""
     try:
-        return _execute(type_, name, args)
+        return _request(url, json.dumps(payload))
     except MCError as error:
         raise to_student(error) from None
 
 
-def _execute(type_: str, name: str, args: dict[str, Any]) -> Any:
-    """``execute`` without the translation: failures are ``MCError``."""
-    body = json.dumps({"type": type_, "name": name, "args": args})
+def _request(url: str, body: str) -> Any:
     renewed = False
     for _ in range(_MAX_ATTEMPTS):
-        xhr = _send(body)
+        xhr = _send(url, body)
         if xhr.status == _UNAUTHORIZED:
             # The access token lives minutes; the refresh cookie gives a new one once per call
             if renewed or not _renew_token():
@@ -75,10 +83,11 @@ def _execute(type_: str, name: str, args: dict[str, Any]) -> Any:
     raise MCError("Too many commands at once: add mc.wait() to your loop", code="queue_full")
 
 
-def _send(body: str) -> Any:
+def _send(url: str, body: str) -> Any:
     """Send the request and wait for the response.
 
     Args:
+        url: API endpoint.
         body: JSON body of the request.
 
     Returns:
@@ -88,7 +97,7 @@ def _send(body: str) -> Any:
         MCError: The network failed or the server did not answer in time.
     """
     xhr = XMLHttpRequest.new()
-    xhr.open("POST", _URL, False)
+    xhr.open("POST", url, False)
     xhr.timeout = _TIMEOUT_MS
     xhr.setRequestHeader("Content-Type", "application/json")
     token = _token()

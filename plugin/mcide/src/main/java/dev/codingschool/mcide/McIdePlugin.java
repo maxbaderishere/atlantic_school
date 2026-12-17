@@ -19,6 +19,7 @@ import dev.codingschool.mcide.marks.BlockMarks;
 import dev.codingschool.mcide.marks.BlockMarksListener;
 import dev.codingschool.mcide.protocol.ErrorCode;
 import dev.codingschool.mcide.server.ApiServer;
+import dev.codingschool.mcide.server.PlayerEvents;
 import dev.codingschool.mcide.server.PlayerJoins;
 import dev.codingschool.mcide.server.RequestHandler;
 import dev.codingschool.mcide.tasks.TaskScheduler;
@@ -103,6 +104,11 @@ public class McIdePlugin extends JavaPlugin {
                 new BukkitWhitelist(getServer()), audit, Clock.systemUTC(), plotReset),
                 scheduler, workspaces, marks, audit, joins::greet, Clock.systemUTC(), getLogger());
         server = new ApiServer(new InetSocketAddress(config.server().host(), config.server().port()), handler, getLogger());
+        if (plots != null) {
+            PlayerEvents events = new PlayerEvents(PlayerWorkspaces.of(plots, getServer()::getPlayer),
+                    message -> server.authenticatedSessions().forEach(session -> session.send(message)));
+            getServer().getPluginManager().registerEvents(events, this);
+        }
         server.start();
     }
 
