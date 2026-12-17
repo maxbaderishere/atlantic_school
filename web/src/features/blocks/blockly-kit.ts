@@ -19,8 +19,9 @@ function messagesOf(module: unknown): Record<string, string> {
 export const KIT: BlocklyKit = { Blockly, generator: pythonGenerator, Order };
 
 export const BLOCKLY_MESSAGES: Record<Locale, Record<string, string>> = {
-  ru: messagesOf(ruMessages),
-  "pt-br": messagesOf(ptBrMessages),
+  // RENAME_VARIABLE_TITLE: Blockly's own is half a sentence ("Rename all ... to:"), here it is a dialog's title
+  ru: { ...messagesOf(ruMessages), RENAME_VARIABLE_TITLE: "Новое имя переменной '%1'" },
+  "pt-br": { ...messagesOf(ptBrMessages), RENAME_VARIABLE_TITLE: "Novo nome da variável '%1'" },
 };
 
 /** Blockly's texts in the language, then the blocks of McConstructor in it (installBlocks: once, then localizeBlocks). */

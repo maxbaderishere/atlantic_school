@@ -46,7 +46,7 @@ const variableNames = (workspace: Workspace): string[] =>
     .map((variable) => variable.getName());
 
 describe("Blockly's dialogs", { timeout: 20_000 }, () => {
-  it.fails("a new variable is named in the school's dialog", async () => {
+  it("a new variable is named in the school's dialog", async () => {
     const workspace = await openPage();
     pressCreateVariable(workspace);
     const dialog = await screen.findByRole("dialog", { name: "Имя новой переменной" });
@@ -59,7 +59,7 @@ describe("Blockly's dialogs", { timeout: 20_000 }, () => {
     expect(variableNames(workspace)).toEqual(["счёт"]);
   });
 
-  it.fails("Cancel creates no variable", async () => {
+  it("Cancel creates no variable", async () => {
     const workspace = await openPage("pt-br");
     pressCreateVariable(workspace);
     const dialog = await screen.findByRole("dialog", { name: "Nome da nova variável" });
@@ -69,7 +69,7 @@ describe("Blockly's dialogs", { timeout: 20_000 }, () => {
     expect(variableNames(workspace)).toEqual([]);
   });
 
-  it.fails("a taken name is explained, then asked again", async () => {
+  it("a taken name is explained, then asked again", async () => {
     const workspace = await openPage();
     workspace.getVariableMap().createVariable("x");
     pressCreateVariable(workspace);
@@ -83,11 +83,14 @@ describe("Blockly's dialogs", { timeout: 20_000 }, () => {
     expect(within(again).getByRole("textbox")).toHaveValue("x");
   });
 
-  it.fails("a used variable is deleted only after the student agrees", async () => {
+  it("a used variable is deleted only after the student agrees", async () => {
     const workspace = await openPage();
     const variable = workspace.getVariableMap().createVariable("x");
     for (let i = 0; i < 2; i++) {
-      workspace.newBlock("variables_get").setFieldValue(variable.getId(), "VAR");
+      Blockly.serialization.blocks.append(
+        { type: "variables_get", fields: { VAR: { id: variable.getId() } } },
+        workspace,
+      );
     }
     const title = "Удалить 2 использований переменной 'x'?";
     const askDelete = (): void => act(() => Blockly.Variables.deleteVariable(workspace, variable));
@@ -106,7 +109,7 @@ describe("Blockly's dialogs", { timeout: 20_000 }, () => {
     await waitFor(() => expect(variableNames(workspace)).toEqual([]));
   });
 
-  it.fails("renaming asks for the new name", async () => {
+  it("renaming asks for the new name", async () => {
     const workspace = await openPage();
     const variable = workspace.getVariableMap().createVariable("x");
     act(() => Blockly.Variables.renameVariable(workspace, variable));

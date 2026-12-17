@@ -9,6 +9,7 @@ import { useLocale } from "../../shared/i18n.tsx";
 import { Ide } from "../ide/Ide.tsx";
 import type { RunnerLike } from "../ide/run-session.ts";
 import { lessonsOf } from "../lessons/catalog.ts";
+import { BlocklyDialogs } from "./BlocklyDialogs.tsx";
 import { createBlocksEditor } from "./blocks-editor.ts";
 
 export interface BlocksPageProps {
@@ -38,6 +39,7 @@ export function BlocksPage({ runner, createApi, createPlotApi }: BlocksPageProps
     >
       {/* Blockly needs a DOM element to fill; Astryx has no such component. */}
       <main ref={(element) => editor.setContainer(element)} style={{ height: "100%" }} />
+      <BlocklyDialogs />
     </Ide>
   );
 }
