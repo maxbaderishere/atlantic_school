@@ -14,7 +14,7 @@ IDE ученика ──HTTP + JWT──▶ coding_school_api ──WebSocket�
 | `core/` | Core (`dev.codingschool.core`): основа мира школы, плоты. Вшивает `api` в свой jar, без него McIde и Classroom не загрузятся |
 | `api/` | общий код плагинов школы (`dev.codingschool.api`): интерфейсы сервисов, общий журнал аудита, `Locales`. Отдельным плагином не ставится: вшит в jar Core без relocate |
 | `mcide/` | McIde, о нём этот README |
-| `classroom/` | Classroom (`dev.codingschool.classroom`): правила школы в игре: `/build` (раздел «Classroom: `/build`»), потом — урок. Зависит от Core и McIde (`depend`), с ними общается только через сервисы `api` (`ServicesManager`). План — `docs/PLAN_classroom.md` |
+| `classroom/` | Classroom (`dev.codingschool.classroom`): правила школы в игре: `/build` (раздел «Classroom: `/build`») и `/lesson` (раздел «Classroom — уроки»). Зависит от Core и McIde (`depend`), с ними общается только через сервисы `api` (`ServicesManager`). План — `docs/PLAN_classroom.md` |
 
 Пакеты McIde (`dev.codingschool.mcide`, `mcide/src`):
 
@@ -752,8 +752,41 @@ Id с заглавными буквами или пробелами (`Pig`, ` pi
   хозяина или клетки отметки плота сбрасываются. Приглашения живут только в памяти и пропадают при перезапуске.
 - **Журнал аудита** (`source: core`): `plot.open`, `plot.close`, `plot.union.join`, `plot.union.kick`,
   `plot.union.leave`. Журнал даёт McIde, Core ищет его при каждой записи.
-- Пока не сделано: изоляция урока (Classroom закроет плоты на время урока), ручная стройка только на своём плоту
+- Пока не сделано: ручная стройка только на своём плоту
   и на плотах союза (группа E в `docs/PLAN_plots_tasks.md`, проверка — `Plots.mayWork`).
+
+## Classroom — уроки
+
+- `/lesson start` открывает ближайший запланированный урок игрока, если его начало попадает в
+  окно ±15 минут от текущего времени и время окончания ещё не наступило. Нужны право
+  `classroom.lesson.manage` и активная роль преподавателя или администратора в школе.
+- На уроке у учеников действует временный режим `deny` для ручной стройки. Плоты участников
+  доступны их группе и обладателям `classroom.lesson.observe`. Сообщения участников видны
+  только их группе, а обычный чат участникам не виден. Наблюдатель (`classroom.lesson.observe`), который
+  сам не на уроке, видит все чаты, и его сообщения видят все.
+- `/lesson end` снимает ограничения и записывает урок как проведённый в расписании. То же
+  происходит автоматически по времени окончания. Активные уроки хранятся в памяти Minecraft
+  и прекращаются при перезапуске: урок остаётся запланированным, его отмечают проведённым в панели.
+- Если школа не ответила на завершение, плагин повторяет запрос каждые 10 секунд, всего 6 раз, и
+  потом сообщает учителю. Журнал аудита: `lesson.start`, `lesson.end` (`lesson_id`, `automatic`).
+- Пока не сделано: `/lesson build`, `/lesson mute`.
+- В Docker плагин обращается к API по `CLASSROOM_API_URL` со служебным `PLUGIN_TOKEN`.
+  Для запуска вне Docker адрес по умолчанию — `http://localhost:8000`.
+
+### Группы LuckPerms
+
+| Группа | Вес | Наследует | Права |
+|---|---:|---|---|
+| `default` | — | `student` | Назначается игрокам по умолчанию |
+| `student` | 10 | — | `core.plot`, `mcide.inspect`, `classroom.build` |
+| `teacher` | 30 | `student` | `classroom.lesson.manage`, `classroom.lesson.observe`, `core.plot.tp.any` |
+| `methodist` | 40 | `student` | `classroom.lesson.observe`, `core.plot.tp.any` |
+| `admin` | 80 | `teacher`, `methodist` | `classroom.build.manage` |
+| `owner` | 100 | `admin` | `*` |
+
+Группы в игре назначаются командой `lp user <ник> parent add <группа>` в консоли Minecraft.
+При назначении преподавателя также нужна роль `teacher` или `admin` в веб-панели.
+[Команды LuckPerms](https://luckperms.net/wiki/Command-Usage)
 
 ## Classroom: `/build`
 
@@ -855,7 +888,7 @@ Optional<UUID> owner = owners.placedBy(block);
 
 Что пишут плагины: McIde — `api.connect` (API подключилось с верным токеном) и `api.auth_failed`
 (неверный токен) с адресом в `details`, `plot.assign` (`target` — игрок, в `details` `owner`, `world`, `gx`,
-`gz`), `plot.reset` (`target` нет, в `details` `owner`, `world`, `gx`, `gz` и `entities` — сколько убрано), `whitelist.add` и `whitelist.remove` (`target` — игрок, `details` нет); Classroom — `build.allow|deny|reset`.
+`gz`), `plot.reset` (`target` нет, в `details` `owner`, `world`, `gx`, `gz` и `entities` — сколько убрано), `whitelist.add` и `whitelist.remove` (`target` — игрок, `details` нет); Classroom — `build.allow|deny|reset`, `lesson.start|end`.
 
 Код журнала — в `api/` (`dev.codingschool.api.audit`). McIde создаёт журнал при включении, до
 проверки токена, и регистрирует его в `ServicesManager` как `AuditLog`. Другой плагин берёт его

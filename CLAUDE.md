@@ -80,7 +80,7 @@ plugin/                 Gradle multi-project, jar-ы в plugin/build/libs; те�
                         McIde и Classroom зависят от него; план — docs/PLAN_plots.md
   mcide/                McIde: config/, server/, tasks/, actions/ (каркас; world/{blocks,entities,effects}/, player/),
                         rules/ (правила игры), workspace/, protocol/
-  classroom/            Classroom: правила школы в игре (/build, потом урок), depend Core, McIde; план — docs/PLAN_classroom.md
+  classroom/            Classroom: правила школы в игре (build/ — /build, lesson/ — /lesson start|end: урок из расписания через /internal/classroom/lessons, токен PLUGIN_TOKEN), depend Core, McIde; план — docs/PLAN_classroom.md
 docs/                   PLAN.md, architecture.md, design.md, deploy.md, adding-a-block.md, mc-ide-summaries.md, orchestration.md;
                         audits/ (отчёты аудитора), plans/done/ (готовые планы тем и файлы заданий)
 mc/                     данные сервера в Docker — не трогать, не в git

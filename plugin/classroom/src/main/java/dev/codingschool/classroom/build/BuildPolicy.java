@@ -7,8 +7,9 @@ import org.bukkit.entity.Player;
  * {@code deny} place only by code and break only their own blocks ({@link BreakGuard}). Code from
  * the IDE builds either way: it changes blocks without the events this rule guards.
  *
- * <p>Now {@link BuildSettings} answers: the player's own {@code /build} flag, else the default. Later
- * layers go in front of it: a {@code readonly} sanction, then the rule of the current lesson.
+ * <p>The first who knows answers: the rule of the current lesson (deny for its students), then
+ * {@link BuildSettings}, the player's own {@code /build} flag, else the default. Later a
+ * {@code readonly} sanction goes in front of them.
  */
 @FunctionalInterface
 public interface BuildPolicy {

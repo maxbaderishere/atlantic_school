@@ -8,10 +8,12 @@ import dev.codingschool.classroom.build.BuildArea;
 import dev.codingschool.classroom.build.BuildCommand;
 import dev.codingschool.classroom.build.BuildConfig;
 import dev.codingschool.classroom.build.BuildGuard;
+import dev.codingschool.classroom.build.BuildPolicy;
 import dev.codingschool.classroom.build.BuildSettings;
 import dev.codingschool.classroom.build.Crew;
 import dev.codingschool.classroom.build.HandPlacements;
 import dev.codingschool.classroom.build.Hints;
+import dev.codingschool.classroom.lesson.ClassroomLessons;
 import java.util.Optional;
 import java.util.UUID;
 import java.time.Clock;
@@ -21,8 +23,7 @@ import org.bukkit.command.PluginCommand;
 import org.bukkit.plugin.java.JavaPlugin;
 
 /**
- * Classroom: the school's rules in the game. Now {@code /build}, the rule of building by hand;
- * lessons come later.
+ * Classroom: the school's rules for building by hand and running scheduled lessons.
  *
  * <p>Talks to McIde through the services of the shared api ({@code ServicesManager}): the audit
  * log and who placed which block. Never through McIde's classes. Not final: MockBukkit loads the
@@ -33,7 +34,16 @@ public class ClassroomPlugin extends JavaPlugin {
     @Override
     public void onEnable() {
         saveDefaultConfig();
-        startBuild(auditLog(), blockOwners());
+        AuditLog audit = auditLog();
+        var lessons = new ClassroomLessons(this, audit, getServer().getServicesManager().load(Plots.class));
+        var command = getCommand("lesson");
+        if (command != null) {
+            command.setExecutor(lessons);
+            command.setTabCompleter(lessons);
+        }
+        getServer().getPluginManager().registerEvents(lessons, this);
+        getServer().getScheduler().runTaskTimer(this, lessons::tick, 20, 20);
+        startBuild(audit, blockOwners(), lessons);
     }
 
     /** McIde's shared audit log; only the server log if it is missing, which {@code depend} rules out. */
@@ -70,15 +80,16 @@ public class ClassroomPlugin extends JavaPlugin {
      * ({@link BuildArea#EVERYWHERE}) and counts as theirs the blocks of everyone they share a plot with
      * ({@code /plot union} in Core); without Core's plots, only their own ({@link Crew#ALONE}).
      */
-    private void startBuild(AuditLog audit, BlockOwners owners) {
+    private void startBuild(AuditLog audit, BlockOwners owners, ClassroomLessons lessons) {
         BuildConfig config = BuildConfig.load(getConfig(), getLogger());
         BuildSettings settings = new BuildSettings(new NamespacedKey(this, "build"), BuildSettings.LEGACY_KEY,
                 config.defaultMode());
         Hints hints = new Hints(System::currentTimeMillis);
         var events = getServer().getPluginManager();
         events.registerEvents(hints, this);
-        events.registerEvents(new BuildGuard(settings, BuildArea.EVERYWHERE, config.alwaysAllowed(), hints), this);
-        events.registerEvents(new BreakGuard(settings, BuildArea.EVERYWHERE, crew(), owners, hints), this);
+        BuildPolicy policy = player -> !lessons.isStudent(player) && settings.canBuildByHand(player);
+        events.registerEvents(new BuildGuard(policy, BuildArea.EVERYWHERE, config.alwaysAllowed(), hints), this);
+        events.registerEvents(new BreakGuard(policy, BuildArea.EVERYWHERE, crew(), owners, hints), this);
         events.registerEvents(new HandPlacements(owners), this);
         PluginCommand command = getCommand("build");
         if (command != null) {

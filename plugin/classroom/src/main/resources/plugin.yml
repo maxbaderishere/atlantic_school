@@ -2,16 +2,26 @@ name: Classroom
 version: '${version}'
 main: dev.codingschool.classroom.ClassroomPlugin
 api-version: '1.21'
-description: The school's rules in the game (/build, later lessons). Works on top of McIde; the shared api comes from the jar of Core.
+description: The school's building rules and live lessons. Works on top of McIde; Core provides the shared API.
 depend: [Core, McIde]
 
 commands:
+  lesson:
+    description: Start or end a lesson from the school schedule.
+    usage: /<command> <start|end>
+    permission: classroom.lesson.manage
   build:
     description: Shows or changes whether players may place blocks by hand (code builds either way).
     usage: /<command> [allow|deny|reset|status] [player or @selector]
     permission: classroom.build
 
 permissions:
+  classroom.lesson.manage:
+    description: Start and end one's scheduled lessons.
+    default: op
+  classroom.lesson.observe:
+    description: Visit plots during someone else's active lesson.
+    default: op
   classroom.build:
     description: See one's own building-by-hand mode with /build.
     default: true

@@ -31,6 +31,7 @@ services:
       RCON_PASSWORD: ${RCON_PASSWORD:?set RCON_PASSWORD in .env}
       # Token the API sends to the McIde plugin
       PLUGIN_TOKEN: ${PLUGIN_TOKEN:?set PLUGIN_TOKEN in .env}
+      CLASSROOM_API_URL: http://api:8000
       <<: *limits
       # Plugin-only limits
       MAX_FILL_BLOCKS: ${MAX_FILL_BLOCKS:-}
