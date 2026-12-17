@@ -3,6 +3,7 @@
 // The contract test fails when a module under blocks/ is missing from this list.
 
 export { default as whenRun } from "./events/when-run.ts";
+export { default as gameEvents } from "./events/game.ts";
 export { default as wait } from "./events/wait.ts";
 export { default as waitUntil } from "./events/wait-until.ts";
 

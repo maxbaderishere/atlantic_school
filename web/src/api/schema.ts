@@ -161,6 +161,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Poll Events
+         * @description Read the signed-in player's recent actions since this program's last poll.
+         */
+        post: operations["poll_events_api_events_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/execute": {
         parameters: {
             query?: never;
@@ -1118,6 +1138,14 @@ export interface components {
              * @constant
              */
             ok: false;
+        };
+        /**
+         * EventPoll
+         * @description Omit the cursor to start at the live edge. Each run keeps its own cursor.
+         */
+        EventPoll: {
+            /** Cursor */
+            cursor?: number | null;
         };
         /**
          * FeedbackBody
@@ -2672,6 +2700,48 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RegistrationInfo"];
+                };
+            };
+            /** @description The request cannot be carried out; `data.code` says why */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResult"];
+                };
+            };
+            /** @description The server or the Minecraft server failed */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResult"];
+                };
+            };
+        };
+    };
+    poll_events_api_events_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EventPoll"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CommandResult"];
                 };
             };
             /** @description The request cannot be carried out; `data.code` says why */

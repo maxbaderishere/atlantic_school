@@ -11,9 +11,13 @@ Not for students: McConstructor's generated code imports it, ``__all__`` is empt
 """
 
 import time
+from collections import deque
 from collections.abc import Callable, Generator, Iterable
+from contextvars import ContextVar
+from typing import Any
 
-from atlantic_school._checks import number
+from atlantic_school._checks import number, text, whole
+from atlantic_school._client import poll_events
 from atlantic_school.utils import wait
 from atlantic_school.world.entities import Entity, _still_walking
 
@@ -93,6 +97,105 @@ def call_now(script: Script) -> object:
             _sleep(max(0.0, deadline - _clock()))
 
 
+class _StopScript(Exception):
+    pass
+
+
+class _StopAll(Exception):
+    pass
+
+
+class MissingEventError(Exception):
+    """An event value was used outside a game handler."""
+
+
+class InvalidIntervalError(Exception):
+    """A repeating timer needs a positive interval."""
+
+
+class _Feed:
+    """One poll for all handlers, each with its own bounded backlog."""
+
+    def __init__(self) -> None:
+        self.cursor: int | None = None
+        self.next_poll = 0.0
+        self.queues: list[deque[dict[str, Any]]] = []
+
+    def poll(self) -> None:
+        if self.cursor is not None and _clock() < self.next_poll:
+            return
+        response = poll_events(self.cursor)
+        self.cursor = response["cursor"]
+        self.next_poll = _clock() + 0.15
+        for queue in self.queues:
+            queue.extend(response["events"])
+
+
+class _Stack:
+    def __init__(self, script: Script, feed: _Feed) -> None:
+        self.script = script
+        self.feed = feed
+        self.queue: deque[dict[str, Any]] | None = None
+        self.event: dict[str, Any] | None = None
+        self.tick: float | None = None
+
+
+_current: ContextVar[_Stack] = ContextVar("current_stack")
+
+
+def event_value(key: str) -> Any:
+    """Keep the triggering action visible in nested functions and across pauses."""
+    event = _current.get().event
+    if event is None:
+        raise MissingEventError("Use this value inside a game event")
+    return event[key]
+
+
+def wait_event(kind: str, *args: object) -> Script:
+    stack = _current.get()
+    stack.event = None
+    filters: dict[str, Any] = {"kind": kind}
+    if len(args) == 3:
+        for axis, value in zip("xyz", args, strict=True):
+            filters[axis] = whole(value, axis)
+    elif args:
+        filters["block"] = text(args[0], "block").lower().removeprefix("minecraft:")
+    if stack.queue is None:
+        stack.queue = deque(maxlen=128)
+        stack.feed.queues.append(stack.queue)
+    while True:
+        stack.feed.poll()
+        while stack.queue:
+            event = stack.queue.popleft()
+            if filters.items() <= event.items():
+                stack.event = event
+                yield None
+                return
+        yield stack.feed.next_poll
+
+
+def every(seconds: object) -> Script:
+    """Keep a steady cadence, skipping missed ticks while a long handler finishes."""
+    interval = number(seconds, "seconds")
+    if interval <= 0:
+        raise InvalidIntervalError("The interval must be positive")
+    stack = _current.get()
+    now = _clock()
+    deadline = (stack.tick if stack.tick is not None else now) + interval
+    if deadline <= now:
+        deadline = now + interval
+    stack.tick = deadline
+    yield deadline
+    while _clock() < deadline:
+        yield deadline
+
+
+def stop(all_scripts: bool) -> None:
+    if all_scripts:
+        raise _StopAll
+    raise _StopScript
+
+
 def run_scripts(scripts: Iterable[Callable[[], Script]]) -> None:
     """Run the scripts side by side until all of them end.
 
@@ -101,22 +204,28 @@ def run_scripts(scripts: Iterable[Callable[[], Script]]) -> None:
     Stop ends that sleep at once.
 
     Args:
-        scripts: Generator functions, one per "when run" stack, top to bottom.
+        scripts: Generator functions, one per start, timer or game event stack.
 
     Raises:
         Exception: Whatever a script raises ends the whole program, as an error in a
             plain program would; the other scripts are not run on.
     """
-    running = [script() for script in scripts]
+    feed = _Feed()
+    running = [_Stack(script(), feed) for script in scripts]
     while running:
         deadlines: list[float] = []
         busy = False
-        for script in list(running):
+        for stack in list(running):
+            token = _current.set(stack)
             try:
-                deadline = next(script)
-            except StopIteration:
-                running.remove(script)
+                deadline = next(stack.script)
+            except _StopAll:
+                return
+            except (StopIteration, _StopScript):
+                running.remove(stack)
                 continue
+            finally:
+                _current.reset(token)
             if deadline is None:
                 busy = True
             else:

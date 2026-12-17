@@ -47,7 +47,7 @@ export interface BlockDescriptor {
    * A program starts at this block ("when run"): only blocks
    * attached under an entry block become code.
    */
-  entry?: boolean;
+  entry?: boolean | "repeat";
   /**
    * Lies apart at the top of the workspace and defines what the scripts use (a function): its code
    * goes before the scripts, wherever it lies.

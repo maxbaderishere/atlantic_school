@@ -34,6 +34,10 @@ export const ENTRY_TYPES: ReadonlySet<string> = new Set(
   BLOCKS.filter((block) => block.entry).map((block) => block.type),
 );
 
+const REPEATING_TYPES = new Set(
+  BLOCKS.filter((block) => block.entry === "repeat").map((block) => block.type),
+);
+
 /** Types of the blocks that lie apart and define what the scripts use (functions). */
 export const TOP_LEVEL_TYPES: ReadonlySet<string> = new Set(
   BLOCKS.filter((block) => block.topLevel).map((block) => block.type),
@@ -198,7 +202,7 @@ function isCommand(block: Readonly<BlockDescriptor>, definition: BlocklyJson | u
  * @param generator The `pythonGenerator` installBlocks has tuned.
  */
 export function workspaceToProgram(workspace: BlocklyModule.Workspace, generator: PythonGenerator): Program {
-  return generateProgram(workspace, generator, ENTRY_TYPES, TOP_LEVEL_TYPES);
+  return generateProgram(workspace, generator, ENTRY_TYPES, TOP_LEVEL_TYPES, REPEATING_TYPES);
 }
 
 /**

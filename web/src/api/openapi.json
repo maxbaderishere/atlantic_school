@@ -1025,6 +1025,26 @@
         "title": "ErrorResult",
         "type": "object"
       },
+      "EventPoll": {
+        "additionalProperties": false,
+        "description": "Omit the cursor to start at the live edge. Each run keeps its own cursor.",
+        "properties": {
+          "cursor": {
+            "anyOf": [
+              {
+                "minimum": 0.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cursor"
+          }
+        },
+        "title": "EventPoll",
+        "type": "object"
+      },
       "FeedbackBody": {
         "additionalProperties": false,
         "description": "All feedback of a lesson; it replaces what was saved before.\n\nAttributes:\n    feedback: The text about the lesson, may be empty.\n    participants: Texts about students; a student not listed gets an empty text.",
@@ -3483,6 +3503,63 @@
         "summary": "Registration",
         "tags": [
           "auth"
+        ]
+      }
+    },
+    "/api/events": {
+      "post": {
+        "description": "Read the signed-in player's recent actions since this program's last poll.",
+        "operationId": "poll_events_api_events_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EventPoll"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CommandResult"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "The request cannot be carried out; `data.code` says why"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "The server or the Minecraft server failed"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Poll Events",
+        "tags": [
+          "commands"
         ]
       }
     },

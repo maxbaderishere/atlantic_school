@@ -82,6 +82,13 @@ class FakeXhr:
         if self.max_requests is not None and len(self.requests) >= self.max_requests:
             raise Stopped
         self.requests.append(request)
+        if self.url == "/api/events":
+            events = self.responses.get("events", {}).get("batch", []) if request["cursor"] == 0 else []
+            self.status = 200
+            self.responseText = json.dumps({"ok": True, "data": {
+                "cursor": 0 if request["cursor"] is None else 1, "events": events,
+            }})
+            return
         answer = self.responses.get(f"{request['type']}.{request['name']}", {})
         self.status = answer.get("status", 200)
         if self.status == 200:

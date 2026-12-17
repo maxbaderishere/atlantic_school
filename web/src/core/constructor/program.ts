@@ -107,6 +107,7 @@ export interface Program {
  * lines can be traced back to their blocks; the markers are then cut out, and the code is the
  * same the student reads in the Python panel.
  * @param generator The configured `pythonGenerator`.
+ * @param repeatingTypes Event stacks wait again after their body finishes.
  * @param entryTypes Types of the blocks a program starts at.
  * @param topLevelTypes Types of the blocks that define what the scripts use (functions): their code
  * goes before the scripts. Nothing is generated for them when there is no script.
@@ -116,6 +117,7 @@ export function generateProgram(
   generator: PythonGenerator,
   entryTypes: ReadonlySet<string>,
   topLevelTypes: ReadonlySet<string>,
+  repeatingTypes: ReadonlySet<string>,
 ): Program {
   const internals = generator as unknown as GeneratorInternals;
   const prefix = generator.STATEMENT_PREFIX;
@@ -130,11 +132,14 @@ export function generateProgram(
     const scripts: string[] = [];
     for (const block of workspace.getTopBlocks(true)) {
       if (entryTypes.has(block.type) && block.isEnabled()) {
+        const repeating = repeatingTypes.has(block.type);
+        if (repeating && !block.getNextBlock()) continue;
         const body = generator.blockToCode(block);
         if (typeof body === "string" && body.split("\n").some((line) => line.trim() && !MARKER.test(line))) {
           const name = generator.nameDB_!.getDistinctName(SCRIPT_NAME, PROCEDURE);
           names.push(name);
-          scripts.push(scriptFunction(name, body, globals));
+          const script = repeating ? "while True:\n" + body.replace(/^(?=.)/gm, INDENT) : body;
+          scripts.push(scriptFunction(name, script, globals));
         }
       }
     }
