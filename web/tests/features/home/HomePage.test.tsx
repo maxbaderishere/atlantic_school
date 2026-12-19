@@ -6,6 +6,16 @@ import { HomePage } from "../../../src/features/home/HomePage.tsx";
 import { renderRoutes, testSession } from "../../render.tsx";
 
 describe("HomePage", () => {
+  it.fails("switches the Minecraft sky to night and back with the theme button", async () => {
+    renderRoutes([{ path: "/", element: <HomePage /> }]);
+    const sky = () => screen.getByRole("main").firstElementChild?.getAttribute("style");
+    expect(sky()).toContain("sky.webp");
+    fireEvent.click(await screen.findByRole("button", { name: "Тёмная тема" }));
+    expect(sky()).toContain("sky-night.webp");
+    fireEvent.click(screen.getByRole("button", { name: "Светлая тема" }));
+    expect(sky()).toContain("sky.webp");
+  });
+
   it("a signed-in student chooses an illustrated editor before managing projects", async () => {
     renderRoutes([{ path: "/", element: <HomePage /> }], { session: testSession() });
     await screen.findByRole("button", { name: /Steve/ });
