@@ -1,5 +1,4 @@
-// The language of the landing page. It has no switcher yet, so a parent gets the browser's language;
-// the one picked in the app comes first.
+// The language picked on either page takes precedence over the browser's languages.
 import { DEFAULT_LOCALE, LOCALES, savedLocale } from "../../core/shared/locale.ts";
 import type { Locale } from "../../core/shared/locale.ts";
 

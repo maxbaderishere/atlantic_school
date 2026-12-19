@@ -10,6 +10,7 @@ interface Titled {
 
 export interface LandingText {
   documentTitle: string;
+  description: string;
   signIn: string;
   menu: string;
   signUp: string;
@@ -46,6 +47,8 @@ export interface LandingText {
 export const LANDING_TEXT: Readonly<Record<Locale, LandingText>> = {
   ru: {
     documentTitle: "Atlantic School — программирование в Minecraft для детей",
+    description:
+      "Уроки программирования для детей 7–10 лет. Ребёнок собирает код из блоков в браузере и сразу видит результат в Minecraft.",
     signIn: "Войти",
     menu: "Меню",
     signUp: "Записаться на пробный урок",
@@ -109,6 +112,8 @@ export const LANDING_TEXT: Readonly<Record<Locale, LandingText>> = {
   },
   "pt-br": {
     documentTitle: "Atlantic School — programação no Minecraft para crianças",
+    description:
+      "Aulas de programação para crianças de 7 a 10 anos. A criança monta o código com blocos no navegador e vê o resultado na hora no Minecraft.",
     signIn: "Entrar",
     menu: "Menu",
     signUp: "Agendar aula experimental",

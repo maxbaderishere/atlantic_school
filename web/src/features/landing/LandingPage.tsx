@@ -20,6 +20,7 @@ import {
 import { useEffect, useState } from "react";
 import type { JSX, ReactNode } from "react";
 
+import { LocaleSwitcher } from "../../components/LocaleSwitcher.tsx";
 import { SchoolLogo } from "../../components/SchoolLogo.tsx";
 import type { Locale } from "../../core/shared/locale.ts";
 import { fillIn } from "../../core/shared/ui-text.ts";
@@ -63,6 +64,8 @@ export function LandingPage(): JSX.Element {
 
   useEffect(() => {
     document.title = text.documentTitle;
+    const description = document.querySelector<HTMLMetaElement>('meta[name="description"]');
+    if (description) description.content = text.description;
   }, [text]);
 
   return (
@@ -98,7 +101,8 @@ export function LandingPage(): JSX.Element {
 }
 
 function Header({ text }: { text: LandingText }): JSX.Element {
-  const compact = useMediaQuery("(max-width: 68rem)");
+  const compact = useMediaQuery("(max-width: 76rem)");
+  const phone = useMediaQuery("(max-width: 32rem)");
   const [expanded, setExpanded] = useState(false);
 
   function jump(id: string): void {
@@ -110,6 +114,7 @@ function Header({ text }: { text: LandingText }): JSX.Element {
 
   const menu = (
     <HStack as="nav" style={{ flexDirection: compact ? "column" : "row" }} gap={1}>
+      {phone && <LocaleSwitcher compact />}
       {Object.entries(text.nav).map(([id, label]) => (
         <Button key={id} variant="landingNav" label={label} onClick={() => jump(id)} />
       ))}
@@ -127,6 +132,7 @@ function Header({ text }: { text: LandingText }): JSX.Element {
         <SchoolLogo />
         {!compact && menu}
         <HStack gap={1} vAlign="center">
+          {!phone && <LocaleSwitcher compact />}
           <Button
             label={text.signIn}
             variant="landingLogin"

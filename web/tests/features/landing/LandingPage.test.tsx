@@ -49,7 +49,7 @@ describe("landing page", () => {
     expect(document.body.textContent).not.toMatch(/[а-яё]/i);
   });
 
-  it.fails("lets a parent switch to Portuguese and back in a Russian browser", async () => {
+  it("lets a parent switch to Portuguese and back in a Russian browser", async () => {
     const description = document.createElement("meta");
     description.name = "description";
     document.head.append(description);
