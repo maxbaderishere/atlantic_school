@@ -72,6 +72,8 @@ ApiErrorCode = Literal[
     "lesson_not_started",
     "lesson_not_conducted",
     "schedule_conflict",
+    "gallery_entry_not_found",
+    "gallery_entry_changed",
 ]
 """Codes of the API's own errors (``app/core/exceptions.py``)."""
 

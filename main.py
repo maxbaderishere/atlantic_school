@@ -25,6 +25,7 @@ from app.modules.execution.events import PlayerEvents
 from app.modules.execution.router import commands_router
 from app.modules.execution.services.player import PlayerService
 from app.modules.execution.services.world import WorldService
+from app.modules.gallery.router import gallery_router
 from app.modules.pages.router import frontend_router
 from app.modules.pages.web_router import web_router
 from app.modules.people.router import people_router
@@ -122,6 +123,7 @@ app.include_router(router=auth_router)
 app.include_router(router=commands_router)
 app.include_router(router=plot_router)
 app.include_router(router=projects_router)
+app.include_router(router=gallery_router)
 app.include_router(router=people_router)
 app.include_router(router=groups_router)
 app.include_router(router=lessons_router)

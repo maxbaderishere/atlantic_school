@@ -13,8 +13,6 @@ from tests.panel import School, school  # noqa: F401  (the fixture)
 PNG = b"\x89PNG\r\n\x1a\n" + b"picture" * 4
 JPEG = b"\xff\xd8\xff\xe0" + b"picture" * 4
 
-todo = pytest.mark.xfail(strict=True, reason="gallery: backend")
-
 
 def python_project(code: str = "print('castle')\n") -> dict[str, Any]:
     return {"format": "python", "version": 1, "files": {"main.py": code}}
@@ -85,7 +83,6 @@ async def cat(school: School) -> UserModel:  # noqa: F811
     return await school.person("cat")
 
 
-@todo
 async def test_a_sent_project_waits_for_the_check_and_nobody_else_sees_it(
     gallery: Gallery, bob: UserModel, cat: UserModel,
 ) -> None:
@@ -102,7 +99,6 @@ async def test_a_sent_project_waits_for_the_check_and_nobody_else_sees_it(
     assert (await gallery.get(bob, f"/{entry['id']}")).status_code == 200
 
 
-@todo
 async def test_an_approved_project_is_seen_by_everyone_with_its_code(
     gallery: Gallery, boss: UserModel, bob: UserModel, cat: UserModel,
 ) -> None:
@@ -116,7 +112,6 @@ async def test_an_approved_project_is_seen_by_everyone_with_its_code(
     assert opened["data"] == python_project()
 
 
-@todo
 async def test_the_gallery_shows_the_nick_and_never_the_real_name_or_login(
     gallery: Gallery, boss: UserModel, bob: UserModel, cat: UserModel,
 ) -> None:
@@ -129,7 +124,6 @@ async def test_the_gallery_shows_the_nick_and_never_the_real_name_or_login(
         assert "username" not in answer.text
 
 
-@todo
 async def test_the_admin_sees_the_queue_the_longest_waiting_first(
     gallery: Gallery, boss: UserModel, bob: UserModel, cat: UserModel,
 ) -> None:
@@ -142,7 +136,6 @@ async def test_the_admin_sees_the_queue_the_longest_waiting_first(
     assert (await gallery.get(boss, f"/{first['id']}")).json()["data"] == python_project()
 
 
-@todo
 async def test_a_rejected_project_stays_out_and_the_author_reads_why(
     gallery: Gallery, boss: UserModel, bob: UserModel, cat: UserModel,
 ) -> None:
@@ -159,7 +152,6 @@ async def test_a_rejected_project_stays_out_and_the_author_reads_why(
     assert len((await gallery.get(boss, "/moderation", status="rejected")).json()) == 1
 
 
-@todo
 async def test_an_approved_project_can_be_taken_down(
     gallery: Gallery, boss: UserModel, bob: UserModel, cat: UserModel,
 ) -> None:
@@ -171,7 +163,6 @@ async def test_an_approved_project_can_be_taken_down(
     assert (await gallery.get(cat, f"/{entry['id']}")).status_code == 404
 
 
-@todo
 async def test_later_changes_of_the_project_do_not_reach_the_gallery(
     gallery: Gallery, boss: UserModel, bob: UserModel, cat: UserModel,
 ) -> None:
@@ -184,7 +175,6 @@ async def test_later_changes_of_the_project_do_not_reach_the_gallery(
     assert (await gallery.get(cat, f"/{entry['id']}")).json()["data"] == python_project()
 
 
-@todo
 async def test_sending_again_replaces_the_entry_and_needs_a_new_check(
     gallery: Gallery, boss: UserModel, bob: UserModel, cat: UserModel,
 ) -> None:
@@ -201,7 +191,6 @@ async def test_sending_again_replaces_the_entry_and_needs_a_new_check(
     assert (await gallery.get(boss, f"/{entry['id']}")).json()["data"] == python_project("print('bigger')\n")
 
 
-@todo
 async def test_the_admin_cannot_approve_a_version_that_was_replaced_meanwhile(
     gallery: Gallery, boss: UserModel, bob: UserModel, cat: UserModel,
 ) -> None:
@@ -217,7 +206,6 @@ async def test_the_admin_cannot_approve_a_version_that_was_replaced_meanwhile(
     assert (await gallery.get(cat)).json() == []
 
 
-@todo
 @pytest.mark.parametrize(("photo", "kind"), [(PNG, "image/png"), (JPEG, "image/jpeg")], ids=["png", "jpeg"])
 async def test_the_photo_is_seen_once_the_project_is_approved(
     gallery: Gallery, boss: UserModel, bob: UserModel, cat: UserModel, photo: bytes, kind: str,
@@ -236,7 +224,6 @@ async def test_the_photo_is_seen_once_the_project_is_approved(
     assert answer.headers["x-content-type-options"] == "nosniff"
 
 
-@todo
 async def test_sending_again_keeps_the_photo_unless_it_is_replaced_or_removed(
     gallery: Gallery, bob: UserModel,
 ) -> None:
@@ -252,7 +239,6 @@ async def test_sending_again_keeps_the_photo_unless_it_is_replaced_or_removed(
     assert (await gallery.get(bob, photo)).status_code == 404
 
 
-@todo
 @pytest.mark.parametrize(
     "body",
     [
@@ -277,7 +263,6 @@ async def test_a_wrong_submission_is_refused(gallery: Gallery, bob: UserModel, b
     assert (await gallery.get(bob, "/mine")).json() == []
 
 
-@todo
 async def test_only_the_owner_sends_and_withdraws_a_project(
     gallery: Gallery, boss: UserModel, bob: UserModel, cat: UserModel,
 ) -> None:
@@ -296,7 +281,6 @@ async def test_only_the_owner_sends_and_withdraws_a_project(
     assert (await gallery.get(bob, "/mine")).json() == []
 
 
-@todo
 async def test_deleting_the_project_takes_it_out_of_the_gallery(
     gallery: Gallery, boss: UserModel, bob: UserModel, cat: UserModel,
 ) -> None:
@@ -312,7 +296,6 @@ async def test_deleting_the_project_takes_it_out_of_the_gallery(
     assert (await gallery.get(cat)).json() == []
 
 
-@todo
 async def test_the_gallery_comes_in_pages_the_newest_first(
     gallery: Gallery, boss: UserModel, bob: UserModel, cat: UserModel,
 ) -> None:
@@ -329,13 +312,11 @@ async def test_the_gallery_comes_in_pages_the_newest_first(
     assert [entry["id"] for entry in first + rest] == ids[::-1]
 
 
-@todo
 async def test_a_guest_sees_nothing(school: School) -> None:  # noqa: F811
     for url in ("/api/gallery", "/api/gallery/mine", "/api/gallery/1", "/api/gallery/1/photo"):
         assert (await school.client.get(url)).status_code == 401
 
 
-@todo
 async def test_a_teacher_does_not_moderate(gallery: Gallery, bob: UserModel) -> None:
     anna = await gallery.school.person("anna", "teacher")
     entry = await gallery.sent(bob, (await gallery.project(bob))["id"])

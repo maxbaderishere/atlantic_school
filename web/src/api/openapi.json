@@ -923,6 +923,8 @@
                   "lesson_not_started",
                   "lesson_not_conducted",
                   "schedule_conflict",
+                  "gallery_entry_not_found",
+                  "gallery_entry_changed",
                   "not_a_number",
                   "not_a_text",
                   "invalid_argument",
@@ -1167,6 +1169,154 @@
           "block"
         ],
         "title": "FillArgs",
+        "type": "object"
+      },
+      "GalleryCard": {
+        "description": "An entry in the list of the gallery.\n\nAttributes:\n    id: Entry id.\n    title: Title its author gave it.\n    description: About the project; may be empty.\n    language: ``python`` or ``mcconstructor``.\n    author_nick: Minecraft nick of the author: the only thing others learn about them.\n    has_photo: Whether ``/api/gallery/{id}/photo`` has a picture.\n    submitted_at: When it was sent.",
+        "properties": {
+          "author_nick": {
+            "title": "Author Nick",
+            "type": "string"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "has_photo": {
+            "title": "Has Photo",
+            "type": "boolean"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "language": {
+            "enum": [
+              "python",
+              "mcconstructor"
+            ],
+            "title": "Language",
+            "type": "string"
+          },
+          "submitted_at": {
+            "format": "date-time",
+            "title": "Submitted At",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "description",
+          "language",
+          "author_nick",
+          "has_photo",
+          "submitted_at"
+        ],
+        "title": "GalleryCard",
+        "type": "object"
+      },
+      "GalleryEntry": {
+        "description": "An entry with the program.\n\nAttributes:\n    data: The project's data as it was sent, in its envelope (``format``, ``version``).",
+        "properties": {
+          "author_nick": {
+            "title": "Author Nick",
+            "type": "string"
+          },
+          "data": {
+            "additionalProperties": true,
+            "title": "Data",
+            "type": "object"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "has_photo": {
+            "title": "Has Photo",
+            "type": "boolean"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "language": {
+            "enum": [
+              "python",
+              "mcconstructor"
+            ],
+            "title": "Language",
+            "type": "string"
+          },
+          "submitted_at": {
+            "format": "date-time",
+            "title": "Submitted At",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "description",
+          "language",
+          "author_nick",
+          "has_photo",
+          "submitted_at",
+          "data"
+        ],
+        "title": "GalleryEntry",
+        "type": "object"
+      },
+      "GallerySubmission": {
+        "additionalProperties": false,
+        "description": "What the author says about the project sent to the gallery.\n\nAttributes:\n    title: Title in the gallery, 1-64 printable characters, spaces around removed.\n    description: About the project, up to 1000 characters.\n    photo: A PNG, JPEG or WebP in base64, up to 1 MiB. Absent: the picture sent before stays;\n        null: no picture.",
+        "examples": [
+          {
+            "description": "Четыре башни и мост",
+            "title": "Мой замок"
+          }
+        ],
+        "properties": {
+          "description": {
+            "default": "",
+            "maxLength": 1000,
+            "pattern": "^[^\\x00-\\x08\\x0b\\x0c\\x0e-\\x1f\\x7f]*$",
+            "title": "Description",
+            "type": "string"
+          },
+          "photo": {
+            "anyOf": [
+              {
+                "contentMediaType": "application/octet-stream",
+                "format": "base64",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Photo"
+          },
+          "title": {
+            "maxLength": 64,
+            "minLength": 1,
+            "pattern": "^[^\\x00-\\x1f\\x7f]+$",
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title"
+        ],
+        "title": "GallerySubmission",
         "type": "object"
       },
       "GetBlock": {
@@ -2712,6 +2862,119 @@
         "title": "Repeat",
         "type": "object"
       },
+      "ReviewBody": {
+        "additionalProperties": false,
+        "description": "The admin's decision about an entry.\n\nAttributes:\n    status: ``approved`` puts it in the gallery, ``rejected`` keeps or takes it out.\n    revision: The ``revision`` the admin has seen; a version sent later is refused with 409.\n    note: What to tell the author; kept only with ``rejected``.",
+        "properties": {
+          "note": {
+            "default": "",
+            "maxLength": 500,
+            "pattern": "^[^\\x00-\\x08\\x0b\\x0c\\x0e-\\x1f\\x7f]*$",
+            "title": "Note",
+            "type": "string"
+          },
+          "revision": {
+            "exclusiveMinimum": 0.0,
+            "title": "Revision",
+            "type": "integer"
+          },
+          "status": {
+            "enum": [
+              "approved",
+              "rejected"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "revision"
+        ],
+        "title": "ReviewBody",
+        "type": "object"
+      },
+      "ReviewedEntry": {
+        "description": "An entry as its author and the admin see it, with the state of the check.\n\nAttributes:\n    project_id: The project it was made from.\n    status: ``pending``, ``approved`` or ``rejected``.\n    note: Why it was rejected, if the admin said so.\n    revision: Sent back with the admin's decision.",
+        "properties": {
+          "author_nick": {
+            "title": "Author Nick",
+            "type": "string"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "has_photo": {
+            "title": "Has Photo",
+            "type": "boolean"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "language": {
+            "enum": [
+              "python",
+              "mcconstructor"
+            ],
+            "title": "Language",
+            "type": "string"
+          },
+          "note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Note"
+          },
+          "project_id": {
+            "title": "Project Id",
+            "type": "integer"
+          },
+          "revision": {
+            "title": "Revision",
+            "type": "integer"
+          },
+          "status": {
+            "enum": [
+              "pending",
+              "approved",
+              "rejected"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "submitted_at": {
+            "format": "date-time",
+            "title": "Submitted At",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "description",
+          "language",
+          "author_nick",
+          "has_photo",
+          "submitted_at",
+          "project_id",
+          "status",
+          "note",
+          "revision"
+        ],
+        "title": "ReviewedEntry",
+        "type": "object"
+      },
       "ScheduleConflictItem": {
         "description": "One busy person and the time of the existing lesson that makes them busy.\n\nNever says whose lesson or which group it is.\n\nAttributes:\n    who: Whether the busy person is the lesson's teacher or one of its students.\n    person: The busy person.\n    starts_at: Start of the existing lesson.\n    ends_at: End of the existing lesson.",
         "properties": {
@@ -4202,6 +4465,557 @@
         "summary": "Execute",
         "tags": [
           "commands"
+        ]
+      }
+    },
+    "/api/gallery": {
+      "get": {
+        "description": "List the approved projects without their data, the latest approved first.",
+        "operationId": "list_gallery_api_gallery_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 24,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "maximum": 2147483647,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/GalleryCard"
+                  },
+                  "title": "Response List Gallery Api Gallery Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "The request cannot be carried out; `data.code` says why"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "The server or the Minecraft server failed"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "List Gallery",
+        "tags": [
+          "gallery"
+        ]
+      }
+    },
+    "/api/gallery/mine": {
+      "get": {
+        "description": "List what the user sent to the gallery, with the state of the check.",
+        "operationId": "list_my_entries_api_gallery_mine_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ReviewedEntry"
+                  },
+                  "title": "Response List My Entries Api Gallery Mine Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "The request cannot be carried out; `data.code` says why"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "The server or the Minecraft server failed"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "List My Entries",
+        "tags": [
+          "gallery"
+        ]
+      }
+    },
+    "/api/gallery/mine/{project_id}": {
+      "delete": {
+        "description": "Take the user's project out of the gallery; the project itself stays.",
+        "operationId": "withdraw_project_api_gallery_mine__project_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
+              "title": "Project Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "`data.code` = `gallery_entry_not_found`: no such entry, or the user may not see it"
+          },
+          "409": {
+            "description": "`data.code` = `gallery_entry_changed`: the entry was sent again or checked meanwhile"
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "The request cannot be carried out; `data.code` says why"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "The server or the Minecraft server failed"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Withdraw Project",
+        "tags": [
+          "gallery"
+        ]
+      },
+      "put": {
+        "description": "Send the user's project, as it is saved now, to the gallery; an admin checks it first.\n\nSending it again replaces what was sent before: it leaves the gallery until the new version\nis approved.",
+        "operationId": "submit_project_api_gallery_mine__project_id__put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "project_id",
+            "required": true,
+            "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
+              "title": "Project Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GallerySubmission"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewedEntry"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "`data.code` = `project_not_found`"
+          },
+          "409": {
+            "description": "`data.code` = `gallery_entry_changed`: the entry was sent again or checked meanwhile"
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "The request cannot be carried out; `data.code` says why"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "The server or the Minecraft server failed"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Submit Project",
+        "tags": [
+          "gallery"
+        ]
+      }
+    },
+    "/api/gallery/moderation": {
+      "get": {
+        "description": "List everyone's entries in one status (admin only).\n\nThe ones that wait come from the longest waiting, the decided ones from the latest decision.",
+        "operationId": "list_for_moderation_api_gallery_moderation_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "default": "pending",
+              "enum": [
+                "pending",
+                "approved",
+                "rejected"
+              ],
+              "title": "Status",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "maximum": 2147483647,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ReviewedEntry"
+                  },
+                  "title": "Response List For Moderation Api Gallery Moderation Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "The request cannot be carried out; `data.code` says why"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "The server or the Minecraft server failed"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "List For Moderation",
+        "tags": [
+          "gallery"
+        ]
+      }
+    },
+    "/api/gallery/moderation/{entry_id}": {
+      "post": {
+        "description": "Approve or reject an entry (admin only), also one that was decided before.",
+        "operationId": "review_entry_api_gallery_moderation__entry_id__post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "entry_id",
+            "required": true,
+            "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
+              "title": "Entry Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReviewBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReviewedEntry"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "`data.code` = `gallery_entry_not_found`: no such entry, or the user may not see it"
+          },
+          "409": {
+            "description": "`data.code` = `gallery_entry_changed`: the entry was sent again or checked meanwhile"
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "The request cannot be carried out; `data.code` says why"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "The server or the Minecraft server failed"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Review Entry",
+        "tags": [
+          "gallery"
+        ]
+      }
+    },
+    "/api/gallery/{entry_id}": {
+      "get": {
+        "description": "Return an entry with its program: an approved one, the user's own, or any for an admin.",
+        "operationId": "open_entry_api_gallery__entry_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "entry_id",
+            "required": true,
+            "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
+              "title": "Entry Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GalleryEntry"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "`data.code` = `gallery_entry_not_found`: no such entry, or the user may not see it"
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "The request cannot be carried out; `data.code` says why"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "The server or the Minecraft server failed"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Open Entry",
+        "tags": [
+          "gallery"
+        ]
+      }
+    },
+    "/api/gallery/{entry_id}/photo": {
+      "get": {
+        "description": "Return the picture of an entry; who may see the entry may see its picture.",
+        "operationId": "entry_photo_api_gallery__entry_id__photo_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "entry_id",
+            "required": true,
+            "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
+              "title": "Entry Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "image/*": {}
+            },
+            "description": "The picture"
+          },
+          "404": {
+            "description": "`data.code` = `gallery_entry_not_found`: no such entry, or the user may not see it"
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "The request cannot be carried out; `data.code` says why"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "The server or the Minecraft server failed"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Entry Photo",
+        "tags": [
+          "gallery"
         ]
       }
     },

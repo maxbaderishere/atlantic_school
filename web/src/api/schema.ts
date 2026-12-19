@@ -216,6 +216,155 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/gallery": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Gallery
+         * @description List the approved projects without their data, the latest approved first.
+         */
+        get: operations["list_gallery_api_gallery_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/gallery/mine": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List My Entries
+         * @description List what the user sent to the gallery, with the state of the check.
+         */
+        get: operations["list_my_entries_api_gallery_mine_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/gallery/mine/{project_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Submit Project
+         * @description Send the user's project, as it is saved now, to the gallery; an admin checks it first.
+         *
+         *     Sending it again replaces what was sent before: it leaves the gallery until the new version
+         *     is approved.
+         */
+        put: operations["submit_project_api_gallery_mine__project_id__put"];
+        post?: never;
+        /**
+         * Withdraw Project
+         * @description Take the user's project out of the gallery; the project itself stays.
+         */
+        delete: operations["withdraw_project_api_gallery_mine__project_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/gallery/moderation": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List For Moderation
+         * @description List everyone's entries in one status (admin only).
+         *
+         *     The ones that wait come from the longest waiting, the decided ones from the latest decision.
+         */
+        get: operations["list_for_moderation_api_gallery_moderation_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/gallery/moderation/{entry_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Review Entry
+         * @description Approve or reject an entry (admin only), also one that was decided before.
+         */
+        post: operations["review_entry_api_gallery_moderation__entry_id__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/gallery/{entry_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Open Entry
+         * @description Return an entry with its program: an approved one, the user's own, or any for an admin.
+         */
+        get: operations["open_entry_api_gallery__entry_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/gallery/{entry_id}/photo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Entry Photo
+         * @description Return the picture of an entry; who may see the entry may see its picture.
+         */
+        get: operations["entry_photo_api_gallery__entry_id__photo_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/groups": {
         parameters: {
             query?: never;
@@ -1110,7 +1259,7 @@ export interface components {
          */
         ErrorData: {
             /** Code */
-            code?: ("bad_request" | "unauthorized" | "unknown_action" | "unknown_block" | "unknown_entity" | "unknown_item" | "forbidden_item" | "unknown_particle" | "unknown_sound" | "unknown_effect" | "forbidden_effect" | "world_not_found" | "out_of_world" | "player_not_found" | "too_many_blocks" | "out_of_workspace" | "not_your_entity" | "entity_gone" | "no_path" | "cannot_walk" | "entity_frozen" | "too_far" | "target_blocked" | "target_in_air" | "plot_reset" | "queue_full" | "internal_error" | "username_taken" | "nick_taken" | "taken" | "too_many_requests" | "too_many_attempts" | "project_error" | "project_not_found" | "name_taken" | "too_many_projects" | "project_changed" | "wrong_format" | "no_plot" | "invalid_invite" | "wrong_password" | "forbidden" | "person_not_found" | "admin_role" | "role_in_use" | "wrong_role" | "group_not_found" | "group_name_taken" | "group_has_lessons" | "lesson_not_found" | "lesson_closed" | "lesson_not_started" | "lesson_not_conducted" | "schedule_conflict" | "not_a_number" | "not_a_text" | "invalid_argument" | "signed_out" | "unavailable" | "entity_stuck") | null;
+            code?: ("bad_request" | "unauthorized" | "unknown_action" | "unknown_block" | "unknown_entity" | "unknown_item" | "forbidden_item" | "unknown_particle" | "unknown_sound" | "unknown_effect" | "forbidden_effect" | "world_not_found" | "out_of_world" | "player_not_found" | "too_many_blocks" | "out_of_workspace" | "not_your_entity" | "entity_gone" | "no_path" | "cannot_walk" | "entity_frozen" | "too_far" | "target_blocked" | "target_in_air" | "plot_reset" | "queue_full" | "internal_error" | "username_taken" | "nick_taken" | "taken" | "too_many_requests" | "too_many_attempts" | "project_error" | "project_not_found" | "name_taken" | "too_many_projects" | "project_changed" | "wrong_format" | "no_plot" | "invalid_invite" | "wrong_password" | "forbidden" | "person_not_found" | "admin_role" | "role_in_use" | "wrong_role" | "group_not_found" | "group_name_taken" | "group_has_lessons" | "lesson_not_found" | "lesson_closed" | "lesson_not_started" | "lesson_not_conducted" | "schedule_conflict" | "gallery_entry_not_found" | "gallery_entry_changed" | "not_a_number" | "not_a_text" | "invalid_argument" | "signed_out" | "unavailable" | "entity_stuck") | null;
             /** Conflicts */
             conflicts?: components["schemas"]["ScheduleConflictItem"][] | null;
             /** Errors */
@@ -1211,6 +1360,99 @@ export interface components {
             z1: number;
             /** Z2 */
             z2: number;
+        };
+        /**
+         * GalleryCard
+         * @description An entry in the list of the gallery.
+         *
+         *     Attributes:
+         *         id: Entry id.
+         *         title: Title its author gave it.
+         *         description: About the project; may be empty.
+         *         language: ``python`` or ``mcconstructor``.
+         *         author_nick: Minecraft nick of the author: the only thing others learn about them.
+         *         has_photo: Whether ``/api/gallery/{id}/photo`` has a picture.
+         *         submitted_at: When it was sent.
+         */
+        GalleryCard: {
+            /** Author Nick */
+            author_nick: string;
+            /** Description */
+            description: string;
+            /** Has Photo */
+            has_photo: boolean;
+            /** Id */
+            id: number;
+            /**
+             * Language
+             * @enum {string}
+             */
+            language: "python" | "mcconstructor";
+            /**
+             * Submitted At
+             * Format: date-time
+             */
+            submitted_at: string;
+            /** Title */
+            title: string;
+        };
+        /**
+         * GalleryEntry
+         * @description An entry with the program.
+         *
+         *     Attributes:
+         *         data: The project's data as it was sent, in its envelope (``format``, ``version``).
+         */
+        GalleryEntry: {
+            /** Author Nick */
+            author_nick: string;
+            /** Data */
+            data: {
+                [key: string]: unknown;
+            };
+            /** Description */
+            description: string;
+            /** Has Photo */
+            has_photo: boolean;
+            /** Id */
+            id: number;
+            /**
+             * Language
+             * @enum {string}
+             */
+            language: "python" | "mcconstructor";
+            /**
+             * Submitted At
+             * Format: date-time
+             */
+            submitted_at: string;
+            /** Title */
+            title: string;
+        };
+        /**
+         * GallerySubmission
+         * @description What the author says about the project sent to the gallery.
+         *
+         *     Attributes:
+         *         title: Title in the gallery, 1-64 printable characters, spaces around removed.
+         *         description: About the project, up to 1000 characters.
+         *         photo: A PNG, JPEG or WebP in base64, up to 1 MiB. Absent: the picture sent before stays;
+         *             null: no picture.
+         * @example {
+         *       "description": "Четыре башни и мост",
+         *       "title": "Мой замок"
+         *     }
+         */
+        GallerySubmission: {
+            /**
+             * Description
+             * @default
+             */
+            description: string;
+            /** Photo */
+            photo?: string | null;
+            /** Title */
+            title: string;
         };
         /**
          * GetBlock
@@ -2122,6 +2364,72 @@ export interface components {
             weekdays: number[];
         };
         /**
+         * ReviewBody
+         * @description The admin's decision about an entry.
+         *
+         *     Attributes:
+         *         status: ``approved`` puts it in the gallery, ``rejected`` keeps or takes it out.
+         *         revision: The ``revision`` the admin has seen; a version sent later is refused with 409.
+         *         note: What to tell the author; kept only with ``rejected``.
+         */
+        ReviewBody: {
+            /**
+             * Note
+             * @default
+             */
+            note: string;
+            /** Revision */
+            revision: number;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "approved" | "rejected";
+        };
+        /**
+         * ReviewedEntry
+         * @description An entry as its author and the admin see it, with the state of the check.
+         *
+         *     Attributes:
+         *         project_id: The project it was made from.
+         *         status: ``pending``, ``approved`` or ``rejected``.
+         *         note: Why it was rejected, if the admin said so.
+         *         revision: Sent back with the admin's decision.
+         */
+        ReviewedEntry: {
+            /** Author Nick */
+            author_nick: string;
+            /** Description */
+            description: string;
+            /** Has Photo */
+            has_photo: boolean;
+            /** Id */
+            id: number;
+            /**
+             * Language
+             * @enum {string}
+             */
+            language: "python" | "mcconstructor";
+            /** Note */
+            note: string | null;
+            /** Project Id */
+            project_id: number;
+            /** Revision */
+            revision: number;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pending" | "approved" | "rejected";
+            /**
+             * Submitted At
+             * Format: date-time
+             */
+            submitted_at: string;
+            /** Title */
+            title: string;
+        };
+        /**
          * ScheduleConflictItem
          * @description One busy person and the time of the existing lesson that makes them busy.
          *
@@ -2785,6 +3093,389 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["CommandResult"];
                 };
+            };
+            /** @description The request cannot be carried out; `data.code` says why */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResult"];
+                };
+            };
+            /** @description The server or the Minecraft server failed */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResult"];
+                };
+            };
+        };
+    };
+    list_gallery_api_gallery_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GalleryCard"][];
+                };
+            };
+            /** @description The request cannot be carried out; `data.code` says why */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResult"];
+                };
+            };
+            /** @description The server or the Minecraft server failed */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResult"];
+                };
+            };
+        };
+    };
+    list_my_entries_api_gallery_mine_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewedEntry"][];
+                };
+            };
+            /** @description The request cannot be carried out; `data.code` says why */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResult"];
+                };
+            };
+            /** @description The server or the Minecraft server failed */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResult"];
+                };
+            };
+        };
+    };
+    submit_project_api_gallery_mine__project_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GallerySubmission"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewedEntry"];
+                };
+            };
+            /** @description `data.code` = `project_not_found` */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `data.code` = `gallery_entry_changed`: the entry was sent again or checked meanwhile */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The request cannot be carried out; `data.code` says why */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResult"];
+                };
+            };
+            /** @description The server or the Minecraft server failed */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResult"];
+                };
+            };
+        };
+    };
+    withdraw_project_api_gallery_mine__project_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                project_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `data.code` = `gallery_entry_not_found`: no such entry, or the user may not see it */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `data.code` = `gallery_entry_changed`: the entry was sent again or checked meanwhile */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The request cannot be carried out; `data.code` says why */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResult"];
+                };
+            };
+            /** @description The server or the Minecraft server failed */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResult"];
+                };
+            };
+        };
+    };
+    list_for_moderation_api_gallery_moderation_get: {
+        parameters: {
+            query?: {
+                status?: "pending" | "approved" | "rejected";
+                limit?: number;
+                offset?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewedEntry"][];
+                };
+            };
+            /** @description The request cannot be carried out; `data.code` says why */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResult"];
+                };
+            };
+            /** @description The server or the Minecraft server failed */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResult"];
+                };
+            };
+        };
+    };
+    review_entry_api_gallery_moderation__entry_id__post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                entry_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReviewBody"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ReviewedEntry"];
+                };
+            };
+            /** @description `data.code` = `gallery_entry_not_found`: no such entry, or the user may not see it */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `data.code` = `gallery_entry_changed`: the entry was sent again or checked meanwhile */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The request cannot be carried out; `data.code` says why */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResult"];
+                };
+            };
+            /** @description The server or the Minecraft server failed */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResult"];
+                };
+            };
+        };
+    };
+    open_entry_api_gallery__entry_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                entry_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GalleryEntry"];
+                };
+            };
+            /** @description `data.code` = `gallery_entry_not_found`: no such entry, or the user may not see it */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The request cannot be carried out; `data.code` says why */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResult"];
+                };
+            };
+            /** @description The server or the Minecraft server failed */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResult"];
+                };
+            };
+        };
+    };
+    entry_photo_api_gallery__entry_id__photo_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                entry_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The picture */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "image/*": unknown;
+                };
+            };
+            /** @description `data.code` = `gallery_entry_not_found`: no such entry, or the user may not see it */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description The request cannot be carried out; `data.code` says why */
             "4XX": {

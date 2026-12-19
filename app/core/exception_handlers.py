@@ -11,6 +11,9 @@ from app.core.exceptions import (
     AppError,
     AuthenticationError,
     ForbiddenError,
+    GalleryEntryChangedError,
+    GalleryEntryNotFoundError,
+    GalleryError,
     GroupHasLessonsError,
     GroupNameTakenError,
     GroupNotFoundError,
@@ -190,6 +193,19 @@ async def _project(_: Request, exc: Exception) -> JSONResponse:
     return _error(status_code, exc.detail, {"code": exc.code})
 
 
+_GALLERY_ERROR_STATUS: dict[type[GalleryError], int] = {
+    GalleryEntryNotFoundError: status.HTTP_404_NOT_FOUND,
+    GalleryEntryChangedError: status.HTTP_409_CONFLICT,
+}
+
+
+async def _gallery(_: Request, exc: Exception) -> JSONResponse:
+    """Answer 404/409 with ``data.code`` when a gallery request cannot be carried out."""
+    assert isinstance(exc, GalleryError)
+    status_code = _GALLERY_ERROR_STATUS.get(type(exc), status.HTTP_400_BAD_REQUEST)
+    return _error(status_code, exc.detail, {"code": exc.code})
+
+
 _PANEL_ERROR_STATUS: dict[type[PanelError], int] = {
     PersonNotFoundError: status.HTTP_404_NOT_FOUND,
     GroupNotFoundError: status.HTTP_404_NOT_FOUND,
@@ -260,6 +276,7 @@ def register_exception_handlers(app: FastAPI) -> None:
     app.add_exception_handler(UserExistsError, _user_exists)
     app.add_exception_handler(TooManyRequestsError, _too_many_requests)
     app.add_exception_handler(ProjectError, _project)
+    app.add_exception_handler(GalleryError, _gallery)
     app.add_exception_handler(PanelError, _panel)
     app.add_exception_handler(AppError, _app_error)
     app.add_exception_handler(RequestValidationError, _validation)

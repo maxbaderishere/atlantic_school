@@ -184,6 +184,31 @@ class ProjectFormatError(ProjectError):
     code = "wrong_format"
 
 
+class GalleryError(AppError):
+    """A request about the gallery cannot be carried out.
+
+    Attributes:
+        code: Machine-readable reason, sent in ``data.code``.
+    """
+
+    code: str
+
+
+class GalleryEntryNotFoundError(GalleryError):
+    """No such entry in the gallery, or the user may not see it; answered with 404.
+
+    The same answer for an entry that does not exist and one that is not approved.
+    """
+
+    code = "gallery_entry_not_found"
+
+
+class GalleryEntryChangedError(GalleryError):
+    """The entry was sent again or checked since the caller has seen it; answered with 409."""
+
+    code = "gallery_entry_changed"
+
+
 class PanelError(AppError):
     """A request of the teacher's panel cannot be carried out.
 

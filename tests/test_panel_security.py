@@ -1,4 +1,4 @@
-"""Who may call the panel's endpoints: every route of /api/people, /api/groups and /api/lessons, taken from the app."""
+"""Who may call the panel's endpoints: the routes of the panel and of the gallery's check, taken from the app."""
 
 import re
 from collections.abc import Iterable, Iterator
@@ -10,7 +10,7 @@ from app.modules.auth.dependencies import get_admin, get_staff
 from main import app
 from tests.panel import School, school  # noqa: F401  (the fixture)
 
-PREFIXES = ("/api/people", "/api/groups", "/api/lessons")
+PREFIXES = ("/api/people", "/api/groups", "/api/lessons", "/api/gallery/moderation")
 EXPECTED_ROLES = {
     ("GET", "/api/people"): "admin",
     ("PATCH", "/api/people/{person_id}"): "admin",
@@ -25,6 +25,8 @@ EXPECTED_ROLES = {
     ("POST", "/api/lessons/{lesson_id}/conduct"): "staff",
     ("PUT", "/api/lessons/{lesson_id}/feedback"): "staff",
     ("DELETE", "/api/lessons/{lesson_id}"): "admin",
+    ("GET", "/api/gallery/moderation"): "admin",
+    ("POST", "/api/gallery/moderation/{entry_id}"): "admin",
 }
 
 
