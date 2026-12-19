@@ -6,7 +6,7 @@ import { HomePage } from "../../../src/features/home/HomePage.tsx";
 import { renderRoutes, testSession } from "../../render.tsx";
 
 describe("HomePage", () => {
-  it.fails("switches the Minecraft sky to night and back with the theme button", async () => {
+  it("switches the Minecraft sky to night and back with the theme button", async () => {
     renderRoutes([{ path: "/", element: <HomePage /> }]);
     const sky = () => screen.getByRole("main").firstElementChild?.getAttribute("style");
     expect(sky()).toContain("sky.webp");

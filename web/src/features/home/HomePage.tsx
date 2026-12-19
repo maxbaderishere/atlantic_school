@@ -13,6 +13,7 @@ import { useThemeMode } from "../../shared/theme-mode.tsx";
 import { CodeBackdrop } from "./CodeBackdrop.tsx";
 import blocks from "./blocks.webp";
 import python from "./python.webp";
+import nightSky from "./sky-night.webp";
 import sky from "./sky.webp";
 
 export function HomePage(): JSX.Element {
@@ -31,10 +32,7 @@ export function HomePage(): JSX.Element {
         gap={8}
         align="center"
         style={{
-          backgroundImage:
-            resolvedMode === "light"
-              ? `url(${sky})`
-              : `linear-gradient(color-mix(in srgb, var(--color-background-body) 90%, transparent),var(--color-background-body)),url(${sky})`,
+          backgroundImage: `url(${resolvedMode === "dark" ? nightSky : sky})`,
           backgroundSize: "100% 100%",
           backgroundColor: "var(--color-background-body)",
         }}
