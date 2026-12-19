@@ -58,7 +58,7 @@ function submitPassword(): void {
 afterEach(() => vi.unstubAllGlobals());
 
 describe("personal account", () => {
-  it.fails("previews an avatar, cancels or saves it for the account and header", async () => {
+  it("previews an avatar, cancels or saves it for the account and header", async () => {
     const { avatar, fetch, session } = mockAccount();
     renderRoutes(accountRoutes, { path: "/account", session });
     const edit = await screen.findByRole("button", { name: "Сменить аватарку" });
@@ -88,7 +88,7 @@ describe("personal account", () => {
     );
   });
 
-  it.fails("a failed avatar save keeps the old picture and lets the student retry", async () => {
+  it("a failed avatar save keeps the old picture and lets the student retry", async () => {
     const { avatar, session } = mockAccount();
     avatar.mockImplementationOnce(() => Response.json({}, { status: 503 }));
     renderRoutes(accountRoutes, { path: "/account", session });

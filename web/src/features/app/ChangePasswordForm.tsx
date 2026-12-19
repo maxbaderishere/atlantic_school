@@ -1,4 +1,4 @@
-import { Banner } from "@astryxdesign/core/Banner";
+﻿import { Banner } from "@astryxdesign/core/Banner";
 import { Button } from "@astryxdesign/core/Button";
 import { HStack, VStack } from "@astryxdesign/core/Layout";
 import { TextInput } from "@astryxdesign/core/TextInput";
@@ -72,6 +72,7 @@ export function ChangePasswordForm({ changePassword }: Props): JSX.Element {
         <TextInput
           htmlName="current_password"
           type="password"
+          size="lg"
           autoComplete="current-password"
           label={text.accountCurrentPassword}
           value={current}
@@ -81,6 +82,7 @@ export function ChangePasswordForm({ changePassword }: Props): JSX.Element {
         <TextInput
           htmlName="new_password"
           type="password"
+          size="lg"
           autoComplete="new-password"
           label={text.accountNewPassword}
           description={text.passwordHint}
@@ -91,6 +93,7 @@ export function ChangePasswordForm({ changePassword }: Props): JSX.Element {
         <TextInput
           htmlName="confirm_password"
           type="password"
+          size="lg"
           autoComplete="new-password"
           label={text.accountConfirmPassword}
           value={confirmation}
@@ -100,7 +103,14 @@ export function ChangePasswordForm({ changePassword }: Props): JSX.Element {
         {error ? <Banner role="alert" status="error" title={error} /> : null}
         {saved ? <Banner role="status" status="success" title={text.accountPasswordSaved} /> : null}
         <HStack>
-          <Button type="submit" variant="primary" label={text.accountSavePassword} isLoading={sending} />
+          <Button
+            type="submit"
+            variant="run"
+            size="lg"
+            width="100%"
+            label={text.accountSavePassword}
+            isLoading={sending}
+          />
         </HStack>
       </VStack>
     </form>

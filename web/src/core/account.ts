@@ -6,6 +6,7 @@ import { rangeQuery } from "./shared/schedule-dates.ts";
 import { fillIn } from "./shared/ui-text.ts";
 import type { UiText } from "./shared/ui-text.ts";
 
+export type AvatarId = components["schemas"]["AvatarChoice"]["avatar"];
 export type MyLesson = components["schemas"]["MyLesson"];
 
 function read<T>({ data, response }: { data?: T; response: Response }): T {
@@ -19,6 +20,8 @@ export function createAccountApi(session: Session) {
   const client = createApiClient(authorizedFetch(session));
   return {
     profile: async () => read(await client.GET("/api/auth/me")),
+    saveAvatar: async (avatar: AvatarId) =>
+      read(await client.PUT("/api/auth/avatar", { body: { avatar } })).avatar,
     lessons: async (from: Date, to: Date) =>
       read(await client.GET("/api/my/lessons", { params: { query: rangeQuery(from, to) } })),
     changePassword: async (current: string, password: string, text: UiText): Promise<string | null> => {

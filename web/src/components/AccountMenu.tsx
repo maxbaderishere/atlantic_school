@@ -6,7 +6,6 @@ import {
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
 } from "@astryxdesign/core/DropdownMenu";
-import { Avatar } from "@astryxdesign/core/Avatar";
 import { HStack, VStack } from "@astryxdesign/core/Layout";
 import { Text } from "@astryxdesign/core/Text";
 import { Token } from "@astryxdesign/core/Token";
@@ -18,7 +17,7 @@ import type { components } from "../api/schema.ts";
 import { LOCALE_NAMES, LOCALES } from "../core/shared/locale.ts";
 import type { Locale } from "../core/shared/locale.ts";
 import { useLocale } from "../shared/i18n.tsx";
-import student from "./student.webp";
+import { avatars } from "./avatars.ts";
 
 type UserInfo = components["schemas"]["UserInfo"];
 
@@ -26,6 +25,7 @@ type UserInfo = components["schemas"]["UserInfo"];
 const MENU_MAX_HEIGHT = 480;
 
 export function AccountMenu({ user, onSignOut }: { user: UserInfo; onSignOut: () => void }): JSX.Element {
+  const avatar = avatars[user.avatar ?? "student"] ?? avatars.student;
   const context = useLocale();
   const { locale, text } = context;
 
@@ -37,7 +37,7 @@ export function AccountMenu({ user, onSignOut }: { user: UserInfo; onSignOut: ()
         size: "lg",
         icon: (
           <img
-            src={student}
+            src={avatar.src}
             width={36}
             height={36}
             style={{ transform: "scale(1.8)", marginInlineEnd: "var(--spacing-2)" }}
@@ -50,7 +50,7 @@ export function AccountMenu({ user, onSignOut }: { user: UserInfo; onSignOut: ()
       menuMaxHeight={MENU_MAX_HEIGHT}
       header={
         <HStack gap={3} align="center" padding={2}>
-          <Avatar name={user.mc_nick} size="md" shape="rounded" tooltip={false} />
+          <img src={avatar.src} width={44} height={44} alt={user.mc_nick} />
           <VStack gap={1}>
             <Text weight="semibold" maxLines={1}>
               {user.username}
