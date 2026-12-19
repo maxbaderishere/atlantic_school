@@ -48,6 +48,7 @@ app/
     schedule/           /api/groups, /api/lessons: группы, уроки, участники и отзывы; overlap.py — пересечения, series.py — серии,
                         lock.py — общая блокировка записи (только Postgres)
     projects/           /api/projects: таблица, сервис, schemas.py (конверт данных)
+    gallery/            /api/gallery: отправка проекта (копия данных, фото), проверка админом, опубликованные проекты
     plots/              /api/plot: таблица, PlotService (клетка по спирали, PlotLookup), assignment (player.join → плот →
                         plot.assign), reset (сброс плота)
     execution/          POST /api/execute: schemas/args|commands (дискриминаторы type → name, extra="forbid"),
@@ -62,15 +63,15 @@ tests/                  pytest: ручка, токены, лимитер, McClie
 web/                    React-фронт: src/api (openapi.json, schema.ts — генерируются, types.ts, client.ts),
                         src/core — ядро без React (протокол, воркеры, runner, auth, shared, ide, constructor);
                         src/shared — i18n.tsx (LocaleProvider, useText: язык без перезагрузки), app-link.tsx (ссылки Astryx через роутер), theme-mode.tsx (светлая, тёмная или системная тема, хранится в localStorage);
-                        src/components — RunButtons (зелёный Старт, красный Стоп: варианты run и stop темы school), Console, ProjectPanel, ProjectsDialog, AccountMenu, LocaleSwitcher, ResetPlotButton;
+                        src/components — RunButtons (зелёный Старт, красный Стоп: варианты run и stop темы school), Console, ProjectPanel, ProjectsDialog, SendToGalleryDialog (проект → галерея), AccountMenu, LocaleSwitcher, ResetPlotButton;
                         src/features — app (AppLayout: главная шапка AppHeader над каждой страницей — школа и личный кабинет),
-                        auth (SessionProvider, RequireSession, LoginPage), home (CodeBackdrop — фон из строк кода), landing (лендинг для родителей по `/`: своя точка входа landing.html + src/landing.tsx, без роутера и сессии; тексты — landing-text.ts, язык — из браузера, кнопки пока заглушки `signUp` и `signIn` в LandingPage.tsx; дом на картинке строит программа house-program.ts), teacher (панель учителя /teacher: вкладки «Расписание» — schedule/, «Группы», «Люди»; FullCalendar — только в schedule/ScheduleCalendar.tsx, свой чанк), ide (Ide: состояние — хук useIdeSession;
+                        auth (SessionProvider, RequireSession, LoginPage), home (CodeBackdrop — фон из строк кода), landing (лендинг для родителей по `/`: своя точка входа landing.html + src/landing.tsx, без роутера и сессии; тексты — landing-text.ts, язык — из браузера, кнопки пока заглушки `signUp` и `signIn` в LandingPage.tsx; дом на картинке строит программа house-program.ts), teacher (панель учителя /teacher: вкладки «Расписание» — schedule/, «Группы», «Люди» и «Галерея» (проверка проектов) — для админа; FullCalendar — только в schedule/ScheduleCalendar.tsx, свой чанк), ide (Ide: состояние — хук useIdeSession;
                         IdeHeader светлее главной — слева Старт, Стоп, «Очистить плот» и статус сохранения, справа урок и проект; канвас — children; карточка задания
                         урока справа — aside; пока Python и редактор не готовы, IDE inert под IdeLoading — тёмная полупрозрачная
                         карточка (вариант loading темы school) со спиннером, а при ошибке — «Перезагрузить»; run-session.ts — запуск без React),
                         python (/ide: PythonPage; python-editor.ts — редактор без React: модель на файл, подсказки, подчёркивания,
                         объяснение ошибки и переход к строке запущенного файла; monaco-kit.ts — единственный импорт Monaco и шрифта;
-                        FileTabs — вкладки и файлы, DocsPanel — «Документация» из core/ide/reference.ts, python-errors.ts — тексты ошибок для Python), status; src/themes/school — тема Astryx (schoolTheme.ts, остальное генерирует CLI);
+                        FileTabs — вкладки и файлы, DocsPanel — «Документация» из core/ide/reference.ts, python-errors.ts — тексты ошибок для Python), gallery (/gallery: проекты учеников; ProjectView — файлы Python или блоки только для чтения), status; src/themes/school — тема Astryx (schoolTheme.ts, остальное генерирует CLI);
                         tests (Vitest), tests/core — тесты ядра, генераторов и выполнения Python;
                         scripts/vitest.mjs — запуск vitest (Windows: регистр буквы диска)
 plugin/                 Gradle multi-project, jar-ы в plugin/build/libs; тесты каждой части в <часть>/src/test:
@@ -145,6 +146,8 @@ cd web && npm run gen                       # после правки API: opena
 - **Проекты.** `projects.data` — конверт `{format, version, ...}`, `format` = язык проекта. `PATCH` с новыми `data` требует `revision` (409 `project_changed`, если проект изменили). Имена файлов Python: идентификатор + `.py`, не модуль stdlib/`mc` (`RESERVED_MODULES`), правила для IDE — `GET /api/projects/python-rules`. Блоки хранятся как
   `Blockly.serialization.workspaces.save()`, Python из них не хранится. Бэкенд проверяет только конверт и размер;
   меняешь формат — подними `version` и научи `readProject()` / `readPythonProject()` читать старый.
+  **Галерея** показывает копию проекта, снятую при отправке: новая версия снова идёт на проверку. Решение админа несёт `revision`
+  (409 `gallery_entry_changed`, если ученик прислал новую версию). Другим виден только ник, не имя и не логин.
   Страница даёт `ProjectAdapter` (`save`, `open`, `reset`, `onChange`) в `startPage({ project })`.
 - Тесты API подменяют зависимости через `app.dependency_overrides` (`tests/conftest.py`). Lifespan в тестах не запускается, Redis подменяет `fakeredis`, БД — SQLite в памяти (`aiosqlite`). Миграции проверяет `tests/test_migrations.py`.
 
