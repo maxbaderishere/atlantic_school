@@ -101,10 +101,6 @@ export interface PythonEditor extends EditorPage {
 type MonacoModel = ReturnType<Monaco["editor"]["createModel"]>;
 type MonacoEditor = ReturnType<Monaco["editor"]["create"]>;
 
-const STARTER_CODE = `# Напиши программу и нажми «Старт» (Ctrl+Enter)
-mc.player.message("Hello, world!")
-`;
-
 type MonacoTheme = Parameters<Monaco["editor"]["defineTheme"]>[1];
 
 /** The editor's themes: the surfaces and syntax colours of themes/school/schoolTheme.ts. */
@@ -304,7 +300,7 @@ export function createPythonEditor(options: PythonEditorOptions): PythonEditor {
       openFiles(readPythonProject(data));
     },
     reset() {
-      openFiles({ [ENTRY_FILE]: STARTER_CODE });
+      openFiles({ [ENTRY_FILE]: "" });
     },
     onChange(listener) {
       changeListeners.add(listener);
@@ -395,7 +391,7 @@ export function createPythonEditor(options: PythonEditorOptions): PythonEditor {
       loaded.rules = rules;
       // Jedi loads in its own worker in the background; until then the hints are the static ones
       jedi = startLangClient();
-      addModel(ENTRY_FILE, STARTER_CODE);
+      addModel(ENTRY_FILE, "");
       for (const { name, data } of Object.values(THEMES)) {
         monaco.editor.defineTheme(name, data);
       }

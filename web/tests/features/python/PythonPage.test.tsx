@@ -128,7 +128,7 @@ describe("PythonPage", { timeout: 20_000 }, () => {
     expect(await screen.findByText("Пока нет сохранённых проектов.")).toBeVisible();
   });
 
-  it.fails("the page opens an empty main.py", async () => {
+  it("the page opens an empty main.py", async () => {
     const { monaco } = setup();
     await pageLoaded();
     expect(openTab()).toBe("main.py");
