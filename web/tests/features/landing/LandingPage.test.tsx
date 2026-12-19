@@ -49,6 +49,28 @@ describe("landing page", () => {
     expect(document.body.textContent).not.toMatch(/[а-яё]/i);
   });
 
+  it.fails("lets a parent switch to Portuguese and back in a Russian browser", async () => {
+    const description = document.createElement("meta");
+    description.name = "description";
+    document.head.append(description);
+    try {
+      await open();
+      fireEvent.click(screen.getByRole("combobox", { name: /Язык/ }));
+      fireEvent.click(screen.getByRole("option", { name: "Português" }));
+      expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent(/Programação/);
+      expect(document.documentElement.lang).toBe("pt-br");
+      expect(document.title).toContain("programação");
+      expect(description.content).toContain("crianças");
+      expect(localStorage.getItem("mcide:locale")).toBe("pt-br");
+      fireEvent.click(screen.getByRole("combobox", { name: /Idioma/ }));
+      fireEvent.click(screen.getByRole("option", { name: "Русский" }));
+      expect(description.content).toContain("для детей");
+      expect(document.documentElement.lang).toBe("ru");
+    } finally {
+      description.remove();
+    }
+  });
+
   it("summarizes the course before the detailed lesson plan", async () => {
     await open();
     const overview = screen.getByRole("region", { name: "Коротко о курсе" });
