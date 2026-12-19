@@ -5,6 +5,16 @@ import { describe, expect, it } from "vitest";
 import { lessonPanel, openPicker, setupLessons, toolbar } from "./lesson-setup.tsx";
 
 describe("lesson panel", () => {
+  it.fails("shows the current step and advances to the next task without returning to the list", async () => {
+    setupLessons({ path: "/ide?lesson=first-steps" });
+    const panel = within(await lessonPanel());
+    fireEvent.click(panel.getByText("Что такое программа"));
+    expect(panel.getByText("Шаг 1 из 3")).toBeVisible();
+    fireEvent.click(panel.getByRole("button", { name: "Далее" }));
+    expect(panel.getByRole("heading", { name: "Скажи привет" })).toBeVisible();
+    expect(panel.getByText("Шаг 2 из 3")).toBeVisible();
+  });
+
   it("an unknown lesson in the address leaves free mode and drops the parameter", async () => {
     const { router } = setupLessons({ path: "/ide?lesson=nope" });
     await screen.findByRole("button", { name: "Старт" });
