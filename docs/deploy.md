@@ -99,7 +99,7 @@ docker compose logs -f caddy                     # первый сертифик
    на `127.0.0.1`, поэтому снаружи в игру можно попасть лишь через playit.
 4. **Адреса для тестеров:**
    - сайт для учеников: `https://sequel-coherent-celtic.ngrok-free.dev/next/`;
-   - лендинг для родителей: `https://sequel-coherent-celtic.ngrok-free.dev/` (кнопки пока заглушки, войти через него нельзя);
+   - лендинг для родителей: `https://sequel-coherent-celtic.ngrok-free.dev/` («Войти» ведёт на `/next/login`; запись на урок заработает, когда в `web/src/features/landing/contacts.ts` будет номер WhatsApp);
    - IDE: `https://sequel-coherent-celtic.ngrok-free.dev/ide`;
    - Minecraft: `lr-signal.tun.ply.gg`.
 

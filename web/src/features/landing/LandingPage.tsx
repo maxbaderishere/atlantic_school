@@ -22,6 +22,7 @@ import type { JSX, ReactNode } from "react";
 
 import { LocaleSwitcher } from "../../components/LocaleSwitcher.tsx";
 import { SchoolLogo } from "../../components/SchoolLogo.tsx";
+import { saveLocale } from "../../core/shared/locale.ts";
 import type { Locale } from "../../core/shared/locale.ts";
 import { fillIn } from "../../core/shared/ui-text.ts";
 import lampsPtBr from "../../lessons/lamps/images/answer.pt-br.webp";
@@ -29,6 +30,7 @@ import lampsRu from "../../lessons/lamps/images/answer.ru.webp";
 import { useLocale } from "../../shared/i18n.tsx";
 import { useThemeMode } from "../../shared/theme-mode.tsx";
 import { HousePicture } from "./HousePicture.tsx";
+import { TrialDialog } from "./TrialDialog.tsx";
 import book from "./book.webp";
 import cabin from "./cabin.webp";
 import clock from "./clock.webp";
@@ -52,15 +54,14 @@ for i in range(4):
     mc.world.place(x, 1, -4, "glowstone")
     x += 2`;
 
-/** Placeholder: will open the sign-up for a trial lesson (WhatsApp). */
-function signUp(): void {}
+/** The app's sign-in page; it sends a family that is already signed in to their account. */
+const SIGN_IN_URL = `${import.meta.env.BASE_URL}login`;
 
-/** Placeholder: will open the app's sign-in page, /next/login. */
-function signIn(): void {}
-
-export function LandingPage(): JSX.Element {
+export function LandingPage({ whatsapp }: { whatsapp: string }): JSX.Element {
   const { locale } = useLocale();
   const text = LANDING_TEXT[locale];
+  const [trialOpen, setTrialOpen] = useState(false);
+  const signUp = (): void => setTrialOpen(true);
 
   useEffect(() => {
     document.title = text.documentTitle;
@@ -70,9 +71,9 @@ export function LandingPage(): JSX.Element {
 
   return (
     <VStack style={{ backgroundColor: "var(--color-background-surface)" }}>
-      <Header text={text} />
+      <Header text={text} locale={locale} />
       <VStack as="main">
-        <Hero text={text} />
+        <Hero text={text} onSignUp={signUp} />
         <Overview text={text} />
         <LessonBand text={text} />
         <CourseBand text={text} locale={locale} />
@@ -85,7 +86,7 @@ export function LandingPage(): JSX.Element {
           color="var(--color-background-green)"
         >
           <HStack hAlign="center">
-            <SignUpButton text={text} />
+            <SignUpButton text={text} onClick={signUp} />
           </HStack>
         </Band>
       </VStack>
@@ -96,11 +97,14 @@ export function LandingPage(): JSX.Element {
           </Text>
         </VStack>
       </VStack>
+      {whatsapp && (
+        <TrialDialog text={text} whatsapp={whatsapp} isOpen={trialOpen} onOpenChange={setTrialOpen} />
+      )}
     </VStack>
   );
 }
 
-function Header({ text }: { text: LandingText }): JSX.Element {
+function Header({ text, locale }: { text: LandingText; locale: Locale }): JSX.Element {
   const compact = useMediaQuery("(max-width: 76rem)");
   const phone = useMediaQuery("(max-width: 32rem)");
   const [expanded, setExpanded] = useState(false);
@@ -137,7 +141,9 @@ function Header({ text }: { text: LandingText }): JSX.Element {
             label={text.signIn}
             variant="landingLogin"
             icon={compact ? undefined : <Icon icon={ArrowRightEndOnRectangleIcon} size="md" />}
-            onClick={signIn}
+            href={SIGN_IN_URL}
+            // The app does not look at the browser's languages: pass on the one the parent reads
+            onClick={() => saveLocale(locale)}
           />
           {compact && (
             <Button
@@ -157,19 +163,19 @@ function Header({ text }: { text: LandingText }): JSX.Element {
   );
 }
 
-function SignUpButton({ text }: { text: LandingText }): JSX.Element {
+function SignUpButton({ text, onClick }: { text: LandingText; onClick: () => void }): JSX.Element {
   return (
     <Button
       label={text.signUp}
       variant="trial"
       size="lg"
-      onClick={signUp}
+      onClick={onClick}
       endContent={<Icon icon={ArrowRightIcon} size="md" />}
     />
   );
 }
 
-function Hero({ text }: { text: LandingText }): JSX.Element {
+function Hero({ text, onSignUp }: { text: LandingText; onSignUp: () => void }): JSX.Element {
   const stacked = useMediaQuery("(max-width: 48rem)");
   const dark = useThemeMode().resolvedMode === "dark";
   // In dark mode keep the bright sky clear of the white text.
@@ -267,7 +273,7 @@ function Hero({ text }: { text: LandingText }): JSX.Element {
           >
             {text.heroText}
           </Text>
-          <SignUpButton text={text} />
+          <SignUpButton text={text} onClick={onSignUp} />
         </VStack>
       </VStack>
     </VStack>

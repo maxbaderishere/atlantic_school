@@ -41,6 +41,13 @@ export interface LandingText {
   needs: readonly Titled[];
   closingTitle: string;
   closingText: string;
+  trialTitle: string;
+  trialText: string;
+  trialChat: string;
+  /** Above the school's WhatsApp number. */
+  trialNumber: string;
+  /** What the parent sends to the school. */
+  trialMessage: string;
   disclaimer: string;
 }
 
@@ -107,6 +114,12 @@ export const LANDING_TEXT: Readonly<Record<Locale, LandingText>> = {
     ],
     closingTitle: "Начните с пробного урока",
     closingText: "Ребёнок соберёт первую программу и увидит её в Minecraft.",
+    trialTitle: "Запись на пробный урок",
+    trialText:
+      "Напишите нам в WhatsApp: ответим на вопросы и вместе подберём удобное время. Сообщение уже готово, останется его отправить.",
+    trialChat: "Написать в WhatsApp",
+    trialNumber: "Или напишите сами на этот номер:",
+    trialMessage: "Здравствуйте! Хочу записать ребёнка на пробный урок в Atlantic School.",
     disclaimer:
       "Atlantic School не является официальным продуктом Minecraft, не одобрена компаниями Mojang и Microsoft и не связана с ними.",
   },
@@ -187,6 +200,12 @@ export const LANDING_TEXT: Readonly<Record<Locale, LandingText>> = {
     ],
     closingTitle: "Comece por uma aula experimental",
     closingText: "A criança monta o primeiro programa e vê o resultado no Minecraft.",
+    trialTitle: "Aula experimental",
+    trialText:
+      "Escreva para nós no WhatsApp: tiramos suas dúvidas e combinamos o melhor horário. A mensagem já está pronta, é só enviar.",
+    trialChat: "Escrever no WhatsApp",
+    trialNumber: "Ou escreva para este número:",
+    trialMessage: "Olá! Quero agendar uma aula experimental na Atlantic School para uma criança.",
     disclaimer:
       "A Atlantic School não é um produto oficial do Minecraft, não é aprovada pela Mojang nem pela Microsoft e não tem vínculo com elas.",
   },

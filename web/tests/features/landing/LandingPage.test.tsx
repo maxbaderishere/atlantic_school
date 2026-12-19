@@ -1,4 +1,4 @@
-// The school's landing page: what a parent reads there. Its buttons are placeholders for now.
+// The school's landing page: what a parent reads there and where its buttons lead.
 import { Theme } from "@astryxdesign/core/theme";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -117,26 +117,16 @@ describe("landing page", () => {
     expect(within(lesson).getByText("40–45 мин")).toBeInTheDocument();
   });
 
-  it("its buttons are placeholders: a click leaves the page as it is", async () => {
-    await open();
-    const before = document.body.innerHTML;
-    const address = location.href;
-    for (const button of screen.getAllByRole("button")) fireEvent.click(button);
-    expect(document.body.innerHTML).toBe(before);
-    expect(location.href).toBe(address);
-    expect(screen.queryAllByRole("link")).toEqual([]);
-  });
-
-  it.fails("takes a family that already studies to the sign-in page, in the same language", async () => {
+  it("takes a family that already studies to the sign-in page, in the same language", async () => {
     await open(["pt-BR"]);
     const signIn = screen.getByRole("link", { name: "Entrar" });
-    expect(signIn).toHaveAttribute("href", "/next/login");
+    expect(signIn).toHaveAttribute("href", `${import.meta.env.BASE_URL}login`);
     signIn.addEventListener("click", (event) => event.preventDefault());
     fireEvent.click(signIn);
     expect(localStorage.getItem("mcide:locale")).toBe("pt-br");
   });
 
-  it.fails("offers to agree on a trial lesson in WhatsApp, with the message already written", async () => {
+  it("offers to agree on a trial lesson in WhatsApp, with the message already written", async () => {
     await open();
     for (const button of screen.getAllByRole("button", { name: "Записаться на пробный урок" })) {
       fireEvent.click(button);
@@ -152,7 +142,7 @@ describe("landing page", () => {
     }
   });
 
-  it.fails("writes the WhatsApp message in Portuguese for a Portuguese-speaking parent", async () => {
+  it("writes the WhatsApp message in Portuguese for a Portuguese-speaking parent", async () => {
     await open(["pt-BR"]);
     fireEvent.click(screen.getAllByRole("button", { name: "Agendar aula experimental" })[0]!);
     const dialog = screen.getByRole("dialog");
