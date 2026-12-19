@@ -456,6 +456,59 @@
     color: var(--color-on-error);
   }
 
+  .astryx-button[data-variant="trial"] {
+    background-color: var(--color-accent);
+    color: var(--color-on-accent);
+    height: calc(var(--spacing-10) + var(--spacing-4));
+    padding-inline: clamp(var(--spacing-3), 2vw, var(--spacing-8));
+    border-radius: var(--radius-container);
+    font-size: clamp(0.9rem, 1.3vw, 1.125rem);
+    font-weight: 700;
+    box-shadow: 0 var(--spacing-1) var(--color-text-green);
+    --_button-radius: var(--radius-container);
+  }
+
+  .astryx-button[data-variant="trial"]:hover:where(:not(:disabled,[aria-disabled="true"])) {
+    background-color: var(--color-text-accent);
+  }
+
+  @media not all and (pointer: coarse) {
+  .astryx-button[data-variant="trial"]:active {
+    transform: translateY(var(--spacing-1));
+    box-shadow: none;
+  }
+  }
+
+  @media (pointer: coarse) {
+  .astryx-button[data-variant="trial"]:is([data-astryx-press="on"], [data-astryx-press="on"] :where(:not([data-astryx-pressable], [data-astryx-press="on"] [data-astryx-pressable] *)), :where(:not([data-astryx-pressable])):has([data-astryx-press="on"])) {
+    transform: translateY(var(--spacing-1));
+    box-shadow: none;
+  }
+  }
+
+  .astryx-button[data-variant="landingNav"] {
+    background-color: transparent;
+    color: var(--color-text-primary);
+    font-size: var(--font-size-lg);
+  }
+
+  .astryx-button[data-variant="landingNav"]:hover:where(:not(:disabled,[aria-disabled="true"])) {
+    color: var(--color-text-accent);
+  }
+
+  .astryx-button[data-variant="landingLogin"] {
+    background-color: transparent;
+    color: var(--color-text-primary);
+    border: 0.1rem solid var(--color-border-emphasized);
+    height: var(--spacing-10);
+    padding-inline: var(--spacing-4);
+    font-size: var(--font-size-lg);
+  }
+
+  .astryx-button[data-variant="landingLogin"]:hover:where(:not(:disabled,[aria-disabled="true"])) {
+    background-color: var(--color-background-muted);
+  }
+
   .astryx-badge[data-variant="neutral"] {
     background-color: var(--color-background-gray);
     color: var(--color-text-gray);

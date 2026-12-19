@@ -49,7 +49,7 @@ describe("landing page", () => {
     expect(document.body.textContent).not.toMatch(/[а-яё]/i);
   });
 
-  it.fails("summarizes the course before the detailed lesson plan", async () => {
+  it("summarizes the course before the detailed lesson plan", async () => {
     await open();
     const overview = screen.getByRole("region", { name: "Коротко о курсе" });
     for (const fact of ["С нуля", "24 урока", "45 минут", "Свой город"]) {
@@ -57,7 +57,7 @@ describe("landing page", () => {
     }
   });
 
-  it.fails("lets parents jump from the header to the lesson, course and requirements", async () => {
+  it("lets parents jump from the header to the lesson, course and requirements", async () => {
     await open();
     const nav = within(screen.getByRole("navigation"));
     for (const [label, title] of [
@@ -109,7 +109,7 @@ describe("landing page", () => {
 });
 
 describe("the house of the picture", () => {
-  it.fails("waits for the parent to scroll to the lesson before building the house", async () => {
+  it("waits for the parent to scroll to the lesson before building the house", async () => {
     let showPicture: (() => void) | undefined;
     vi.stubGlobal("matchMedia", (query: string) => ({
       matches: query === "(prefers-reduced-motion: no-preference)",
@@ -130,10 +130,10 @@ describe("the house of the picture", () => {
     await open();
     const picture = screen.getByRole("img", { name: /строит дом/ });
     const initial = picture.innerHTML;
-    act(() => vi.advanceTimersByTime(5000));
+    await act(() => vi.advanceTimersByTimeAsync(5000));
     expect(picture.innerHTML).toBe(initial);
     act(() => showPicture?.());
-    act(() => vi.advanceTimersByTime(5000));
+    await act(() => vi.advanceTimersByTimeAsync(5000));
     expect(picture.innerHTML).not.toBe(initial);
   });
 

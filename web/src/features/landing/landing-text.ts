@@ -11,9 +11,15 @@ interface Titled {
 export interface LandingText {
   documentTitle: string;
   signIn: string;
+  menu: string;
   signUp: string;
-  heroTitle: string;
+  nav: Record<"lesson" | "course" | "python" | "needs", string>;
+  audience: string;
+  subject: string;
+  preposition: string;
   heroText: string;
+  overview: string;
+  facts: Record<"level" | "length" | "duration" | "project", Titled>;
   pictureLabel: string;
   programStart: string;
   programSteps: Record<StepId, string>;
@@ -41,15 +47,32 @@ export const LANDING_TEXT: Readonly<Record<Locale, LandingText>> = {
   ru: {
     documentTitle: "Atlantic School — программирование в Minecraft для детей",
     signIn: "Войти",
+    menu: "Меню",
     signUp: "Записаться на пробный урок",
-    heroTitle: "Ребёнок пишет программу, и в Minecraft вырастает дом",
+    nav: {
+      lesson: "Как проходит урок",
+      course: "Программа курса",
+      python: "Блоки и Python",
+      needs: "Что понадобится",
+    },
+    audience: "Онлайн-курс для детей 7–10 лет",
+    subject: "Программирование",
+    preposition: "в",
     heroText:
-      "Учим программировать детей 7–10 лет. Ребёнок собирает код из блоков в браузере и сразу видит результат на нашем сервере Minecraft.",
+      "Ребёнок собирает код из блоков в браузере и сразу видит, как в игре вырастают дома, мосты и целый город.",
+    overview: "Коротко о курсе",
+    facts: {
+      level: { title: "С нуля", text: "Опыт не нужен" },
+      length: { title: "24 урока", text: "В программе курса" },
+      duration: { title: "45 минут", text: "Длится один урок" },
+      project: { title: "Свой город", text: "Итоговый проект" },
+    },
     pictureLabel: "Программа из пяти блоков строит дом: пол, стены, крыша, вход, окна",
     programStart: "когда нажали «Старт»",
     programSteps: { floor: "пол", walls: "стены", roof: "крыша", door: "вход", windows: "окна" },
-    lessonTitle: "Урок длится 45 минут",
-    lessonText: "На каждом уроке одна новая идея. Самая длинная часть — когда ребёнок программирует сам.",
+    lessonTitle: "Как проходят 45 минут урока",
+    lessonText:
+      "На каждом уроке разбираем одну идею. Например, как построить дом на сервере школы с помощью пяти команд.",
     minutes: "{from}–{to} мин",
     lessonParts: [
       { title: "Угадываем", text: "Смотрим на готовый результат и предполагаем, что сделает программа." },
@@ -87,10 +110,26 @@ export const LANDING_TEXT: Readonly<Record<Locale, LandingText>> = {
   "pt-br": {
     documentTitle: "Atlantic School — programação no Minecraft para crianças",
     signIn: "Entrar",
+    menu: "Menu",
     signUp: "Agendar aula experimental",
-    heroTitle: "A criança programa, e uma casa surge no Minecraft",
+    nav: {
+      lesson: "Como é a aula",
+      course: "Programa do curso",
+      python: "Blocos e Python",
+      needs: "O que é preciso",
+    },
+    audience: "Curso online dos 7 aos 10 anos",
+    subject: "Programação",
+    preposition: "no",
     heroText:
-      "Ensinamos programação para crianças de 7 a 10 anos. A criança monta o código com blocos no navegador e vê o resultado na hora, no nosso servidor de Minecraft.",
+      "A criança monta o código com blocos no navegador e vê casas, pontes e uma cidade inteira surgirem no jogo.",
+    overview: "Sobre o curso",
+    facts: {
+      level: { title: "Do zero", text: "Para iniciantes" },
+      length: { title: "24 aulas", text: "Ao longo do curso" },
+      duration: { title: "45 minutos", text: "Por aula" },
+      project: { title: "Cidade própria", text: "Projeto final" },
+    },
     pictureLabel: "Um programa de cinco blocos constrói uma casa: piso, paredes, telhado, entrada, janelas",
     programStart: "quando clicar em «Executar»",
     programSteps: {
@@ -100,8 +139,9 @@ export const LANDING_TEXT: Readonly<Record<Locale, LandingText>> = {
       door: "entrada",
       windows: "janelas",
     },
-    lessonTitle: "A aula dura 45 minutos",
-    lessonText: "Uma ideia nova por aula. A parte mais longa é quando a criança programa sozinha.",
+    lessonTitle: "Como são os 45 minutos de aula",
+    lessonText:
+      "Exploramos uma ideia por aula. Por exemplo, como construir uma casa no servidor da escola com cinco comandos.",
     minutes: "{from}–{to} min",
     lessonParts: [
       { title: "Adivinhar", text: "Vemos o resultado pronto e imaginamos o que o programa vai fazer." },

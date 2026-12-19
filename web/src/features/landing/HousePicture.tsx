@@ -1,8 +1,8 @@
 // The picture of the landing page: a McConstructor program and the house it builds, drawn from the
-// program itself (house-program.ts). It builds once when the page opens; with reduced motion the
+// program itself (house-program.ts). It builds once when it comes into view; with reduced motion the
 // house is already there.
-import { useEffect, useState } from "react";
-import type { JSX } from "react";
+import { useEffect, useRef, useState } from "react";
+import type { JSX, RefObject } from "react";
 
 import { CATEGORIES } from "../../core/constructor/categories.ts";
 import { HOUSE_PROGRAM, blockKey, buildHouse } from "./house-program.ts";
@@ -16,27 +16,45 @@ const STEP_MS = 800;
 const FRAME_MS = 50;
 
 /** How many steps are done: grows from 0 to all of them, a fraction inside a step. */
-function useBuilding(): number {
+function useBuilding(picture: RefObject<SVGSVGElement | null>): number {
   const total = HOUSE_PROGRAM.length;
   const [steps, setSteps] = useState(() =>
     typeof window.matchMedia === "function" &&
+    typeof IntersectionObserver === "function" &&
     window.matchMedia("(prefers-reduced-motion: no-preference)").matches
       ? 0
       : total,
   );
   const isDone = steps >= total;
   useEffect(() => {
-    if (isDone) return;
-    const timer = setInterval(() => setSteps((done) => Math.min(done + FRAME_MS / STEP_MS, total)), FRAME_MS);
-    return () => clearInterval(timer);
-  }, [isDone, total]);
+    if (isDone || !picture.current) return;
+    let timer: number | undefined;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry?.isIntersecting) return;
+        observer.disconnect();
+        timer = window.setInterval(
+          () => setSteps((done) => Math.min(done + FRAME_MS / STEP_MS, total)),
+          FRAME_MS,
+        );
+      },
+      { threshold: 0.35 },
+    );
+    observer.observe(picture.current);
+    return () => {
+      observer.disconnect();
+      window.clearInterval(timer);
+    };
+  }, [isDone, total, picture]);
   return steps;
 }
 
 export function HousePicture({ text }: { text: LandingText }): JSX.Element {
-  const steps = useBuilding();
+  const picture = useRef<SVGSVGElement>(null);
+  const steps = useBuilding(picture);
   return (
     <svg
+      ref={picture}
       role="img"
       aria-label={text.pictureLabel}
       viewBox={`0 0 ${WIDTH} ${HEIGHT}`}

@@ -148,6 +148,33 @@ export const schoolTheme = defineTheme({
         backgroundColor: "var(--color-error)",
         color: "var(--color-on-error)",
       },
+      "variant:trial": {
+        backgroundColor: "var(--color-accent)",
+        color: "var(--color-on-accent)",
+        height: "calc(var(--spacing-10) + var(--spacing-4))",
+        paddingInline: "clamp(var(--spacing-3), 2vw, var(--spacing-8))",
+        borderRadius: "var(--radius-container)",
+        fontSize: "clamp(0.9rem, 1.3vw, 1.125rem)",
+        fontWeight: "700",
+        boxShadow: "0 var(--spacing-1) var(--color-text-green)",
+        ":hover": { backgroundColor: "var(--color-text-accent)" },
+        ":active": { transform: "translateY(var(--spacing-1))", boxShadow: "none" },
+      },
+      "variant:landingNav": {
+        backgroundColor: "transparent",
+        color: "var(--color-text-primary)",
+        fontSize: "var(--font-size-lg)",
+        ":hover": { color: "var(--color-text-accent)" },
+      },
+      "variant:landingLogin": {
+        backgroundColor: "transparent",
+        color: "var(--color-text-primary)",
+        border: "0.1rem solid var(--color-border-emphasized)",
+        height: "var(--spacing-10)",
+        paddingInline: "var(--spacing-4)",
+        fontSize: "var(--font-size-lg)",
+        ":hover": { backgroundColor: "var(--color-background-muted)" },
+      },
     },
     dialog: {
       base: {

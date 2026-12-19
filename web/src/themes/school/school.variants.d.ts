@@ -13,6 +13,9 @@ declare module '@astryxdesign/core/Button' {
   interface ButtonVariantMap {
     'run': true;
     'stop': true;
+    'trial': true;
+    'landingNav': true;
+    'landingLogin': true;
   }
 }
 

@@ -1,17 +1,23 @@
-// The landing page of the school, for parents: what a child does here, how a lesson goes, the course
-// and what they need at home. It stands apart from the app (its own entry, src/landing.tsx): no
-// router, no session, so it can move to a site of its own.
+// The landing page has its own entry point, with no router or session.
 import { Button } from "@astryxdesign/core/Button";
 import { CodeBlock } from "@astryxdesign/core/CodeBlock";
 import { Divider } from "@astryxdesign/core/Divider";
 import { Grid } from "@astryxdesign/core/Grid";
 import { Icon } from "@astryxdesign/core/Icon";
-import { HStack, StackItem, VStack } from "@astryxdesign/core/Layout";
+import { HStack, VStack } from "@astryxdesign/core/Layout";
 import { List, ListItem } from "@astryxdesign/core/List";
 import { Heading, Text } from "@astryxdesign/core/Text";
-import { TopNav, TopNavHeading } from "@astryxdesign/core/TopNav";
-import { CubeIcon } from "@heroicons/react/24/outline";
-import { useEffect, useId } from "react";
+import { useMediaQuery } from "@astryxdesign/core/hooks";
+import {
+  ArrowRightIcon,
+  ArrowRightEndOnRectangleIcon,
+  Bars3Icon,
+  XMarkIcon,
+  ComputerDesktopIcon,
+  CubeIcon,
+  SparklesIcon,
+} from "@heroicons/react/24/outline";
+import { useEffect, useState } from "react";
 import type { JSX, ReactNode } from "react";
 
 import type { Locale } from "../../core/shared/locale.ts";
@@ -19,23 +25,22 @@ import { fillIn } from "../../core/shared/ui-text.ts";
 import lampsPtBr from "../../lessons/lamps/images/answer.pt-br.webp";
 import lampsRu from "../../lessons/lamps/images/answer.ru.webp";
 import { useLocale } from "../../shared/i18n.tsx";
+import { useThemeMode } from "../../shared/theme-mode.tsx";
 import { HousePicture } from "./HousePicture.tsx";
+import book from "./book.webp";
+import cabin from "./cabin.webp";
+import clock from "./clock.webp";
 import { courseParts } from "./course.ts";
 import { LANDING_TEXT } from "./landing-text.ts";
 import type { LandingText } from "./landing-text.ts";
+import pickaxe from "./pickaxe.webp";
+import worldMobile from "./world-mobile.webp";
+import world from "./world.webp";
 
-/** Grows with the screen, as the title of the app's home page. */
-const TITLE_SIZE = "clamp(2rem, 5vw, 3.25rem)";
-const CONTENT_WIDTH = 1160;
-/** A comfortable line of text. */
-const TEXT_WIDTH = 620;
-
-/** Where each part of a lesson ends, in minutes (docs/constructor-course.md). */
+const CONTENT_WIDTH = 1200;
+const FACTS = { level: pickaxe, length: book, duration: clock, project: cabin } as const;
+const NEED_ICONS = [ComputerDesktopIcon, CubeIcon, SparklesIcon];
 const LESSON_MINUTES = [5, 10, 20, 35, 40, 45];
-const LESSON_LENGTH = 45;
-/** The part where the child works alone. */
-const OWN_WORK = 3;
-
 const LAMPS: Record<Locale, string> = { ru: lampsRu, "pt-br": lampsPtBr };
 
 /** The program of the picture next to it (lesson 11), in Python. */
@@ -60,29 +65,27 @@ export function LandingPage(): JSX.Element {
   }, [text]);
 
   return (
-    <VStack style={{ minHeight: "100vh", backgroundColor: "var(--color-background-body)" }}>
-      <TopNav
-        heading={
-          <TopNavHeading logo={<Icon icon={CubeIcon} color="accent" size="md" />} heading="Atlantic School" />
-        }
-        endContent={<Button label={text.signIn} variant="ghost" onClick={signIn} />}
-      />
+    <VStack style={{ backgroundColor: "var(--color-background-surface)" }}>
+      <Header text={text} />
       <VStack as="main">
         <Hero text={text} />
+        <Overview text={text} />
         <LessonBand text={text} />
         <CourseBand text={text} locale={locale} />
         <PythonBand text={text} locale={locale} />
         <NeedsBand text={text} />
-        <Band title={text.closingTitle} lead={text.closingText} color="var(--color-background-green)">
-          <SignUpButton text={text} />
+        <Band
+          id="trial"
+          title={text.closingTitle}
+          lead={text.closingText}
+          color="var(--color-background-green)"
+        >
+          <HStack hAlign="center">
+            <SignUpButton text={text} />
+          </HStack>
         </Band>
       </VStack>
-      <VStack
-        as="footer"
-        hAlign="center"
-        padding={6}
-        style={{ backgroundColor: "var(--color-background-muted)" }}
-      >
+      <VStack as="footer" hAlign="center" padding={6}>
         <VStack width="100%" maxWidth={CONTENT_WIDTH}>
           <Text type="supporting" color="secondary">
             {text.disclaimer}
@@ -93,77 +96,289 @@ export function LandingPage(): JSX.Element {
   );
 }
 
+function Header({ text }: { text: LandingText }): JSX.Element {
+  const compact = useMediaQuery("(max-width: 68rem)");
+  const [expanded, setExpanded] = useState(false);
+
+  function jump(id: string): void {
+    setExpanded(false);
+    const section = document.getElementById(id);
+    section?.focus({ preventScroll: true });
+    section?.scrollIntoView?.();
+  }
+
+  const menu = (
+    <HStack as="nav" style={{ flexDirection: compact ? "column" : "row" }} gap={1}>
+      {Object.entries(text.nav).map(([id, label]) => (
+        <Button key={id} variant="landingNav" label={label} onClick={() => jump(id)} />
+      ))}
+    </HStack>
+  );
+  return (
+    <VStack
+      as="header"
+      hAlign="center"
+      paddingInline={compact ? 3 : 5}
+      paddingBlock={compact ? 3 : 5}
+      gap={3}
+    >
+      <HStack width="100%" maxWidth={CONTENT_WIDTH} hAlign="between" vAlign="center">
+        <HStack vAlign="center" gap={2}>
+          <svg aria-hidden="true" viewBox="0 0 40 44" width="clamp(2rem, 9vw, 2.4rem)">
+            <path d="M1 11 20 1 39 11 20 21Z" fill="var(--color-border-green)" />
+            <path d="M1 11 20 21V43L1 33Z" fill="var(--color-accent)" />
+            <path d="M39 11 20 21V43L39 33Z" fill="var(--color-text-green)" />
+            <path
+              d="M14 23 7 24 14 32M26 23 33 24 26 32"
+              fill="none"
+              stroke="var(--color-on-accent)"
+              strokeWidth="3"
+            />
+          </svg>
+          <Text
+            style={{ fontSize: "clamp(1rem, 4.5vw, 1.45rem)", fontWeight: 800, letterSpacing: "-0.05em" }}
+          >
+            Atlantic School
+          </Text>
+        </HStack>
+        {!compact && menu}
+        <HStack gap={1} vAlign="center">
+          <Button
+            label={text.signIn}
+            variant="landingLogin"
+            icon={compact ? undefined : <Icon icon={ArrowRightEndOnRectangleIcon} size="md" />}
+            onClick={signIn}
+          />
+          {compact && (
+            <Button
+              label={text.menu}
+              variant="ghost"
+              isIconOnly
+              size="lg"
+              aria-expanded={expanded}
+              icon={<Icon icon={expanded ? XMarkIcon : Bars3Icon} size="md" />}
+              onClick={() => setExpanded(!expanded)}
+            />
+          )}
+        </HStack>
+      </HStack>
+      {compact && expanded && menu}
+    </VStack>
+  );
+}
+
 function SignUpButton({ text }: { text: LandingText }): JSX.Element {
   return (
-    <HStack>
-      <Button label={text.signUp} variant="primary" size="lg" onClick={signUp} />
-    </HStack>
+    <Button
+      label={text.signUp}
+      variant="trial"
+      size="lg"
+      onClick={signUp}
+      endContent={<Icon icon={ArrowRightIcon} size="md" />}
+    />
   );
 }
 
 function Hero({ text }: { text: LandingText }): JSX.Element {
+  const stacked = useMediaQuery("(max-width: 48rem)");
+  const dark = useThemeMode().resolvedMode === "dark";
+  // In dark mode keep the bright sky clear of the white text.
+  const sky = dark
+    ? "linear-gradient(transparent 45%, black 69%)"
+    : "linear-gradient(transparent, black 68%)";
   return (
     <VStack
       hAlign="center"
-      paddingInline={6}
-      paddingBlock={10}
-      style={{ backgroundColor: "var(--color-background-blue)" }}
+      vAlign="center"
+      minHeight={stacked ? undefined : "min(40vw, 50rem)"}
+      style={{
+        position: "relative",
+        backgroundColor:
+          "color-mix(in srgb, var(--color-background-surface) 55%, var(--color-background-blue))",
+        paddingBottom: stacked ? "max(75vw, 17rem)" : undefined,
+      }}
     >
-      <Grid columns={{ minWidth: 300, max: 2 }} gap={10} align="center" width="100%" maxWidth={CONTENT_WIDTH}>
-        <VStack gap={6}>
+      <img
+        src={stacked ? worldMobile : world}
+        alt=""
+        fetchPriority="high"
+        style={{
+          position: "absolute",
+          inset: 0,
+          width: "100%",
+          height: "100%",
+          objectFit: "cover",
+          objectPosition: stacked ? "center bottom" : "38% top",
+          maskImage: stacked
+            ? sky
+            : "linear-gradient(to right, transparent, color-mix(in srgb, black 20%, transparent) 42%, black 58%)",
+        }}
+      />
+      <VStack
+        width="100%"
+        hAlign="center"
+        paddingInline={5}
+        paddingBlockStart={10}
+        paddingBlockEnd={stacked ? 2 : 10}
+        style={{ position: "relative" }}
+      >
+        <VStack width="100%" maxWidth={CONTENT_WIDTH} hAlign={stacked ? "center" : "start"} gap={6}>
+          <HStack
+            gap={2}
+            paddingInline={4}
+            paddingBlock={2}
+            vAlign="center"
+            style={{ backgroundColor: "var(--color-background-surface)", borderRadius: "var(--radius-full)" }}
+          >
+            <HStack
+              aria-hidden="true"
+              style={{
+                width: "var(--spacing-2)",
+                height: "var(--spacing-2)",
+                borderRadius: "var(--radius-full)",
+                backgroundColor: "var(--color-accent)",
+              }}
+            />
+            <Text weight="semibold" justify="center">
+              {text.audience}
+            </Text>
+          </HStack>
           <Heading
             level={1}
-            type="display-1"
-            weight="bold"
-            style={{ fontSize: TITLE_SIZE }}
-            textWrap="balance"
+            justify={stacked ? "center" : "start"}
+            style={{
+              fontSize: stacked ? "min(8.7vw, 3.5rem)" : "min(4.25vw, 3.85rem)",
+              lineHeight: 1.08,
+              fontWeight: 830,
+              letterSpacing: "-0.055em",
+            }}
           >
-            {text.heroTitle}
+            {text.subject}
+            <br />
+            <Text type="inherit" style={{ fontSize: "1.25em" }}>
+              {text.preposition}{" "}
+              <Text
+                type="inherit"
+                style={{ color: dark ? "var(--color-text-accent)" : "var(--color-accent)" }}
+              >
+                Minecraft
+              </Text>
+            </Text>
           </Heading>
-          <Text as="p" size="lg">
+          <Text
+            as="p"
+            justify={stacked ? "center" : "start"}
+            textWrap="pretty"
+            style={{
+              fontSize: "clamp(1rem, 1.4vw, 1.3rem)",
+              lineHeight: 1.5,
+              maxWidth: stacked ? "30rem" : "min(37vw, 29rem)",
+            }}
+          >
             {text.heroText}
           </Text>
           <SignUpButton text={text} />
         </VStack>
-        <HousePicture text={text} />
+      </VStack>
+    </VStack>
+  );
+}
+
+function Overview({ text }: { text: LandingText }): JSX.Element {
+  const narrow = useMediaQuery("(max-width: 60rem)");
+  const phone = useMediaQuery("(max-width: 34rem)");
+  return (
+    <VStack as="section" aria-label={text.overview} paddingInline={5} paddingBlock={8} hAlign="center">
+      <Grid columns={narrow ? 2 : 4} width="100%" maxWidth={CONTENT_WIDTH} rowGap={6}>
+        {Object.entries(FACTS).map(([key, image], index) => {
+          const fact = text.facts[key as keyof typeof FACTS];
+          return (
+            <HStack
+              key={key}
+              gap={phone ? 1 : 3}
+              vAlign="center"
+              hAlign="center"
+              style={{
+                flexDirection: phone ? "column" : "row",
+                borderInlineStart: index % (narrow ? 2 : 4) ? "thin solid var(--color-border)" : undefined,
+              }}
+            >
+              <img alt="" src={image} width={phone ? 54 : 72} height={phone ? 54 : 72} />
+              <VStack gap={1} hAlign={phone ? "center" : "start"} paddingInline={phone ? 2 : 0}>
+                <Text
+                  style={{
+                    fontSize: "clamp(1.1rem, 1.75vw, 1.6rem)",
+                    fontWeight: 770,
+                    letterSpacing: "-0.035em",
+                  }}
+                >
+                  {fact.title}
+                </Text>
+                <Text color="secondary" justify={phone ? "center" : "start"}>
+                  {fact.text}
+                </Text>
+              </VStack>
+            </HStack>
+          );
+        })}
       </Grid>
     </VStack>
   );
 }
 
-/** A part of the page over its whole width, named by its heading. */
 function Band({
+  id,
   title,
   lead,
   color,
   children,
 }: {
+  id: string;
   title: string;
   lead?: string;
-  /** A token of the theme; the page's own background by default. */
   color?: string;
   children: ReactNode;
 }): JSX.Element {
-  const id = useId();
+  const heading = id + "-title";
   return (
     <VStack
       as="section"
-      aria-labelledby={id}
+      id={id}
+      tabIndex={-1}
+      aria-labelledby={heading}
       hAlign="center"
-      paddingInline={6}
+      paddingInline={5}
       paddingBlock={10}
       style={{ backgroundColor: color }}
     >
-      <VStack gap={8} width="100%" maxWidth={CONTENT_WIDTH}>
-        <VStack gap={3} maxWidth={TEXT_WIDTH}>
-          <Heading id={id} level={2} type="display-3" textWrap="balance">
+      <VStack gap={10} width="100%" maxWidth={CONTENT_WIDTH} paddingBlock={5}>
+        <VStack hAlign="center" gap={4}>
+          <Heading
+            id={heading}
+            level={2}
+            textWrap="balance"
+            justify="center"
+            style={{
+              fontSize: "clamp(1.75rem,3vw,2.8rem)",
+              letterSpacing: "-0.045em",
+              fontWeight: 780,
+              lineHeight: 1.15,
+            }}
+          >
             {title}
           </Heading>
-          {lead ? (
-            <Text as="p" size="lg" color="secondary">
+          {lead && (
+            <Text
+              as="p"
+              size="lg"
+              justify="center"
+              color="secondary"
+              textWrap="balance"
+              style={{ maxWidth: "46rem", lineHeight: 1.55 }}
+            >
               {lead}
             </Text>
-          ) : null}
+          )}
         </VStack>
         {children}
       </VStack>
@@ -171,76 +386,54 @@ function Band({
   );
 }
 
-/** The parts of a lesson, each with its place in the 45 minutes. */
 function LessonBand({ text }: { text: LandingText }): JSX.Element {
   return (
-    <Band title={text.lessonTitle} lead={text.lessonText}>
-      <VStack gap={5}>
-        {text.lessonParts.map((part, index) => {
-          const from = LESSON_MINUTES[index - 1] ?? 0;
-          const to = LESSON_MINUTES[index] ?? LESSON_LENGTH;
-          return (
-            <Grid
-              key={part.title}
-              columns={{ minWidth: 300, max: 2 }}
-              columnGap={10}
-              rowGap={3}
-              align="center"
-            >
+    <Band id="lesson" title={text.lessonTitle} lead={text.lessonText} color="var(--color-background-body)">
+      <Grid columns={{ minWidth: 410, max: 2 }} gap={10} align="center">
+        <HousePicture text={text} />
+        <VStack gap={5}>
+          {text.lessonParts.map((part, index) => (
+            <HStack key={part.title} gap={4}>
+              <VStack style={{ flexShrink: 0 }} width="5.5rem">
+                <Text weight="bold" color="accent" hasTabularNumbers>
+                  {fillIn(text.minutes, {
+                    from: String(LESSON_MINUTES[index - 1] ?? 0),
+                    to: String(LESSON_MINUTES[index]),
+                  })}
+                </Text>
+              </VStack>
               <VStack gap={1}>
                 <Heading level={3}>{part.title}</Heading>
                 <Text color="secondary">{part.text}</Text>
               </VStack>
-              <VStack gap={1}>
-                <Text
-                  type="supporting"
-                  hasTabularNumbers
-                  // The last label is wider than its bar: it ends where the lesson does
-                  style={
-                    to === LESSON_LENGTH ? { alignSelf: "flex-end" } : { marginInlineStart: share(from) }
-                  }
-                  textWrap="nowrap"
-                >
-                  {fillIn(text.minutes, { from: String(from), to: String(to) })}
-                </Text>
-                <HStack
-                  aria-hidden="true"
-                  style={{
-                    height: "var(--spacing-3)",
-                    marginInlineStart: share(from),
-                    width: share(to - from),
-                    borderRadius: "var(--radius-inner)",
-                    backgroundColor: index === OWN_WORK ? "var(--color-success)" : "var(--color-border-blue)",
-                  }}
-                />
-              </VStack>
-            </Grid>
-          );
-        })}
-      </VStack>
+            </HStack>
+          ))}
+        </VStack>
+      </Grid>
     </Band>
   );
-}
-
-function share(minutes: number): string {
-  return `${(minutes / LESSON_LENGTH) * 100}%`;
 }
 
 function CourseBand({ text, locale }: { text: LandingText; locale: Locale }): JSX.Element {
   const lessons = courseParts(locale);
   return (
-    <Band title={text.courseTitle} lead={text.courseText} color="var(--color-background-surface)">
-      <Grid columns={{ minWidth: 280, max: 3 }} columnGap={8} rowGap={8}>
+    <Band id="course" title={text.courseTitle} lead={text.courseText}>
+      <Grid columns={{ minWidth: 300, max: 3 }} gap={10}>
         {text.courseParts.map((part, index) => {
           const titles = lessons[index] ?? [];
           const before = lessons.slice(0, index).reduce((sum, list) => sum + list.length, 0);
           return (
             <VStack key={part.title} gap={4}>
+              <HStack gap={3} vAlign="center">
+                <Text type="code" color="accent" weight="bold" size="xl">
+                  {String(index + 1).padStart(2, "0")}
+                </Text>
+                <Heading level={3} style={{ fontSize: "var(--font-size-xl)" }}>
+                  {part.title}
+                </Heading>
+              </HStack>
+              <Text color="secondary">{part.text}</Text>
               <Divider />
-              <VStack gap={1}>
-                <Heading level={3}>{part.title}</Heading>
-                <Text color="secondary">{part.text}</Text>
-              </VStack>
               <List listStyle="decimal" start={before + 1} density="compact" edge="flush">
                 {titles.map((title) => (
                   <ListItem key={title} label={title} />
@@ -256,21 +449,15 @@ function CourseBand({ text, locale }: { text: LandingText; locale: Locale }): JS
 
 function PythonBand({ text, locale }: { text: LandingText; locale: Locale }): JSX.Element {
   return (
-    <Band title={text.pythonTitle} lead={text.pythonText}>
-      <Grid columns={{ minWidth: 300, max: 2 }} gap={6} align="center">
+    <Band id="python" title={text.pythonTitle} lead={text.pythonText} color="var(--color-background-body)">
+      <Grid columns={{ minWidth: 400, max: 2 }} gap={6} align="center">
         <img
           src={LAMPS[locale]}
           alt={text.pythonPicture}
           loading="lazy"
-          style={{ display: "block", maxWidth: "100%", borderRadius: "var(--radius-container)" }}
+          style={{ display: "block", width: "100%", borderRadius: "var(--radius-container)" }}
         />
-        <CodeBlock
-          code={LAMPS_PYTHON}
-          language="python"
-          width="100%"
-          hasCopyButton={false}
-          hasLanguageLabel={false}
-        />
+        <CodeBlock code={LAMPS_PYTHON} language="python" width="100%" hasCopyButton={false} isWrapped />
       </Grid>
     </Band>
   );
@@ -278,15 +465,16 @@ function PythonBand({ text, locale }: { text: LandingText; locale: Locale }): JS
 
 function NeedsBand({ text }: { text: LandingText }): JSX.Element {
   return (
-    <Band title={text.needTitle} color="var(--color-background-surface)">
+    <Band id="needs" title={text.needTitle}>
       <Grid columns={{ minWidth: 280, max: 3 }} gap={8}>
-        {text.needs.map((need) => (
-          <StackItem key={need.title}>
-            <VStack gap={1}>
+        {text.needs.map((need, index) => (
+          <HStack key={need.title} gap={4}>
+            <Icon icon={NEED_ICONS[index] ?? CubeIcon} size="lg" color="accent" />
+            <VStack gap={2}>
               <Heading level={3}>{need.title}</Heading>
               <Text color="secondary">{need.text}</Text>
             </VStack>
-          </StackItem>
+          </HStack>
         ))}
       </Grid>
     </Band>
