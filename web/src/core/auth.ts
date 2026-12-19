@@ -6,6 +6,7 @@
 // keeps the user signed in, and the cookie stays out of reach of scripts.
 
 import type { components } from "../api/schema.ts";
+import { DEFAULT_LOCALE } from "./shared/locale.ts";
 import { fillIn, uiText, type UiText } from "./shared/ui-text.ts";
 
 type Schemas = components["schemas"];
@@ -111,12 +112,12 @@ export function authorizedFetch(session: Session): (url: string, init?: RequestI
  * Signs in with login and password; on success the refresh cookie is set.
  * @param username
  * @param password
- * @param text Interface texts for the messages, Russian by default.
+ * @param text Interface texts for the messages, in the default language if not given.
  */
 export async function signIn(
   username: string,
   password: string,
-  text: UiText = uiText("ru"),
+  text: UiText = uiText(DEFAULT_LOCALE),
 ): Promise<{ ok: true } | { ok: false; error: string }> {
   const response = await fetch("/api/auth/login", {
     method: "POST",
@@ -164,11 +165,11 @@ const REGISTER_CONFLICTS: Record<string, keyof UiText> = {
 /**
  * Creates an account and signs in with it; on success the refresh cookie is set.
  * @param account
- * @param text Interface texts for the messages, Russian by default.
+ * @param text Interface texts for the messages, in the default language if not given.
  */
 export async function register(
   account: Schemas["RegisterRequest"],
-  text: UiText = uiText("ru"),
+  text: UiText = uiText(DEFAULT_LOCALE),
 ): Promise<{ ok: true } | { ok: false; error: string; field?: string }> {
   const response = await fetch("/api/auth/register", {
     method: "POST",

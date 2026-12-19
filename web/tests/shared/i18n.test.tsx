@@ -38,7 +38,7 @@ describe("LocaleProvider", () => {
     expect(document.documentElement.lang).toBe("pt-br");
   });
 
-  it.fails("is in Portuguese for someone who has not picked a language", () => {
+  it("is in Portuguese for someone who has not picked a language", () => {
     renderProbe();
     expect(screen.getByTestId("run")).toHaveTextContent("Executar");
   });

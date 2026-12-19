@@ -22,7 +22,6 @@ import type { JSX, ReactNode } from "react";
 
 import { LocaleSwitcher } from "../../components/LocaleSwitcher.tsx";
 import { SchoolLogo } from "../../components/SchoolLogo.tsx";
-import { saveLocale } from "../../core/shared/locale.ts";
 import type { Locale } from "../../core/shared/locale.ts";
 import { fillIn } from "../../core/shared/ui-text.ts";
 import lampsPtBr from "../../lessons/lamps/images/answer.pt-br.webp";
@@ -71,7 +70,7 @@ export function LandingPage({ whatsapp }: { whatsapp: string }): JSX.Element {
 
   return (
     <VStack style={{ backgroundColor: "var(--color-background-surface)" }}>
-      <Header text={text} locale={locale} />
+      <Header text={text} />
       <VStack as="main">
         <Hero text={text} onSignUp={signUp} />
         <Overview text={text} />
@@ -97,14 +96,12 @@ export function LandingPage({ whatsapp }: { whatsapp: string }): JSX.Element {
           </Text>
         </VStack>
       </VStack>
-      {whatsapp && (
-        <TrialDialog text={text} whatsapp={whatsapp} isOpen={trialOpen} onOpenChange={setTrialOpen} />
-      )}
+      <TrialDialog text={text} whatsapp={whatsapp} isOpen={trialOpen} onOpenChange={setTrialOpen} />
     </VStack>
   );
 }
 
-function Header({ text, locale }: { text: LandingText; locale: Locale }): JSX.Element {
+function Header({ text }: { text: LandingText }): JSX.Element {
   const compact = useMediaQuery("(max-width: 76rem)");
   const phone = useMediaQuery("(max-width: 32rem)");
   const [expanded, setExpanded] = useState(false);
@@ -142,8 +139,6 @@ function Header({ text, locale }: { text: LandingText; locale: Locale }): JSX.El
             variant="landingLogin"
             icon={compact ? undefined : <Icon icon={ArrowRightEndOnRectangleIcon} size="md" />}
             href={SIGN_IN_URL}
-            // The app does not look at the browser's languages: pass on the one the parent reads
-            onClick={() => saveLocale(locale)}
           />
           {compact && (
             <Button

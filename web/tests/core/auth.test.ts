@@ -45,12 +45,15 @@ describe("auth messages", () => {
       ok: false,
       error: "Usuário ou senha incorretos.",
     });
-    expect(await signIn("maks", "secret")).toEqual({ ok: false, error: "Неверный логин или пароль." });
+    expect(await signIn("maks", "secret", uiText("ru"))).toEqual({
+      ok: false,
+      error: "Неверный логин или пароль.",
+    });
   });
 
   it("too many attempts says in how many minutes", async () => {
     stubFetch(() => new Response(null, { status: 429, headers: { "Retry-After": "120" } }));
-    expect(await signIn("maks", "secret")).toEqual({
+    expect(await signIn("maks", "secret", uiText("ru"))).toEqual({
       ok: false,
       error: "Слишком много попыток. Попробуй через 2 мин.",
     });

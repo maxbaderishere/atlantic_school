@@ -1,5 +1,2 @@
-/**
- * The school's WhatsApp number, as parents see it: "+<country> <number>", spaces and dashes allowed.
- * While it is empty, the sign-up buttons do nothing.
- */
-export const WHATSAPP: string = "";
+/** The school's WhatsApp number, as parents see it. */
+export const WHATSAPP = "+55 48 98816-5976";
