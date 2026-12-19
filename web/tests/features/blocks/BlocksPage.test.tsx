@@ -111,6 +111,17 @@ function pageLoaded(name: string | RegExp, role?: "button"): Promise<HTMLElement
 }
 
 describe("BlocksPage", { timeout: 20_000 }, () => {
+  it.fails("labels McConstructor and opens saved programs directly from its toolbar", async () => {
+    const { runner } = setup();
+    await pageLoaded("События");
+    act(() => runner.ready());
+    expect(screen.getByText("McConstructor")).toBeVisible();
+    expect(screen.getByRole("button", { name: "Отменить" })).toBeVisible();
+    const toolbar = within(screen.getByRole("toolbar", { name: "Программа и проект" }));
+    fireEvent.click(toolbar.getByRole("button", { name: "Мои проекты" }));
+    expect(await screen.findByText("Пока нет сохранённых проектов.")).toBeVisible();
+  });
+
   it("the page opens the blocks with the toolbox in Russian", async () => {
     setup();
     expect(await pageLoaded("События")).toBeTruthy();

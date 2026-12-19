@@ -119,6 +119,15 @@ async function switchToPortuguese(): Promise<void> {
 }
 
 describe("PythonPage", { timeout: 20_000 }, () => {
+  it.fails("labels Python MC and opens saved programs directly from its toolbar", async () => {
+    const { runner } = setup();
+    await pageLoaded();
+    await readyToRun(runner);
+    expect(screen.getByText("Python MC")).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "Мои проекты" }));
+    expect(await screen.findByText("Пока нет сохранённых проектов.")).toBeVisible();
+  });
+
   it("the page opens main.py with the starter program", async () => {
     const { monaco } = setup();
     await pageLoaded();

@@ -1,11 +1,26 @@
-import { fireEvent, screen } from "@testing-library/react";
+import { fireEvent, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import { uiText } from "../../../src/core/shared/ui-text.ts";
 import { HomePage } from "../../../src/features/home/HomePage.tsx";
-import { renderRoutes } from "../../render.tsx";
+import { renderRoutes, testSession } from "../../render.tsx";
 
 describe("HomePage", () => {
+  it.fails("a signed-in student chooses an illustrated editor before managing projects", async () => {
+    renderRoutes([{ path: "/", element: <HomePage /> }], { session: testSession() });
+    await screen.findByRole("button", { name: /Steve/ });
+    expect(screen.queryByText("Мои проекты")).toBeNull();
+    expect(screen.queryByText("Продолжить урок")).toBeNull();
+    for (const [mode, action] of [
+      ["McConstructor", "Открыть конструктор"],
+      ["Python MC", "Открыть редактор"],
+    ] as const) {
+      const card = screen.getByRole("link", { name: mode });
+      expect(within(card).getByAltText("")).toBeVisible();
+      expect(card).toHaveTextContent(action);
+    }
+  });
+
   it("offers both modes, in Russian", () => {
     renderRoutes([{ path: "/", element: <HomePage /> }]);
     expect(screen.getByText("Где будем программировать?")).toBeInTheDocument();
