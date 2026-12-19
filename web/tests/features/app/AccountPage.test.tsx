@@ -1,4 +1,4 @@
-import { fireEvent, screen } from "@testing-library/react";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { fillIn, UI_TEXT } from "../../../src/core/shared/ui-text.ts";
@@ -24,6 +24,7 @@ function mockAccount(role: "student" | "teacher" | "admin" = "student") {
     ]),
   );
   const change = vi.fn(() => Response.json({ access_token: "token-2", user: session.user }));
+  const avatar = vi.fn(() => Response.json({ avatar: "fox" }));
   const fetch = vi.fn<(path: string, init?: RequestInit) => Promise<Response>>(async (path) => {
     switch (new URL(path, "http://test.local").pathname) {
       case "/api/auth/me":
@@ -32,12 +33,14 @@ function mockAccount(role: "student" | "teacher" | "admin" = "student") {
         return lessons();
       case "/api/auth/password":
         return change();
+      case "/api/auth/avatar":
+        return avatar();
       default:
         throw new Error(`Unexpected request: ${path}`);
     }
   });
   vi.stubGlobal("fetch", fetch);
-  return { change, fetch, lessons, session };
+  return { avatar, change, fetch, lessons, session };
 }
 
 function fillPassword(confirmation = "new password"): void {
@@ -55,6 +58,52 @@ function submitPassword(): void {
 afterEach(() => vi.unstubAllGlobals());
 
 describe("personal account", () => {
+  it.fails("previews an avatar, cancels or saves it for the account and header", async () => {
+    const { avatar, fetch, session } = mockAccount();
+    renderRoutes(accountRoutes, { path: "/account", session });
+    const edit = await screen.findByRole("button", { name: "Сменить аватарку" });
+    const header = screen.getByRole("button", { name: "Steve" });
+    const previous = header.querySelector("img")!.src;
+    fireEvent.click(edit);
+    const dialog = within(await screen.findByRole("dialog"));
+    fireEvent.click(dialog.getByRole("button", { name: "Панда" }));
+    fireEvent.click(dialog.getByRole("button", { name: "Отмена" }));
+    expect(avatar).not.toHaveBeenCalled();
+    expect(header.querySelector("img")!.src).toBe(previous);
+    fireEvent.click(edit);
+    const reopened = within(await screen.findByRole("dialog"));
+    fireEvent.click(reopened.getByRole("button", { name: "Лисёнок" }));
+    fireEvent.click(reopened.getByRole("button", { name: "Сохранить" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(avatar).toHaveBeenCalledTimes(1);
+    expect(fetch.mock.calls.find(([path]) => path === "/api/auth/avatar")?.[1]).toMatchObject({
+      method: "PUT",
+      body: JSON.stringify({ avatar: "fox" }),
+      headers: { Authorization: "Bearer token-1" },
+    });
+    expect(header.querySelector("img")!.src).not.toBe(previous);
+    expect(screen.getByRole("img", { name: "Лисёнок" })).toHaveAttribute(
+      "src",
+      header.querySelector("img")!.getAttribute("src"),
+    );
+  });
+
+  it.fails("a failed avatar save keeps the old picture and lets the student retry", async () => {
+    const { avatar, session } = mockAccount();
+    avatar.mockImplementationOnce(() => Response.json({}, { status: 503 }));
+    renderRoutes(accountRoutes, { path: "/account", session });
+    fireEvent.click(await screen.findByRole("button", { name: "Сменить аватарку" }));
+    const dialog = within(await screen.findByRole("dialog"));
+    fireEvent.click(dialog.getByRole("button", { name: "Лисёнок" }));
+    const save = dialog.getByRole("button", { name: "Сохранить" });
+    fireEvent.click(save);
+    expect(await dialog.findByRole("alert")).toHaveTextContent("Не удалось сохранить аватарку");
+    expect(screen.getByRole("img", { name: "Ученик" })).toBeVisible();
+    fireEvent.click(save);
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(avatar).toHaveBeenCalledTimes(2);
+  });
+
   it("opens from the account menu and shows the signed-in profile and lesson status", async () => {
     const { fetch, session } = mockAccount();
     const { router } = renderRoutes(accountRoutes, { session });

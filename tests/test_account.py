@@ -43,6 +43,30 @@ async def test_the_profile_has_the_name_the_admin_gave(school: School) -> None:
     }
 
 
+@pytest.mark.xfail(strict=True, reason="Account avatar")
+async def test_avatar_belongs_to_the_account_across_logins(school: School) -> None:
+    bob = await school.person("bob")
+    anna = await school.person("anna")
+    response = await school.client.put("/api/auth/avatar", json={"avatar": "fox"}, headers=school.headers(bob))
+    assert response.status_code == 200
+    assert response.json() == {"avatar": "fox"}
+    assert (await school.client.get("/api/auth/me", headers=school.headers(bob))).json()["avatar"] == "fox"
+    assert (await school.client.get("/api/auth/me", headers=school.headers(anna))).json().get("avatar") is None
+    assert (await login(school.client, "bob")).json()["user"]["avatar"] == "fox"
+    assert (await school.client.post("/api/auth/refresh")).json()["user"]["avatar"] == "fox"
+
+
+@pytest.mark.xfail(strict=True, reason="Account avatar")
+async def test_avatar_is_a_school_icon_for_the_current_active_user_only(school: School) -> None:
+    bob = await school.person("bob")
+    url = "/api/auth/avatar"
+    assert (await school.client.put(url, json={"avatar": "fox"})).status_code == 401
+    for body in ({"avatar": "https://invalid.test/photo"}, {"avatar": "panda", "user_id": 2}):
+        assert (await school.client.put(url, json=body, headers=school.headers(bob))).status_code == 422
+    await school.change(bob, is_active=False)
+    assert (await school.client.put(url, json={"avatar": "bee"}, headers=school.headers(bob))).status_code == 401
+
+
 # --- My password ---
 
 async def test_the_new_password_works_and_the_old_one_does_not(school: School) -> None:
