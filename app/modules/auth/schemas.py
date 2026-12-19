@@ -6,6 +6,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from app.modules.auth.passwords import MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH
 from app.modules.auth.tokens import NICK_PATTERN
+from app.modules.users.models import Avatar
 from app.modules.users.roles import Role
 from app.modules.users.service import USERNAME_PATTERN, normalize_username
 
@@ -53,6 +54,13 @@ class RegistrationInfo(BaseModel):
     invite_required: bool
 
 
+class AvatarChoice(BaseModel):
+    """One of the school's built-in profile pictures."""
+
+    model_config = ConfigDict(extra="forbid")
+    avatar: Avatar
+
+
 class UserInfo(BaseModel):
     """The signed-in user.
 
@@ -61,12 +69,14 @@ class UserInfo(BaseModel):
         username: Login.
         mc_nick: Minecraft nick; player commands act on this player.
         role: ``student``, ``teacher`` or ``admin``; the front end only hides what the role may not use.
+        avatar: The selected school icon, omitted until the user picks one.
     """
 
     id: str
     username: str
     mc_nick: str
     role: Role
+    avatar: Avatar | None = Field(default=None, exclude_if=lambda value: value is None)
 
 
 class Profile(UserInfo):

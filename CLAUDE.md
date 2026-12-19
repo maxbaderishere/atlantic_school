@@ -41,9 +41,9 @@ app/
   infrastructure/       McClient (WebSocket к плагину: держит соединение, события плагина → обработчик), protocols.py (Mc)
   modules/              по пакету на область; модуль = router, service, repository, models, schemas, dependencies.py;
                         в другой модуль ходят через его сервисы, протоколы и зависимости, не через репозитории и таблицы
-    auth/               /api/auth (register, registration, login, refresh, logout, me): tokens (access JWT HS256, User = id + ник),
+    auth/               /api/auth (register, registration, login, refresh, logout, me, avatar): tokens (access JWT HS256, User = id + ник),
                         passwords (Argon2id), service (вход, ротация refresh), invites, login_guard (попытки входа); CurrentUserDep
-    users/              таблица users (role, name), UserService, roles.py (Role, Actor), whitelist (синхронизация с сервером)
+    users/              таблица users (role, name, avatar), UserService, roles.py (Role, Actor), whitelist (синхронизация с сервером)
     people/             /api/people (админ): имена и роли; PeopleService — правила смены роли, его же зовёт CLI set-role
     schedule/           /api/groups, /api/lessons: группы, уроки, участники и отзывы; overlap.py — пересечения, series.py — серии,
                         lock.py — общая блокировка записи (только Postgres)

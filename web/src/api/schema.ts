@@ -4,6 +4,26 @@
  */
 
 export interface paths {
+    "/api/auth/avatar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Change Avatar
+         * @description Choose a school icon for the signed-in user's own account.
+         */
+        put: operations["change_avatar_api_auth_avatar_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/auth/login": {
         parameters: {
             query?: never;
@@ -732,6 +752,17 @@ export interface components {
         AddXpArgs: {
             /** Levels */
             levels: number;
+        };
+        /**
+         * AvatarChoice
+         * @description One of the school's built-in profile pictures.
+         */
+        AvatarChoice: {
+            /**
+             * Avatar
+             * @enum {string}
+             */
+            avatar: "student" | "freckles" | "headphones" | "ribbons" | "fox" | "panda" | "axolotl" | "robot" | "dragon" | "bee";
         };
         /** Body_login_api_auth_login_post */
         Body_login_api_auth_login_post: {
@@ -2103,6 +2134,8 @@ export interface components {
          *         name: Real name, set only by an admin; null until then.
          */
         Profile: {
+            /** Avatar */
+            avatar?: ("student" | "freckles" | "headphones" | "ribbons" | "fox" | "panda" | "axolotl" | "robot" | "dragon" | "bee") | null;
             /** Id */
             id: string;
             /** Mc Nick */
@@ -2694,8 +2727,11 @@ export interface components {
          *         username: Login.
          *         mc_nick: Minecraft nick; player commands act on this player.
          *         role: ``student``, ``teacher`` or ``admin``; the front end only hides what the role may not use.
+         *         avatar: The selected school icon, omitted until the user picks one.
          */
         UserInfo: {
+            /** Avatar */
+            avatar?: ("student" | "freckles" | "headphones" | "ribbons" | "fox" | "panda" | "axolotl" | "robot" | "dragon" | "bee") | null;
             /** Id */
             id: string;
             /** Mc Nick */
@@ -2731,6 +2767,48 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    change_avatar_api_auth_avatar_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AvatarChoice"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AvatarChoice"];
+                };
+            };
+            /** @description The request cannot be carried out; `data.code` says why */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResult"];
+                };
+            };
+            /** @description The server or the Minecraft server failed */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResult"];
+                };
+            };
+        };
+    };
     login_api_auth_login_post: {
         parameters: {
             query?: never;

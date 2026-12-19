@@ -43,6 +43,33 @@
         "title": "AddXpArgs",
         "type": "object"
       },
+      "AvatarChoice": {
+        "additionalProperties": false,
+        "description": "One of the school's built-in profile pictures.",
+        "properties": {
+          "avatar": {
+            "enum": [
+              "student",
+              "freckles",
+              "headphones",
+              "ribbons",
+              "fox",
+              "panda",
+              "axolotl",
+              "robot",
+              "dragon",
+              "bee"
+            ],
+            "title": "Avatar",
+            "type": "string"
+          }
+        },
+        "required": [
+          "avatar"
+        ],
+        "title": "AvatarChoice",
+        "type": "object"
+      },
       "Body_login_api_auth_login_post": {
         "properties": {
           "client_id": {
@@ -2431,6 +2458,29 @@
       "Profile": {
         "description": "The signed-in user as the personal account shows them.\n\nAttributes:\n    name: Real name, set only by an admin; null until then.",
         "properties": {
+          "avatar": {
+            "anyOf": [
+              {
+                "enum": [
+                  "student",
+                  "freckles",
+                  "headphones",
+                  "ribbons",
+                  "fox",
+                  "panda",
+                  "axolotl",
+                  "robot",
+                  "dragon",
+                  "bee"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avatar"
+          },
           "id": {
             "title": "Id",
             "type": "string"
@@ -3344,8 +3394,31 @@
         "type": "object"
       },
       "UserInfo": {
-        "description": "The signed-in user.\n\nAttributes:\n    id: User id.\n    username: Login.\n    mc_nick: Minecraft nick; player commands act on this player.\n    role: ``student``, ``teacher`` or ``admin``; the front end only hides what the role may not use.",
+        "description": "The signed-in user.\n\nAttributes:\n    id: User id.\n    username: Login.\n    mc_nick: Minecraft nick; player commands act on this player.\n    role: ``student``, ``teacher`` or ``admin``; the front end only hides what the role may not use.\n    avatar: The selected school icon, omitted until the user picks one.",
         "properties": {
+          "avatar": {
+            "anyOf": [
+              {
+                "enum": [
+                  "student",
+                  "freckles",
+                  "headphones",
+                  "ribbons",
+                  "fox",
+                  "panda",
+                  "axolotl",
+                  "robot",
+                  "dragon",
+                  "bee"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Avatar"
+          },
           "id": {
             "title": "Id",
             "type": "string"
@@ -3426,6 +3499,63 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/auth/avatar": {
+      "put": {
+        "description": "Choose a school icon for the signed-in user's own account.",
+        "operationId": "change_avatar_api_auth_avatar_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AvatarChoice"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AvatarChoice"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "The request cannot be carried out; `data.code` says why"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "The server or the Minecraft server failed"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Change Avatar",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
     "/api/auth/login": {
       "post": {
         "description": "Sign in with login and password.\n\nForm fields ``username`` and ``password`` (OAuth2 password flow, as Swagger's\nAuthorize dialog sends them). Answers with an access token and sets the refresh cookie.",

@@ -22,6 +22,7 @@ from app.modules.auth.dependencies import (
     CurrentUserDep,
 )
 from app.modules.auth.schemas import (
+    AvatarChoice,
     PasswordChange,
     Profile,
     RegisterRequest,
@@ -31,7 +32,7 @@ from app.modules.auth.schemas import (
 )
 from app.modules.auth.service import TokenPair
 from app.modules.users.dependencies import WhitelistSyncDep
-from app.modules.users.repository import UserRepository
+from app.modules.users.service import UserService
 
 REFRESH_COOKIE = "mcide_refresh"
 COOKIE_PATH = "/api/auth"
@@ -47,7 +48,9 @@ def _token_response(pair: TokenPair, settings: AuthSettings,
     body = TokenResponse(
         access_token=pair.access_token,
         expires_in=pair.access_expires_in,
-        user=UserInfo(id=pair.user.id, username=pair.username, mc_nick=pair.user.nick, role=pair.role),
+        user=UserInfo(
+            id=pair.user.id, username=pair.username, mc_nick=pair.user.nick, role=pair.role, avatar=pair.avatar,
+        ),
     )
     response = JSONResponse(body.model_dump(), status_code=status_code, headers={"Cache-Control": "no-store"})
     response.set_cookie(
@@ -181,9 +184,17 @@ async def me(user: CurrentUserDep, session: DbDep) -> Profile:
     Raises:
         AuthenticationError: The user no longer exists.
     """
-    stored = await UserRepository(session).get(int(user.id))
+    stored = await UserService(session).get(int(user.id))
     if stored is None or not stored.is_active:
         raise AuthenticationError("User is disabled")
     return Profile(
         id=str(stored.id), username=stored.username, mc_nick=stored.mc_nick, role=stored.role, name=stored.name,
+        avatar=stored.avatar,
     )
+
+
+@auth_router.put("/avatar")
+async def change_avatar(body: AvatarChoice, user: CurrentUserDep, session: DbDep) -> AvatarChoice:
+    """Choose a school icon for the signed-in user's own account."""
+    await UserService(session).set_avatar(int(user.id), body.avatar)
+    return body

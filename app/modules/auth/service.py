@@ -28,7 +28,7 @@ from app.modules.auth.login_guard import LoginGuard
 from app.modules.auth.passwords import hash_password, needs_rehash, verify_password
 from app.modules.auth.refresh_token_repository import RefreshTokenRepository
 from app.modules.auth.tokens import TokenService, User
-from app.modules.users.models import UserModel
+from app.modules.users.models import Avatar, UserModel
 from app.modules.users.repository import UserRepository
 from app.modules.users.roles import Role
 from app.modules.users.service import UserService, normalize_username
@@ -51,6 +51,7 @@ class TokenPair:
         user: Whom the tokens belong to.
         username: The user's login.
         role: The user's role when the tokens were issued.
+        avatar: School icon for the signed-in page header.
     """
 
     access_token: str
@@ -60,6 +61,7 @@ class TokenPair:
     user: User
     username: str
     role: Role
+    avatar: Avatar | None
 
 
 def hash_token(token: str) -> str:
@@ -249,4 +251,5 @@ class AuthService:
             user=principal,
             username=user.username,
             role=user.role,
+            avatar=user.avatar,
         )

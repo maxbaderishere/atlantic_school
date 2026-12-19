@@ -11,7 +11,7 @@ from app.core.exceptions import AuthenticationError, ForbiddenError, UserExistsE
 from app.modules.auth.passwords import MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH, hash_password
 from app.modules.auth.refresh_token_repository import RefreshTokenRepository
 from app.modules.auth.tokens import NICK_PATTERN
-from app.modules.users.models import UserModel
+from app.modules.users.models import Avatar, UserModel
 from app.modules.users.repository import UserRepository
 from app.modules.users.roles import Actor, Role
 
@@ -75,6 +75,14 @@ class UserService:
             raise UserExistsError("This login or Minecraft nick is already taken", code="taken") from err
         await self._session.commit()
         return user
+
+    async def set_avatar(self, user_id: int, avatar: Avatar) -> None:
+        """Save an active user's school icon without changing the Minecraft identity."""
+        user = await self._users.get_for_update(user_id)
+        if user is None or not user.is_active:
+            raise AuthenticationError("User is disabled")
+        user.avatar = avatar
+        await self._session.commit()
 
     async def set_password(self, username: str, password: str) -> None:
         """Change a user's password and end all their sign-ins.

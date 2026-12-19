@@ -43,7 +43,6 @@ async def test_the_profile_has_the_name_the_admin_gave(school: School) -> None:
     }
 
 
-@pytest.mark.xfail(strict=True, reason="Account avatar")
 async def test_avatar_belongs_to_the_account_across_logins(school: School) -> None:
     bob = await school.person("bob")
     anna = await school.person("anna")
@@ -56,7 +55,6 @@ async def test_avatar_belongs_to_the_account_across_logins(school: School) -> No
     assert (await school.client.post("/api/auth/refresh")).json()["user"]["avatar"] == "fox"
 
 
-@pytest.mark.xfail(strict=True, reason="Account avatar")
 async def test_avatar_is_a_school_icon_for_the_current_active_user_only(school: School) -> None:
     bob = await school.person("bob")
     url = "/api/auth/avatar"
