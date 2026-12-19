@@ -4,13 +4,10 @@ import "@fontsource-variable/jetbrains-mono";
 import "@astryxdesign/core/reset.css";
 import "@astryxdesign/core/astryx.css";
 
-import { Theme } from "@astryxdesign/core/theme";
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 
 import { App } from "./App.tsx";
-import { defaultThemeSlug, themes } from "./astryx-themes.ts";
-import { ThemeModeProvider } from "./shared/theme-mode.tsx";
 
 const root = document.getElementById("root");
 if (!root) {
@@ -18,12 +15,6 @@ if (!root) {
 }
 createRoot(root).render(
   <StrictMode>
-    <ThemeModeProvider>
-      {(mode) => (
-        <Theme theme={themes[defaultThemeSlug]} mode={mode}>
-          <App />
-        </Theme>
-      )}
-    </ThemeModeProvider>
+    <App />
   </StrictMode>,
 );

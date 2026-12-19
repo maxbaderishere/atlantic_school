@@ -18,7 +18,7 @@ if (!root) {
 }
 createRoot(root).render(
   <StrictMode>
-    <ThemeModeProvider>
+    <ThemeModeProvider initial="light">
       {(mode) => (
         <Theme theme={themes[defaultThemeSlug]} mode={mode}>
           <Landing />

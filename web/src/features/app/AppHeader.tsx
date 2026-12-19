@@ -73,9 +73,7 @@ export function AppHeader(): JSX.Element {
       <HStack gap={2} align="center">
         {themeToggle}
         <LocaleSwitcher />
-        {pathname === "/login" ? null : (
-          <Button label={text.signIn} href="/login" variant="primary" size="sm" />
-        )}
+        <Button label={text.signIn} href="/login" variant="primary" size="sm" />
       </HStack>
     );
   }
