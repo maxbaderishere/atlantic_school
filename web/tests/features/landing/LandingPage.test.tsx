@@ -1,6 +1,6 @@
 // The school's landing page: what a parent reads there. Its buttons are placeholders for now.
 import { Theme } from "@astryxdesign/core/theme";
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ComponentType } from "react";
 
@@ -28,6 +28,8 @@ async function open(languages: string[] = ["ru-RU"]): Promise<void> {
 }
 
 afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });
 
@@ -107,6 +109,34 @@ describe("landing page", () => {
 });
 
 describe("the house of the picture", () => {
+  it.fails("waits for the parent to scroll to the lesson before building the house", async () => {
+    let showPicture: (() => void) | undefined;
+    vi.stubGlobal("matchMedia", (query: string) => ({
+      matches: query === "(prefers-reduced-motion: no-preference)",
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    }));
+    vi.stubGlobal(
+      "IntersectionObserver",
+      class {
+        constructor(callback: (entries: { isIntersecting: boolean }[]) => void) {
+          showPicture = () => callback([{ isIntersecting: true }]);
+        }
+        observe = vi.fn();
+        disconnect = vi.fn();
+      },
+    );
+    vi.useFakeTimers();
+    await open();
+    const picture = screen.getByRole("img", { name: /строит дом/ });
+    const initial = picture.innerHTML;
+    act(() => vi.advanceTimersByTime(5000));
+    expect(picture.innerHTML).toBe(initial);
+    act(() => showPicture?.());
+    act(() => vi.advanceTimersByTime(5000));
+    expect(picture.innerHTML).not.toBe(initial);
+  });
+
   it("is what its program builds: walls, a roof, an open door and two windows", async () => {
     const build = await load<(steps?: number) => Map<string, string>>("house-program.ts", "buildHouse");
     const house = build();
