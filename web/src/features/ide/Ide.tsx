@@ -95,7 +95,7 @@ export function Ide({
     collapsedSize: 40,
   });
   const asidePanel = useResizable({
-    defaultSize: 360,
+    defaultSize: Math.min(396, Math.round(window.innerWidth * 0.3)),
     minSize: 260,
     maxSize: 640,
     direction: "horizontal",
@@ -114,6 +114,7 @@ export function Ide({
     (lessonMode.lesson ? (
       <LessonPanel
         lesson={lessonMode.lesson}
+        lessonCount={lessons?.length}
         openStepId={lessonMode.openStepId}
         onOpenStep={lessonMode.openStep}
         onCloseStep={lessonMode.closeStep}

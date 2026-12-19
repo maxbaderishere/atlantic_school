@@ -6,7 +6,7 @@ import { HomePage } from "../../../src/features/home/HomePage.tsx";
 import { renderRoutes, testSession } from "../../render.tsx";
 
 describe("HomePage", () => {
-  it.fails("a signed-in student chooses an illustrated editor before managing projects", async () => {
+  it("a signed-in student chooses an illustrated editor before managing projects", async () => {
     renderRoutes([{ path: "/", element: <HomePage /> }], { session: testSession() });
     await screen.findByRole("button", { name: /Steve/ });
     expect(screen.queryByText("Мои проекты")).toBeNull();

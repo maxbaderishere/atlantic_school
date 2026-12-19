@@ -1,6 +1,7 @@
-// The save status of the open project in the IDE header: a dot and a word; a failed save says why on hover.
+// The save status of the open project in the IDE header: an icon and a word; a failed save says why on hover.
 import { HStack } from "@astryxdesign/core/HStack";
-import { StatusDot } from "@astryxdesign/core/StatusDot";
+import { Icon } from "@astryxdesign/core/Icon";
+import { CloudCheck, CloudAlert, CloudUpload } from "lucide-react";
 import { Text } from "@astryxdesign/core/Text";
 import { Tooltip } from "@astryxdesign/core/Tooltip";
 import type { CSSProperties, JSX } from "react";
@@ -25,9 +26,13 @@ export function ProjectStatus({ state }: { state: ProjectState | null }): JSX.El
 
   const status = (
     <HStack gap={1.5} align="center">
-      <StatusDot variant={isError ? "error" : isSaved ? "success" : "warning"} label={label} />
+      <Icon
+        icon={isError ? CloudAlert : isSaved ? CloudCheck : CloudUpload}
+        size="md"
+        color={isError ? "error" : isSaved ? "secondary" : "warning"}
+      />
       <Text
-        type="supporting"
+        weight="medium"
         color={isSaved ? "secondary" : undefined}
         style={isError ? ERROR : isSaved ? undefined : WARNING}
       >

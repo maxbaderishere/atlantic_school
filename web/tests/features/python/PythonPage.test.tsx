@@ -119,7 +119,7 @@ async function switchToPortuguese(): Promise<void> {
 }
 
 describe("PythonPage", { timeout: 20_000 }, () => {
-  it.fails("labels Python MC and opens saved programs directly from its toolbar", async () => {
+  it("labels Python MC and opens saved programs directly from its toolbar", async () => {
     const { runner } = setup();
     await pageLoaded();
     await readyToRun(runner);

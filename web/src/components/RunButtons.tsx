@@ -26,12 +26,12 @@ export function RunButtons({
 }: RunButtonsProps): JSX.Element {
   const text = useText();
   return (
-    <HStack gap={1.5} align="center">
+    <HStack gap={2} align="center">
       <Button
         label={text.run}
         variant="run"
-        size="sm"
-        icon={<Icon icon={PlayIcon} size="xsm" />}
+        size="lg"
+        icon={<Icon icon={PlayIcon} size="sm" />}
         isLoading={preparing}
         isDisabled={!canRun && !preparing}
         onClick={onRun}
@@ -39,8 +39,8 @@ export function RunButtons({
       <Button
         label={text.stop}
         variant="stop"
-        size="sm"
-        icon={<Icon icon={StopIcon} size="xsm" />}
+        size="lg"
+        icon={<Icon icon={StopIcon} size="sm" />}
         isDisabled={stopDisabled}
         onClick={onStop}
       />

@@ -37,12 +37,10 @@ export function Console({ log, label }: { log: ConsoleStore; label: string }): J
 
   return (
     <Stack direction="vertical" height="100%">
-      <Section variant="muted" paddingInline={3} paddingBlock={1.5} dividers={["bottom"]}>
+      <Section variant="section" paddingInline={5} paddingBlock={3} dividers={["bottom"]}>
         <HStack gap={2} align="center">
-          <Icon icon={CommandLineIcon} size="xsm" color="secondary" />
-          <Text type="supporting" weight="semibold" color="secondary">
-            {label}
-          </Text>
+          <Icon icon={CommandLineIcon} size="md" color="purple" />
+          <Text weight="semibold">{label}</Text>
         </HStack>
       </Section>
       <StackItem size="fill">
@@ -55,7 +53,7 @@ export function Console({ log, label }: { log: ConsoleStore; label: string }): J
           // a program that prints everything at once would leave the reader at the first line.
           stickyContainment="always"
           height="100%"
-          padding={3}
+          padding={5}
         >
           <pre
             role="log"
@@ -64,8 +62,8 @@ export function Console({ log, label }: { log: ConsoleStore; label: string }): J
               margin: 0,
               whiteSpace: "pre-wrap",
               fontFamily: "var(--font-family-code)",
-              fontSize: "var(--text-code-size)",
-              lineHeight: "var(--text-code-leading)",
+              fontSize: "0.95rem",
+              lineHeight: 1.65,
             }}
           >
             {entries.map(({ id, text, kind }) => (

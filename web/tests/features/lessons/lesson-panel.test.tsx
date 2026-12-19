@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 import { lessonPanel, openPicker, setupLessons, toolbar } from "./lesson-setup.tsx";
 
 describe("lesson panel", () => {
-  it.fails("shows the current step and advances to the next task without returning to the list", async () => {
+  it("shows the current step and advances to the next task without returning to the list", async () => {
     setupLessons({ path: "/ide?lesson=first-steps" });
     const panel = within(await lessonPanel());
     fireEvent.click(panel.getByText("Что такое программа"));

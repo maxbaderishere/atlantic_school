@@ -1,5 +1,5 @@
 // IDE file tab bar: Documentation toggle button, file tabs, and inline create/rename/delete file actions.
-import { BookOpenIcon, PencilIcon, PlusIcon, TrashIcon } from "@heroicons/react/24/outline";
+import { BookOpenIcon, CodeBracketIcon, PencilIcon, PlusIcon, TrashIcon } from "@heroicons/react/24/outline";
 import { Button } from "@astryxdesign/core/Button";
 import { Divider } from "@astryxdesign/core/Divider";
 import { HStack } from "@astryxdesign/core/Layout";
@@ -80,28 +80,33 @@ export function FileTabs({ editor, isDocsOpen, onToggleDocs }: FileTabsProps): J
   };
 
   return (
-    <Section variant="section" paddingInline={3} paddingBlock={1.5} dividers={["bottom"]}>
+    <Section variant="section" paddingInline={5} paddingBlock={2} dividers={["bottom"]}>
       <HStack gap={2} align="center" justify="between">
         <HStack gap={2} align="center">
           <Button
             label={text.docs}
-            icon={<Icon icon={BookOpenIcon} size="xsm" />}
-            variant={isDocsOpen ? "primary" : "secondary"}
-            size="sm"
+            icon={<Icon icon={BookOpenIcon} size="sm" />}
+            variant={isDocsOpen ? "reference" : "secondary"}
+            size="md"
             aria-expanded={isDocsOpen}
             onClick={onToggleDocs}
           />
           <Divider orientation="vertical" />
           <TabList
             role="tablist"
-            size="sm"
+            size="md"
             value={open}
             onChange={(name) => {
               editor.openFile(name);
             }}
           >
             {files.map((name) => (
-              <Tab key={name} value={name} label={name} />
+              <Tab
+                key={name}
+                value={name}
+                label={name}
+                icon={<Icon icon={CodeBracketIcon} size="sm" color="purple" />}
+              />
             ))}
           </TabList>
         </HStack>
@@ -111,7 +116,7 @@ export function FileTabs({ editor, isDocsOpen, onToggleDocs }: FileTabsProps): J
             <TextInput
               label={naming.kind === "new" ? text.newFile : text.renameFile}
               isLabelHidden
-              size="sm"
+              size="md"
               value={typed}
               placeholder={text.fileNamePlaceholder}
               hasAutoFocus
@@ -135,9 +140,9 @@ export function FileTabs({ editor, isDocsOpen, onToggleDocs }: FileTabsProps): J
               <IconButton
                 label={text.newFile}
                 tooltip={text.newFile}
-                icon={<Icon icon={PlusIcon} size="xsm" />}
+                icon={<Icon icon={PlusIcon} size="sm" />}
                 variant="ghost"
-                size="sm"
+                size="md"
                 onClick={() => {
                   startNaming({ kind: "new" });
                 }}
@@ -147,9 +152,9 @@ export function FileTabs({ editor, isDocsOpen, onToggleDocs }: FileTabsProps): J
                   <IconButton
                     label={text.renameFile}
                     tooltip={text.renameFile}
-                    icon={<Icon icon={PencilIcon} size="xsm" />}
+                    icon={<Icon icon={PencilIcon} size="sm" />}
                     variant="ghost"
-                    size="sm"
+                    size="md"
                     onClick={() => {
                       startNaming({ kind: "rename", name: open });
                     }}
@@ -157,9 +162,9 @@ export function FileTabs({ editor, isDocsOpen, onToggleDocs }: FileTabsProps): J
                   <IconButton
                     label={text.deleteFile}
                     tooltip={text.deleteFile}
-                    icon={<Icon icon={TrashIcon} size="xsm" />}
+                    icon={<Icon icon={TrashIcon} size="sm" />}
                     variant="ghost"
-                    size="sm"
+                    size="md"
                     onClick={remove}
                   />
                 </>

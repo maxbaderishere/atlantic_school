@@ -11,7 +11,7 @@ import { Section } from "@astryxdesign/core/Section";
 import { Text } from "@astryxdesign/core/Text";
 import { Token } from "@astryxdesign/core/Token";
 import { VStack } from "@astryxdesign/core/VStack";
-import { CheckCircleIcon, LightBulbIcon } from "@heroicons/react/24/outline";
+import { ArrowRightIcon, CheckCircleIcon, LightBulbIcon } from "@heroicons/react/24/outline";
 import type { JSX } from "react";
 
 import type { LessonStep as Step } from "../../core/lessons/format.ts";
@@ -24,6 +24,7 @@ export interface LessonStepProps {
   /** How many hints of the task are open. */
   hintsShown: number;
   onBack: () => void;
+  onNext?: () => void;
   onShowHint: () => void;
   /** The task is done. */
   isDone: boolean;
@@ -36,6 +37,7 @@ export function LessonStep({
   step,
   hintsShown,
   onBack,
+  onNext,
   onShowHint,
   isDone,
   status,
@@ -57,15 +59,15 @@ export function LessonStep({
   return (
     <VStack gap={4}>
       <HStack justify="between" align="center">
-        <Button variant="ghost" size="sm" label={text.back} onClick={onBack} />
+        <Heading level={3} style={{ fontSize: "1.2rem", lineHeight: 1.25, fontWeight: 750 }}>
+          {step.title[locale]}
+        </Heading>
         <Token
           label={step.kind === "theory" ? text.stepTheory : text.stepTask}
           size="sm"
           color={step.kind === "theory" ? "blue" : "purple"}
         />
       </HStack>
-
-      <Heading level={3}>{step.title[locale]}</Heading>
 
       <Markdown headingLevelStart={3} density="compact">
         {step.body[locale]}
@@ -112,12 +114,25 @@ export function LessonStep({
       {opened < hints.length ? (
         <Button
           label={text.hint}
-          variant="secondary"
-          size="sm"
-          icon={<Icon icon={LightBulbIcon} size="xsm" />}
+          variant="hint"
+          size="lg"
+          icon={<Icon icon={LightBulbIcon} size="md" />}
           onClick={onShowHint}
         />
       ) : null}
+      <HStack gap={3}>
+        <Button variant="studio" size="lg" label={text.back} style={{ flex: 1 }} onClick={onBack} />
+        {onNext && (
+          <Button
+            variant="primary"
+            label={text.nextStep}
+            size="lg"
+            icon={<Icon icon={ArrowRightIcon} size="sm" />}
+            style={{ flex: 1, height: "var(--spacing-10)", flexDirection: "row-reverse" }}
+            onClick={onNext}
+          />
+        )}
+      </HStack>
     </VStack>
   );
 }

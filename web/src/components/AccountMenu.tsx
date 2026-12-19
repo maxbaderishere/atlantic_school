@@ -18,6 +18,7 @@ import type { components } from "../api/schema.ts";
 import { LOCALE_NAMES, LOCALES } from "../core/shared/locale.ts";
 import type { Locale } from "../core/shared/locale.ts";
 import { useLocale } from "../shared/i18n.tsx";
+import student from "./student.webp";
 
 type UserInfo = components["schemas"]["UserInfo"];
 
@@ -30,7 +31,20 @@ export function AccountMenu({ user, onSignOut }: { user: UserInfo; onSignOut: ()
 
   return (
     <DropdownMenu
-      button={{ label: user.mc_nick, variant: "secondary", size: "sm" }}
+      button={{
+        label: user.mc_nick,
+        variant: "ghost",
+        size: "lg",
+        icon: (
+          <img
+            src={student}
+            width={36}
+            height={36}
+            style={{ transform: "scale(1.8)", marginInlineEnd: "var(--spacing-2)" }}
+            alt=""
+          />
+        ),
+      }}
       alignment="end"
       menuWidth={260}
       menuMaxHeight={MENU_MAX_HEIGHT}

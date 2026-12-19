@@ -111,7 +111,7 @@ function pageLoaded(name: string | RegExp, role?: "button"): Promise<HTMLElement
 }
 
 describe("BlocksPage", { timeout: 20_000 }, () => {
-  it.fails("labels McConstructor and opens saved programs directly from its toolbar", async () => {
+  it("labels McConstructor and opens saved programs directly from its toolbar", async () => {
     const { runner } = setup();
     await pageLoaded("События");
     act(() => runner.ready());

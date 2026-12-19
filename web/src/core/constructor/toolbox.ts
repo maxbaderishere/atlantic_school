@@ -8,6 +8,7 @@ import type { Locale } from "../shared/locale.ts";
 /** A category of the toolbox: a list of blocks, or a flyout Blockly fills itself. */
 export interface ToolboxCategory {
   kind: "category";
+  id: string;
   name: string;
   colour: string;
   custom?: string;
@@ -38,7 +39,12 @@ export function buildToolbox(blocks: readonly Readonly<BlockDescriptor>[], local
   return {
     kind: "categoryToolbox",
     contents: categories.map((category): ToolboxCategory => {
-      const entry = { kind: "category" as const, name: category.name[locale], colour: category.colour };
+      const entry = {
+        kind: "category" as const,
+        id: category.id,
+        name: category.name[locale],
+        colour: category.colour,
+      };
       if (category.custom) {
         // Blockly fills the flyout itself; the category's blocks are not listed
         return { ...entry, custom: category.custom };

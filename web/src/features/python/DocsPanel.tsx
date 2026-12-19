@@ -83,11 +83,11 @@ export function DocsPanel({ load, onClose }: DocsPanelProps): JSX.Element {
 
   return (
     <Stack direction="vertical" height="100%">
-      <Section variant="section" paddingInline={3} paddingBlock={3} dividers={["bottom"]}>
-        <VStack gap={2}>
+      <Section variant="section" padding={4} dividers={["bottom"]}>
+        <VStack gap={3}>
           <HStack justify="between" align="center">
             <HStack gap={2} align="center">
-              <Icon icon={BookOpenIcon} size="sm" color="accent" />
+              <Icon icon={BookOpenIcon} size="md" color="purple" />
               <Heading level={2}>{text.docsTitle}</Heading>
             </HStack>
             <IconButton
@@ -102,7 +102,7 @@ export function DocsPanel({ load, onClose }: DocsPanelProps): JSX.Element {
             <TextInput
               label={text.docsSearchPlaceholder}
               isLabelHidden
-              size="sm"
+              size="md"
               placeholder={text.docsSearchPlaceholder}
               startIcon={<Icon icon={MagnifyingGlassIcon} size="xsm" color="secondary" />}
               hasClear
@@ -114,7 +114,7 @@ export function DocsPanel({ load, onClose }: DocsPanelProps): JSX.Element {
       </Section>
 
       <StackItem size="fill">
-        <ScrollableArea label={text.docsTitle} height="100%" padding={3}>
+        <ScrollableArea label={text.docsTitle} height="100%" padding={4}>
           <VStack gap={2}>
             {loaded.state === "loading" && (
               <HStack gap={2} align="center" padding={2}>

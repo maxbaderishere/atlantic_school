@@ -351,13 +351,47 @@ export const schoolTheme = {
       "base": {
         "fontWeight": "600"
       },
+      "variant:studio": {
+        "height": "var(--spacing-10)",
+        "backgroundColor": "var(--color-background-surface)",
+        "border": "thin solid var(--color-border-emphasized)",
+        "color": "var(--color-text-primary)",
+        "fontSize": "clamp(0.875rem, 1.1vw, 1rem)",
+        ":hover": {
+          "backgroundColor": "var(--color-background-muted)"
+        }
+      },
       "variant:run": {
+        "height": "var(--spacing-10)",
+        "fontSize": "1rem",
+        "paddingInline": "var(--spacing-4)",
         "backgroundColor": "var(--color-success)",
         "color": "var(--color-on-success)"
       },
       "variant:stop": {
-        "backgroundColor": "var(--color-error)",
-        "color": "var(--color-on-error)"
+        "height": "var(--spacing-10)",
+        "fontSize": "1rem",
+        "paddingInline": "var(--spacing-4)",
+        "backgroundColor": "var(--color-background-surface)",
+        "border": "thin solid var(--color-error)",
+        "color": "var(--color-text-error)",
+        ":hover": {
+          "backgroundColor": "var(--color-error-muted)"
+        }
+      },
+      "variant:hint": {
+        "backgroundColor": "var(--color-warning-muted)",
+        "color": "var(--color-text-primary)",
+        ":hover": {
+          "backgroundColor": "color-mix(in srgb, var(--color-warning) 25%, var(--color-warning-muted))"
+        }
+      },
+      "variant:reference": {
+        "backgroundColor": "var(--color-background-purple)",
+        "color": "var(--color-text-purple)",
+        ":hover": {
+          "backgroundColor": "var(--color-border-purple)"
+        }
       },
       "variant:trial": {
         "backgroundColor": "var(--color-accent)",
@@ -528,12 +562,14 @@ export const schoolTheme = {
     "top-nav": {
       "base": {
         "backgroundColor": "var(--color-background-surface)",
+        "minHeight": "4rem",
+        "paddingInline": "clamp(var(--spacing-2), 2vw, var(--spacing-6))",
         "borderBottom": "1px solid var(--color-border)"
       }
     },
     "toolbar": {
       "base": {
-        "paddingInline": "var(--spacing-3)"
+        "paddingInline": "clamp(var(--spacing-2), 2vw, var(--spacing-6))"
       }
     },
     "clickable-card": {

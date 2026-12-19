@@ -45,6 +45,8 @@ export interface BlocksEditorOptions {
   kit?: BlocklyKit;
   /** BLOCKLY_MEDIA_URL by default. */
   media?: string;
+  /** The toolbar subscribes to the live workspace while the editor is open. */
+  onWorkspace?: (workspace: BlocklyModule.WorkspaceSvg | null) => void;
   /** loadBlockFont by default. */
   loadFont?: () => Promise<void>;
 }
@@ -127,6 +129,7 @@ export function createBlocksEditor(options: BlocksEditorOptions): BlocksEditor {
       }
       applyLocale(kit, locale);
       opened = createWorkspace(kit.Blockly, container, { toolbox: buildToolbox(BLOCKS, locale), media });
+      options.onWorkspace?.(opened.workspace);
       marker = createErrorMarker(kit.Blockly, opened.workspace, uiText(locale).errorTitle);
 
       onKeyDown = (event) => {
@@ -168,6 +171,7 @@ export function createBlocksEditor(options: BlocksEditorOptions): BlocksEditor {
       }
       opened?.dispose();
       opened = null;
+      options.onWorkspace?.(null);
       marker = null;
       lastRun = null;
     },

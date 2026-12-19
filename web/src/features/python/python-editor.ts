@@ -403,8 +403,10 @@ export function createPythonEditor(options: PythonEditorOptions): PythonEditor {
         model: models.get(ENTRY_FILE) ?? null,
         theme: THEMES[settings.theme].name,
         fontFamily: EDITOR_FONT,
-        fontSize: 15,
-        lineHeight: 22,
+        fontSize: 16,
+        lineHeight: 26,
+        padding: { top: 16, bottom: 16 },
+        lineNumbersMinChars: 4,
         minimap: { enabled: false },
         automaticLayout: true, // follows the container when the window is resized
         scrollBeyondLastLine: false,

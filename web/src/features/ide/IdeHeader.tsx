@@ -1,4 +1,5 @@
 // IDE command bar: Run/Stop controls, plot reset and the save status; on the right the lesson trigger and active project menu.
+import { useMediaQuery } from "@astryxdesign/core/hooks";
 import { HStack } from "@astryxdesign/core/HStack";
 import { Toolbar } from "@astryxdesign/core/Toolbar";
 import type { JSX, ReactNode } from "react";
@@ -35,6 +36,7 @@ export function IdeHeader({
   lessonControl,
 }: IdeHeaderProps): JSX.Element {
   const text = useText();
+  const narrow = useMediaQuery("(max-width: 50rem)");
   const gallery = useGalleryApi();
 
   return (
@@ -42,8 +44,9 @@ export function IdeHeader({
       label={text.ideToolbar}
       variant="section"
       dividers={["bottom"]}
-      size="sm"
+      size="lg"
       gap={3}
+      style={{ overflowX: "auto" }}
       startContent={
         <HStack gap={2} align="center">
           <RunButtons
@@ -54,7 +57,7 @@ export function IdeHeader({
             onStop={onStop}
           />
           <ResetPlotButton onReset={onResetPlot} />
-          <ProjectStatus state={projectState} />
+          {(!narrow || projectState?.status === "error") && <ProjectStatus state={projectState} />}
         </HStack>
       }
       endContent={

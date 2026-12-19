@@ -446,14 +446,55 @@
     font-weight: 600;
   }
 
+  .astryx-button[data-variant="studio"] {
+    height: var(--spacing-10);
+    background-color: var(--color-background-surface);
+    border: thin solid var(--color-border-emphasized);
+    color: var(--color-text-primary);
+    font-size: clamp(0.875rem, 1.1vw, 1rem);
+  }
+
+  .astryx-button[data-variant="studio"]:hover:where(:not(:disabled,[aria-disabled="true"])) {
+    background-color: var(--color-background-muted);
+  }
+
   .astryx-button[data-variant="run"] {
+    height: var(--spacing-10);
+    font-size: 1rem;
+    padding-inline: var(--spacing-4);
     background-color: var(--color-success);
     color: var(--color-on-success);
   }
 
   .astryx-button[data-variant="stop"] {
-    background-color: var(--color-error);
-    color: var(--color-on-error);
+    height: var(--spacing-10);
+    font-size: 1rem;
+    padding-inline: var(--spacing-4);
+    background-color: var(--color-background-surface);
+    border: thin solid var(--color-error);
+    color: var(--color-text-error);
+  }
+
+  .astryx-button[data-variant="stop"]:hover:where(:not(:disabled,[aria-disabled="true"])) {
+    background-color: var(--color-error-muted);
+  }
+
+  .astryx-button[data-variant="hint"] {
+    background-color: var(--color-warning-muted);
+    color: var(--color-text-primary);
+  }
+
+  .astryx-button[data-variant="hint"]:hover:where(:not(:disabled,[aria-disabled="true"])) {
+    background-color: color-mix(in srgb, var(--color-warning) 25%, var(--color-warning-muted));
+  }
+
+  .astryx-button[data-variant="reference"] {
+    background-color: var(--color-background-purple);
+    color: var(--color-text-purple);
+  }
+
+  .astryx-button[data-variant="reference"]:hover:where(:not(:disabled,[aria-disabled="true"])) {
+    background-color: var(--color-border-purple);
   }
 
   .astryx-button[data-variant="trial"] {
@@ -667,11 +708,13 @@
 
   .astryx-top-nav {
     background-color: var(--color-background-surface);
+    min-height: 4rem;
+    padding-inline: clamp(var(--spacing-2), 2vw, var(--spacing-6));
     border-bottom: 1px solid var(--color-border);
   }
 
   .astryx-toolbar {
-    padding-inline: var(--spacing-3);
+    padding-inline: clamp(var(--spacing-2), 2vw, var(--spacing-6));
   }
 
   .astryx-clickable-card {

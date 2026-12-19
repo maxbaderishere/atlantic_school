@@ -1,5 +1,5 @@
 // Lesson selector dialog in the IDE header: free mode or structured lessons with progress.
-import { AcademicCapIcon, CheckCircleIcon, SparklesIcon } from "@heroicons/react/24/outline";
+import { BookOpenIcon, CheckCircleIcon, SparklesIcon } from "@heroicons/react/24/outline";
 import { Button } from "@astryxdesign/core/Button";
 import { Dialog, DialogHeader } from "@astryxdesign/core/Dialog";
 import { Divider } from "@astryxdesign/core/Divider";
@@ -51,9 +51,9 @@ export function LessonPicker({
     <>
       <Button
         label={text.lessonButton}
-        variant={openLessonId ? "primary" : "secondary"}
-        size="sm"
-        icon={<Icon icon={AcademicCapIcon} size="xsm" />}
+        variant="studio"
+        size="lg"
+        icon={<Icon icon={BookOpenIcon} size="md" />}
         onClick={() => setOpen(true)}
       />
       <Dialog isOpen={open} onOpenChange={setOpen} width={DIALOG_WIDTH}>
@@ -88,7 +88,7 @@ export function LessonPicker({
                           }
                           startContent={
                             <Icon
-                              icon={isComplete ? CheckCircleIcon : AcademicCapIcon}
+                              icon={isComplete ? CheckCircleIcon : BookOpenIcon}
                               size="sm"
                               color={isComplete ? "success" : "secondary"}
                             />

@@ -1,5 +1,6 @@
 // "Clear plot" button: resets the student's Minecraft plot immediately with toast feedback.
 import { Button } from "@astryxdesign/core/Button";
+import { useMediaQuery } from "@astryxdesign/core/hooks";
 import { Icon } from "@astryxdesign/core/Icon";
 import { useToast } from "@astryxdesign/core/Toast";
 import { Eraser } from "lucide-react";
@@ -31,6 +32,7 @@ function describe(err: unknown, text: UiText): string {
 
 export function ResetPlotButton({ onReset }: ResetPlotButtonProps): JSX.Element {
   const text = useText();
+  const compact = useMediaQuery("(max-width: 64rem)");
   const showToast = useToast();
   const [isResetting, setResetting] = useState(false);
 
@@ -49,11 +51,11 @@ export function ResetPlotButton({ onReset }: ResetPlotButtonProps): JSX.Element 
   return (
     <Button
       label={text.clearPlot}
-      variant="secondary"
-      size="sm"
-      icon={<Icon icon={Eraser} size="xsm" />}
-      isIconOnly
-      tooltip={text.clearPlot}
+      variant="studio"
+      size="lg"
+      icon={<Icon icon={Eraser} size="md" />}
+      isIconOnly={compact}
+      tooltip={compact ? text.clearPlot : undefined}
       isLoading={isResetting}
       onClick={() => void reset()}
     />

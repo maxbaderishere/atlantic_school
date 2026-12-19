@@ -11,7 +11,7 @@ export const STARTER = { blocks: { languageVersion: 0, blocks: [{ type: "mc_when
 /** Room around the toolbox's blocks in the flyout, in px. */
 export const FLYOUT_MARGIN = 16;
 
-/** The workspace's scale when it opens; the toolbox's blocks always have it. */
+/** The scale of toolbox blocks and the initial preview. */
 const START_SCALE = 0.9;
 
 /**
@@ -62,7 +62,7 @@ function schoolTheme(Blockly: typeof BlocklyModule): BlocklyModule.Theme {
     name: THEME_NAME,
     base: Blockly.Themes.Classic,
     componentStyles: {
-      workspaceBackgroundColour: "var(--color-background-muted)",
+      workspaceBackgroundColour: "var(--color-background-body)",
       toolboxBackgroundColour: "var(--color-background-surface)",
       toolboxForegroundColour: "var(--color-text-primary)",
       flyoutBackgroundColour: "var(--color-background-surface)",
@@ -79,16 +79,44 @@ function schoolTheme(Blockly: typeof BlocklyModule): BlocklyModule.Theme {
   });
 }
 
-/** The CSS custom property a toolbox row keeps its category's colour in, for its dot. */
+/** The CSS custom property a toolbox row keeps its category's colour in, for its icon. */
 export const CATEGORY_COLOUR_PROPERTY = "--mc-category-colour";
 
-/**
- * A toolbox category with a colour dot before its name, as in Scratch, in place of Blockly's
- * coloured stripe on the row's edge.
- * @returns A class to register as the toolbox item "category".
- */
-function dotCategory(Blockly: typeof BlocklyModule): typeof BlocklyModule.ToolboxCategory {
-  return class DotCategory extends Blockly.ToolboxCategory {
+// Blockly creates its own HTML outside React. Use the same outlined icons in either locale.
+const CATEGORY_PATHS: Record<string, string> = {
+  events: "M14 2 4 14h7l-1 8 10-12h-7z",
+  player: "M16 8a4 4 0 1 1-8 0 4 4 0 1 1 8 0M4 21a8 7 0 0 1 16 0Z",
+  world: "m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10",
+  entities: "M6 16q6-10 12 0c5 9-4 4-6 4s-11 5-6-4ZM4 9v1m5-6v2m6-2v2m5 3v1",
+  other: "M4 12h1m6 0h1m6 0h1",
+  logic: "M6 5v14M6 12h6q6 0 6-6M4 4h4v3H4zM16 4h4v3h-4zM4 17h4v3H4z",
+  loops: "M20 11a8 8 0 1 0-1 6M20 5v6h-6",
+  math: "M3 7h7M6.5 3.5v7M14 7h7M3 17h7m4-2h7m-7 4h7",
+  lists: "M3 5h1m5 0h12M3 12h1m5 0h12M3 19h1m5 0h12",
+  variables: "M6 6l12 12M6 18 18 6",
+  functions: "M18 4Q13 1 12 8L10 17Q9 23 5 20M7 11h10",
+};
+
+function iconCategory(Blockly: typeof BlocklyModule): typeof BlocklyModule.ToolboxCategory {
+  return class IconCategory extends Blockly.ToolboxCategory {
+    protected override createIconDom_(): Element {
+      const icon = super.createIconDom_();
+      const id = this.toolboxItemDef_.id;
+      if (!id || !CATEGORY_PATHS[id]) return icon;
+      const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      svg.setAttribute("viewBox", "0 0 24 24");
+      svg.setAttribute("aria-hidden", "true");
+      const path = document.createElementNS(svg.namespaceURI, "path");
+      path.setAttribute("fill", "none");
+      path.setAttribute("stroke", "white");
+      path.setAttribute("stroke-width", id === "other" ? "4" : "2");
+      path.setAttribute("stroke-linecap", "round");
+      path.setAttribute("stroke-linejoin", "round");
+      path.setAttribute("d", CATEGORY_PATHS[id]);
+      svg.append(path);
+      icon.append(svg);
+      return icon;
+    }
     protected override addColourBorder_(colour: string): void {
       if (colour) {
         this.rowDiv_?.style.setProperty(CATEGORY_COLOUR_PROPERTY, colour);
@@ -100,7 +128,7 @@ function dotCategory(Blockly: typeof BlocklyModule): typeof BlocklyModule.Toolbo
 let toolboxStyleRegistered = false;
 
 /**
- * The toolbox in the school's type, with rows big enough for a child's click and a colour dot
+ * The toolbox in the school's type, with rows big enough for a child's click and a colour icon
  * per category; once per page, before the first inject.
  */
 function registerToolboxStyle(Blockly: typeof BlocklyModule): void {
@@ -112,25 +140,40 @@ function registerToolboxStyle(Blockly: typeof BlocklyModule): void {
   Blockly.registry.register(
     Blockly.registry.Type.TOOLBOX_ITEM,
     Blockly.ToolboxCategory.registrationName,
-    dotCategory(Blockly),
+    iconCategory(Blockly),
     true,
   );
   // Blockly's own CSS: 22 px rows, 16px sans-serif labels, the icon hidden (it is for nested categories)
   Blockly.Css.register(`
-.blocklyToolboxCategoryContainer { margin: 0; padding: 0 var(--spacing-1); }
+.blocklyToolbox { border-inline-end: thin solid var(--color-border); }
+.blocklyToolbox::before {
+  content:var(--mc-toolbox-title); display:block; margin:var(--spacing-4);
+  font: 780 1.25rem var(--font-family-body); color:var(--color-text-primary);
+}
+.blocklyToolboxCategoryContainer { margin:0; padding:0 var(--spacing-2); }
+.blocklyToolboxCategoryContainer:nth-child(6)::before {
+  content:""; display:block; margin:var(--spacing-2); border-top:thin solid var(--color-border);
+}
 .blocklyToolboxCategory {
-  height: 2.25rem; line-height: 2.25rem; margin: 0 0 2px; padding: 0 var(--spacing-3) 0 var(--spacing-1);
-  border-radius: var(--radius-inner);
+  height:clamp(2.5rem,5.7vh,3.25rem); line-height:normal; margin:0; padding:0 var(--spacing-4) 0 var(--spacing-2);
+  border-radius:var(--radius-element); display:flex; align-items:center;
 }
-.blocklyToolboxCategory:not(.blocklyToolboxSelected):hover { background-color: var(--color-background-muted); }
+.blocklyToolboxCategory:not(.blocklyToolboxSelected):hover { background-color:var(--color-background-muted); }
+.blocklyTreeRowContentContainer { display:flex; align-items:center; padding-inline-start:var(--spacing-2); }
 .blocklyToolboxCategoryIcon {
-  visibility: visible; display: inline-block; width: 0.875rem; height: 0.875rem; margin: 0 var(--spacing-1);
-  border-radius: var(--radius-full); background: var(${CATEGORY_COLOUR_PROPERTY}, transparent);
-  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.15);
+  visibility:visible; display:inline-flex !important; align-items:center; justify-content:center; width:1.875rem; height:1.875rem;
+  border-radius:var(--radius-element); margin-right:var(--spacing-3); background:var(${CATEGORY_COLOUR_PROPERTY}, transparent);
 }
-/* the selected row is filled with the category's colour: its dot turns white, like its label */
-.blocklyToolboxSelected .blocklyToolboxCategoryIcon { background: #fff; box-shadow: none; }
-.blocklyToolboxCategoryLabel { font: 600 var(--font-size-base) var(--font-family-body); }
+.blocklyToolboxCategoryIcon svg { width:1.25rem; height:1.25rem; }
+.blocklyToolboxCategory.blocklyToolboxSelected {
+  background-color:color-mix(in srgb, var(${CATEGORY_COLOUR_PROPERTY}) 23%, transparent) !important;
+}
+.blocklyToolboxCategoryLabel { font: 650 1rem var(--font-family-body); color:var(--color-text-primary) !important; }
+@media (max-width: 62rem) {
+  .blocklyToolboxCategory { padding-inline:var(--spacing-1); }
+  .blocklyToolboxCategoryIcon { margin-right:var(--spacing-1); width:1.5rem; height:1.5rem; }
+  .blocklyToolboxCategoryLabel { font-size:0.875rem; }
+}
 `);
   // Blockly hides its nested <svg> (a closed flyout's scrollbar, for one) with the display="none"
   // attribute, but Astryx's reset.css sets `svg { display: block }`, and a CSS rule beats the attribute.
@@ -164,7 +207,7 @@ export function createWorkspace(
     renderer: RENDERER_NAME,
     theme: schoolTheme(Blockly),
     trashcan: true,
-    zoom: { controls: true, wheel: true, startScale: START_SCALE, minScale: 0.4, maxScale: 2.5 },
+    zoom: { controls: false, wheel: true, startScale: 1, minScale: 0.4, maxScale: 2.5 },
     plugins: { flyoutsVerticalToolbox: fixedScaleFlyout(Blockly) },
     // a literal: an SVG attribute; grey at 30 % shows on the light and the dark background
     grid: { spacing: 24, length: 3, colour: "#8080804d", snap: true },
