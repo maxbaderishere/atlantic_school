@@ -3,8 +3,6 @@
 import re
 from pathlib import Path
 
-import pytest
-
 COMPOSE = Path(__file__).parent.parent / "docker-compose.yml"
 
 
@@ -16,7 +14,6 @@ def _service(name: str) -> str:
     return match[1]
 
 
-@pytest.mark.xfail(strict=True, reason="pass REGISTRATION_INVITE_REQUIRED to the api container")
 def test_closing_registration_in_env_reaches_the_api():
     """The admin sets REGISTRATION_INVITE_REQUIRED=true in .env, and the site asks for a code."""
     assert re.search(

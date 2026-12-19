@@ -70,6 +70,8 @@ services:
     environment:
       # Refresh cookie over HTTPS only; true on a server behind caddy
       COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      # true: registration only with a code from `python -m app.cli create-invite`
+      REGISTRATION_INVITE_REQUIRED: ${REGISTRATION_INVITE_REQUIRED:-false}
       # Inside the compose network the server is reachable by its service name
       PLUGIN_URL: ws://mc:8765
       PLUGIN_TOKEN: ${PLUGIN_TOKEN:?set PLUGIN_TOKEN in .env}

@@ -35,3 +35,6 @@ node_modules/
 
 # Backups made by scripts/backup.*
 /backups/
+
+# Notes on the school's own server: address, access, how to update it
+/docs/server.md
