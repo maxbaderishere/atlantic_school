@@ -15,14 +15,17 @@ async function load<T>(file: string, name: string): Promise<T> {
   return (await read())[name] as T;
 }
 
+/** A number from the range reserved for examples. */
+const WHATSAPP = "+1 (555) 010-0123";
+
 /** Opens the page in a browser with these languages. */
 async function open(languages: string[] = ["ru-RU"]): Promise<void> {
   localStorage.clear();
   vi.spyOn(navigator, "languages", "get").mockReturnValue(languages);
-  const Landing = await load<ComponentType>("Landing.tsx", "Landing");
+  const Landing = await load<ComponentType<{ whatsapp?: string }>>("Landing.tsx", "Landing");
   render(
     <Theme theme={themes[defaultThemeSlug]}>
-      <Landing />
+      <Landing whatsapp={WHATSAPP} />
     </Theme>,
   );
 }
@@ -122,6 +125,40 @@ describe("landing page", () => {
     expect(document.body.innerHTML).toBe(before);
     expect(location.href).toBe(address);
     expect(screen.queryAllByRole("link")).toEqual([]);
+  });
+
+  it.fails("takes a family that already studies to the sign-in page, in the same language", async () => {
+    await open(["pt-BR"]);
+    const signIn = screen.getByRole("link", { name: "Entrar" });
+    expect(signIn).toHaveAttribute("href", "/next/login");
+    signIn.addEventListener("click", (event) => event.preventDefault());
+    fireEvent.click(signIn);
+    expect(localStorage.getItem("mcide:locale")).toBe("pt-br");
+  });
+
+  it.fails("offers to agree on a trial lesson in WhatsApp, with the message already written", async () => {
+    await open();
+    for (const button of screen.getAllByRole("button", { name: "Записаться на пробный урок" })) {
+      fireEvent.click(button);
+      const dialog = within(screen.getByRole("dialog", { name: "Запись на пробный урок" }));
+      expect(dialog.getByText(WHATSAPP)).toBeInTheDocument();
+      const chat = dialog.getByRole("link", { name: /Написать в WhatsApp/ });
+      const address = new URL(chat.getAttribute("href") ?? "");
+      expect(address.origin + address.pathname).toBe("https://wa.me/15550100123");
+      expect(address.searchParams.get("text")).toMatch(/пробный урок/);
+      expect(chat).toHaveAttribute("target", "_blank");
+      fireEvent.click(dialog.getByRole("button", { name: /Закрыть/ }));
+      expect(screen.queryByRole("dialog")).toBeNull();
+    }
+  });
+
+  it.fails("writes the WhatsApp message in Portuguese for a Portuguese-speaking parent", async () => {
+    await open(["pt-BR"]);
+    fireEvent.click(screen.getAllByRole("button", { name: "Agendar aula experimental" })[0]!);
+    const dialog = screen.getByRole("dialog");
+    const chat = within(dialog).getByRole("link", { name: /WhatsApp/ });
+    expect(new URL(chat.getAttribute("href") ?? "").searchParams.get("text")).toMatch(/aula experimental/);
+    expect(dialog.textContent).not.toMatch(/[а-яё]/i);
   });
 
   it("says it is not an official Minecraft product", async () => {
