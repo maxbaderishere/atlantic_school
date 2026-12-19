@@ -83,6 +83,18 @@ async def cat(school: School) -> UserModel:  # noqa: F811
     return await school.person("cat")
 
 
+async def test_empty_gallery_and_every_moderation_filter_return_empty_lists(
+    gallery: Gallery, boss: UserModel, bob: UserModel,
+) -> None:
+    published = await gallery.get(bob)
+    assert published.status_code == 200
+    assert published.json() == []
+    for status in ("pending", "approved", "rejected"):
+        response = await gallery.get(boss, "/moderation", status=status)
+        assert response.status_code == 200
+        assert response.json() == []
+
+
 async def test_a_sent_project_waits_for_the_check_and_nobody_else_sees_it(
     gallery: Gallery, bob: UserModel, cat: UserModel,
 ) -> None:

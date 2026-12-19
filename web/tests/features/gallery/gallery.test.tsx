@@ -79,6 +79,15 @@ describe("the gallery", () => {
 });
 
 describe("the check of the gallery", () => {
+  it("each empty moderation queue shows an empty state without a loading error", async () => {
+    renderApp("/teacher/gallery", fakeGalleryServer([]), "admin");
+    for (const label of ["На проверке", "В галерее", "Не принят"]) {
+      fireEvent.click(await screen.findByText(label));
+      expect(await screen.findByText("Здесь пока нет проектов.")).toBeVisible();
+      expect(screen.queryByText("Не удалось загрузить список.")).toBeNull();
+    }
+  });
+
   const waiting = () => galleryEntry(5, { title: "Мост", status: "pending", revision: 3 });
 
   async function openWaiting(server: ReturnType<typeof fakeGalleryServer>): Promise<HTMLElement> {
