@@ -7,10 +7,11 @@ import { VStack } from "@astryxdesign/core/Layout";
 import { Spinner } from "@astryxdesign/core/Spinner";
 import { Heading, Text } from "@astryxdesign/core/Text";
 import { MediaTheme } from "@astryxdesign/core/theme";
-import { ArrowPathIcon, CubeIcon, ExclamationTriangleIcon } from "@heroicons/react/24/outline";
+import { ArrowPathIcon, ExclamationTriangleIcon } from "@heroicons/react/24/outline";
 import { useEffect, useState } from "react";
 import type { JSX } from "react";
 
+import { SchoolMark } from "../../components/SchoolLogo.tsx";
 import { useText } from "../../shared/i18n.tsx";
 import { statusTooltip } from "./run-session.ts";
 import type { PythonState } from "./run-session.ts";
@@ -42,7 +43,7 @@ function Loading(): JSX.Element {
   const dots = useDotCount();
   return (
     <VStack gap={5} hAlign="center" width="100%">
-      <Icon icon={CubeIcon} color="accent" size="lg" />
+      <SchoolMark />
       <Spinner size="xl" aria-label={text.ideLoading} />
       {/* The dots are for the eye; a screen reader hears "Loading" once, not every half second.
           Three dots always take their place, and three hidden ones stand before the word too, so the

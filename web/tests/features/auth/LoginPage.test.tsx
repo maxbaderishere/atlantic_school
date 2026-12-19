@@ -27,7 +27,7 @@ function routesFor(signIn: NonNullable<LoginPageProps["signIn"]>) {
 }
 
 describe("LoginPage", () => {
-  it.fails("keeps the school mark on the home link and above both account forms", async () => {
+  it("keeps the school mark on the home link and above both account forms", async () => {
     renderRoutes(routesFor(signInFails()), { path: "/login" });
     const home = await screen.findByRole("link", { name: "Atlantic School" });
     expect(within(home).getByTestId("school-mark")).toBeVisible();

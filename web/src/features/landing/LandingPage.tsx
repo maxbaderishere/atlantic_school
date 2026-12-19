@@ -20,6 +20,7 @@ import {
 import { useEffect, useState } from "react";
 import type { JSX, ReactNode } from "react";
 
+import { SchoolLogo } from "../../components/SchoolLogo.tsx";
 import type { Locale } from "../../core/shared/locale.ts";
 import { fillIn } from "../../core/shared/ui-text.ts";
 import lampsPtBr from "../../lessons/lamps/images/answer.pt-br.webp";
@@ -123,24 +124,7 @@ function Header({ text }: { text: LandingText }): JSX.Element {
       gap={3}
     >
       <HStack width="100%" maxWidth={CONTENT_WIDTH} hAlign="between" vAlign="center">
-        <HStack vAlign="center" gap={2}>
-          <svg aria-hidden="true" viewBox="0 0 40 44" width="clamp(2rem, 9vw, 2.4rem)">
-            <path d="M1 11 20 1 39 11 20 21Z" fill="var(--color-border-green)" />
-            <path d="M1 11 20 21V43L1 33Z" fill="var(--color-accent)" />
-            <path d="M39 11 20 21V43L39 33Z" fill="var(--color-text-green)" />
-            <path
-              d="M14 23 7 24 14 32M26 23 33 24 26 32"
-              fill="none"
-              stroke="var(--color-on-accent)"
-              strokeWidth="3"
-            />
-          </svg>
-          <Text
-            style={{ fontSize: "clamp(1rem, 4.5vw, 1.45rem)", fontWeight: 800, letterSpacing: "-0.05em" }}
-          >
-            Atlantic School
-          </Text>
-        </HStack>
+        <SchoolLogo />
         {!compact && menu}
         <HStack gap={1} vAlign="center">
           <Button

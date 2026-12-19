@@ -4,13 +4,14 @@ import { Button } from "@astryxdesign/core/Button";
 import { HStack } from "@astryxdesign/core/HStack";
 import { Icon } from "@astryxdesign/core/Icon";
 import { IconButton } from "@astryxdesign/core/IconButton";
-import { TopNav, TopNavHeading, TopNavItem } from "@astryxdesign/core/TopNav";
-import { CubeIcon, MoonIcon, SunIcon } from "@heroicons/react/24/outline";
+import { TopNav, TopNavItem } from "@astryxdesign/core/TopNav";
+import { MoonIcon, SunIcon } from "@heroicons/react/24/outline";
 import type { JSX, ReactNode } from "react";
 import { useLocation } from "react-router";
 
 import { AccountMenu } from "../../components/AccountMenu.tsx";
 import { LocaleSwitcher } from "../../components/LocaleSwitcher.tsx";
+import { SchoolLogo } from "../../components/SchoolLogo.tsx";
 import { AppLink } from "../../shared/app-link.tsx";
 import { useText } from "../../shared/i18n.tsx";
 import { useThemeMode } from "../../shared/theme-mode.tsx";
@@ -66,12 +67,9 @@ export function AppHeader(): JSX.Element {
   return (
     <TopNav
       heading={
-        <TopNavHeading
-          logo={<Icon icon={CubeIcon} color="accent" size="md" />}
-          heading="Atlantic School"
-          headingHref="/"
-          as={AppLink}
-        />
+        <AppLink href="/" style={{ textDecoration: "none" }}>
+          <SchoolLogo compact />
+        </AppLink>
       }
       startContent={navItems}
       endContent={account}

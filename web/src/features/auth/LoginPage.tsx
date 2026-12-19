@@ -10,12 +10,12 @@ import { HStack, VStack } from "@astryxdesign/core/Layout";
 import { Link } from "@astryxdesign/core/Link";
 import { Heading, Text } from "@astryxdesign/core/Text";
 import { TextInput } from "@astryxdesign/core/TextInput";
-import { Token } from "@astryxdesign/core/Token";
 import { CubeIcon, KeyIcon, LockClosedIcon, UserIcon } from "@heroicons/react/24/outline";
 import { useEffect, useRef, useState } from "react";
 import type { FormEvent, JSX } from "react";
 import { Navigate, useLocation } from "react-router";
 
+import { SchoolLogo } from "../../components/SchoolLogo.tsx";
 import {
   inviteRequired as coreInviteRequired,
   nextPage,
@@ -197,7 +197,7 @@ export function LoginPage({
     >
       <VStack gap={5} hAlign="center" width="100%" maxWidth={440}>
         <VStack gap={2} hAlign="center">
-          <Token label="Atlantic School" color="green" size="md" icon={<Icon icon={CubeIcon} size="xsm" />} />
+          <SchoolLogo />
           <Text type="supporting" color="secondary" justify="center" textWrap="balance">
             {registering ? text.registerSubtitle : text.loginSubtitle}
           </Text>
