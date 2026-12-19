@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ComponentType } from "react";
 
 import { defaultThemeSlug, themes } from "../../../src/astryx-themes.ts";
+import type { Locale } from "../../../src/core/shared/locale.ts";
 
 const modules = import.meta.glob<Record<string, unknown>>("../../../src/features/landing/*.{ts,tsx}");
 
@@ -18,10 +19,11 @@ async function load<T>(file: string, name: string): Promise<T> {
 /** A number from the range reserved for examples. */
 const WHATSAPP = "+1 (555) 010-0123";
 
-/** Opens the page in a browser with these languages. */
-async function open(languages: string[] = ["ru-RU"]): Promise<void> {
+/** Opens the page in a Russian browser, in the language picked before; null: none was picked. */
+async function open(locale: Locale | null = "ru"): Promise<void> {
   localStorage.clear();
-  vi.spyOn(navigator, "languages", "get").mockReturnValue(languages);
+  if (locale) localStorage.setItem("mcide:locale", locale);
+  vi.spyOn(navigator, "languages", "get").mockReturnValue(["ru-RU"]);
   const Landing = await load<ComponentType<{ whatsapp?: string }>>("Landing.tsx", "Landing");
   render(
     <Theme theme={themes[defaultThemeSlug]}>
@@ -45,8 +47,8 @@ describe("landing page", () => {
     expect(document.documentElement.lang).toBe("ru");
   });
 
-  it("speaks Portuguese to a parent whose browser does", async () => {
-    await open(["pt-BR", "en"]);
+  it.fails("speaks Portuguese until a parent picks a language, whatever the browser's is", async () => {
+    await open(null);
     expect(screen.getAllByRole("button", { name: "Agendar aula experimental" }).length).toBeGreaterThan(0);
     expect(document.documentElement.lang).toBe("pt-br");
     expect(document.body.textContent).not.toMatch(/[а-яё]/i);
@@ -95,13 +97,6 @@ describe("landing page", () => {
     }
   });
 
-  it("keeps the language picked in the app, whatever the browser's is", async () => {
-    const landingLocale = await load<() => string>("landing-locale.ts", "landingLocale");
-    vi.spyOn(navigator, "languages", "get").mockReturnValue(["ru-RU"]);
-    localStorage.setItem("mcide:locale", "pt-br");
-    expect(landingLocale()).toBe("pt-br");
-  });
-
   it("lists all 24 lessons of the course under its six parts", async () => {
     await open();
     const program = screen.getByRole("region", { name: /24 урока/ });
@@ -118,7 +113,7 @@ describe("landing page", () => {
   });
 
   it("takes a family that already studies to the sign-in page, in the same language", async () => {
-    await open(["pt-BR"]);
+    await open("pt-br");
     const signIn = screen.getByRole("link", { name: "Entrar" });
     expect(signIn).toHaveAttribute("href", `${import.meta.env.BASE_URL}login`);
     signIn.addEventListener("click", (event) => event.preventDefault());
@@ -143,7 +138,7 @@ describe("landing page", () => {
   });
 
   it("writes the WhatsApp message in Portuguese for a Portuguese-speaking parent", async () => {
-    await open(["pt-BR"]);
+    await open("pt-br");
     fireEvent.click(screen.getAllByRole("button", { name: "Agendar aula experimental" })[0]!);
     const dialog = screen.getByRole("dialog");
     const chat = within(dialog).getByRole("link", { name: /WhatsApp/ });

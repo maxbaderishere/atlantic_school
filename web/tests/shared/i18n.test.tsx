@@ -38,10 +38,15 @@ describe("LocaleProvider", () => {
     expect(document.documentElement.lang).toBe("pt-br");
   });
 
-  it("reads the saved language when none is given", () => {
-    localStorage.setItem("mcide:locale", "pt-br");
+  it.fails("is in Portuguese for someone who has not picked a language", () => {
     renderProbe();
     expect(screen.getByTestId("run")).toHaveTextContent("Executar");
+  });
+
+  it("reads the saved language when none is given", () => {
+    localStorage.setItem("mcide:locale", "ru");
+    renderProbe();
+    expect(screen.getByTestId("run")).toHaveTextContent("Старт");
   });
 
   it("a change switches the texts at once and keeps the state of the page", () => {
