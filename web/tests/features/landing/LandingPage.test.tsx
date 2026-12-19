@@ -47,6 +47,27 @@ describe("landing page", () => {
     expect(document.body.textContent).not.toMatch(/[а-яё]/i);
   });
 
+  it.fails("summarizes the course before the detailed lesson plan", async () => {
+    await open();
+    const overview = screen.getByRole("region", { name: "Коротко о курсе" });
+    for (const fact of ["С нуля", "24 урока", "45 минут", "Свой город"]) {
+      expect(within(overview).getByText(fact)).toBeInTheDocument();
+    }
+  });
+
+  it.fails("lets parents jump from the header to the lesson, course and requirements", async () => {
+    await open();
+    const nav = within(screen.getByRole("navigation"));
+    for (const [label, title] of [
+      ["Как проходит урок", /45 минут/],
+      ["Программа курса", /24 урока/],
+      ["Что понадобится", /Что понадобится дома/],
+    ] as const) {
+      fireEvent.click(nav.getByRole("button", { name: label }));
+      expect(screen.getByRole("region", { name: title })).toHaveFocus();
+    }
+  });
+
   it("keeps the language picked in the app, whatever the browser's is", async () => {
     const landingLocale = await load<() => string>("landing-locale.ts", "landingLocale");
     vi.spyOn(navigator, "languages", "get").mockReturnValue(["ru-RU"]);
