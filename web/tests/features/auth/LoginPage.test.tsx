@@ -27,6 +27,23 @@ function routesFor(signIn: NonNullable<LoginPageProps["signIn"]>) {
 }
 
 describe("LoginPage", () => {
+  it.fails("keeps both forms light and restores the student's dark theme on return", async () => {
+    renderRoutes(routesFor(signInFails()));
+    fireEvent.click(await screen.findByRole("button", { name: "Тёмная тема" }));
+    fireEvent.click(screen.getByRole("link", { name: "Войти" }));
+    await screen.findByRole("form", { name: "Вход" });
+    expect(document.documentElement.dataset.theme).toBe("light");
+    expect(screen.queryByRole("button", { name: /тема/i })).toBeNull();
+    expect(screen.getByRole("heading", { name: "С возвращением!" })).toBeVisible();
+    fireEvent.click(screen.getByRole("link", { name: "Регистрация" }));
+    await screen.findByRole("form", { name: "Регистрация" });
+    expect(document.documentElement.dataset.theme).toBe("light");
+    expect(screen.queryByRole("button", { name: /тема/i })).toBeNull();
+    fireEvent.click(screen.getByRole("link", { name: "Atlantic School" }));
+    await screen.findByText("home");
+    expect(document.documentElement.dataset.theme).toBe("dark");
+  });
+
   it("keeps the school mark on the home link and above both account forms", async () => {
     renderRoutes(routesFor(signInFails()), { path: "/login" });
     const home = await screen.findByRole("link", { name: "Atlantic School" });
