@@ -69,7 +69,14 @@ export function GalleryReviewDialog({
       maxHeight="90dvh"
     >
       <DialogHeader title={entry.title} onOpenChange={(open) => (open ? undefined : close())} />
-      <VStack gap={4} padding={4}>
+      <VStack
+        as="section"
+        aria-label={entry.title}
+        tabIndex={0}
+        gap={4}
+        padding={4}
+        style={{ minHeight: 0, overflowY: "auto" }}
+      >
         <RemoteView state={state} reload={reload}>
           {(opened) => (
             <VStack gap={4}>

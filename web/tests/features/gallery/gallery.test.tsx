@@ -98,7 +98,7 @@ describe("the check of the gallery", () => {
     return dialog;
   }
 
-  it.fails("an admin can scroll past a photo and blocks to the review controls", async () => {
+  it("an admin can scroll past a photo and blocks to the review controls", async () => {
     const entry = { ...waiting(), language: "mcconstructor" as const, has_photo: true };
     renderApp("/teacher/gallery", fakeGalleryServer([entry], { 5: BLOCKS_DATA }), "admin");
     fireEvent.click(await screen.findByRole("button", { name: /^Мост/ }));
@@ -108,7 +108,7 @@ describe("the check of the gallery", () => {
     expect(body).toHaveStyle({ overflowY: "auto" });
     expect(body).toHaveAttribute("tabindex", "0");
     expect(body).toContainElement(program);
-    expect(within(body).getByRole("img", { name: "Фото проекта «Мост»" })).toBeVisible();
+    expect(await within(body).findByRole("img", { name: "Фото проекта «Мост»" })).toBeVisible();
     expect(within(body).getByRole("textbox", { name: /Что сказать автору/ })).toBeVisible();
     expect(within(body).getByRole("button", { name: "Опубликовать" })).toBeVisible();
   });
