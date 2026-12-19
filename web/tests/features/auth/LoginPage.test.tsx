@@ -27,6 +27,19 @@ function routesFor(signIn: NonNullable<LoginPageProps["signIn"]>) {
 }
 
 describe("LoginPage", () => {
+  it.fails("keeps the school mark on the home link and above both account forms", async () => {
+    renderRoutes(routesFor(signInFails()), { path: "/login" });
+    const home = await screen.findByRole("link", { name: "Atlantic School" });
+    expect(within(home).getByTestId("school-mark")).toBeVisible();
+    const main = within(screen.getByRole("main"));
+    expect(main.getByTestId("school-mark")).toBeVisible();
+    fireEvent.click(screen.getByRole("link", { name: "Регистрация" }));
+    await screen.findByRole("form", { name: "Регистрация" });
+    expect(main.getByTestId("school-mark")).toBeVisible();
+    fireEvent.click(home);
+    expect(await screen.findByText("home")).toBeInTheDocument();
+  });
+
   it("shows the login form; the link shows the registration form", async () => {
     renderRoutes(routesFor(signInFails()), { path: "/login" });
     expect(await screen.findByRole("form", { name: "Вход" })).toBeTruthy();

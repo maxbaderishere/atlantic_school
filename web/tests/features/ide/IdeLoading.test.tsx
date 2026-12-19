@@ -36,6 +36,11 @@ describe("IdeLoading", () => {
     vi.useRealTimers();
   });
 
+  it.fails("shows the school mark while the student waits for the editor", () => {
+    render(<IdeLoading python={{ state: "loading" }} onReload={vi.fn()} />, { wrapper: Wrap });
+    expect(screen.getByTestId("school-mark")).toBeVisible();
+  });
+
   it("Loading counts its dots . → .. → ... and starts again", () => {
     vi.useFakeTimers();
     render(<IdeLoading python={{ state: "loading" }} onReload={vi.fn()} />, { wrapper: Wrap });
