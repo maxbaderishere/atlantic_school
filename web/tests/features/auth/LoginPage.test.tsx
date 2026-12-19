@@ -27,6 +27,14 @@ function routesFor(signIn: NonNullable<LoginPageProps["signIn"]>) {
 }
 
 describe("LoginPage", () => {
+  it.fails("reveals a password on request and masks it again after switching forms", async () => {
+    renderRoutes(routesFor(signInFails()), { path: "/login" });
+    fireEvent.click(await screen.findByRole("button", { name: "Показать пароль" }));
+    expect(screen.getByLabelText("Пароль")).toHaveAttribute("type", "text");
+    fireEvent.click(screen.getByRole("link", { name: "Регистрация" }));
+    expect(await screen.findByLabelText("Пароль")).toHaveAttribute("type", "password");
+  });
+
   it.fails("keeps both forms light and restores the student's dark theme on return", async () => {
     renderRoutes(routesFor(signInFails()));
     fireEvent.click(await screen.findByRole("button", { name: "Тёмная тема" }));
