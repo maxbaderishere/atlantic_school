@@ -9,6 +9,7 @@ import { ResetPlotButton } from "../../components/ResetPlotButton.tsx";
 import { RunButtons } from "../../components/RunButtons.tsx";
 import type { ProjectSession, ProjectState } from "../../core/shared/project-session.ts";
 import { useText } from "../../shared/i18n.tsx";
+import { useGalleryApi } from "../gallery/use-gallery-api.ts";
 import type { RunSnapshot } from "./run-session.ts";
 
 export interface IdeHeaderProps {
@@ -34,6 +35,7 @@ export function IdeHeader({
   lessonControl,
 }: IdeHeaderProps): JSX.Element {
   const text = useText();
+  const gallery = useGalleryApi();
 
   return (
     <Toolbar
@@ -58,7 +60,7 @@ export function IdeHeader({
       endContent={
         <HStack gap={2} align="center">
           {lessonControl}
-          <ProjectPanel session={projects} state={projectState} />
+          <ProjectPanel session={projects} state={projectState} gallery={gallery} />
         </HStack>
       }
     />

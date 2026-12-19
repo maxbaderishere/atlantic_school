@@ -9,6 +9,8 @@ import { AccountPage } from "./features/app/AccountPage.tsx";
 import { AppLayout } from "./features/app/AppLayout.tsx";
 import { LoginPage } from "./features/auth/LoginPage.tsx";
 import { RequireRole, RequireSession, STAFF_ROLES, SessionProvider } from "./features/auth/session.tsx";
+import { GalleryEntryPage } from "./features/gallery/GalleryEntryPage.tsx";
+import { GalleryPage } from "./features/gallery/GalleryPage.tsx";
 import { HomePage } from "./features/home/HomePage.tsx";
 import { StatusPage } from "./features/status/StatusPage.tsx";
 
@@ -45,6 +47,8 @@ export const routes: RouteObject[] = [
         element: <RequireSession />,
         children: [
           { path: "/account", element: <AccountPage /> },
+          { path: "/gallery", element: <GalleryPage /> },
+          { path: "/gallery/:entryId", element: <GalleryEntryPage /> },
           {
             // Every address below /teacher is guarded too: a student never reaches the panel
             path: "/teacher",

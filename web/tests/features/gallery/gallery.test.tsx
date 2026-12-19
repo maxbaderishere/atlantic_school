@@ -28,19 +28,19 @@ beforeEach(() => {
 afterEach(() => vi.unstubAllGlobals());
 
 describe("the gallery", () => {
-  it.fails("the header leads a student to the approved projects", async () => {
+  it("the header leads a student to the approved projects", async () => {
     renderApp("/account", fakeGalleryServer([galleryEntry(1, { title: "Замок" })]));
     fireEvent.click(await screen.findByRole("link", { name: "Галерея" }));
     expect(await screen.findByText("Замок")).toBeInTheDocument();
     expect(screen.getByText("AnyaMC")).toBeInTheDocument();
   });
 
-  it.fails("an empty gallery says how to get into it", async () => {
+  it("an empty gallery says how to get into it", async () => {
     renderApp("/gallery", fakeGalleryServer([]));
     expect(await screen.findByText("В галерее пока пусто")).toBeInTheDocument();
   });
 
-  it.fails("a project opens with its description, photo and every file of the program", async () => {
+  it("a project opens with its description, photo and every file of the program", async () => {
     const entry = galleryEntry(1, { title: "Замок", description: "Четыре башни", has_photo: true });
     renderApp("/gallery", fakeGalleryServer([entry]));
     fireEvent.click(await screen.findByRole("link", { name: "Замок" }));
@@ -54,7 +54,7 @@ describe("the gallery", () => {
     expect(document.body.textContent).toContain("TOWERS = 4");
   });
 
-  it.fails("a McConstructor project shows its blocks", async () => {
+  it("a McConstructor project shows its blocks", async () => {
     const entry = galleryEntry(1, { language: "mcconstructor" });
     renderApp("/gallery/1", fakeGalleryServer([entry], { 1: BLOCKS_DATA }));
     const blocks = await screen.findByRole("region", { name: "Программа" });
@@ -62,12 +62,12 @@ describe("the gallery", () => {
     expect(blocks.querySelector(".blocklyToolbox")).toBeNull();
   });
 
-  it.fails("a project that is not in the gallery says so", async () => {
+  it("a project that is not in the gallery says so", async () => {
     renderApp("/gallery/77", fakeGalleryServer([]));
     expect(await screen.findByText("Этого проекта нет в галерее.")).toBeInTheDocument();
   });
 
-  it.fails("more projects come page by page", async () => {
+  it("more projects come page by page", async () => {
     const entries = Array.from({ length: 30 }, (_, index) => galleryEntry(index + 1));
     renderApp("/gallery", fakeGalleryServer(entries));
     await screen.findByText("Проект 24");
@@ -83,13 +83,13 @@ describe("the check of the gallery", () => {
 
   async function openWaiting(server: ReturnType<typeof fakeGalleryServer>): Promise<HTMLElement> {
     renderApp("/teacher/gallery", server, "admin");
-    fireEvent.click(await screen.findByRole("button", { name: "Мост" }));
+    fireEvent.click(await screen.findByRole("button", { name: /^Мост/ }));
     const dialog = await screen.findByRole("dialog");
     await waitFor(() => expect(dialog.textContent).toContain("build_castle()"));
     return dialog;
   }
 
-  it.fails("an admin reads the program and publishes the project", async () => {
+  it("an admin reads the program and publishes the project", async () => {
     const server = fakeGalleryServer([waiting()]);
     const dialog = await openWaiting(server);
     fireEvent.click(within(dialog).getByRole("button", { name: "Опубликовать" }));
@@ -98,7 +98,7 @@ describe("the check of the gallery", () => {
     expect(server.calls.find((call) => call.method === "POST")?.body).toMatchObject({ revision: 3 });
   });
 
-  it.fails("an admin rejects the project and tells the author why", async () => {
+  it("an admin rejects the project and tells the author why", async () => {
     const server = fakeGalleryServer([waiting()]);
     const dialog = await openWaiting(server);
     fireEvent.change(within(dialog).getByLabelText(/Что сказать автору/), {
@@ -110,7 +110,7 @@ describe("the check of the gallery", () => {
     );
   });
 
-  it.fails("a version sent meanwhile is not published", async () => {
+  it("a version sent meanwhile is not published", async () => {
     const server = fakeGalleryServer([waiting()]);
     const dialog = await openWaiting(server);
     server.stored[0]!.revision = 4;
@@ -119,7 +119,7 @@ describe("the check of the gallery", () => {
     expect(server.stored[0]).toMatchObject({ status: "pending" });
   });
 
-  it.fails("a teacher has no tab of the check", async () => {
+  it("a teacher has no tab of the check", async () => {
     const server = fakeGalleryServer([waiting()]);
     const { router } = renderApp("/teacher/gallery", server, "teacher");
     // The header has a link of the same name to the gallery itself

@@ -13,6 +13,8 @@ export function describeProjectError(err: unknown, text: UiText): string {
   if (e?.code === "too_many_projects") return text.tooManyProjects;
   if (e?.code === "project_not_found") return text.projectNotFound;
   if (e?.code === "project_changed") return text.projectChanged;
+  if (e?.code === "gallery_entry_changed") return text.galleryChanged;
+  if (e?.code === "gallery_entry_not_found") return text.galleryNotFound;
   if (e?.code === "network") return text.networkError;
   if (e?.status) return fillIn(text.serverError, { status: e.status });
   return fillIn(text.projectBroken, { error: e?.message ?? err });

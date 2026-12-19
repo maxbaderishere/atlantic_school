@@ -190,6 +190,55 @@ export function createWorkspace(
 }
 
 /**
+ * Opens a saved program to look at: no toolbox, the blocks cannot be moved or changed.
+ * @param Blockly Blockly with the McConstructor blocks installed.
+ * @param container Sized by CSS; the workspace follows its size.
+ * @param options.media URL of Blockly's media folder, ending in "/" (BLOCKLY_MEDIA_URL).
+ * @param options.state The program, from readProject().
+ * @throws {Error} The program cannot be loaded; nothing stays in the container.
+ */
+export function openPreview(
+  Blockly: typeof BlocklyModule,
+  container: HTMLElement,
+  { media, state }: { media: string; state: BlocklyJson },
+): OpenWorkspace {
+  registerToolboxStyle(Blockly); // once per page before the first inject, also when the editor opens later
+  registerRenderer(Blockly);
+  const workspace = Blockly.inject(container, {
+    readOnly: true,
+    media,
+    renderer: RENDERER_NAME,
+    theme: schoolTheme(Blockly),
+    // the wheel scrolls the page the preview is on
+    zoom: { controls: true, wheel: false, startScale: START_SCALE, minScale: 0.3, maxScale: 2.5 },
+    move: { scrollbars: true, drag: true, wheel: false },
+  });
+  workspace.addChangeListener(Blockly.Events.disableOrphans);
+  try {
+    Blockly.serialization.workspaces.load(state, workspace);
+  } catch (err) {
+    workspace.dispose();
+    throw err;
+  }
+  // The whole program at a glance, but a small one is not blown up
+  workspace.zoomToFit();
+  if (workspace.getScale() > START_SCALE) {
+    workspace.setScale(START_SCALE);
+    workspace.scrollCenter();
+  }
+
+  const observer = new ResizeObserver(() => Blockly.svgResize(workspace));
+  observer.observe(container);
+  return {
+    workspace,
+    dispose() {
+      observer.disconnect();
+      workspace.dispose();
+    },
+  };
+}
+
+/**
  * Replaces the program in the workspace, for example with a saved project's. When the state cannot
  * be loaded, the workspace gets its program back and the error is thrown. Undo starts over.
  * @param state Blockly.serialization.workspaces.save() of a workspace.

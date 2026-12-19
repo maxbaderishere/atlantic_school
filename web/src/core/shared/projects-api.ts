@@ -25,7 +25,7 @@ export interface ProjectChanges {
   revision?: number;
 }
 
-/** A request about projects failed. */
+/** A request about projects or the gallery failed. */
 export class ProjectsApiError extends Error {
   status: number;
   code: ErrorCode | "network" | null;
@@ -53,7 +53,7 @@ interface Answer<T> {
  * The data of a successful answer; null on 204.
  * @throws {ProjectsApiError} The answer is not a success.
  */
-async function unwrap<T>(request: Promise<Answer<unknown>>): Promise<T> {
+export async function unwrap<T>(request: Promise<Answer<unknown>>): Promise<T> {
   const { data, error, response } = await request;
   if (!response.ok) {
     const answer = error as Partial<Schemas["ErrorResult"]> | null | undefined;
@@ -67,10 +67,11 @@ async function unwrap<T>(request: Promise<Answer<unknown>>): Promise<T> {
 }
 
 /**
+ * The typed client whose lost connection is a ProjectsApiError with the code "network".
  * @param fetchWithAuth fetch that adds the access token (auth.ts authorizedFetch).
  */
-export function createProjectsApi(fetchWithAuth: FetchWithAuth) {
-  const client = createApiClient(async (url, init) => {
+export function createProjectsClient(fetchWithAuth: FetchWithAuth) {
+  return createApiClient(async (url, init) => {
     try {
       return await fetchWithAuth(url, init);
     } catch (err) {
@@ -78,6 +79,13 @@ export function createProjectsApi(fetchWithAuth: FetchWithAuth) {
       throw new ProjectsApiError(0, "network", message);
     }
   });
+}
+
+/**
+ * @param fetchWithAuth fetch that adds the access token (auth.ts authorizedFetch).
+ */
+export function createProjectsApi(fetchWithAuth: FetchWithAuth) {
+  const client = createProjectsClient(fetchWithAuth);
   const at = (id: number) => ({ params: { path: { project_id: id } } });
 
   return {

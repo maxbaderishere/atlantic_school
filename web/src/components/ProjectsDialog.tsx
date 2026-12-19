@@ -1,4 +1,5 @@
-// The "My projects" dialog: clean project manager modal with inline create/rename section and scrollable list.
+// The "My projects" dialog: clean project manager modal with inline create/rename section and scrollable
+// list. A project can be sent to the gallery from here; its line says where it is in the check.
 import { DocumentPlusIcon, DocumentTextIcon, PencilIcon, TrashIcon } from "@heroicons/react/24/outline";
 import { Banner } from "@astryxdesign/core/Banner";
 import { Button } from "@astryxdesign/core/Button";
@@ -16,11 +17,15 @@ import { VStack } from "@astryxdesign/core/VStack";
 import { useCallback, useEffect, useImperativeHandle, useRef, useState } from "react";
 import type { FormEvent, JSX, Ref } from "react";
 
+import type { GalleryStatus, ReviewedEntry } from "../core/shared/gallery-api.ts";
 import type { ProjectSession } from "../core/shared/project-session.ts";
 import type { ProjectSummary } from "../core/shared/projects-api.ts";
 import { fillIn } from "../core/shared/ui-text.ts";
+import type { UiText } from "../core/shared/ui-text.ts";
 import { useLocale } from "../shared/i18n.tsx";
 import { describeProjectError } from "./project-errors.ts";
+import { SendToGalleryDialog } from "./SendToGalleryDialog.tsx";
+import type { StudentGallery } from "./SendToGalleryDialog.tsx";
 
 export interface ProjectsDialogHandle {
   /** "My projects": the list, without the name form. */
@@ -34,12 +39,20 @@ export interface ProjectsDialogHandle {
 
 export interface ProjectsDialogProps {
   session: ProjectSession;
+  /** Where projects can be sent; without it there is no such button. */
+  gallery?: StudentGallery;
   ref?: Ref<ProjectsDialogHandle>;
 }
 
+const GALLERY_STATUS: Record<GalleryStatus, (text: UiText) => string> = {
+  pending: (text) => text.galleryPending,
+  approved: (text) => text.galleryApproved,
+  rejected: (text) => text.galleryRejected,
+};
+
 type Naming = { kind: "create" } | { kind: "rename"; id: number } | null;
 
-export function ProjectsDialog({ session, ref }: ProjectsDialogProps): JSX.Element {
+export function ProjectsDialog({ session, gallery, ref }: ProjectsDialogProps): JSX.Element {
   const { locale, text } = useLocale();
   const [open, setOpen] = useState(false);
   const [naming, setNaming] = useState<Naming>(null);
@@ -47,6 +60,9 @@ export function ProjectsDialog({ session, ref }: ProjectsDialogProps): JSX.Eleme
   const [nameError, setNameError] = useState("");
   const [listError, setListError] = useState("");
   const [projects, setProjects] = useState<ProjectSummary[] | null>(null);
+  /** What was sent to the gallery, by project; null while it is not known: then nothing can be sent. */
+  const [sent, setSent] = useState<ReadonlyMap<number, ReviewedEntry> | null>(null);
+  const [sending, setSending] = useState<ProjectSummary | null>(null);
   const nameInput = useRef<HTMLInputElement>(null);
   const [nameAsked, setNameAsked] = useState(0);
 
@@ -78,15 +94,25 @@ export function ProjectsDialog({ session, ref }: ProjectsDialogProps): JSX.Eleme
   const mayDiscard = (): boolean =>
     session.state().project !== null || !session.hasUnsavedWork() || window.confirm(text.confirmDiscard);
 
+  const refreshGallery = useCallback(async (): Promise<void> => {
+    try {
+      const entries = (await gallery?.mine()) ?? null;
+      setSent(entries && new Map(entries.map((entry) => [entry.project_id, entry])));
+    } catch {
+      setSent(null); // the projects work without the gallery
+    }
+  }, [gallery]);
+
   const refreshList = useCallback(async (): Promise<void> => {
     setProjects(null);
     setListError("");
+    void refreshGallery();
     try {
       setProjects(await session.list());
     } catch (err) {
       setListError(describeProjectError(err, text));
     }
-  }, [session, text]);
+  }, [session, text, refreshGallery]);
 
   const hideName = (): void => setNaming(null);
 
@@ -117,7 +143,8 @@ export function ProjectsDialog({ session, ref }: ProjectsDialogProps): JSX.Eleme
   };
 
   const removeProject = async (project: ProjectSummary): Promise<void> => {
-    if (!window.confirm(fillIn(text.confirmDelete, { name: project.name }))) {
+    const question = sent?.has(project.id) ? text.confirmDeletePublished : text.confirmDelete;
+    if (!window.confirm(fillIn(question, { name: project.name }))) {
       return;
     }
     await attempt(() => session.remove(project.id));
@@ -161,8 +188,15 @@ export function ProjectsDialog({ session, ref }: ProjectsDialogProps): JSX.Eleme
 
   const openId = session.state().project?.id;
 
+  const describe = (project: ProjectSummary): string => {
+    const entry = sent?.get(project.id);
+    const date = formatDate(project.updated_at);
+    // the status first: what does not fit on a phone is cut at the end
+    return entry ? `${GALLERY_STATUS[entry.status](text)} · ${date}` : date;
+  };
+
   return (
-    <Dialog isOpen={open} onOpenChange={setOpen} purpose="form">
+    <Dialog isOpen={open} onOpenChange={setOpen} purpose="form" width={560}>
       <DialogHeader
         title={text.myProjects}
         onOpenChange={setOpen}
@@ -222,12 +256,20 @@ export function ProjectsDialog({ session, ref }: ProjectsDialogProps): JSX.Eleme
                   <ListItem
                     key={project.id}
                     label={project.name}
-                    description={formatDate(project.updated_at)}
+                    description={describe(project)}
                     startContent={<Icon icon={DocumentTextIcon} size="sm" color="secondary" />}
                     onClick={() => void openProject(project.id)}
                     isSelected={project.id === openId}
                     endContent={
                       <HStack gap={1}>
+                        {sent ? (
+                          <Button
+                            label={text.gallerySend}
+                            size="sm"
+                            variant="secondary"
+                            onClick={() => setSending(project)}
+                          />
+                        ) : null}
                         <IconButton
                           label={text.rename}
                           size="sm"
@@ -251,6 +293,23 @@ export function ProjectsDialog({ session, ref }: ProjectsDialogProps): JSX.Eleme
           </>
         )}
       </VStack>
+      {gallery && sending ? (
+        <SendToGalleryDialog
+          gallery={gallery}
+          project={sending}
+          entry={sent?.get(sending.id) ?? null}
+          beforeSend={async () => {
+            if (sending.id === session.state().project?.id) {
+              await session.save();
+            }
+          }}
+          onClose={() => setSending(null)}
+          onChanged={() => {
+            setSending(null);
+            void refreshGallery();
+          }}
+        />
+      ) : null}
     </Dialog>
   );
 }

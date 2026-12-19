@@ -13,13 +13,17 @@ import type { ProjectSession, ProjectState } from "../core/shared/project-sessio
 import { useText } from "../shared/i18n.tsx";
 import { ProjectsDialog } from "./ProjectsDialog.tsx";
 import type { ProjectsDialogHandle } from "./ProjectsDialog.tsx";
+import type { StudentGallery } from "./SendToGalleryDialog.tsx";
 
 export function ProjectPanel({
   session,
   state,
+  gallery,
 }: {
   session: ProjectSession | null;
   state: ProjectState | null;
+  /** Where projects can be sent; without it there is no such button. */
+  gallery?: StudentGallery;
 }): JSX.Element {
   const text = useText();
   const dialogRef = useRef<ProjectsDialogHandle>(null);
@@ -121,7 +125,7 @@ export function ProjectPanel({
           onClick={() => void dialogRef.current?.startNew()}
         />
       </DropdownMenu>
-      {session ? <ProjectsDialog ref={dialogRef} session={session} /> : null}
+      {session ? <ProjectsDialog ref={dialogRef} session={session} gallery={gallery} /> : null}
     </HStack>
   );
 }

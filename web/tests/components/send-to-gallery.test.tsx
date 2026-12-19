@@ -69,7 +69,7 @@ afterEach(() => {
 });
 
 describe("sending a project to the gallery", () => {
-  it.fails("the title starts as the project's name; after sending the list says it waits", async () => {
+  it("the title starts as the project's name; after sending the list says it waits", async () => {
     const gallery = fakeGallery();
     await openList(gallery);
     const form = await openForm();
@@ -80,7 +80,7 @@ describe("sending a project to the gallery", () => {
     expect(await screen.findByText(/На проверке/)).toBeInTheDocument();
   });
 
-  it.fails("a big photo is shrunk before it is sent", async () => {
+  it("a big photo is shrunk before it is sent", async () => {
     const canvas = { width: 0, height: 0 };
     vi.stubGlobal(
       "createImageBitmap",
@@ -109,7 +109,7 @@ describe("sending a project to the gallery", () => {
     expect(canvas).toEqual({ width: 1280, height: 640 });
   });
 
-  it.fails("a file that is no picture is explained and nothing is sent", async () => {
+  it("a file that is no picture is explained and nothing is sent", async () => {
     vi.stubGlobal(
       "createImageBitmap",
       vi.fn(async () => {
@@ -126,7 +126,7 @@ describe("sending a project to the gallery", () => {
     expect(gallery.submit).not.toHaveBeenCalled();
   });
 
-  it.fails("unsaved changes of the open project are saved before it is sent", async () => {
+  it("unsaved changes of the open project are saved before it is sent", async () => {
     const gallery = fakeGallery();
     const { session, editor, api } = await openList(gallery);
     await act(async () => session.open(1));
@@ -139,7 +139,7 @@ describe("sending a project to the gallery", () => {
     expect(gallery.submit).toHaveBeenCalledOnce();
   });
 
-  it.fails("a rejected project shows what the admin said", async () => {
+  it("a rejected project shows what the admin said", async () => {
     await openList(
       fakeGallery([galleryEntry(1, { project_id: 1, status: "rejected", note: "Добавь описание" })]),
     );
@@ -148,7 +148,7 @@ describe("sending a project to the gallery", () => {
     expect(within(form).getByText("Добавь описание")).toBeInTheDocument();
   });
 
-  it.fails("a project is taken out of the gallery after yes", async () => {
+  it("a project is taken out of the gallery after yes", async () => {
     const gallery = fakeGallery([galleryEntry(1, { project_id: 1 })]);
     await openList(gallery);
     vi.spyOn(window, "confirm").mockReturnValue(true);
@@ -157,7 +157,7 @@ describe("sending a project to the gallery", () => {
     expect(gallery.withdraw).toHaveBeenCalledWith(1);
   });
 
-  it.fails("deleting a project from the gallery warns that it leaves the gallery too", async () => {
+  it("deleting a project from the gallery warns that it leaves the gallery too", async () => {
     await openList(fakeGallery([galleryEntry(1, { project_id: 1 })]));
     const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
     await screen.findByText(/В галерее/);

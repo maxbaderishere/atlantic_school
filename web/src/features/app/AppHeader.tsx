@@ -1,4 +1,4 @@
-// Main header of every page: school brand mark (leads to the modes), the teacher panel,
+// Main header of every page: school brand mark (leads to the modes), the gallery, the teacher panel,
 // quick theme toggle, language selector, and account menu.
 import { Button } from "@astryxdesign/core/Button";
 import { HStack } from "@astryxdesign/core/HStack";
@@ -37,15 +37,25 @@ export function AppHeader(): JSX.Element {
   let navItems: ReactNode = null;
   let account: ReactNode = null;
   if (state.status === "signedIn") {
-    // Only teachers and admins; the server enforces rights, this only hides the link
-    navItems = hasRole(state, STAFF_ROLES) ? (
-      <TopNavItem
-        label={text.teacherPanel}
-        href="/teacher"
-        as={AppLink}
-        isSelected={pathname.startsWith("/teacher")}
-      />
-    ) : null;
+    navItems = (
+      <>
+        <TopNavItem
+          label={text.gallery}
+          href="/gallery"
+          as={AppLink}
+          isSelected={pathname.startsWith("/gallery")}
+        />
+        {/* Only teachers and admins; the server enforces rights, this only hides the link */}
+        {hasRole(state, STAFF_ROLES) ? (
+          <TopNavItem
+            label={text.teacherPanel}
+            href="/teacher"
+            as={AppLink}
+            isSelected={pathname.startsWith("/teacher")}
+          />
+        ) : null}
+      </>
+    );
     account = (
       <HStack gap={2} align="center">
         {themeToggle}
