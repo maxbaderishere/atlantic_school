@@ -25,7 +25,6 @@ def test_closing_registration_in_env_reaches_the_api():
     )
 
 
-@pytest.mark.xfail(strict=True, reason="direct Minecraft port")
 def test_players_join_minecraft_by_the_server_address():
     """A player enters the server's own address without a port and gets into the game."""
     assert re.search(r'^      - "25565:25565"$', _service("mc"), re.MULTILINE)

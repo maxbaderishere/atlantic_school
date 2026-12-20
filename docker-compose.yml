@@ -17,9 +17,10 @@ services:
     image: itzg/minecraft-server
     container_name: mc
     ports:
-      # Players come from outside through playit (mc:25565 inside the compose network),
-      # on the host the game is at localhost:25565: nobody can bypass the tunnel
-      - "127.0.0.1:25565:25565"
+      # Players join by the server's own address. Docker bypasses ufw, so from outside the port
+      # is closed only by the hosting firewall; the whitelist decides who gets in.
+      # playit (profile tunnel) still works: it goes to mc:25565 inside the compose network
+      - "25565:25565"
       # RCON: published on localhost only, the protocol sends the password in plain text
       - "127.0.0.1:25575:25575"
       # McIde plugin WebSocket: localhost only, for running the API outside Docker
