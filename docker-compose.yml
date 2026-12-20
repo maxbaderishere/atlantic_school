@@ -42,6 +42,9 @@ services:
       MAX_BLOCKS_PER_TICK: ${MAX_BLOCKS_PER_TICK:-}
       BLOCKS_PER_TURN: ${BLOCKS_PER_TURN:-}
       TYPE: "PAPER"
+      MOTD: "§b§lAtlantic School§r\n§fSeu código, §bseu mundo!"
+      ICON: "/icon.png"
+      OVERRIDE_ICON: "true"
       VERSION: "1.21.4"
       ONLINE_MODE: "FALSE"
       # The McIde plugin keeps the whitelist from the school database (server.whitelist_sync);
@@ -56,6 +59,7 @@ services:
         https://cdn.modrinth.com/data/z4HZZnLr/versions/lmHhJ4ZF/FastAsyncWorldEdit-Paper-2.16.3.jar
     volumes:
       - ./mc:/data
+      - ./assets/server-icon.png:/icon.png:ro
       # Jars here are copied into /data/plugins on start; build with plugin/README.md
       - ./plugin/build/libs:/plugins:ro
     tty: true

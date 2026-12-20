@@ -30,7 +30,6 @@ def test_players_join_minecraft_by_the_server_address():
     assert re.search(r'^      - "25565:25565"$', _service("mc"), re.MULTILINE)
 
 
-@pytest.mark.xfail(strict=True, reason="Show Atlantic School in the Minecraft server list")
 def test_players_see_school_branding_in_the_server_list():
     """Players recognize the school by its icon and Portuguese greeting."""
     mc = _service("mc")
