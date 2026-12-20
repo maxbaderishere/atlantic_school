@@ -42,6 +42,12 @@ def test_players_see_school_branding_in_the_server_list():
     assert icon[16:24] == (64).to_bytes(4, "big") * 2
 
 
+@pytest.mark.xfail(strict=True, reason="hide online players")
+def test_strangers_do_not_see_who_is_playing():
+    """The server list shows how many play, not their nicknames: a nickname is enough to join."""
+    assert re.search(r'^      HIDE_ONLINE_PLAYERS: "TRUE"$', _service("mc"), re.MULTILINE)
+
+
 @pytest.mark.parametrize("port", [25575, 8765])
 def test_rcon_and_the_plugin_socket_stay_on_localhost(port: int):
     """Nobody outside the host reaches the server console or the plugin."""
