@@ -42,7 +42,7 @@ services:
       MAX_BLOCKS_PER_TICK: ${MAX_BLOCKS_PER_TICK:-}
       BLOCKS_PER_TURN: ${BLOCKS_PER_TURN:-}
       TYPE: "PAPER"
-      MOTD: "§b§lAtlantic School§r\n§fSeu código, §bseu mundo!"
+      MOTD: "§a§lAtlantic School§r\n§fSeu código, §aseu mundo!"
       ICON: "/icon.png"
       OVERRIDE_ICON: "true"
       VERSION: "1.21.4"
