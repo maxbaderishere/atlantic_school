@@ -22,7 +22,7 @@
 ### Minecraft
 
 - Нужна Java Edition **1.21.4**.
-- «Сетевая игра» → «Добавить сервер», адрес `lr-signal.tun.ply.gg`.
+- «Сетевая игра» → «Добавить сервер», адрес `play.atlantic-school.com.br`.
 - Заходи с ником из регистрации. Другой ник сервер не пустит: на нём включён whitelist.
 - После регистрации в игру пускает не сразу. Подожди минуту и попробуй снова. Если не пускает и потом, напиши
   об этом в отзывах.
@@ -74,5 +74,5 @@
    Пользователей, созданных через `create-user`, добавить в whitelist:
    `docker compose exec api python -m app.cli sync-whitelist`.
 7. Открыть сайт, пройти предупреждение ngrok, на `/ide` проверить в консоли DevTools `crossOriginIsolated === true`.
-8. Зайти в Minecraft через `lr-signal.tun.ply.gg` своим ником.
+8. Зайти в Minecraft через `play.atlantic-school.com.br` своим ником.
 9. После сессии: ещё один бэкап `.\scripts\backup.ps1`.
