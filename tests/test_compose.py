@@ -30,6 +30,19 @@ def test_players_join_minecraft_by_the_server_address():
     assert re.search(r'^      - "25565:25565"$', _service("mc"), re.MULTILINE)
 
 
+@pytest.mark.xfail(strict=True, reason="Show Atlantic School in the Minecraft server list")
+def test_players_see_school_branding_in_the_server_list():
+    """Players recognize the school by its icon and Portuguese greeting."""
+    mc = _service("mc")
+    assert r'MOTD: "§b§lAtlantic School§r\n§fSeu código, §bseu mundo!"' in mc
+    assert 'ICON: "/icon.png"' in mc
+    assert 'OVERRIDE_ICON: "true"' in mc
+    assert "./assets/server-icon.png:/icon.png:ro" in mc
+    icon = (COMPOSE.parent / "assets/server-icon.png").read_bytes()
+    assert icon.startswith(b"\x89PNG\r\n\x1a\n")
+    assert icon[16:24] == (64).to_bytes(4, "big") * 2
+
+
 @pytest.mark.parametrize("port", [25575, 8765])
 def test_rcon_and_the_plugin_socket_stay_on_localhost(port: int):
     """Nobody outside the host reaches the server console or the plugin."""
