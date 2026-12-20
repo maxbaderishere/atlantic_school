@@ -79,7 +79,7 @@ mc.world.play_note(...); mc.play_note(...); mc.play_sound(...)  # коротки
    | `static/js/`, `tests/js/` | `npm test` |
    | `web/` | `cd web && npm run typecheck && npm run lint && npm run format:check && npm test && npm run build` |
    | `plugin/` (только тест) | `cd plugin && ./gradlew build` |
-5. **Коммит.** `git add` только путей из «Файлов» (`git mv` для переносов), никогда `git add -A` / `git add .`. Сообщение на английском, в конце пустая строка и `Co-Authored-By:` модели исполнителя (`docs/orchestration.md`, «Коммиты»).
+5. **Коммит.** `git add` только путей из «Файлов» (`git mv` для переносов), никогда `git add -A` / `git add .`. Сообщение на английском, без `Co-Authored-By:` (`docs/orchestration.md`, «Коммиты»).
 6. **Не подгонять.** Если код не похож на описание (имени, файла или теста нет), остановиться, ничего не коммитить и описать расхождение в отчёте.
 
 ---

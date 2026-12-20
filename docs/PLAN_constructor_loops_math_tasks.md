@@ -34,7 +34,7 @@
    | `static/js/`, `tests/js/` | `npm test` |
    | `web/` | `cd web && npm run typecheck && npm run lint && npm run format:check && npm test && npm run build` (`format:check` упал → `npm run format` и заново) |
    | `pylib/`, `tests/*.py` | `uv run pytest` |
-9. **Коммит.** `git add` только путей из «Файлов», никогда `git add -A` / `git add .`. Затем `git commit -m ... -- <пути>`. Сообщение на английском, в конце пустая строка и `Co-Authored-By:` модели исполнителя (`docs/orchestration.md`, «Коммиты»).
+9. **Коммит.** `git add` только путей из «Файлов», никогда `git add -A` / `git add .`. Затем `git commit -m ... -- <пути>`. Сообщение на английском, без `Co-Authored-By:` (`docs/orchestration.md`, «Коммиты»).
 10. **Не подгонять.** Если код не похож на описание (имени, файла, теста или строки нет), остановиться, ничего не коммитить и описать расхождение в отчёте.
 
 ---

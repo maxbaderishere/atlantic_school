@@ -21,7 +21,7 @@
    cd web && npm run typecheck && npm run lint && npm run format:check && npm test && npm run build
    ```
    `format:check` упал → `npm run format`, проверить снова.
-8. **Коммит.** Параллельно в репозитории работает другая сессия: `git add` только своих путей, никогда `git add -A` / `git add .`. Сообщение — на английском, в конце пустая строка и строка `Co-Authored-By:` с моделью исполнителя. Пример: `Port protocol and config to web/src/core`.
+8. **Коммит.** Параллельно в репозитории работает другая сессия: `git add` только своих путей, никогда `git add -A` / `git add .`. Сообщение — на английском, без `Co-Authored-By:`. Пример: `Port protocol and config to web/src/core`.
 9. **Отчёт** после задания: что перенесено, номер коммита, записи в `bugs-found.md`, вопросы.
 
 ## Куда что переносится

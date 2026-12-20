@@ -29,7 +29,7 @@
    | `static/js/`, `tests/js/` | `npm test` |
    | `web/` | `cd web && npm run typecheck && npm run lint && npm run format:check && npm test && npm run build` |
    | схемы или ручки API | ещё `cd web && npm run gen`, закоммитить `web/src/api/openapi.json` и `web/src/api/schema.ts`, затем проверка `web/` |
-9. **Коммит.** `git add` только путей из «Файлов» задания, никогда `git add -A` / `git add .`. Сообщение на английском, в конце пустая строка и `Co-Authored-By:` модели исполнителя (`docs/orchestration.md`, «Коммиты»).
+9. **Коммит.** `git add` только путей из «Файлов» задания, никогда `git add -A` / `git add .`. Сообщение на английском, без `Co-Authored-By:` (`docs/orchestration.md`, «Коммиты»).
 
 ## Контракт
 

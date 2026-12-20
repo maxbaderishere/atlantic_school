@@ -36,7 +36,7 @@
    | `web/` | `cd web && npm run typecheck && npm run lint && npm run format:check && npm test && npm run build` |
    | схемы или ручки API | ещё `cd web && npm run gen`, закоммитить `web/src/api/openapi.json` и `web/src/api/schema.ts`, затем проверка `web/` |
    | `plugin/` | `cd plugin && ./gradlew build` |
-8. **Коммит.** `git add` только путей из «Файлов», никогда `git add -A` / `git add .`; `git mv` для переносов. Сообщение на английском, в конце пустая строка и `Co-Authored-By:` модели исполнителя (`docs/orchestration.md`, «Коммиты»).
+8. **Коммит.** `git add` только путей из «Файлов», никогда `git add -A` / `git add .`; `git mv` для переносов. Сообщение на английском, без `Co-Authored-By:` (`docs/orchestration.md`, «Коммиты»).
 9. **Не подгонять.** Если код не похож на описание (имени, файла или теста нет), остановиться, ничего не коммитить и описать расхождение в отчёте.
 
 ## Контракт команд существ (группы D, E)
