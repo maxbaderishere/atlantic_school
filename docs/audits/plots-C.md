@@ -1,9 +1,9 @@
-# Аудит: plots, группа C (bdbbed0..57fb661)
+# Аудит: plots, группа C (23dfefa..21e6ce0)
 
 Итог: ❌ есть important
 
-Задания группы: C1 7eb7eb0, C2 359ab91, C3 d7e5771, C4 02a1901, C5 f471169, C6 e33c42e, C7 31a9e59, C8 9b75c9b.
-Коммиты группы B (до 5f857e7) не проверялись повторно. 108e319 («Colour the Lists category») — другая тема
+Задания группы: C1 58a9409, C2 c90d0c0, C3 4e48a1c, C4 4309bd4, C5 f67c706, C6 168aade, C7 ec8a613, C8 f63e89a.
+Коммиты группы B (до 2df064e) не проверялись повторно. 54bb334 («Colour the Lists category») — другая тема
 (`PLAN_constructor_loops_math_tasks.md`), в группу C не входит. Незакоммиченные `# type: ignore` в `main.py` в
 проверку не входили.
 
@@ -51,7 +51,7 @@
 | 3 | nit | C5 | `pylib/atlantic_school/errors.py:116-119` | Docstring `NotFoundError` перечисляет коды `world_not_found`, `player_not_found`, а `no_plot`, который теперь тоже приходит как `NotFoundError` (`STUDENT_ERRORS`), там не указан. Первую строку видит ученик в подсказках: «The world or the player is not there». | Прочитать docstring | **haiku**. Файл: `pylib/atlantic_school/errors.py`. Добавить `"no_plot"` в `Codes:` и полфразы «or you have no plot yet». |
 | 4 | nit | C7 | `app/infrastructure/mc_client.py` (`close`), `main.py` (lifespan) | `close()` не отменяет и не ждёт задачи из `_event_tasks`. Если при остановке API идёт обработчик `player.join`, он продолжит работу после `engine.dispose()` и запишет исключение в лог. | Чтение кода: в `close()` нет обращения к `_event_tasks` | **sonnet**. Файл: `app/infrastructure/mc_client.py`. В `close()` отменить задачи из `_event_tasks` и дождаться их через `asyncio.gather(..., return_exceptions=True)`. |
 | 5 | nit | C6 | `tests/test_execute.py:13`, `app/routers/commands_router.py:27` | Импорт `app.services.plots` стоит после `src.exceptions`, порядок импортов нарушен. Строка docstring длиной 123 символа, хотя соседние переносятся около 100. На тесты и OpenAPI не влияет. | `awk 'length>120' app/routers/commands_router.py` | Можно сделать при закрытии группы (opus), отдельное задание не нужно. |
-| 6 | nit | — (закрытие группы) | `CLAUDE.md`, «Структура» | Новые части не описаны: `app/db` (модель `plots`), `repositories/` (`plots`), `services/` (`plots`, `plot_assignment`), `McClient` (события и `keep_connected`). | Сравнить «Структуру» с `git diff --stat bdbbed0..HEAD` | **opus**, при закрытии группы C, `CLAUDE.md`. |
+| 6 | nit | — (закрытие группы) | `CLAUDE.md`, «Структура» | Новые части не описаны: `app/db` (модель `plots`), `repositories/` (`plots`), `services/` (`plots`, `plot_assignment`), `McClient` (события и `keep_connected`). | Сравнить «Структуру» с `git diff --stat 23dfefa..HEAD` | **opus**, при закрытии группы C, `CLAUDE.md`. |
 
 Других находок нет. Ослабленных проверок, `skip`, `.only`, `type: ignore` или `any` в коммитах группы нет. Старые тесты
 изменены только механически: убран `"world": "world"` (C4), новая подпись `execute`/`request` (C6). Тестов стало больше на
@@ -59,17 +59,17 @@
 
 ## Что сделано с находками (оркестратор, 2026-12-07)
 
-- 1 — C9 (`d367c2e`); скрипт гонки аудитора на Postgres после исправления: `joins=10 plots=10 plot.assign sent=10`.
-- 2 — C10 (`03b688f`). 3 — C11 (`906014d`). 4 — C12 (`9d716dd`).
+- 1 — C9 (`fafe4d7`); скрипт гонки аудитора на Postgres после исправления: `joins=10 plots=10 plot.assign sent=10`.
+- 2 — C10 (`f85e34e`). 3 — C11 (`cf1a729`). 4 — C12 (`8075ffc`).
 - 5 — порядок импортов в `tests/test_execute.py` и перенос docstring ручки `/api/execute` — оркестратор (+ `npm run gen`).
 - 6 — `CLAUDE.md`, «Структура» — оркестратор.
 
-# Аудит: plots, группа C-fix (a0e2024..b6773ba)
+# Аудит: plots, группа C-fix (15e9caf..b2c1c9e)
 
 Итог: ✅ можно закрывать
 
-Проверены C9 `d367c2e`, C10 `03b688f`, C11 `906014d`, C12 `9d716dd` и коммит оркестратора `b6773ba` (находки 5 и 6), а также
-коммиты статусов `4cbce19`, `ee5f8dc`, `6ab1421`. Незакоммиченные `# type: ignore` в `main.py` не входят в группу и не
+Проверены C9 `fafe4d7`, C10 `f85e34e`, C11 `cf1a729`, C12 `8075ffc` и коммит оркестратора `b2c1c9e` (находки 5 и 6), а также
+коммиты статусов `b2e0b22`, `3fef4fe`, `89c47ea`. Незакоммиченные `# type: ignore` в `main.py` не входят в группу и не
 проверялись.
 
 ## Прогон
@@ -90,7 +90,7 @@
 ## Механика
 - Каждое задание сделано отдельным коммитом и меняет только файлы из своего поля «Файлы». Сообщения коммитов на английском,
   совпадают с полем «Коммит», в каждом есть `Co-Authored-By:`.
-- `b6773ba` меняет только то, что нужно для находок 5 и 6: `tests/test_execute.py` (порядок импортов), `commands_router.py`
+- `b2c1c9e` меняет только то, что нужно для находок 5 и 6: `tests/test_execute.py` (порядок импортов), `commands_router.py`
   (перенос docstring) и после него `npm run gen` (`openapi.json`, `schema.ts`: изменился только текст описания). Ещё в
   коммите `CLAUDE.md`, статус в файле заданий и раздел «Что сделано с находками». Всё, что написано в «Структуре»,
   есть в коде: `get_plot_lookup` в `app/dependencies.py:148`, модели `projects` и `plots`, файлы `repositories/plots.py`,

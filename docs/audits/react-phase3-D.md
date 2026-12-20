@@ -1,9 +1,9 @@
-# Аудит: react-phase3, группа D (b90a890..1616e05)
+# Аудит: react-phase3, группа D (96b42c7..9022a1c)
 
 Итог: ✅ можно закрывать
 
 ## Объём
-- 4 коммита = 4 задания (D1 de82784, D2 2e4b836, D3 e048a25, D4 1616e05), сообщения совпадают с заданными, у всех `Co-Authored-By: Claude Sonnet 5.5`.
+- 4 коммита = 4 задания (D1 24d38c9, D2 052794d, D3 7003c80, D4 9022a1c), сообщения совпадают с заданными, у всех `Co-Authored-By: Claude Sonnet 5.5`.
 - Файлы каждого коммита совпадают со списком «Файлы» своего задания, чужих путей нет. `static/`, `tests/js/`, корневой `package.json` не тронуты.
 - В package-lock.json только `monaco-editor@0.58.0` и его зависимости (`@vscode/diff`, `dompurify`, `marked`, `@types/trusted-types`), все `dev`.
 
@@ -36,5 +36,5 @@
 | # | Уровень | Задание | Где | Что не так | Как проверить | Предлагаемое задание для исправления |
 |---|---|---|---|---|---|---|
 | 1 | pre_existing | D2 | `static/js/ide/completion.js:567`, `web/src/core/ide/completion.ts:638` | `signatureAt` берёт `BUILTIN_SIGNATURES[call.name]` без `Object.hasOwn`. Для `constructor(`, `toString(`, `hasOwnProperty(` получает функцию из `Object.prototype` и бросает `TypeError: builtin.indexOf is not a function`, поэтому Jedi для такой функции ученика не спрашивается. Перенесено 1-в-1, как требует правило; строка добавлена в `docs/bugs-found.md` | `node -e 'import("./static/js/ide/completion.js").then(m => m.signatureAt("toString(", "ru"))'` | После фазы 3, sonnet: в `web/src/core/ide/completion.ts` (`signatureAt`) брать `ownBuiltin(call.name)`, тест на `toString(` в `web/tests/core/ide/completion.test.ts`. Старый `static/js/ide/completion.js` — по решению Максима |
-| 2 | nit | D3 | `web/src/core/ide/hints.ts:55` | Параметр `registerHints` переименован `monaco` → `monacoApi`, потому что совпадает с именем `import type * as monaco`. В `diagnostics.ts:208` та же проблема решена иначе: имя `monaco` оставлено, тип — `typeof import("monaco-editor")`. Поведение не меняется, исполнитель отступление не назвал | `git show e048a25 -- web/src/core/ide/hints.ts \| grep monacoApi` | Не обязательно. haiku: в `hints.ts` вернуть имя `monaco` с типом `typeof import("monaco-editor")`, как в diagnostics |
+| 2 | nit | D3 | `web/src/core/ide/hints.ts:55` | Параметр `registerHints` переименован `monaco` → `monacoApi`, потому что совпадает с именем `import type * as monaco`. В `diagnostics.ts:208` та же проблема решена иначе: имя `monaco` оставлено, тип — `typeof import("monaco-editor")`. Поведение не меняется, исполнитель отступление не назвал | `git show 7003c80 -- web/src/core/ide/hints.ts \| grep monacoApi` | Не обязательно. haiku: в `hints.ts` вернуть имя `monaco` с типом `typeof import("monaco-editor")`, как в diagnostics |
 | 3 | nit | D3 | `web/package.json` (devDependencies) | `monaco-editor` записан как `^0.58.0`, в задании — версия 0.58.0. Lock фиксирует 0.58.0, `^` на 0.x пускает только 0.58.x, пакет нужен только для типов. Точная версия станет важна в фазе 5, когда Monaco придёт из npm и CDN-версия (`MONACO_URL`) уйдёт | `grep monaco web/package.json web/package-lock.json` | По желанию, в фазе 5: `npm install -D monaco-editor@0.58.0 --save-exact` (как blockly в E) |

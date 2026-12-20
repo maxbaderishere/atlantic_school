@@ -1,4 +1,4 @@
-# Аудит: closed_beta, группа B (df3ce2d..6bbcdf9)
+# Аудит: closed_beta, группа B (85e450a..49df81b)
 
 Итог: ✅ можно закрывать
 
@@ -13,7 +13,7 @@
 - `cd web && npm run gen` — после запуска рабочее дерево чистое (`git status --short` пуст): API в группе не менялся, сгенерированные файлы свежие
 
 ## Механика
-- Коммиты: `d6dddd5 Ask for the invite code on the registration form` (Sonnet) — ровно 4 файла из поля «Файлы» B1 (`static/login.html`, `static/js/login.js`, `static/js/auth.js`, `web/src/core/auth.ts`); `6bbcdf9 Record closed beta task B1 as done` (оркестратор) — только статус в `docs/PLAN_closed_beta_tasks.md`. Сообщения на английском, с `Co-Authored-By:`; текст коммита совпадает с заданием.
+- Коммиты: `ca79607 Ask for the invite code on the registration form` (Sonnet) — ровно 4 файла из поля «Файлы» B1 (`static/login.html`, `static/js/login.js`, `static/js/auth.js`, `web/src/core/auth.ts`); `49df81b Record closed beta task B1 as done` (оркестратор) — только статус в `docs/PLAN_closed_beta_tasks.md`. Сообщения на английском, с `Co-Authored-By:`; текст коммита совпадает с заданием.
 - Новых кодов ошибок, команд, функций `mc` и блоков нет; секретов нет.
 
 ## Смысл (B1)

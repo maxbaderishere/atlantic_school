@@ -1,13 +1,13 @@
-# Аудит: react-phase5, группа C (+ BF1, D4) (9337c0d..7d123b8)
+# Аудит: react-phase5, группа C (+ BF1, D4) (9fb018b..50bf829)
 
 Итог: ✅ можно закрывать
 
-В аудит вошли C1–C15, BF1 (a18857f) и D4 (8260c7c). Чужие коммиты по урокам (`docs/PLAN_lessons_tasks.md`, `web/src/features/lessons/*`, `web/src/features/ide/Ide.tsx`, `docs/audits/lessons-*`) и незакоммиченные правки не аудировались. Тесты запускались в отдельном worktree на 7d123b8 (`git worktree add --detach`, `node_modules` — junction), чтобы не мешать D1.
+В аудит вошли C1–C15, BF1 (4bae87d) и D4 (e57d0bb). Чужие коммиты по урокам (`docs/PLAN_lessons_tasks.md`, `web/src/features/lessons/*`, `web/src/features/ide/Ide.tsx`, `docs/audits/lessons-*`) и незакоммиченные правки не аудировались. Тесты запускались в отдельном worktree на 50bf829 (`git worktree add --detach`, `node_modules` — junction), чтобы не мешать D1.
 
 ## Механика
-- Каждое задание — отдельный коммит, и в нём только файлы из «Файлов»: C1–C14 — один `PythonPage.test.tsx` в каждом коммите (0dde2a7, eee7dcf, f5a8fcf, 0e187b4, f6dbe90, 9d4c0c6, 8f53ad4, f216e1d, d6495d0, 9901a4c, 100910e, 6d6bd03, bfe558f, 2f426c2); C15 — 375eec3 (`HomePage.test.tsx`); BF1 — a18857f (6 файлов задания); D4 — 8260c7c (`HomePage.tsx`, `HomePage.test.tsx`). Сообщения коммитов совпадают с заданиями, написаны на английском, в конце `Co-Authored-By:` (Haiku — у C, Sonnet — у BF1 и D4, Opus — у статусов).
-- Сначала тест, потом логика: C15 (375eec3) идёт раньше D4 (8260c7c).
-- Статусы: в bbdd44f ✅ получили BF1, C15 и D4, в 7d123b8 — C1–C14. D1–D3 без ✅, как и должно быть.
+- Каждое задание — отдельный коммит, и в нём только файлы из «Файлов»: C1–C14 — один `PythonPage.test.tsx` в каждом коммите (3fa9fab, e20f5c9, 47b0e9e, e7e1221, 261573d, 3bcc272, 6f95cf7, 9e07c1f, fd0b3d5, e0ead69, f61789b, 4911d0a, 8c0df8f, 7cd3e4f); C15 — 632ab70 (`HomePage.test.tsx`); BF1 — 4bae87d (6 файлов задания); D4 — e57d0bb (`HomePage.tsx`, `HomePage.test.tsx`). Сообщения коммитов совпадают с заданиями, написаны на английском, в конце `Co-Authored-By:` (Haiku — у C, Sonnet — у BF1 и D4, Opus — у статусов).
+- Сначала тест, потом логика: C15 (632ab70) идёт раньше D4 (e57d0bb).
+- Статусы: в a9864f4 ✅ получили BF1, C15 и D4, в 50bf829 — C1–C14. D1–D3 без ✅, как и должно быть.
 - API не менялся, `npm run gen` не нужен. `static/`, `app/`, `pylib/`, `web/src/core/**` и `ui-text.ts` не тронуты.
 - В диффе нет `any`, `@ts-ignore`, `eslint-disable`, `.only` и `.skip`.
 
@@ -19,14 +19,14 @@
 - `cd web && npm run build` — прошло
 - `uv run pytest` — 454 прошло, 0 упало, 0 пропущено
 - `npm test` (корень, `node --test`) — 838 прошло, 0 упало, 0 пропущено
-- Причины падений: в копии на 7d123b8 `it.fails` заменён на `it` во всех C1–C14, запущено `npm test -- tests/features/python/PythonPage.test.tsx --reporter=verbose`. Каждый тест падает на ожидании из своего задания, а не на обвязке:
+- Причины падений: в копии на 50bf829 `it.fails` заменён на `it` во всех C1–C14, запущено `npm test -- tests/features/python/PythonPage.test.tsx --reporter=verbose`. Каждый тест падает на ожидании из своего задания, а не на обвязке:
   - C1–C6 — `Unable to find … role "button" and name "Новый файл"` (строки 162, 179, 195, 214, 226, 238);
   - C7 — нет кнопки «Переименовать файл» (255); C8 — нет кнопки «Удалить файл» (277);
   - C9 — первая половина проходит, тест падает после клика по `house.py`: нет кнопки «Переименовать файл» (297). Так и сказано в задании;
   - C10 — нет кнопки «Документация» (304); C11 — нет заголовка «Что умеет mc» (319); C12 — нет `mc.utils`, панели нет (325);
   - C13 — `place` не найден: `toContain` получает `undefined` (341);
   - C14 — `expected [] to deeply equal [...]`, подчёркиваний нет (372).
-- C15 проверен на 375eec3 (`it` вместо `it.fails`): `Unable to find an element with the text: python`, то есть ссылка уходила на полный URL сервера. На 7d123b8 тест проходит как обычный `it`, после D4.
+- C15 проверен на 632ab70 (`it` вместо `it.fails`): `Unable to find an element with the text: python`, то есть ссылка уходила на полный URL сервера. На 50bf829 тест проходит как обычный `it`, после D4.
 
 ## Смысл
 - Ожидания C1–C15 побуквенно совпадают с «Ожиданием» в заданиях: тексты, роли, имена и порядок файлов. Ни одно ожидание не ослаблено. Все строки есть в источниках: `ui-text.ts`, строки 68–92 и 206–232; `mc-docs.ts:165,228,433,496`; `diagnostics.ts:142–151` (`unknownName` + `didYouMean`).

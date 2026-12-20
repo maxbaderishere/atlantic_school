@@ -1,8 +1,8 @@
-# Аудит: react-phase4, группа E (E1–E13) + CDF5 (c5acf46..4f0e10f)
+# Аудит: react-phase4, группа E (E1–E13) + CDF5 (59f152f..eb2d305)
 
 Итог: ❌ есть important
 
-Коммиты группы: E1 `15f93fc`, E2 `223bd2d`, E3 `b48637a`, E4 `75ec874`, E5 `02b6207`, E6 `93b42d3`, E7 `9aaf63d`, E8 `83958f2`, E9 `8a02446`, E10 `635b793`, E11 `1e1ada7`, E12 `38e08d7`, E13 `b2312e6`, CDF5 `9021db6`, статусы `4f0e10f`. Коммиты исправлений C/D в диапазоне (`f4530c6`…`9fa5f03`, `3f376e6`) не проверялись, как и просили.
+Коммиты группы: E1 `8343aa2`, E2 `4500689`, E3 `adecd93`, E4 `f8c4580`, E5 `e847f84`, E6 `9852089`, E7 `22aff53`, E8 `1a51412`, E9 `e865c94`, E10 `0d4ec5c`, E11 `76fbac7`, E12 `4dccbef`, E13 `99cb0c6`, CDF5 `ac9c2ac`, статусы `eb2d305`. Коммиты исправлений C/D в диапазоне (`e5e261b`…`fc74bb7`, `a4c1347`) не проверялись, как и просили.
 
 ## Прогон
 - `cd web && npm run typecheck` — ок
@@ -10,7 +10,7 @@
 - `cd web && npm run format:check` — ок
 - `cd web && npm test` — 962 прошло / 0 упало / 0 пропущено (37 файлов)
 - `cd web && npm run build` — ок
-- То же самое повторено в чистом worktree на `4f0e10f`: во время аудита в рабочей копии появились чужие незакоммиченные `web/src/routes.tsx` и `web/src/features/f1probe/` (похоже на временный маршрут F1). Итог тот же: 962/962, typecheck/lint/format/build зелёные.
+- То же самое повторено в чистом worktree на `eb2d305`: во время аудита в рабочей копии появились чужие незакоммиченные `web/src/routes.tsx` и `web/src/features/f1probe/` (похоже на временный маршрут F1). Итог тот же: 962/962, typecheck/lint/format/build зелёные.
 - `cd web && npm test -- tests/features/shell/EditorShell.test.tsx tests/components/ProjectPanel.test.tsx tests/components/ProjectsDialog.test.tsx --reporter=verbose` — 32 прошло / 0 / 0; предупреждений `act(...)` нет. Одна строка в stderr: `focus return: no element could take focus…` в старом тесте D5, см. находку 3
 - `uv run pytest` — 444 прошло / 0 / 0
 - `npm test` (корень) — 838 прошло / 0 / 0 / 0 todo
@@ -20,7 +20,7 @@
 - Старые тесты не тронуты, новые `it(...)` дописаны в конец `describe`. Импорты дописаны в существующие строки, как сказано в заданиях; помощников не добавляли. E1 меняет только `setup`, как разрешено.
 - Мелкое отличие E8: вместо строки `"mcide:project:python:user-1"` использована константа `REMEMBERED_KEY` из E1 с тем же значением. Это допустимо.
 - API не менялся, `npm run gen` не нужен. `any`, `@ts-ignore`, `skip`, `.only` нет.
-- В `4f0e10f` у E1–E13 и CDF5 стоит ✅, других изменений в коммите нет.
+- В `eb2d305` у E1–E13 и CDF5 стоит ✅, других изменений в коммите нет.
 
 ## Проверка подменой (временный worktree, каждая подмена откатывалась)
 | Тест | Подмена в коде | Итог |
@@ -40,7 +40,7 @@
 | E12 | после переименования закрыть диалог; не обновить список; не прятать форму | упал во всех трёх случаях ✔ |
 | E13 | не звать `session.remove`; не обновить список | упал в обоих случаях ✔ |
 | CDF5 | убрать `nameInput.current?.select()` | упал ✔ |
-| CDF5 | `ProjectsDialog.tsx` из `d54c4f7` целиком (`hasAutoFocus` без `select()`) | упал тест фокуса (и оба теста ошибки загрузки) ✔ |
+| CDF5 | `ProjectsDialog.tsx` из `b9e7e8a` целиком (`hasAutoFocus` без `select()`) | упал тест фокуса (и оба теста ошибки загрузки) ✔ |
 | CDF5 | текст ошибки `network` в `ui-text.ts` другой | упал ✔ |
 
 Подсказки оркестратора:
@@ -52,17 +52,17 @@
 |---|---|---|---|---|---|---|
 | 1 | important | E10 | `web/tests/components/ProjectPanel.test.tsx:84-86` | Проверка `expect(editor.text).toBe("mine")` ничего не проверяет. `session.newProject()` сначала делает `await flush()` и только потом `adapter.reset()` (`web/src/core/shared/project-session.ts:285-288`). Клик по «Новый проект» не ждут, поэтому текст сверяется до того, как сброс мог бы случиться. Тест ловит только то, что `confirm` вызван, а «работа на месте при отказе» не ловит. Ошибка пришла из текста задания: исполнитель сделал всё по нему. | В `ProjectsDialog.tsx:79` заменить `\|\| window.confirm(text.confirmDiscard)` на `\|\| (window.confirm(text.confirmDiscard), true)` и запустить `npm test -- tests/components/ProjectPanel.test.tsx -t "New project asks"`: тест проходит. Если в тесте сделать `await act(async () => fireEvent.click(await screen.findByRole("menuitem", { name: "Новый проект" })))` (и дописать `act` в импорт), то на текущем коде тест проходит, а на этой подмене падает с `expected 'start' to be 'mine'` (проверено). | sonnet, `web/tests/components/ProjectPanel.test.tsx`. Обернуть клик по `menuitem` «Новый проект» в `await act(async () => …)` и дописать `act` в импорт `@testing-library/react`. Проверить подменой из «Как проверить» (тест должен упасть) и вернуть код. Коммит: `Wait for New project before checking the work stays`. |
 | 2 | nit | E3 | `web/tests/features/shell/EditorShell.test.tsx` (тест `"an editor that fails to load turns the dot red and says why"`) | По имени тест проверяет, что точка красная, а на деле проверяет только `aria-label` точки и строку в консоли. Цвет (`VARIANTS.error` в `web/src/components/PythonStatus.tsx:7`) не проверяет ни один тест набора. Сценарий тоже задан текстом задания. | В `PythonStatus.tsx` заменить `error: "error"` на `error: "success"` и запустить `cd web && npm test`: 962/962 проходят. | haiku, `web/tests/components/RunButton.test.tsx` (там уже тесты `PythonStatus`) или новый `web/tests/components/PythonStatus.test.tsx`. Тест: `className` точки у `<PythonStatus state="error">` совпадает с `<StatusDot variant="error">` и отличается от `state="ready"`. Или переименовать тест E3 без слова «red». Решает оркестратор. |
-| 3 | pre_existing | — (D5) | `web/tests/components/ProjectsDialog.test.tsx`, тест `"saving new work asks for a name, then closes"` | При `--reporter=verbose` в stderr пишется предупреждение Astryx `focus return: no element could take focus when a layer closed; focus is left where it is.` Оно есть уже на базе `c5acf46`, группа E его не вносила. Обычный репортер его не показывает. | `cd web && node scripts/vitest.mjs run tests/components/ProjectsDialog.test.tsx --reporter=verbose 2>&1 \| grep "focus return"`: одна строка на `c5acf46`, `9fa5f03` и `HEAD`. | Перенести в `docs/bugs-found.md`. Вероятно, у диалога в тесте нет элемента, на который можно вернуть фокус (диалог открыт через `ref`, без кнопки-триггера). Проверить, бывает ли так в живой странице (F1). Если только в тесте — haiku, `ProjectsDialog.test.tsx`: отрендерить кнопку-триггер. |
+| 3 | pre_existing | — (D5) | `web/tests/components/ProjectsDialog.test.tsx`, тест `"saving new work asks for a name, then closes"` | При `--reporter=verbose` в stderr пишется предупреждение Astryx `focus return: no element could take focus when a layer closed; focus is left where it is.` Оно есть уже на базе `59f152f`, группа E его не вносила. Обычный репортер его не показывает. | `cd web && node scripts/vitest.mjs run tests/components/ProjectsDialog.test.tsx --reporter=verbose 2>&1 \| grep "focus return"`: одна строка на `59f152f`, `fc74bb7` и `HEAD`. | Перенести в `docs/bugs-found.md`. Вероятно, у диалога в тесте нет элемента, на который можно вернуть фокус (диалог открыт через `ref`, без кнопки-триггера). Проверить, бывает ли так в живой странице (F1). Если только в тесте — haiku, `ProjectsDialog.test.tsx`: отрендерить кнопку-триггер. |
 
 Других расхождений с заданиями нет. Остальные тесты E и CDF5 соответствуют «Сделать» и «Готово, когда» и падают на подменах того, что заявляют.
 
-## Повторный аудит EF (4f0e10f..1b3ab53)
+## Повторный аудит EF (eb2d305..ee73b61)
 
 Итог: ✅ находки 1 и 2 закрыты, новых important нет.
 
-Коммиты: EF1 `8760404`, EF2 `fd20b8d` и `b158955` (формат), статусы `1b3ab53`. Каждый меняет только файл своего задания. Сообщения совпадают с «Коммит», у всех есть `Co-Authored-By:`.
+Коммиты: EF1 `96312f6`, EF2 `29266ab` и `eae30ad` (формат), статусы `ee73b61`. Каждый меняет только файл своего задания. Сообщения совпадают с «Коммит», у всех есть `Co-Authored-By:`.
 
-Прогон на `1b3ab53`: `cd web && npm test` дал 963 прошло, 0 упало, 0 пропущено. typecheck, lint, format:check и build зелёные. Подмены делались во временном worktree, после каждой код возвращался:
+Прогон на `ee73b61`: `cd web && npm test` дал 963 прошло, 0 упало, 0 пропущено. typecheck, lint, format:check и build зелёные. Подмены делались во временном worktree, после каждой код возвращался:
 
 | Находка | Подмена | Итог |
 |---|---|---|
@@ -72,5 +72,5 @@
 
 - EF1: клик по «Новому проекту» обёрнут в `await act(async () => …)`, `act` добавлен в импорт. Больше ничего в тесте не менялось.
 - EF2: тест сравнивает `className` точки с `StatusDot` Astryx нужного варианта и проверяет, что у `error` и `ready` классы разные. Реализацию он не повторяет: классы даёт сам Astryx.
-- nit: `fd20b8d` не проходил `format:check` (правило 10). Это исправил `b158955`, на `HEAD` всё зелёное.
+- nit: `29266ab` не проходил `format:check` (правило 10). Это исправил `eae30ad`, на `HEAD` всё зелёное.
 - Находка 3: решение оркестратора («только в тесте, не исправляем») записано в файл заданий после EF2.

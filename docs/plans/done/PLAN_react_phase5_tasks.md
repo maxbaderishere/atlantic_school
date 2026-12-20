@@ -1,6 +1,6 @@
 # Фаза 5 по заданиям: Python IDE на `/next/ide`
 
-Общий план — `docs/PLAN_react_migration.md`, фаза 5. Одно задание = один коммит. Задания одной группы идут по порядку номеров, если в «Зависит от» не сказано иначе. План составлен на коммите `569a803`.
+Общий план — `docs/PLAN_react_migration.md`, фаза 5. Одно задание = один коммит. Задания одной группы идут по порядку номеров, если в «Зависит от» не сказано иначе. План составлен на коммите `a65fd58`.
 
 **Образец — фаза 6** (`docs/PLAN_react_phase6_tasks.md`): там уже сделаны ленивый маршрут редактора под `RequireSession`, разбиение сборки, `EditorPage.dispose`. Python IDE повторяет это по образцу `/blocks`:
 - логика страницы без React — как `features/blocks/blocks-editor.ts`;
@@ -19,11 +19,11 @@
 
 Карточка Python IDE на главной `/next/` ведёт сюда.
 
-## Что уже есть (проверено на `569a803`)
+## Что уже есть (проверено на `a65fd58`)
 
 - **Ядро (фаза 3), `web/src/core/`:**
   - `ide/`: `completion.ts` (`useMcApi`, `suggest`, `staticKnows`…), `hints.ts` (`registerHints(monacoApi, { locale, sources, jedi })` → `{ dispose() }`; язык задаётся один раз при регистрации), `diagnostics.ts` (`watchMistakes(monaco, editor, { jedi, locale, delay })` → `{ dispose() }`, `MARKER_OWNER = "mcide-check"`, `explain`, `toMarker`), `jedi-hints.ts`, `lang-client.ts` (`startLangClient()` → `LangClient`: `isReady`, `whenReady`, `setFiles`, `ask`, `dispose`), `mc-api.ts` (`loadMcApi`, `McApi`, `NO_MC_API`), `mc-docs.ts` (`MC_DOCS`, `MC_MODULE_DOCS`);
-  - **нет** `ide/reference.ts`: справочник для панели «Документация» (`static/js/ide/reference.js`, коммит `78f00f5`) появился после фазы 3 и не перенесён — его переносит A1;
+  - **нет** `ide/reference.ts`: справочник для панели «Документация» (`static/js/ide/reference.js`, коммит `6914b86`) появился после фазы 3 и не перенесён — его переносит A1;
   - `python-project.ts`: `PYTHON_FORMAT`, `toPythonProject`, `readPythonProject`, `PythonRules`, `FALLBACK_RULES`, `loadPythonRules(fetchFn?)` (ручка без входа; при ошибке — `FALLBACK_RULES`), `checkFileName(typed, existing, rules, renaming)` → `FileNameCheck`;
   - `protocol.ts`: `ENTRY_FILE = "main.py"`, `ErrorDetails`; `worker/lang-worker.ts`, `runner.ts`.
   - `hints.ts` и `diagnostics.ts` типизированы через `import type * as monaco from "monaco-editor"` (модуль со всеми языками). Тесты `web/tests/core/ide/*.test.ts` подменяют Monaco своими объектами (`fakeMonaco as unknown as typeof monaco`); `mc-api-fixture.ts` строит манифест из `pylib/atlantic_school` (нужен `python` в PATH) и сразу вызывает `useMcApi(MC_API)`.
@@ -865,7 +865,7 @@ D1 → D2 → D3 по очереди (общие файлы). D4 — парал�
 
 **Решения Максима (2026-12-10), по вопросам planner:** переход к строке — сам, без клика; переход — в файл, открытый при «Старте» (номер строки `ErrorDetails.line` относится к нему); под объяснением — весь трейсбек; тексты для Python из E5 приняты.
 
-Объём решён Максимом 2026-12-10: объяснение ошибки на языке ученика + переход к строке; протокол воркера и API не меняются. Группа расписана на `ab4d2e4`.
+Объём решён Максимом 2026-12-10: объяснение ошибки на языке ученика + переход к строке; протокол воркера и API не меняются. Группа расписана на `cff8cd1`.
 
 **Как устроено** (решения planner для этой группы; они в границах заглушки и не трогают общий IDE, консоль и `ui-text.ts`):
 - **Объяснение** — `explainError` у `PythonEditor` (`RunPage.explainError` из `features/ide/run-session.ts` уже есть: `run-session` пишет `message` ошибкой, а `technical` — системной строкой `Python: {error}` через `pythonDetails`). Тексты — объяснения McConstructor (`EXPLANATIONS`, `FALLBACK` из `core/constructor/errors.ts`), но там, где они говорят о блоках («блоком из «Переменных»», «блок «ждать»», «из списка», «номера с 1»), — свой текст для Python из нового `features/python/python-errors.ts` (E5). `core/constructor/errors.ts` не меняется.
@@ -1040,7 +1040,7 @@ D1 → D2 → D3 по очереди (общие файлы). D4 — парал�
 - **Готово, когда:** 3 теста E2–E4 и 3 новых прошли, остальные тесты `tests/features/python` зелёные, общая проверка зелёная.
 - **Проверка:** общая + `cd web && npm test -- tests/features/python --reporter=verbose`
 - **Коммит:** `Explain run errors in the Python IDE and take the cursor to their line`
-- **Сделано в:** `99a8492` (параллельная сессия уроков закоммитила всё рабочее дерево вместе с файлами E6; отдельного коммита E6 нет, история не переписывалась).
+- **Сделано в:** `ae2d5e2` (параллельная сессия уроков закоммитила всё рабочее дерево вместе с файлами E6; отдельного коммита E6 нет, история не переписывалась).
 
 ---
 
@@ -1051,7 +1051,7 @@ D1 → D2 → D3 по очереди (общие файлы). D4 — парал�
 ### EF1. `LayoutContent` без отступов вокруг редактора ✅
 - **Исполнитель:** opus (одна строка, сделал оркестратор)
 - **Файлы:** `web/src/features/python/PythonPage.tsx`
-- **Сделано:** `<LayoutContent padding={0}>`, как в `Ide.tsx`: вложенный `Layout` сбрасывает внешний `padding={0}`. Коммит `a78179d`.
+- **Сделано:** `<LayoutContent padding={0}>`, как в `Ide.tsx`: вложенный `Layout` сбрасывает внешний `padding={0}`. Коммит `c41f47a`.
 
 ---
 
@@ -1069,7 +1069,7 @@ D1 → D2 → D3 по очереди (общие файлы). D4 — парал�
 > - Ctrl+S → «Мои проекты» с полем названия; проект сохранён (`language: python`), после перезагрузки открывается;
 > - смена языка на pt-br с кодом в редакторе: документация, подсказки и подчёркивание на португальском, код на месте (находка 5 аудита D не воспроизвелась); находка 3 аудита E не воспроизвелась (поле имени остаётся открытым при переходе к строке ошибки);
 >
-> Найдено и исправлено: отступы вокруг редактора (EF1, `a78179d`); в окне 400 px панель «Документация» занимала всё и оставляла редактору 40 px — ширина `min(360px, 40vw)`, как в старой странице (`f95bf90`), после исправления редактору 240 px.
+> Найдено и исправлено: отступы вокруг редактора (EF1, `c41f47a`); в окне 400 px панель «Документация» занимала всё и оставляла редактору 40 px — ширина `min(360px, 40vw)`, как в старой странице (`00cb207`), после исправления редактору 240 px.
 >
 > Ещё: в консоли браузера нет ошибок `MonacoEnvironment` и COEP; Jedi загрузился (`Loaded jedi, parso`); наведение на подчёркивание показывает текст ошибки (на португальском после смены языка); в «Моих проектах» — только Python-проект.
 >

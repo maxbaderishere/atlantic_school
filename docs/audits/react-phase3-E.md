@@ -1,15 +1,15 @@
-# Аудит: react-phase3, группа E (0bb6528..4e242a3)
+# Аудит: react-phase3, группа E (91339b6..9f740fe)
 
 Итог: ✅ можно закрывать
 
-Аудированы коммиты E1 0fe1235, E2 4e7d197, E2a a0c2e99, E3 42f11b7, E4 368b89c, E5 a004a01, E6 47e8d45, E7 ebdf2ef, E8 4e242a3. Коммиты статусов и параллельной сессии в диапазоне (e7e47fd и др.) не аудировались.
+Аудированы коммиты E1 6e662dd, E2 c244896, E2a da4c8d0, E3 fd60de4, E4 141976a, E5 2f87ca0, E6 892990c, E7 81e5242, E8 9f740fe. Коммиты статусов и параллельной сессии в диапазоне (34c9d9d и др.) не аудировались.
 
 ## Прогон
-Всё на чистом git worktree на 4e242a3 (node_modules — junction на основные).
+Всё на чистом git worktree на 9f740fe (node_modules — junction на основные).
 - `cd web && npm run typecheck` — прошло (exit 0)
 - `cd web && npm run lint` — прошло, 0 замечаний
 - `cd web && npm run format:check` — прошло
-- `cd web && npm test -- --reporter=verbose` — 16 файлов, 520 прошли / 0 упало / 0 пропущено. По конструктору: contract 354, examples 59, program-map 5, errors 6, project 5, programs 6, run 28. Это совпадает со старыми тестами `node --test tests/js/constructor/<файл>.test.js` на 4e242a3: 354 / 59 / 5 / 6 / 5 / 5 (+1 новый тест в E7) / 28, у всех 0 пропущенных.
+- `cd web && npm test -- --reporter=verbose` — 16 файлов, 520 прошли / 0 упало / 0 пропущено. По конструктору: contract 354, examples 59, program-map 5, errors 6, project 5, programs 6, run 28. Это совпадает со старыми тестами `node --test tests/js/constructor/<файл>.test.js` на 9f740fe: 354 / 59 / 5 / 6 / 5 / 5 (+1 новый тест в E7) / 28, у всех 0 пропущенных.
 - `cd web && npm run build` — прошло. Bundle без Blockly (`grep -c Blockly web/dist/assets/*.js` → 0).
 - `uv run pytest` — 310 прошли / 0 упало / 0 пропущено
 - `npm test` (корень) — 517 прошли / 0 упало / 0 пропущено

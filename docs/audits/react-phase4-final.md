@@ -1,11 +1,11 @@
-# Аудит: react-phase4, группа final (e9a100a..1b3ab53)
+# Аудит: react-phase4, группа final (c462be2..ee73b61)
 
 Итог: ✅ можно закрывать
 
 Весь план `docs/PLAN_react_phase4_tasks.md`: группы A–E, исправления AF, BF, CDF, EF и F1. F2 (документы) по договорённости ещё не сделан, его отсутствие находкой не считается. Группы проверены своими аудитами (`react-phase4-A.md`, `-B.md`, `-CD.md`, `-E.md`). Повторная проверка EF1/EF2 записана в `react-phase4-E.md`, раздел «Повторный аудит EF».
 
 ## Прогон
-На `1b3ab53`, рабочая копия чистая:
+На `ee73b61`, рабочая копия чистая:
 - `uv run pytest`: 444 прошло, 0 упало, 0 пропущено
 - `npm test` (корень): 838 прошло, 0 упало, 0 пропущено, 0 todo
 - `cd web && npm run typecheck`: ок
@@ -17,8 +17,8 @@
 
 ## Механика
 - **Статусы.** У всех заданий A1–A7, AF1–AF3, B1–B6, BF1, C1–C2, D1–D7, CDF1–CDF5, E1–E13, EF1–EF2 и F1 стоит ✅. Без ✅ только F2, как и договорено. Знаков ⛔ и 📝 в файле нет.
-- **Коммиты.** Сообщение из поля «Коммит» каждого задания есть в `git log e9a100a..HEAD`. Единственное отличие — у A7, см. nit 1. У всех 66 коммитов диапазона есть `Co-Authored-By:`.
-- **Объём.** Вне `web/` менялись только `docs/` (файл заданий, аудиты, `bugs-found.md`) и коммит `479910a` про Jedi: `pylib/mcide_hints.py`, `tests/test_mcide_hints.py` (вне плана, отмечен в аудите A, nit 3). Ещё `tests/conftest.py` (AF2). `static/`, `app/`, `tests/js/`, корневой `package.json` и `web/src/api/*` не менялись, поэтому `npm run gen` не нужен. В `web/src/core/**` правились только `auth.ts` (A7), `runner.ts` (A2, AF1), `shared/project-session.ts` (A5, A6) и `shared/ui-text.ts` (A1, A7, далее тексты B–D): это разрешено правилом 3. Воркер (`core/worker`) не менялся.
+- **Коммиты.** Сообщение из поля «Коммит» каждого задания есть в `git log c462be2..HEAD`. Единственное отличие — у A7, см. nit 1. У всех 66 коммитов диапазона есть `Co-Authored-By:`.
+- **Объём.** Вне `web/` менялись только `docs/` (файл заданий, аудиты, `bugs-found.md`) и коммит `0387835` про Jedi: `pylib/mcide_hints.py`, `tests/test_mcide_hints.py` (вне плана, отмечен в аудите A, nit 3). Ещё `tests/conftest.py` (AF2). `static/`, `app/`, `tests/js/`, корневой `package.json` и `web/src/api/*` не менялись, поэтому `npm run gen` не нужен. В `web/src/core/**` правились только `auth.ts` (A7), `runner.ts` (A2, AF1), `shared/project-session.ts` (A5, A6) и `shared/ui-text.ts` (A1, A7, далее тексты B–D): это разрешено правилом 3. Воркер (`core/worker`) не менялся.
 - **Зависимости.** Добавлены только `@fontsource-variable/inter` и `@heroicons/react` (A3).
 - **Находки групповых аудитов.** Все important закрыты исправлениями, и это подтверждено повторными аудитами: B — 3 шт. (BF1), C/D — 3 шт. (CDF1–CDF3), E — 1 шт. (EF1). Находку 3 аудита E оркестратор разобрал (`focus return` только в тесте, F1) и записал решение в файл заданий.
 
@@ -36,7 +36,7 @@
 ## Находки
 | # | Уровень | Задание | Где | Что не так | Как проверить | Предлагаемое задание для исправления |
 |---|---|---|---|---|---|---|
-| 1 | nit | A7 | коммит `c399fac` | Сообщение коммита `Say sign-in messages in the student's language`, а в задании — `Give the sign-in texts both languages and let auth take the page's texts` (`docs/PLAN_react_phase4_tasks.md:252`). Содержание совпадает с заданием (аудит A). | `git log --format=%s e9a100a..HEAD \| grep -c "Give the sign-in texts"` даёт 0 | — (историю не переписывать) |
-| 2 | nit | EF2 | коммит `fd20b8d` | Коммит EF2 не прошёл бы `npm run format:check`: строки длиннее лимита Prettier. Правило 10 требует общей проверки перед коммитом. Оркестратор исправил это отдельным коммитом `b158955`, на `HEAD` формат зелёный. | `git show b158955` — изменено только форматирование того же теста | — |
+| 1 | nit | A7 | коммит `135bd59` | Сообщение коммита `Say sign-in messages in the student's language`, а в задании — `Give the sign-in texts both languages and let auth take the page's texts` (`docs/PLAN_react_phase4_tasks.md:252`). Содержание совпадает с заданием (аудит A). | `git log --format=%s c462be2..HEAD \| grep -c "Give the sign-in texts"` даёт 0 | — (историю не переписывать) |
+| 2 | nit | EF2 | коммит `29266ab` | Коммит EF2 не прошёл бы `npm run format:check`: строки длиннее лимита Prettier. Правило 10 требует общей проверки перед коммитом. Оркестратор исправил это отдельным коммитом `eae30ad`, на `HEAD` формат зелёный. | `git show eae30ad` — изменено только форматирование того же теста | — |
 
 Других находок нет. Фазу 4 можно закрывать документами F2.

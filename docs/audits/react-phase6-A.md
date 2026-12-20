@@ -1,13 +1,13 @@
-# Аудит: react-phase6, группа A (0777d13..31a6a75)
+# Аудит: react-phase6, группа A (a6d1feb..ce51ad0)
 
 Итог: ✅ можно закрывать
 
 ## Объём
 
-- 6 коммитов: A2 `1dda891`, A1 `3010fd1`, A3 `6b8d8bd`, A5 `49abc48`, A4 `e88406b`, статусы `31a6a75`. Сообщения совпадают с полем «Коммит» заданий, все на английском, у всех есть `Co-Authored-By:` (A1–A5 — Sonnet, статусы — Opus).
-- Файлы коммитов совпадают с «Файлами» заданий. Единственное отличие: A1 (`3010fd1`) ещё меняет `web/src/core/constructor/blocks/entities/spawn-entity.ts`, там `DEFAULT_VARIABLE` стал `export`. Это решение оркестратора, см. nit 1.
+- 6 коммитов: A2 `0638123`, A1 `86389da`, A3 `2d67903`, A5 `6be0a09`, A4 `6fdbd2d`, статусы `ce51ad0`. Сообщения совпадают с полем «Коммит» заданий, все на английском, у всех есть `Co-Authored-By:` (A1–A5 — Sonnet, статусы — Opus).
+- Файлы коммитов совпадают с «Файлами» заданий. Единственное отличие: A1 (`86389da`) ещё меняет `web/src/core/constructor/blocks/entities/spawn-entity.ts`, там `DEFAULT_VARIABLE` стал `export`. Это решение оркестратора, см. nit 1.
 - `static/`, `tests/js/`, `app/`, `pylib/`, `web/src/api/*` и корневой `package.json` не менялись. API не менялся, `npm run gen` не нужен.
-- В `31a6a75` у A1–A5 стоит ✅, других изменений в коммите нет.
+- В `ce51ad0` у A1–A5 стоит ✅, других изменений в коммите нет.
 
 ## Прогон
 
@@ -70,7 +70,7 @@
 
 | # | Уровень | Задание | Где | Что не так | Как проверить | Предлагаемое задание для исправления |
 |---|---|---|---|---|---|---|
-| 1 | nit | A1 | `web/src/core/constructor/blocks/entities/spawn-entity.ts:7` | Коммит A1 меняет файл, которого нет в «Файлах» A1 (`export const DEFAULT_VARIABLE`). Это решение оркестратора, по существу верное, но в задании не записано | `git show --stat 3010fd1` | Исправлять код не нужно. Оркестратору — дописать файл в «Файлы» A1 в `docs/PLAN_react_phase6_tasks.md` при переносе плана в `plans/done` |
+| 1 | nit | A1 | `web/src/core/constructor/blocks/entities/spawn-entity.ts:7` | Коммит A1 меняет файл, которого нет в «Файлах» A1 (`export const DEFAULT_VARIABLE`). Это решение оркестратора, по существу верное, но в задании не записано | `git show --stat 86389da` | Исправлять код не нужно. Оркестратору — дописать файл в «Файлы» A1 в `docs/PLAN_react_phase6_tasks.md` при переносе плана в `plans/done` |
 | 2 | nit | — (с фазы 4) | `web/vite.config.ts:77-82` (блок `test`) | Нет `testTimeout`, у vitest по умолчанию 5000 мс. В `docs/audits/react-phase4-CD.md` под нагрузкой `EditorShell … Start is enabled once Python and the editor are ready` упал на 5210 мс. Оркестратор говорит, что после правок 1–2 случайных UI-теста регулярно падают с `TestTimeoutError`. Файлы с Blockly уже получают по 20 с через `describe(…, { timeout: 20_000 })`, остальные UI-тесты — нет. В этом аудите не воспроизвелось: 2 полных прогона, один одновременно с `uv run pytest` и корневым `npm test`, 0 падений | `cd web && npm test`, одновременно `uv run pytest` и `npm test` в корне. Ищется `TestTimeoutError` | **haiku**, файл `web/vite.config.ts`. В `test` добавить `testTimeout: 15_000` с комментарием: в jsdom под нагрузкой полного прогона (pytest и корневой `npm test` рядом) холодный старт UI-теста превышает 5 с, а сами тесты идут < 1 с, поэтому лимит только ловит зависания. Больше ничего не менять: `describe`-опции 20 с в файлах Blockly и `asyncUtilTimeout` не трогать. Готово, когда `npm test` зелёный и `npm run typecheck` проходит |
 | 3 | nit | A4 | `web/tests/core/constructor/error-marker.test.ts:66` | Проверка `line.length < text.length` проходит при любом разбиении на ≥ 2 строки, в том числе при разбиении «по слову». Фактически `wrap` даёт 2 строки по 59 символов | Временно заменить в `error-marker.ts` `wrap(text, LINE_LENGTH)` на `text.split(" ").join("\n")`: тест останется зелёным | **haiku**, файл `web/tests/core/constructor/error-marker.test.ts`. В «a long explanation is wrapped» вместо `< text.length` проверить: строк 2 или 3, и каждая не длиннее 64 символов. С комментарием: Blockly выравнивает строки около предела 48, а не режет по нему. Проверка `lines.join(" ") === text` остаётся |
 | 4 | pre_existing | A4 | `web/src/core/constructor/error-marker.ts:12`, `static/js/constructor/error-marker.js:11` | Комментарий `LINE_LENGTH`: «Characters per line in the bubble: Blockly does not wrap its text». `Blockly.utils.string.wrap(…, 48)` даёт строки длиннее 48 (выравнивание), так что 48 — ориентир, а не предел | `cd web && node -e "const B=require('blockly');console.log(B.utils.string.wrap(Array(20).fill('слово').join(' '),48).split('\n').map(l=>l.length))"` → `[59, 59]` | **haiku**, файл `web/src/core/constructor/error-marker.ts`. Комментарий: «About this many characters per line in the bubble: Blockly balances the lines around it and does not wrap by itself». `static/` не трогать (фаза 7) |

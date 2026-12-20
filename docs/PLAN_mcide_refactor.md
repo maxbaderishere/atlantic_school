@@ -66,17 +66,17 @@ mcide/
 
 ### R0. Страховка и баги ✅ (2026-12-06)
 
-- **R0.1 Контракт имён действий** ✅ `1d15f9d`. `tests/test_plugin_actions.py` читает регистрации
+- **R0.1 Контракт имён действий** ✅ `123ae8d`. `tests/test_plugin_actions.py` читает регистрации
   (`"<type>.<name>", new ...Action(`) из исходников плагина и сверяет их с командами API, плюс проверяет,
   что имя не зарегистрировано дважды.
-- **R0.2 Частицы и звук под тестом** ✅ `f57b167`. Частицы — `RecordingWorld extends WorldMock`
+- **R0.2 Частицы и звук под тестом** ✅ `23e5398`. Частицы — `RecordingWorld extends WorldMock`
   в тестах. У звука MockBukkit не умел `Registry.SOUNDS.getKeyOrThrow`: ответ `play_sound` теперь берёт
   ключ, по которому звук нашли (тот же самый). Строка в `docs/bugs-found.md` удалена.
-- **R0.3 `player.teleport` только в пределах высоты мира** ✅ `3490548` — *меняет поведение*:
+- **R0.3 `player.teleport` только в пределах высоты мира** ✅ `724d4cc` — *меняет поведение*:
   `out_of_world`, как у `entity_teleport`. Docstring `teleport` и `mc-docs` ошибок не перечисляют,
   их не трогали.
 
-### R1. `Args` делится на `Args` и `Call` ✅ `5a57bf4`
+### R1. `Args` делится на `Args` и `Call` ✅ `cd9e365`
 
 `Action.start(Call)`, `OwnedEntities.find(Call)`; `Players.find` осталась на `Args` (ей нужен только
 ник). Тест «существо, созданное без владельца» удалён: такого запроса больше не бывает. Вместо него —
@@ -85,27 +85,27 @@ mcide/
 
 ### R2. Общие правила вместо копий ✅
 
-- **R2.1** ✅ `e12fffd`. `rules/Ids`: `key`, `find`, `keyOf` (для звуков), `unknown`. Через него идут
+- **R2.1** ✅ `e3aac04`. `rules/Ids`: `key`, `find`, `keyOf` (для звуков), `unknown`. Через него идут
   `Items`, `Effects`, `PlaySound`, `SpawnParticle`, `SpawnEntity` и списки конфига. Решение Максима
   (2026-12-06): id сущности принимается только маленькими буквами и без пробелов (`Ids.findExact`);
   `Pig` и `" pig "` — `unknown_entity` с подсказкой, как написать. Раньше заглавные буквы проходили.
-- **R2.2** ✅ `4c990f3`. `Args.intIn`, `optIntIn`, `optDoubleIn` (значение по умолчанию — `.orElse(...)`
+- **R2.2** ✅ `2df3e64`. `Args.intIn`, `optIntIn`, `optDoubleIn` (значение по умолчанию — `.orElse(...)`
   у вызывающего). Тексты целых границ прежние; у `volume` и `spread` нижняя граница теперь пишется
   `0.0` вместо `0` — это видно, только если API перестанет проверять их первым.
-- **R2.3** ✅ `ff87b90`. `Texts.visible(text, name, maxLength)`. У `player.message` невидимый текст
+- **R2.3** ✅ `ef1dd2c`. `Texts.visible(text, name, maxLength)`. У `player.message` невидимый текст
   теперь отклоняется до поиска игрока, как слишком длинный.
-- **R2.4** ✅ `ecb038b`. `Vec3` в `Workspace.toWorld/toLocal`; `Results.block` и `Results.exact`.
+- **R2.4** ✅ `b0123c9`. `Vec3` в `Workspace.toWorld/toLocal`; `Results.block` и `Results.exact`.
 
 ### R3. Пакеты и реестр по областям ✅
 
-- **R3.1** ✅ `9ed5ad6`. `Items`, `Effects`, `Texts` → `rules/`, `Blocks.checkHeight` →
+- **R3.1** ✅ `2a7c194`. `Items`, `Effects`, `Texts` → `rules/`, `Blocks.checkHeight` →
   `rules/Heights.check`, `Blocks` → `actions/world/blocks/`. **Отличия от плана:** `Args` переехал в
   `protocol/` — иначе `rules` (читают аргументы) и `actions` зависели бы друг от друга по кругу.
   `rules/EntityTypes` не делали: проверка «можно ли спавнить» нужна только `SpawnEntityAction`, задания E
   её не используют.
-- **R3.2** ✅ `1aec00e`. `ActionRegistry.Builder` и `register` у `BlockActions`, `EntityActions`,
+- **R3.2** ✅ `0fd86a4`. `ActionRegistry.Builder` и `register` у `BlockActions`, `EntityActions`,
   `EffectActions`, `PlayerActions`; повтор имени — исключение при старте (`ActionRegistryTest`).
-- **R3.3** ✅ `0b9ae56`. Пакет `config/`: `McIdeConfig` = `ServerSettings` + `Limits` + `QueueSettings`,
+- **R3.3** ✅ `9f7dc8d`. Пакет `config/`: `McIdeConfig` = `ServerSettings` + `Limits` + `QueueSettings`,
   `Env`. Области получают только `Limits`. `McIdeConfigTest` (6 тестов) идёт поверх настоящего
   `config.yml` из jar.
 - **R3.4** ✅. `plugin/README.md`, `CLAUDE.md`, `docs/PLAN.md`; задания E2–E5 в
@@ -179,8 +179,8 @@ mcide/
 
 ## Порядок относительно плана существ
 
-E1 (`9224449`), R0–R3 и R5 сделаны. E2–E4 сделала параллельная сессия в ветке `mcconstructor` на
-старом каркасе; при слиянии (`1b7d1be`) шесть их действий переведены на `Call`, `Heights.check` и
+E1 (`b8c382e`), R0–R3 и R5 сделаны. E2–E4 сделала параллельная сессия в ветке `mcconstructor` на
+старом каркасе; при слиянии (`336792a`) шесть их действий переведены на `Call`, `Heights.check` и
 `EntityActions`. E5 и дальше пишутся сразу на новом каркасе (задание E5 уже переписано). R4 — после
 группы E, до фазы 3 (плоты). Перевод меток блоков и рабочих областей на псевдоним — вместе с плотами и
 фазой 2.

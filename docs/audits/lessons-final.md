@@ -1,11 +1,11 @@
-# Аудит: lessons, группа final (674a8cb..9bf37ca)
+# Аудит: lessons, группа final (20df7c6..c9bc537)
 
 Итог: ✅ можно закрывать
 
-Аудит охватывает коммиты плана `docs/PLAN_lessons_tasks.md` (A–G и исправления ABF, CF, DF, FF) до `9bf37ca`. HEAD уже ушёл вперёд (`74e4a2a`, `93bf58d`): это коммиты параллельной сессии фазы 5, они не предмет аудита, как и её файлы внутри диапазона (`web/src/features/python/*`, `web/src/core/constructor`, `web/src/core/ide/*`, `web/tests/core/constructor/*`, `web/tests/features/python/*`, `routes.tsx`, `docs/PLAN_react_phase5_tasks.md`), а также изменения в `static/`, `pylib/`, `plugin/`.
+Аудит охватывает коммиты плана `docs/PLAN_lessons_tasks.md` (A–G и исправления ABF, CF, DF, FF) до `c9bc537`. HEAD уже ушёл вперёд (`2817155`, `80f5353`): это коммиты параллельной сессии фазы 5, они не предмет аудита, как и её файлы внутри диапазона (`web/src/features/python/*`, `web/src/core/constructor`, `web/src/core/ide/*`, `web/tests/core/constructor/*`, `web/tests/features/python/*`, `routes.tsx`, `docs/PLAN_react_phase5_tasks.md`), а также изменения в `static/`, `pylib/`, `plugin/`.
 
 ## Прогон
-Общая проверка шла на чистой копии `9bf37ca` (`git worktree add --detach`, `web/node_modules` подключён junction-ом). Незакоммиченные правки в рабочей копии в прогон не попали.
+Общая проверка шла на чистой копии `c9bc537` (`git worktree add --detach`, `web/node_modules` подключён junction-ом). Незакоммиченные правки в рабочей копии в прогон не попали.
 - `cd web && npm run typecheck` — без ошибок.
 - `cd web && npm run lint` — без ошибок.
 - `cd web && npm run format:check` — все файлы в порядке.
@@ -18,7 +18,7 @@
 ## Механика
 - 128 коммитов диапазона относятся к урокам. У каждого есть `Co-Authored-By:` (проверено циклом по `git log` для путей уроков, `project-session.ts`, `features/ide`, `ProjectPanel.tsx`, `vite.config.ts`, `docs/audits`). Сообщения на английском.
 - Статусы A1–G4, ABF1–ABF11, CF1–CF3, DF1–DF3, FF1–FF5 в `docs/PLAN_lessons_tasks.md` — ✅ и совпадают с коммитами. Метки ⛔ и заглушки 📝 нет. Z1–Z3 открыты, так и должно быть.
-- Группу G проверял `docs/audits/lessons-G.md`. Её находка 1 закрыта коммитом `9bf37ca`, а находки 2–4 — nit, решения по ним за оркестратором. Подпись коммитов G1 (`d307cd8`) и G4 (`397d828`) — Sonnet, как в плане.
+- Группу G проверял `docs/audits/lessons-G.md`. Её находка 1 закрыта коммитом `c9bc537`, а находки 2–4 — nit, решения по ним за оркестратором. Подпись коммитов G1 (`d2029c2`) и G4 (`5486b39`) — Sonnet, как в плане.
 - API не менялся, `npm run gen` не нужен. Новых npm-пакетов нет: Markdown — компонент Astryx. Новых `any`, `@ts-ignore`, `type: ignore`, `innerHTML` и `dangerouslySetInnerHTML` нет.
 
 ## Сверка со спекой `docs/PLAN_lessons.md`

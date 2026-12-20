@@ -1,11 +1,11 @@
-# Аудит: react-phase3, группа final (34b3a3b..fc6f183)
+# Аудит: react-phase3, группа final (f4c2326..2d115f1)
 
 Итог: ✅ можно закрывать (после F1)
 
 Аудировались только коммиты фазы 3 и их пути: `web/src/core/**`, `web/tests/core/**`, `web/package.json`, а также их пары в `static/js` и `tests/js`. Коммиты параллельной сессии (entities SDK, команды `mc`) проверены только там, где они меняли пары фазы 3. Группы D и E прошли аудит раньше (`docs/audits/react-phase3-D.md`, `-E.md`), здесь по ним только сквозные проверки. Группу G и F1 не аудировал.
 
 ## Прогон
-Все проверки шли в чистом git worktree на fc6f183 в scratchpad. `node_modules` — junction на основные, после проверки junction сняты, worktree удалён.
+Все проверки шли в чистом git worktree на 2d115f1 в scratchpad. `node_modules` — junction на основные, после проверки junction сняты, worktree удалён.
 - `cd web && npm run typecheck` — прошло
 - `cd web && npm run lint` — прошло, 0 замечаний
 - `cd web && npm run format:check` — прошло
@@ -17,7 +17,7 @@
 - `npm test` (корень) — 518 прошли / 0 упало / 0 пропущено
 
 ## Механика
-- Коммиты фазы 3: A1 fee5bd3, A2 faa0afd, A3 5dd5d63, A4 0790a36, B1 6fc7164, B2 c187bd6, B3 66e7bb7, C1 95abf10, C2 b73e358, C3 b571824, C4 00b73bf, C5 40e29d6, D1–D4 (аудит D), D5 3c6712e + ae10f21, E1–E8 и E2a (аудит E), F0 43bf57a. Плюс коммиты статусов 4e8d6fa, d765b0d, 7a57a04, afe79dc, 048203a, fc6f183. По коммиту на задание, сообщения на английском и совпадают с заданными, у всех есть `Co-Authored-By:`.
+- Коммиты фазы 3: A1 e63cba1, A2 e296521, A3 2d6527d, A4 a939f41, B1 6a22901, B2 d0ad5ac, B3 519faa6, C1 cbbc512, C2 54deeff, C3 f809873, C4 a3e98de, C5 c175975, D1–D4 (аудит D), D5 49d8afb + 5267237, E1–E8 и E2a (аудит E), F0 3263961. Плюс коммиты статусов 4f374a6, a454baa, 488d649, 26050f7, 82729dc, 2d115f1. По коммиту на задание, сообщения на английском и совпадают с заданными, у всех есть `Co-Authored-By:`.
 - Ни один коммит фазы 3 не трогал `static/`, `tests/js/`, корневой `package.json`, `pylib/`, `app/`. Эти пути в диапазоне меняла только параллельная сессия.
 - Вне `web/src/core` и `web/tests` коммиты фазы меняли только:
   - `web/src/api/client.ts` (C3, по заданию);
@@ -30,13 +30,13 @@
 - Обычный (не `import type`) импорт `blockly` или `monaco-editor` в `web/src` не найден.
 
 ## Полнота: пары из таблицы «Куда что переносится»
-- `git ls-files static/js` — 83 файла. Без 11 файлов из списка «Не переносятся» остаются 72. `web/src/core` — 73 файла: те же 72 пути (с `.ts`) и новый `worker/pyodide.ts` (B2). **72 пары, ни одной лишней или пропущенной.** Отсюда 49 модулей `constructor/blocks/**` и `blocks/index`. Блока существ в `static/js/constructor` на fc6f183 нет, переносить нечего.
+- `git ls-files static/js` — 83 файла. Без 11 файлов из списка «Не переносятся» остаются 72. `web/src/core` — 73 файла: те же 72 пути (с `.ts`) и новый `worker/pyodide.ts` (B2). **72 пары, ни одной лишней или пропущенной.** Отсюда 49 модулей `constructor/blocks/**` и `blocks/index`. Блока существ в `static/js/constructor` на 2d115f1 нет, переносить нечего.
 - Сравнение без типов и комментариев по всем 72 парам: `ts.transpileModule` с `removeComments`, затем prettier, затем diff, как в аудитах D и E.
-  - **54 пары совпадают полностью.** Среди них `mc-docs` (D5 + F0), `errors` (синхронизирован коммитами параллельной сессии ef3b68e и fc50d2b), `project-session`, `lang-queue`, `project-files`, `materials`, `items`, `effects`, `particles`, `sounds`, `protocol`, `categories`, `define`, `generator-helpers`, `toolbox`, `jedi-hints` и все блоки.
+  - **54 пары совпадают полностью.** Среди них `mc-docs` (D5 + F0), `errors` (синхронизирован коммитами параллельной сессии 2162555 и 4a0f409), `project-session`, `lang-queue`, `project-files`, `materials`, `items`, `effects`, `particles`, `sounds`, `protocol`, `categories`, `define`, `generator-helpers`, `toolbox`, `jedi-hints` и все блоки.
   - 18 пар отличаются только заведомыми отступлениями:
     - группа D (`completion`, `diagnostics`, `hints`, `lang-client`, `mc-api`) и группа E (`program`, `project`, `registry`, `workspace`) — те же отличия, что описаны в аудитах D и E, новых нет;
     - группы A–C разобраны ниже.
-- Какие старые файлы менялись после коммита переноса своей пары (`git log --diff-filter=A` нового файла → `git diff <он> HEAD -- <старый>`): только `ide/mc-docs.js` и `constructor/errors.js`. Обе пары на fc6f183 совпадают. Из тестов после переноса менялись `completion.test.js` (d648e7e, e7e47fd) и `errors.test.js` (fc50d2b). Те же коммиты внесли те же правки в пары `web/tests/core`, проверки совпадают строка в строку. `programs.test.js.snapshot` после E7 не менялся.
+- Какие старые файлы менялись после коммита переноса своей пары (`git log --diff-filter=A` нового файла → `git diff <он> HEAD -- <старый>`): только `ide/mc-docs.js` и `constructor/errors.js`. Обе пары на 2d115f1 совпадают. Из тестов после переноса менялись `completion.test.js` (89c80c7, 34c9d9d) и `errors.test.js` (4a0f409). Те же коммиты внесли те же правки в пары `web/tests/core`, проверки совпадают строка в строку. `programs.test.js.snapshot` после E7 не менялся.
 
 ### Группы A–C (раньше не аудировались)
 Отличия после удаления типов:
@@ -52,9 +52,9 @@
 - Тесты A–C: в `projects-api` (4 теста / 13 assert), `project-session` (13/44) и `python-project` (5/20) число тестов и `assert.*` то же, правки механические (`!`, `as`, типы подделок). Строки с `assert` в `project-session` отличаются только `!` и приведением `error as Error & { code?: string }`. В `ui-text` 3 теста против 4: не перенесён тест «every data-text and data-label of the pages has a text». Он читает `static/*.html`, а `data-text` — механизм `applyPageTexts` (A3). Старый тест по-прежнему идёт в корневом `npm test`.
 
 ### D5, E2a, F0
-- D5 (3c6712e, ae10f21): только `web/src/core/ide/mc-docs.ts`. На fc6f183 `mc-docs` совпадает со старым полностью (вместе с правками параллельной сессии d648e7e, e7e47fd, ef3b68e и F0).
-- E2a (a0c2e99): `effects`, `particles`, `sounds` совпадают полностью, комментарии тоже. Аудит E сверял и значения через `deepEqual`.
-- F0 (43bf57a): одна пара `ide/mc-docs.ts` (+22/−22, дошли тексты `Entity`/`Model`/`spawn_entity`). Других пар с расхождениями на fc6f183 нет. `constructor/errors` синхронизировала сама параллельная сессия. Новых файлов в переносимых папках `static/js` после E нет. Задание выполнено: все 72 пары сходятся.
+- D5 (49d8afb, 5267237): только `web/src/core/ide/mc-docs.ts`. На 2d115f1 `mc-docs` совпадает со старым полностью (вместе с правками параллельной сессии 89c80c7, 34c9d9d, 2162555 и F0).
+- E2a (da4c8d0): `effects`, `particles`, `sounds` совпадают полностью, комментарии тоже. Аудит E сверял и значения через `deepEqual`.
+- F0 (3263961): одна пара `ide/mc-docs.ts` (+22/−22, дошли тексты `Entity`/`Model`/`spawn_entity`). Других пар с расхождениями на 2d115f1 нет. `constructor/errors` синхронизировала сама параллельная сессия. Новых файлов в переносимых папках `static/js` после E нет. Задание выполнено: все 72 пары сходятся.
 
 ## Число тестов: 521 против 518
 | Файл | старый `node --test` | новый vitest |
@@ -93,4 +93,4 @@
 | # | Уровень | Задание | Где | Что не так | Как проверить | Предлагаемое задание для исправления |
 |---|---|---|---|---|---|---|
 | 1 | nit | E5 | `web/tests/core/constructor/examples.test.ts` («the expected Python of every example is valid Python») | У vitest таймаут теста по умолчанию 5000 мс, у старого `node:test` таймаута нет. Тест запускает `python` на всех примерах: один он идёт 1,2 с, а под нагрузкой (параллельно корневой `npm test` и `pytest`) упал с `TestTimeoutError: Test timed out in 5000ms` (5206 мс). Проверки не ослаблены, но общая проверка может покраснеть случайно. | `cd web && npm test` одновременно с `npm test` в корне и `uv run pytest` | haiku, после фазы: в `web/tests/core/constructor/examples.test.ts` дать этому тесту `{ timeout: 30_000 }` (третий аргумент `test`). Тот же запас можно дать `describe` в `run.test.ts`, тоже со `spawnSync`. |
-| 2 | nit | B1/B2 | коммит 6fc7164 | `web/src/core/worker/pyodide.ts` (по плану — B2) создан уже в B1: `project-files.ts` нужен тип `Pyodide`. B2 (c187bd6) дописал в него `loadPyodideFrom`. Порядок разумный, но в отчёте B1 отступление не видно. | `git show --stat 6fc7164` | Не требуется. |
+| 2 | nit | B1/B2 | коммит 6a22901 | `web/src/core/worker/pyodide.ts` (по плану — B2) создан уже в B1: `project-files.ts` нужен тип `Pyodide`. B2 (d0ad5ac) дописал в него `loadPyodideFrom`. Порядок разумный, но в отчёте B1 отступление не видно. | `git show --stat 6a22901` | Не требуется. |

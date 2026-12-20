@@ -1,9 +1,9 @@
-# Аудит: lessons, группа F (f6ad215..d3696b4)
+# Аудит: lessons, группа F (dc73bb5..168e0be)
 
 Итог: ❌ есть important
 
 ## Прогон
-- `git log f6ad215..HEAD`: 22 коммита. Из них 16 относятся к группе F: 7 тестов haiku, F8 (sonnet) и 8 отметок «✅» (opus). Ещё 6 коммитов (`f5a8fcf`, `0e187b4`, `f6dbe90`, `9d4c0c6`, `8f53ad4`, `f216e1d`, `PythonPage.test.tsx`) сделала параллельная сессия фазы 5, они не предмет аудита.
+- `git log dc73bb5..HEAD`: 22 коммита. Из них 16 относятся к группе F: 7 тестов haiku, F8 (sonnet) и 8 отметок «✅» (opus). Ещё 6 коммитов (`47b0e9e`, `e7e1221`, `261573d`, `3bcc272`, `6f95cf7`, `9e07c1f`, `PythonPage.test.tsx`) сделала параллельная сессия фазы 5, они не предмет аудита.
 - `cd web && npm run typecheck` — без ошибок.
 - `cd web && npm run lint` — без ошибок.
 - `cd web && npm run format:check` — 1 предупреждение: `tests/core/constructor/run-functions.test.ts`. Это незакоммиченный файл параллельной сессии, к F не относится.
@@ -17,7 +17,7 @@
 
 ## Механика
 - Каждое задание — свой коммит, файлы совпадают с «Файлами» заданий, сообщения на английском, `Co-Authored-By:` есть. Статусы F1–F8 в `docs/PLAN_lessons_tasks.md` совпадают с коммитами.
-- F1–F7 закоммичены как `it.fails`. F8 только снял `.fails` с семи тестов, ожидания не менял (`git show 9375f09 -- web/tests/features/lessons/lesson-project.test.tsx`).
+- F1–F7 закоммичены как `it.fails`. F8 только снял `.fails` с семи тестов, ожидания не менял (`git show 9cd6872 -- web/tests/features/lessons/lesson-project.test.tsx`).
 - API не менялся, `npm run gen` не нужен. Новых `any`, `@ts-ignore`, `skip` и `.only` нет. Используется Astryx `Banner`, без `div` и `innerHTML`.
 
 ## Что просили проверить особо

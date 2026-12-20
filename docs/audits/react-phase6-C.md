@@ -1,8 +1,8 @@
-# Аудит: react-phase6, группа C (59fa654..245cdcc)
+# Аудит: react-phase6, группа C (a5ce9e1..b680ad1)
 
 Итог: ✅ можно закрывать
 
-Полные проверки шли в рабочей копии на `d8354a5` (после группы C и исправлений аудита B). Пока они шли, оркестратор параллельно коммитил правки проверки в браузере (`51d82ac`, `97d25bb`, `f195aec`). До конца прогонов `npm test` из них в рабочей копии был только `web/index.html` (стиль высоты), остальные файлы изменились позже (по времени изменения файлов). Мутационные проверки шли в снимке `d8354a5` (`git archive` во временную папку, `node_modules` — junction на `web/node_modules`). Рабочую копию я не менял.
+Полные проверки шли в рабочей копии на `32e0b01` (после группы C и исправлений аудита B). Пока они шли, оркестратор параллельно коммитил правки проверки в браузере (`f940ddb`, `697d4a7`, `6431925`). До конца прогонов `npm test` из них в рабочей копии был только `web/index.html` (стиль высоты), остальные файлы изменились позже (по времени изменения файлов). Мутационные проверки шли в снимке `32e0b01` (`git archive` во временную папку, `node_modules` — junction на `web/node_modules`). Рабочую копию я не менял.
 
 ## Прогон
 - `uv run pytest` — 446 прошло, 0 упало, 0 пропущено.
@@ -20,12 +20,12 @@
 
 ## Механика
 - Коммиты группы:
-  - C1 `a7be680`, C2 `7eeb25a`, C3 `fb46d74`, C4 `bf184a1`, C5 `cde5ee0`, C6 `3ee6f8b`, C7 `55bbf10`;
-  - оркестратор: `35ca213` (формат, убран временный `export` помощников, `configure`), `245cdcc` (статусы).
+  - C1 `70094b0`, C2 `680a5eb`, C3 `26766c8`, C4 `dff7cd7`, C5 `df7d19c`, C6 `c906a65`, C7 `e2fd01d`;
+  - оркестратор: `cc59e98` (формат, убран временный `export` помощников, `configure`), `b680ad1` (статусы).
 
-  В промпте C4 (`bf184a1`) не был назван, но он в диапазоне и соответствует заданию.
+  В промпте C4 (`dff7cd7`) не был назван, но он в диапазоне и соответствует заданию.
 - В каждом коммите C1–C7 меняется только `web/tests/features/blocks/BlocksPage.test.tsx`, и только добавлением строк (`git show <sha> | grep '^-'` пусто). Сообщения совпадают с «Коммит:» заданий, у всех есть `Co-Authored-By: Claude Haiku 5.5`.
-- В файле 9 тестов `it(…)`: 2 от B3 и C1–C7, каждый ровно один раз, в порядке заданий. C5 («leaving the page removes the workspace and ends the runner», строка 179 на `245cdcc`) на месте. Замечание исполнителя C6 о том, что C5 нет, ошибочное.
+- В файле 9 тестов `it(…)`: 2 от B3 и C1–C7, каждый ровно один раз, в порядке заданий. C5 («leaving the page removes the workspace and ends the runner», строка 179 на `b680ad1`) на месте. Замечание исполнителя C6 о том, что C5 нет, ошибочное.
 - Статусы ✅ у C1–C7 в `docs/PLAN_react_phase6_tasks.md` совпадают с коммитами.
 - Чек-листы «Соглашений» (команды, коды ошибок, `mc`, блоки, снапшоты) к группе не относятся.
 - Нет `.only`, `.skip`, `any`, `@ts-ignore`, `eslint-disable`, `vi.mock`.
@@ -56,4 +56,4 @@
 | # | Уровень | Задание | Где | Что не так | Как проверить | Предлагаемое задание для исправления |
 |---|---|---|---|---|---|---|
 | 1 | nit | C5 | `web/tests/features/blocks/BlocksPage.test.tsx:189` (`expect(document.querySelector(".injectionDiv")).toBeNull()`) | Проверка проходит при любой реализации: React при размонтировании убирает `<main>` вместе с `.injectionDiv`, даже если рабочую область Blockly не закрыли. Сам `dispose` покрыт отдельно: `tests/features/blocks/blocks-editor.test.ts` («dispose removes the workspace») и `tests/features/shell/EditorShell.test.tsx` («leaving the page ends the editor too») от этих мутаций краснеют. Пустое место — только связка на уровне страницы. Формулировка проверки пришла из задания, а не от исполнителя | В снимке убрать `opened?.dispose();` в `web/src/features/blocks/blocks-editor.ts` (или `page.dispose?.();` в `EditorShell.tsx`), затем `npm test -- tests/features/blocks/BlocksPage.test.tsx -t "leaving the page"`: зелёный. Пробный вариант: до `unmount` запомнить `const id = Blockly.common.getMainWorkspace().id`, после — `expect(Blockly.Workspace.getById(id)).toBeNull()`. На HEAD он зелёный, а с той же мутацией красный | haiku: `web/tests/features/blocks/BlocksPage.test.tsx`. В тесте C5 заменить проверку `.injectionDiv` (или добавить к ней): `id` главной рабочей области до `unmount`, после — `Blockly.Workspace.getById(id)` равно `null`. Проверить мутацией: без `opened?.dispose()` тест краснеет |
-| 2 | nit | C2–C7 | коммиты `7eeb25a`…`55bbf10` | Правило 10 не выполнено: с `7eeb25a` файл не проходит `prettier --check`, и C3–C7 закоммичены поверх красного `format:check`. Исправлено в `35ca213`, на `245cdcc` и `d8354a5` формат чистый. Записываю для процесса: исполнители haiku не запускают общую проверку целиком или не читают её итог | `git show <sha>:web/tests/features/blocks/BlocksPage.test.tsx \| npx prettier --stdin-filepath tests/features/blocks/BlocksPage.test.tsx --check`: `a7be680` ok; `7eeb25a`, `fb46d74`, `bf184a1`, `cde5ee0`, `3ee6f8b`, `55bbf10` FAIL; `35ca213` ok | Действий в коде не нужно. Оркестратору: в промпте haiku требовать вывод `format:check` в отчёте |
+| 2 | nit | C2–C7 | коммиты `680a5eb`…`e2fd01d` | Правило 10 не выполнено: с `680a5eb` файл не проходит `prettier --check`, и C3–C7 закоммичены поверх красного `format:check`. Исправлено в `cc59e98`, на `b680ad1` и `32e0b01` формат чистый. Записываю для процесса: исполнители haiku не запускают общую проверку целиком или не читают её итог | `git show <sha>:web/tests/features/blocks/BlocksPage.test.tsx \| npx prettier --stdin-filepath tests/features/blocks/BlocksPage.test.tsx --check`: `70094b0` ok; `680a5eb`, `26766c8`, `dff7cd7`, `df7d19c`, `c906a65`, `e2fd01d` FAIL; `cc59e98` ok | Действий в коде не нужно. Оркестратору: в промпте haiku требовать вывод `format:check` в отчёте |

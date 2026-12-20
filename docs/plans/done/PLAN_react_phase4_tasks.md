@@ -1,6 +1,6 @@
 # Фаза 4 по заданиям: каркас интерфейса
 
-Общий план — `docs/PLAN_react_migration.md`, фаза 4. Одно задание = один коммит. Задания одной группы идут по порядку номеров, если в «Зависит от» не сказано иначе. План составлен на коммите `b276145`: в `web/` уже стоит Astryx 0.7.21 с темой `neutral`, а `main.tsx` оборачивает приложение в `<Theme>`.
+Общий план — `docs/PLAN_react_migration.md`, фаза 4. Одно задание = один коммит. Задания одной группы идут по порядку номеров, если в «Зависит от» не сказано иначе. План составлен на коммите `a11da3a`: в `web/` уже стоит Astryx 0.7.21 с темой `neutral`, а `main.tsx` оборачивает приложение в `<Theme>`.
 
 **Что получится.** На `/next/` будут работать:
 - главная (`/`);
@@ -46,7 +46,7 @@
    - Тексты интерфейса — в `web/src/core/shared/ui-text.ts` на обоих языках, в компонентах литералов нет. Исключения — «Atlantic School», «McConstructor», «Python IDE» и пример кода на главной.
 7. **Зависимости** — только те, что ставят A3 (`@fontsource-variable/inter`, `@heroicons/react`). Иконки — из `@heroicons/react/24/outline` через `<Icon icon={…} />` Astryx или встроенные имена (`npx astryx docs icons`).
 8. **Подмены для тестов** — через необязательные пропсы со значением по умолчанию из настоящего модуля, как `isolated` у `StatusPage`. `vi.mock` модулей ядра не использовать.
-9. **Тесты** лежат в `web/tests/` по тому же пути, что код в `web/src/`. Инструменты: `render`, `screen`, `within`, `fireEvent`, `act`, `waitFor` из `@testing-library/react`, `vi` и `expect` из `vitest`. Как Astryx ведёт себя в jsdom (проверено пробным тестом на `b276145`):
+9. **Тесты** лежат в `web/tests/` по тому же пути, что код в `web/src/`. Инструменты: `render`, `screen`, `within`, `fireEvent`, `act`, `waitFor` из `@testing-library/react`, `vi` и `expect` из `vitest`. Как Astryx ведёт себя в jsdom (проверено пробным тестом на `a11da3a`):
    - `Button` и `IconButton` выключаются через `aria-disabled="true"`, а не атрибут `disabled`, поэтому в проверках — `toHaveAttribute("aria-disabled", "true")`;
    - `Selector` — кнопка с ролью `combobox`. Клик по ней, затем клик по `getByRole("option", { name })`. Имя искать регуляркой: `{ name: /Язык/ }`;
    - `DropdownMenu` — клик по кнопке, затем `getByRole("menuitem", { name })`;
@@ -91,7 +91,7 @@ A1, A2, A3, A4 и A7 не зависят друг от друга, и их фа�
 - **Исполнитель:** sonnet
 - **Зависит от:** —
 - **Файлы:** `web/src/core/shared/ui-text.ts`
-- **Сделать:** в старом файле после переноса появились ключи `docs`, `untitled`, `changed`, `notSaved`, `account`, `docsTitle`, `docsLoading`, `docsFailed` (коммиты `78f00f5`, `90df755`). Добавить их в `RU` и `"pt-br"`: тексты символ в символ, место то же (между `close` и `confirmDelete`). Остальное не трогать.
+- **Сделать:** в старом файле после переноса появились ключи `docs`, `untitled`, `changed`, `notSaved`, `account`, `docsTitle`, `docsLoading`, `docsFailed` (коммиты `6914b86`, `0e304a8`). Добавить их в `RU` и `"pt-br"`: тексты символ в символ, место то же (между `close` и `confirmDelete`). Остальное не трогать.
 - **Готово, когда:** ключи и значения `UI_TEXT.ru` и `UI_TEXT["pt-br"]` совпадают с объектами в `static/js/shared/ui-text.js`. Сверить скриптом в `node`: импортировать оба файла и сравнить `JSON.stringify` с отсортированными ключами. `tests/core/shared/ui-text.test.ts` и общая проверка зелёные.
 - **Проверка:** общая (правило 10).
 - **Коммит:** `Sync web/src/core/shared/ui-text with the toolbar and documentation texts`
@@ -153,7 +153,7 @@ A1, A2, A3, A4 и A7 не зависят друг от друга, и их фа�
 - **Зависит от:** —
 - **Файлы:** `web/tests/setup.ts`, `web/eslint.config.js`, `web/tests/setup.test.ts` (новый)
 - **Сделать:**
-  1. В jsdom 30 нет `HTMLDialogElement.prototype.showModal`, `show` и `close`, а Astryx `Dialog` их вызывает: пробный тест на `b276145` упал с `dialog.showModal is not a function`. В `tests/setup.ts` после jest-dom добавить подмены, только если методов нет. `showModal()` и `show()` ставят атрибут `open`. `close(returnValue?)` снимает его и шлёт `close` (`this.dispatchEvent(new Event("close"))`). Комментарий: зачем это, а в браузере работает настоящий API.
+  1. В jsdom 30 нет `HTMLDialogElement.prototype.showModal`, `show` и `close`, а Astryx `Dialog` их вызывает: пробный тест на `a11da3a` упал с `dialog.showModal is not a function`. В `tests/setup.ts` после jest-dom добавить подмены, только если методов нет. `showModal()` и `show()` ставят атрибут `open`. `close(returnValue?)` снимает его и шлёт `close` (`this.dispatchEvent(new Event("close"))`). Комментарий: зачем это, а в браузере работает настоящий API.
   2. `eslint.config.js`: блок тестов `files: ["tests/**/*.ts"]` → `["tests/**/*.{ts,tsx}"]`.
   3. `setup.test.ts`, `"a dialog opens modal and closes with a close event"`:
      - создать `dialog` и добавить его в `body`;
@@ -405,7 +405,7 @@ A1, A2, A3, A4 и A7 не зависят друг от друга, и их фа�
 - **Исполнитель:** sonnet
 - **Зависит от:** B2, B3, A3
 - **Файлы:** `web/src/features/auth/LoginPage.tsx` (новый), `web/src/shared/app-link.tsx` (новый), `web/src/routes.tsx`, `web/tests/features/auth/LoginPage.test.tsx` (новый)
-- **Сделать:** поведение — `static/js/login.js` (версия с кодом приглашения, `d6dddd5`), вид — шаблон `login-card`.
+- **Сделать:** поведение — `static/js/login.js` (версия с кодом приглашения, `ca79607`), вид — шаблон `login-card`.
   1. Прочитать `npx astryx template login-card --type page` и `npx astryx component Card Center TextInput Button Link Heading Text Banner`. Создать файл: `npx astryx template login-card src/features/auth/LoginPage.tsx --type page`. Затем заменить содержимое по этому пункту, сохранив рамку (`Center` → `VStack` → `Card` → `VStack`), `gap` и `padding` шаблона. Кнопки сторонних провайдеров, `Divider` «or», ссылки «Forgot password» и юридические ссылки шаблона, его иконки-бренды и `useToast` убрать: у школы их нет.
   2. **`shared/app-link.tsx`.** Ссылка Astryx на маршрут роутера:
      ```ts
@@ -917,7 +917,7 @@ D1, D3 и D5 не зависят друг от друга, и их файлы н
 - **Файлы:** `web/tests/components/ProjectsDialog.test.tsx`
 - **Сделать:** находки 2–3 повторного аудита исправлений C/D (`docs/audits/react-phase4-CD.md`). Код компонента не менять.
   1. Тест `"a load error is announced as an alert"`: загрузка бросает ошибку `network`, ждать `alert` с текстом «Нет связи с сервером.» (вместо `textContent.length > 0`).
-  2. Тест на фокус: два «Переименовать» подряд (у разных проектов), после второго — `document.activeElement` это поле имени, выделение `[0, value.length]`. Тест должен падать на компоненте из `d54c4f7` (`hasAutoFocus` без `select()`); проверить подменой и вернуть.
+  2. Тест на фокус: два «Переименовать» подряд (у разных проектов), после второго — `document.activeElement` это поле имени, выделение `[0, value.length]`. Тест должен падать на компоненте из `b9e7e8a` (`hasAutoFocus` без `select()`); проверить подменой и вернуть.
 - **Готово, когда:** оба теста проходят и ловят то, что заявляют; общая проверка зелёная.
 - **Проверка:** общая + `cd web && npm test -- tests/components/ProjectsDialog.test.tsx --reporter=verbose`
 - **Коммит:** `Pin the dialog's error text and the focus on a second rename in tests`
@@ -926,7 +926,7 @@ D1, D3 и D5 не зависят друг от друга, и их файлы н
 
 ## Группа E. Сценарии RTL для каркаса
 
-Детализировано на коммите `1b78546`. Все сценарии проверены пробными тестами на этом коммите: проходят на текущем коде, предупреждений нет. Код `web/src/` в группе не меняется. Только тесты в трёх файлах D: `web/tests/features/shell/EditorShell.test.tsx`, `web/tests/components/ProjectPanel.test.tsx`, `web/tests/components/ProjectsDialog.test.tsx`. Подделки `fake-runner.ts` и `fake-projects.ts` не меняются.
+Детализировано на коммите `2712103`. Все сценарии проверены пробными тестами на этом коммите: проходят на текущем коде, предупреждений нет. Код `web/src/` в группе не меняется. Только тесты в трёх файлах D: `web/tests/features/shell/EditorShell.test.tsx`, `web/tests/components/ProjectPanel.test.tsx`, `web/tests/components/ProjectsDialog.test.tsx`. Подделки `fake-runner.ts` и `fake-projects.ts` не меняются.
 
 **Правила группы E** (вдобавок к общим):
 - Тест упал на текущем коде, хотя сделан по заданию, — остановиться, ничего не коммитить, описать в отчёте. Тест под код не подгонять: это может быть баг, его решает оркестратор.

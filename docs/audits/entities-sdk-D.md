@@ -1,4 +1,4 @@
-# Аудит: entities-sdk, группа D (c780b6f..7c3b547)
+# Аудит: entities-sdk, группа D (e351264..ef45453)
 
 Итог: ❌ есть important (одна, мелкая: нет объяснения для `entity_stuck` в McConstructor)
 
@@ -10,7 +10,7 @@
 - `cd plugin && ./gradlew build` — BUILD SUCCESSFUL; 184 теста, 0 упало, 2 пропущено. `EntityActionsTest`: 8 из 8. Пропущены `ActionsTest.spawnParticleAnswersTheParticleInLocalCoordinates` и `playSoundIsHeardNearTheBlock` (MockBukkit `UnimplementedOperationException`). Это старая находка, она уже записана в `docs/bugs-found.md`.
 
 ## Механика
-- Коммиты: e63050d (оркестратор уточнил D1: пакет в `pylib/mc`), ef3b68e (D1, Sonnet), 78764be (D2, Haiku), 43fd610 и 7c3b547 (статусы). У каждого задания свой коммит. Сообщения на английском, с `Co-Authored-By:` нужной модели.
+- Коммиты: fcb9251 (оркестратор уточнил D1: пакет в `pylib/mc`), 2162555 (D1, Sonnet), 6886de5 (D2, Haiku), 388b542 и ef45453 (статусы). У каждого задания свой коммит. Сообщения на английском, с `Co-Authored-By:` нужной модели.
 - D1 меняет 18 файлов, и все они есть в «Файлах» задания. D2 меняет только `EntityActionsTest.java`. Коммиты статусов меняют только `docs/PLAN_entities_sdk_tasks.md`. Чужих изменений нет.
 - Пункт 1 «на что обратить внимание». Пакет правился в `pylib/mc/errors.py` и `pylib/mc/_errors.py`, как велит примечание к заданию. `pylib/atlantic_school` не создавался.
 - Пункт 2 «на что обратить внимание». Коды согласованы: `ErrorCode.java` (`NOT_YOUR_ENTITY`, `ENTITY_GONE`, `NO_PATH`, с javadoc), `PluginErrorCode` и `ClientErrorCode` (`entity_stuck`) в `app/schemas/errors.py`, `_CLIENT_ERROR_STATUS` (403 / 404 / 400, как в контракте). `STUDENT_ERRORS` содержит все 4 кода, `entity_stuck` тоже превращается в `NoPathError`. Классы в `errors.py` с правильными предками (`EntityGoneError(NotFoundError)`), `__all__` по алфавиту. Тексты в `mc-docs` есть на ru и pt-br в обоих фронтах, таблица кодов в `plugin/README.md` тоже. `test_error_codes.py` зелёный.
@@ -33,13 +33,13 @@
 | 2 | nit | D1 | `plugin/mcide/src/main/java/dev/codingschool/mcide/actions/world/entities/OwnedEntities.java:22,25,31` | В задании поля и методы `static` без `public`. Сделаны `public`, потому что тест лежит в другом пакете (так велит путь в задании). Для `find` и `OWNER` это нужно, для `mark` и `TARGET` — нет: они нужны только `world.entities` (Spawn и будущие действия E). | Посмотреть файл: снаружи `actions.world.entities` используются только `find` и `OWNER` (поиск `OwnedEntities\.` по `plugin/`). | Не обязательно. Если хочется сузить: sonnet, `OwnedEntities.java`, у `mark` и `TARGET` убрать `public`. Можно сделать вместе с E1. |
 | 3 | nit | D1 | `plugin/mcide/src/main/java/dev/codingschool/mcide/actions/Args.java:33`, `plugin/README.md` («Владелец существа») | Javadoc говорит, что `owner` равен `null` у запроса без владельца. Но `Request.parse` подставляет `API_OWNER = "api"` (`protocol/Request.java:69-70`), поэтому в боевом пути `owner()` всегда задан. Существо, созданное запросом самого API, получит владельца `"api"`, а не останется без владельца. Сейчас это безвредно, только поясняется неточно. Не проверено, есть ли у API собственные запросы `world.spawn_entity`. | Прочитать `Request.java:67-76` и `RequestHandler.java:85-88`. | haiku. Уточнить javadoc `Args(…, owner)`: в запросах от `RequestHandler` владелец всегда есть, у собственных запросов API это `"api"`, а `null` бывает только в тестах и у старых конструкторов. |
 
-## Повторная проверка: D-fix (задание D3, f212a48..fc50d2b)
+## Повторная проверка: D-fix (задание D3, 4b36076..4a0f409)
 
 Итог: ✅ можно закрывать. Находки 1–3 закрыты.
 
-Проверялся только коммит fc50d2b. Коммит 43bf57a (`web/src/core/ide/mc-docs.ts`, фаза 3 React) сделала параллельная сессия, он сюда не входит. e009d67 меняет только статус D3 в `docs/PLAN_entities_sdk_tasks.md`.
+Проверялся только коммит 4a0f409. Коммит 3263961 (`web/src/core/ide/mc-docs.ts`, фаза 3 React) сделала параллельная сессия, он сюда не входит. 4b25d71 меняет только статус D3 в `docs/PLAN_entities_sdk_tasks.md`.
 
-### Прогон (HEAD e009d67)
+### Прогон (HEAD 4b25d71)
 - `uv run pytest` — 316 прошло, 0 упало, 0 пропущено
 - `npm test` — 518 прошло, 0 упало, 0 пропущено (на 1 больше, чем было: новый тест в `errors.test.js`)
 - `node -e` с `explainError({type:"NoPathError",code:"entity_stuck",...},"ru")` из `static/js/constructor/errors.js` — «Существо не может туда пройти: пути нет, или оно не умеет ходить, или застряло. Выбери другое место.»

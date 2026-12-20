@@ -177,16 +177,16 @@
 - Тест `tests/js/ide/diagnostics.test.js` перенести (5 тестов).
 - **Коммит:** `Port ide/diagnostics and its test to web/src/core`
 
-### D5. Догнать `ide/mc-docs` до `45128c8` и `93a1f84` ✅
+### D5. Догнать `ide/mc-docs` до `0102abe` и `4cbc34f` ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** D1
 - **Файлы:** `web/src/core/ide/mc-docs.ts`
-- После переноса D1 коммит `45128c8` (`player.clear_inventory`) дописал тексты в `static/js/ide/mc-docs.js`. Перенести в `mc-docs.ts` все изменения старого файла после `de82784`: `git diff de82784 HEAD -- static/js/ide/mc-docs.js`. Тексты — символ в символ, на те же места.
+- После переноса D1 коммит `0102abe` (`player.clear_inventory`) дописал тексты в `static/js/ide/mc-docs.js`. Перенести в `mc-docs.ts` все изменения старого файла после `24d38c9`: `git diff 24d38c9 HEAD -- static/js/ide/mc-docs.js`. Тексты — символ в символ, на те же места.
 - Если в рабочей копии есть незакоммиченные правки `static/js/ide/mc-docs.js` (другая сессия) — не трогать их, переносить только закоммиченное, упомянуть в отчёте.
 - **Готово, когда:** у старого и нового файла после удаления типов (`ts.transpileModule` + prettier, как в аудите D) нет разницы.
 - **Проверка:** `cd web && npm run typecheck && npm run lint && npm run format:check && npm test && npm run build`
 - **Коммит:** `Sync web/src/core/ide/mc-docs with clear_inventory docs`
-- **Дополнение (2026-12-05):** первый коммит `3c6712e` перенёс только `45128c8`. После него закоммичен `93a1f84` (`world.spawn_particle`, `UnknownParticleError`), и тест `every mc name, argument and class member has a text in every language` красный. Перенести `git diff 3c6712e HEAD -- static/js/ide/mc-docs.js` вторым коммитом `Sync web/src/core/ide/mc-docs with spawn_particle docs`. Сравнение из «Готово, когда» сделать обязательно, `npm test` — весь зелёный.
+- **Дополнение (2026-12-05):** первый коммит `49d8afb` перенёс только `0102abe`. После него закоммичен `4cbc34f` (`world.spawn_particle`, `UnknownParticleError`), и тест `every mc name, argument and class member has a text in every language` красный. Перенести `git diff 49d8afb HEAD -- static/js/ide/mc-docs.js` вторым коммитом `Sync web/src/core/ide/mc-docs with spawn_particle docs`. Сравнение из «Готово, когда» сделать обязательно, `npm test` — весь зелёный.
 
 ---
 
@@ -196,7 +196,7 @@
 
 Старые файлы — `static/js/constructor/` (без `main.js`, `blockly-loader.js`, `error-marker.js`: это интерфейс, фаза 6), тесты — `tests/js/constructor/`. Новые — `web/src/core/constructor/` и `web/tests/core/constructor/`, пути внутри те же.
 
-**Числа (файлы, тесты) даны на коммите 5e6d58a.** Конструктор параллельно меняет другая сессия: на 2026-12-05 в рабочей копии лежат незакоммиченные блоки `player/clear-inventory.js`, `player/remove-item.js` и новый тест в `run.test.js`. Переносится то, что есть в `HEAD` на момент задания. Перед E3, E5–E8 выполнить `git log --oneline 5e6d58a..HEAD -- static/js/constructor tests/js/constructor`. Если вывод не пустой, считать ожидаемые числа по старым тестам на `HEAD`: `node --test tests/js/constructor/<файл>.test.js` (из корня), строки `ℹ tests` / `ℹ pass`. В отчёте назвать, какие числа получились. Если `git status --short -- static/js/constructor tests/js/constructor` показывает чужие незакоммиченные правки, `node --test` посчитает и их: тогда не угадывать, а остановиться и спросить оркестратора. Новые модули `blocks/player/*` и `blocks/world/*` идут в E3, остальные — в E4. Незакоммиченные чужие файлы не переносить и не трогать.
+**Числа (файлы, тесты) даны на коммите 86de658.** Конструктор параллельно меняет другая сессия: на 2026-12-05 в рабочей копии лежат незакоммиченные блоки `player/clear-inventory.js`, `player/remove-item.js` и новый тест в `run.test.js`. Переносится то, что есть в `HEAD` на момент задания. Перед E3, E5–E8 выполнить `git log --oneline 86de658..HEAD -- static/js/constructor tests/js/constructor`. Если вывод не пустой, считать ожидаемые числа по старым тестам на `HEAD`: `node --test tests/js/constructor/<файл>.test.js` (из корня), строки `ℹ tests` / `ℹ pass`. В отчёте назвать, какие числа получились. Если `git status --short -- static/js/constructor tests/js/constructor` показывает чужие незакоммиченные правки, `node --test` посчитает и их: тогда не угадывать, а остановиться и спросить оркестратора. Новые модули `blocks/player/*` и `blocks/world/*` идут в E3, остальные — в E4. Незакоммиченные чужие файлы не переносить и не трогать.
 
 Общее для E (вдобавок к «Правилам» в начале файла):
 
@@ -282,7 +282,7 @@
 - **Исполнитель:** sonnet
 - **Зависит от:** A4
 - **Файлы:** `web/src/core/shared/effects.ts`, `web/src/core/shared/particles.ts`, `web/src/core/shared/sounds.ts`
-- **Сделать:** справочники для выпадающих списков, их добавили после планирования (`c3f8684`, `ce51fe7`); блоки E3 `player/effect`, `world/particle`, `world/sound` их импортируют. Перенести три файла из `static/js/shared/` так же, как A4 (`materials`, `items`): typedef → `export interface`, `name: Record<Locale, string>`, `Object.freeze` и порядок записей — как в старом, id и тексты — символ в символ, комментарии — те же.
+- **Сделать:** справочники для выпадающих списков, их добавили после планирования (`8ef2fd3`, `1a18dfc`); блоки E3 `player/effect`, `world/particle`, `world/sound` их импортируют. Перенести три файла из `static/js/shared/` так же, как A4 (`materials`, `items`): typedef → `export interface`, `name: Record<Locale, string>`, `Object.freeze` и порядок записей — как в старом, id и тексты — символ в символ, комментарии — те же.
 - **Готово, когда:** три файла есть, экспорты и их значения совпадают со старыми. Общая проверка зелёная.
 - **Проверка:** общая.
 - **Коммит:** `Port shared/effects, shared/particles and shared/sounds to web/src/core`
@@ -290,28 +290,28 @@
 ### E3. Блоки, часть 1: `events`, `player`, `world` ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** E2, E2a
-- **Файлы:** все модули из `static/js/constructor/blocks/events/`, `player/`, `world/` в `HEAD`, тем же путём в `web/src/core/constructor/blocks/` с `.ts`. На 5e6d58a их 19:
+- **Файлы:** все модули из `static/js/constructor/blocks/events/`, `player/`, `world/` в `HEAD`, тем же путём в `web/src/core/constructor/blocks/` с `.ts`. На 86de658 их 19:
   `events/when-run.ts`, `events/wait.ts`, `events/wait-until.ts`,
   `player/teleport.ts`, `player/where-am-i.ts`, `player/set-time.ts`, `player/time-of-day.ts`, `player/reset-time.ts`, `player/set-weather.ts`, `player/reset-weather.ts`, `player/give.ts`,
   `world/place.ts`, `world/fill.ts`, `world/get-block.ts`, `world/drop-item.ts`, `world/material.ts`, `world/material-id.ts`, `world/item.ts`, `world/item-id.ts`
 - **Сделать:**
-  - В `static/js/constructor/blocks/` на 5e6d58a 26 файлов: 25 модулей блоков и `index.js`, около 1450 строк. Перенос разбит на два коммита: здесь 19 модулей (около 920 строк), в E4 — остальные 6 и `index.ts`. Граница выбрана по импортам: `player/give` и `world/drop-item` импортируют `shadowItem` из `world/item`, `player/set-time` — `shadowTimeOfDay` из `player/time-of-day`. Все эти зависимости остаются внутри E3.
+  - В `static/js/constructor/blocks/` на 86de658 26 файлов: 25 модулей блоков и `index.js`, около 1450 строк. Перенос разбит на два коммита: здесь 19 модулей (около 920 строк), в E4 — остальные 6 и `index.ts`. Граница выбрана по импортам: `player/give` и `world/drop-item` импортируют `shadowItem` из `world/item`, `player/set-time` — `shadowTimeOfDay` из `player/time-of-day`. Все эти зависимости остаются внутри E3.
   - Каждый `blocks/<категория>/<блок>.js` → `.ts` по тому же пути. Тексты, примеры (`examples[].python`, вплоть до символа), порядок полей, комментарии — без изменений. Импорты: `../../define.ts`, `../../../shared/materials.ts`, `../../../shared/items.ts`, `../world/item.ts`, `./time-of-day.ts`.
   - Аргументы `(block, g)` типизируются сами из `BlockDescriptor`, аннотации не нужны. `block.getFieldValue(...)` — `as string` («Общее» п. 3). Таблицы по языкам (`WEATHERS`, `TIMES` и т. п.) — `Record<Locale, …>` или `as const`, чтобы `name[locale]` давал `string`.
   - Экспорты помимо `default` (`shadowItem`, `shadowTimeOfDay` и др.) — те же, с типами.
   - `blocks/index.ts` в этом задании **не** создавать (E4): пока модули никто не импортирует, их проверяют только `typecheck` и `lint`.
 - Параметры функций `shadow*` (`id`, `effect`, `particle`, `sound`, `time` и т. п.) получают типы (`string` и т. п.), тело то же. Импорты справочников — `../../../shared/effects.ts`, `particles.ts`, `sounds.ts` (E2a).
-- **Готово, когда:** на каждый старый модуль этих трёх папок есть `.ts` (на 5e6d58a — 19, на 4e7d197 — 31: в `player/` добавились `add-effect`, `add-xp`, `clear-effects`, `clear-inventory`, `effect`, `item-count`, `remove-item`, `xp-level`, в `world/` — `particle`, `play-sound`, `sound`, `spawn-particle`; список выше — неполный, переносить по `git ls-files`), в каждом `export default defineBlock({...})` или массив таких, как в старом. Общая проверка зелёная.
+- **Готово, когда:** на каждый старый модуль этих трёх папок есть `.ts` (на 86de658 — 19, на c244896 — 31: в `player/` добавились `add-effect`, `add-xp`, `clear-effects`, `clear-inventory`, `effect`, `item-count`, `remove-item`, `xp-level`, в `world/` — `particle`, `play-sound`, `sound`, `spawn-particle`; список выше — неполный, переносить по `git ls-files`), в каждом `export default defineBlock({...})` или массив таких, как в старом. Общая проверка зелёная.
 - **Проверка:** общая.
 - **Коммит:** `Port constructor blocks: events, player and world`
 
 ### E4. Блоки, часть 2: `other`, `logic`, `loops`, `math`, `variables` и `blocks/index.ts` ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** E3
-- **Файлы** (в `web/src/core/constructor/blocks/`; на 5e6d58a — 7; новые модули других папок, если появятся в `HEAD`, — тоже сюда): `other/message.ts`, `logic/builtins.ts`, `loops/builtins.ts`, `math/builtins.ts`, `math/int-divide.ts`, `variables/builtins.ts`, `index.ts`
+- **Файлы** (в `web/src/core/constructor/blocks/`; на 86de658 — 7; новые модули других папок, если появятся в `HEAD`, — тоже сюда): `other/message.ts`, `logic/builtins.ts`, `loops/builtins.ts`, `math/builtins.ts`, `math/int-divide.ts`, `variables/builtins.ts`, `index.ts`
 - **Сделать:**
   - Перенести шесть модулей так же, как в E3. `*/builtins.ts` экспортируют `default` массив `defineBlock(...)`, как старые. Вспомогательные функции примеров (`say`, `compare`, `show` и т. п.) — с типами параметров (`BlocklyJson`, `string`, `number`), тело то же.
-  - `blocks/index.js` → `blocks/index.ts`: те же строки `export` (на 5e6d58a их 25) `export { default as <имя> } from "./<категория>/<блок>.ts";`, в том же порядке и с теми же пустыми строками и комментарием сверху.
+  - `blocks/index.js` → `blocks/index.ts`: те же строки `export` (на 86de658 их 25) `export { default as <имя> } from "./<категория>/<блок>.ts";`, в том же порядке и с теми же пустыми строками и комментарием сверху.
 - **Готово, когда:** файлы есть. Строки `export` в `index.ts` совпадают со старым `index.js` в `HEAD` с точностью до `.js` → `.ts`. Каждый модуль `web/src/core/constructor/blocks/**` (кроме `index.ts`) упомянут в `index.ts`, и их столько же, сколько в старой папке. Общая проверка зелёная.
 - **Проверка:** общая, плюс сравнить списки: `git ls-files static/js/constructor/blocks` и `find web/src/core/constructor/blocks -name "*.ts" | sort` (из корня; `git ls-files`, чтобы не считать чужие незакоммиченные файлы) — те же пути с точностью до расширения.
 - **Коммит:** `Port the remaining constructor blocks and blocks/index`
@@ -338,13 +338,13 @@
      ```
      Типы параметров: `BlocklyJson`, `BlockExample`, `Program`. `typesIn(json: unknown)` сужает `node` через `typeof`/`Array.isArray`, как старый.
   4. Тесты перенести (`// @vitest-environment node` в каждом, «Общее» п. 7):
-     - `contract.test.js` → `contract.test.ts`, **267 тестов** на 5e6d58a (37 блоков × 7 + 8). Помимо механических правок, ещё три:
+     - `contract.test.js` → `contract.test.ts`, **267 тестов** на 86de658 (37 блоков × 7 + 8). Помимо механических правок, ещё три:
        - `ROOT` из `../../paths.ts`. `BLOCKS_DIR = path.join(ROOT, "web/src/core/constructor/blocks")`. Тест «every block module is listed in blocks/index.js» читает `index.ts`, берёт файлы `.ts`, кроме `index.ts`, и ищет в индексе `"./<файл>"` (с `.ts`). Имя теста не менять;
        - тест «the tests use the Blockly version the page loads». В `web/src/core/config.ts` нет `BLOCKLY_VERSION`: Blockly берётся из npm (A1). Поэтому проверить, что `devDependencies.blockly` корневого `package.json` (это версия старой страницы, равная её `BLOCKLY_VERSION`), `dependencies.blockly` из `web/package.json` и `version` из `web/node_modules/blockly/package.json` равны между собой: два `assert.equal`. Имя теста то же;
        - `[["materials", MATERIALS], ["items", ITEMS]]` → с `as const`. Результаты `exec(...)[1]` и `.match(...)` в тесте про `FORBIDDEN_ITEMS` — через `!`.
-     - `examples.test.js` → `examples.test.ts`, **45 тестов** на 5e6d58a (44 примера + проверка, что Python примеров валиден). `t.skip(...)` → `ctx.skip(...)`.
+     - `examples.test.js` → `examples.test.ts`, **45 тестов** на 86de658 (44 примера + проверка, что Python примеров валиден). `t.skip(...)` → `ctx.skip(...)`.
      - `program-map.test.js` → `program-map.test.ts`, **5 тестов**.
-- **Готово, когда:** общая проверка зелёная; `cd web && npm test -- tests/core/constructor --reporter=verbose`: contract 354, examples 59, program-map 5 (пересчитано на 368b89c `node --test`; если старые тесты с тех пор менялись — числа на `HEAD`), все прошли, **0 пропущенных** (на машине есть `python`, тест «the expected Python of every example is valid Python» выполнился). В `src/core/constructor/` Blockly по-прежнему только `import type` (`grep -rn "from \"blockly" web/src/core/constructor` — только строки `import type`).
+- **Готово, когда:** общая проверка зелёная; `cd web && npm test -- tests/core/constructor --reporter=verbose`: contract 354, examples 59, program-map 5 (пересчитано на 141976a `node --test`; если старые тесты с тех пор менялись — числа на `HEAD`), все прошли, **0 пропущенных** (на машине есть `python`, тест «the expected Python of every example is valid Python» выполнился). В `src/core/constructor/` Blockly по-прежнему только `import type` (`grep -rn "from \"blockly" web/src/core/constructor` — только строки `import type`).
 - **Проверка:** общая + `cd web && npm test -- tests/core/constructor --reporter=verbose`
 - **Коммит:** `Port the constructor registry, toolbox and test harness with the contract, example and line-map tests`
 
@@ -396,7 +396,7 @@
      - `SKIP` вычисляется так же (строка или `false`), три `describe(name, { skip: SKIP }, fn)` → `describe.skipIf(SKIP)(name, fn)`;
      - результат `runPython` — тип `RunResult` по JSDoc старого (`requests: { type: string; name: string; args: Record<string, unknown> }[]`, `output: string`, `error: ErrorDetails | null`, `stopped: boolean`, `slept: number[]`), `JSON.parse(run.stdout) as RunResult`;
      - `BLOCK_BY_TYPE.get(block?.type)` → `block ? BLOCK_BY_TYPE.get(block.type) : undefined` (тот же результат, `get` не принимает `undefined`); `requests[1].args.block` и похожие — через `!`;
-     - 22 теста в трёх `describe` на 5e6d58a, на 368b89c — 28 (`node --test`); имена и проверки — слово в слово.
+     - 22 теста в трёх `describe` на 86de658, на 141976a — 28 (`node --test`); имена и проверки — слово в слово.
   3. Тесты должны **выполниться**, а не пропуститься: на этой машине есть Python 3.12+. Если они пропущены, задание не готово: разобраться, почему `SKIP` истинно.
 - **Готово, когда:** `cd web && npm test -- tests/core/constructor/run.test.ts --reporter=verbose`: 22 прошли (или число старого `run.test.js` на `HEAD`), 0 пропущенных. `git diff --no-index tests/js/constructor/run_program.py web/tests/core/constructor/run_program.py` пустой. Общая проверка зелёная.
 - **Проверка:** общая + две команды выше (из корня репозитория для `git diff`).
@@ -474,7 +474,7 @@
        Остальное не менять: имя теста, `slots`, ответ `"player.get_inventory"` и `assert.deepEqual(..., ["70", "0"])`. Запрос `get_inventory` предмета не несёт, поэтому `diamond` проверяется по коду: программа спрашивает именно `diamond`, а `"0"` в выводе — его количество.
     3. Другие тесты файла и импорт `shadowMaterial` не трогать: он нужен в других тестах.
   - **Ожидание:** тест проходит. При старом `shadowMaterial(id)` новая проверка на `"diamond"` падала бы: в коде был бы `get("stone", 0)`.
-- **Готово, когда:** тест проходит, остальные тесты `run.test.ts` тоже проходят, их число то же, что до задания (на aa76e4a — 28), 0 пропущенных. Общая проверка зелёная.
+- **Готово, когда:** тест проходит, остальные тесты `run.test.ts` тоже проходят, их число то же, что до задания (на 3a8b77b — 28), 0 пропущенных. Общая проверка зелёная.
 - **Проверка:** общая + `cd web && npm test -- tests/core/constructor/run.test.ts -t "how many I have" --reporter=verbose` (1 passed) и `cd web && npm test -- tests/core/constructor/run.test.ts --reporter=verbose`
 - **Коммит:** `Count diamonds through shadowItem in the constructor run test`
 
@@ -523,7 +523,7 @@
      | `shadowTimeOfDay` | `blocks/player/time-of-day.ts` | `mc_time_of_day` | `TIME` | `Object.keys(TIMES)` | `TIMES in blocks/player/time-of-day.ts` |
 
      `options` берутся из того же списка, что и `options` выпадающего списка в `definition` этого блока. В `define.ts` после импорта `MATERIALS` блоки по-прежнему не импортируют Blockly («Общее» E п. 2).
-  3. **Найти все выпадающие списки.** `grep -rn "field_dropdown" web/src/core/constructor/blocks`. На aa76e4a их 7: шесть из таблицы и `player/set-weather.ts`. У `set-weather` нет shadow-хелпера (поле самого блока), его не трогать. Если после F0 появился новый блок с выпадающим списком и shadow-хелпером (например, существа для `spawn_entity`), перевести хелпер на `shadowOption` так же, добавить его файл в коммит и строку в тест (п. 5), а в отчёте назвать. Новых хелперов для блоков, у которых их нет, не заводить.
+  3. **Найти все выпадающие списки.** `grep -rn "field_dropdown" web/src/core/constructor/blocks`. На 3a8b77b их 7: шесть из таблицы и `player/set-weather.ts`. У `set-weather` нет shadow-хелпера (поле самого блока), его не трогать. Если после F0 появился новый блок с выпадающим списком и shadow-хелпером (например, существа для `spawn_entity`), перевести хелпер на `shadowOption` так же, добавить его файл в коммит и строку в тест (п. 5), а в отчёте назвать. Новых хелперов для блоков, у которых их нет, не заводить.
   4. **Shadow, собранные руками.** Вместо литерала `{ shadow: { type: "mc_...", fields: {...} } }` вызвать хелпер с тем же значением. Python от этого не меняется.
      - `blocks/events/wait-until.ts` (около стр. 50): `MATERIAL: "air"` → `shadowMaterial("air")`, импорт из `../../define.ts`;
      - `blocks/loops/builtins.ts` (около стр. 56 и 97): `"stone"` → `shadowMaterial("stone")`, `"air"` → `shadowMaterial("air")`;
@@ -538,13 +538,13 @@
      Плюс отдельный тест `"shadowMaterial does not take diamond: it is an item, not a block of the list"`: `assert.throws(() => shadowMaterial("diamond"), { message: 'shadowMaterial("diamond"): not an option of the mc_material dropdown; the options are the ids in shared/materials.ts' })`.
   6. **`docs/bugs-found.md`.** В строке про `run.test.js` / `run.test.ts` («how many I have») дописать в конец колонки «Что не так»: `**В web/ исправлено (G2, G3 в docs/PLAN_react_phase3_tasks.md): тест берёт shadowItem, shadow-хелперы бросают Error на значение не из списка. Старый tests/js — до фазы 7.**` Остальные строки не трогать.
 - **Готово, когда:**
-  - общая проверка зелёная; `shadows.test.ts` — 3 × (число хелперов) + 1 тестов (на aa76e4a 19), все прошли;
+  - общая проверка зелёная; `shadows.test.ts` — 3 × (число хелперов) + 1 тестов (на 3a8b77b 19), все прошли;
   - `examples.test.ts`, `programs.test.ts`, `contract.test.ts`, `run.test.ts` проходят без правок ожиданий, их число тестов то же, что до задания, 0 пропущенных. Python не изменился;
   - `grep` из п. 4 — только `define.ts` (и `harness.test.ts`, если G4 уже сделан);
   - `git status --short static tests/js` пустой.
 - **Проверка:** общая + `cd web && npm test -- tests/core/constructor --reporter=verbose`
 - **Коммит:** `Throw on a dropdown value the constructor's shadow helpers do not have`
-- **Сделано:** G3 и G4 вошли в один коммит b9f9b74; `shadowEntity` (блок существ) добавлен в `shadows.test.ts` коммитом 2f43a1c, тестов там 22.
+- **Сделано:** G3 и G4 вошли в один коммит a5e658c; `shadowEntity` (блок существ) добавлен в `shadows.test.ts` коммитом aa34af4, тестов там 22.
 
 ### G4. Харнесс: предупреждение Blockly при загрузке блоков — ошибка теста ✅
 - **Исполнитель:** sonnet
@@ -563,12 +563,12 @@
 
      Обернуть `Blockly.serialization.workspaces.load(...)` в `toPython` и в `openWorkspace`. `workspaceToPython` / `workspaceToProgram` не оборачивать: проверяется только загрузка. Шапку файла дополнить одной строкой о том, что предупреждения Blockly при загрузке — ошибка.
   2. **`contract.test.ts`.** Тулбокс сейчас нигде не загружается в Blockly. Добавить тест сразу после `"the toolbox only lists defined blocks, in every language"`:
-     `test("every toolbox entry loads without Blockly warnings, in every language", …)`. Для каждого `locale` из `LOCALES`, каждой категории `buildToolbox(BLOCKS, locale).contents` и каждой записи `category.contents ?? []`: `const { kind: _, ...block } = entry`, новая `Blockly.Workspace()`, `failOnBlocklyWarnings(() => Blockly.serialization.blocks.append(block, workspace))`, затем `workspace.dispose()` в `finally`. Импорт `failOnBlocklyWarnings` — из `./harness.ts`. Проверено скриптом на aa76e4a: все 96 записей (по 48 на язык) грузятся без предупреждений.
+     `test("every toolbox entry loads without Blockly warnings, in every language", …)`. Для каждого `locale` из `LOCALES`, каждой категории `buildToolbox(BLOCKS, locale).contents` и каждой записи `category.contents ?? []`: `const { kind: _, ...block } = entry`, новая `Blockly.Workspace()`, `failOnBlocklyWarnings(() => Blockly.serialization.blocks.append(block, workspace))`, затем `workspace.dispose()` в `finally`. Импорт `failOnBlocklyWarnings` — из `./harness.ts`. Проверено скриптом на 3a8b77b: все 96 записей (по 48 на язык) грузятся без предупреждений.
   3. **`harness.test.ts`** (первая строка `// @vitest-environment node`, импорт из `./harness.ts`), три теста:
      - `"a dropdown value Blockly does not have fails the test"`: `assert.throws(() => toPython(underWhenRun([{ type: "mc_place", inputs: { BLOCK: { shadow: { type: "mc_material", fields: { MATERIAL: "diamond" } } } } }])), /^Error: Blockly warned while loading blocks: Cannot set the dropdown's value to an unavailable option\. Block type: mc_material, Field name: MATERIAL, Value: diamond/)`. Литерал shadow здесь нужен специально: хелпер после G3 бросил бы свою ошибку раньше;
      - `"openWorkspace fails the same way"`: то же через `openWorkspace(...)`;
      - `"console.warn is given back after a load"`: запомнить `console.warn` до вызова, сделать `toPython(underWhenRun([]))` и упавший вызов из первого теста (внутри `assert.throws`), затем `assert.equal(console.warn, before)`.
-  4. **Если какой-то тест или пример начал падать с `Blockly warned…`** (на aa76e4a после G2 таких нет: при прогоне `tests/core/constructor` с `--silent=false` было одно предупреждение, и его убирает G2). Это значит, что у теста или примера неверное значение. Исправить значение так, чтобы Python не изменился (значение, которое Blockly на самом деле подставлял, обычно первый вариант списка), и назвать это в отчёте. Если исправить, не меняя Python или ожидание, нельзя — остановиться и спросить оркестратора.
+  4. **Если какой-то тест или пример начал падать с `Blockly warned…`** (на 3a8b77b после G2 таких нет: при прогоне `tests/core/constructor` с `--silent=false` было одно предупреждение, и его убирает G2). Это значит, что у теста или примера неверное значение. Исправить значение так, чтобы Python не изменился (значение, которое Blockly на самом деле подставлял, обычно первый вариант списка), и назвать это в отчёте. Если исправить, не меняя Python или ожидание, нельзя — остановиться и спросить оркестратора.
 - **Готово, когда:** общая проверка зелёная. `cd web && npm test -- tests/core/constructor --reporter=verbose`: в `harness.test.ts` 3 теста, в `contract.test.ts` на 1 тест больше, чем до задания, остальные числа те же, 0 пропущенных. `npm test -- tests/core/constructor --silent=false` не показывает строк `unavailable option` и `Ignoring`.
 - **Проверка:** общая + две команды выше.
 - **Коммит:** `Fail constructor tests on Blockly warnings while loading blocks`
@@ -595,7 +595,7 @@
   2. **`define.test.ts`** (без харнесса, строка `@vitest-environment` не нужна). Фабрика `valid(): BlockDescriptor` = `{ type: "mc_test", category: "world", order: 1, definition: {}, generator: () => "", docs: { ru: { description: "x" }, "pt-br": { description: "x" } }, examples: [{ blocks: [], python: "" }] }`. Тесты:
      - `"a valid block is returned frozen"`: `Object.isFrozen(defineBlock(valid()))`;
      - по одному тесту на каждую строку таблицы (7), имя — `"throws: <кратко>"`, например `"throws: no examples"`. Дескриптор — `{ ...valid(), <поле>: <плохое значение> }` (для 1 — `type: ""`; 2 — `category: "nowhere"`; 3 — `docs: { ru: { description: "x" }, "pt-br": { description: " " } }`; 4 — `examples: []`; 5 — `examples: [{ python: "" }]`; 6 — `definition: undefined`; 7 — `generator: undefined`). Проверка `assert.throws(() => defineBlock(d), { message: "<текст из таблицы>" })`.
-  3. Все блоки `blocks/**` проходят проверку (сверено с `contract.test.ts` на aa76e4a). Если какой-то блок не проходит, его не исправлять: остановиться и показать ошибку оркестратору.
+  3. Все блоки `blocks/**` проходят проверку (сверено с `contract.test.ts` на 3a8b77b). Если какой-то блок не проходит, его не исправлять: остановиться и показать ошибку оркестратору.
 - **Готово, когда:** общая проверка зелёная. `define.test.ts` — 8 тестов, все прошли. Числа остальных тестов конструктора те же, 0 пропущенных.
 - **Проверка:** общая + `cd web && npm test -- tests/core/constructor --reporter=verbose`
 - **Коммит:** `Check block descriptors in defineBlock with errors that name the block`
