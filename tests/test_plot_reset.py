@@ -10,14 +10,19 @@ URL = "/api/plot/reset"
 
 
 async def test_resets_the_callers_plot_for_them(
-    client: AsyncClient, auth: dict[str, str], plugin: FakePlugin, plots: FakePlots,
+    client: AsyncClient,
+    auth: dict[str, str],
+    plugin: FakePlugin,
+    plots: FakePlots,
 ) -> None:
     response = await client.post(URL, headers=auth)
 
     assert response.status_code == 200
     assert response.json() == {"ok": True, "data": {}, "error": None}
     assert plots.asked == [7]
-    assert plugin.calls == [("plot.reset", {"world": "plots", "gx": 1, "gz": 0, "player": "Steve"}, STEVE_PUBLIC_ID)]
+    assert plugin.calls == [
+        ("plot.reset", {"world": "plots", "gx": 1, "gz": 0, "player": "Steve"}, STEVE_PUBLIC_ID)
+    ]
     assert plugin.players == ["Steve"]
     assert plugin.timeouts == [PLOT_RESET_TIMEOUT]
 
@@ -30,7 +35,10 @@ async def test_needs_a_token(client: AsyncClient, plugin: FakePlugin) -> None:
 
 
 async def test_a_user_without_a_plot_gets_no_plot(
-    client: AsyncClient, auth: dict[str, str], plugin: FakePlugin, plots: FakePlots,
+    client: AsyncClient,
+    auth: dict[str, str],
+    plugin: FakePlugin,
+    plots: FakePlots,
 ) -> None:
     plots.plot = None
 
@@ -42,7 +50,9 @@ async def test_a_user_without_a_plot_gets_no_plot(
 
 
 async def test_a_second_reset_waits_for_the_cooldown(
-    client: AsyncClient, auth: dict[str, str], plugin: FakePlugin,
+    client: AsyncClient,
+    auth: dict[str, str],
+    plugin: FakePlugin,
 ) -> None:
     await client.post(URL, headers=auth)
 
@@ -55,7 +65,10 @@ async def test_a_second_reset_waits_for_the_cooldown(
 
 
 async def test_the_cooldown_is_per_user(
-    client: AsyncClient, auth: dict[str, str], plugin: FakePlugin, redis: FakeRedis,
+    client: AsyncClient,
+    auth: dict[str, str],
+    plugin: FakePlugin,
+    redis: FakeRedis,
 ) -> None:
     await redis.set("mcide:plot-reset:8", "1", ex=PLOT_RESET_COOLDOWN)
 
@@ -65,7 +78,9 @@ async def test_the_cooldown_is_per_user(
 
 
 async def test_a_failed_reset_may_be_tried_again_at_once(
-    client: AsyncClient, auth: dict[str, str], plugin: FakePlugin,
+    client: AsyncClient,
+    auth: dict[str, str],
+    plugin: FakePlugin,
 ) -> None:
     plugin.error = PluginActionError(code="internal_error", detail="The plot could not be reset")
     failed = await client.post(URL, headers=auth)
@@ -79,7 +94,9 @@ async def test_a_failed_reset_may_be_tried_again_at_once(
 
 
 async def test_an_unreachable_plugin_is_unavailable(
-    client: AsyncClient, auth: dict[str, str], plugin: FakePlugin,
+    client: AsyncClient,
+    auth: dict[str, str],
+    plugin: FakePlugin,
 ) -> None:
     plugin.error = PluginConnectionError("Plugin did not answer 'plot.reset' in time")
 
@@ -89,7 +106,9 @@ async def test_an_unreachable_plugin_is_unavailable(
 
 
 async def test_a_student_who_is_not_in_the_game_is_told_so_and_may_retry_at_once(
-    client: AsyncClient, auth: dict[str, str], plugin: FakePlugin,
+    client: AsyncClient,
+    auth: dict[str, str],
+    plugin: FakePlugin,
 ) -> None:
     plugin.error = PluginActionError(code="player_not_found", detail="Player 'Steve' is not online")
     offline = await client.post(URL, headers=auth)

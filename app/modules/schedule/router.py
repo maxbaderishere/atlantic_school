@@ -11,13 +11,17 @@ groups_router = APIRouter(tags=["groups"], prefix="/api/groups")
 
 GroupId = PathId
 
-_NOT_FOUND = {status.HTTP_404_NOT_FOUND: {
-    "description": "`data.code` = `group_not_found`, or `person_not_found` for a teacher or student that does not exist",
-}}
-_CONFLICT = {status.HTTP_409_CONFLICT: {
-    "description": "`data.code` = `group_name_taken`: the name is taken; `wrong_role`: the teacher is a student "
-                   "or a member is not a student",
-}}
+_NOT_FOUND = {
+    status.HTTP_404_NOT_FOUND: {
+        "description": "`data.code` = `group_not_found`, or `person_not_found` for a teacher or student that does not exist",
+    }
+}
+_CONFLICT = {
+    status.HTTP_409_CONFLICT: {
+        "description": "`data.code` = `group_name_taken`: the name is taken; `wrong_role`: the teacher is a student "
+        "or a member is not a student",
+    }
+}
 
 
 @groups_router.get("")
@@ -33,7 +37,9 @@ async def create_group(actor: AdminDep, body: GroupCreate, groups: GroupServiceD
 
 
 @groups_router.patch("/{group_id}", responses=_NOT_FOUND | _CONFLICT)
-async def update_group(actor: AdminDep, group_id: GroupId, body: GroupUpdate, groups: GroupServiceDep) -> Group:
+async def update_group(
+    actor: AdminDep, group_id: GroupId, body: GroupUpdate, groups: GroupServiceDep
+) -> Group:
     """Change a group's name, teacher or students; `member_ids` replaces the list (admin only)."""
     return await groups.update(actor, group_id, body)
 

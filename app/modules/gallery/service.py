@@ -158,12 +158,15 @@ class GalleryService:
     async def _reviewed(self, entries: Sequence[GalleryEntryModel]) -> list[ReviewedEntry]:
         nicks = await self._nicks(entries)
         return [
-            ReviewedEntry.model_validate(_card(entry, nicks) | {
-                "project_id": entry.project_id,
-                "status": entry.status,
-                "note": entry.note,
-                "revision": entry.revision,
-            })
+            ReviewedEntry.model_validate(
+                _card(entry, nicks)
+                | {
+                    "project_id": entry.project_id,
+                    "status": entry.status,
+                    "note": entry.note,
+                    "revision": entry.revision,
+                }
+            )
             for entry in entries
         ]
 

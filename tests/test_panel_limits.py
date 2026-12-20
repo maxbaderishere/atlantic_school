@@ -21,7 +21,9 @@ HOUR_AT_THE_EXTREMES = [
 
 
 @pytest.mark.parametrize(("starts", "ends"), HOUR_AT_THE_EXTREMES)
-async def test_extreme_times_of_a_lesson_are_422(world: World, school: School, starts: str, ends: str) -> None:
+async def test_extreme_times_of_a_lesson_are_422(
+    world: World, school: School, starts: str, ends: str
+) -> None:
     body = {"group_id": world.alpha["id"], "starts_at": starts, "ends_at": ends}
 
     response = await school.post(world.admin, "/api/lessons", body)
@@ -33,7 +35,9 @@ async def test_extreme_times_of_a_lesson_are_422(world: World, school: School, s
 async def test_extreme_times_of_a_move_are_422(world: World, school: School, starts: str, ends: str) -> None:
     lesson = await school.lesson(world.anna, world.alpha["id"], when(FUTURE))
 
-    response = await school.patch(world.anna, f"/api/lessons/{lesson['id']}", {"starts_at": starts, "ends_at": ends})
+    response = await school.patch(
+        world.anna, f"/api/lessons/{lesson['id']}", {"starts_at": starts, "ends_at": ends}
+    )
 
     assert response.status_code == 422
 
@@ -41,22 +45,29 @@ async def test_extreme_times_of_a_move_are_422(world: World, school: School, sta
 @pytest.mark.parametrize(("starts", "ends"), HOUR_AT_THE_EXTREMES)
 async def test_extreme_times_of_a_range_are_422(world: World, school: School, starts: str, ends: str) -> None:
     response = await school.client.get(
-        "/api/lessons", params={"from": starts, "to": ends}, headers=school.headers(world.admin),
+        "/api/lessons",
+        params={"from": starts, "to": ends},
+        headers=school.headers(world.admin),
     )
 
     assert response.status_code == 422
 
 
-@pytest.mark.parametrize(("start", "until"), [
-    ("9999-12-31T10:00:00Z", "9999-12-31"),
-    ("0001-01-01T10:00:00Z", "0001-01-02"),
-    ("1999-12-30T10:00:00Z", "2000-01-02"),
-    ("2099-12-30T10:00:00Z", "2100-01-02"),
-])
+@pytest.mark.parametrize(
+    ("start", "until"),
+    [
+        ("9999-12-31T10:00:00Z", "9999-12-31"),
+        ("0001-01-01T10:00:00Z", "0001-01-02"),
+        ("1999-12-30T10:00:00Z", "2000-01-02"),
+        ("2099-12-30T10:00:00Z", "2100-01-02"),
+    ],
+)
 async def test_extreme_end_of_a_series_is_422(world: World, school: School, start: str, until: str) -> None:
     end = start.replace("10:00:00", "11:00:00")
     body = {
-        "group_id": world.alpha["id"], "starts_at": start, "ends_at": end,
+        "group_id": world.alpha["id"],
+        "starts_at": start,
+        "ends_at": end,
         "repeat": {"weekdays": [0, 1, 2, 3, 4, 5, 6], "until": until, "timezone": "UTC"},
     }
 
@@ -66,19 +77,40 @@ async def test_extreme_end_of_a_series_is_422(world: World, school: School, star
 
 
 async def test_a_lesson_inside_the_range_is_fine(world: World, school: School) -> None:
-    lessons = await school.lessons(world.admin, world.alpha["id"], when(FUTURE), repeat={
-        "weekdays": [0], "until": "2040-03-12", "timezone": "UTC",
-    })
-    far = await school.post(world.admin, "/api/lessons", {
-        "group_id": world.alpha["id"], "starts_at": "2099-12-31T10:00:00Z", "ends_at": "2099-12-31T11:00:00Z",
-    })
+    lessons = await school.lessons(
+        world.admin,
+        world.alpha["id"],
+        when(FUTURE),
+        repeat={
+            "weekdays": [0],
+            "until": "2040-03-12",
+            "timezone": "UTC",
+        },
+    )
+    far = await school.post(
+        world.admin,
+        "/api/lessons",
+        {
+            "group_id": world.alpha["id"],
+            "starts_at": "2099-12-31T10:00:00Z",
+            "ends_at": "2099-12-31T11:00:00Z",
+        },
+    )
 
     assert len(lessons) == 2
     assert far.status_code == 201
     # the feature is not there before: the limits are checked against the real answers above
-    assert (await school.post(world.admin, "/api/lessons", {
-        "group_id": world.alpha["id"], "starts_at": "2100-01-01T10:00:00Z", "ends_at": "2100-01-01T11:00:00Z",
-    })).status_code == 422
+    assert (
+        await school.post(
+            world.admin,
+            "/api/lessons",
+            {
+                "group_id": world.alpha["id"],
+                "starts_at": "2100-01-01T10:00:00Z",
+                "ends_at": "2100-01-01T11:00:00Z",
+            },
+        )
+    ).status_code == 422
 
 
 def _id_requests(world: World) -> list[tuple[str, str, Any, dict[str, Any] | None]]:
@@ -102,7 +134,12 @@ def _id_requests(world: World) -> list[tuple[str, str, Any, dict[str, Any] | Non
         ("POST", "/api/lessons", None, {"group_id": BIG} | new_lesson),
         ("POST", "/api/lessons", None, {"group_id": group, "teacher_id": BIG} | new_lesson),
         ("PATCH", f"/api/lessons/{lesson}", None, {"teacher_id": BIG}),
-        ("PUT", f"/api/lessons/{lesson}/feedback", None, {"feedback": "", "participants": [{"student_id": BIG, "feedback": ""}]}),
+        (
+            "PUT",
+            f"/api/lessons/{lesson}/feedback",
+            None,
+            {"feedback": "", "participants": [{"student_id": BIG, "feedback": ""}]},
+        ),
     ]
 
 
@@ -111,6 +148,8 @@ async def test_an_id_that_the_database_cannot_hold_is_422(world: World, school: 
     await school.lesson(world.anna, world.alpha["id"], when(FUTURE))
     method, url, params, body = _id_requests(world)[index]
 
-    response = await school.client.request(method, url, params=params, json=body, headers=school.headers(world.admin))
+    response = await school.client.request(
+        method, url, params=params, json=body, headers=school.headers(world.admin)
+    )
 
     assert response.status_code == 422, f"{method} {url} {body}"

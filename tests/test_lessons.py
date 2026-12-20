@@ -15,18 +15,35 @@ from tests.panel import FUTURE, PAST, School, World, school, when, world  # noqa
 
 ROOT = Path(__file__).resolve().parents[1]
 PERSON_REF = {"id", "name", "mc_nick", "username"}
-LESSON_FIELDS = {"id", "group", "teacher", "participants", "starts_at", "ends_at", "series_id", "status", "feedback"}
+LESSON_FIELDS = {
+    "id",
+    "group",
+    "teacher",
+    "participants",
+    "starts_at",
+    "ends_at",
+    "series_id",
+    "status",
+    "feedback",
+}
 NOT_FOUND = {"ok": False, "error": "No such lesson", "data": {"code": "lesson_not_found"}}
 
 
 # --- Creating ---
 
+
 async def test_a_teacher_creates_a_lesson_in_own_group(world: World, school: School) -> None:
     starts = when(FUTURE, 0, 10)
 
-    response = await school.post(world.anna, "/api/lessons", {
-        "group_id": world.alpha["id"], "starts_at": starts.isoformat(), "ends_at": (starts + timedelta(hours=1)).isoformat(),
-    })
+    response = await school.post(
+        world.anna,
+        "/api/lessons",
+        {
+            "group_id": world.alpha["id"],
+            "starts_at": starts.isoformat(),
+            "ends_at": (starts + timedelta(hours=1)).isoformat(),
+        },
+    )
 
     assert response.status_code == 201
     [lesson] = response.json()
@@ -41,9 +58,13 @@ async def test_a_teacher_creates_a_lesson_in_own_group(world: World, school: Sch
     assert "password" not in response.text
 
 
-async def test_the_admin_creates_lessons_for_any_group_and_names_a_substitute(world: World, school: School) -> None:
+async def test_the_admin_creates_lessons_for_any_group_and_names_a_substitute(
+    world: World, school: School
+) -> None:
     own = await school.lesson(world.admin, world.alpha["id"], when(FUTURE, 0, 10))
-    substituted = await school.lesson(world.admin, world.alpha["id"], when(FUTURE, 1, 10), teacher_id=world.olga.id)
+    substituted = await school.lesson(
+        world.admin, world.alpha["id"], when(FUTURE, 1, 10), teacher_id=world.olga.id
+    )
 
     assert own["teacher"]["id"] == world.anna.id
     assert substituted["teacher"]["id"] == world.olga.id
@@ -62,10 +83,16 @@ async def test_a_teacher_cannot_make_a_lesson_in_another_teachers_group(world: W
     assert [lesson["id"] for lesson in await school.future_calendar(world.olga)] == []
 
 
-async def test_a_teacher_may_name_only_himself_as_the_teacher_of_a_lesson(world: World, school: School) -> None:
+async def test_a_teacher_may_name_only_himself_as_the_teacher_of_a_lesson(
+    world: World, school: School
+) -> None:
     await school.lessons(world.anna, world.alpha["id"], when(FUTURE), teacher_id=world.anna.id)
-    refused = await school.lessons(world.anna, world.alpha["id"], when(FUTURE, 1), expect=403, teacher_id=world.olga.id)
-    unknown = await school.lessons(world.anna, world.alpha["id"], when(FUTURE, 1), expect=403, teacher_id=999999)
+    refused = await school.lessons(
+        world.anna, world.alpha["id"], when(FUTURE, 1), expect=403, teacher_id=world.olga.id
+    )
+    unknown = await school.lessons(
+        world.anna, world.alpha["id"], when(FUTURE, 1), expect=403, teacher_id=999999
+    )
 
     assert refused == unknown
     assert refused["data"] == {"code": "forbidden"}
@@ -85,21 +112,28 @@ async def test_a_substitute_must_be_a_real_active_teacher_or_admin(world: World,
     assert admin_teaches[0]["teacher"]["id"] == world.admin.id
 
 
-@pytest.mark.parametrize("change", [
-    {"starts_at": "2040-03-05T10:00:00"},
-    {"ends_at": "2040-03-05T10:00:00+00:00"},
-    {"ends_at": "2040-03-05T09:00:00+00:00"},
-    {"ends_at": "2040-03-05T18:01:00+00:00"},
-    {"group_id": 0},
-    {"teacher_id": 0},
-    {"surprise": 1},
-    {"repeat": {"weekdays": [], "until": "2040-04-05", "timezone": "UTC"}},
-    {"repeat": {"weekdays": [7], "until": "2040-04-05", "timezone": "UTC"}},
-    {"repeat": {"weekdays": [0], "until": "2040-04-05", "timezone": "UTC", "extra": 1}},
-])
-async def test_a_lesson_with_bad_times_or_fields_is_refused(world: World, school: School, change: dict[str, Any]) -> None:
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"starts_at": "2040-03-05T10:00:00"},
+        {"ends_at": "2040-03-05T10:00:00+00:00"},
+        {"ends_at": "2040-03-05T09:00:00+00:00"},
+        {"ends_at": "2040-03-05T18:01:00+00:00"},
+        {"group_id": 0},
+        {"teacher_id": 0},
+        {"surprise": 1},
+        {"repeat": {"weekdays": [], "until": "2040-04-05", "timezone": "UTC"}},
+        {"repeat": {"weekdays": [7], "until": "2040-04-05", "timezone": "UTC"}},
+        {"repeat": {"weekdays": [0], "until": "2040-04-05", "timezone": "UTC", "extra": 1}},
+    ],
+)
+async def test_a_lesson_with_bad_times_or_fields_is_refused(
+    world: World, school: School, change: dict[str, Any]
+) -> None:
     body = {
-        "group_id": world.alpha["id"], "starts_at": "2040-03-05T10:00:00+00:00", "ends_at": "2040-03-05T11:00:00+00:00",
+        "group_id": world.alpha["id"],
+        "starts_at": "2040-03-05T10:00:00+00:00",
+        "ends_at": "2040-03-05T11:00:00+00:00",
     } | change
 
     response = await school.post(world.anna, "/api/lessons", body)
@@ -117,17 +151,22 @@ async def test_a_lesson_may_last_eight_hours_and_may_lie_in_the_past(world: Worl
 
 
 async def test_times_in_another_offset_are_stored_as_the_same_moment(world: World, school: School) -> None:
-    response = await school.post(world.anna, "/api/lessons", {
-        "group_id": world.alpha["id"],
-        "starts_at": "2040-03-05T12:00:00+02:00",
-        "ends_at": "2040-03-05T13:00:00+02:00",
-    })
+    response = await school.post(
+        world.anna,
+        "/api/lessons",
+        {
+            "group_id": world.alpha["id"],
+            "starts_at": "2040-03-05T12:00:00+02:00",
+            "ends_at": "2040-03-05T13:00:00+02:00",
+        },
+    )
 
     assert response.status_code == 201
     assert response.json()[0]["starts_at"] == "2040-03-05T10:00:00Z"
 
 
 # --- Listing ---
+
 
 async def test_a_teacher_sees_own_lessons_and_the_admin_sees_all(world: World, school: School) -> None:
     mine = await school.lesson(world.anna, world.alpha["id"], when(FUTURE, 0))
@@ -136,7 +175,9 @@ async def test_a_teacher_sees_own_lessons_and_the_admin_sees_all(world: World, s
     assert [x["id"] for x in await school.future_calendar(world.anna)] == [mine["id"]]
     assert [x["id"] for x in await school.future_calendar(world.olga)] == [theirs["id"]]
     assert [x["id"] for x in await school.future_calendar(world.admin)] == [mine["id"], theirs["id"]]
-    assert [x["id"] for x in await school.future_calendar(world.admin, teacher_id=world.olga.id)] == [theirs["id"]]
+    assert [x["id"] for x in await school.future_calendar(world.admin, teacher_id=world.olga.id)] == [
+        theirs["id"]
+    ]
     assert await school.future_calendar(world.admin, teacher_id=world.admin.id) == []
     assert await school.future_calendar(world.admin, teacher_id=999999) == []
 
@@ -145,9 +186,15 @@ async def test_a_teacher_cannot_look_at_the_lessons_of_another_teacher(world: Wo
     await school.lesson(world.olga, world.beta["id"], when(FUTURE))
     window = {"from": when(FUTURE, -1).isoformat(), "to": when(FUTURE, 3).isoformat()}
 
-    own = await school.client.get("/api/lessons", params=window | {"teacher_id": world.anna.id}, headers=school.headers(world.anna))
-    other = await school.client.get("/api/lessons", params=window | {"teacher_id": world.olga.id}, headers=school.headers(world.anna))
-    ghost = await school.client.get("/api/lessons", params=window | {"teacher_id": 999999}, headers=school.headers(world.anna))
+    own = await school.client.get(
+        "/api/lessons", params=window | {"teacher_id": world.anna.id}, headers=school.headers(world.anna)
+    )
+    other = await school.client.get(
+        "/api/lessons", params=window | {"teacher_id": world.olga.id}, headers=school.headers(world.anna)
+    )
+    ghost = await school.client.get(
+        "/api/lessons", params=window | {"teacher_id": 999999}, headers=school.headers(world.anna)
+    )
 
     assert own.status_code == 200
     assert (other.status_code, ghost.status_code) == (404, 404)
@@ -155,11 +202,17 @@ async def test_a_teacher_cannot_look_at_the_lessons_of_another_teacher(world: Wo
     assert other.json()["data"] == {"code": "person_not_found"}
 
 
-async def test_the_list_holds_the_lessons_that_overlap_the_range_sorted_by_start(world: World, school: School) -> None:
-    before = await school.lesson(world.anna, world.alpha["id"], when(FUTURE, 0, 8))      # ends at the start of the range
+async def test_the_list_holds_the_lessons_that_overlap_the_range_sorted_by_start(
+    world: World, school: School
+) -> None:
+    before = await school.lesson(
+        world.anna, world.alpha["id"], when(FUTURE, 0, 8)
+    )  # ends at the start of the range
     inside = await school.lesson(world.anna, world.alpha["id"], when(FUTURE, 0, 11))
     straddling = await school.lesson(world.anna, world.alpha["id"], when(FUTURE, 0, 9, 30))  # 9:30-10:30
-    after = await school.lesson(world.anna, world.alpha["id"], when(FUTURE, 0, 14))      # starts at the end of the range
+    after = await school.lesson(
+        world.anna, world.alpha["id"], when(FUTURE, 0, 14)
+    )  # starts at the end of the range
 
     response = await school.client.get(
         "/api/lessons",
@@ -171,15 +224,18 @@ async def test_the_list_holds_the_lessons_that_overlap_the_range_sorted_by_start
     assert [x["id"] for x in response.json()] == [straddling["id"], inside["id"]]
 
 
-@pytest.mark.parametrize("params", [
-    {},
-    {"from": "2040-03-05T00:00:00+00:00"},
-    {"from": "2040-03-05T00:00:00", "to": "2040-03-06T00:00:00"},
-    {"from": "2040-03-06T00:00:00+00:00", "to": "2040-03-05T00:00:00+00:00"},
-    {"from": "2040-03-05T00:00:00+00:00", "to": "2040-03-05T00:00:00+00:00"},
-    {"from": "2040-03-05T00:00:00+00:00", "to": "2040-06-14T00:00:00+00:00"},
-    {"from": "2040-03-05T00:00:00+00:00", "to": "2040-03-06T00:00:00+00:00", "teacher_id": 0},
-])
+@pytest.mark.parametrize(
+    "params",
+    [
+        {},
+        {"from": "2040-03-05T00:00:00+00:00"},
+        {"from": "2040-03-05T00:00:00", "to": "2040-03-06T00:00:00"},
+        {"from": "2040-03-06T00:00:00+00:00", "to": "2040-03-05T00:00:00+00:00"},
+        {"from": "2040-03-05T00:00:00+00:00", "to": "2040-03-05T00:00:00+00:00"},
+        {"from": "2040-03-05T00:00:00+00:00", "to": "2040-06-14T00:00:00+00:00"},
+        {"from": "2040-03-05T00:00:00+00:00", "to": "2040-03-06T00:00:00+00:00", "teacher_id": 0},
+    ],
+)
 async def test_a_bad_range_is_refused(world: World, school: School, params: dict[str, str]) -> None:
     await school.lesson(world.anna, world.alpha["id"], when(FUTURE))  # the feature is there
 
@@ -201,7 +257,9 @@ async def test_a_range_of_a_hundred_days_is_fine(world: World, school: School) -
 
 
 async def test_a_month_of_lessons_costs_the_same_queries_as_one(
-    world: World, school: School, engine: AsyncEngine,
+    world: World,
+    school: School,
+    engine: AsyncEngine,
 ) -> None:
     statements: list[str] = []
 
@@ -231,13 +289,21 @@ async def test_a_month_of_lessons_costs_the_same_queries_as_one(
 
 # --- Moving and substituting ---
 
-async def test_a_teacher_moves_a_planned_lesson_also_across_its_own_old_time(world: World, school: School) -> None:
+
+async def test_a_teacher_moves_a_planned_lesson_also_across_its_own_old_time(
+    world: World, school: School
+) -> None:
     lesson = await school.lesson(world.anna, world.alpha["id"], when(FUTURE, 0, 10))
     url = f"/api/lessons/{lesson['id']}"
 
-    shifted = await school.patch(world.anna, url, {
-        "starts_at": when(FUTURE, 0, 10, 30).isoformat(), "ends_at": when(FUTURE, 0, 11, 30).isoformat(),
-    })
+    shifted = await school.patch(
+        world.anna,
+        url,
+        {
+            "starts_at": when(FUTURE, 0, 10, 30).isoformat(),
+            "ends_at": when(FUTURE, 0, 11, 30).isoformat(),
+        },
+    )
 
     assert shifted.status_code == 200
     assert set(shifted.json()) == LESSON_FIELDS
@@ -253,9 +319,14 @@ async def test_a_move_needs_both_times_and_something_to_change(world: World, sch
     only_start = await school.patch(world.anna, url, {"starts_at": when(FUTURE, 1).isoformat()})
     nothing = await school.patch(world.anna, url, {})
     extra = await school.patch(world.anna, url, {"feedback": "x"})
-    backwards = await school.patch(world.anna, url, {
-        "starts_at": when(FUTURE, 1, 12).isoformat(), "ends_at": when(FUTURE, 1, 11).isoformat(),
-    })
+    backwards = await school.patch(
+        world.anna,
+        url,
+        {
+            "starts_at": when(FUTURE, 1, 12).isoformat(),
+            "ends_at": when(FUTURE, 1, 11).isoformat(),
+        },
+    )
 
     assert {r.status_code for r in (only_start, nothing, extra, backwards)} == {422}
 
@@ -290,13 +361,20 @@ async def test_a_substitute_cannot_be_a_student_or_unknown(world: World, school:
 
 
 @pytest.mark.parametrize("closing", ["cancel", "conduct"])
-async def test_a_lesson_that_is_not_planned_cannot_be_moved(world: World, school: School, closing: str) -> None:
+async def test_a_lesson_that_is_not_planned_cannot_be_moved(
+    world: World, school: School, closing: str
+) -> None:
     lesson = await school.lesson(world.anna, world.alpha["id"], when(PAST))
     await (school.cancel(world.anna, lesson) if closing == "cancel" else school.conduct(world.anna, lesson))
 
-    response = await school.patch(world.anna, f"/api/lessons/{lesson['id']}", {
-        "starts_at": when(FUTURE).isoformat(), "ends_at": when(FUTURE, 0, 11).isoformat(),
-    })
+    response = await school.patch(
+        world.anna,
+        f"/api/lessons/{lesson['id']}",
+        {
+            "starts_at": when(FUTURE).isoformat(),
+            "ends_at": when(FUTURE, 0, 11).isoformat(),
+        },
+    )
 
     assert response.status_code == 409
     assert response.json()["data"] == {"code": "lesson_closed"}
@@ -304,10 +382,15 @@ async def test_a_lesson_that_is_not_planned_cannot_be_moved(world: World, school
 
 # --- Another teacher's lesson is no lesson at all ---
 
+
 def _requests(lesson_id: int) -> list[tuple[str, str, dict[str, Any] | None]]:
     url = f"/api/lessons/{lesson_id}"
     return [
-        ("PATCH", url, {"starts_at": when(FUTURE, 40).isoformat(), "ends_at": when(FUTURE, 40, 11).isoformat()}),
+        (
+            "PATCH",
+            url,
+            {"starts_at": when(FUTURE, 40).isoformat(), "ends_at": when(FUTURE, 40, 11).isoformat()},
+        ),
         ("PATCH", url, {"teacher_id": 1}),
         ("POST", f"{url}/cancel", {"scope": "one"}),
         ("POST", f"{url}/cancel", {"scope": "following"}),
@@ -318,7 +401,9 @@ def _requests(lesson_id: int) -> list[tuple[str, str, dict[str, Any] | None]]:
 
 @pytest.mark.parametrize("state", ["planned", "started", "cancelled", "conducted"])
 async def test_another_teachers_lesson_answers_like_one_that_does_not_exist(
-    world: World, school: School, state: str,
+    world: World,
+    school: School,
+    state: str,
 ) -> None:
     starts = when(FUTURE, 0, 10) if state == "planned" else when(PAST, 0, 10)
     foreign = await school.lesson(world.olga, world.beta["id"], starts)
@@ -327,7 +412,9 @@ async def test_another_teachers_lesson_answers_like_one_that_does_not_exist(
     if state == "conducted":
         await school.conduct(world.olga, foreign)
 
-    for (method, url, body), (_, ghost_url, _) in zip(_requests(foreign["id"]), _requests(999999), strict=True):
+    for (method, url, body), (_, ghost_url, _) in zip(
+        _requests(foreign["id"]), _requests(999999), strict=True
+    ):
         headers = school.headers(world.anna)
         seen = await school.client.request(method, url, json=body, headers=headers)
         ghost = await school.client.request(method, ghost_url, json=body, headers=headers)
@@ -336,7 +423,9 @@ async def test_another_teachers_lesson_answers_like_one_that_does_not_exist(
         assert seen.json() == ghost.json() == NOT_FOUND, f"{method} {url}"
 
 
-async def test_a_lesson_of_the_group_that_went_to_a_substitute_is_the_substitutes(world: World, school: School) -> None:
+async def test_a_lesson_of_the_group_that_went_to_a_substitute_is_the_substitutes(
+    world: World, school: School
+) -> None:
     lesson = await school.lesson(world.admin, world.alpha["id"], when(FUTURE), teacher_id=world.olga.id)
 
     by_group_teacher = await school.post(world.anna, f"/api/lessons/{lesson['id']}/cancel", {"scope": "one"})
@@ -347,6 +436,7 @@ async def test_a_lesson_of_the_group_that_went_to_a_substitute_is_the_substitute
 
 
 # --- Cancelling ---
+
 
 async def test_a_teacher_cancels_one_lesson(world: World, school: School) -> None:
     lesson = await school.lesson(world.anna, world.alpha["id"], when(FUTURE))
@@ -378,10 +468,19 @@ async def test_a_cancel_needs_a_known_scope(world: World, school: School, body: 
     assert response.status_code == 422
 
 
-async def test_cancelling_the_following_lessons_of_a_series_leaves_the_earlier_ones(world: World, school: School) -> None:
-    series = await school.lessons(world.anna, world.alpha["id"], when(FUTURE), repeat={
-        "weekdays": [0], "until": "2040-03-26", "timezone": "UTC",
-    })
+async def test_cancelling_the_following_lessons_of_a_series_leaves_the_earlier_ones(
+    world: World, school: School
+) -> None:
+    series = await school.lessons(
+        world.anna,
+        world.alpha["id"],
+        when(FUTURE),
+        repeat={
+            "weekdays": [0],
+            "until": "2040-03-26",
+            "timezone": "UTC",
+        },
+    )
     assert len(series) == 4
 
     changed = await school.cancel(world.anna, series[1], "following")
@@ -391,10 +490,19 @@ async def test_cancelling_the_following_lessons_of_a_series_leaves_the_earlier_o
     assert statuses == ["planned", "cancelled", "cancelled", "cancelled"]
 
 
-async def test_following_cancels_of_a_teacher_touch_only_his_own_lessons(world: World, school: School) -> None:
-    series = await school.lessons(world.anna, world.alpha["id"], when(FUTURE), repeat={
-        "weekdays": [0], "until": "2040-03-26", "timezone": "UTC",
-    })
+async def test_following_cancels_of_a_teacher_touch_only_his_own_lessons(
+    world: World, school: School
+) -> None:
+    series = await school.lessons(
+        world.anna,
+        world.alpha["id"],
+        when(FUTURE),
+        repeat={
+            "weekdays": [0],
+            "until": "2040-03-26",
+            "timezone": "UTC",
+        },
+    )
     await school.patch(world.admin, f"/api/lessons/{series[2]['id']}", {"teacher_id": world.olga.id})
 
     changed = await school.cancel(world.anna, series[0], "following")
@@ -407,11 +515,19 @@ async def test_following_cancels_of_a_teacher_touch_only_his_own_lessons(world: 
 
 
 async def test_the_admin_cancels_the_following_lessons_of_everybody_but_not_the_conducted_ones(
-    world: World, school: School,
+    world: World,
+    school: School,
 ) -> None:
-    series = await school.lessons(world.anna, world.alpha["id"], when(PAST), repeat={
-        "weekdays": [0], "until": "2021-03-22", "timezone": "UTC",
-    })
+    series = await school.lessons(
+        world.anna,
+        world.alpha["id"],
+        when(PAST),
+        repeat={
+            "weekdays": [0],
+            "until": "2021-03-22",
+            "timezone": "UTC",
+        },
+    )
     await school.patch(world.admin, f"/api/lessons/{series[1]['id']}", {"teacher_id": world.olga.id})
     await school.conduct(world.anna, series[2])
 
@@ -423,6 +539,7 @@ async def test_the_admin_cancels_the_following_lessons_of_everybody_but_not_the_
 
 
 # --- Conducting ---
+
 
 async def test_a_lesson_is_conducted_only_after_it_started(world: World, school: School) -> None:
     future = await school.lesson(world.anna, world.alpha["id"], when(FUTURE))
@@ -447,17 +564,23 @@ async def test_a_cancelled_lesson_cannot_be_conducted(world: World, school: Scho
     assert (response.status_code, response.json()["data"]) == (409, {"code": "lesson_closed"})
 
 
-async def test_conducting_freezes_the_participants_while_the_group_changes_later(world: World, school: School) -> None:
+async def test_conducting_freezes_the_participants_while_the_group_changes_later(
+    world: World, school: School
+) -> None:
     eve = await school.person("eve")
     conducted = await school.lesson(world.anna, world.alpha["id"], when(PAST))
     planned = await school.lesson(world.anna, world.alpha["id"], when(FUTURE))
     await school.conduct(world.anna, conducted)
 
-    changed = await school.patch(world.admin, f"/api/groups/{world.alpha['id']}", {"member_ids": [world.cat.id, eve.id]})
+    changed = await school.patch(
+        world.admin, f"/api/groups/{world.alpha['id']}", {"member_ids": [world.cat.id, eve.id]}
+    )
     await school.change(world.bob, is_active=False, role="teacher", name="Bob the Great")
 
     assert changed.status_code == 200
-    lessons = {x["id"]: x for x in await school.calendar(world.admin)} | {x["id"]: x for x in await school.future_calendar(world.admin)}
+    lessons = {x["id"]: x for x in await school.calendar(world.admin)} | {
+        x["id"]: x for x in await school.future_calendar(world.admin)
+    }
     assert [p["username"] for p in lessons[conducted["id"]]["participants"]] == ["bob", "cat"]
     assert [p["username"] for p in lessons[planned["id"]]["participants"]] == ["cat", "eve"]
     assert lessons[conducted["id"]]["participants"][0]["name"] == "Bob the Great"
@@ -465,18 +588,23 @@ async def test_conducting_freezes_the_participants_while_the_group_changes_later
 
 # --- Feedback ---
 
+
 async def _conducted(world: World, school: School) -> dict[str, Any]:
     return await school.conduct(world.anna, await school.lesson(world.anna, world.alpha["id"], when(PAST)))
 
 
 async def test_feedback_is_saved_on_a_conducted_lesson_for_the_lesson_and_its_participants(
-    world: World, school: School,
+    world: World,
+    school: School,
 ) -> None:
     lesson = await _conducted(world, school)
 
     response = await school.client.put(
         f"/api/lessons/{lesson['id']}/feedback",
-        json={"feedback": "Good lesson <b>bold</b>", "participants": [{"student_id": world.bob.id, "feedback": "Fast"}]},
+        json={
+            "feedback": "Good lesson <b>bold</b>",
+            "participants": [{"student_id": world.bob.id, "feedback": "Fast"}],
+        },
         headers=school.headers(world.anna),
     )
 
@@ -493,9 +621,17 @@ async def test_feedback_is_saved_on_a_conducted_lesson_for_the_lesson_and_its_pa
 async def test_saving_feedback_again_replaces_what_was_there(world: World, school: School) -> None:
     lesson = await _conducted(world, school)
     url, headers = f"/api/lessons/{lesson['id']}/feedback", school.headers(world.anna)
-    await school.client.put(url, json={"feedback": "one", "participants": [{"student_id": world.bob.id, "feedback": "a"}]}, headers=headers)
+    await school.client.put(
+        url,
+        json={"feedback": "one", "participants": [{"student_id": world.bob.id, "feedback": "a"}]},
+        headers=headers,
+    )
 
-    response = await school.client.put(url, json={"feedback": "", "participants": [{"student_id": world.cat.id, "feedback": "b"}]}, headers=headers)
+    response = await school.client.put(
+        url,
+        json={"feedback": "", "participants": [{"student_id": world.cat.id, "feedback": "b"}]},
+        headers=headers,
+    )
 
     assert response.status_code == 200
     assert response.json()["feedback"] == ""
@@ -509,7 +645,9 @@ async def test_feedback_only_on_a_conducted_lesson(world: World, school: School,
         await school.cancel(world.anna, lesson)
 
     response = await school.client.put(
-        f"/api/lessons/{lesson['id']}/feedback", json={"feedback": "x", "participants": []}, headers=school.headers(world.anna),
+        f"/api/lessons/{lesson['id']}/feedback",
+        json={"feedback": "x", "participants": []},
+        headers=school.headers(world.anna),
     )
 
     assert (response.status_code, response.json()["data"]) == (409, {"code": "lesson_not_conducted"})
@@ -519,8 +657,14 @@ async def test_feedback_names_only_participants_of_the_lesson(world: World, scho
     lesson = await _conducted(world, school)
     url, headers = f"/api/lessons/{lesson['id']}/feedback", school.headers(world.anna)
 
-    outsider = await school.client.put(url, json={"feedback": "", "participants": [{"student_id": world.dan.id, "feedback": "x"}]}, headers=headers)
-    ghost = await school.client.put(url, json={"feedback": "", "participants": [{"student_id": 999999, "feedback": "x"}]}, headers=headers)
+    outsider = await school.client.put(
+        url,
+        json={"feedback": "", "participants": [{"student_id": world.dan.id, "feedback": "x"}]},
+        headers=headers,
+    )
+    ghost = await school.client.put(
+        url, json={"feedback": "", "participants": [{"student_id": 999999, "feedback": "x"}]}, headers=headers
+    )
 
     assert outsider.status_code == ghost.status_code == 404
     assert outsider.json() == ghost.json()
@@ -528,18 +672,26 @@ async def test_feedback_names_only_participants_of_the_lesson(world: World, scho
     assert (await school.calendar(world.anna))[0]["feedback"] == ""
 
 
-@pytest.mark.parametrize("body", [
-    {"feedback": "x" * 4001, "participants": []},
-    {"feedback": "", "participants": [{"student_id": 1, "feedback": "x" * 4001}]},
-    {"feedback": "", "participants": [{"student_id": 1, "feedback": ""}, {"student_id": 1, "feedback": "twice"}]},
-    {"feedback": "", "participants": [{"student_id": 1}]},
-    {"participants": []},
-    {"feedback": "", "participants": [], "status": "planned"},
-])
+@pytest.mark.parametrize(
+    "body",
+    [
+        {"feedback": "x" * 4001, "participants": []},
+        {"feedback": "", "participants": [{"student_id": 1, "feedback": "x" * 4001}]},
+        {
+            "feedback": "",
+            "participants": [{"student_id": 1, "feedback": ""}, {"student_id": 1, "feedback": "twice"}],
+        },
+        {"feedback": "", "participants": [{"student_id": 1}]},
+        {"participants": []},
+        {"feedback": "", "participants": [], "status": "planned"},
+    ],
+)
 async def test_bad_feedback_is_refused(world: World, school: School, body: dict[str, Any]) -> None:
     lesson = await _conducted(world, school)
 
-    response = await school.client.put(f"/api/lessons/{lesson['id']}/feedback", json=body, headers=school.headers(world.anna))
+    response = await school.client.put(
+        f"/api/lessons/{lesson['id']}/feedback", json=body, headers=school.headers(world.anna)
+    )
 
     assert response.status_code == 422
 
@@ -548,14 +700,18 @@ async def test_feedback_of_4000_characters_is_fine(world: World, school: School)
     lesson = await _conducted(world, school)
 
     response = await school.client.put(
-        f"/api/lessons/{lesson['id']}/feedback", json={"feedback": "я" * 4000, "participants": []}, headers=school.headers(world.anna),
+        f"/api/lessons/{lesson['id']}/feedback",
+        json={"feedback": "я" * 4000, "participants": []},
+        headers=school.headers(world.anna),
     )
 
     assert response.status_code == 200
     assert response.json()["feedback"] == "я" * 4000
 
 
-async def test_feedback_still_works_when_the_group_has_lost_its_students(world: World, school: School) -> None:
+async def test_feedback_still_works_when_the_group_has_lost_its_students(
+    world: World, school: School
+) -> None:
     lesson = await _conducted(world, school)
     emptied = await school.patch(world.admin, f"/api/groups/{world.alpha['id']}", {"member_ids": []})
 
@@ -567,11 +723,15 @@ async def test_feedback_still_works_when_the_group_has_lost_its_students(world: 
 
     assert emptied.status_code == 200
     assert response.status_code == 200
-    assert [(p["username"], p["feedback"]) for p in response.json()["participants"]] == [("bob", ""), ("cat", "ok")]
+    assert [(p["username"], p["feedback"]) for p in response.json()["participants"]] == [
+        ("bob", ""),
+        ("cat", "ok"),
+    ]
 
 
 async def test_the_admin_writes_feedback_for_any_lesson_but_the_group_teacher_not_for_a_substitute_lesson(
-    world: World, school: School,
+    world: World,
+    school: School,
 ) -> None:
     lesson = await school.lesson(world.admin, world.alpha["id"], when(PAST), teacher_id=world.olga.id)
     await school.conduct(world.olga, lesson)
@@ -584,13 +744,18 @@ async def test_the_admin_writes_feedback_for_any_lesson_but_the_group_teacher_no
     assert by_admin.status_code == 200
 
 
-async def test_feedback_texts_are_not_logged(world: World, school: School, caplog: pytest.LogCaptureFixture) -> None:
+async def test_feedback_texts_are_not_logged(
+    world: World, school: School, caplog: pytest.LogCaptureFixture
+) -> None:
     lesson = await _conducted(world, school)
 
     with caplog.at_level("DEBUG"):
         await school.client.put(
             f"/api/lessons/{lesson['id']}/feedback",
-            json={"feedback": "Secret opinion", "participants": [{"student_id": world.bob.id, "feedback": "Secret student note"}]},
+            json={
+                "feedback": "Secret opinion",
+                "participants": [{"student_id": world.bob.id, "feedback": "Secret student note"}],
+            },
             headers=school.headers(world.anna),
         )
 
@@ -601,8 +766,10 @@ async def test_feedback_texts_are_not_logged(world: World, school: School, caplo
 
 # --- Deleting ---
 
+
 async def test_only_the_admin_deletes_lessons_and_a_teacher_is_refused_before_any_lookup(
-    world: World, school: School,
+    world: World,
+    school: School,
 ) -> None:
     lesson = await school.lesson(world.anna, world.alpha["id"], when(FUTURE))
 
@@ -619,16 +786,27 @@ async def test_only_the_admin_deletes_lessons_and_a_teacher_is_refused_before_an
 
 
 async def test_deleting_the_following_lessons_keeps_the_conducted_ones_and_the_earlier_ones(
-    world: World, school: School, session: AsyncSession,
+    world: World,
+    school: School,
+    session: AsyncSession,
 ) -> None:
-    series = await school.lessons(world.anna, world.alpha["id"], when(PAST), repeat={
-        "weekdays": [0], "until": "2021-03-22", "timezone": "UTC",
-    })
+    series = await school.lessons(
+        world.anna,
+        world.alpha["id"],
+        when(PAST),
+        repeat={
+            "weekdays": [0],
+            "until": "2021-03-22",
+            "timezone": "UTC",
+        },
+    )
     await school.conduct(world.anna, series[2])
     await school.conduct(world.anna, series[1])
 
     response = await school.client.delete(
-        f"/api/lessons/{series[1]['id']}", params={"scope": "following"}, headers=school.headers(world.admin),
+        f"/api/lessons/{series[1]['id']}",
+        params={"scope": "following"},
+        headers=school.headers(world.admin),
     )
 
     assert response.status_code == 204
@@ -638,7 +816,9 @@ async def test_deleting_the_following_lessons_keeps_the_conducted_ones_and_the_e
 
 
 async def test_the_admin_may_delete_a_conducted_lesson_alone_and_its_participants_go(
-    world: World, school: School, session: AsyncSession,
+    world: World,
+    school: School,
+    session: AsyncSession,
 ) -> None:
     lesson = await _conducted(world, school)
 
@@ -652,21 +832,27 @@ async def test_a_bad_scope_of_a_delete_is_refused(world: World, school: School) 
     lesson = await school.lesson(world.anna, world.alpha["id"], when(FUTURE))
 
     response = await school.client.delete(
-        f"/api/lessons/{lesson['id']}", params={"scope": "everything"}, headers=school.headers(world.admin),
+        f"/api/lessons/{lesson['id']}",
+        params={"scope": "everything"},
+        headers=school.headers(world.admin),
     )
 
     assert response.status_code == 422
 
 
 async def test_deleting_lessons_is_logged_without_names(
-    world: World, school: School, caplog: pytest.LogCaptureFixture,
+    world: World,
+    school: School,
+    caplog: pytest.LogCaptureFixture,
 ) -> None:
     lesson = await school.lesson(world.anna, world.alpha["id"], when(FUTURE))
 
     with caplog.at_level("INFO"):
         await school.client.delete(f"/api/lessons/{lesson['id']}", headers=school.headers(world.admin))
 
-    logged = "\n".join(record.getMessage() for record in caplog.records if record.name.startswith("app.modules"))
+    logged = "\n".join(
+        record.getMessage() for record in caplog.records if record.name.startswith("app.modules")
+    )
     assert str(lesson["id"]) in logged
     assert str(world.admin.id) in logged
     assert "Annie" not in logged
@@ -675,7 +861,10 @@ async def test_deleting_lessons_is_logged_without_names(
 
 # --- Groups and roles that hold lessons ---
 
-async def test_a_group_with_lessons_cannot_be_deleted_even_if_they_are_all_cancelled(world: World, school: School) -> None:
+
+async def test_a_group_with_lessons_cannot_be_deleted_even_if_they_are_all_cancelled(
+    world: World, school: School
+) -> None:
     lesson = await school.lesson(world.anna, world.alpha["id"], when(FUTURE))
     await school.cancel(world.anna, lesson)
     url = f"/api/groups/{world.alpha['id']}"
@@ -688,7 +877,9 @@ async def test_a_group_with_lessons_cannot_be_deleted_even_if_they_are_all_cance
     assert allowed.status_code == 204
 
 
-async def test_a_teacher_with_planned_lessons_that_have_not_ended_keeps_the_role(world: World, school: School) -> None:
+async def test_a_teacher_with_planned_lessons_that_have_not_ended_keeps_the_role(
+    world: World, school: School
+) -> None:
     lena = await school.person("lena", "teacher")
     one = await school.lesson(world.admin, world.alpha["id"], when(FUTURE, 0), teacher_id=lena.id)
     await school.lesson(world.admin, world.alpha["id"], when(FUTURE, 1), teacher_id=lena.id)
@@ -702,7 +893,9 @@ async def test_a_teacher_with_planned_lessons_that_have_not_ended_keeps_the_role
     assert still.json()["data"] == {"code": "role_in_use", "groups": [], "lessons": 1}
 
 
-async def test_lessons_that_ended_cancelled_or_conducted_do_not_hold_the_role(world: World, school: School) -> None:
+async def test_lessons_that_ended_cancelled_or_conducted_do_not_hold_the_role(
+    world: World, school: School
+) -> None:
     lena = await school.person("lena", "teacher")
     ended = await school.lesson(world.admin, world.alpha["id"], when(PAST, 0), teacher_id=lena.id)
     conducted = await school.lesson(world.admin, world.alpha["id"], when(PAST, 7), teacher_id=lena.id)
@@ -719,6 +912,7 @@ async def test_lessons_that_ended_cancelled_or_conducted_do_not_hold_the_role(wo
 
 # --- Storage ---
 
+
 def test_the_migration_makes_the_lesson_tables(tmp_path: Path) -> None:
     db = tmp_path / "lessons.db"
     config = Config(str(ROOT / "alembic.ini"))
@@ -732,12 +926,26 @@ def test_the_migration_makes_the_lesson_tables(tmp_path: Path) -> None:
         inspector = inspect(engine)
         assert {"lessons", "lesson_participants"} <= set(inspector.get_table_names())
         assert {c["name"] for c in inspector.get_columns("lessons")} == {
-            "id", "group_id", "teacher_id", "starts_at", "ends_at", "series_id", "status", "feedback", "participants_fixed",
+            "id",
+            "group_id",
+            "teacher_id",
+            "starts_at",
+            "ends_at",
+            "series_id",
+            "status",
+            "feedback",
+            "participants_fixed",
             "created_at",
         }
-        assert {c["name"] for c in inspector.get_columns("lesson_participants")} == {"lesson_id", "student_id", "feedback"}
+        assert {c["name"] for c in inspector.get_columns("lesson_participants")} == {
+            "lesson_id",
+            "student_id",
+            "feedback",
+        }
         assert {tuple(i["column_names"]) for i in inspector.get_indexes("lessons")} == {
-            ("group_id",), ("teacher_id", "starts_at"), ("series_id",),
+            ("group_id",),
+            ("teacher_id", "starts_at"),
+            ("series_id",),
         }
     finally:
         engine.dispose()

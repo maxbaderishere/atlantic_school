@@ -26,12 +26,16 @@ class LessonRepository:
 
     async def get(self, lesson_id: int, teacher_id: int | None = None) -> LessonModel | None:
         """Return the lesson, or None; with ``teacher_id`` only if that teacher teaches it."""
-        query = select(LessonModel).where(LessonModel.id == lesson_id).execution_options(populate_existing=True)
+        query = (
+            select(LessonModel).where(LessonModel.id == lesson_id).execution_options(populate_existing=True)
+        )
         if teacher_id is not None:
             query = query.where(LessonModel.teacher_id == teacher_id)
         return (await self._session.execute(query)).scalar_one_or_none()
 
-    async def find(self, range_start: datetime, range_end: datetime, teacher_id: int | None) -> list[LessonModel]:
+    async def find(
+        self, range_start: datetime, range_end: datetime, teacher_id: int | None
+    ) -> list[LessonModel]:
         """Return the lessons that overlap the range, by start, of all teachers or of one."""
         query = (
             select(LessonModel)
@@ -42,19 +46,26 @@ class LessonRepository:
             query = query.where(LessonModel.teacher_id == teacher_id)
         return list((await self._session.execute(query)).scalars().all())
 
-    async def find_of_student(self, range_start: datetime, range_end: datetime, student_id: int) -> list[LessonModel]:
+    async def find_of_student(
+        self, range_start: datetime, range_end: datetime, student_id: int
+    ) -> list[LessonModel]:
         """Return the student's lessons that overlap the range, by start.
 
         Whose lesson it is follows ``participants_fixed``: the recorded students, or the group's members now.
         """
         recorded = (
             select(LessonParticipantModel.lesson_id)
-            .where(LessonParticipantModel.lesson_id == LessonModel.id, LessonParticipantModel.student_id == student_id)
+            .where(
+                LessonParticipantModel.lesson_id == LessonModel.id,
+                LessonParticipantModel.student_id == student_id,
+            )
             .exists()
         )
         member = (
             select(GroupMemberModel.group_id)
-            .where(GroupMemberModel.group_id == LessonModel.group_id, GroupMemberModel.student_id == student_id)
+            .where(
+                GroupMemberModel.group_id == LessonModel.group_id, GroupMemberModel.student_id == student_id
+            )
             .exists()
         )
         query = (
@@ -76,11 +87,15 @@ class LessonRepository:
         self._session.add_all(lessons)
         await self._session.flush()
 
-    async def planned_ahead_of_group(self, group_id: int, now: datetime, teacher_id: int | None = None) -> list[LessonModel]:
+    async def planned_ahead_of_group(
+        self, group_id: int, now: datetime, teacher_id: int | None = None
+    ) -> list[LessonModel]:
         """Return the group's planned lessons that have not ended, by start; of one teacher if named."""
         query = (
             select(LessonModel)
-            .where(LessonModel.group_id == group_id, LessonModel.status == "planned", LessonModel.ends_at > now)
+            .where(
+                LessonModel.group_id == group_id, LessonModel.status == "planned", LessonModel.ends_at > now
+            )
             .order_by(LessonModel.starts_at, LessonModel.id)
         )
         if teacher_id is not None:
@@ -90,17 +105,24 @@ class LessonRepository:
     async def ended_loose_of_group(self, group_id: int, now: datetime) -> list[LessonModel]:
         """Return the group's planned lessons that have ended and whose students are not fixed yet."""
         query = select(LessonModel).where(
-            LessonModel.group_id == group_id, LessonModel.status == "planned",
-            LessonModel.ends_at <= now, LessonModel.participants_fixed.is_(False),
+            LessonModel.group_id == group_id,
+            LessonModel.status == "planned",
+            LessonModel.ends_at <= now,
+            LessonModel.participants_fixed.is_(False),
         )
         return list((await self._session.execute(query)).scalars().all())
 
     async def delete_participants(self, lesson_ids: list[int]) -> None:
         """Delete the recorded students of these lessons."""
-        await self._session.execute(delete(LessonParticipantModel).where(LessonParticipantModel.lesson_id.in_(lesson_ids)))
+        await self._session.execute(
+            delete(LessonParticipantModel).where(LessonParticipantModel.lesson_id.in_(lesson_ids))
+        )
 
     async def following_in_series(
-        self, anchor: LessonModel, statuses: Collection[LessonStatus], teacher_id: int | None,
+        self,
+        anchor: LessonModel,
+        statuses: Collection[LessonStatus],
+        teacher_id: int | None,
     ) -> list[LessonModel]:
         """Return the lessons of the anchor's series that start after it and have one of the statuses.
 
@@ -146,8 +168,14 @@ class LessonRepository:
 
     async def count_planned_ahead_of_teacher(self, teacher_id: int, now: datetime) -> int:
         """Return how many planned lessons that have not ended the teacher teaches."""
-        query = select(func.count()).select_from(LessonModel).where(
-            LessonModel.teacher_id == teacher_id, LessonModel.status == "planned", LessonModel.ends_at > now,
+        query = (
+            select(func.count())
+            .select_from(LessonModel)
+            .where(
+                LessonModel.teacher_id == teacher_id,
+                LessonModel.status == "planned",
+                LessonModel.ends_at > now,
+            )
         )
         return (await self._session.execute(query)).scalar_one()
 
@@ -157,7 +185,11 @@ class LessonRepository:
         ids = set(lesson_ids)
         if ids:
             rows = await self._session.execute(
-                select(LessonParticipantModel.lesson_id, LessonParticipantModel.student_id, LessonParticipantModel.feedback)
+                select(
+                    LessonParticipantModel.lesson_id,
+                    LessonParticipantModel.student_id,
+                    LessonParticipantModel.feedback,
+                )
                 .where(LessonParticipantModel.lesson_id.in_(ids))
                 .execution_options(populate_existing=True),
             )
@@ -167,14 +199,22 @@ class LessonRepository:
 
     async def record_participants(self, lesson_id: int, student_ids: Iterable[int]) -> None:
         """Write the students who took part in the lesson."""
-        self._session.add_all(LessonParticipantModel(lesson_id=lesson_id, student_id=s, feedback="") for s in student_ids)
+        self._session.add_all(
+            LessonParticipantModel(lesson_id=lesson_id, student_id=s, feedback="") for s in student_ids
+        )
         await self._session.flush()
 
     async def write_participant_feedback(self, lesson_id: int, feedback: dict[int, str]) -> None:
         """Set the feedback of every participant of the lesson: those not in ``feedback`` get an empty text."""
-        rows = (await self._session.execute(
-            select(LessonParticipantModel).where(LessonParticipantModel.lesson_id == lesson_id),
-        )).scalars().all()
+        rows = (
+            (
+                await self._session.execute(
+                    select(LessonParticipantModel).where(LessonParticipantModel.lesson_id == lesson_id),
+                )
+            )
+            .scalars()
+            .all()
+        )
         for row in rows:
             row.feedback = feedback.get(row.student_id, "")
         await self._session.flush()

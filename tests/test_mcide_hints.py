@@ -6,18 +6,21 @@ from pathlib import Path
 
 import jedi
 import pytest
-
 from mcide_hints import Hints, public_names
 
 JEDI_IN_PYODIDE = "0.19.2"  # pyodide-lock.json of PYODIDE_URL in web/src/core/config.ts
 
 WORLD_DIR = Path(__file__).resolve().parent.parent / "pylib" / "atlantic_school" / "world"
-WORLD = sorted((
-    name for path in WORLD_DIR.glob("[!_]*.py")
-    for node in ast.parse(path.read_text(encoding="utf-8")).body
-    if isinstance(node, ast.AnnAssign) and ast.unparse(node.target) == "__all__"
-    for name in ast.literal_eval(node.value)
-), key=str.lower)
+WORLD = sorted(
+    (
+        name
+        for path in WORLD_DIR.glob("[!_]*.py")
+        for node in ast.parse(path.read_text(encoding="utf-8")).body
+        if isinstance(node, ast.AnnAssign) and ast.unparse(node.target) == "__all__"
+        for name in ast.literal_eval(node.value)
+    ),
+    key=str.lower,
+)
 """The ``__all__`` of mc.world's modules, sorted as Jedi lists names: it grows with every world command."""
 
 WORLD_MODULES = ["blocks", "effects", "entities"]
@@ -30,12 +33,14 @@ WORLD_DOT = sorted(WORLD + WORLD_MODULES, key=str.lower)
 @pytest.fixture
 def hints(tmp_path: Path) -> Hints:
     project = Hints(tmp_path / "project")
-    project.set_files({
-        "main.py": "",
-        "house.py": "def build(width: int, height: int = 3) -> None:\n"
-                    "    \"\"\"Build a house.\n\n    More text.\"\"\"\n"
-                    "ROOF = 'red'\n_secret = 1\n",
-    })
+    project.set_files(
+        {
+            "main.py": "",
+            "house.py": "def build(width: int, height: int = 3) -> None:\n"
+            '    """Build a house.\n\n    More text."""\n'
+            "ROOF = 'red'\n_secret = 1\n",
+        }
+    )
     return project
 
 
@@ -86,8 +91,10 @@ def test_the_students_files_and_classes(hints: Hints) -> None:
     assert names_at_end(hints, "import house\nhouse.") == ["build", "ROOF"]
     assert "house" in names_at_end(hints, "import hou")
     assert "mcide_hints" not in names_at_end(hints, "import mcide")
-    own = "class Tower:\n    def __init__(self):\n        self.height = 5\n    def grow(self):\n        pass\n" \
-          "t = Tower()\nt."
+    own = (
+        "class Tower:\n    def __init__(self):\n        self.height = 5\n    def grow(self):\n        pass\n"
+        "t = Tower()\nt."
+    )
     assert names_at_end(hints, own) == ["grow", "height"]
 
 
@@ -109,8 +116,10 @@ def test_signatures(hints: Hints) -> None:
     source = "import house\nhouse.build(1, "
     signature = hints.signatures(source, "main.py", 2, 16)
     assert signature["label"] == "build(width: int, height: int=3) -> None"
-    assert [signature["label"][start:end] for start, end in signature["params"]] == \
-        ["width: int", "height: int=3"]
+    assert [signature["label"][start:end] for start, end in signature["params"]] == [
+        "width: int",
+        "height: int=3",
+    ]
     assert signature["active"] == 1
     assert signature["doc"] == "Build a house."
     assert signature["full_name"] == "house.build"
@@ -144,8 +153,7 @@ def test_hover_and_describe(hints: Hints) -> None:
     assert hints.describe("import house\nhouse.bu", "main.py", 2, 9, "gone") is None
 
 
-def test_mc_in_the_current_folder_as_in_pyodide(
-        tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_mc_in_the_current_folder_as_in_pyodide(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     # Pyodide unpacks mc.zip into the cwd, which is "" on sys.path: Jedi skips such an entry
     pylib = Path(__file__).resolve().parent.parent / "pylib"
     monkeypatch.chdir(pylib)
@@ -160,7 +168,9 @@ def test_line_numbers_match_the_editor(hints: Hints) -> None:
     assert "upper" in [item["name"] for item in hints.complete(source, "main.py", 3, 3)]
 
 
-def test_a_name_jedi_cannot_infer_does_not_break_the_menu(hints: Hints, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_a_name_jedi_cannot_infer_does_not_break_the_menu(
+    hints: Hints, monkeypatch: pytest.MonkeyPatch
+) -> None:
     # In Pyodide, Completion.type of some imports raises inside Jedi (CompiledValue has no py__path__).
     original = jedi.api.classes.Completion.type
 

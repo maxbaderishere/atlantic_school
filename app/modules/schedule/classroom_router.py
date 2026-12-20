@@ -17,12 +17,15 @@ classroom_router = APIRouter(prefix="/internal/classroom/lessons", include_in_sc
 
 
 async def classroom_actor(
-    request: Request, body: ClassroomTeacher, db: DbDep,
+    request: Request,
+    body: ClassroomTeacher,
+    db: DbDep,
     x_classroom_token: Annotated[str, Header()] = "",
 ) -> Actor:
     """Authenticate the plugin and resolve its connected player to an active staff account."""
     if not x_classroom_token or not compare_digest(
-        x_classroom_token.encode(), request.app.state.classroom_token.encode(),
+        x_classroom_token.encode(),
+        request.app.state.classroom_token.encode(),
     ):
         raise ForbiddenError("Classroom authentication failed")
     user = await UserService(db).get_by_nick(body.nick)
@@ -41,7 +44,9 @@ async def start_classroom_lesson(actor: ClassroomActor, lessons: LessonServiceDe
 
 
 @classroom_router.post("/{lesson_id}/end", status_code=204)
-async def end_classroom_lesson(actor: ClassroomActor, lessons: LessonServiceDep, lesson_id: PathId) -> Response:
+async def end_classroom_lesson(
+    actor: ClassroomActor, lessons: LessonServiceDep, lesson_id: PathId
+) -> Response:
     """Record completion of this player's lesson."""
     await lessons.finish_classroom(actor, lesson_id)
     return Response(status_code=204)

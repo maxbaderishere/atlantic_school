@@ -10,7 +10,9 @@ from sqlalchemy.orm import Mapped, mapped_column
 from app.core.db.base import Base
 from app.modules.users.roles import Role
 
-Avatar = Literal["student", "freckles", "headphones", "ribbons", "fox", "panda", "axolotl", "robot", "dragon", "bee"]
+Avatar = Literal[
+    "student", "freckles", "headphones", "ribbons", "fox", "panda", "axolotl", "robot", "dragon", "bee"
+]
 
 
 class UserModel(Base):

@@ -1,7 +1,7 @@
 """Store the selected school icon on the account."""
 
-from alembic import op
 import sqlalchemy as sa
+from alembic import op
 
 revision = "9df4c12e36ad"
 down_revision = "e74f1b5c9d36"

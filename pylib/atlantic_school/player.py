@@ -9,8 +9,20 @@ from atlantic_school._client import execute
 from atlantic_school.models import Pos, PosUnpacked
 
 __all__: list[str] = [
-    "add_xp", "clear_effects", "clear_inventory", "effect", "get_inventory", "get_player_pos", "get_xp", "give", "message", "reset_time", "reset_weather",
-    "set_time", "set_weather", "teleport",
+    "add_xp",
+    "clear_effects",
+    "clear_inventory",
+    "effect",
+    "get_inventory",
+    "get_player_pos",
+    "get_xp",
+    "give",
+    "message",
+    "reset_time",
+    "reset_weather",
+    "set_time",
+    "set_weather",
+    "teleport",
 ]
 
 _MINECRAFT_PREFIX = "minecraft:"
@@ -173,11 +185,15 @@ def effect(effect: str, seconds: float, level: float = 1) -> None:
         seconds: How long, from 1 to 300 seconds; rounded down to a whole number.
         level: From 1 to 5; 1 is the effect as a potion gives it. Rounded down to a whole number.
     """
-    execute("player", "effect", {
-        "effect": text(effect, "effect"),
-        "seconds": whole(seconds, "seconds"),
-        "level": whole(level, "level"),
-    })
+    execute(
+        "player",
+        "effect",
+        {
+            "effect": text(effect, "effect"),
+            "seconds": whole(seconds, "seconds"),
+            "level": whole(level, "level"),
+        },
+    )
 
 
 def clear_effects(effect: str | None = None) -> int:

@@ -22,10 +22,19 @@ class RegisterRequest(BaseModel):
             REGISTRATION_INVITE_REQUIRED is false.
     """
 
-    model_config = ConfigDict(extra="forbid", json_schema_extra={
-        "examples": [{"username": "maks", "password": "correct-horse", "mc_nick": "Steve",
-                      "invite_code": "ABCD-EFGH"}],
-    })
+    model_config = ConfigDict(
+        extra="forbid",
+        json_schema_extra={
+            "examples": [
+                {
+                    "username": "maks",
+                    "password": "correct-horse",
+                    "mc_nick": "Steve",
+                    "invite_code": "ABCD-EFGH",
+                }
+            ],
+        },
+    )
 
     username: Annotated[str, Field(pattern=f"^{USERNAME_PATTERN.pattern}$")]
     password: Annotated[str, Field(min_length=MIN_PASSWORD_LENGTH, max_length=MAX_PASSWORD_LENGTH)]

@@ -69,7 +69,11 @@ class ProjectService:
         await self._check_name(language, body.name)
         try:
             project = await self._projects.add(
-                self._user_id, language, body.name, body.data.model_dump(), datetime.now(UTC),
+                self._user_id,
+                language,
+                body.name,
+                body.data.model_dump(),
+                datetime.now(UTC),
             )
         except IntegrityError as err:
             await self._session.rollback()

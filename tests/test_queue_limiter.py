@@ -2,6 +2,7 @@
 
 import time
 from contextlib import AsyncExitStack
+from typing import Self
 
 import pytest
 from fakeredis.aioredis import FakeRedis
@@ -58,10 +59,10 @@ async def test_the_key_expires_on_its_own(redis: FakeRedis) -> None:
 class BrokenRedis:
     """A Redis that cannot be reached."""
 
-    def pipeline(self, transaction: bool = True) -> "BrokenRedis":
+    def pipeline(self, transaction: bool = True) -> BrokenRedis:
         return self
 
-    async def __aenter__(self) -> "BrokenRedis":
+    async def __aenter__(self) -> Self:
         raise RedisConnectionError("Redis is down")
 
     async def __aexit__(self, *exc: object) -> None:

@@ -111,7 +111,9 @@ class LessonService:
         await self._overlap.ensure_free(Check(windows, teacher_id, members))
         series_id = uuid4() if body.repeat is not None else None
         lessons = [
-            LessonModel(group_id=group.id, teacher_id=teacher_id, starts_at=start, ends_at=end, series_id=series_id)
+            LessonModel(
+                group_id=group.id, teacher_id=teacher_id, starts_at=start, ends_at=end, series_id=series_id
+            )
             for start, end in windows
         ]
         await self._lessons.add_all(lessons)
@@ -141,7 +143,9 @@ class LessonService:
             # an ended lesson is a record of what was taught: only the group's teacher corrects its time
             group = await self._groups.get(lesson.group_id)
             if group is None or group.teacher_id != me.id:
-                raise ForbiddenError("Only the teacher of the group or an admin moves a lesson that has ended")
+                raise ForbiddenError(
+                    "Only the teacher of the group or an admin moves a lesson that has ended"
+                )
         teacher_id = body.teacher_id or lesson.teacher_id
         starts_at = body.starts_at.astimezone(UTC) if body.starts_at else lesson.starts_at
         ends_at = body.ends_at.astimezone(UTC) if body.ends_at else lesson.ends_at
@@ -150,12 +154,16 @@ class LessonService:
             await self._check_teacher(teacher_id)
         if (teacher_id, starts_at, ends_at) != (lesson.teacher_id, lesson.starts_at, lesson.ends_at):
             if ends_at > now:
-                await self._members.release(lesson)   # it will be taught: it follows the group again
+                await self._members.release(lesson)  # it will be taught: it follows the group again
             members = await self._members.students_of(lesson)
-            await self._overlap.ensure_free(Check([(starts_at, ends_at)], teacher_id, members, ignore=[lesson.id]))
+            await self._overlap.ensure_free(
+                Check([(starts_at, ends_at)], teacher_id, members, ignore=[lesson.id])
+            )
             lesson.teacher_id, lesson.starts_at, lesson.ends_at = teacher_id, starts_at, ends_at
         await self._session.commit()
-        logger.info("Lesson %s changed by user %s: %s", lesson.id, actor.id, ", ".join(sorted(body.model_fields_set)))
+        logger.info(
+            "Lesson %s changed by user %s: %s", lesson.id, actor.id, ", ".join(sorted(body.model_fields_set))
+        )
         return (await self._views.build([lesson]))[0]
 
     async def cancel(self, actor: Actor, lesson_id: int, body: CancelBody) -> list[Lesson]:
@@ -174,7 +182,7 @@ class LessonService:
         lessons = [lesson]
         if body.scope == "following":
             lessons += await self._lessons.following_in_series(lesson, {"planned"}, self._owner(me))
-        await self._members.fix(lessons)   # a cancelled lesson keeps the students of the day it was cancelled
+        await self._members.fix(lessons)  # a cancelled lesson keeps the students of the day it was cancelled
         for each in lessons:
             each.status = "cancelled"
         await self._session.commit()
@@ -215,7 +223,8 @@ class LessonService:
             raise LessonNotFoundError("No planned lesson within fifteen minutes of its start")
         students = await self._users.get_many(await self._members.students_of(lesson))
         return ClassroomSlot(
-            id=lesson.id, ends_at=lesson.ends_at,
+            id=lesson.id,
+            ends_at=lesson.ends_at,
             students={s.mc_nick: str(s.public_id) for s in students if s.is_active},
         )
 
@@ -239,7 +248,7 @@ class LessonService:
         await self._mark_conducted(lesson, me)
 
     async def _mark_conducted(self, lesson: LessonModel, actor: Actor) -> None:
-        await self._members.fix([lesson])   # the students of the day it ended, if the group changed since
+        await self._members.fix([lesson])  # the students of the day it ended, if the group changed since
         lesson.status = "conducted"
         await self._session.commit()
         logger.info("Lesson %s conducted, marked by user %s", lesson.id, actor.id)
@@ -263,7 +272,9 @@ class LessonService:
         if any(item.student_id not in recorded for item in body.participants):
             raise PersonNotFoundError("No such person")
         lesson.feedback = body.feedback
-        await self._lessons.write_participant_feedback(lesson.id, {i.student_id: i.feedback for i in body.participants})
+        await self._lessons.write_participant_feedback(
+            lesson.id, {i.student_id: i.feedback for i in body.participants}
+        )
         await self._session.commit()
         logger.info("Feedback of lesson %s saved by user %s", lesson.id, actor.id)
         return (await self._views.build([lesson]))[0]

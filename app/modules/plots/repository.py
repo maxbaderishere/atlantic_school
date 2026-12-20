@@ -24,7 +24,9 @@ class PlotRepository:
 
     async def taken(self, world: str) -> set[tuple[int, int]]:
         """Return the cells `(gx, gz)` already assigned in this world."""
-        result = await self._session.execute(select(PlotModel.gx, PlotModel.gz).where(PlotModel.world == world))
+        result = await self._session.execute(
+            select(PlotModel.gx, PlotModel.gz).where(PlotModel.world == world)
+        )
         return {(gx, gz) for gx, gz in result.all()}
 
     async def add(self, user_id: int, world: str, gx: int, gz: int) -> PlotModel:

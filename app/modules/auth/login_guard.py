@@ -18,8 +18,9 @@ class LoginGuard:
     limited and a warning is logged.
     """
 
-    def __init__(self, redis: Redis, max_failures: int, lock_seconds: int,
-                 key_prefix: str = "mcide:login-failures:") -> None:
+    def __init__(
+        self, redis: Redis, max_failures: int, lock_seconds: int, key_prefix: str = "mcide:login-failures:"
+    ) -> None:
         """Store the guard settings.
 
         Args:

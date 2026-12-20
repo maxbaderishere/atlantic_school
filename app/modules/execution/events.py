@@ -35,7 +35,9 @@ class PlayerEvents:
         stream = self._streams.get(nick.lower())
         if stream is None or monotonic() > stream.expires:
             return
-        if not isinstance(data.get("block"), str) or not all(type(data.get(k)) is int for k in ("x", "y", "z")):
+        if not isinstance(data.get("block"), str) or not all(
+            type(data.get(k)) is int for k in ("x", "y", "z")
+        ):
             return
         stream.cursor += 1
         stream.history.append((stream.cursor, {k: data[k] for k in ("kind", "x", "y", "z", "block")}))

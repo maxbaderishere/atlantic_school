@@ -21,9 +21,14 @@ class RefreshTokenRepository:
 
     async def add(self, user_id: int, token_hash: str, family: str, expires_at: datetime) -> None:
         """Store a new token."""
-        self._session.add(RefreshTokenModel(
-            user_id=user_id, token_hash=token_hash, family=family, expires_at=expires_at,
-        ))
+        self._session.add(
+            RefreshTokenModel(
+                user_id=user_id,
+                token_hash=token_hash,
+                family=family,
+                expires_at=expires_at,
+            )
+        )
         await self._session.flush()
 
     async def owner_id(self, token_hash: str) -> int | None:

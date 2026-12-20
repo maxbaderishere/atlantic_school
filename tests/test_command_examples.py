@@ -19,7 +19,9 @@ def _all_commands() -> set[str]:
         union = typing.get_args(group)[0]
         for model in typing.get_args(union):
             fields = model.model_fields
-            names.add(f"{typing.get_args(fields['type'].annotation)[0]}.{typing.get_args(fields['name'].annotation)[0]}")
+            names.add(
+                f"{typing.get_args(fields['type'].annotation)[0]}.{typing.get_args(fields['name'].annotation)[0]}"
+            )
     return names
 
 

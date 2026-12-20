@@ -20,8 +20,11 @@ API_OWN_ACTIONS = {"plot.assign", "plot.reset", "server.whitelist_sync"}
 
 def plugin_actions() -> list[str]:
     """Names of every action the plugin registers, as written, repeats included."""
-    return [name for path in sorted(PLUGIN_SOURCES.rglob("*.java"))
-            for name in REGISTRATION.findall(path.read_text(encoding="utf-8"))]
+    return [
+        name
+        for path in sorted(PLUGIN_SOURCES.rglob("*.java"))
+        for name in REGISTRATION.findall(path.read_text(encoding="utf-8"))
+    ]
 
 
 def test_the_plugin_registers_each_action_once() -> None:

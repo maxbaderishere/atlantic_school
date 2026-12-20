@@ -8,23 +8,35 @@ from app.core.schemas import MAX_ID, PathId
 from app.modules.auth.dependencies import AdminDep
 from app.modules.gallery.dependencies import GalleryServiceDep
 from app.modules.gallery.models import GalleryStatus
-from app.modules.gallery.schemas import GalleryCard, GalleryEntry, GallerySubmission, ReviewBody, ReviewedEntry
+from app.modules.gallery.schemas import (
+    GalleryCard,
+    GalleryEntry,
+    GallerySubmission,
+    ReviewBody,
+    ReviewedEntry,
+)
 
 gallery_router = APIRouter(tags=["gallery"], prefix="/api/gallery")
 
-_NOT_FOUND = {status.HTTP_404_NOT_FOUND: {
-    "description": "`data.code` = `gallery_entry_not_found`: no such entry, or the user may not see it",
-}}
-_CHANGED = {status.HTTP_409_CONFLICT: {
-    "description": "`data.code` = `gallery_entry_changed`: the entry was sent again or checked meanwhile",
-}}
+_NOT_FOUND = {
+    status.HTTP_404_NOT_FOUND: {
+        "description": "`data.code` = `gallery_entry_not_found`: no such entry, or the user may not see it",
+    }
+}
+_CHANGED = {
+    status.HTTP_409_CONFLICT: {
+        "description": "`data.code` = `gallery_entry_changed`: the entry was sent again or checked meanwhile",
+    }
+}
 
 Limit = Annotated[int, Query(ge=1, le=100)]
 Offset = Annotated[int, Query(ge=0, le=MAX_ID)]
 
 
 @gallery_router.get("")
-async def list_gallery(gallery: GalleryServiceDep, limit: Limit = 24, offset: Offset = 0) -> list[GalleryCard]:
+async def list_gallery(
+    gallery: GalleryServiceDep, limit: Limit = 24, offset: Offset = 0
+) -> list[GalleryCard]:
     """List the approved projects without their data, the latest approved first."""
     return await gallery.published(limit, offset)
 
@@ -39,7 +51,9 @@ async def list_my_entries(gallery: GalleryServiceDep) -> list[ReviewedEntry]:
     "/mine/{project_id}",
     responses={status.HTTP_404_NOT_FOUND: {"description": "`data.code` = `project_not_found`"}} | _CHANGED,
 )
-async def submit_project(project_id: PathId, body: GallerySubmission, gallery: GalleryServiceDep) -> ReviewedEntry:
+async def submit_project(
+    project_id: PathId, body: GallerySubmission, gallery: GalleryServiceDep
+) -> ReviewedEntry:
     """Send the user's project, as it is saved now, to the gallery; an admin checks it first.
 
     Sending it again replaces what was sent before: it leaves the gallery until the new version
@@ -49,7 +63,9 @@ async def submit_project(project_id: PathId, body: GallerySubmission, gallery: G
 
 
 @gallery_router.delete(
-    "/mine/{project_id}", status_code=status.HTTP_204_NO_CONTENT, responses=_NOT_FOUND | _CHANGED,
+    "/mine/{project_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    responses=_NOT_FOUND | _CHANGED,
 )
 async def withdraw_project(project_id: PathId, gallery: GalleryServiceDep) -> Response:
     """Take the user's project out of the gallery; the project itself stays."""
@@ -74,7 +90,10 @@ async def list_for_moderation(
 
 @gallery_router.post("/moderation/{entry_id}", responses=_NOT_FOUND | _CHANGED)
 async def review_entry(
-    actor: AdminDep, entry_id: PathId, body: ReviewBody, gallery: GalleryServiceDep,
+    actor: AdminDep,
+    entry_id: PathId,
+    body: ReviewBody,
+    gallery: GalleryServiceDep,
 ) -> ReviewedEntry:
     """Approve or reject an entry (admin only), also one that was decided before."""
     return await gallery.review(entry_id, body)

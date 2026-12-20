@@ -13,10 +13,10 @@ _PACKAGE = "atlantic_school"
 
 def alias_mc() -> None:
     """Make every loaded module of ``atlantic_school`` also importable as ``mc...``. Safe to repeat."""
-    import atlantic_school  # noqa: F401
-    import atlantic_school._report  # noqa: F401
+    import atlantic_school
+    import atlantic_school._report
     import atlantic_school._scripts  # noqa: F401
 
     for name, module in list(sys.modules.items()):
         if name == _PACKAGE or name.startswith(_PACKAGE + "."):
-            sys.modules["mc" + name[len(_PACKAGE):]] = module
+            sys.modules["mc" + name[len(_PACKAGE) :]] = module

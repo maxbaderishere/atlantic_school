@@ -42,7 +42,7 @@ def drop_inline_mappings(node: Any) -> Any:
     return node
 
 
-def install(app: "FastAPI") -> None:
+def install(app: FastAPI) -> None:
     """Makes the app's ``/openapi.json`` (and Swagger) valid OpenAPI: see ``drop_inline_mappings``."""
     build = app.openapi
 
@@ -56,7 +56,7 @@ def install(app: "FastAPI") -> None:
 
 def spec() -> dict[str, Any]:
     """The app's OpenAPI schema."""
-    from main import app  # noqa: PLC0415 (main imports the whole app: only when asked)
+    from main import app
 
     return app.openapi()
 

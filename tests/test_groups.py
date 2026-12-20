@@ -95,7 +95,9 @@ async def test_the_teacher_of_a_group_cannot_be_a_student(school: School) -> Non
     bob = await school.person("bob")
 
     response = await school.client.post(
-        "/api/groups", json={"name": "G1", "teacher_id": bob.id, "member_ids": []}, headers=school.headers(admin),
+        "/api/groups",
+        json={"name": "G1", "teacher_id": bob.id, "member_ids": []},
+        headers=school.headers(admin),
     )
 
     assert response.status_code == 409
@@ -110,7 +112,9 @@ async def test_a_member_of_a_group_must_be_a_student(school: School, role: str) 
     other = await school.person("other", role)
 
     response = await school.client.post(
-        "/api/groups", json={"name": "G2", "teacher_id": anna.id, "member_ids": [other.id]}, headers=school.headers(admin),
+        "/api/groups",
+        json={"name": "G2", "teacher_id": anna.id, "member_ids": [other.id]},
+        headers=school.headers(admin),
     )
 
     assert response.status_code == 409
@@ -126,13 +130,19 @@ async def test_unknown_or_disabled_people_are_not_found(school: School) -> None:
     headers = school.headers(admin)
 
     unknown_teacher = await school.client.post(
-        "/api/groups", json={"name": "G1", "teacher_id": 999, "member_ids": []}, headers=headers,
+        "/api/groups",
+        json={"name": "G1", "teacher_id": 999, "member_ids": []},
+        headers=headers,
     )
     unknown_member = await school.client.post(
-        "/api/groups", json={"name": "G2", "teacher_id": anna.id, "member_ids": [999]}, headers=headers,
+        "/api/groups",
+        json={"name": "G2", "teacher_id": anna.id, "member_ids": [999]},
+        headers=headers,
     )
     disabled_member = await school.client.post(
-        "/api/groups", json={"name": "G3", "teacher_id": anna.id, "member_ids": [gone.id]}, headers=headers,
+        "/api/groups",
+        json={"name": "G3", "teacher_id": anna.id, "member_ids": [gone.id]},
+        headers=headers,
     )
 
     for response in (unknown_teacher, unknown_member, disabled_member):
@@ -145,7 +155,9 @@ async def test_a_group_name_is_1_to_64_characters(school: School, name: str) -> 
     admin = await school.person("boss", "admin")
 
     response = await school.client.post(
-        "/api/groups", json={"name": name, "teacher_id": admin.id, "member_ids": []}, headers=school.headers(admin),
+        "/api/groups",
+        json={"name": name, "teacher_id": admin.id, "member_ids": []},
+        headers=school.headers(admin),
     )
 
     assert response.status_code == 422
@@ -159,10 +171,16 @@ async def test_group_names_are_unique(school: School) -> None:
     headers = school.headers(admin)
 
     created = await school.client.post(
-        "/api/groups", json={"name": "Python 1", "teacher_id": anna.id, "member_ids": []}, headers=headers,
+        "/api/groups",
+        json={"name": "Python 1", "teacher_id": anna.id, "member_ids": []},
+        headers=headers,
     )
-    renamed = await school.client.patch(f"/api/groups/{first['id']}", json={"name": "Python 2"}, headers=headers)
-    unchanged = await school.client.patch(f"/api/groups/{first['id']}", json={"name": "Python 1"}, headers=headers)
+    renamed = await school.client.patch(
+        f"/api/groups/{first['id']}", json={"name": "Python 2"}, headers=headers
+    )
+    unchanged = await school.client.patch(
+        f"/api/groups/{first['id']}", json={"name": "Python 1"}, headers=headers
+    )
 
     assert created.status_code == 409
     assert created.json()["data"] == {"code": "group_name_taken"}
@@ -194,15 +212,21 @@ async def test_the_admin_changes_name_teacher_and_members(school: School) -> Non
     url, headers = f"/api/groups/{group['id']}", school.headers(admin)
 
     response = await school.client.patch(
-        url, json={"name": "Python 2", "teacher_id": olga.id, "member_ids": [cat.id]}, headers=headers,
+        url,
+        json={"name": "Python 2", "teacher_id": olga.id, "member_ids": [cat.id]},
+        headers=headers,
     )
 
     assert response.status_code == 200
     assert response.json()["name"] == "Python 2"
     assert response.json()["teacher"]["id"] == olga.id
     assert [m["id"] for m in response.json()["members"]] == [cat.id]
-    assert [g["name"] for g in (await school.client.get("/api/groups", headers=school.headers(anna))).json()] == []
-    assert [g["name"] for g in (await school.client.get("/api/groups", headers=school.headers(olga))).json()] == ["Python 2"]
+    assert [
+        g["name"] for g in (await school.client.get("/api/groups", headers=school.headers(anna))).json()
+    ] == []
+    assert [
+        g["name"] for g in (await school.client.get("/api/groups", headers=school.headers(olga))).json()
+    ] == ["Python 2"]
 
 
 async def test_a_partial_change_keeps_the_rest_and_an_empty_list_empties_the_group(school: School) -> None:
@@ -273,7 +297,9 @@ async def test_a_teacher_cannot_change_groups_whatever_their_ids(school: School)
     headers = school.headers(anna)
 
     responses = [
-        await school.client.post("/api/groups", json={"name": "Mine", "teacher_id": anna.id, "member_ids": []}, headers=headers),
+        await school.client.post(
+            "/api/groups", json={"name": "Mine", "teacher_id": anna.id, "member_ids": []}, headers=headers
+        ),
         await school.client.patch(f"/api/groups/{group['id']}", json={"name": "Taken"}, headers=headers),
         await school.client.patch("/api/groups/999", json={"name": "Taken"}, headers=headers),
         await school.client.delete(f"/api/groups/{group['id']}", headers=headers),
@@ -281,14 +307,21 @@ async def test_a_teacher_cannot_change_groups_whatever_their_ids(school: School)
     ]
 
     assert [r.status_code for r in responses] == [403] * 5
-    assert [g["name"] for g in (await school.client.get("/api/groups", headers=school.headers(admin))).json()] == ["Python 1"]
+    assert [
+        g["name"] for g in (await school.client.get("/api/groups", headers=school.headers(admin))).json()
+    ] == ["Python 1"]
 
 
-@pytest.mark.parametrize(("method", "url", "body"), [
-    ("POST", "/api/groups", {"name": "G", "teacher_id": 1, "member_ids": [], "id": 5}),
-    ("PATCH", "/api/groups/1", {"name": "G", "created_at": "2020-01-01"}),
-])
-async def test_group_requests_forbid_extra_fields(school: School, method: str, url: str, body: dict[str, object]) -> None:
+@pytest.mark.parametrize(
+    ("method", "url", "body"),
+    [
+        ("POST", "/api/groups", {"name": "G", "teacher_id": 1, "member_ids": [], "id": 5}),
+        ("PATCH", "/api/groups/1", {"name": "G", "created_at": "2020-01-01"}),
+    ],
+)
+async def test_group_requests_forbid_extra_fields(
+    school: School, method: str, url: str, body: dict[str, object]
+) -> None:
     admin = await school.person("boss", "admin")
 
     response = await school.client.request(method, url, json=body, headers=school.headers(admin))
@@ -296,16 +329,22 @@ async def test_group_requests_forbid_extra_fields(school: School, method: str, u
     assert response.status_code == 422
 
 
-async def test_group_changes_are_logged_without_names(school: School, caplog: pytest.LogCaptureFixture) -> None:
+async def test_group_changes_are_logged_without_names(
+    school: School, caplog: pytest.LogCaptureFixture
+) -> None:
     admin = await school.person("boss", "admin")
     anna = await school.person("anna", "teacher", nick="Annie")
 
     with caplog.at_level("INFO"):
         group = await school.group(admin, "Secret Club", anna)
-        await school.client.patch(f"/api/groups/{group['id']}", json={"name": "Secret Club 2"}, headers=school.headers(admin))
+        await school.client.patch(
+            f"/api/groups/{group['id']}", json={"name": "Secret Club 2"}, headers=school.headers(admin)
+        )
         await school.client.delete(f"/api/groups/{group['id']}", headers=school.headers(admin))
 
-    logged = "\n".join(record.getMessage() for record in caplog.records if record.name.startswith("app.modules"))
+    logged = "\n".join(
+        record.getMessage() for record in caplog.records if record.name.startswith("app.modules")
+    )
     assert str(group["id"]) in logged
     assert "Secret Club" not in logged
     assert "Annie" not in logged
@@ -323,13 +362,23 @@ def test_the_migration_makes_the_group_tables(tmp_path: Path) -> None:
     try:
         tables = set(inspect(engine).get_table_names())
         assert {"groups", "group_members"} <= tables
-        assert {c["name"] for c in inspect(engine).get_columns("groups")} == {"id", "name", "teacher_id", "created_at"}
-        assert {c["name"] for c in inspect(engine).get_columns("group_members")} == {"group_id", "student_id", "joined_at"}
+        assert {c["name"] for c in inspect(engine).get_columns("groups")} == {
+            "id",
+            "name",
+            "teacher_id",
+            "created_at",
+        }
+        assert {c["name"] for c in inspect(engine).get_columns("group_members")} == {
+            "group_id",
+            "student_id",
+            "joined_at",
+        }
     finally:
         engine.dispose()
 
 
 # --- B3: members who stay are accepted as they are ---
+
 
 async def test_a_disabled_student_who_stays_does_not_block_a_change_of_the_list(school: School) -> None:
     admin = await school.person("boss", "admin")
@@ -339,7 +388,9 @@ async def test_a_disabled_student_who_stays_does_not_block_a_change_of_the_list(
     await school.change(bob, is_active=False)
 
     response = await school.client.patch(
-        f"/api/groups/{group['id']}", json={"member_ids": [bob.id, cat.id]}, headers=school.headers(admin),
+        f"/api/groups/{group['id']}",
+        json={"member_ids": [bob.id, cat.id]},
+        headers=school.headers(admin),
     )
 
     assert response.status_code == 200
@@ -353,7 +404,9 @@ async def test_a_disabled_teacher_who_stays_does_not_block_a_rename(school: Scho
     await school.change(anna, is_active=False)
 
     response = await school.client.patch(
-        f"/api/groups/{group['id']}", json={"name": "Python 2", "teacher_id": anna.id}, headers=school.headers(admin),
+        f"/api/groups/{group['id']}",
+        json={"name": "Python 2", "teacher_id": anna.id},
+        headers=school.headers(admin),
     )
 
     assert response.status_code == 200

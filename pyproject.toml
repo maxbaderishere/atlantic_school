@@ -52,3 +52,22 @@ testpaths = ["tests"]
 pythonpath = ["pylib", "."]
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
+
+[tool.ruff]
+# Same width as Prettier in web/
+line-length = 110
+
+[tool.ruff.format]
+# Examples in the docs are laid out by hand
+exclude = ["*.md"]
+
+[tool.ruff.lint.per-file-ignores]
+# Fixtures are imported by name and then taken as arguments (F811); tests run the student's programs (S102)
+"tests/**" = ["F811", "S102"]
+"web/tests/**" = ["S102"]
+
+[tool.ruff.per-file-target-version]
+# Tests of web/ run these files with any Python 3.12+ on PATH, not only with the project's one
+"pylib/**" = "py312"
+"web/**" = "py312"
+"app/modules/execution/assets/mc_api.py" = "py312"

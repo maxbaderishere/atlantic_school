@@ -29,8 +29,16 @@ class FakePluginServer:
             self.requests.append(request)
             if request["action"] == "auth":
                 if request["args"].get("token") != TOKEN:
-                    await ws.send(json.dumps({"id": request["id"], "ok": False, "data": None,
-                                              "error": {"code": "unauthorized", "message": "Wrong token"}}))
+                    await ws.send(
+                        json.dumps(
+                            {
+                                "id": request["id"],
+                                "ok": False,
+                                "data": None,
+                                "error": {"code": "unauthorized", "message": "Wrong token"},
+                            }
+                        )
+                    )
                     await ws.close()
                     return
                 await ws.send(json.dumps({"id": request["id"], "ok": True, "data": {}, "error": None}))
@@ -40,11 +48,20 @@ class FakePluginServer:
                 await asyncio.sleep(0.3)
                 await ws.send(json.dumps({"id": request["id"], "ok": True, "data": {}, "error": None}))
             elif request["action"] == "world.fail":
-                await ws.send(json.dumps({"id": request["id"], "ok": False, "data": None,
-                                          "error": {"code": "unknown_block", "message": "Unknown block 'x'"}}))
+                await ws.send(
+                    json.dumps(
+                        {
+                            "id": request["id"],
+                            "ok": False,
+                            "data": None,
+                            "error": {"code": "unknown_block", "message": "Unknown block 'x'"},
+                        }
+                    )
+                )
             else:
-                await ws.send(json.dumps({"id": request["id"], "ok": True, "data": {"echo": request},
-                                          "error": None}))
+                await ws.send(
+                    json.dumps({"id": request["id"], "ok": True, "data": {"echo": request}, "error": None})
+                )
 
 
 @pytest.fixture

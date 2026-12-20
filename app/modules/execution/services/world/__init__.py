@@ -25,7 +25,9 @@ class WorldService:
         """
         blocks, entities, effects = BlockService(plugin), EntityService(plugin), EffectsService(plugin)
         self._routes: dict[type, CommandService] = (
-            dict.fromkeys(BLOCK_COMMANDS, blocks) | dict.fromkeys(ENTITY_COMMANDS, entities) | dict.fromkeys(EFFECT_COMMANDS, effects)
+            dict.fromkeys(BLOCK_COMMANDS, blocks)
+            | dict.fromkeys(ENTITY_COMMANDS, entities)
+            | dict.fromkeys(EFFECT_COMMANDS, effects)
         )
 
     async def execute(self, cmd: WorldCommand, caller: User, plot: Plot) -> CommandResult:

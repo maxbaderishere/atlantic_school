@@ -96,13 +96,15 @@ class Hints:
             if not self._visible(completion, typed):
                 continue
             parent = jedi_parent(completion)
-            items.append({
-                "name": completion.name,
-                "type": jedi_type(completion),
-                "full_name": student_name(completion.full_name),
-                "module": completion.module_name,
-                "parent": student_name(parent.full_name) if parent is not None else None,
-            })
+            items.append(
+                {
+                    "name": completion.name,
+                    "type": jedi_type(completion),
+                    "full_name": student_name(completion.full_name),
+                    "module": completion.module_name,
+                    "parent": student_name(parent.full_name) if parent is not None else None,
+                }
+            )
             if len(items) == MAX_COMPLETIONS:
                 break
         return items
@@ -187,8 +189,9 @@ class Hints:
         return check(source, self._public)
 
     def _script(self, source: str, path: str) -> jedi.Script:
-        return jedi.Script(PRELUDE + source, path=str(self._dir / path),
-                           project=self._project, environment=self._environment)
+        return jedi.Script(
+            PRELUDE + source, path=str(self._dir / path), project=self._project, environment=self._environment
+        )
 
     @staticmethod
     def _typed_word(source: str, line: int, column: int) -> str:
@@ -208,14 +211,23 @@ class Hints:
         if jedi_type(completion) == "module" and name in HIDDEN_MODULES:
             return False
         parent = jedi_parent(completion)
-        if parent is not None and jedi_type(completion) == "param" and name.rstrip("=") in self._hidden_params(parent):
+        if (
+            parent is not None
+            and jedi_type(completion) == "param"
+            and name.rstrip("=") in self._hidden_params(parent)
+        ):
             return False
         where = parent.full_name if parent is not None else None
-        if parent is None or jedi_type(parent) != "module" or not where or where.split(".")[0] != "atlantic_school":
+        if (
+            parent is None
+            or jedi_type(parent) != "module"
+            or not where
+            or where.split(".")[0] != "atlantic_school"
+        ):
             return True
         # A module of the package: only its __all__; a private one (atlantic_school._errors,
         # atlantic_school._client) offers nothing. self._public is keyed by the student's name, mc.
-        return name in self._public.get("mc" + where[len("atlantic_school"):], frozenset())
+        return name in self._public.get("mc" + where[len("atlantic_school") :], frozenset())
 
     def _hidden_params(self, function: Any) -> frozenset[str]:
         """Service arguments of a function of ``mc``, by the submodule it is in; none for the rest."""
@@ -261,7 +273,7 @@ def jedi_parent(name: Any) -> Any:
 def student_name(full_name: str | None) -> str | None:
     """``atlantic_school.world.place`` -> ``mc.world.place``: the student's name for the package."""
     if full_name is not None and (full_name == "atlantic_school" or full_name.startswith("atlantic_school.")):
-        return "mc" + full_name[len("atlantic_school"):]
+        return "mc" + full_name[len("atlantic_school") :]
     return full_name
 
 

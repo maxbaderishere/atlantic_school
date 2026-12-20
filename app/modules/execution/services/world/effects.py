@@ -8,7 +8,7 @@ from app.modules.execution.schemas.commands.world import EFFECT_COMMANDS
 from app.modules.execution.services.plugin_service import PluginService
 from app.modules.plots.service import Plot
 
-EffectCommand = Union[*EFFECT_COMMANDS]  # noqa: UP007
+EffectCommand = Union[*EFFECT_COMMANDS]
 """Any effect command: ``drop_item``, ``spawn_particle`` or ``play_sound``."""
 
 

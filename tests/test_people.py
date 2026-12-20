@@ -30,7 +30,9 @@ async def test_people_can_be_filtered_by_role(school: School) -> None:
     await school.person("anna", "teacher")
     await school.person("bob")
 
-    response = await school.client.get("/api/people", params={"role": "teacher"}, headers=school.headers(admin))
+    response = await school.client.get(
+        "/api/people", params={"role": "teacher"}, headers=school.headers(admin)
+    )
 
     assert [p["username"] for p in response.json()] == ["anna"]
 
@@ -65,15 +67,29 @@ async def test_the_admin_sets_a_name_trimmed_and_clears_it_with_null(school: Sch
 
     assert named.status_code == 200
     assert named.json() == {
-        "id": anna.id, "name": "Anna Smith", "mc_nick": "Annie", "username": "anna", "role": "student", "is_active": True,
+        "id": anna.id,
+        "name": "Anna Smith",
+        "mc_nick": "Annie",
+        "username": "anna",
+        "role": "student",
+        "is_active": True,
     }
     assert cleared.json()["name"] is None
 
 
-@pytest.mark.parametrize("body", [
-    {}, {"name": ""}, {"name": "   "}, {"name": "x" * 65}, {"role": "admin"}, {"role": "principal"},
-    {"name": "A", "nick": "Hacker"}, {"is_active": False},
-])
+@pytest.mark.parametrize(
+    "body",
+    [
+        {},
+        {"name": ""},
+        {"name": "   "},
+        {"name": "x" * 65},
+        {"role": "admin"},
+        {"role": "principal"},
+        {"name": "A", "nick": "Hacker"},
+        {"is_active": False},
+    ],
+)
 async def test_a_bad_change_is_refused(school: School, body: dict[str, object]) -> None:
     admin = await school.person("boss", "admin")
     anna = await school.person("anna")
@@ -100,7 +116,9 @@ async def test_a_name_and_a_role_change_together(school: School) -> None:
     anna = await school.person("anna")
 
     response = await school.client.patch(
-        f"/api/people/{anna.id}", json={"name": "Anna", "role": "teacher"}, headers=school.headers(admin),
+        f"/api/people/{anna.id}",
+        json={"name": "Anna", "role": "teacher"},
+        headers=school.headers(admin),
     )
 
     assert (response.json()["name"], response.json()["role"]) == ("Anna", "teacher")
@@ -116,11 +134,15 @@ async def test_an_unknown_person_is_404(school: School) -> None:
 
 
 @pytest.mark.parametrize("own", [True, False])
-async def test_the_role_of_an_admin_is_not_changed_by_the_site_even_the_own_one(school: School, own: bool) -> None:
+async def test_the_role_of_an_admin_is_not_changed_by_the_site_even_the_own_one(
+    school: School, own: bool
+) -> None:
     admin = await school.person("boss", "admin")
     other = admin if own else await school.person("deputy", "admin")
 
-    response = await school.client.patch(f"/api/people/{other.id}", json={"role": "teacher"}, headers=school.headers(admin))
+    response = await school.client.patch(
+        f"/api/people/{other.id}", json={"role": "teacher"}, headers=school.headers(admin)
+    )
 
     assert response.status_code == 409
     assert response.json()["data"] == {"code": "admin_role"}
@@ -129,7 +151,9 @@ async def test_the_role_of_an_admin_is_not_changed_by_the_site_even_the_own_one(
 async def test_an_admin_may_get_a_name(school: School) -> None:
     admin = await school.person("boss", "admin")
 
-    response = await school.client.patch(f"/api/people/{admin.id}", json={"name": "Boss"}, headers=school.headers(admin))
+    response = await school.client.patch(
+        f"/api/people/{admin.id}", json={"name": "Boss"}, headers=school.headers(admin)
+    )
 
     assert response.status_code == 200
     assert response.json()["role"] == "admin"
@@ -141,7 +165,9 @@ async def test_a_teacher_with_groups_cannot_be_made_a_student(school: School) ->
     await school.group(admin, "Python 1", anna)
     await school.group(admin, "Python 2", anna)
 
-    response = await school.client.patch(f"/api/people/{anna.id}", json={"role": "student"}, headers=school.headers(admin))
+    response = await school.client.patch(
+        f"/api/people/{anna.id}", json={"role": "student"}, headers=school.headers(admin)
+    )
 
     assert response.status_code == 409
     assert response.json()["data"]["code"] == "role_in_use"
@@ -157,7 +183,9 @@ async def test_a_teacher_whose_groups_are_gone_can_be_made_a_student(school: Sch
     group = await school.group(admin, "Python 1", anna)
     await school.client.delete(f"/api/groups/{group['id']}", headers=school.headers(admin))
 
-    response = await school.client.patch(f"/api/people/{anna.id}", json={"role": "student"}, headers=school.headers(admin))
+    response = await school.client.patch(
+        f"/api/people/{anna.id}", json={"role": "student"}, headers=school.headers(admin)
+    )
 
     assert response.status_code == 200
 
@@ -168,14 +196,17 @@ async def test_a_student_in_a_group_cannot_be_made_a_teacher(school: School) -> 
     bob = await school.person("bob")
     await school.group(admin, "Python 1", anna, [bob])
 
-    response = await school.client.patch(f"/api/people/{bob.id}", json={"role": "teacher"}, headers=school.headers(admin))
+    response = await school.client.patch(
+        f"/api/people/{bob.id}", json={"role": "teacher"}, headers=school.headers(admin)
+    )
 
     assert response.status_code == 409
     assert response.json()["data"] == {"code": "role_in_use", "groups": ["Python 1"], "lessons": 0}
 
 
 async def test_the_same_role_again_is_not_blocked_or_logged_as_a_change(
-    school: School, caplog: pytest.LogCaptureFixture,
+    school: School,
+    caplog: pytest.LogCaptureFixture,
 ) -> None:
     admin = await school.person("boss", "admin")
     anna = await school.person("anna", "teacher")
@@ -183,7 +214,9 @@ async def test_the_same_role_again_is_not_blocked_or_logged_as_a_change(
 
     with caplog.at_level("INFO", logger="app.modules.people.service"):
         response = await school.client.patch(
-            f"/api/people/{anna.id}", json={"role": "teacher"}, headers=school.headers(admin),
+            f"/api/people/{anna.id}",
+            json={"role": "teacher"},
+            headers=school.headers(admin),
         )
 
     assert response.status_code == 200
@@ -191,14 +224,17 @@ async def test_the_same_role_again_is_not_blocked_or_logged_as_a_change(
 
 
 async def test_role_and_name_changes_are_logged_by_id_without_names(
-    school: School, caplog: pytest.LogCaptureFixture,
+    school: School,
+    caplog: pytest.LogCaptureFixture,
 ) -> None:
     admin = await school.person("boss", "admin")
     anna = await school.person("anna", nick="Annie")
 
     with caplog.at_level("INFO"):
         await school.client.patch(
-            f"/api/people/{anna.id}", json={"name": "Secret Surname", "role": "teacher"}, headers=school.headers(admin),
+            f"/api/people/{anna.id}",
+            json={"name": "Secret Surname", "role": "teacher"},
+            headers=school.headers(admin),
         )
 
     logged = "\n".join(record.getMessage() for record in caplog.records)
@@ -209,6 +245,7 @@ async def test_role_and_name_changes_are_logged_by_id_without_names(
 
 
 # --- The command line goes through the same rules ---
+
 
 @pytest.fixture
 def database(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
@@ -231,7 +268,12 @@ def run_sql(db: Path, sql: str, **params: object) -> list[tuple]:
 
 
 def cli_user(db: Path, username: str, role: str) -> int:
-    assert main(["create-user", "--username", username, "--nick", username.capitalize(), "--password", "secret1"]) == 0
+    assert (
+        main(
+            ["create-user", "--username", username, "--nick", username.capitalize(), "--password", "secret1"]
+        )
+        == 0
+    )
     run_sql(db, "UPDATE users SET role = :r WHERE username = :u", r=role, u=username)
     return run_sql(db, "SELECT id FROM users WHERE username = :u", u=username)[0][0]
 
@@ -248,7 +290,8 @@ def cli_group(db: Path, name: str, teacher_id: int, member_ids: tuple[int, ...] 
 
 
 def test_cli_refuses_to_take_the_role_of_a_teacher_with_groups(
-    database: Path, capsys: pytest.CaptureFixture[str],
+    database: Path,
+    capsys: pytest.CaptureFixture[str],
 ) -> None:
     anna = cli_user(database, "anna", "teacher")
     cli_group(database, "Python 1", anna)
@@ -262,7 +305,8 @@ def test_cli_refuses_to_take_the_role_of_a_teacher_with_groups(
 
 
 def test_cli_refuses_to_make_a_student_of_a_group_a_teacher_or_admin(
-    database: Path, capsys: pytest.CaptureFixture[str],
+    database: Path,
+    capsys: pytest.CaptureFixture[str],
 ) -> None:
     anna = cli_user(database, "anna", "teacher")
     bob = cli_user(database, "bob", "student")
@@ -306,12 +350,16 @@ def cli_lesson(db: Path, group_id: int, teacher_id: int, starts_at: str, status:
         db,
         "INSERT INTO lessons (group_id, teacher_id, starts_at, ends_at, status, feedback) "
         "VALUES (:g, :t, :s, :s, :st, '')",
-        g=group_id, t=teacher_id, s=starts_at, st=status,
+        g=group_id,
+        t=teacher_id,
+        s=starts_at,
+        st=status,
     )
 
 
 def test_cli_refuses_to_take_the_role_of_a_teacher_with_a_planned_lesson_ahead(
-    database: Path, capsys: pytest.CaptureFixture[str],
+    database: Path,
+    capsys: pytest.CaptureFixture[str],
 ) -> None:
     boss = cli_user(database, "boss", "admin")
     lena = cli_user(database, "lena", "teacher")

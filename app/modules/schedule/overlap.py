@@ -91,20 +91,22 @@ class OverlapChecker:
             return
         shown = sorted(busy, key=Busy.sort_key)[:MAX_REPORTED_CONFLICTS]
         people = {user.id: user for user in await self._users.get_many({b.person_id for b in shown})}
-        raise ScheduleConflictError([
-            ScheduleConflictItem(
-                who=b.who,
-                person=ConflictPerson(
-                    id=b.person_id,
-                    name=people[b.person_id].name,
-                    mc_nick=people[b.person_id].mc_nick,
-                    username=people[b.person_id].username,
-                ),
-                starts_at=b.starts_at,
-                ends_at=b.ends_at,
-            )
-            for b in shown
-        ])
+        raise ScheduleConflictError(
+            [
+                ScheduleConflictItem(
+                    who=b.who,
+                    person=ConflictPerson(
+                        id=b.person_id,
+                        name=people[b.person_id].name,
+                        mc_nick=people[b.person_id].mc_nick,
+                        username=people[b.person_id].username,
+                    ),
+                    starts_at=b.starts_at,
+                    ends_at=b.ends_at,
+                )
+                for b in shown
+            ]
+        )
 
     async def _busy(self, check: Check) -> set[Busy]:
         if not check.windows:
@@ -120,17 +122,27 @@ class OverlapChecker:
         people += [("student", student_id) for student_id in check.student_ids]
         if check.among_themselves:
             for i, (start, end) in enumerate(check.windows):
-                if any(start < other_end and end > other_start for j, (other_start, other_end) in enumerate(check.windows) if j != i):
+                if any(
+                    start < other_end and end > other_start
+                    for j, (other_start, other_end) in enumerate(check.windows)
+                    if j != i
+                ):
                     found.update(Busy(who, person_id, start, end) for who, person_id in people)
 
-        def add(who: Literal["teacher", "student"], person_id: int, starts_at: datetime, ends_at: datetime) -> None:
+        def add(
+            who: Literal["teacher", "student"], person_id: int, starts_at: datetime, ends_at: datetime
+        ) -> None:
             if any(starts_at < end and ends_at > start for start, end in check.windows):
                 found.add(Busy(who, person_id, starts_at, ends_at))
 
         if check.teacher_id is not None:
             rows = await self._session.execute(
-                select(LessonModel.starts_at, LessonModel.ends_at)
-                .where(LessonModel.teacher_id == check.teacher_id, LessonModel.status != "cancelled", *in_range, *not_ignored),
+                select(LessonModel.starts_at, LessonModel.ends_at).where(
+                    LessonModel.teacher_id == check.teacher_id,
+                    LessonModel.status != "cancelled",
+                    *in_range,
+                    *not_ignored,
+                ),
             )
             for starts_at, ends_at in rows.all():
                 add("teacher", check.teacher_id, starts_at, ends_at)
@@ -139,16 +151,23 @@ class OverlapChecker:
             planned = await self._session.execute(
                 select(GroupMemberModel.student_id, LessonModel.starts_at, LessonModel.ends_at)
                 .join(LessonModel, LessonModel.group_id == GroupMemberModel.group_id)
-                .where(GroupMemberModel.student_id.in_(students), LessonModel.status == "planned",
-                       LessonModel.participants_fixed.is_(False), *in_range, *not_ignored),
+                .where(
+                    GroupMemberModel.student_id.in_(students),
+                    LessonModel.status == "planned",
+                    LessonModel.participants_fixed.is_(False),
+                    *in_range,
+                    *not_ignored,
+                ),
             )
             conducted = await self._session.execute(
                 select(LessonParticipantModel.student_id, LessonModel.starts_at, LessonModel.ends_at)
                 .join(LessonModel, LessonModel.id == LessonParticipantModel.lesson_id)
                 .where(
-                    LessonParticipantModel.student_id.in_(students), LessonModel.status != "cancelled",
+                    LessonParticipantModel.student_id.in_(students),
+                    LessonModel.status != "cancelled",
                     LessonModel.participants_fixed.is_(True),
-                    *in_range, *not_ignored,
+                    *in_range,
+                    *not_ignored,
                 ),
             )
             for student_id, starts_at, ends_at in [*planned.all(), *conducted.all()]:

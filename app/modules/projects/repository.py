@@ -54,14 +54,21 @@ class ProjectRepository:
             query = query.where(ProjectModel.id != except_id)
         return (await self._session.execute(query)).first() is not None
 
-    async def add(self, user_id: int, language: str, name: str, data: dict[str, Any], now: datetime) -> ProjectModel:
+    async def add(
+        self, user_id: int, language: str, name: str, data: dict[str, Any], now: datetime
+    ) -> ProjectModel:
         """Add a project; it gets its id when the session flushes.
 
         Returns:
             The new project.
         """
         project = ProjectModel(
-            user_id=user_id, language=language, name=name, data=data, created_at=now, updated_at=now,
+            user_id=user_id,
+            language=language,
+            name=name,
+            data=data,
+            created_at=now,
+            updated_at=now,
         )
         self._session.add(project)
         await self._session.flush()

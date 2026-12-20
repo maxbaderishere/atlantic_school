@@ -8,7 +8,7 @@ from app.modules.execution.schemas.commands.world import BLOCK_COMMANDS
 from app.modules.execution.services.plugin_service import PluginService
 from app.modules.plots.service import Plot
 
-BlockCommand = Union[*BLOCK_COMMANDS]  # noqa: UP007
+BlockCommand = Union[*BLOCK_COMMANDS]
 """Any block command: ``place``, ``fill``, ``place_many`` or ``get_block``."""
 
 

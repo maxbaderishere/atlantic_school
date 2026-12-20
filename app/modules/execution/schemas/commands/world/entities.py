@@ -88,7 +88,15 @@ class EntityStatus(BaseWorldCommand):
 
 
 ENTITY_COMMANDS: tuple[type[BaseWorldCommand], ...] = (
-    SpawnEntity, EntityPosition, EntityTeleport, EntitySetName, EntityGlow, EntityFreeze, EntityMoveTo, EntityStatus,
-    EntityRemove, EntityNearby,
+    SpawnEntity,
+    EntityPosition,
+    EntityTeleport,
+    EntitySetName,
+    EntityGlow,
+    EntityFreeze,
+    EntityMoveTo,
+    EntityStatus,
+    EntityRemove,
+    EntityNearby,
 )
 """Entity commands: a new command of the area is added here."""

@@ -13,7 +13,6 @@ MAX_GROUP_MEMBERS = 200
 """Most students one group may hold in a single request."""
 
 
-
 class GroupCreate(BaseModel):
     """A new group.
 

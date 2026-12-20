@@ -25,10 +25,12 @@ def encoded(photo: bytes) -> str:
 class Gallery:
     """What a student, a visitor and an admin do with the gallery, through the API."""
 
-    def __init__(self, school: School) -> None:  # noqa: F811
+    def __init__(self, school: School) -> None:
         self.school = school
 
-    async def project(self, who: UserModel, name: str = "Castle", code: str = "print('castle')\n") -> dict[str, Any]:
+    async def project(
+        self, who: UserModel, name: str = "Castle", code: str = "print('castle')\n"
+    ) -> dict[str, Any]:
         response = await self.school.post(who, "/api/projects", {"name": name, "data": python_project(code)})
         assert response.status_code == 201, response.text
         return response.json()
@@ -40,7 +42,9 @@ class Gallery:
 
     async def submit(self, who: UserModel, project_id: int, **body: Any) -> Response:
         return await self.school.client.put(
-            f"/api/gallery/mine/{project_id}", json={"title": "My castle"} | body, headers=self.school.headers(who),
+            f"/api/gallery/mine/{project_id}",
+            json={"title": "My castle"} | body,
+            headers=self.school.headers(who),
         )
 
     async def sent(self, who: UserModel, project_id: int, **body: Any) -> dict[str, Any]:
@@ -49,7 +53,9 @@ class Gallery:
         return response.json()
 
     async def get(self, who: UserModel, url: str = "", **params: Any) -> Response:
-        return await self.school.client.get(f"/api/gallery{url}", params=params, headers=self.school.headers(who))
+        return await self.school.client.get(
+            f"/api/gallery{url}", params=params, headers=self.school.headers(who)
+        )
 
     async def review(self, who: UserModel, entry: dict[str, Any], status: str, **body: Any) -> Response:
         body = {"status": status, "revision": entry["revision"]} | body
@@ -64,27 +70,29 @@ class Gallery:
 
 
 @pytest.fixture
-def gallery(school: School) -> Gallery:  # noqa: F811
+def gallery(school: School) -> Gallery:
     return Gallery(school)
 
 
 @pytest.fixture
-async def boss(school: School) -> UserModel:  # noqa: F811
+async def boss(school: School) -> UserModel:
     return await school.person("boss", "admin")
 
 
 @pytest.fixture
-async def bob(school: School) -> UserModel:  # noqa: F811
+async def bob(school: School) -> UserModel:
     return await school.person("bob", name="Robert Realname")
 
 
 @pytest.fixture
-async def cat(school: School) -> UserModel:  # noqa: F811
+async def cat(school: School) -> UserModel:
     return await school.person("cat")
 
 
 async def test_empty_gallery_and_every_moderation_filter_return_empty_lists(
-    gallery: Gallery, boss: UserModel, bob: UserModel,
+    gallery: Gallery,
+    boss: UserModel,
+    bob: UserModel,
 ) -> None:
     published = await gallery.get(bob)
     assert published.status_code == 200
@@ -96,7 +104,9 @@ async def test_empty_gallery_and_every_moderation_filter_return_empty_lists(
 
 
 async def test_a_sent_project_waits_for_the_check_and_nobody_else_sees_it(
-    gallery: Gallery, bob: UserModel, cat: UserModel,
+    gallery: Gallery,
+    bob: UserModel,
+    cat: UserModel,
 ) -> None:
     project = await gallery.project(bob)
 
@@ -112,7 +122,10 @@ async def test_a_sent_project_waits_for_the_check_and_nobody_else_sees_it(
 
 
 async def test_an_approved_project_is_seen_by_everyone_with_its_code(
-    gallery: Gallery, boss: UserModel, bob: UserModel, cat: UserModel,
+    gallery: Gallery,
+    boss: UserModel,
+    bob: UserModel,
+    cat: UserModel,
 ) -> None:
     entry = await gallery.published(bob, boss)
 
@@ -125,7 +138,10 @@ async def test_an_approved_project_is_seen_by_everyone_with_its_code(
 
 
 async def test_the_gallery_shows_the_nick_and_never_the_real_name_or_login(
-    gallery: Gallery, boss: UserModel, bob: UserModel, cat: UserModel,
+    gallery: Gallery,
+    boss: UserModel,
+    bob: UserModel,
+    cat: UserModel,
 ) -> None:
     entry = await gallery.published(bob, boss)
 
@@ -137,7 +153,10 @@ async def test_the_gallery_shows_the_nick_and_never_the_real_name_or_login(
 
 
 async def test_the_admin_sees_the_queue_the_longest_waiting_first(
-    gallery: Gallery, boss: UserModel, bob: UserModel, cat: UserModel,
+    gallery: Gallery,
+    boss: UserModel,
+    bob: UserModel,
+    cat: UserModel,
 ) -> None:
     first = await gallery.sent(bob, (await gallery.project(bob))["id"], title="First")
     second = await gallery.sent(cat, (await gallery.project(cat))["id"], title="Second")
@@ -149,7 +168,10 @@ async def test_the_admin_sees_the_queue_the_longest_waiting_first(
 
 
 async def test_a_rejected_project_stays_out_and_the_author_reads_why(
-    gallery: Gallery, boss: UserModel, bob: UserModel, cat: UserModel,
+    gallery: Gallery,
+    boss: UserModel,
+    bob: UserModel,
+    cat: UserModel,
 ) -> None:
     project = await gallery.project(bob)
     entry = await gallery.sent(bob, project["id"])
@@ -165,7 +187,10 @@ async def test_a_rejected_project_stays_out_and_the_author_reads_why(
 
 
 async def test_an_approved_project_can_be_taken_down(
-    gallery: Gallery, boss: UserModel, bob: UserModel, cat: UserModel,
+    gallery: Gallery,
+    boss: UserModel,
+    bob: UserModel,
+    cat: UserModel,
 ) -> None:
     entry = await gallery.published(bob, boss)
 
@@ -176,7 +201,10 @@ async def test_an_approved_project_can_be_taken_down(
 
 
 async def test_later_changes_of_the_project_do_not_reach_the_gallery(
-    gallery: Gallery, boss: UserModel, bob: UserModel, cat: UserModel,
+    gallery: Gallery,
+    boss: UserModel,
+    bob: UserModel,
+    cat: UserModel,
 ) -> None:
     project = await gallery.project(bob)
     entry = await gallery.sent(bob, project["id"])
@@ -188,7 +216,10 @@ async def test_later_changes_of_the_project_do_not_reach_the_gallery(
 
 
 async def test_sending_again_replaces_the_entry_and_needs_a_new_check(
-    gallery: Gallery, boss: UserModel, bob: UserModel, cat: UserModel,
+    gallery: Gallery,
+    boss: UserModel,
+    bob: UserModel,
+    cat: UserModel,
 ) -> None:
     project = await gallery.project(bob)
     entry = await gallery.sent(bob, project["id"])
@@ -204,7 +235,10 @@ async def test_sending_again_replaces_the_entry_and_needs_a_new_check(
 
 
 async def test_the_admin_cannot_approve_a_version_that_was_replaced_meanwhile(
-    gallery: Gallery, boss: UserModel, bob: UserModel, cat: UserModel,
+    gallery: Gallery,
+    boss: UserModel,
+    bob: UserModel,
+    cat: UserModel,
 ) -> None:
     project = await gallery.project(bob)
     seen = await gallery.sent(bob, project["id"])
@@ -220,7 +254,12 @@ async def test_the_admin_cannot_approve_a_version_that_was_replaced_meanwhile(
 
 @pytest.mark.parametrize(("photo", "kind"), [(PNG, "image/png"), (JPEG, "image/jpeg")], ids=["png", "jpeg"])
 async def test_the_photo_is_seen_once_the_project_is_approved(
-    gallery: Gallery, boss: UserModel, bob: UserModel, cat: UserModel, photo: bytes, kind: str,
+    gallery: Gallery,
+    boss: UserModel,
+    bob: UserModel,
+    cat: UserModel,
+    photo: bytes,
+    kind: str,
 ) -> None:
     project = await gallery.project(bob)
     entry = await gallery.sent(bob, project["id"], photo=encoded(photo))
@@ -237,7 +276,8 @@ async def test_the_photo_is_seen_once_the_project_is_approved(
 
 
 async def test_sending_again_keeps_the_photo_unless_it_is_replaced_or_removed(
-    gallery: Gallery, bob: UserModel,
+    gallery: Gallery,
+    bob: UserModel,
 ) -> None:
     project_id = (await gallery.project(bob))["id"]
     entry = await gallery.sent(bob, project_id, photo=encoded(PNG))
@@ -276,7 +316,10 @@ async def test_a_wrong_submission_is_refused(gallery: Gallery, bob: UserModel, b
 
 
 async def test_only_the_owner_sends_and_withdraws_a_project(
-    gallery: Gallery, boss: UserModel, bob: UserModel, cat: UserModel,
+    gallery: Gallery,
+    boss: UserModel,
+    bob: UserModel,
+    cat: UserModel,
 ) -> None:
     entry = await gallery.published(bob, boss)
     url = f"/api/gallery/mine/{entry['project_id']}"
@@ -294,14 +337,18 @@ async def test_only_the_owner_sends_and_withdraws_a_project(
 
 
 async def test_deleting_the_project_takes_it_out_of_the_gallery(
-    gallery: Gallery, boss: UserModel, bob: UserModel, cat: UserModel,
+    gallery: Gallery,
+    boss: UserModel,
+    bob: UserModel,
+    cat: UserModel,
 ) -> None:
     # SQLite follows ON DELETE CASCADE only when asked; PostgreSQL always does
     await gallery.school.session.execute(text("PRAGMA foreign_keys = ON"))
     entry = await gallery.published(bob, boss)
 
     response = await gallery.school.client.delete(
-        f"/api/projects/{entry['project_id']}", headers=gallery.school.headers(bob),
+        f"/api/projects/{entry['project_id']}",
+        headers=gallery.school.headers(bob),
     )
 
     assert response.status_code == 204
@@ -309,7 +356,10 @@ async def test_deleting_the_project_takes_it_out_of_the_gallery(
 
 
 async def test_the_gallery_comes_in_pages_the_newest_first(
-    gallery: Gallery, boss: UserModel, bob: UserModel, cat: UserModel,
+    gallery: Gallery,
+    boss: UserModel,
+    bob: UserModel,
+    cat: UserModel,
 ) -> None:
     ids = []
     for number in range(3):
@@ -324,7 +374,7 @@ async def test_the_gallery_comes_in_pages_the_newest_first(
     assert [entry["id"] for entry in first + rest] == ids[::-1]
 
 
-async def test_a_guest_sees_nothing(school: School) -> None:  # noqa: F811
+async def test_a_guest_sees_nothing(school: School) -> None:
     for url in ("/api/gallery", "/api/gallery/mine", "/api/gallery/1", "/api/gallery/1/photo"):
         assert (await school.client.get(url)).status_code == 401
 

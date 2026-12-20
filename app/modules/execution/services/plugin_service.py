@@ -48,7 +48,10 @@ class PluginService:
         # Unset optional arguments are left out, so the plugin applies its defaults
         args = cmd.args.model_dump(exclude_none=True) | extra
         data = await self._plugin.request(
-            f"{cmd.type}.{cmd.name}", args, owner=caller.public_id, player=caller.nick,
+            f"{cmd.type}.{cmd.name}",
+            args,
+            owner=caller.public_id,
+            player=caller.nick,
             plot=plot.as_args(),
         )
         return CommandResult(ok=True, data=data)

@@ -60,7 +60,11 @@ class PeopleService:
             logger.info("Name of user %s changed by user %s", user.id, actor.id)
         if user.role != previous_role:
             logger.info(
-                "Role of user %s changed from %s to %s by user %s", user.id, previous_role, user.role, actor.id,
+                "Role of user %s changed from %s to %s by user %s",
+                user.id,
+                previous_role,
+                user.role,
+                actor.id,
             )
         return Person.model_validate(user)
 
@@ -82,7 +86,10 @@ class PeopleService:
         await self._session.commit()
         if user.role != previous_role:
             logger.info(
-                "Role of user %s changed from %s to %s from the command line", user.id, previous_role, user.role,
+                "Role of user %s changed from %s to %s from the command line",
+                user.id,
+                previous_role,
+                user.role,
             )
         return user
 

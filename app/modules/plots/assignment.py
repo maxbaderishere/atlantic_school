@@ -48,14 +48,13 @@ class PlotAssignment:
         if not isinstance(uuid, str) or not uuid or not isinstance(nick, str) or not nick:
             logger.warning("player.join without a uuid or a nick: %r", data)
             return
-        async with self._lock:
-            async with self._sessions() as session:
-                user = await UserRepository(session).get_by_nick(nick)
-                if user is None or not user.is_active:
-                    logger.info("Player %s is not a known user, they stay in the lobby", nick)
-                    return
-                plot = await PlotService(session).assign(user.id)
-                owner = str(user.public_id)
+        async with self._lock, self._sessions() as session:
+            user = await UserRepository(session).get_by_nick(nick)
+            if user is None or not user.is_active:
+                logger.info("Player %s is not a known user, they stay in the lobby", nick)
+                return
+            plot = await PlotService(session).assign(user.id)
+            owner = str(user.public_id)
         try:
             await self._plugin.request("plot.assign", {"owner": owner, "uuid": uuid} | plot.as_args())
         except PluginError:

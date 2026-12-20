@@ -121,7 +121,11 @@ class GroupService:
         member_ids = None if body.member_ids is None else set(body.member_ids)
         # People who stay are accepted as they are (a student may have been disabled since he joined);
         # only those who join now, and a teacher set now, have to exist, be active and have the role.
-        added = set() if member_ids is None else member_ids - set((await self._groups.members_of([group.id]))[group.id])
+        added = (
+            set()
+            if member_ids is None
+            else member_ids - set((await self._groups.members_of([group.id]))[group.id])
+        )
         new_teacher = body.teacher_id if body.teacher_id not in (None, group.teacher_id) else None
         await self._check_people(new_teacher, added)
         taken_over = await self._check_schedule(group, new_teacher, added)
@@ -132,13 +136,17 @@ class GroupService:
                 group.teacher_id = new_teacher
                 await self._lessons.hand_over(taken_over, new_teacher)
             if member_ids is not None:
-                await self._members.fix_ended(group.id, self._now())   # lessons that ended keep the old students
+                await self._members.fix_ended(
+                    group.id, self._now()
+                )  # lessons that ended keep the old students
                 await self._groups.set_members(group.id, member_ids)
             await self._session.commit()
         except IntegrityError as err:
             await self._session.rollback()
             raise GroupNameTakenError("A group with this name already exists") from err
-        logger.info("Group %s changed by user %s: %s", group.id, actor.id, ", ".join(sorted(body.model_fields_set)))
+        logger.info(
+            "Group %s changed by user %s: %s", group.id, actor.id, ", ".join(sorted(body.model_fields_set))
+        )
         return (await self._views([group]))[0]
 
     async def delete(self, actor: Actor, group_id: int) -> None:
@@ -172,7 +180,9 @@ class GroupService:
         await self.lock_schedule()
         await self._users.reload_actor(actor, {"admin"})
 
-    async def _check_schedule(self, group: GroupModel, new_teacher: int | None, added: set[int]) -> list[LessonModel]:
+    async def _check_schedule(
+        self, group: GroupModel, new_teacher: int | None, added: set[int]
+    ) -> list[LessonModel]:
         """Check the change against the group's planned lessons that have not ended.
 
         New students must be free at the time of every such lesson, and those lessons must not clash with
@@ -189,13 +199,25 @@ class GroupService:
         if not added and new_teacher is None:
             return []
         ahead = await self._lessons.planned_ahead_of_group(group.id, self._now())
-        taken_over = [lesson for lesson in ahead if new_teacher is not None and lesson.teacher_id == group.teacher_id]
-        checks = [Check([(lesson.starts_at, lesson.ends_at) for lesson in ahead], student_ids=added, among_themselves=True)]
+        taken_over = [
+            lesson for lesson in ahead if new_teacher is not None and lesson.teacher_id == group.teacher_id
+        ]
+        checks = [
+            Check(
+                [(lesson.starts_at, lesson.ends_at) for lesson in ahead],
+                student_ids=added,
+                among_themselves=True,
+            )
+        ]
         if new_teacher is not None:
-            checks.append(Check(
-                [(lesson.starts_at, lesson.ends_at) for lesson in taken_over], new_teacher,
-                ignore=[lesson.id for lesson in taken_over], among_themselves=True,
-            ))
+            checks.append(
+                Check(
+                    [(lesson.starts_at, lesson.ends_at) for lesson in taken_over],
+                    new_teacher,
+                    ignore=[lesson.id for lesson in taken_over],
+                    among_themselves=True,
+                )
+            )
         await self._overlap.ensure_free(*checks)
         return taken_over
 

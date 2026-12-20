@@ -27,7 +27,7 @@ import io
 import json
 import sys
 import types
-from typing import Any
+from typing import Any, ClassVar
 
 ENTRY = "main.py"
 PRELUDE = "import atlantic_school as mc\n"
@@ -55,8 +55,8 @@ class FakeClock:
 class FakeXhr:
     """A synchronous XMLHttpRequest answered from the responses."""
 
-    responses: dict[str, dict[str, Any]] = {}
-    requests: list[dict[str, Any]] = []
+    responses: ClassVar[dict[str, dict[str, Any]]] = {}
+    requests: ClassVar[list[dict[str, Any]]] = []
     max_requests: int | None = None
 
     def __init__(self) -> None:
@@ -71,10 +71,10 @@ class FakeXhr:
     def open(self, method: str, url: str, is_async: bool) -> None:
         self.url = url
 
-    def setRequestHeader(self, name: str, value: str) -> None:  # noqa: N802 (JS API)
+    def setRequestHeader(self, name: str, value: str) -> None:
         pass
 
-    def getResponseHeader(self, name: str) -> None:  # noqa: N802 (JS API)
+    def getResponseHeader(self, name: str) -> None:
         return None
 
     def send(self, body: str | None = None) -> None:
@@ -85,16 +85,26 @@ class FakeXhr:
         if self.url == "/api/events":
             events = self.responses.get("events", {}).get("batch", []) if request["cursor"] == 0 else []
             self.status = 200
-            self.responseText = json.dumps({"ok": True, "data": {
-                "cursor": 0 if request["cursor"] is None else 1, "events": events,
-            }})
+            self.responseText = json.dumps(
+                {
+                    "ok": True,
+                    "data": {
+                        "cursor": 0 if request["cursor"] is None else 1,
+                        "events": events,
+                    },
+                }
+            )
             return
         answer = self.responses.get(f"{request['type']}.{request['name']}", {})
         self.status = answer.get("status", 200)
         if self.status == 200:
             result = {"ok": True, "data": answer.get("data", {}), "error": None}
         else:
-            result = {"ok": False, "data": {"code": answer.get("code")}, "error": answer.get("error", "Refused")}
+            result = {
+                "ok": False,
+                "data": {"code": answer.get("code")},
+                "error": answer.get("error", "Refused"),
+            }
         self.responseText = json.dumps(result)
 
 
@@ -109,7 +119,9 @@ def fake_browser() -> None:
     pyodide_js.checkInterrupt = lambda: None  # type: ignore[attr-defined]
     ffi = types.ModuleType("pyodide.ffi")
     ffi.JsException = type("JsException", (Exception,), {})  # type: ignore[attr-defined]
-    sys.modules.update({"js": js, "pyodide_js": pyodide_js, "pyodide": types.ModuleType("pyodide"), "pyodide.ffi": ffi})
+    sys.modules.update(
+        {"js": js, "pyodide_js": pyodide_js, "pyodide": types.ModuleType("pyodide"), "pyodide.ffi": ffi}
+    )
 
 
 def main() -> None:
@@ -139,7 +151,7 @@ def main() -> None:
             exec(compile(job["code"], ENTRY, "exec"), scope)
         except Stopped:
             stopped = True
-        except Exception as exc:  # the student's program may raise anything
+        except Exception as exc:  # noqa: BLE001 - the student's program may raise anything
             error = describe(exc, ENTRY)
     result = {
         "requests": FakeXhr.requests,

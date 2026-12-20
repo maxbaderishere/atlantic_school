@@ -42,6 +42,7 @@ async def test_success_clears_the_failures(redis: FakeRedis) -> None:
 class BrokenRedisCalls(BrokenRedis):
     async def get(self, key: str) -> None:
         from redis.exceptions import ConnectionError as RedisConnectionError
+
         raise RedisConnectionError("Redis is down")
 
     async def delete(self, key: str) -> None:

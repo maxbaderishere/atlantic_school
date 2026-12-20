@@ -72,14 +72,14 @@ def test_every_panel_route_requires_its_expected_role() -> None:
 
 
 @pytest.mark.parametrize(("method", "path", "needed"), ROUTES, ids=IDS)
-async def test_a_guest_gets_401(school: School, method: str, path: str, needed: str | None) -> None:  # noqa: F811
+async def test_a_guest_gets_401(school: School, method: str, path: str, needed: str | None) -> None:
     response = await school.client.request(method, _url(path), json={})
 
     assert response.status_code == 401
 
 
 @pytest.mark.parametrize(("method", "path", "needed"), ROUTES, ids=IDS)
-async def test_a_student_gets_403(school: School, method: str, path: str, needed: str | None) -> None:  # noqa: F811
+async def test_a_student_gets_403(school: School, method: str, path: str, needed: str | None) -> None:
     student = await school.person("bob")
 
     response = await school.client.request(method, _url(path), json={}, headers=school.headers(student))
@@ -89,7 +89,7 @@ async def test_a_student_gets_403(school: School, method: str, path: str, needed
 
 
 @pytest.mark.parametrize(("method", "path", "needed"), ROUTES, ids=IDS)
-async def test_a_disabled_user_gets_401(school: School, method: str, path: str, needed: str | None) -> None:  # noqa: F811
+async def test_a_disabled_user_gets_401(school: School, method: str, path: str, needed: str | None) -> None:
     admin = await school.person("boss", "admin")
     headers = school.headers(admin)
     await school.change(admin, is_active=False)
@@ -101,7 +101,10 @@ async def test_a_disabled_user_gets_401(school: School, method: str, path: str, 
 
 @pytest.mark.parametrize(("method", "path", "needed"), ROUTES, ids=IDS)
 async def test_a_dismissed_teacher_gets_403_with_the_same_token(
-    school: School, method: str, path: str, needed: str | None,  # noqa: F811
+    school: School,
+    method: str,
+    path: str,
+    needed: str | None,
 ) -> None:
     anna = await school.person("anna", "teacher")
     headers = school.headers(anna)
@@ -121,7 +124,9 @@ async def test_a_dismissed_teacher_gets_403_with_the_same_token(
     ],
 )
 async def test_a_teacher_gets_403_on_admin_routes_before_any_lookup(
-    school: School, method: str, path: str,  # noqa: F811
+    school: School,
+    method: str,
+    path: str,
 ) -> None:
     anna = await school.person("anna", "teacher")
 

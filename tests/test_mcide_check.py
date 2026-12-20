@@ -51,21 +51,31 @@ def test_a_syntax_error_is_the_only_mistake_reported() -> None:
     mistakes = found("x = plase\nif x == 1\n    pass\n")
     assert len(mistakes) == 1
     assert mistakes[0] | {"message": ""} == {
-        "kind": "syntax", "line": 2, "column": 10, "end_line": 2, "end_column": 11,
-        "message": "", "name": None, "suggestion": None, "where": None,
+        "kind": "syntax",
+        "line": 2,
+        "column": 10,
+        "end_line": 2,
+        "end_column": 11,
+        "message": "",
+        "name": None,
+        "suggestion": None,
+        "where": None,
     }
     assert mistakes[0]["message"] == "expected ':'"
 
 
-@pytest.mark.parametrize("source", [
-    "print(\"a)\n",
-    "x = (1,\n",
-    "def f():\npass\n",
-    "  x = 1\n",
-    "x = ]\n",
-    "return 5\n",  # found by compile, not by the parser
-    "дом = 1\nprint(дом x)\n",
-])
+@pytest.mark.parametrize(
+    "source",
+    [
+        'print("a)\n',
+        "x = (1,\n",
+        "def f():\npass\n",
+        "  x = 1\n",
+        "x = ]\n",
+        "return 5\n",  # found by compile, not by the parser
+        "дом = 1\nprint(дом x)\n",
+    ],
+)
 def test_syntax_errors_have_a_range_inside_the_text(source: str) -> None:
     [mistake] = found(source)
     lines = source.split("\n")

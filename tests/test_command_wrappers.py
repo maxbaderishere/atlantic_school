@@ -28,14 +28,22 @@ def wrapped_commands(mc_dir: Path = MC_DIR) -> dict[str, str]:
             if isinstance(item, ast.FunctionDef):
                 owners = [(item.name, item)]
             elif isinstance(item, ast.ClassDef):
-                owners = [(f"{item.name}.{method.name}", method) for method in item.body
-                          if isinstance(method, ast.FunctionDef)]
+                owners = [
+                    (f"{item.name}.{method.name}", method)
+                    for method in item.body
+                    if isinstance(method, ast.FunctionDef)
+                ]
             else:
                 continue
             for name, function in owners:
                 for node in ast.walk(function):
-                    if (isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == "execute"
-                            and len(node.args) >= 2 and all(isinstance(arg, ast.Constant) for arg in node.args[:2])):
+                    if (
+                        isinstance(node, ast.Call)
+                        and isinstance(node.func, ast.Name)
+                        and node.func.id == "execute"
+                        and len(node.args) >= 2
+                        and all(isinstance(arg, ast.Constant) for arg in node.args[:2])
+                    ):
                         found[f"{node.args[0].value}.{node.args[1].value}"] = f"{module}.{name}"
     return found
 
@@ -45,8 +53,11 @@ def test_every_command_has_a_wrapper_and_back() -> None:
 
 
 def _called_names(function: ast.FunctionDef) -> set[str]:
-    return {node.func.id for node in ast.walk(function)
-            if isinstance(node, ast.Call) and isinstance(node.func, ast.Name)}
+    return {
+        node.func.id
+        for node in ast.walk(function)
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Name)
+    }
 
 
 def test_wrappers_are_public() -> None:
@@ -57,18 +68,25 @@ def test_wrappers_are_public() -> None:
         if module.rsplit(".", 1)[-1][:1].isupper():  # a method: the class is the last part of the module path
             module, owner = module.rsplit(".", 1)
         tree = ast.parse(MC_DIR.joinpath(*module.split(".")).with_suffix(".py").read_text(encoding="utf-8"))
-        exported = next(ast.literal_eval(node.value) for node in tree.body
-                        if isinstance(node, (ast.Assign, ast.AnnAssign)) and node.value is not None
-                        and ast.unparse(node.targets[0] if isinstance(node, ast.Assign) else node.target) == "__all__")
+        exported = next(
+            ast.literal_eval(node.value)
+            for node in tree.body
+            if isinstance(node, (ast.Assign, ast.AnnAssign))
+            and node.value is not None
+            and ast.unparse(node.targets[0] if isinstance(node, ast.Assign) else node.target) == "__all__"
+        )
         if owner is None and name.startswith("_"):
             callers: list[ast.FunctionDef] = []
             for item in tree.body:
                 if isinstance(item, ast.FunctionDef) and item.name in exported:
                     callers.append(item)
                 elif isinstance(item, ast.ClassDef) and item.name in exported:
-                    callers += [m for m in item.body if isinstance(m, ast.FunctionDef) and not m.name.startswith("_")]
+                    callers += [
+                        m for m in item.body if isinstance(m, ast.FunctionDef) and not m.name.startswith("_")
+                    ]
             assert any(name in _called_names(caller) for caller in callers), (
-                f"{command}: {wrapper} is private and no public function or method of the module calls it")
+                f"{command}: {wrapper} is private and no public function or method of the module calls it"
+            )
         elif owner is None:
             assert name in exported, f"{command}: {wrapper} is not in __all__"
         else:

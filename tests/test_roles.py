@@ -4,7 +4,7 @@ import importlib
 from collections.abc import AsyncIterator
 from datetime import timedelta
 from pathlib import Path
-from typing import Any
+from typing import Annotated, Any
 
 import pytest
 from fastapi import Depends, FastAPI
@@ -39,7 +39,8 @@ def token_for(tokens: TokenService, user: UserModel) -> dict[str, str]:
 
 @pytest.fixture
 async def guarded(
-    tokens: TokenService, sessions: async_sessionmaker[AsyncSession],
+    tokens: TokenService,
+    sessions: async_sessionmaker[AsyncSession],
 ) -> AsyncIterator[AsyncClient]:
     """A small app with one route for staff and one for admins."""
     deps = importlib.import_module("app.modules.auth.dependencies")
@@ -48,11 +49,11 @@ async def guarded(
     register_exception_handlers(application)
 
     @application.get("/staff")
-    async def staff(actor: Any = Depends(staff_dep)) -> dict[str, Any]:
+    async def staff(actor: Annotated[Any, Depends(staff_dep)]) -> dict[str, Any]:
         return {"id": actor.id}
 
     @application.get("/admin")
-    async def admin(actor: Any = Depends(admin_dep)) -> dict[str, Any]:
+    async def admin(actor: Annotated[Any, Depends(admin_dep)]) -> dict[str, Any]:
         return {"id": actor.id}
 
     async def session_override() -> AsyncIterator[AsyncSession]:
@@ -72,12 +73,21 @@ async def test_a_new_user_is_a_student_without_a_name(session: AsyncSession) -> 
     assert user.name is None
 
 
-@pytest.mark.parametrize(("role", "staff_status", "admin_status"), [
-    ("student", 403, 403), ("teacher", 200, 403), ("admin", 200, 200),
-])
+@pytest.mark.parametrize(
+    ("role", "staff_status", "admin_status"),
+    [
+        ("student", 403, 403),
+        ("teacher", 200, 403),
+        ("admin", 200, 200),
+    ],
+)
 async def test_routes_let_in_by_role(
-    guarded: AsyncClient, session: AsyncSession, tokens: TokenService,
-    role: str, staff_status: int, admin_status: int,
+    guarded: AsyncClient,
+    session: AsyncSession,
+    tokens: TokenService,
+    role: str,
+    staff_status: int,
+    admin_status: int,
 ) -> None:
     user = await make_user(session, "maks", role, "Steve")
     headers = token_for(tokens, user)
@@ -87,7 +97,9 @@ async def test_routes_let_in_by_role(
 
 
 async def test_a_refusal_has_the_forbidden_code(
-    guarded: AsyncClient, session: AsyncSession, tokens: TokenService,
+    guarded: AsyncClient,
+    session: AsyncSession,
+    tokens: TokenService,
 ) -> None:
     user = await make_user(session, "maks", "student", "Steve")
 
@@ -103,7 +115,9 @@ async def test_a_guest_gets_401(guarded: AsyncClient, path: str) -> None:
 
 
 async def test_a_user_who_is_gone_or_disabled_gets_401(
-    guarded: AsyncClient, session: AsyncSession, tokens: TokenService,
+    guarded: AsyncClient,
+    session: AsyncSession,
+    tokens: TokenService,
 ) -> None:
     user = await make_user(session, "maks", "admin", "Steve")
     headers = token_for(tokens, user)
@@ -118,7 +132,9 @@ async def test_a_user_who_is_gone_or_disabled_gets_401(
 
 
 async def test_a_dismissed_teacher_loses_access_with_the_same_token(
-    guarded: AsyncClient, session: AsyncSession, tokens: TokenService,
+    guarded: AsyncClient,
+    session: AsyncSession,
+    tokens: TokenService,
 ) -> None:
     user = await make_user(session, "maks", "teacher", "Steve")
     headers = token_for(tokens, user)
@@ -131,6 +147,7 @@ async def test_a_dismissed_teacher_loses_access_with_the_same_token(
 
 
 # --- The role in the sign-in answers ---
+
 
 @pytest.mark.parametrize("role", ["student", "teacher", "admin"])
 async def test_login_and_me_tell_the_role(client: AsyncClient, session: AsyncSession, role: str) -> None:
@@ -155,15 +172,21 @@ async def test_refresh_tells_the_current_role(client: AsyncClient, session: Asyn
 
 
 async def test_registration_makes_a_student(client: AsyncClient) -> None:
-    response = await client.post("/api/auth/register", json={
-        "username": "newbie", "password": PASSWORD, "mc_nick": "Newbie",
-    })
+    response = await client.post(
+        "/api/auth/register",
+        json={
+            "username": "newbie",
+            "password": PASSWORD,
+            "mc_nick": "Newbie",
+        },
+    )
 
     assert response.status_code == 201
     assert response.json()["user"]["role"] == "student"
 
 
 # --- Command line ---
+
 
 @pytest.fixture
 def database(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
@@ -179,7 +202,9 @@ def stored_role(db: Path, username: str) -> str:
     engine = create_engine(f"sqlite:///{db.as_posix()}")
     try:
         with engine.connect() as connection:
-            return connection.execute(text("SELECT role FROM users WHERE username = :u"), {"u": username}).scalar_one()
+            return connection.execute(
+                text("SELECT role FROM users WHERE username = :u"), {"u": username}
+            ).scalar_one()
     finally:
         engine.dispose()
 
@@ -207,6 +232,7 @@ def test_cli_refuses_an_unknown_role_or_user(database: Path, capsys: pytest.Capt
 
 # --- Migration ---
 
+
 def test_users_from_before_roles_become_students(tmp_path: Path) -> None:
     from alembic import command
     from alembic.config import Config
@@ -220,10 +246,12 @@ def test_users_from_before_roles_become_students(tmp_path: Path) -> None:
     engine = create_engine(f"sqlite:///{db.as_posix()}")
     try:
         with engine.begin() as connection:
-            connection.execute(text(
-                "INSERT INTO users (username, password_hash, mc_nick, is_active, public_id) "
-                "VALUES ('maks', 'x', 'Steve', 1, 'aaaaaaaaaaaa4aaa8aaaaaaaaaaaaaaa')",
-            ))
+            connection.execute(
+                text(
+                    "INSERT INTO users (username, password_hash, mc_nick, is_active, public_id) "
+                    "VALUES ('maks', 'x', 'Steve', 1, 'aaaaaaaaaaaa4aaa8aaaaaaaaaaaaaaa')",
+                )
+            )
 
         command.upgrade(config, "head")
 
@@ -237,6 +265,7 @@ def test_users_from_before_roles_become_students(tmp_path: Path) -> None:
 
 # --- Security ---
 
+
 @pytest.mark.parametrize("extra", [{"role": "admin"}, {"name": "Teacher Anna"}])
 async def test_registration_refuses_a_role_or_a_name(client: AsyncClient, extra: dict[str, str]) -> None:
     body = {"username": "newbie", "password": PASSWORD, "mc_nick": "Newbie", **extra}
@@ -247,9 +276,14 @@ async def test_registration_refuses_a_role_or_a_name(client: AsyncClient, extra:
 
 
 def test_cli_logs_a_role_change_without_names(
-    database: Path, caplog: pytest.LogCaptureFixture, capsys: pytest.CaptureFixture[str],
+    database: Path,
+    caplog: pytest.LogCaptureFixture,
+    capsys: pytest.CaptureFixture[str],
 ) -> None:
-    assert main(["create-user", "--username", "secretname", "--nick", "SecretNick", "--password", "secret1"]) == 0
+    assert (
+        main(["create-user", "--username", "secretname", "--nick", "SecretNick", "--password", "secret1"])
+        == 0
+    )
 
     with caplog.at_level("INFO"):
         assert main(["set-role", "--username", "secretname", "--role", "teacher"]) == 0

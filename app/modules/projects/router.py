@@ -20,16 +20,20 @@ from app.modules.projects.schemas import (
 projects_router = APIRouter(tags=["projects"], prefix="/api/projects")
 
 _NOT_FOUND = {status.HTTP_404_NOT_FOUND: {"description": "The user has no project with this id"}}
-_CONFLICT = {status.HTTP_409_CONFLICT: {
-    "description": "`data.code` = `name_taken`: the name is taken; `too_many_projects`: the limit is reached; "
-                   "`project_changed`: the project was saved from elsewhere since `revision`",
-}}
+_CONFLICT = {
+    status.HTTP_409_CONFLICT: {
+        "description": "`data.code` = `name_taken`: the name is taken; `too_many_projects`: the limit is reached; "
+        "`project_changed`: the project was saved from elsewhere since `revision`",
+    }
+}
 
 ProjectId = Annotated[int, Path(ge=1)]
 
 
 @projects_router.get("")
-async def list_projects(projects: ProjectServiceDep, language: ProjectLanguage | None = None) -> list[ProjectSummary]:
+async def list_projects(
+    projects: ProjectServiceDep, language: ProjectLanguage | None = None
+) -> list[ProjectSummary]:
     """List the user's projects without their data, the latest changed first.
 
     ``language`` keeps only the projects of one language.

@@ -20,8 +20,8 @@ from app.modules.auth.tokens import TokenService
 from app.modules.execution.assets.bundle import pylib_assets
 from app.modules.execution.assets.router import assets_router
 from app.modules.execution.dispatcher import CommandDispatcher
-from app.modules.execution.queue_limiter import RedisQueueLimiter
 from app.modules.execution.events import PlayerEvents
+from app.modules.execution.queue_limiter import RedisQueueLimiter
 from app.modules.execution.router import commands_router
 from app.modules.execution.services.player import PlayerService
 from app.modules.execution.services.world import WorldService
@@ -84,9 +84,13 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         services={
             "world": WorldService(plugin),
             "player": PlayerService(plugin),
-        })
+        }
+    )
     app.state.plot_reset = PlotReset(
-        plugin, redis, cooldown=settings.plot_reset_cooldown, timeout=settings.plot_reset_timeout,
+        plugin,
+        redis,
+        cooldown=settings.plot_reset_cooldown,
+        timeout=settings.plot_reset_timeout,
     )
     assignment = PlotAssignment(app.state.sessionmaker, plugin)
     app.state.player_events = PlayerEvents()
@@ -113,7 +117,9 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 
 # persistAuthorization: Swagger keeps the token after a page reload
 # responses: every operation documents the error body and its codes (app/core/errors.py)
-app = FastAPI(lifespan=lifespan, swagger_ui_parameters={"persistAuthorization": True}, responses=ERROR_RESPONSES)
+app = FastAPI(
+    lifespan=lifespan, swagger_ui_parameters={"persistAuthorization": True}, responses=ERROR_RESPONSES
+)
 app.add_middleware(IsolationMiddleware)
 register_exception_handlers(app)
 install_valid_openapi(app)

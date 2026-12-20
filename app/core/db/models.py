@@ -13,6 +13,14 @@ from app.modules.schedule.models import GroupMemberModel, GroupModel, LessonMode
 from app.modules.users.models import UserModel
 
 __all__ = [
-    "GalleryEntryModel", "GroupMemberModel", "GroupModel", "InviteModel", "LessonModel", "LessonParticipantModel",
-    "PlotModel", "ProjectModel", "RefreshTokenModel", "UserModel",
+    "GalleryEntryModel",
+    "GroupMemberModel",
+    "GroupModel",
+    "InviteModel",
+    "LessonModel",
+    "LessonParticipantModel",
+    "PlotModel",
+    "ProjectModel",
+    "RefreshTokenModel",
+    "UserModel",
 ]

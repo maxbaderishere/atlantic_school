@@ -46,7 +46,9 @@ def test_place_signature_and_texts() -> None:
     assert place.returns == "None"
     assert place.doc == "Place a block at (x, y, z)."
     assert place.params[3].doc == 'Block id, e.g. `"stone"` or `"minecraft:oak_planks"`.'
-    assert mode.doc.startswith('How to treat the block already there: `"replace"`, `"destroy"`'), "lines joined"
+    assert mode.doc.startswith('How to treat the block already there: `"replace"`, `"destroy"`'), (
+        "lines joined"
+    )
 
 
 def test_summary_is_the_first_paragraph_only() -> None:
@@ -103,13 +105,19 @@ def write_package(root: Path) -> Path:
     (package / "world").mkdir(parents=True)
     (package / "__init__.py").write_text(
         '"""Pkg."""\nfrom pkg import errors, world\nfrom pkg.errors import *\nfrom pkg.world import *\n\n'
-        "__all__: list[str] = []\n__all__ += errors.__all__\n__all__ += world.__all__\n", encoding="utf-8")
+        "__all__: list[str] = []\n__all__ += errors.__all__\n__all__ += world.__all__\n",
+        encoding="utf-8",
+    )
     (package / "errors.py").write_text('"""Errors."""\n__all__ = []\n', encoding="utf-8")
     (package / "world" / "__init__.py").write_text(
         '"""The world."""\nfrom pkg.world import blocks\nfrom pkg.world.blocks import *\n\n'
-        "__all__: list[str] = []\n__all__ += blocks.__all__\n", encoding="utf-8")
+        "__all__: list[str] = []\n__all__ += blocks.__all__\n",
+        encoding="utf-8",
+    )
     (package / "world" / "blocks.py").write_text(
-        '"""Blocks."""\n__all__ = ["place"]\n\n\ndef place(x: int) -> None:\n    """Place."""\n', encoding="utf-8")
+        '"""Blocks."""\n__all__ = ["place"]\n\n\ndef place(x: int) -> None:\n    """Place."""\n',
+        encoding="utf-8",
+    )
     return package
 
 
@@ -129,6 +137,7 @@ def test_script_prints_the_manifest(tmp_path: Path) -> None:
     import sys
 
     script = Path(mc_api.__file__)
-    out = subprocess.run([sys.executable, "-I", str(script), str(MC_DIR)],
-                         capture_output=True, text=True, check=True).stdout
+    out = subprocess.run(
+        [sys.executable, "-I", str(script), str(MC_DIR)], capture_output=True, text=True, check=True
+    ).stdout
     assert json.loads(out) == json.loads(mc_api.to_json(mc_api.build(MC_DIR)))

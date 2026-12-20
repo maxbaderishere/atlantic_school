@@ -109,8 +109,11 @@ def markdown(text: str) -> str:
 
 def parse_docstring(node: ast.AST) -> Docstring:
     """The first paragraph and the ``Args`` and ``Attributes`` items of a node's docstring."""
-    text = ast.get_docstring(node) if isinstance(
-        node, (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)) else None
+    text = (
+        ast.get_docstring(node)
+        if isinstance(node, (ast.Module, ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef))
+        else None
+    )
     if not text:
         return Docstring()
     lines = text.splitlines()
@@ -125,7 +128,9 @@ def parse_docstring(node: ast.AST) -> Docstring:
     for line in lines:
         header = SECTION.match(line.strip())
         if header and not line.startswith(" "):
-            section = {"Args": doc.args, "Arguments": doc.args, "Attributes": doc.attributes}.get(header.group(1))
+            section = {"Args": doc.args, "Arguments": doc.args, "Attributes": doc.attributes}.get(
+                header.group(1)
+            )
             current = None
             continue
         if section is None or not line.strip():
@@ -151,9 +156,12 @@ class Aliases:
     def collect(self, tree: ast.Module) -> None:
         """Remembers ``Name = <type expression>`` assignments of a module."""
         for node in tree.body:
-            if (isinstance(node, ast.Assign) and len(node.targets) == 1
-                    and isinstance(node.targets[0], ast.Name)
-                    and isinstance(node.value, (ast.Subscript, ast.BinOp))):
+            if (
+                isinstance(node, ast.Assign)
+                and len(node.targets) == 1
+                and isinstance(node.targets[0], ast.Name)
+                and isinstance(node.value, (ast.Subscript, ast.BinOp))
+            ):
                 self._nodes[node.targets[0].id] = node.value
 
     def expand(self, node: ast.expr | None) -> ast.expr | None:
@@ -163,7 +171,7 @@ class Aliases:
         aliases = self._nodes
 
         class Expander(ast.NodeTransformer):
-            def visit_Name(self, name: ast.Name) -> ast.expr:  # noqa: N802 (ast API)
+            def visit_Name(self, name: ast.Name) -> ast.expr:
                 if name.id in aliases:
                     return self.visit(ast.parse(ast.unparse(aliases[name.id]), mode="eval").body)
                 return name
@@ -181,8 +189,11 @@ class Aliases:
         if expanded is None:
             return None
         for sub in ast.walk(expanded):
-            if (isinstance(sub, ast.Subscript) and isinstance(sub.value, ast.Name)
-                    and sub.value.id == "Literal"):
+            if (
+                isinstance(sub, ast.Subscript)
+                and isinstance(sub.value, ast.Name)
+                and sub.value.id == "Literal"
+            ):
                 items = sub.slice.elts if isinstance(sub.slice, ast.Tuple) else [sub.slice]
                 return [item.value for item in items if isinstance(item, ast.Constant)]
         return None
@@ -191,8 +202,13 @@ class Aliases:
 def module_all(tree: ast.Module) -> list[str]:
     """The names in a module's ``__all__``, which every ``mc`` submodule defines."""
     for node in tree.body:
-        target = (node.targets[0] if isinstance(node, ast.Assign)
-                  else node.target if isinstance(node, ast.AnnAssign) else None)
+        target = (
+            node.targets[0]
+            if isinstance(node, ast.Assign)
+            else node.target
+            if isinstance(node, ast.AnnAssign)
+            else None
+        )
         if isinstance(target, ast.Name) and target.id == "__all__":
             if node.value is None:
                 break
@@ -202,16 +218,24 @@ def module_all(tree: ast.Module) -> list[str]:
 
 def is_service(tree: ast.Module) -> bool:
     """Whether the module says ``__service__ = True``."""
-    return any(isinstance(node, ast.Assign) and isinstance(node.targets[0], ast.Name)
-               and node.targets[0].id == "__service__" and isinstance(node.value, ast.Constant)
-               and node.value.value is True for node in tree.body)
+    return any(
+        isinstance(node, ast.Assign)
+        and isinstance(node.targets[0], ast.Name)
+        and node.targets[0].id == "__service__"
+        and isinstance(node.value, ast.Constant)
+        and node.value.value is True
+        for node in tree.body
+    )
 
 
 def service_params(tree: ast.Module) -> list[str]:
     """Arguments in the module's ``__service_params__``: they work, but the student is not told of them."""
     for node in tree.body:
-        if (isinstance(node, ast.Assign) and isinstance(node.targets[0], ast.Name)
-                and node.targets[0].id == "__service_params__"):
+        if (
+            isinstance(node, ast.Assign)
+            and isinstance(node.targets[0], ast.Name)
+            and node.targets[0].id == "__service_params__"
+        ):
             return list(ast.literal_eval(node.value))
     return []
 
@@ -221,8 +245,11 @@ def init_order(mc_dir: Path) -> list[str]:
     tree = ast.parse((mc_dir / "__init__.py").read_text(encoding="utf-8"))
     order = []
     for node in tree.body:
-        if (isinstance(node, ast.AugAssign) and isinstance(node.value, ast.Attribute)
-                and isinstance(node.value.value, ast.Name)):
+        if (
+            isinstance(node, ast.AugAssign)
+            and isinstance(node.value, ast.Attribute)
+            and isinstance(node.value.value, ast.Name)
+        ):
             order.append(node.value.value.id)
     return order
 
@@ -237,9 +264,13 @@ def read_params(args: ast.arguments, aliases: Aliases, docs: dict[str, str], ski
     pairs = list(zip(positional, defaults, strict=True))
     pairs += list(zip(args.kwonlyargs, args.kw_defaults, strict=True))
     return [
-        Param(arg.arg, aliases.type_text(arg.annotation),
-              None if default is None else ast.unparse(default),
-              aliases.options(arg.annotation), docs.get(arg.arg, ""))
+        Param(
+            arg.arg,
+            aliases.type_text(arg.annotation),
+            None if default is None else ast.unparse(default),
+            aliases.options(arg.annotation),
+            docs.get(arg.arg, ""),
+        )
         for arg, default in pairs
     ]
 
@@ -247,8 +278,13 @@ def read_params(args: ast.arguments, aliases: Aliases, docs: dict[str, str], ski
 def read_function(node: ast.FunctionDef, module: str, aliases: Aliases, method: bool = False) -> Function:
     """A function's signature and texts."""
     doc = parse_docstring(node)
-    return Function(node.name, module, read_params(node.args, aliases, doc.args, skip_self=method),
-                    aliases.type_text(node.returns) or "None", doc.summary)
+    return Function(
+        node.name,
+        module,
+        read_params(node.args, aliases, doc.args, skip_self=method),
+        aliases.type_text(node.returns) or "None",
+        doc.summary,
+    )
 
 
 def read_class(node: ast.ClassDef, module: str, aliases: Aliases) -> Class:
@@ -260,19 +296,32 @@ def read_class(node: ast.ClassDef, module: str, aliases: Aliases) -> Class:
             name = item.target.id
             type_text = aliases.type_text(item.annotation)
             text = doc.attributes.get(name, "")
-            cls.params.append(Param(name, type_text, None if item.value is None else ast.unparse(item.value),
-                                    aliases.options(item.annotation), text))
+            cls.params.append(
+                Param(
+                    name,
+                    type_text,
+                    None if item.value is None else ast.unparse(item.value),
+                    aliases.options(item.annotation),
+                    text,
+                )
+            )
             cls.attributes.append(Attribute(name, type_text, text))
         elif isinstance(item, ast.FunctionDef) and item.name == "__init__":
             init_doc = parse_docstring(item)
             cls.params = read_params(item.args, aliases, init_doc.args | doc.args, skip_self=True)
             types = {param.name: param.type for param in cls.params}
             for statement in ast.walk(item):
-                if (isinstance(statement, ast.Assign)
-                        and isinstance(target := statement.targets[0], ast.Attribute)
-                        and isinstance(target.value, ast.Name) and target.value.id == "self"):
-                    cls.attributes.append(Attribute(target.attr, types.get(target.attr, ""),
-                                                    doc.attributes.get(target.attr, "")))
+                if (
+                    isinstance(statement, ast.Assign)
+                    and isinstance(target := statement.targets[0], ast.Attribute)
+                    and isinstance(target.value, ast.Name)
+                    and target.value.id == "self"
+                ):
+                    cls.attributes.append(
+                        Attribute(
+                            target.attr, types.get(target.attr, ""), doc.attributes.get(target.attr, "")
+                        )
+                    )
         elif isinstance(item, ast.FunctionDef) and not item.name.startswith("_"):
             cls.methods.append(read_function(item, module, aliases, method=True))
     return cls
@@ -318,8 +367,11 @@ def build(package_dir: Path) -> Manifest:
         if path.name == "__init__.py" or not path.stem.startswith("_"):
             aliases.collect(parse(path))
 
-    manifest = Manifest(modules=[Module("mc", parse_docstring(parse(package_dir / "__init__.py")).summary)],
-                        functions=[], classes=[])
+    manifest = Manifest(
+        modules=[Module("mc", parse_docstring(parse(package_dir / "__init__.py")).summary)],
+        functions=[],
+        classes=[],
+    )
     for module in init_order(package_dir):
         path = package_dir / f"{module}.py"
         tree = parse(path if path.is_file() else package_dir / module / "__init__.py")

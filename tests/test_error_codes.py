@@ -25,8 +25,13 @@ def dict_literal(module: str, name: str) -> dict:
     for node in tree.body:
         target = node.targets[0] if isinstance(node, ast.Assign) else getattr(node, "target", None)
         if isinstance(target, ast.Name) and target.id == name and isinstance(node.value, ast.Dict):
-            return {ast.unparse(key): ast.literal_eval(value) if isinstance(value, ast.Constant) else ast.unparse(value)
-                    for key, value in zip(node.value.keys, node.value.values, strict=True) if key is not None}
+            return {
+                ast.unparse(key): ast.literal_eval(value)
+                if isinstance(value, ast.Constant)
+                else ast.unparse(value)
+                for key, value in zip(node.value.keys, node.value.values, strict=True)
+                if key is not None
+            }
     raise AssertionError(f"{name} is not a dict in {module}")
 
 
@@ -40,13 +45,18 @@ def test_lists_do_not_overlap() -> None:
 
 
 def test_plugin_codes_match_the_java_enum() -> None:
-    names = re.findall(r"^\s+([A-Z_]+)[,;]\s*$", PLUGIN_ERROR_CODES.read_text(encoding="utf-8"), flags=re.MULTILINE)
+    names = re.findall(
+        r"^\s+([A-Z_]+)[,;]\s*$", PLUGIN_ERROR_CODES.read_text(encoding="utf-8"), flags=re.MULTILINE
+    )
     assert {name.lower() for name in names} == set(get_args(PluginErrorCode))
 
 
 def test_api_error_codes_are_listed() -> None:
-    classes = [cls for cls in vars(exceptions).values()
-               if isinstance(cls, type) and issubclass(cls, exceptions.AppError) and "code" in vars(cls)]
+    classes = [
+        cls
+        for cls in vars(exceptions).values()
+        if isinstance(cls, type) and issubclass(cls, exceptions.AppError) and "code" in vars(cls)
+    ]
     assert classes, "the AppError classes with a code"
     # QueueFullError answers like the plugin's own full queue: the same code
     assert {cls.code for cls in classes} <= set(get_args(ApiErrorCode)) | {"queue_full"}

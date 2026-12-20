@@ -33,7 +33,9 @@ async def test_join_assigns_a_plot_and_tells_the_plugin(
     owner = await _user(session)
     await PlotAssignment(sessions, plugin).handle(*_join("Steve"))
     assert await _rows(session) == [("plots", 1, 0)]
-    assert plugin.calls == [("plot.assign", {"owner": owner, "uuid": "u-1", "world": "plots", "gx": 1, "gz": 0}, None)]
+    assert plugin.calls == [
+        ("plot.assign", {"owner": owner, "uuid": "u-1", "world": "plots", "gx": 1, "gz": 0}, None)
+    ]
 
 
 async def test_second_join_gives_the_same_plot(

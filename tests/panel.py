@@ -41,10 +41,16 @@ class School:
         self.session = session
         self._tokens = tokens
 
-    async def person(self, username: str, role: str = "student", nick: str | None = None, name: str | None = None) -> UserModel:
+    async def person(
+        self, username: str, role: str = "student", nick: str | None = None, name: str | None = None
+    ) -> UserModel:
         """Create a user with a role (written straight into the table) and, maybe, a name."""
         user = UserModel(
-            username=username, password_hash=PASSWORD_HASH, mc_nick=nick or username.capitalize(), role=role, name=name,
+            username=username,
+            password_hash=PASSWORD_HASH,
+            mc_nick=nick or username.capitalize(),
+            role=role,
+            name=name,
         )
         self.session.add(user)
         await self.session.commit()
@@ -62,7 +68,11 @@ class School:
         await self.session.commit()
 
     async def group(
-        self, admin: UserModel, name: str, teacher: UserModel, students: list[UserModel] | None = None,
+        self,
+        admin: UserModel,
+        name: str,
+        teacher: UserModel,
+        students: list[UserModel] | None = None,
     ) -> dict[str, Any]:
         """Create a group through the API as the admin and return its JSON."""
         response = await self.client.post(
@@ -72,7 +82,6 @@ class School:
         )
         assert response.status_code == 201, response.text
         return response.json()
-
 
     async def lessons(
         self,
@@ -95,7 +104,12 @@ class School:
         return response.json()
 
     async def lesson(
-        self, who: UserModel, group_id: int, starts: datetime, minutes: int = 60, **extra: Any,
+        self,
+        who: UserModel,
+        group_id: int,
+        starts: datetime,
+        minutes: int = 60,
+        **extra: Any,
     ) -> dict[str, Any]:
         """Create one lesson through the API and return its JSON."""
         return (await self.lessons(who, group_id, starts, minutes, **extra))[0]
@@ -114,7 +128,9 @@ class School:
         assert response.status_code == 200, response.text
         return response.json()
 
-    async def cancel(self, who: UserModel, lesson: dict[str, Any], scope: str = "one") -> list[dict[str, Any]]:
+    async def cancel(
+        self, who: UserModel, lesson: dict[str, Any], scope: str = "one"
+    ) -> list[dict[str, Any]]:
         """Cancel the lesson through the API and return the lessons that changed."""
         response = await self.post(who, f"/api/lessons/{lesson['id']}/cancel", {"scope": scope})
         assert response.status_code == 200, response.text
@@ -122,14 +138,20 @@ class School:
 
     async def calendar(self, who: UserModel, **query: Any) -> list[dict[str, Any]]:
         """List the lessons ``who`` sees in a wide range around ``FUTURE`` and ``PAST``."""
-        params = {"from": (PAST - timedelta(days=1)).isoformat(), "to": (PAST + timedelta(days=90)).isoformat()} | query
+        params = {
+            "from": (PAST - timedelta(days=1)).isoformat(),
+            "to": (PAST + timedelta(days=90)).isoformat(),
+        } | query
         response = await self.client.get("/api/lessons", params=params, headers=self.headers(who))
         assert response.status_code == 200, response.text
         return response.json()
 
     async def future_calendar(self, who: UserModel, **query: Any) -> list[dict[str, Any]]:
         """List the lessons ``who`` sees in the 90 days from ``FUTURE``."""
-        params = {"from": (FUTURE - timedelta(days=1)).isoformat(), "to": (FUTURE + timedelta(days=90)).isoformat()}
+        params = {
+            "from": (FUTURE - timedelta(days=1)).isoformat(),
+            "to": (FUTURE + timedelta(days=90)).isoformat(),
+        }
         response = await self.client.get("/api/lessons", params=params | query, headers=self.headers(who))
         assert response.status_code == 200, response.text
         return response.json()

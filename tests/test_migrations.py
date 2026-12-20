@@ -57,7 +57,9 @@ def test_users_from_before_public_ids_get_their_own(alembic_config: tuple[Config
         with engine.begin() as connection:
             for name, nick in (("maks", "Steve"), ("alex", "Alex")):
                 connection.execute(
-                    text("INSERT INTO users (username, password_hash, mc_nick, is_active) VALUES (:u, 'x', :n, 1)"),
+                    text(
+                        "INSERT INTO users (username, password_hash, mc_nick, is_active) VALUES (:u, 'x', :n, 1)"
+                    ),
                     {"u": name, "n": nick},
                 )
 

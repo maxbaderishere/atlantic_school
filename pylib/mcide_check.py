@@ -66,9 +66,11 @@ def public_names(package_dir: Path | None = None) -> dict[str, frozenset[str]]:
             submodules.add(path.stem)
             everything |= exported
         elif (path / "__init__.py").is_file():
-            modules = {f"{PACKAGE}.{path.name}.{sub.stem}": exported
-                       for sub in sorted(path.glob("*.py"))
-                       if not sub.stem.startswith("_") and (exported := _module_all(sub)) is not None}
+            modules = {
+                f"{PACKAGE}.{path.name}.{sub.stem}": exported
+                for sub in sorted(path.glob("*.py"))
+                if not sub.stem.startswith("_") and (exported := _module_all(sub)) is not None
+            }
             inside = frozenset[str]().union(*modules.values())
             names[f"{PACKAGE}.{path.name}"] = inside | {name.rsplit(".", 1)[1] for name in modules}
             names.update(modules)
@@ -89,8 +91,11 @@ def service_params() -> dict[str, frozenset[str]]:
         if path.name.startswith("_") or source.suffix != ".py" or not source.is_file():
             continue
         for node in ast.parse(source.read_text(encoding="utf-8")).body:
-            if (isinstance(node, ast.Assign) and isinstance(node.targets[0], ast.Name)
-                    and node.targets[0].id == "__service_params__"):
+            if (
+                isinstance(node, ast.Assign)
+                and isinstance(node.targets[0], ast.Name)
+                and node.targets[0].id == "__service_params__"
+            ):
                 hidden[f"{PACKAGE}.{path.stem}"] = frozenset(ast.literal_eval(node.value))
     return hidden
 
@@ -98,8 +103,13 @@ def service_params() -> dict[str, frozenset[str]]:
 def _module_all(path: Path) -> frozenset[str] | None:
     """The module's ``__all__``, or None when it has none."""
     for node in ast.parse(path.read_text(encoding="utf-8")).body:
-        target = (node.targets[0] if isinstance(node, ast.Assign)
-                  else node.target if isinstance(node, ast.AnnAssign) else None)
+        target = (
+            node.targets[0]
+            if isinstance(node, ast.Assign)
+            else node.target
+            if isinstance(node, ast.AnnAssign)
+            else None
+        )
         if isinstance(target, ast.Name) and target.id == "__all__" and node.value is not None:
             return frozenset(ast.literal_eval(node.value))
     return None
@@ -137,9 +147,15 @@ def check(source: str, public: dict[str, frozenset[str]]) -> list[Json]:
 
 def _mistake(kind: str, line: int, column: int, end_line: int, end_column: int, **extra: Any) -> Json:
     return {
-        "kind": kind, "line": line, "column": column, "end_line": end_line, "end_column": end_column,
-        "message": extra.get("message", ""), "name": extra.get("name"),
-        "suggestion": extra.get("suggestion"), "where": extra.get("where"),
+        "kind": kind,
+        "line": line,
+        "column": column,
+        "end_line": end_line,
+        "end_column": end_column,
+        "message": extra.get("message", ""),
+        "name": extra.get("name"),
+        "suggestion": extra.get("suggestion"),
+        "where": extra.get("where"),
     }
 
 
@@ -197,12 +213,13 @@ def _definitions(tree: ast.Module, public: dict[str, frozenset[str]]) -> tuple[s
 def _as_mc(module: str | None) -> str | None:
     """``atlantic_school.world`` -> ``mc.world``: the key of ``public``; anything else as it is."""
     if module == MODULE or (module is not None and module.startswith(MODULE + ".")):
-        return PACKAGE + module[len(MODULE):]
+        return PACKAGE + module[len(MODULE) :]
     return module
 
 
-def _unknown_names(tree: ast.Module, defined: set[str], public: dict[str, frozenset[str]],
-                   lines: list[str]) -> list[Json]:
+def _unknown_names(
+    tree: ast.Module, defined: set[str], public: dict[str, frozenset[str]], lines: list[str]
+) -> list[Json]:
     known = sorted(defined | {name for name in BUILTIN_NAMES if not name.startswith("_")})
     mistakes = []
     for node in ast.walk(tree):
@@ -212,10 +229,18 @@ def _unknown_names(tree: ast.Module, defined: set[str], public: dict[str, frozen
             continue
         line, column, end_line, end_column = _position(node, lines)
         where = _where_in_mc(node.id, public)
-        mistakes.append(_mistake(
-            "unknown_name", line, column, end_line, end_column, name=node.id,
-            suggestion=None if where else _closest(node.id, known), where=where,
-        ))
+        mistakes.append(
+            _mistake(
+                "unknown_name",
+                line,
+                column,
+                end_line,
+                end_column,
+                name=node.id,
+                suggestion=None if where else _closest(node.id, known),
+                where=where,
+            )
+        )
     return mistakes
 
 
@@ -236,11 +261,18 @@ def _unknown_members(tree: ast.Module, public: dict[str, frozenset[str]], lines:
             continue
         line, _, end_line, end_column = _position(node, lines)
         column = max(end_column - len(node.attr), 1)  # the attribute's own name, after the dot
-        mistakes.append(_mistake(
-            "unknown_member", line, column, end_line, end_column, name=node.attr,
-            suggestion=_closest(node.attr, sorted(offered)),
-            where=".".join(parent),
-        ))
+        mistakes.append(
+            _mistake(
+                "unknown_member",
+                line,
+                column,
+                end_line,
+                end_column,
+                name=node.attr,
+                suggestion=_closest(node.attr, sorted(offered)),
+                where=".".join(parent),
+            )
+        )
     return mistakes
 
 
@@ -272,8 +304,12 @@ def _position(node: ast.expr, lines: list[str]) -> tuple[int, int, int, int]:
     """The node's range in characters from 1: ``ast`` counts columns in UTF-8 bytes."""
     end_lineno = node.end_lineno or node.lineno
     end_col = node.end_col_offset if node.end_col_offset is not None else node.col_offset
-    return (node.lineno, _chars(lines, node.lineno, node.col_offset) + 1,
-            end_lineno, _chars(lines, end_lineno, end_col) + 1)
+    return (
+        node.lineno,
+        _chars(lines, node.lineno, node.col_offset) + 1,
+        end_lineno,
+        _chars(lines, end_lineno, end_col) + 1,
+    )
 
 
 def _chars(lines: list[str], line: int, byte_offset: int) -> int:

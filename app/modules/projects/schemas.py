@@ -41,7 +41,13 @@ FILE_NAME_PATTERN = re.compile(r"[A-Za-z_][A-Za-z0-9_]{0,31}\.py")
 """A module the program can import: a Python identifier with ``.py``."""
 
 RESERVED_MODULES: frozenset[str] = frozenset(sys.stdlib_module_names) | {
-    "__main__", "atlantic_school", "mc", "js", "pyodide", "pyodide_js", "micropip",
+    "__main__",
+    "atlantic_school",
+    "mc",
+    "js",
+    "pyodide",
+    "pyodide_js",
+    "micropip",
 }
 """Modules a file must not be named after: it would hide them from ``import``.
 
@@ -126,19 +132,26 @@ class ProjectCreate(BaseModel):
         data: The program.
     """
 
-    model_config = ConfigDict(extra="forbid", json_schema_extra={
-        "examples": [{
-            "name": "Мой дом",
-            "data": {"format": "python", "version": 1, "files": {"main.py": "print('Hello')\n"}},
-        }],
-    })
+    model_config = ConfigDict(
+        extra="forbid",
+        json_schema_extra={
+            "examples": [
+                {
+                    "name": "Мой дом",
+                    "data": {"format": "python", "version": 1, "files": {"main.py": "print('Hello')\n"}},
+                }
+            ],
+        },
+    )
 
     name: ProjectName
     data: ProjectData
 
     @field_validator("data")
     @classmethod
-    def _limit_size(cls, data: PythonProjectData | McConstructorProjectData) -> PythonProjectData | McConstructorProjectData:
+    def _limit_size(
+        cls, data: PythonProjectData | McConstructorProjectData
+    ) -> PythonProjectData | McConstructorProjectData:
         _check_size(data)
         return data
 
@@ -153,12 +166,18 @@ class ProjectUpdate(BaseModel):
             ``data``. When the project has changed since, the data is refused with 409.
     """
 
-    model_config = ConfigDict(extra="forbid", json_schema_extra={
-        "examples": [
-            {"name": "Большой дом"},
-            {"data": {"format": "python", "version": 1, "files": {"main.py": "print('Hello')\n"}}, "revision": 3},
-        ],
-    })
+    model_config = ConfigDict(
+        extra="forbid",
+        json_schema_extra={
+            "examples": [
+                {"name": "Большой дом"},
+                {
+                    "data": {"format": "python", "version": 1, "files": {"main.py": "print('Hello')\n"}},
+                    "revision": 3,
+                },
+            ],
+        },
+    )
 
     name: ProjectName | None = None
     data: ProjectData | None = None
@@ -167,14 +186,15 @@ class ProjectUpdate(BaseModel):
     @field_validator("data")
     @classmethod
     def _limit_size(
-        cls, data: PythonProjectData | McConstructorProjectData | None,
+        cls,
+        data: PythonProjectData | McConstructorProjectData | None,
     ) -> PythonProjectData | McConstructorProjectData | None:
         if data is not None:
             _check_size(data)
         return data
 
     @model_validator(mode="after")
-    def _something_changes(self) -> "ProjectUpdate":
+    def _something_changes(self) -> ProjectUpdate:
         if self.name is None and self.data is None:
             raise ValueError("give a new name, new data or both")
         if self.data is not None and self.revision is None:

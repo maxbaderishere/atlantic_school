@@ -11,8 +11,7 @@ from atlantic_school._client import execute
 __all__: list[str] = ["drop_item", "play_sound", "spawn_particle"]
 
 
-def drop_item(x: float, y: float, z: float, item: str, count: float = 1,
-              world: str | None = None) -> None:
+def drop_item(x: float, y: float, z: float, item: str, count: float = 1, world: str | None = None) -> None:
     """Drop items at (x, y, z): they lie in the middle of the block, anyone can pick them up.
 
     Command blocks, portals, spawn eggs and the like cannot be dropped: ``ForbiddenItemError``.
@@ -37,8 +36,15 @@ def drop_item(x: float, y: float, z: float, item: str, count: float = 1,
     execute("world", "drop_item", args)
 
 
-def spawn_particle(x: float, y: float, z: float, particle: str, count: float = 1,
-                   spread: float = 0.5, world: str | None = None) -> None:
+def spawn_particle(
+    x: float,
+    y: float,
+    z: float,
+    particle: str,
+    count: float = 1,
+    spread: float = 0.5,
+    world: str | None = None,
+) -> None:
     """Show particles at (x, y, z), like ``/particle``; everyone nearby sees them.
 
     Args:
@@ -63,8 +69,9 @@ def spawn_particle(x: float, y: float, z: float, particle: str, count: float = 1
     execute("world", "spawn_particle", args)
 
 
-def play_sound(x: float, y: float, z: float, sound: str, volume: float = 1, pitch: float = 1,
-               world: str | None = None) -> None:
+def play_sound(
+    x: float, y: float, z: float, sound: str, volume: float = 1, pitch: float = 1, world: str | None = None
+) -> None:
     """Play a sound at (x, y, z), like ``/playsound``; players up to 16 blocks away hear it.
 
     Args:

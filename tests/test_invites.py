@@ -153,7 +153,9 @@ async def test_registration_info_says_a_code_is_needed(client: AsyncClient) -> N
     assert response.json() == {"invite_required": True}
 
 
-async def test_registration_info_says_no_code_when_off(client: AsyncClient, auth_settings: AuthSettings) -> None:
+async def test_registration_info_says_no_code_when_off(
+    client: AsyncClient, auth_settings: AuthSettings
+) -> None:
     auth_settings.registration_invite_required = False
 
     response = await client.get("/api/auth/registration")

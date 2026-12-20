@@ -37,6 +37,7 @@ def refresh_cookie(response: Response) -> str:
 
 # --- Login ---
 
+
 async def test_login_gives_an_access_token_and_a_refresh_cookie(client: AsyncClient, maks: UserModel) -> None:
     response = await login(client)
 
@@ -54,7 +55,9 @@ async def test_login_gives_an_access_token_and_a_refresh_cookie(client: AsyncCli
 
 
 async def test_the_access_token_runs_commands_for_the_users_nick(
-    client: AsyncClient, maks: UserModel, plugin: FakePlugin,
+    client: AsyncClient,
+    maks: UserModel,
+    plugin: FakePlugin,
 ) -> None:
     response = await client.post("/api/execute", json=POSITION, headers=bearer(await login(client)))
 
@@ -66,7 +69,11 @@ async def test_me_names_the_signed_in_user(client: AsyncClient, maks: UserModel)
     response = await client.get("/api/auth/me", headers=bearer(await login(client)))
 
     assert response.json() == {
-        "id": str(maks.id), "username": "maks", "mc_nick": "Steve", "role": "student", "name": None,
+        "id": str(maks.id),
+        "username": "maks",
+        "mc_nick": "Steve",
+        "role": "student",
+        "name": None,
     }
 
 
@@ -76,7 +83,10 @@ async def test_the_login_ignores_case_and_spaces(client: AsyncClient, maks: User
 
 @pytest.mark.parametrize(("username", "password"), [("maks", "wrong-password"), ("nobody", PASSWORD)])
 async def test_wrong_credentials_get_the_same_answer(
-    client: AsyncClient, maks: UserModel, username: str, password: str,
+    client: AsyncClient,
+    maks: UserModel,
+    username: str,
+    password: str,
 ) -> None:
     response = await login(client, username, password)
 
@@ -85,7 +95,9 @@ async def test_wrong_credentials_get_the_same_answer(
     assert REFRESH_COOKIE not in response.cookies
 
 
-async def test_a_disabled_user_cannot_sign_in(client: AsyncClient, maks: UserModel, session: AsyncSession) -> None:
+async def test_a_disabled_user_cannot_sign_in(
+    client: AsyncClient, maks: UserModel, session: AsyncSession
+) -> None:
     maks.is_active = False
     await session.commit()
 
@@ -121,6 +133,7 @@ async def test_swagger_asks_for_login_and_password(client: AsyncClient) -> None:
 
 # --- Refresh ---
 
+
 async def test_refresh_gives_new_tokens_and_rotates_the_cookie(client: AsyncClient, maks: UserModel) -> None:
     first = await login(client)
 
@@ -144,7 +157,9 @@ async def test_an_unknown_cookie_is_refused_and_dropped(client: AsyncClient) -> 
     response = await client.post("/api/auth/refresh")
 
     assert response.status_code == 401
-    assert 'Max-Age=0' in response.headers["set-cookie"] or "expires=" in response.headers["set-cookie"].lower()
+    assert (
+        "Max-Age=0" in response.headers["set-cookie"] or "expires=" in response.headers["set-cookie"].lower()
+    )
 
 
 async def test_a_replaced_token_reused_at_once_is_only_refused(client: AsyncClient, maks: UserModel) -> None:
@@ -161,7 +176,9 @@ async def test_a_replaced_token_reused_at_once_is_only_refused(client: AsyncClie
 
 
 async def test_a_replaced_token_reused_later_revokes_the_sign_in(
-    client: AsyncClient, maks: UserModel, session: AsyncSession,
+    client: AsyncClient,
+    maks: UserModel,
+    session: AsyncSession,
 ) -> None:
     """A copy of an old token shows up: someone else has it, so the whole sign-in ends."""
     old = refresh_cookie(await login(client))
@@ -182,17 +199,23 @@ async def test_a_replaced_token_reused_later_revokes_the_sign_in(
 
 
 async def test_an_expired_refresh_token_is_refused(
-    client: AsyncClient, maks: UserModel, session: AsyncSession,
+    client: AsyncClient,
+    maks: UserModel,
+    session: AsyncSession,
 ) -> None:
     await login(client)
-    await session.execute(update(RefreshTokenModel).values(expires_at=datetime.now(UTC) - timedelta(minutes=1)))
+    await session.execute(
+        update(RefreshTokenModel).values(expires_at=datetime.now(UTC) - timedelta(minutes=1))
+    )
     await session.commit()
 
     assert (await client.post("/api/auth/refresh")).status_code == 401
 
 
 async def test_the_refresh_token_is_stored_only_as_a_hash(
-    client: AsyncClient, maks: UserModel, session: AsyncSession,
+    client: AsyncClient,
+    maks: UserModel,
+    session: AsyncSession,
 ) -> None:
     token = refresh_cookie(await login(client))
 
@@ -211,6 +234,7 @@ async def test_the_refresh_token_is_not_an_access_token(client: AsyncClient, mak
 
 # --- Logout ---
 
+
 async def test_logout_ends_the_sign_in(client: AsyncClient, maks: UserModel) -> None:
     old = refresh_cookie(await login(client))
 
@@ -222,7 +246,9 @@ async def test_logout_ends_the_sign_in(client: AsyncClient, maks: UserModel) -> 
 
 
 async def test_a_new_password_signs_out_everywhere(
-    client: AsyncClient, maks: UserModel, session: AsyncSession,
+    client: AsyncClient,
+    maks: UserModel,
+    session: AsyncSession,
 ) -> None:
     await login(client)
 
@@ -258,7 +284,8 @@ async def test_registration_creates_the_user_and_signs_in(client: AsyncClient, s
 
 
 async def test_the_registered_token_runs_commands_for_the_new_nick(
-    client: AsyncClient, plugin: FakePlugin,
+    client: AsyncClient,
+    plugin: FakePlugin,
 ) -> None:
     response = await client.post("/api/execute", json=POSITION, headers=bearer(await register(client)))
 
@@ -266,12 +293,18 @@ async def test_the_registered_token_runs_commands_for_the_new_nick(
     assert plugin.calls[0][1] == {"player": "Alex_2"}
 
 
-@pytest.mark.parametrize(("changes", "code"), [
-    ({"username": "MAKS"}, "username_taken"),
-    ({"mc_nick": "steve"}, "nick_taken"),
-])
+@pytest.mark.parametrize(
+    ("changes", "code"),
+    [
+        ({"username": "MAKS"}, "username_taken"),
+        ({"mc_nick": "steve"}, "nick_taken"),
+    ],
+)
 async def test_registration_refuses_a_taken_login_or_nick(
-    client: AsyncClient, maks: UserModel, changes: dict[str, str], code: str,
+    client: AsyncClient,
+    maks: UserModel,
+    changes: dict[str, str],
+    code: str,
 ) -> None:
     response = await register(client, **changes)
 
@@ -280,16 +313,22 @@ async def test_registration_refuses_a_taken_login_or_nick(
     assert REFRESH_COOKIE not in response.cookies
 
 
-@pytest.mark.parametrize(("changes", "field"), [
-    ({"username": "ab"}, "username"),
-    ({"username": "maks!"}, "username"),
-    ({"password": "short"}, "password"),
-    ({"password": "x" * 129}, "password"),
-    ({"mc_nick": "bad nick"}, "mc_nick"),
-    ({"mc_nick": "a_very_long_minecraft_nick"}, "mc_nick"),
-])
+@pytest.mark.parametrize(
+    ("changes", "field"),
+    [
+        ({"username": "ab"}, "username"),
+        ({"username": "maks!"}, "username"),
+        ({"password": "short"}, "password"),
+        ({"password": "x" * 129}, "password"),
+        ({"mc_nick": "bad nick"}, "mc_nick"),
+        ({"mc_nick": "a_very_long_minecraft_nick"}, "mc_nick"),
+    ],
+)
 async def test_registration_validates_the_fields(
-    client: AsyncClient, session: AsyncSession, changes: dict[str, str], field: str,
+    client: AsyncClient,
+    session: AsyncSession,
+    changes: dict[str, str],
+    field: str,
 ) -> None:
     response = await register(client, **changes)
 

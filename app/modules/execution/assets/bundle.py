@@ -64,8 +64,11 @@ def build_assets(pylib_dir: Path = PYLIB_DIR) -> dict[str, Asset]:
         File name (served at ``/static/<name>``) -> its contents.
     """
     package_dir = pylib_dir / "atlantic_school"
-    package = {f"atlantic_school/{path.relative_to(package_dir).as_posix()}": path.read_bytes()
-               for path in sorted(package_dir.rglob("*.py")) if "__pycache__" not in path.parts}
+    package = {
+        f"atlantic_school/{path.relative_to(package_dir).as_posix()}": path.read_bytes()
+        for path in sorted(package_dir.rglob("*.py"))
+        if "__pycache__" not in path.parts
+    }
     hints = {name: (pylib_dir / name).read_bytes() for name in HINTS_MODULES}
     manifest = mc_api.to_json(mc_api.build(package_dir)).encode()
     return {

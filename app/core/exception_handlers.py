@@ -121,7 +121,9 @@ async def _plugin_action(_: Request, exc: Exception) -> JSONResponse:
     if status_code is not None:
         return _error(status_code, exc.detail, {"code": exc.code})
     logger.error("Plugin rejected a request from the API (%s): %s", exc.code, exc.detail)
-    return _error(status.HTTP_502_BAD_GATEWAY, "Minecraft server could not process the command", {"code": exc.code})
+    return _error(
+        status.HTTP_502_BAD_GATEWAY, "Minecraft server could not process the command", {"code": exc.code}
+    )
 
 
 async def _plugin_connection(_: Request, exc: Exception) -> JSONResponse:
@@ -250,10 +252,7 @@ async def _app_error(_: Request, exc: Exception) -> JSONResponse:
 async def _validation(_: Request, exc: Exception) -> JSONResponse:
     """Answer 422 with the location and message of each validation error."""
     assert isinstance(exc, RequestValidationError)
-    errors = [
-        {"loc": list(e["loc"]), "msg": e["msg"]}
-        for e in exc.errors()
-    ]
+    errors = [{"loc": list(e["loc"]), "msg": e["msg"]} for e in exc.errors()]
     return _error(status.HTTP_422_UNPROCESSABLE_CONTENT, "Invalid request", {"errors": errors})
 
 

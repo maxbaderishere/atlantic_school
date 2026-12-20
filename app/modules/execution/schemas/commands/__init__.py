@@ -20,10 +20,24 @@ from app.modules.execution.schemas.commands.player import (
 )
 from app.modules.execution.schemas.commands.world import BLOCK_COMMANDS, EFFECT_COMMANDS, ENTITY_COMMANDS
 
-WorldCommand = Annotated[Union[*BLOCK_COMMANDS, *ENTITY_COMMANDS, *EFFECT_COMMANDS], Discriminator("name")]  # noqa: UP007
+WorldCommand = Annotated[Union[*BLOCK_COMMANDS, *ENTITY_COMMANDS, *EFFECT_COMMANDS], Discriminator("name")]
 """Any world command, told apart by its ``name``."""
 
-PlayerCommand = Annotated[Union[Position, Teleport, Message, SetTime, SetWeather, Give, ClearInventory, GetInventory, GetXp, AddXp, Effect, ClearEffects], Discriminator("name")]  # noqa: UP007
+PlayerCommand = Annotated[
+    Position
+    | Teleport
+    | Message
+    | SetTime
+    | SetWeather
+    | Give
+    | ClearInventory
+    | GetInventory
+    | GetXp
+    | AddXp
+    | Effect
+    | ClearEffects,
+    Discriminator("name"),
+]
 """Any player command, told apart by its ``name``."""
 
 AnyCommand = Annotated[Union[WorldCommand, PlayerCommand], Discriminator("type")]  # noqa: UP007

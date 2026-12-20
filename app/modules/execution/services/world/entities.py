@@ -8,7 +8,7 @@ from app.modules.execution.schemas.commands.world import ENTITY_COMMANDS
 from app.modules.execution.services.plugin_service import PluginService
 from app.modules.plots.service import Plot
 
-EntityCommand = Union[*ENTITY_COMMANDS]  # noqa: UP007
+EntityCommand = Union[*ENTITY_COMMANDS]
 """Any entity command."""
 
 

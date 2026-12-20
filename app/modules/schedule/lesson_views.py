@@ -33,10 +33,14 @@ class LessonViews:
         """
         if not lessons:
             return []
-        groups = {group.id: group for group in await self._groups.get_many(lesson.group_id for lesson in lessons)}
+        groups = {
+            group.id: group for group in await self._groups.get_many(lesson.group_id for lesson in lessons)
+        }
         open_groups = [lesson.group_id for lesson in lessons if not lesson.participants_fixed]
         members = await self._groups.members_of(open_groups)
-        recorded = await self._lessons.participants_of(lesson.id for lesson in lessons if lesson.participants_fixed)
+        recorded = await self._lessons.participants_of(
+            lesson.id for lesson in lessons if lesson.participants_fixed
+        )
         wanted = {lesson.teacher_id for lesson in lessons}
         wanted |= {student for ids in members.values() for student in ids}
         wanted |= {student for row in recorded.values() for student in row}
@@ -46,7 +50,9 @@ class LessonViews:
             feedback = recorded.get(lesson.id, {}) if lesson.participants_fixed else {}
             ids = feedback.keys() if lesson.participants_fixed else members[lesson.group_id]
             return [
-                Participant(**PersonRef.model_validate(student).model_dump(), feedback=feedback.get(student.id, ""))
+                Participant(
+                    **PersonRef.model_validate(student).model_dump(), feedback=feedback.get(student.id, "")
+                )
                 for student in sort_people(people[student_id] for student_id in ids)
             ]
 
@@ -67,8 +73,12 @@ class LessonViews:
 
     async def build_for_student(self, lessons: Sequence[LessonModel]) -> list[MyLesson]:
         """Return the lessons as their student sees them, in the same order: no classmates, no feedback."""
-        groups = {group.id: group for group in await self._groups.get_many(lesson.group_id for lesson in lessons)}
-        teachers = {user.id: user for user in await self._users.get_many(lesson.teacher_id for lesson in lessons)}
+        groups = {
+            group.id: group for group in await self._groups.get_many(lesson.group_id for lesson in lessons)
+        }
+        teachers = {
+            user.id: user for user in await self._users.get_many(lesson.teacher_id for lesson in lessons)
+        }
         return [
             MyLesson(
                 id=lesson.id,

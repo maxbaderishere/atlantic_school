@@ -42,14 +42,19 @@ auth_router = APIRouter(tags=["auth"], prefix="/api/auth")
 RefreshCookie = Annotated[str | None, Cookie(alias=REFRESH_COOKIE, include_in_schema=False)]
 
 
-def _token_response(pair: TokenPair, settings: AuthSettings,
-                    status_code: int = status.HTTP_200_OK) -> JSONResponse:
+def _token_response(
+    pair: TokenPair, settings: AuthSettings, status_code: int = status.HTTP_200_OK
+) -> JSONResponse:
     """Answer with the access token and set the refresh cookie."""
     body = TokenResponse(
         access_token=pair.access_token,
         expires_in=pair.access_expires_in,
         user=UserInfo(
-            id=pair.user.id, username=pair.username, mc_nick=pair.user.nick, role=pair.role, avatar=pair.avatar,
+            id=pair.user.id,
+            username=pair.username,
+            mc_nick=pair.user.nick,
+            role=pair.role,
+            avatar=pair.avatar,
         ),
     )
     response = JSONResponse(body.model_dump(), status_code=status_code, headers={"Cache-Control": "no-store"})
@@ -69,8 +74,9 @@ def _signed_out(error: AuthenticationError, settings: AuthSettings) -> JSONRespo
     """Answer 401 and drop the refresh cookie."""
     body = CommandResult(ok=False, error=error.detail)
     response = JSONResponse(body.model_dump(), status_code=status.HTTP_401_UNAUTHORIZED)
-    response.delete_cookie(REFRESH_COOKIE, path=COOKIE_PATH, httponly=True,
-                           secure=settings.cookie_secure, samesite="strict")
+    response.delete_cookie(
+        REFRESH_COOKIE, path=COOKIE_PATH, httponly=True, secure=settings.cookie_secure, samesite="strict"
+    )
     return response
 
 
@@ -148,8 +154,9 @@ async def logout(
     """Sign out this browser: its refresh token stops working and the cookie is dropped."""
     await auth.logout(refresh_token)
     response = Response(status_code=status.HTTP_204_NO_CONTENT)
-    response.delete_cookie(REFRESH_COOKIE, path=COOKIE_PATH, httponly=True,
-                           secure=settings.cookie_secure, samesite="strict")
+    response.delete_cookie(
+        REFRESH_COOKIE, path=COOKIE_PATH, httponly=True, secure=settings.cookie_secure, samesite="strict"
+    )
     return response
 
 
@@ -164,7 +171,10 @@ async def logout(
     },
 )
 async def change_password(
-    body: PasswordChange, user: CurrentUserDep, auth: AuthServiceDep, settings: AuthSettingsDep,
+    body: PasswordChange,
+    user: CurrentUserDep,
+    auth: AuthServiceDep,
+    settings: AuthSettingsDep,
 ) -> JSONResponse:
     """Change the signed-in user's own password.
 
@@ -173,7 +183,8 @@ async def change_password(
     Wrong current passwords count as failed sign-ins (429).
     """
     return _token_response(
-        await auth.change_password(int(user.id), body.current_password, body.new_password), settings,
+        await auth.change_password(int(user.id), body.current_password, body.new_password),
+        settings,
     )
 
 
@@ -188,7 +199,11 @@ async def me(user: CurrentUserDep, session: DbDep) -> Profile:
     if stored is None or not stored.is_active:
         raise AuthenticationError("User is disabled")
     return Profile(
-        id=str(stored.id), username=stored.username, mc_nick=stored.mc_nick, role=stored.role, name=stored.name,
+        id=str(stored.id),
+        username=stored.username,
+        mc_nick=stored.mc_nick,
+        role=stored.role,
+        name=stored.name,
         avatar=stored.avatar,
     )
 

@@ -8,6 +8,7 @@ Role = Literal["student", "teacher", "admin"]
 
 ROLES: tuple[str, ...] = get_args(Role)
 
+
 def parse_role(value: str) -> Role:
     """Return the role named by a text.
 

@@ -19,7 +19,11 @@ class GalleryRepository:
         self._session = session
 
     async def get(
-        self, entry_id: int, *, with_data: bool = False, with_photo: bool = False,
+        self,
+        entry_id: int,
+        *,
+        with_data: bool = False,
+        with_photo: bool = False,
     ) -> GalleryEntryModel | None:
         """Return the entry with this id, or None.
 
@@ -37,9 +41,12 @@ class GalleryRepository:
 
     async def of_project(self, author_id: int, project_id: int) -> GalleryEntryModel | None:
         """Return the author's entry made from this project, or None."""
-        return await self._session.scalar(select(GalleryEntryModel).where(
-            GalleryEntryModel.project_id == project_id, GalleryEntryModel.author_id == author_id,
-        ))
+        return await self._session.scalar(
+            select(GalleryEntryModel).where(
+                GalleryEntryModel.project_id == project_id,
+                GalleryEntryModel.author_id == author_id,
+            )
+        )
 
     async def of_author(self, author_id: int) -> list[GalleryEntryModel]:
         """Return the author's entries, the latest sent first."""

@@ -77,8 +77,9 @@ def _utc(moment: datetime) -> datetime:
 class AuthService:
     """Signs users in, refreshes and revokes their tokens. Commits its own changes."""
 
-    def __init__(self, session: AsyncSession, tokens: TokenService, settings: AuthSettings,
-                 guard: LoginGuard) -> None:
+    def __init__(
+        self, session: AsyncSession, tokens: TokenService, settings: AuthSettings, guard: LoginGuard
+    ) -> None:
         """Store the collaborators.
 
         Args:
@@ -118,8 +119,9 @@ class AuthService:
         logger.info("User %s signed in", user.username)
         return pair
 
-    async def register(self, username: str, password: str, mc_nick: str,
-                       invite_code: str | None) -> TokenPair:
+    async def register(
+        self, username: str, password: str, mc_nick: str, invite_code: str | None
+    ) -> TokenPair:
         """Create a user and sign them in at once.
 
         With ``registration_invite_required`` the invite code is claimed first. The
@@ -142,7 +144,9 @@ class AuthService:
         if self._settings.registration_invite_required:
             if not invite_code or not invite_code.strip():
                 raise InvalidInviteError("Registration needs an invite code")
-            invite_id = await InviteRepository(self._session).claim(hash_invite(invite_code), datetime.now(UTC))
+            invite_id = await InviteRepository(self._session).claim(
+                hash_invite(invite_code), datetime.now(UTC)
+            )
             if invite_id is None:
                 raise InvalidInviteError("This invite code is not valid or already used")
 

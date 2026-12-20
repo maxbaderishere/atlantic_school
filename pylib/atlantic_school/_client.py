@@ -204,7 +204,7 @@ def _field(loc: list[Any]) -> str:
     """
     parts = [str(p) for p in loc]
     if "args" in parts:
-        parts = parts[parts.index("args") + 1:]
+        parts = parts[parts.index("args") + 1 :]
     return ".".join(parts) or "request"
 
 

@@ -89,7 +89,9 @@ def _set_password(args: argparse.Namespace) -> int:
 
 
 def _set_role(args: argparse.Namespace) -> int:
-    user = asyncio.run(_with_session(lambda session: PeopleService(session).set_role_by_username(args.username, args.role)))
+    user = asyncio.run(
+        _with_session(lambda session: PeopleService(session).set_role_by_username(args.username, args.role))
+    )
     print(f"Role of {user.username} is now {user.role}")
     return 0
 

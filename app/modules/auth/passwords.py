@@ -40,7 +40,7 @@ def verify_password(password_hash: str | None, password: str) -> bool:
     """
     try:
         _hasher.verify(password_hash or _DUMMY_HASH, password)
-    except (VerificationError, InvalidHashError):
+    except VerificationError, InvalidHashError:
         return False
     return password_hash is not None
 

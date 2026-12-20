@@ -23,15 +23,22 @@ async def test_creates_a_user_with_a_hashed_password(session: AsyncSession) -> N
     assert verify_password(user.password_hash, "secret1")
 
 
-@pytest.mark.parametrize(("username", "password", "nick", "message"), [
-    ("ma", "secret1", "Steve", "valid login"),
-    ("maks!", "secret1", "Steve", "valid login"),
-    ("maks", "short", "Steve", "at least"),
-    ("maks", "secret1", "bad nick", "Minecraft nick"),
-    ("maks", "x" * 129, "Steve", "at most"),
-])
+@pytest.mark.parametrize(
+    ("username", "password", "nick", "message"),
+    [
+        ("ma", "secret1", "Steve", "valid login"),
+        ("maks!", "secret1", "Steve", "valid login"),
+        ("maks", "short", "Steve", "at least"),
+        ("maks", "secret1", "bad nick", "Minecraft nick"),
+        ("maks", "x" * 129, "Steve", "at most"),
+    ],
+)
 async def test_refuses_invalid_users(
-    session: AsyncSession, username: str, password: str, nick: str, message: str,
+    session: AsyncSession,
+    username: str,
+    password: str,
+    nick: str,
+    message: str,
 ) -> None:
     with pytest.raises(ValueError, match=message):
         await UserService(session).create_user(username, password, nick)
@@ -60,7 +67,8 @@ def database(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 def test_cli_creates_a_user_and_changes_the_password(
-    database: None, capsys: pytest.CaptureFixture[str],
+    database: None,
+    capsys: pytest.CaptureFixture[str],
 ) -> None:
     assert main(["create-user", "--username", "maks", "--nick", "Steve", "--password", "secret1"]) == 0
     assert "Created user maks" in capsys.readouterr().out
@@ -77,7 +85,9 @@ def test_cli_reports_invalid_input(database: None, capsys: pytest.CaptureFixture
 
 
 def test_cli_asks_the_password_twice(
-    database: None, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str],
+    database: None,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
 ) -> None:
     answers = iter(["secret1", "different"])
     monkeypatch.setattr("getpass.getpass", lambda prompt="": next(answers))
@@ -112,7 +122,9 @@ class _StubClient:
 
 
 def test_cli_syncs_the_whitelist(
-    database: None, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str],
+    database: None,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
 ) -> None:
     main(["create-user", "--username", "maks", "--nick", "Steve", "--password", "secret1"])
     assert "sync-whitelist" in capsys.readouterr().err
@@ -126,7 +138,9 @@ def test_cli_syncs_the_whitelist(
 
 
 def test_cli_reports_an_unreachable_plugin(
-    database: None, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str],
+    database: None,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
 ) -> None:
     client = _StubClient(PluginConnectionError("down"))
     monkeypatch.setattr("app.cli._plugin_client", lambda: client)

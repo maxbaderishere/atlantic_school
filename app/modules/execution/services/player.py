@@ -56,7 +56,17 @@ class PlayerService(PluginService):
         """
         match cmd:
             case (
-                Position() | Teleport() | Message() | SetTime() | SetWeather() | Give() | ClearInventory()
-                | GetInventory() | GetXp() | AddXp() | Effect() | ClearEffects()
+                Position()
+                | Teleport()
+                | Message()
+                | SetTime()
+                | SetWeather()
+                | Give()
+                | ClearInventory()
+                | GetInventory()
+                | GetXp()
+                | AddXp()
+                | Effect()
+                | ClearEffects()
             ):
                 return await self._run(cmd, caller, plot, player=caller.nick)

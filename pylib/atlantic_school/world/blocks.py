@@ -22,8 +22,9 @@ PlaceMode = Literal["replace", "destroy", "keep"]
 FillMode = Literal["replace", "destroy", "keep", "hollow", "outline"]
 
 
-def place(x: float, y: float, z: float, block: str,
-          mode: PlaceMode | None = None, world: str | None = None) -> None:
+def place(
+    x: float, y: float, z: float, block: str, mode: PlaceMode | None = None, world: str | None = None
+) -> None:
     """Place a block at (x, y, z).
 
     Args:
@@ -49,8 +50,9 @@ def place(x: float, y: float, z: float, block: str,
     execute("world", "place", args)
 
 
-def place_many(blocks: Iterable[Sequence[float | str]],
-               mode: PlaceMode | None = None, world: str | None = None) -> None:
+def place_many(
+    blocks: Iterable[Sequence[float | str]], mode: PlaceMode | None = None, world: str | None = None
+) -> None:
     """Place many blocks at once: one request instead of one per block, so it is much faster.
 
     The whole list is checked first: if one block is wrong, none is placed and the error
@@ -66,8 +68,11 @@ def place_many(blocks: Iterable[Sequence[float | str]],
         world: Name of the world; the default world when omitted.
     """
     if isinstance(blocks, (str, bytes)) or not isinstance(blocks, Iterable):
-        raise WrongTypeError(f"blocks must be a list of [x, y, z, block], not {type(blocks).__name__}",
-                             code=INVALID_ARGUMENT, field="blocks")
+        raise WrongTypeError(
+            f"blocks must be a list of [x, y, z, block], not {type(blocks).__name__}",
+            code=INVALID_ARGUMENT,
+            field="blocks",
+        )
     entries = [_entry(entry, i) for i, entry in enumerate(blocks)]
     args: dict[str, object] = {"blocks": entries}
     if mode is not None:
@@ -81,11 +86,17 @@ def _entry(entry: object, index: int) -> list[int | str]:
     """Check one ``[x, y, z, block]`` of ``place_many``; errors name it as ``blocks[index]``."""
     name = f"blocks[{index}]"
     if isinstance(entry, (str, bytes)) or not isinstance(entry, Sequence):
-        raise WrongTypeError(f"{name} must be [x, y, z, block], not {type(entry).__name__} {entry!r}",
-                             code=INVALID_ARGUMENT, field="blocks")
+        raise WrongTypeError(
+            f"{name} must be [x, y, z, block], not {type(entry).__name__} {entry!r}",
+            code=INVALID_ARGUMENT,
+            field="blocks",
+        )
     if len(entry) != 4:
-        raise WrongValueError(f"{name} must be [x, y, z, block], not {len(entry)} values {list(entry)!r}",
-                              code=INVALID_ARGUMENT, field="blocks")
+        raise WrongValueError(
+            f"{name} must be [x, y, z, block], not {len(entry)} values {list(entry)!r}",
+            code=INVALID_ARGUMENT,
+            field="blocks",
+        )
     x, y, z, block = entry
     return [
         whole(x, f"{name} x", "blocks"),
@@ -95,15 +106,17 @@ def _entry(entry: object, index: int) -> list[int | str]:
     ]
 
 
-def fill(x1: float,
-         y1: float,
-         z1: float,
-         x2: float,
-         y2: float,
-         z2: float,
-         block: str,
-         mode: FillMode | None = None,
-         world: str | None = None) -> None:
+def fill(
+    x1: float,
+    y1: float,
+    z1: float,
+    x2: float,
+    y2: float,
+    z2: float,
+    block: str,
+    mode: FillMode | None = None,
+    world: str | None = None,
+) -> None:
     """Fill the box between two corners with a block.
 
     Both corners are included. Coordinates are rounded down to whole blocks.

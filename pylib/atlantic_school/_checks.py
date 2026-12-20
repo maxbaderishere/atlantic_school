@@ -34,11 +34,15 @@ def number(value: object, name: str, field: str | None = None) -> float:
         WrongValueError: Infinity or NaN, with the same code and field.
     """
     if isinstance(value, bool) or not isinstance(value, (int, float)):
-        raise WrongTypeError(f"{name} must be a number, not {type(value).__name__} {value!r}",
-                      code=NOT_A_NUMBER, field=field or name)
+        raise WrongTypeError(
+            f"{name} must be a number, not {type(value).__name__} {value!r}",
+            code=NOT_A_NUMBER,
+            field=field or name,
+        )
     if not math.isfinite(value):
-        raise WrongValueError(f"{name} must be a finite number, not {value!r}", code=NOT_A_NUMBER,
-                              field=field or name)
+        raise WrongValueError(
+            f"{name} must be a finite number, not {value!r}", code=NOT_A_NUMBER, field=field or name
+        )
     return value
 
 
@@ -74,8 +78,11 @@ def text(value: object, name: str, field: str | None = None) -> str:
         WrongTypeError: With code ``"not_a_text"`` and ``field`` set to ``name``.
     """
     if not isinstance(value, str):
-        raise WrongTypeError(f"{name} must be a text, not {type(value).__name__} {value!r}",
-                      code=NOT_A_TEXT, field=field or name)
+        raise WrongTypeError(
+            f"{name} must be a text, not {type(value).__name__} {value!r}",
+            code=NOT_A_TEXT,
+            field=field or name,
+        )
     return value
 
 
@@ -93,8 +100,11 @@ def flag(value: object, name: str) -> bool:
         WrongTypeError: Not a ``bool`` (code ``"invalid_argument"``, ``field`` set to ``name``).
     """
     if not isinstance(value, bool):
-        raise WrongTypeError(f"{name} must be True or False, not {type(value).__name__} {value!r}",
-                             code=INVALID_ARGUMENT, field=name)
+        raise WrongTypeError(
+            f"{name} must be True or False, not {type(value).__name__} {value!r}",
+            code=INVALID_ARGUMENT,
+            field=name,
+        )
     return value
 
 
@@ -116,6 +126,9 @@ def choice(value: object, name: str, allowed: Iterable[str]) -> str:
     string = text(value, name)
     options = list(allowed)
     if string not in options:
-        raise WrongValueError(f"{name} must be one of {', '.join(map(repr, options))}, not {string!r}",
-                              code=INVALID_ARGUMENT, field=name)
+        raise WrongValueError(
+            f"{name} must be one of {', '.join(map(repr, options))}, not {string!r}",
+            code=INVALID_ARGUMENT,
+            field=name,
+        )
     return string

@@ -32,7 +32,9 @@ async def alex(session: AsyncSession) -> UserModel:
 
 
 def headers_of(tokens: TokenService, user: UserModel) -> dict[str, str]:
-    return {"Authorization": f"Bearer {tokens.issue(User(id=str(user.id), nick=user.mc_nick, public_id=str(user.public_id)), timedelta(hours=1))}"}
+    return {
+        "Authorization": f"Bearer {tokens.issue(User(id=str(user.id), nick=user.mc_nick, public_id=str(user.public_id)), timedelta(hours=1))}"
+    }
 
 
 @pytest.fixture
@@ -45,13 +47,16 @@ def as_alex(tokens: TokenService, alex: UserModel) -> dict[str, str]:
     return headers_of(tokens, alex)
 
 
-async def create(client: AsyncClient, headers: dict[str, str], name: str, data: dict[str, Any]) -> dict[str, Any]:
+async def create(
+    client: AsyncClient, headers: dict[str, str], name: str, data: dict[str, Any]
+) -> dict[str, Any]:
     response = await client.post("/api/projects", json={"name": name, "data": data}, headers=headers)
     assert response.status_code == 201, response.text
     return response.json()
 
 
 # --- Create, open, list ---
+
 
 async def test_a_project_is_saved_and_opened_as_it_was(client: AsyncClient, as_maks: dict[str, str]) -> None:
     created = await create(client, as_maks, "  Дом  ", BLOCKS)
@@ -63,7 +68,9 @@ async def test_a_project_is_saved_and_opened_as_it_was(client: AsyncClient, as_m
     assert opened["name"] == "Дом"
 
 
-async def test_the_list_has_no_data_and_filters_by_language(client: AsyncClient, as_maks: dict[str, str]) -> None:
+async def test_the_list_has_no_data_and_filters_by_language(
+    client: AsyncClient, as_maks: dict[str, str]
+) -> None:
     await create(client, as_maks, "Дом", BLOCKS)
     await create(client, as_maks, "Дом", PYTHON)  # the same name in another language is fine
 
@@ -87,12 +94,17 @@ async def test_the_latest_changed_comes_first(client: AsyncClient, as_maks: dict
 
 # --- Change, delete ---
 
-async def test_a_project_is_renamed_and_its_data_replaced(client: AsyncClient, as_maks: dict[str, str]) -> None:
+
+async def test_a_project_is_renamed_and_its_data_replaced(
+    client: AsyncClient, as_maks: dict[str, str]
+) -> None:
     created = await create(client, as_maks, "Дом", PYTHON)
     data = {**PYTHON, "files": {"main.py": "print('bye')\n", "house.py": "SIZE = 5\n"}}
 
     response = await client.patch(
-        f"/api/projects/{created['id']}", json={"name": "Замок", "data": data, "revision": 1}, headers=as_maks,
+        f"/api/projects/{created['id']}",
+        json={"name": "Замок", "data": data, "revision": 1},
+        headers=as_maks,
     )
 
     assert response.status_code == 200
@@ -104,7 +116,9 @@ async def test_data_of_another_language_is_refused(client: AsyncClient, as_maks:
     created = await create(client, as_maks, "Дом", PYTHON)
 
     response = await client.patch(
-        f"/api/projects/{created['id']}", json={"data": BLOCKS, "revision": 1}, headers=as_maks,
+        f"/api/projects/{created['id']}",
+        json={"data": BLOCKS, "revision": 1},
+        headers=as_maks,
     )
 
     assert response.status_code == 422
@@ -166,6 +180,7 @@ async def test_a_deleted_project_is_gone(client: AsyncClient, as_maks: dict[str,
 
 # --- Names ---
 
+
 async def test_a_name_is_unique_per_language(client: AsyncClient, as_maks: dict[str, str]) -> None:
     await create(client, as_maks, "Дом", PYTHON)
 
@@ -195,17 +210,23 @@ async def test_bad_names_are_refused(client: AsyncClient, as_maks: dict[str, str
 
 # --- Data ---
 
-@pytest.mark.parametrize("data", [
-    {"format": "scratch", "version": 1, "workspace": {}},
-    {"format": "python", "version": 0, "files": {"main.py": ""}},
-    {"format": "python", "version": 1, "files": {"other.py": ""}},
-    {"format": "python", "version": 1, "files": {"main.py": "", "../evil.py": ""}},
-    {"format": "python", "version": 1, "files": {"main.py": 5}},
-    {"format": "mcconstructor", "version": 1},
-    {"format": "mcconstructor", "version": 1, "workspace": [], "extra": 1},
-])
+
+@pytest.mark.parametrize(
+    "data",
+    [
+        {"format": "scratch", "version": 1, "workspace": {}},
+        {"format": "python", "version": 0, "files": {"main.py": ""}},
+        {"format": "python", "version": 1, "files": {"other.py": ""}},
+        {"format": "python", "version": 1, "files": {"main.py": "", "../evil.py": ""}},
+        {"format": "python", "version": 1, "files": {"main.py": 5}},
+        {"format": "mcconstructor", "version": 1},
+        {"format": "mcconstructor", "version": 1, "workspace": [], "extra": 1},
+    ],
+)
 async def test_a_broken_envelope_is_refused(
-    client: AsyncClient, as_maks: dict[str, str], data: dict[str, Any],
+    client: AsyncClient,
+    as_maks: dict[str, str],
+    data: dict[str, Any],
 ) -> None:
     response = await client.post("/api/projects", json={"name": "Дом", "data": data}, headers=as_maks)
 
@@ -222,7 +243,9 @@ async def test_a_too_large_project_is_refused(client: AsyncClient, as_maks: dict
 
 
 async def test_the_number_of_projects_is_limited(
-    client: AsyncClient, as_maks: dict[str, str], monkeypatch: pytest.MonkeyPatch,
+    client: AsyncClient,
+    as_maks: dict[str, str],
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     monkeypatch.setattr(project_service, "MAX_PROJECTS_PER_USER", 1)
     await create(client, as_maks, "Дом", PYTHON)
@@ -235,6 +258,7 @@ async def test_the_number_of_projects_is_limited(
 
 # --- Files of a Python project ---
 
+
 @pytest.mark.parametrize("name", ["mc.py", "random.py", "math.py", "turtle.py", "js.py", "__main__.py"])
 async def test_a_file_cannot_hide_a_module(client: AsyncClient, as_maks: dict[str, str], name: str) -> None:
     data = {**PYTHON, "files": {"main.py": "", name: ""}}
@@ -245,17 +269,23 @@ async def test_a_file_cannot_hide_a_module(client: AsyncClient, as_maks: dict[st
     assert "hide" in response.text
 
 
-async def test_files_named_like_the_students_modules_are_fine(client: AsyncClient, as_maks: dict[str, str]) -> None:
+async def test_files_named_like_the_students_modules_are_fine(
+    client: AsyncClient, as_maks: dict[str, str]
+) -> None:
     data = {**PYTHON, "files": {"main.py": "", "house.py": "", "Random.py": "", "my_math.py": ""}}
 
-    assert (await client.post("/api/projects", json={"name": "Дом", "data": data}, headers=as_maks)).status_code == 201
+    assert (
+        await client.post("/api/projects", json={"name": "Дом", "data": data}, headers=as_maks)
+    ).status_code == 201
 
 
 async def test_a_too_large_file_is_refused(client: AsyncClient, as_maks: dict[str, str]) -> None:
     fits = {**PYTHON, "files": {"main.py": "#" * MAX_FILE_BYTES}}
     too_large = {**PYTHON, "files": {"main.py": "я" * (MAX_FILE_BYTES // 2 + 1)}}  # 2 bytes a letter
 
-    assert (await client.post("/api/projects", json={"name": "Дом", "data": fits}, headers=as_maks)).status_code == 201
+    assert (
+        await client.post("/api/projects", json={"name": "Дом", "data": fits}, headers=as_maks)
+    ).status_code == 201
     response = await client.post("/api/projects", json={"name": "Замок", "data": too_large}, headers=as_maks)
     assert response.status_code == 422
 
@@ -273,8 +303,11 @@ async def test_the_rules_of_python_files_are_public(client: AsyncClient) -> None
 
 # --- Whose projects ---
 
+
 async def test_another_users_project_is_not_found(
-    client: AsyncClient, as_maks: dict[str, str], as_alex: dict[str, str],
+    client: AsyncClient,
+    as_maks: dict[str, str],
+    as_alex: dict[str, str],
 ) -> None:
     created = await create(client, as_maks, "Дом", PYTHON)
     url = f"/api/projects/{created['id']}"

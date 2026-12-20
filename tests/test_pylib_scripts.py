@@ -41,7 +41,9 @@ def scripts(monkeypatch: pytest.MonkeyPatch) -> Iterator[types.ModuleType]:
     fakes = {"js": js, "pyodide_js": pyodide_js, "pyodide": types.ModuleType("pyodide"), "pyodide.ffi": ffi}
     for name, module in fakes.items():
         monkeypatch.setitem(sys.modules, name, module)
-    for name in [n for n in sys.modules if n in ("mc", "atlantic_school") or n.startswith(("mc.", "atlantic_school."))]:
+    for name in [
+        n for n in sys.modules if n in ("mc", "atlantic_school") or n.startswith(("mc.", "atlantic_school."))
+    ]:
         monkeypatch.delitem(sys.modules, name)
 
     from atlantic_school import _scripts
@@ -51,7 +53,9 @@ def scripts(monkeypatch: pytest.MonkeyPatch) -> Iterator[types.ModuleType]:
     monkeypatch.setattr(_scripts, "_sleep", clock.sleep)
     _scripts.clock = clock  # type: ignore[attr-defined]
     yield _scripts
-    for name in [n for n in sys.modules if n in ("mc", "atlantic_school") or n.startswith(("mc.", "atlantic_school."))]:
+    for name in [
+        n for n in sys.modules if n in ("mc", "atlantic_school") or n.startswith(("mc.", "atlantic_school."))
+    ]:
         del sys.modules[name]
 
 
@@ -198,8 +202,11 @@ def test_walk_to_raises_when_the_entity_stops_on_the_way(
         def move_to(self, x: float, y: float, z: float, wait: bool = False) -> None:
             pass
 
-    monkeypatch.setattr(sys.modules["atlantic_school.world.entities"], "execute",
-                        lambda kind, name, args: {"movement": movement})
+    monkeypatch.setattr(
+        sys.modules["atlantic_school.world.entities"],
+        "execute",
+        lambda kind, name, args: {"movement": movement},
+    )
 
     def walker() -> scripts.Script:  # type: ignore[name-defined]
         yield from scripts.walk_to(FakeEntity(), 0, 0, 0)  # type: ignore[arg-type]

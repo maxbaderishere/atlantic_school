@@ -18,7 +18,7 @@ __all__: list[str] = ["Entity", "entities_near", "spawn_entity"]
 _POLL_SECONDS = 0.5
 
 
-def _still_walking(entity: "Entity") -> bool:  # noqa: UP037
+def _still_walking(entity: "Entity") -> bool:
     """Tell whether a walk the entity was sent on goes on, and fail if it ended short of the target.
 
     Args:
@@ -34,7 +34,9 @@ def _still_walking(entity: "Entity") -> bool:  # noqa: UP037
     # "idle", "walking", "arrived", "stuck" or "frozen"; the last three are reported once
     movement = execute("world", "entity_status", {"uuid": entity.uuid})["movement"]
     if movement == "stuck":
-        raise NoPathError("The entity got stuck on the way: something blocks it", code="entity_stuck", field=None)
+        raise NoPathError(
+            "The entity got stuck on the way: something blocks it", code="entity_stuck", field=None
+        )
     if movement == "frozen":
         raise NoPathError("The entity was frozen on the way", code="entity_frozen", field=None)
     return movement == "walking"
@@ -83,7 +85,10 @@ class Entity(str, Model):
         Args:
             name: The new name, plain text; ``None`` for no name.
         """
-        args: dict[str, str | None] = {"uuid": self.uuid, "name": None if name is None else text(name, "name")}
+        args: dict[str, str | None] = {
+            "uuid": self.uuid,
+            "name": None if name is None else text(name, "name"),
+        }
         execute("world", "entity_set_name", args)
 
     def glow(self, on: bool = True) -> None:
@@ -157,8 +162,9 @@ class Entity(str, Model):
         return True
 
 
-def spawn_entity(x: float, y: float, z: float, entity: str,
-                 name: str | None = None, world: str | None = None) -> Entity:
+def spawn_entity(
+    x: float, y: float, z: float, entity: str, name: str | None = None, world: str | None = None
+) -> Entity:
     """Spawn an entity at (x, y, z) and return it.
 
     Args:

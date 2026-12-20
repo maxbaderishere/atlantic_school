@@ -53,9 +53,12 @@ class GallerySubmission(BaseModel):
             null: no picture.
     """
 
-    model_config = ConfigDict(extra="forbid", json_schema_extra={
-        "examples": [{"title": "Мой замок", "description": "Четыре башни и мост"}],
-    })
+    model_config = ConfigDict(
+        extra="forbid",
+        json_schema_extra={
+            "examples": [{"title": "Мой замок", "description": "Четыре башни и мост"}],
+        },
+    )
 
     title: ProjectName
     description: Description = ""

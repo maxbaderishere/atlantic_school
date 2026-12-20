@@ -19,8 +19,11 @@ def test_a_token_names_its_user(tokens: TokenService) -> None:
 
 
 def test_an_expired_token_is_refused(tokens: TokenService) -> None:
-    token = tokens.issue(User(id="1", nick="Steve", public_id=PUBLIC_ID), timedelta(minutes=5),
-                         now=datetime.now(UTC) - timedelta(hours=1))
+    token = tokens.issue(
+        User(id="1", nick="Steve", public_id=PUBLIC_ID),
+        timedelta(minutes=5),
+        now=datetime.now(UTC) - timedelta(hours=1),
+    )
 
     with pytest.raises(AuthenticationError, match="expired"):
         tokens.verify(token)
@@ -28,7 +31,7 @@ def test_an_expired_token_is_refused(tokens: TokenService) -> None:
 
 def test_a_changed_token_is_refused(tokens: TokenService) -> None:
     token = tokens.issue(User(id="1", nick="Steve", public_id=PUBLIC_ID), timedelta(minutes=5))
-    header, payload, signature = token.split(".")
+    header, _payload, signature = token.split(".")
     forged_payload = jwt.utils.base64url_encode(b'{"sub":"1","nick":"Admin","exp":9999999999}').decode()
 
     with pytest.raises(AuthenticationError):
@@ -36,22 +39,28 @@ def test_a_changed_token_is_refused(tokens: TokenService) -> None:
 
 
 def test_an_unsigned_token_is_refused(tokens: TokenService) -> None:
-    token = jwt.encode({"sub": "1", "nick": "Steve", "exp": datetime.now(UTC) + timedelta(hours=1)},
-                       key=None, algorithm="none")
+    token = jwt.encode(
+        {"sub": "1", "nick": "Steve", "exp": datetime.now(UTC) + timedelta(hours=1)},
+        key=None,
+        algorithm="none",
+    )
 
     with pytest.raises(AuthenticationError):
         tokens.verify(token)
 
 
-@pytest.mark.parametrize("claims", [
-    {"sub": "1", "pid": PUBLIC_ID, "exp": 9999999999},                # no nick
-    {"nick": "Steve", "pid": PUBLIC_ID, "exp": 9999999999},           # no user
-    {"sub": "1", "nick": "Steve", "pid": PUBLIC_ID},                  # no expiry
-    {"sub": "1", "nick": "bad nick!", "pid": PUBLIC_ID, "exp": 9999999999},  # not a Minecraft nick
-    {"sub": "", "nick": "Steve", "pid": PUBLIC_ID, "exp": 9999999999},  # empty user id
-    {"sub": "1", "nick": "Steve", "exp": 9999999999},                 # issued before public ids
-    {"sub": "1", "nick": "Steve", "pid": "", "exp": 9999999999},      # empty public id
-])
+@pytest.mark.parametrize(
+    "claims",
+    [
+        {"sub": "1", "pid": PUBLIC_ID, "exp": 9999999999},  # no nick
+        {"nick": "Steve", "pid": PUBLIC_ID, "exp": 9999999999},  # no user
+        {"sub": "1", "nick": "Steve", "pid": PUBLIC_ID},  # no expiry
+        {"sub": "1", "nick": "bad nick!", "pid": PUBLIC_ID, "exp": 9999999999},  # not a Minecraft nick
+        {"sub": "", "nick": "Steve", "pid": PUBLIC_ID, "exp": 9999999999},  # empty user id
+        {"sub": "1", "nick": "Steve", "exp": 9999999999},  # issued before public ids
+        {"sub": "1", "nick": "Steve", "pid": "", "exp": 9999999999},  # empty public id
+    ],
+)
 def test_a_token_must_name_a_valid_user(tokens: TokenService, claims: dict) -> None:
     token = jwt.encode({"type": "access", **claims}, SECRET, algorithm=ALGORITHM)
 

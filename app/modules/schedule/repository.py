@@ -63,8 +63,9 @@ class GroupRepository:
         members: dict[int, list[int]] = defaultdict(list)
         if group_ids:
             rows = await self._session.execute(
-                select(GroupMemberModel.group_id, GroupMemberModel.student_id)
-                .where(GroupMemberModel.group_id.in_(group_ids)),
+                select(GroupMemberModel.group_id, GroupMemberModel.student_id).where(
+                    GroupMemberModel.group_id.in_(group_ids)
+                ),
             )
             for group_id, student_id in rows.all():
                 members[group_id].append(student_id)
@@ -76,10 +77,13 @@ class GroupRepository:
         gone = current_ids - student_ids
         if gone:
             await self._session.execute(
-                delete(GroupMemberModel)
-                .where(GroupMemberModel.group_id == group_id, GroupMemberModel.student_id.in_(gone)),
+                delete(GroupMemberModel).where(
+                    GroupMemberModel.group_id == group_id, GroupMemberModel.student_id.in_(gone)
+                ),
             )
-        self._session.add_all(GroupMemberModel(group_id=group_id, student_id=s) for s in student_ids - current_ids)
+        self._session.add_all(
+            GroupMemberModel(group_id=group_id, student_id=s) for s in student_ids - current_ids
+        )
         await self._session.flush()
 
     async def names_taught_by(self, user_id: int) -> list[str]:

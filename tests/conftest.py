@@ -191,10 +191,12 @@ def app(
         async with sessions() as db:
             yield db
 
-    dispatcher = CommandDispatcher(services={
-        "world": WorldService(plugin),
-        "player": PlayerService(plugin),
-    })
+    dispatcher = CommandDispatcher(
+        services={
+            "world": WorldService(plugin),
+            "player": PlayerService(plugin),
+        }
+    )
     application.dependency_overrides[get_dispatcher] = lambda: dispatcher
     application.dependency_overrides[get_token_service] = lambda: tokens
     application.dependency_overrides[get_queue_limiter] = lambda: limiter

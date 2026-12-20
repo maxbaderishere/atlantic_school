@@ -9,7 +9,11 @@ MAX_SERIES_LESSONS = 200
 
 
 def expand_series(
-    starts_at: datetime, ends_at: datetime, weekdays: Collection[int], until: date, zone: ZoneInfo,
+    starts_at: datetime,
+    ends_at: datetime,
+    weekdays: Collection[int],
+    until: date,
+    zone: ZoneInfo,
 ) -> list[tuple[datetime, datetime]]:
     """Return the start and end (UTC) of every lesson of a series.
 

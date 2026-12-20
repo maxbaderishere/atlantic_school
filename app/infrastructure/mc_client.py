@@ -276,7 +276,9 @@ class McClient:
         if self._event_handler is None:
             logger.debug("Plugin event ignored: %s", name)
             return
-        task = asyncio.create_task(self._run_handler(self._event_handler, name, data if isinstance(data, dict) else {}))
+        task = asyncio.create_task(
+            self._run_handler(self._event_handler, name, data if isinstance(data, dict) else {})
+        )
         self._event_tasks.add(task)
         task.add_done_callback(self._event_tasks.discard)
 

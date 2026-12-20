@@ -15,7 +15,15 @@ from app.modules.plots.service import Plot
 
 
 class FakePlugin:
-    async def request(self, action: str, args: dict[str, Any] | None = None, owner: str | None = None, player: str | None = None, plot: dict[str, Any] | None = None, timeout: float | None = None) -> dict[str, Any]:
+    async def request(
+        self,
+        action: str,
+        args: dict[str, Any] | None = None,
+        owner: str | None = None,
+        player: str | None = None,
+        plot: dict[str, Any] | None = None,
+        timeout: float | None = None,
+    ) -> dict[str, Any]:
         return {}
 
 
@@ -37,11 +45,16 @@ async def test_commands_go_to_the_service_of_their_area() -> None:
         async def execute(cmd: Any, caller: User, plot: Plot) -> CommandResult:
             calls.append((area, f"{cmd.type}.{cmd.name}"))
             return CommandResult(ok=True, data={})
+
         return execute
 
-    for area, commands in (("blocks", BLOCK_COMMANDS), ("entities", ENTITY_COMMANDS), ("effects", EFFECT_COMMANDS)):
+    for area, commands in (
+        ("blocks", BLOCK_COMMANDS),
+        ("entities", ENTITY_COMMANDS),
+        ("effects", EFFECT_COMMANDS),
+    ):
         service = world._routes[commands[0]]
-        setattr(service, "execute", record(area))
+        service.execute = record(area)
 
     adapter = TypeAdapter(WorldCommand)
     examples = load_command_examples()
@@ -50,4 +63,8 @@ async def test_commands_go_to_the_service_of_their_area() -> None:
     for example_id in ("world.place", "world.spawn_entity", "world.play_sound"):
         await world.execute(adapter.validate_python(examples[example_id]["value"]), caller, plot)
 
-    assert calls == [("blocks", "world.place"), ("entities", "world.spawn_entity"), ("effects", "world.play_sound")]
+    assert calls == [
+        ("blocks", "world.place"),
+        ("entities", "world.spawn_entity"),
+        ("effects", "world.play_sound"),
+    ]

@@ -23,7 +23,9 @@ async def change_password(school: School, who: UserModel, current: str, new: str
     return await school.post(who, "/api/auth/password", body)
 
 
-async def my_lessons(school: School, who: UserModel, start: datetime = FUTURE, days: int = 30) -> list[dict[str, Any]]:
+async def my_lessons(
+    school: School, who: UserModel, start: datetime = FUTURE, days: int = 30
+) -> list[dict[str, Any]]:
     """The lessons ``who`` sees in the account in the days from ``start``."""
     params = {"from": start.isoformat(), "to": (start + timedelta(days=days)).isoformat()}
     response = await school.client.get("/api/my/lessons", params=params, headers=school.headers(who))
@@ -33,24 +35,33 @@ async def my_lessons(school: School, who: UserModel, start: datetime = FUTURE, d
 
 # --- Who I am ---
 
+
 async def test_the_profile_has_the_name_the_admin_gave(school: School) -> None:
     bob = await school.person("bob", name="Боб Строитель")
 
     response = await school.client.get("/api/auth/me", headers=school.headers(bob))
 
     assert response.json() == {
-        "id": str(bob.id), "username": "bob", "mc_nick": "Bob", "role": "student", "name": "Боб Строитель",
+        "id": str(bob.id),
+        "username": "bob",
+        "mc_nick": "Bob",
+        "role": "student",
+        "name": "Боб Строитель",
     }
 
 
 async def test_avatar_belongs_to_the_account_across_logins(school: School) -> None:
     bob = await school.person("bob")
     anna = await school.person("anna")
-    response = await school.client.put("/api/auth/avatar", json={"avatar": "fox"}, headers=school.headers(bob))
+    response = await school.client.put(
+        "/api/auth/avatar", json={"avatar": "fox"}, headers=school.headers(bob)
+    )
     assert response.status_code == 200
     assert response.json() == {"avatar": "fox"}
     assert (await school.client.get("/api/auth/me", headers=school.headers(bob))).json()["avatar"] == "fox"
-    assert (await school.client.get("/api/auth/me", headers=school.headers(anna))).json().get("avatar") is None
+    assert (await school.client.get("/api/auth/me", headers=school.headers(anna))).json().get(
+        "avatar"
+    ) is None
     assert (await login(school.client, "bob")).json()["user"]["avatar"] == "fox"
     assert (await school.client.post("/api/auth/refresh")).json()["user"]["avatar"] == "fox"
 
@@ -62,10 +73,13 @@ async def test_avatar_is_a_school_icon_for_the_current_active_user_only(school: 
     for body in ({"avatar": "https://invalid.test/photo"}, {"avatar": "panda", "user_id": 2}):
         assert (await school.client.put(url, json=body, headers=school.headers(bob))).status_code == 422
     await school.change(bob, is_active=False)
-    assert (await school.client.put(url, json={"avatar": "bee"}, headers=school.headers(bob))).status_code == 401
+    assert (
+        await school.client.put(url, json={"avatar": "bee"}, headers=school.headers(bob))
+    ).status_code == 401
 
 
 # --- My password ---
+
 
 async def test_the_new_password_works_and_the_old_one_does_not(school: School) -> None:
     bob = await school.person("bob")
@@ -84,7 +98,7 @@ async def test_a_new_password_ends_the_other_sign_ins_but_keeps_this_one(school:
     changed = await change_password(school, bob, PASSWORD, NEW_PASSWORD)
 
     assert changed.headers["Cache-Control"] == "no-store"
-    assert (await school.client.post("/api/auth/refresh")).status_code == 200   # with the cookie of the answer
+    assert (await school.client.post("/api/auth/refresh")).status_code == 200  # with the cookie of the answer
     school.client.cookies.clear()
     school.client.cookies.set(REFRESH_COOKIE, other_device, path="/api/auth")
     assert (await school.client.post("/api/auth/refresh")).status_code == 401
@@ -138,7 +152,10 @@ async def test_a_disabled_user_cannot_change_the_password(school: School) -> Non
 
 # --- My lessons ---
 
-async def test_a_student_sees_the_lessons_of_the_group_and_nothing_private(world: World, school: School) -> None:
+
+async def test_a_student_sees_the_lessons_of_the_group_and_nothing_private(
+    world: World, school: School
+) -> None:
     second = await school.lesson(world.anna, world.alpha["id"], when(FUTURE, 2))
     first = await school.lesson(world.anna, world.alpha["id"], when(FUTURE, 1))
     await school.lesson(world.olga, world.beta["id"], when(FUTURE, 1))
@@ -161,7 +178,9 @@ async def test_a_cancelled_lesson_stays_in_the_list_as_cancelled(world: World, s
     lesson = await school.lesson(world.anna, world.alpha["id"], when(FUTURE, 1))
     await school.cancel(world.anna, lesson)
 
-    assert [(x["id"], x["status"]) for x in await my_lessons(school, world.bob)] == [(lesson["id"], "cancelled")]
+    assert [(x["id"], x["status"]) for x in await my_lessons(school, world.bob)] == [
+        (lesson["id"], "cancelled")
+    ]
 
 
 async def test_lessons_follow_the_student_who_changes_the_group(world: World, school: School) -> None:

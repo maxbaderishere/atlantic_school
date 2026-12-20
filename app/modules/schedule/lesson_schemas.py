@@ -98,7 +98,11 @@ class LessonCreate(BaseModel):
         if self.repeat is None:
             return [(self.starts_at.astimezone(UTC), self.ends_at.astimezone(UTC))]
         return expand_series(
-            self.starts_at, self.ends_at, self.repeat.weekdays, self.repeat.until, zone_of(self.repeat.timezone),
+            self.starts_at,
+            self.ends_at,
+            self.repeat.weekdays,
+            self.repeat.until,
+            zone_of(self.repeat.timezone),
         )
 
 
