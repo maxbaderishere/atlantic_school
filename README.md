@@ -1,114 +1,118 @@
 # Atlantic School
 
-Школа программирования в Minecraft: сайт, API и плагины сервера. Ученик пишет код в браузере, на Python
-или блоками, и этот код строит и меняет мир настоящего Paper-сервера, где ученик
-в это время играет.
+**English** · [Русский](README.ru.md) · [Português](README.pt-br.md)
 
-Сайт школы — <https://atlantic-school.com.br/>. Регистрация там по коду приглашения.
+A coding school inside Minecraft: the website, the API and the server plugins. Students write code in the
+browser, in Python or with blocks, and that code builds and changes the world of a real Paper server while
+they are playing on it.
+
+School website: <https://atlantic-school.com.br/>. Signing up there takes an invite code.
 
 ```python
 x, y, z = mc.get_player_pos()
 for i in range(10):
     mc.place(x + i, y, z, "gold_block")
-mc.message("Готово!")
+mc.message("Done!")
 ```
 
-## Что внутри
+## What's inside
 
-**Для ученика**
+**For students**
 
-- **McConstructor** (`/next/blocks`): блочный язык на Blockly для младших учеников. Блоки превращаются
-  в тот же Python и идут тем же путём, ученик Python не видит.
-- **Python IDE** (`/next/ide`): Monaco-редактор, Python работает прямо в браузере (Pyodide в воркере),
-  подсказки и проверка ошибок до запуска (Jedi), кнопка «Стоп», проекты из нескольких файлов.
-- **Уроки** в McConstructor: панель справа с теорией, заданиями, подсказками и прогрессом.
-- **Галерея** (`/next/gallery`): ученик отправляет проект, админ проверяет, и его видят остальные.
-- **Свой плот** в мире Minecraft: код и ручная стройка идут на нём, друзей можно позвать в союз (`/plot`).
-- **Личный кабинет** (`/next/account`) с профилем и аватаром.
+- **McConstructor** (`/next/blocks`): a block language built on Blockly for younger students. Blocks turn
+  into the same Python and take the same path; the student never sees the Python.
+- **Python IDE** (`/next/ide`): the Monaco editor, Python running right in the browser (Pyodide in a worker),
+  hints and error checks before the program runs (Jedi), a Stop button, projects with several files.
+- **Lessons** in McConstructor: a side panel with theory, tasks, hints and progress.
+- **Gallery** (`/next/gallery`): a student sends in a project, an admin checks it, and then everyone can see it.
+- **A plot of their own** in the Minecraft world: both code and hand building happen there, and friends can be
+  invited to build together (`/plot`).
+- **Personal account** (`/next/account`) with a profile and an avatar.
 
-**Для школы**
+**For the school**
 
-- **Лендинг для родителей** (`/`): о курсе и запись на пробный урок через WhatsApp.
-- **Панель учителя** (`/next/teacher`): расписание и группы, а для админа ещё люди и проверка галереи.
-- **Команды учителя в игре**: `/lesson start` и `/lesson end` для урока из расписания, `/build` разрешает и
-  запрещает ручную стройку.
+- **Landing page for parents** (`/`): about the course, with trial lesson sign-up through WhatsApp.
+- **Teacher panel** (`/next/teacher`): the schedule and groups; admins also get people and the gallery review.
+- **Teacher commands in the game**: `/lesson start` and `/lesson end` for a lesson from the schedule, `/build`
+  to allow or forbid building by hand.
 
-Сайт на португальском (по умолчанию) и русском.
+The website is in Portuguese (the default) and Russian.
 
-**Внутри**
+**Under the hood**
 
-- **Пакет `atlantic_school`** (в коде ученика — `mc`): блоки, существа, эффекты, игрок. Функции
-  синхронные, ошибки понятные (`mc.errors`), тексты подсказок на русском и португальском.
-- **API на FastAPI**: вход по логину и паролю (JWT + refresh-кука), роли, проекты, расписание, галерея, плоты
-  и очередь команд каждого пользователя в Redis.
-- **Плагины Paper** (`plugin/`): McIde выполняет команды учеников по очереди (round robin, бюджет блоков
-  на тик), Core держит мир школы и плоты, Classroom — правила школы в игре.
+- **The `atlantic_school` package** (`mc` in the student's code): blocks, entities, effects, the player.
+  Functions are synchronous, errors are easy to understand (`mc.errors`), hints are in Russian and Portuguese.
+- **FastAPI backend**: sign-in with a username and password (JWT + refresh cookie), roles, projects, the
+  schedule, the gallery, plots, and a command queue for each user in Redis.
+- **Paper plugins** (`plugin/`): McIde runs the students' commands in turn (round robin, with a block budget
+  per tick), Core keeps the school world and the plots, Classroom holds the school rules in the game.
 
-## Как идёт команда
+## The path of a command
 
 ```
-IDE: Pyodide-воркер ──sync XHR + Bearer JWT──▶ POST /api/execute ──▶ проверка токена ──▶ слот в очереди (Redis)
-  ──▶ CommandDispatcher ──▶ WorldService / PlayerService (игрок = ник из токена)
-  ──▶ McClient (WebSocket) ──▶ McIde: очередь ученика ──▶ TaskScheduler ──▶ мир
+IDE: Pyodide worker ──sync XHR + Bearer JWT──▶ POST /api/execute ──▶ token check ──▶ queue slot (Redis)
+  ──▶ CommandDispatcher ──▶ WorldService / PlayerService (player = nickname from the token)
+  ──▶ McClient (WebSocket) ──▶ McIde: the student's queue ──▶ TaskScheduler ──▶ world
 ```
 
-Подробнее: IDE — [docs/architecture.md](docs/architecture.md), плагины — [plugin/README.md](plugin/README.md).
+More: the IDE in [docs/architecture.md](docs/architecture.md), the plugins in [plugin/README.md](plugin/README.md)
+(both in Russian).
 
-## Стек
+## Stack
 
-| Часть | Технологии |
+| Part | Technologies |
 |---|---|
-| Бэкенд | Python 3.14, FastAPI, Pydantic v2, SQLAlchemy (async) + Alembic, PostgreSQL, Redis, PyJWT, Argon2id; зависимости через `uv` |
-| Плагины | Java 21, Paper API 1.21.4, Gradle, JUnit 5 + MockBukkit |
-| Сайт и IDE | `web/`: Vite, React 19, TypeScript, Astryx, Pyodide, Monaco, Blockly 13, FullCalendar, Vitest |
-| Сервер | Docker Compose: Paper (`itzg/minecraft-server`, LuckPerms, FastAsyncWorldEdit), api, web (фронт и вход сайта), redis, db, caddy (HTTPS); для теста без белого IP — playit и ngrok |
+| Backend | Python 3.14, FastAPI, Pydantic v2, SQLAlchemy (async) + Alembic, PostgreSQL, Redis, PyJWT, Argon2id; dependencies managed with `uv` |
+| Plugins | Java 21, Paper API 1.21.4, Gradle, JUnit 5 + MockBukkit |
+| Website and IDE | `web/`: Vite, React 19, TypeScript, Astryx, Pyodide, Monaco, Blockly 13, FullCalendar, Vitest |
+| Server | Docker Compose: Paper (`itzg/minecraft-server`, LuckPerms, FastAsyncWorldEdit), api, web (front end and site entry), redis, db, caddy (HTTPS); playit and ngrok for testing without a public IP |
 
-## Быстрый старт
+## Quick start
 
-Нужны Docker, JDK 21 (или Docker для сборки плагинов) и, для работы без Docker, `uv` и Node 22+.
+You need Docker, JDK 21 (or Docker to build the plugins) and, to work outside Docker, `uv` and Node 22+.
 
-1. **Настройки.** Скопировать `.env.example` в `.env` и заполнить `RCON_PASSWORD`, `PLUGIN_TOKEN`,
-   `JWT_SECRET` (не короче 32 символов) и `POSTGRES_PASSWORD`. Как сгенерировать секреты, написано
-   в самом `.env.example`. Там же лимиты для учеников (размер очереди, блоков за запрос и т. п.).
+1. **Settings.** Copy `.env.example` to `.env` and fill in `RCON_PASSWORD`, `PLUGIN_TOKEN`, `JWT_SECRET`
+   (at least 32 characters) and `POSTGRES_PASSWORD`. `.env.example` itself explains how to generate the
+   secrets. The limits for students (queue size, blocks per request and so on) are there too.
 
-2. **Плагины.** Собрать jar-ы, `docker-compose.yml` подключает `plugin/build/libs` к серверу:
+2. **Plugins.** Build the jars; `docker-compose.yml` mounts `plugin/build/libs` into the server:
 
    ```sh
    cd plugin && ./gradlew build
    ```
 
-3. **Запуск.** Сервер Minecraft, API, фронт, Redis и PostgreSQL; `api` сам применяет миграции:
+3. **Launch.** The Minecraft server, API, front end, Redis and PostgreSQL; `api` applies the migrations itself:
 
    ```sh
    docker compose up -d
    ```
 
-   Фронт (`web`) и бэкенд (`api`) — разные образы: `docker compose up -d --build web` пересобирает только
-   фронт, `--build api` — только бэкенд.
+   The front end (`web`) and the backend (`api`) are separate images: `docker compose up -d --build web`
+   rebuilds only the front end, `--build api` only the backend.
 
-4. **Пользователь.** Пароль команда спросит дважды:
+4. **User.** The command asks for the password twice:
 
    ```sh
    docker compose exec api python -m app.cli create-user --username maks --nick Steve
-   docker compose exec api python -m app.cli set-role --username maks --role admin   # первый админ
-   docker compose exec api python -m app.cli sync-whitelist   # пустить новый ник в Minecraft
+   docker compose exec api python -m app.cli set-role --username maks --role admin   # the first admin
+   docker compose exec api python -m app.cli sync-whitelist   # let the new nickname into Minecraft
    ```
 
-   Ученик может и сам зарегистрироваться на `/next/login#register`. С `REGISTRATION_INVITE_REQUIRED=true`
-   в `.env` для этого нужен одноразовый код: `docker compose exec api python -m app.cli create-invite --count 5`.
-   Учителей назначает админ на сайте: «Панель учителя» → «Люди».
+   Students can also sign up themselves at `/next/login#register`. With `REGISTRATION_INVITE_REQUIRED=true`
+   in `.env` that takes a single-use code: `docker compose exec api python -m app.cli create-invite --count 5`.
+   An admin appoints teachers on the website, on the People tab of the teacher panel.
 
-5. Открыть <http://localhost:8080/next/> (сервис `web`), войти и выбрать Python или блоки. В Minecraft
-   Java Edition **1.21.4** зайти на `localhost:25565` под тем же ником:
-   при первом входе ученик получает плот, без него код не запустится. Лендинг — <http://localhost:8080/>.
+5. Open <http://localhost:8080/next/> (the `web` service), sign in and choose Python or blocks. In Minecraft
+   Java Edition **1.21.4**, join `localhost:25565` with the same nickname: the first time a student joins,
+   they get a plot, and code does not run without one. The landing page is at <http://localhost:8080/>.
 
-Swagger — <http://localhost:8000/docs> (Authorize → логин и пароль); JSON-примеры всех команд —
-в `app/modules/execution/schemas/command_examples.json`.
+Swagger: <http://localhost:8000/docs> (Authorize → username and password). JSON examples of every command are
+in `app/modules/execution/schemas/command_examples.json`.
 
-### API без Docker
+### API outside Docker
 
-Сервер Minecraft, Redis и БД остаются в Docker, API запускается локально с перезагрузкой.
-В `.env` нужен `DATABASE_URL`, у него нет значения по умолчанию.
+The Minecraft server, Redis and the database stay in Docker; the API runs locally with auto-reload.
+`.env` must set `DATABASE_URL`, which has no default.
 
 ```sh
 uv sync
@@ -116,62 +120,64 @@ uv run alembic upgrade head
 uv run uvicorn main:app --reload
 ```
 
-### Фронтенд
+### Front end
 
 ```sh
 cd web && npm install
-npm run dev        # http://localhost:5173/next/, API берётся с :8000
+npm run dev        # http://localhost:5173/next/, uses the API on :8000
 ```
 
-### На сервере
+### On a server
 
-Нужен HTTPS: без него браузер не даёт `SharedArrayBuffer`, а на нём держатся «Стоп» и `wait()`.
+HTTPS is required: without it the browser does not provide `SharedArrayBuffer`, which Stop and `wait()` rely on.
 
 ```sh
-docker compose --profile proxy up -d --build   # + caddy; DOMAIN и COOKIE_SECURE=true в .env
+docker compose --profile proxy up -d --build   # + caddy; DOMAIN and COOKIE_SECURE=true in .env
 ```
 
-Игроки заходят в Minecraft по адресу сервера: нужны запись DNS и открытый порт 25565. Вход — только для ников
-из базы (whitelist). Всё по шагам: [docs/deploy.md](docs/deploy.md).
+Players join Minecraft by the server's address, so you need a DNS record and port 25565 open. Only nicknames
+from the database can join (whitelist). Step by step: [docs/deploy.md](docs/deploy.md) (in Russian).
 
-## Тесты и форматирование
+## Tests and formatting
 
 ```sh
-uv run pytest                       # API (SQLite в памяти и fakeredis вместо настоящих сервисов)
-npm --prefix web test               # React и блоки McConstructor; test:update в web/ обновляет снапшоты
-cd plugin && ./gradlew test         # плагины (JUnit + MockBukkit)
+uv run pytest                       # API (in-memory SQLite and fakeredis instead of the real services)
+npm --prefix web test               # React and the McConstructor blocks; test:update in web/ updates snapshots
+cd plugin && ./gradlew test         # plugins (JUnit + MockBukkit)
 
-uvx ruff format . && uvx ruff check --fix .   # Python: форматирование и линтер
-cd web && npm run format && npm run lint      # фронт: Prettier и ESLint
+uvx ruff format . && uvx ruff check --fix .   # Python: formatting and linting
+cd web && npm run format && npm run lint      # front end: Prettier and ESLint
 ```
 
-## Структура
+## Structure
 
 ```
-main.py          приложение FastAPI
-app/             API: core (общее), infrastructure (клиент плагина), modules (по пакету на область)
-pylib/           пакет ученика atlantic_school и подсказки IDE (сервер сам собирает из него mc.zip)
-web/             лендинг, React-приложение, уроки (src/lessons) и тесты (Vitest)
-plugin/          плагины Paper: api, core, mcide, classroom
-migrations/      миграции Alembic
-tests/           тесты API (pytest)
-docs/            планы, архитектура, развёртывание, аудиты
-scripts/         резервные копии базы и мира
-assets/          иконка сервера Minecraft
-mc/              данные сервера Minecraft в Docker, не в git
+main.py          the FastAPI application
+app/             API: core (shared), infrastructure (plugin client), modules (a package per area)
+pylib/           the student package atlantic_school and the IDE hints (the server builds mc.zip from it)
+web/             landing page, React application, lessons (src/lessons) and tests (Vitest)
+plugin/          Paper plugins: api, core, mcide, classroom
+migrations/      Alembic migrations
+tests/           API tests (pytest)
+docs/            plans, architecture, deployment, audits
+scripts/         backups of the database and the world
+assets/          the Minecraft server icon
+mc/              Minecraft server data in Docker, not in git
 ```
 
-## Документация
+## Documentation
 
-| Документ | О чём |
+The documents are in Russian.
+
+| Document | About |
 |---|---|
-| [docs/PLAN.md](docs/PLAN.md) | план развития и статусы этапов |
-| [docs/architecture.md](docs/architecture.md) | как устроена IDE: воркеры, протокол, «Стоп» |
-| [plugin/README.md](plugin/README.md) | плагины: сборка, действия, аргументы, коды ошибок |
-| [docs/deploy.md](docs/deploy.md) | развёртывание с HTTPS |
-| [docs/adding-a-block.md](docs/adding-a-block.md) | как добавить блок в McConstructor |
-| [docs/writing-lessons.md](docs/writing-lessons.md) | как написать урок |
-| [docs/constructor-course.md](docs/constructor-course.md) | курс McConstructor: план встреч для преподавателя |
-| [docs/testers.md](docs/testers.md) | закрытое тестирование: инструкция и чек-лист |
-| [docs/orchestration.md](docs/orchestration.md) | как идёт большая работа по планам с агентами |
-| [CLAUDE.md](CLAUDE.md) | соглашения проекта: новая команда, ошибки, лимиты, проекты |
+| [docs/PLAN.md](docs/PLAN.md) | the development plan and the status of each stage |
+| [docs/architecture.md](docs/architecture.md) | how the IDE works: workers, the protocol, Stop |
+| [plugin/README.md](plugin/README.md) | the plugins: building, actions, arguments, error codes |
+| [docs/deploy.md](docs/deploy.md) | deployment with HTTPS |
+| [docs/adding-a-block.md](docs/adding-a-block.md) | how to add a block to McConstructor |
+| [docs/writing-lessons.md](docs/writing-lessons.md) | how to write a lesson |
+| [docs/constructor-course.md](docs/constructor-course.md) | the McConstructor course: a session plan for teachers |
+| [docs/testers.md](docs/testers.md) | closed testing: instructions and a checklist |
+| [docs/orchestration.md](docs/orchestration.md) | how larger work is planned and done with agents |
+| [CLAUDE.md](CLAUDE.md) | project conventions: new commands, errors, limits, projects |
