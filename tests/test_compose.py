@@ -1,7 +1,9 @@
-"""What docker-compose.yml passes from .env to the API container."""
+"""What docker-compose.yml passes to the API container and which ports it opens."""
 
 import re
 from pathlib import Path
+
+import pytest
 
 COMPOSE = Path(__file__).parent.parent / "docker-compose.yml"
 
@@ -21,3 +23,16 @@ def test_closing_registration_in_env_reaches_the_api():
         _service("api"),
         re.MULTILINE,
     )
+
+
+@pytest.mark.xfail(strict=True, reason="direct Minecraft port")
+def test_players_join_minecraft_by_the_server_address():
+    """A player enters the server's own address without a port and gets into the game."""
+    assert re.search(r'^      - "25565:25565"$', _service("mc"), re.MULTILINE)
+
+
+@pytest.mark.parametrize("port", [25575, 8765])
+def test_rcon_and_the_plugin_socket_stay_on_localhost(port: int):
+    """Nobody outside the host reaches the server console or the plugin."""
+    published = re.findall(rf'^      - "(.*{port}:{port})"$', _service("mc"), re.MULTILINE)
+    assert published == [f"127.0.0.1:{port}:{port}"]
