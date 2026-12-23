@@ -23,7 +23,9 @@ def dict_literal(module: str, name: str) -> dict:
     """The dict assigned to a name of a pylib/atlantic_school module, its keys and values as written."""
     tree = ast.parse((ROOT / "pylib" / "atlantic_school" / module).read_text(encoding="utf-8"))
     for node in tree.body:
-        target = node.targets[0] if isinstance(node, ast.Assign) else getattr(node, "target", None)
+        if not isinstance(node, (ast.Assign, ast.AnnAssign)):
+            continue
+        target = node.targets[0] if isinstance(node, ast.Assign) else node.target
         if isinstance(target, ast.Name) and target.id == name and isinstance(node.value, ast.Dict):
             return {
                 ast.unparse(key): ast.literal_eval(value)
@@ -59,7 +61,7 @@ def test_api_error_codes_are_listed() -> None:
     ]
     assert classes, "the AppError classes with a code"
     # QueueFullError answers like the plugin's own full queue: the same code
-    assert {cls.code for cls in classes} <= set(get_args(ApiErrorCode)) | {"queue_full"}
+    assert {vars(cls)["code"] for cls in classes} <= set(get_args(ApiErrorCode)) | {"queue_full"}
     assert codes_in(sorted((ROOT / "app").rglob("*.py"))) <= ERROR_CODES
 
 

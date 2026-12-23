@@ -7,8 +7,13 @@ from pydantic import TypeAdapter
 
 from app.core.schemas import CommandResult
 from app.modules.auth.tokens import User
-from app.modules.execution.schemas.commands import WorldCommand
-from app.modules.execution.schemas.commands.world import BLOCK_COMMANDS, EFFECT_COMMANDS, ENTITY_COMMANDS
+from app.modules.execution.schemas.commands import AnyCommand, WorldCommand
+from app.modules.execution.schemas.commands.world import (
+    BLOCK_COMMANDS,
+    EFFECT_COMMANDS,
+    ENTITY_COMMANDS,
+    BaseWorldCommand,
+)
 from app.modules.execution.schemas.examples import load_command_examples
 from app.modules.execution.services.world import WorldService
 from app.modules.plots.service import Plot
@@ -56,12 +61,16 @@ async def test_commands_go_to_the_service_of_their_area() -> None:
         service = world._routes[commands[0]]
         service.execute = record(area)
 
-    adapter = TypeAdapter(WorldCommand)
+    adapter = TypeAdapter(AnyCommand)
     examples = load_command_examples()
     caller = User(id="1", nick="Steve", public_id="3b9d1f2a-5c7e-4a8b-b6d4-0e2f4a6c8d10")
     plot = Plot("plots", 1, 0)
     for example_id in ("world.place", "world.spawn_entity", "world.play_sound"):
-        await world.execute(adapter.validate_python(examples[example_id]["value"]), caller, plot)
+        example = examples[example_id]
+        assert "value" in example
+        command = adapter.validate_python(example["value"])
+        assert isinstance(command, BaseWorldCommand)
+        await world.execute(command, caller, plot)
 
     assert calls == [
         ("blocks", "world.place"),

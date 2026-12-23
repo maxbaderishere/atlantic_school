@@ -42,7 +42,8 @@ def wrapped_commands(mc_dir: Path = MC_DIR) -> dict[str, str]:
                         and isinstance(node.func, ast.Name)
                         and node.func.id == "execute"
                         and len(node.args) >= 2
-                        and all(isinstance(arg, ast.Constant) for arg in node.args[:2])
+                        and isinstance(node.args[0], ast.Constant)
+                        and isinstance(node.args[1], ast.Constant)
                     ):
                         found[f"{node.args[0].value}.{node.args[1].value}"] = f"{module}.{name}"
     return found

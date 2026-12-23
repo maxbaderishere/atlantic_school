@@ -28,10 +28,11 @@ def _all_commands() -> set[str]:
 @pytest.mark.parametrize("example_id", EXAMPLES)
 def test_example_is_a_valid_command(example_id: str) -> None:
     example = EXAMPLES[example_id]
+    assert "value" in example
     command = _adapter.validate_python(example["value"])
 
     assert example_id.startswith(f"{command.type}.{command.name}")
-    assert example["summary"]
+    assert example.get("summary")
 
 
 def test_every_command_has_an_example() -> None:

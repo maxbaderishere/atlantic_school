@@ -6,6 +6,7 @@ from pathlib import Path
 
 import jedi
 import pytest
+from jedi.api.classes import Completion
 from mcide_hints import Hints, public_names
 
 JEDI_IN_PYODIDE = "0.19.2"  # pyodide-lock.json of PYODIDE_URL in web/src/core/config.ts
@@ -16,7 +17,9 @@ WORLD = sorted(
         name
         for path in WORLD_DIR.glob("[!_]*.py")
         for node in ast.parse(path.read_text(encoding="utf-8")).body
-        if isinstance(node, ast.AnnAssign) and ast.unparse(node.target) == "__all__"
+        if isinstance(node, ast.AnnAssign)
+        and node.value is not None
+        and ast.unparse(node.target) == "__all__"
         for name in ast.literal_eval(node.value)
     ),
     key=str.lower,
@@ -115,6 +118,7 @@ def test_kinds_and_where_names_come_from(hints: Hints) -> None:
 def test_signatures(hints: Hints) -> None:
     source = "import house\nhouse.build(1, "
     signature = hints.signatures(source, "main.py", 2, 16)
+    assert signature is not None
     assert signature["label"] == "build(width: int, height: int=3) -> None"
     assert [signature["label"][start:end] for start, end in signature["params"]] == [
         "width: int",
@@ -133,15 +137,18 @@ def test_service_arguments_are_not_shown(hints: Hints) -> None:
     assert "mode=" in offered
     assert "world=" not in offered
     signature = hints.signatures(call, "main.py", 1, len(call) + 1)
+    assert signature is not None
     assert "world" not in signature["label"]
     assert signature["active"] == 4
     hover = hints.hover("mc.world.get_block", "main.py", 1, 12)
+    assert hover is not None
     assert hover["signature"] == "get_block(x: float, y: float, z: float) -> str"
 
 
 def test_hover_and_describe(hints: Hints) -> None:
     source = "import house\nhouse.build(2)"
     hover = hints.hover(source, "main.py", 2, 9)
+    assert hover is not None
     assert hover["name"] == "build"
     assert hover["full_name"] == "house.build"
     assert hover["signature"] == "build(width: int, height: int=3) -> None"
@@ -172,13 +179,13 @@ def test_a_name_jedi_cannot_infer_does_not_break_the_menu(
     hints: Hints, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     # In Pyodide, Completion.type of some imports raises inside Jedi (CompiledValue has no py__path__).
-    original = jedi.api.classes.Completion.type
+    original = Completion.type
 
-    def broken(self: jedi.api.classes.Completion) -> str:
+    def broken(self: Completion) -> str:
         if self.name == "build":
             raise AttributeError("'CompiledValue' object has no attribute 'py__path__'")
-        return original.fget(self)
+        return original.__get__(self)
 
-    monkeypatch.setattr(jedi.api.classes.Completion, "type", property(broken))
+    monkeypatch.setattr(Completion, "type", property(broken))
     items = hints.complete("import house\nhouse.", "main.py", 2, 7)
     assert {item["name"]: item["type"] for item in items} == {"build": "unknown", "ROOF": "statement"}
