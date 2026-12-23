@@ -271,7 +271,7 @@
 - **Проверка:** команды нового фронта
 - **Коммиты:** `test(web): cover buying lessons (expected to fail)`, `feat(web): buy lesson packages in the account`
 
-### C4. Пакеты, платежи и возврат в панели
+### C4. Пакеты, платежи и возврат в панели ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** C3
 - **Файлы:** `web/src/features/teacher/*`, `web/src/features/account/AdjustBalanceDialog.tsx`, `web/src/core/account.ts`, `web/src/core/shared/ui-text.ts`, `web/tests/features/teacher/payments.test.tsx`, `web/tests/features/teacher/people.test.tsx`
