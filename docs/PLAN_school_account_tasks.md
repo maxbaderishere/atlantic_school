@@ -101,7 +101,7 @@
 - **Проверка:** `uv run pytest`; миграция на PostgreSQL
 - **Коммит:** `fix(balance): charge a past lesson by the kind the group had then`
 
-### A8. Мелкие находки аудита A
+### A8. Мелкие находки аудита A ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** A7
 - **Файлы:** `app/modules/schedule/{lesson_schemas,lesson_views}.py`, `app/modules/balance/schemas.py`, `tests/test_lessons.py`, `tests/test_balance.py`, `web/src/api/*`, `web/tests/features/teacher/fake-schedule-server.ts` (только новое поле)
