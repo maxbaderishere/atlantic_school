@@ -1,6 +1,7 @@
 import { waitFor } from "@testing-library/react";
 import { expect } from "vitest";
 
+import type { SentCommand } from "../../../src/core/protocol.ts";
 import type { RunnerCallbacks } from "../../../src/core/runner.ts";
 import type { PlotApi } from "../../../src/core/shared/plot-api.ts";
 import type { RunnerLike } from "../../../src/features/ide/run-session.ts";
@@ -27,7 +28,7 @@ export function fakeRunner(): RunnerLike & {
   /** The program calls input(). */
   ask(prompt: string): void;
   ready(): void;
-  done(): void;
+  done(commands?: SentCommand[]): void;
 } {
   let running = false;
   const fake = {
@@ -65,9 +66,9 @@ export function fakeRunner(): RunnerLike & {
     ready(): void {
       fake.handlers.onReady?.();
     },
-    done(): void {
+    done(commands: SentCommand[] = []): void {
       running = false;
-      fake.handlers.onDone?.();
+      fake.handlers.onDone?.(commands);
     },
   };
   return fake;

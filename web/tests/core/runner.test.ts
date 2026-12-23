@@ -77,6 +77,17 @@ describe("runner.dispose", () => {
   });
 });
 
+describe("the end of a run", () => {
+  it("onDone gets the commands of the worker's message", () => {
+    stubBrowser();
+    const onDone = vi.fn();
+    start({ onDone });
+    const commands = [{ type: "world", name: "place", args: { x: 1, y: 0, z: 2, block: "stone" } }];
+    workerAt(0).onmessage!({ data: { type: FromWorker.DONE, commands } });
+    expect(onDone).toHaveBeenCalledWith(commands);
+  });
+});
+
 describe("input() of the program", () => {
   /** A running program that calls input(); `react` is what the page does with the question. */
   function askWhileRunning(react: () => void) {

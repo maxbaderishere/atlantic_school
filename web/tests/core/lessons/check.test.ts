@@ -19,7 +19,7 @@ describe("runOkCheck", () => {
     ["error", "failed"],
     ["stopped", "failed"],
   ])("run %s gives %s", async (outcome, expected) => {
-    expect(await runOkCheck.check(task, { outcome })).toBe(expected);
+    expect(await runOkCheck.check(task, { outcome, commands: [] })).toBe(expected);
   });
 
   it("is the default check of run-ok", () => {

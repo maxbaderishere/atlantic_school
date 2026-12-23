@@ -3,6 +3,7 @@ import { act, fireEvent, screen, waitFor, within } from "@testing-library/react"
 import { vi } from "vitest";
 
 import type { Session } from "../../../src/core/auth.ts";
+import type { SentCommand } from "../../../src/core/protocol.ts";
 import type { TaskChecks } from "../../../src/core/lessons/check.ts";
 import type { Locale } from "../../../src/core/shared/locale.ts";
 import { RequireSession } from "../../../src/features/auth/session.tsx";
@@ -113,6 +114,7 @@ export async function readyToRun(runner: ReturnType<typeof fakeRunner>): Promise
 export async function runProgram(
   runner: ReturnType<typeof fakeRunner>,
   outcome: "ok" | "error" | "stopped",
+  commands: SentCommand[] = [],
 ): Promise<void> {
   fireEvent.click(screen.getByRole("button", { name: "Старт" }));
   await runStarted(runner);
@@ -131,7 +133,7 @@ export async function runProgram(
     fireEvent.click(await screen.findByRole("button", { name: "Стоп" }));
     act(() => runner.handlers.onStopped!());
   }
-  act(() => runner.done());
+  act(() => runner.done(commands));
 }
 
 /** A copy of the whole localStorage. */

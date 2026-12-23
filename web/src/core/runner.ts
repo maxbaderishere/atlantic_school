@@ -17,7 +17,7 @@
 
 import { cancelQuestion, createInputBuffer, giveAnswer, isAsking } from "./input-channel.ts";
 import { ToWorker, FromWorker, SIGINT, ENTRY_FILE } from "./protocol.ts";
-import type { ErrorDetails } from "./protocol.ts";
+import type { ErrorDetails, SentCommand } from "./protocol.ts";
 
 export interface RunnerCallbacks {
   /** Access token; the `mc` module sends it and renews it itself. */
@@ -32,12 +32,13 @@ export interface RunnerCallbacks {
   onError?: (error: string, details: ErrorDetails | null) => void;
   /** The program ended because of Stop. */
   onStopped?: () => void;
-  /** The run is over: Run may be enabled again. */
-  onDone?: () => void;
+  /** The run is over: Run may be enabled again. commands: what the server carried out, in order. */
+  onDone?: (commands: readonly SentCommand[]) => void;
 }
 
 type FromWorkerMessage =
-  | { type: typeof FromWorker.READY | typeof FromWorker.STOPPED | typeof FromWorker.DONE }
+  | { type: typeof FromWorker.READY | typeof FromWorker.STOPPED }
+  | { type: typeof FromWorker.DONE; commands: SentCommand[] }
   | { type: typeof FromWorker.STDOUT | typeof FromWorker.STDERR; text: string }
   | { type: typeof FromWorker.INPUT; prompt: string }
   | { type: typeof FromWorker.ERR; error: string; details?: ErrorDetails | null };
@@ -172,7 +173,7 @@ function route(message: FromWorkerMessage) {
       break;
     case FromWorker.DONE:
       running = false;
-      callbacks.onDone?.();
+      callbacks.onDone?.(message.commands);
       break;
   }
 }

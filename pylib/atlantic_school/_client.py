@@ -11,6 +11,7 @@ import js
 from js import XMLHttpRequest
 from pyodide.ffi import JsException  # type: ignore
 
+from atlantic_school import _journal
 from atlantic_school._errors import MCError, to_student
 from atlantic_school.utils import wait
 
@@ -51,7 +52,9 @@ def execute(type_: str, name: str, args: dict[str, Any]) -> Any:
         MinecraftError: The server refused the command, could not be reached, the IDE is not
             signed in, or the queue stayed full for every attempt; a subclass by the code.
     """
-    return _post(_URL, {"type": type_, "name": name, "args": args})
+    data = _post(_URL, {"type": type_, "name": name, "args": args})
+    _journal.record(type_, name, args)
+    return data
 
 
 def poll_events(cursor: int | None) -> dict[str, Any]:

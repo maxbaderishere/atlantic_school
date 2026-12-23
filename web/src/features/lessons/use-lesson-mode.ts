@@ -132,6 +132,7 @@ export function useLessonMode({
 
   const runCount = lastRun?.count ?? 0;
   const runOutcome = lastRun?.outcome;
+  const runCommands = lastRun?.commands ?? [];
   useEffect(() => {
     if (runCount <= handledRun.current || runOutcome === undefined) return;
     handledRun.current = runCount;
@@ -152,7 +153,7 @@ export function useLessonMode({
     void (async () => {
       let result: "passed" | "failed";
       try {
-        result = await given[type].check(step, { outcome: runOutcome });
+        result = await given[type].check(step, { outcome: runOutcome, commands: runCommands });
       } catch {
         result = "failed";
       }

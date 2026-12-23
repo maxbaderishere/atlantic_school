@@ -8,7 +8,7 @@
 // (a request to the server in progress finishes first).
 
 import type { ConsoleLog } from "../../components/console-log.ts";
-import type { ErrorDetails } from "../../core/protocol.ts";
+import type { ErrorDetails, SentCommand } from "../../core/protocol.ts";
 import type { RunnerCallbacks } from "../../core/runner.ts";
 import { fillIn } from "../../core/shared/ui-text.ts";
 import type { UiText } from "../../core/shared/ui-text.ts";
@@ -57,6 +57,8 @@ export interface FinishedRun {
   /** The number of the finished run, from 1. */
   count: number;
   outcome: RunOutcome;
+  /** What the server carried out during the run, in order. */
+  commands: readonly SentCommand[];
 }
 
 export interface RunSnapshot {
@@ -193,11 +195,11 @@ export function createRunSession(options: {
           if (outcome !== null) outcome = "stopped";
           log.system(getText().stopped);
         },
-        onDone() {
+        onDone(commands) {
           question = null;
           stopRequested = false;
           if (outcome !== null) {
-            lastRun = { count: (lastRun?.count ?? 0) + 1, outcome };
+            lastRun = { count: (lastRun?.count ?? 0) + 1, outcome, commands };
             outcome = null;
           }
           notify();

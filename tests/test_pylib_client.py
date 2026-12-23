@@ -949,3 +949,48 @@ def test_the_world_package_keeps_the_short_names(mc: types.ModuleType) -> None:
     assert mc.world.effects.play_sound is mc.world.play_sound
     assert {"place", "spawn_entity", "Entity", "play_sound", "message"} <= set(scope)
     assert "blocks" not in mc.__all__
+
+
+def journal(mc: types.ModuleType) -> list[dict[str, Any]]:
+    """The commands the package remembers as carried out."""
+    return json.loads(mc._journal.dump())
+
+
+def test_the_journal_keeps_the_carried_out_commands_in_order(mc: types.ModuleType) -> None:
+    FakeXhr.script = [
+        ("/api/execute", 200, ok({"changed": True}), {}),
+        ("/api/execute", 400, {"ok": False, "error": "No", "data": {"code": "unknown_block"}}, {}),
+        ("/api/execute", 200, ok({"player": "Steve"}), {}),
+        ("/api/events", 200, ok({"events": [], "cursor": 1}), {}),
+    ]
+
+    mc.place(0, 64, 0, "stone")
+    with pytest.raises(mc.errors.MinecraftError):
+        mc.place(0, 64, 0, "ston")
+    mc.message("done")
+    mc._client.poll_events(None)
+
+    assert [(c["type"], c["name"]) for c in journal(mc)] == [("world", "place"), ("player", "message")]
+    assert journal(mc)[1]["args"] == {"text": "done"}
+
+
+def test_a_cleared_journal_starts_empty(mc: types.ModuleType) -> None:
+    mc._journal.record("player", "message", {"text": "old"})
+
+    mc._journal.clear()
+
+    assert journal(mc) == []
+
+
+def test_the_journal_drops_the_oldest_commands_over_its_limit(
+    mc: types.ModuleType,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setattr(mc._journal, "_MAX_WEIGHT", 3)
+
+    mc._journal.record("player", "message", {"text": "1"})
+    mc._journal.record("player", "message", {"text": "2"})
+    mc._journal.record("world", "place_many", {"blocks": [[0, 0, 0, "stone"], [1, 0, 0, "stone"]]})
+
+    assert [c["name"] for c in journal(mc)] == ["message", "place_many"]
+    assert journal(mc)[0]["args"] == {"text": "2"}

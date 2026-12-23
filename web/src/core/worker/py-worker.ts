@@ -23,11 +23,12 @@
 //   5. runPythonAsync(code, { globals, filename: ENTRY_FILE }): line numbers match the editor.
 //   6. KeyboardInterrupt -> FromWorker.STOPPED; other PythonError -> FromWorker.ERR with the
 //      traceback trimmed to frames of the student's files and the details of the exception
-//      (atlantic_school._report.describe(sys.last_exc)); always FromWorker.DONE at the end.
+//      (atlantic_school._report.describe(sys.last_exc)); always FromWorker.DONE at the end, with the
+//      commands the server carried out (atlantic_school/_journal.py, cleared before the program).
 
 import { waitForAnswer } from "../input-channel.ts";
 import { ToWorker, FromWorker, ENTRY_FILE } from "../protocol.ts";
-import type { ErrorDetails } from "../protocol.ts";
+import type { ErrorDetails, SentCommand } from "../protocol.ts";
 import { PYODIDE_URL, MC_ZIP_URL } from "../config.ts";
 import { PROJECT_DIR, createProjectFiles } from "./project-files.ts";
 import { loadPyodideFrom } from "./pyodide.ts";
@@ -90,6 +91,16 @@ const DESCRIBE_ERROR = `
 import json, sys
 from atlantic_school._report import describe
 json.dumps(describe(sys.last_exc, _entry))
+`;
+
+/** The journal of the commands the server carried out: empty before a run, read after it. */
+const CLEAR_JOURNAL = `
+from atlantic_school import _journal
+_journal.clear()
+`;
+const DUMP_JOURNAL = `
+from atlantic_school import _journal
+_journal.dump()
 `;
 
 /** Start of a traceback frame line: `  File "main.py", line 3, in <module>`. */
@@ -179,6 +190,7 @@ async function run(files: Record<string, string>, entry: string) {
   const globals = pyodide.globals.get("dict")();
   try {
     projectFiles!.write(files);
+    runInOwnScope(CLEAR_JOURNAL);
     globals.set("__name__", "__main__");
     pyodide.runPython(PRELUDE, { globals });
     await pyodide.runPythonAsync(files[entry]!, { globals, filename: entry });
@@ -188,7 +200,26 @@ async function run(files: Record<string, string>, entry: string) {
     flushOutput();
     globals.destroy();
     running = false;
-    post(FromWorker.DONE);
+    post(FromWorker.DONE, { commands: sentCommands() });
+  }
+}
+
+/** Runs a service script in a scope of its own, so nothing lands in the student's globals. */
+function runInOwnScope(code: string): unknown {
+  const scope = pyodide!.globals.get("dict")();
+  try {
+    return pyodide!.runPython(code, { globals: scope });
+  } finally {
+    scope.destroy();
+  }
+}
+
+/** @returns The commands of the run; empty when the journal cannot be read. */
+function sentCommands(): SentCommand[] {
+  try {
+    return JSON.parse(runInOwnScope(DUMP_JOURNAL) as string) as SentCommand[];
+  } catch {
+    return []; // DONE must reach the page anyway
   }
 }
 

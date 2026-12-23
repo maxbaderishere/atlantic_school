@@ -173,16 +173,27 @@ describe("run session", () => {
     expect(session.getSnapshot().lastRun).toBeNull();
     await session.run();
     runner.done();
-    expect(session.getSnapshot().lastRun).toEqual({ count: 1, outcome: "ok" });
+    expect(session.getSnapshot().lastRun).toEqual({ count: 1, outcome: "ok", commands: [] });
     await session.run();
     runner.handlers.onError!("Traceback…", details);
     runner.done();
-    expect(session.getSnapshot().lastRun).toEqual({ count: 2, outcome: "error" });
+    expect(session.getSnapshot().lastRun).toEqual({ count: 2, outcome: "error", commands: [] });
     await session.run();
     session.stop();
     runner.handlers.onStopped!();
     runner.done();
-    expect(session.getSnapshot().lastRun).toEqual({ count: 3, outcome: "stopped" });
+    expect(session.getSnapshot().lastRun).toEqual({ count: 3, outcome: "stopped", commands: [] });
+  });
+
+  it("the last run carries the commands the server carried out", async () => {
+    const { runner, session } = setup();
+    session.start("t");
+    runner.ready();
+    session.editorLoaded();
+    await session.run();
+    const commands = [{ type: "player", name: "message", args: { text: "hi" } }];
+    runner.done(commands);
+    expect(session.getSnapshot().lastRun?.commands).toEqual(commands);
   });
 
   it("a stop outweighs an error of the same run", async () => {
@@ -194,7 +205,7 @@ describe("run session", () => {
     runner.handlers.onError!("Traceback…", details);
     runner.handlers.onStopped!();
     runner.done();
-    expect(session.getSnapshot().lastRun).toEqual({ count: 1, outcome: "stopped" });
+    expect(session.getSnapshot().lastRun).toEqual({ count: 1, outcome: "stopped", commands: [] });
   });
 
   it("a refused run leaves the console and the last run as they were", async () => {

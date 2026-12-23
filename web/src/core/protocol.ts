@@ -31,9 +31,17 @@ export const FromWorker = Object.freeze({
   ERR: "err",
   // { type }  The run ended because Stop was pressed (KeyboardInterrupt).
   STOPPED: "stopped",
-  // { type }  The run is over (after ERR or STOPPED too).
+  // { type, commands }  The run is over (after ERR or STOPPED too). commands: SentCommand[], what the
+  // program sent to /api/execute and the server carried out, in order (atlantic_school/_journal.py).
   DONE: "done",
 } as const);
+
+/** A command of the program that the server has carried out. */
+export interface SentCommand {
+  type: string;
+  name: string;
+  args: Record<string, unknown>;
+}
 
 /** What the worker knows about the exception that ended a run, from atlantic_school._report.describe(). */
 export interface ErrorDetails {

@@ -1,4 +1,5 @@
 // Checks of lesson tasks: decide from a finished run whether the task is done.
+import type { SentCommand } from "../protocol.ts";
 import type { CheckType, TaskStep } from "./format.ts";
 
 // Same union as `RunOutcome` in features/ide/run-session.ts: the core does not import features/.
@@ -6,6 +7,8 @@ export type RunOutcome = "ok" | "error" | "stopped";
 
 export interface RunResult {
   outcome: RunOutcome;
+  /** What the server carried out during the run, in order. */
+  commands: readonly SentCommand[];
 }
 
 export type CheckResult = "passed" | "failed";
