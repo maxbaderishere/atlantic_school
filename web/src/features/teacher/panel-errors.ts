@@ -19,8 +19,14 @@ export function describePanelError(err: unknown, text: UiText): string {
       return text.groupHasLessons;
     case "individual_group_full":
       return text.individualGroupFull;
+    case "payments_unavailable":
+      return text.sellUnavailable;
+    case "payment_not_paid":
+      return text.sellNotPaid;
     case "person_not_found":
     case "group_not_found":
+    case "package_not_found":
+    case "payment_not_found":
       return text.panelNotFound;
     case "wrong_role":
       return text.panelWrongRole;

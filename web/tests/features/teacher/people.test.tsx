@@ -325,7 +325,7 @@ describe("lesson balances of people", () => {
     await waitFor(() => expect(screen.queryByText("Баланс не ведётся")).toBeNull());
   });
 
-  it.fails("does not credit again until the balance is seen when the connection is gone", async () => {
+  it("does not credit again until the balance is seen when the connection is gone", async () => {
     const api = balanceServer({ 14: { group: 3 } });
     let offline = false;
     const [apply, read] = [api.adjustBalance.bind(api), api.balanceOf.bind(api)];
@@ -376,44 +376,41 @@ describe("lesson balances of people", () => {
     return keys;
   }
 
-  it.fails(
-    "repeats a record that got no answer with the same key, a changed one with a new key",
-    async () => {
-      const api = balanceServer({ 14: { group: 3 } });
-      const keys = keysOf(api);
-      renderPanel("/teacher/people", api);
-      const dialog = await openBalance();
-      const send = async (count: number): Promise<void> => {
-        await waitFor(() =>
-          expect(within(dialog).getByRole("button", { name: "Записать" })).not.toHaveAttribute("aria-busy"),
-        );
-        record(dialog);
-        await waitFor(() => expect(keys).toHaveLength(count));
-        await within(dialog).findByText("Нет связи с сервером.");
-        await within(dialog).findByText("Групповые уроки: осталось 3");
-      };
-      api.adjustBalance = () => {
-        throw new TypeError("Failed to fetch");
-      };
-      pickKind(dialog, /^Вид уроков/, "Групповые");
-      type(dialog, "Сколько уроков", "8");
-      type(dialog, "Комментарий", "Оплата");
-      await send(1);
-      await send(2);
-      type(dialog, "Сколько уроков", "9");
-      await send(3);
-      type(dialog, "Комментарий", "Оплата Pix");
-      await send(4);
-      pickKind(dialog, /^Вид уроков/, "Индивидуальные");
-      await send(5);
+  it("repeats a record that got no answer with the same key, a changed one with a new key", async () => {
+    const api = balanceServer({ 14: { group: 3 } });
+    const keys = keysOf(api);
+    renderPanel("/teacher/people", api);
+    const dialog = await openBalance();
+    const send = async (count: number): Promise<void> => {
+      await waitFor(() =>
+        expect(within(dialog).getByRole("button", { name: "Записать" })).not.toHaveAttribute("aria-busy"),
+      );
+      record(dialog);
+      await waitFor(() => expect(keys).toHaveLength(count));
+      await within(dialog).findByText("Нет связи с сервером.");
+      await within(dialog).findByText("Групповые уроки: осталось 3");
+    };
+    api.adjustBalance = () => {
+      throw new TypeError("Failed to fetch");
+    };
+    pickKind(dialog, /^Вид уроков/, "Групповые");
+    type(dialog, "Сколько уроков", "8");
+    type(dialog, "Комментарий", "Оплата");
+    await send(1);
+    await send(2);
+    type(dialog, "Сколько уроков", "9");
+    await send(3);
+    type(dialog, "Комментарий", "Оплата Pix");
+    await send(4);
+    pickKind(dialog, /^Вид уроков/, "Индивидуальные");
+    await send(5);
 
-      expect(keys[0]).toMatch(/^[A-Za-z0-9_-]{8,64}$/);
-      expect(keys[1]).toBe(keys[0]);
-      expect(new Set(keys.slice(1)).size).toBe(4);
-    },
-  );
+    expect(keys[0]).toMatch(/^[A-Za-z0-9_-]{8,64}$/);
+    expect(keys[1]).toBe(keys[0]);
+    expect(new Set(keys.slice(1)).size).toBe(4);
+  });
 
-  it.fails("the same lessons recorded once more after a success get a new key", async () => {
+  it("the same lessons recorded once more after a success get a new key", async () => {
     const api = balanceServer({ 14: { group: 3 } });
     const keys = keysOf(api);
     renderPanel("/teacher/people", api);

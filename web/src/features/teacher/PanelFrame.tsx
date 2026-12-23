@@ -1,4 +1,4 @@
-// The frame of the teacher panel: the title and the tabs (Schedule, Groups, People and Gallery for admins),
+// The frame of the teacher panel: the title and the tabs (Schedule, Groups; People, Gallery and Payments for admins),
 // with the screen of the current tab below. The server enforces rights; the tabs only hide.
 import { Heading } from "@astryxdesign/core/Text";
 import { Layout, LayoutContent, LayoutHeader } from "@astryxdesign/core/Layout";
@@ -15,11 +15,14 @@ const SCHEDULE = "/teacher";
 const GROUPS = "/teacher/groups";
 const PEOPLE = "/teacher/people";
 const GALLERY = "/teacher/gallery";
+const PAYMENTS = "/teacher/payments";
 
 /** The tab of an address: the longest tab path the address starts with. */
 function tabOf(pathname: string): string {
   const path = pathname.replace(/\/+$/, "");
-  return [PEOPLE, GROUPS, GALLERY].find((tab) => path === tab || path.startsWith(`${tab}/`)) ?? SCHEDULE;
+  return (
+    [PEOPLE, GROUPS, GALLERY, PAYMENTS].find((tab) => path === tab || path.startsWith(`${tab}/`)) ?? SCHEDULE
+  );
 }
 
 export function PanelFrame({ children }: { children: ReactNode }): JSX.Element {
@@ -48,6 +51,9 @@ export function PanelFrame({ children }: { children: ReactNode }): JSX.Element {
               ) : null}
               {hasRole(state, ADMIN_ROLES) ? (
                 <Tab value={GALLERY} label={text.tabGallery} href={GALLERY} />
+              ) : null}
+              {hasRole(state, ADMIN_ROLES) ? (
+                <Tab value={PAYMENTS} label={text.tabPayments} href={PAYMENTS} />
               ) : null}
             </TabList>
           </VStack>

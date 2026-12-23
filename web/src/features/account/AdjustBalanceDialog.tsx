@@ -1,6 +1,7 @@
 // The admin's dialog of a student's balance: what is left, and the form that adds or takes lessons.
 // The dialog stays open after a record, so the admin sees the new balance. Lessons are recorded only
 // next to a balance that is on the screen: after a lost answer it says whether they are there already.
+// A record sent again unchanged carries the same Idempotency-Key, so the server does not add it twice.
 import { Banner } from "@astryxdesign/core/Banner";
 import { Button } from "@astryxdesign/core/Button";
 import { Dialog, DialogHeader } from "@astryxdesign/core/Dialog";
@@ -12,11 +13,14 @@ import { VStack } from "@astryxdesign/core/VStack";
 import { useCallback, useRef, useState } from "react";
 import type { FormEvent, JSX } from "react";
 
+import { newPaymentKey, withIdempotencyKey } from "../../core/account.ts";
 import type { Balance, LessonKind } from "../../core/account.ts";
-import { PanelApiError, personLabel } from "../../core/shared/panel-api.ts";
+import { authorizedFetch } from "../../core/auth.ts";
+import { createPanelApi, PanelApiError, personLabel } from "../../core/shared/panel-api.ts";
 import type { Person } from "../../core/shared/panel-api.ts";
 import { fillIn } from "../../core/shared/ui-text.ts";
 import { useLocale } from "../../shared/i18n.tsx";
+import { useSignedIn } from "../auth/session.tsx";
 import { describePanelError } from "../teacher/panel-errors.ts";
 import { RemoteView } from "../teacher/RemoteView.tsx";
 import { usePanelApi } from "../teacher/use-panel-api.ts";
@@ -52,6 +56,9 @@ function mayBeRecorded(err: unknown): boolean {
 export function AdjustBalanceDialog({ person, onClose, onBalance }: AdjustBalanceDialogProps): JSX.Element {
   const { text, locale } = useLocale();
   const api = usePanelApi();
+  const session = useSignedIn();
+  // The keys of the records that were sent and not confirmed, by what they say
+  const keys = useRef(new Map<string, string>());
   const load = useCallback(async () => {
     const balance = await api.balanceOf(person.id);
     onBalance(person.id, balance);
@@ -94,12 +101,15 @@ export function AdjustBalanceDialog({ person, onClose, onBalance }: AdjustBalanc
     }
     sending.current = true;
     setBusy(true);
+    const record = { lesson_kind: kind, amount: lessons, comment: comment.trim() };
+    const said = JSON.stringify(record);
+    const key = keys.current.get(said) ?? newPaymentKey();
+    keys.current.set(said, key);
     try {
-      const balance = await api.adjustBalance(person.id, {
-        lesson_kind: kind,
-        amount: lessons,
-        comment: comment.trim(),
-      });
+      const keyed = createPanelApi(withIdempotencyKey(authorizedFetch(session), key));
+      const balance = await keyed.adjustBalance(person.id, record);
+      // The same lessons recorded once more are a new record
+      keys.current.delete(said);
       update(() => balance);
       onBalance(person.id, balance);
       setAmount("");

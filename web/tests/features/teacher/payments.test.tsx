@@ -166,7 +166,7 @@ const refunds = (server: ReturnType<typeof open>["server"]) =>
   server.calls.filter((call) => call.method === "POST" && call.path.endsWith("/refund"));
 
 describe("the payments tab", () => {
-  it.fails("is offered to the admin only", async () => {
+  it("is offered to the admin only", async () => {
     const teacher = open({ role: "teacher" });
     await waitFor(() => expect(teacher.router.state.location.pathname).toBe("/"));
     expect(teacher.server.calls.filter((call) => call.path.startsWith("/api/payments"))).toHaveLength(0);
@@ -179,7 +179,7 @@ describe("the payments tab", () => {
 });
 
 describe("packages", () => {
-  it.fails("shows every package with its price and whether it is on sale", async () => {
+  it("shows every package with its price and whether it is on sale", async () => {
     open();
     const ten = await packageForm();
     expect(priceOf(ten)).toHaveValue("550,00");
@@ -189,7 +189,7 @@ describe("packages", () => {
     expect(within(course).getByRole("switch", { name: "В продаже" })).not.toBeChecked();
   });
 
-  it.fails("takes a price in reais with a comma or a dot and sends whole cents", async () => {
+  it("takes a price in reais with a comma or a dot and sends whole cents", async () => {
     const { server } = open();
     const ten = await packageForm();
     const sent = () => server.callsTo("PATCH", "/api/payments/packages/2").map((call) => call.body);
@@ -210,7 +210,7 @@ describe("packages", () => {
     }
   });
 
-  it.fails("does not send a price out of range, with a part of a cent or not a number", async () => {
+  it("does not send a price out of range, with a part of a cent or not a number", async () => {
     const { server } = open();
     const ten = await packageForm();
     for (const typed of ["0,99", "10000,01", "55,005", "1.000,00", "abc", "-5", ""]) {
@@ -222,7 +222,7 @@ describe("packages", () => {
     expect(server.callsTo("PATCH", "/api/payments/packages/2")).toHaveLength(0);
   });
 
-  it.fails("takes a package off sale", async () => {
+  it("takes a package off sale", async () => {
     const { server } = open();
     const ten = await packageForm();
     fireEvent.click(within(ten).getByRole("switch", { name: "В продаже" }));
@@ -234,7 +234,7 @@ describe("packages", () => {
 });
 
 describe("payments", () => {
-  it.fails("lists the student, package, method, amount, status and date", async () => {
+  it("lists the student, package, method, amount, status and date", async () => {
     open({
       payments: [
         payment(1, { status: "pending", method: "card", paid_at: null }),
@@ -257,7 +257,7 @@ describe("payments", () => {
     expect(within(second).getByRole("button", { name: "Вернуть деньги" })).toBeTruthy();
   });
 
-  it.fails("shows older payments on 'show more'", async () => {
+  it("shows older payments on 'show more'", async () => {
     const many = Array.from({ length: 60 }, (_, i) =>
       payment(i + 1, { student: { id: 10, name: `Ученик №${i + 1}`, username: "u", mc_nick: "U" } }),
     );
@@ -273,7 +273,7 @@ describe("payments", () => {
 });
 
 describe("a refund", () => {
-  it.fails("asks first: the money, the lessons and the balance after, a debt in sight", async () => {
+  it("asks first: the money, the lessons and the balance after, a debt in sight", async () => {
     const { server } = open();
     const dialog = await openRefund();
     expect(dialog.textContent).toMatch(/R\$\s550,00/);
@@ -290,7 +290,7 @@ describe("a refund", () => {
     expect(within(row).queryByRole("button", { name: "Вернуть деньги" })).toBeNull();
   });
 
-  it.fails("says nothing of a debt when the lessons are all there, and can be left", async () => {
+  it("says nothing of a debt when the lessons are all there, and can be left", async () => {
     const view = open();
     view.server.left = 12;
     const dialog = await openRefund();
@@ -301,7 +301,7 @@ describe("a refund", () => {
     expect(refunds(view.server)).toHaveLength(0);
   });
 
-  it.fails("says that the balance did not load and still gives the money back", async () => {
+  it("says that the balance did not load and still gives the money back", async () => {
     const view = open();
     view.server.left = null;
     const dialog = await openRefund();
@@ -310,7 +310,7 @@ describe("a refund", () => {
     await waitFor(() => expect(refunds(view.server)).toHaveLength(1));
   });
 
-  it.fails("can be sent again after a 503 or a lost answer", async () => {
+  it("can be sent again after a 503 or a lost answer", async () => {
     const { server } = open();
     server.refundFailures.push(failure(503, "payments_unavailable"), new TypeError("Failed to fetch"));
     const dialog = await openRefund();
@@ -325,20 +325,21 @@ describe("a refund", () => {
     expect(refunds(server)).toHaveLength(3);
   });
 
-  it.fails("a payment that is not paid any more: the list is loaded again", async () => {
+  it("a payment that is not paid any more: the list is loaded again", async () => {
     const { server } = open();
     server.refundFailures.push(failure(409, "payment_not_paid"));
     const dialog = await openRefund();
     await within(dialog).findByText(/После возврата/);
     server.payments[0]!.status = "charged_back";
+    const asked = server.callsTo("GET", "/api/payments").length;
     confirm(dialog);
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
     expect(await screen.findByText(/уже не оплачен/)).toBeTruthy();
     await waitFor(() => expect(screen.queryByRole("button", { name: "Вернуть деньги" })).toBeNull());
-    expect(server.callsTo("GET", "/api/payments")).toHaveLength(2);
+    expect(server.callsTo("GET", "/api/payments")).toHaveLength(asked + 1);
   });
 
-  it.fails("speaks Portuguese", async () => {
+  it("speaks Portuguese", async () => {
     open({ locale: "pt-br" });
     expect(await screen.findByRole("link", { name: "Pagamentos" })).toBeTruthy();
     const ten = await packageForm("Aulas em grupo: 10 aulas");

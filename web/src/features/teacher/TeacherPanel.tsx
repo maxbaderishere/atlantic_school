@@ -7,6 +7,7 @@ import { ADMIN_ROLES, RequireRole } from "../auth/session.tsx";
 import { GalleryReviewPage } from "./GalleryReviewPage.tsx";
 import { GroupsPage } from "./GroupsPage.tsx";
 import { PanelFrame } from "./PanelFrame.tsx";
+import { PaymentsPage } from "./PaymentsPage.tsx";
 import { PeoplePage } from "./PeoplePage.tsx";
 import { SchedulePage } from "./schedule/SchedulePage.tsx";
 
@@ -19,6 +20,7 @@ export function TeacherPanel(): JSX.Element {
         <Route element={<RequireRole roles={ADMIN_ROLES} />}>
           <Route path="people" element={<PeoplePage />} />
           <Route path="gallery" element={<GalleryReviewPage />} />
+          <Route path="payments" element={<PaymentsPage />} />
         </Route>
         <Route path="*" element={<Navigate to="/teacher" replace />} />
       </Routes>

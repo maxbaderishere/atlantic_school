@@ -1,7 +1,9 @@
 import { createApiClient } from "../api/client.ts";
+import type { FetchWithAuth } from "../api/client.ts";
 import type { components } from "../api/schema.ts";
 import { authorizedFetch, retryAfterMinutes } from "./auth.ts";
 import type { Session } from "./auth.ts";
+import { PanelApiError } from "./shared/panel-api.ts";
 import { rangeQuery } from "./shared/schedule-dates.ts";
 import { fillIn } from "./shared/ui-text.ts";
 import type { UiText } from "./shared/ui-text.ts";
@@ -15,6 +17,12 @@ export type ShopPackage = components["schemas"]["Package"];
 export type Payment = components["schemas"]["Payment"];
 export type PaymentMethod = Payment["method"];
 export type PaymentRequestBody = components["schemas"]["PaymentCreate"];
+export type AdminPackage = components["schemas"]["AdminPackage"];
+export type AdminPayment = components["schemas"]["AdminPayment"];
+export type PackageUpdate = components["schemas"]["PackageUpdate"];
+
+/** How many payments the admin's list asks for at once. */
+export const PAYMENTS_PAGE = 50;
 
 /** A started payment, or why it was not: `data.code` of the refusal, null when it has none. */
 export type StartedPayment = { payment: Payment } | { code: string | null };
@@ -24,6 +32,15 @@ export function newPaymentKey(): string {
   return Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) =>
     byte.toString(16).padStart(2, "0"),
   ).join("");
+}
+
+/** The same fetch with an `Idempotency-Key` on every request: for a record that may be sent again. */
+export function withIdempotencyKey(fetchWithAuth: FetchWithAuth, key: string): FetchWithAuth {
+  return (url, init) =>
+    fetchWithAuth(url, {
+      ...init,
+      headers: { ...(init?.headers as Record<string, string> | undefined), "Idempotency-Key": key },
+    });
 }
 
 /** Lessons that are not over, as they came; lessons that are over, the newest first. */
@@ -40,6 +57,49 @@ function read<T>({ data, response }: { data?: T; response: Response }): T {
     throw new Error(`HTTP ${response.status}`);
   }
   return data;
+}
+
+/**
+ * The data of a successful answer.
+ * @throws {PanelApiError} No answer came ("network"), or it is a refusal: the panel's texts explain both.
+ */
+async function unwrap<T>(request: Promise<{ data?: T; error?: unknown; response: Response }>): Promise<T> {
+  let answer: Awaited<typeof request>;
+  try {
+    answer = await request;
+  } catch (err) {
+    throw new PanelApiError(0, "network", String(err));
+  }
+  const { data, error, response } = answer;
+  if (!response.ok || data === undefined) {
+    const refusal = error as { data?: { code?: string } | null } | null | undefined;
+    throw new PanelApiError(response.status, refusal?.data?.code ?? null, `HTTP ${response.status}`);
+  }
+  return data;
+}
+
+/** What only the admin may ask about payments. */
+export function createSalesApi(session: Session) {
+  const client = createApiClient(authorizedFetch(session));
+  return {
+    packages: () => unwrap<AdminPackage[]>(client.GET("/api/payments/packages")),
+    changePackage: (id: number, changes: PackageUpdate) =>
+      unwrap<AdminPackage>(
+        client.PATCH("/api/payments/packages/{package_id}", {
+          params: { path: { package_id: id } },
+          body: changes,
+        }),
+      ),
+    /** Newest first; `before` is the `id` of the last payment already received. */
+    payments: (before?: number) =>
+      unwrap<AdminPayment[]>(
+        client.GET("/api/payments", { params: { query: { before, limit: PAYMENTS_PAGE } } }),
+      ),
+    refund: (publicId: string) =>
+      unwrap<AdminPayment>(
+        client.POST("/api/payments/{public_id}/refund", { params: { path: { public_id: publicId } } }),
+      ),
+  };
 }
 
 export function createAccountApi(session: Session) {
