@@ -939,6 +939,7 @@ def test_the_migration_makes_the_lesson_tables(tmp_path: Path) -> None:
             "feedback",
             "feedback_shared",
             "participants_fixed",
+            "kind",
             "created_at",
         }
         assert {c["name"] for c in inspector.get_columns("lesson_participants")} == {

@@ -133,6 +133,9 @@ class GroupService:
         self._check_size(body.kind or group.kind, len(current_ids if member_ids is None else member_ids))
         taken_over = await self._check_schedule(group, new_teacher, added)
         try:
+            if member_ids is not None or body.kind not in (None, group.kind):
+                # lessons that ended keep the old students and are charged by the old kind
+                await self._members.fix_ended(group.id, self._now())
             if body.name is not None and body.name != group.name:
                 group.name = body.name
             if body.kind is not None:
@@ -141,9 +144,6 @@ class GroupService:
                 group.teacher_id = new_teacher
                 await self._lessons.hand_over(taken_over, new_teacher)
             if member_ids is not None:
-                await self._members.fix_ended(
-                    group.id, self._now()
-                )  # lessons that ended keep the old students
                 await self._groups.set_members(group.id, member_ids)
             await self._session.commit()
         except IntegrityError as err:

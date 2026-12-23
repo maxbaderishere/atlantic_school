@@ -428,7 +428,7 @@ export interface paths {
         head?: never;
         /**
          * Update Group
-         * @description Change a group's name, teacher or students; `member_ids` replaces the list (admin only).
+         * @description Change a group's name, teacher, students or kind; `member_ids` replaces the list (admin only).
          */
         patch: operations["update_group_api_groups__group_id__patch"];
         trace?: never;

@@ -1,6 +1,6 @@
 """The lesson balance: what the admin credits, what a conducted lesson costs and who may see it."""
 
-from datetime import datetime
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 import pytest
@@ -292,6 +292,75 @@ async def test_the_marks_of_a_charged_lesson_keep_to_its_balance_when_the_group_
 
     await mark_absent(school, world.olga, lesson, [])
     assert await left(school, world.dan) == (7, 4)
+
+
+async def test_a_past_lesson_is_charged_by_the_kind_the_group_had_when_it_took_place(
+    world: World, school: School
+) -> None:
+    await credit(school, world.admin, world.dan, 8)
+    await credit(school, world.admin, world.dan, 4, "individual")
+    past = await school.lesson(world.olga, world.beta["id"], when(PAST))
+    changed = await school.patch(world.admin, f"/api/groups/{world.beta['id']}", {"kind": "individual"})
+    assert changed.status_code == 200, changed.text
+    later = await school.lesson(world.olga, world.beta["id"], when(PAST, 1))
+
+    await school.conduct(world.olga, past)
+    assert await left(school, world.dan) == (7, 4)
+
+    await school.conduct(world.olga, later)  # added after the change: it was never a group lesson
+    assert await left(school, world.dan) == (7, 3)
+
+
+async def test_shrinking_a_group_to_an_individual_one_keeps_its_past_lessons_group_lessons(
+    world: World, school: School
+) -> None:
+    for student in (world.bob, world.cat):
+        await credit(school, world.admin, student, 8)
+    lesson = await school.lesson(world.anna, world.alpha["id"], when(PAST))
+    changed = await school.patch(
+        world.admin,
+        f"/api/groups/{world.alpha['id']}",
+        {"kind": "individual", "member_ids": [world.bob.id]},
+    )
+    assert changed.status_code == 200, changed.text
+
+    await finish_in_game(school, world.anna, lesson)
+
+    assert await left(school, world.bob) == (7, 0)
+    assert await left(school, world.cat) == (7, 0)
+
+
+async def test_a_lesson_that_has_not_ended_follows_the_new_kind_of_the_group(
+    world: World, school: School
+) -> None:
+    await credit(school, world.admin, world.dan, 8)
+    await credit(school, world.admin, world.dan, 4, "individual")
+    now = datetime.now(UTC)
+    going_on = await school.lesson(world.olga, world.beta["id"], now - timedelta(minutes=10))
+    changed = await school.patch(world.admin, f"/api/groups/{world.beta['id']}", {"kind": "individual"})
+    assert changed.status_code == 200, changed.text
+
+    await school.conduct(world.olga, going_on)
+
+    assert await left(school, world.dan) == (8, 3)
+
+
+async def test_a_past_lesson_moved_ahead_follows_the_group_again(world: World, school: School) -> None:
+    await credit(school, world.admin, world.dan, 8)
+    await credit(school, world.admin, world.dan, 4, "individual")
+    lesson = await school.lesson(world.olga, world.beta["id"], when(PAST))
+    await school.patch(world.admin, f"/api/groups/{world.beta['id']}", {"kind": "individual"})
+    starts = datetime.now(UTC) - timedelta(minutes=10)
+    moved = await school.patch(
+        world.admin,
+        f"/api/lessons/{lesson['id']}",
+        {"starts_at": starts.isoformat(), "ends_at": (starts + timedelta(hours=1)).isoformat()},
+    )
+    assert moved.status_code == 200, moved.text
+
+    await school.conduct(world.olga, lesson)
+
+    assert await left(school, world.dan) == (8, 3)
 
 
 async def test_attendance_is_marked_only_on_a_conducted_lesson(world: World, school: School) -> None:

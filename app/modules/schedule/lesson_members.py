@@ -1,4 +1,4 @@
-"""Whose lesson it is: the students of a lesson follow the group only while the lesson is planned and has not ended."""
+"""Whose lesson it is: its students and kind follow the group only while it is planned and has not ended."""
 
 from collections.abc import Iterable
 from datetime import datetime
@@ -11,12 +11,12 @@ from app.modules.schedule.repository import GroupRepository
 
 
 class LessonMembers:
-    """Fixes and releases the students of lessons. Never commits.
+    """Fixes and releases the students and the kind of lessons. Never commits.
 
-    The rule: a planned lesson that has not ended follows the group's current members. Once it is
-    conducted, cancelled or over, its students are the rows of ``lesson_participants`` and
-    ``participants_fixed`` is set; later changes of the group do not touch it. Nothing runs when a
-    lesson ends, so ``fix_ended`` is called before the group's members change.
+    The rule: a planned lesson that has not ended follows the group's current members and kind. Once
+    it is conducted, cancelled or over, its students are the rows of ``lesson_participants``, its kind
+    is its own and ``participants_fixed`` is set; later changes of the group do not touch it. Nothing
+    runs when a lesson ends, so ``fix_ended`` is called before the group's members or kind change.
     ``LessonModel.participants_fixed`` is what ``LessonViews`` and ``OverlapChecker`` look at.
     """
 
@@ -30,15 +30,18 @@ class LessonMembers:
         self._lessons = LessonRepository(session)
 
     async def fix(self, lessons: Iterable[LessonModel]) -> None:
-        """Write the group's current members as the students of each lesson that is not fixed yet."""
+        """Write the group's current members and kind as those of each lesson that is not fixed yet."""
         loose = [lesson for lesson in lessons if not lesson.participants_fixed]
-        members = await self._groups.members_of(list({lesson.group_id for lesson in loose}))
+        group_ids = list({lesson.group_id for lesson in loose})
+        members = await self._groups.members_of(group_ids)
+        kinds = {group.id: group.kind for group in await self._groups.get_many(group_ids)}
         for lesson in loose:
+            lesson.kind = kinds[lesson.group_id]
             await self._lessons.record_participants(lesson.id, members[lesson.group_id])
             lesson.participants_fixed = True
 
     async def fix_ended(self, group_id: int, now: datetime) -> None:
-        """Fix the students of the group's planned lessons that have ended: call before its members change."""
+        """Fix the group's planned lessons that have ended: call before its members or its kind change."""
         await self.fix(await self._lessons.ended_loose_of_group(group_id, now))
 
     async def release(self, lesson: LessonModel) -> None:
@@ -46,6 +49,7 @@ class LessonMembers:
         if lesson.participants_fixed:
             await self._lessons.delete_participants([lesson.id])
             lesson.participants_fixed = False
+            lesson.kind = None
 
     async def students_of(self, lesson: LessonModel) -> list[int]:
         """Return the ids of the lesson's students as they are now."""

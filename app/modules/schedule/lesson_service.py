@@ -252,11 +252,12 @@ class LessonService:
 
     async def _mark_conducted(self, lesson: LessonModel, actor: Actor) -> None:
         """Conduct the lesson and charge its students in one transaction: the only place a lesson is charged."""
-        await self._members.fix([lesson])  # the students of the day it ended, if the group changed since
+        # the students and the kind of the day it ended, if the group changed since
+        await self._members.fix([lesson])
+        assert lesson.kind is not None
         lesson.status = "conducted"
-        [group] = await self._groups.get_many([lesson.group_id])
         students = await self._members.students_of(lesson)
-        await self._balance.charge_lesson(self._charged(lesson), group.kind, students, actor)
+        await self._balance.charge_lesson(self._charged(lesson), lesson.kind, students, actor)
         await self._session.commit()
         logger.info("Lesson %s conducted, marked by user %s", lesson.id, actor.id)
 

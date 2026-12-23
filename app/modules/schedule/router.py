@@ -40,7 +40,7 @@ async def create_group(actor: AdminDep, body: GroupCreate, groups: GroupServiceD
 async def update_group(
     actor: AdminDep, group_id: GroupId, body: GroupUpdate, groups: GroupServiceDep
 ) -> Group:
-    """Change a group's name, teacher or students; `member_ids` replaces the list (admin only)."""
+    """Change a group's name, teacher, students or kind; `member_ids` replaces the list (admin only)."""
     return await groups.update(actor, group_id, body)
 
 
