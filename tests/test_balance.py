@@ -6,7 +6,9 @@ from typing import Any
 import pytest
 from fastapi import FastAPI
 
+from app.modules.balance.service import BalanceService, ChargedLesson
 from app.modules.users.models import UserModel
+from app.modules.users.roles import Actor
 from tests.panel import PAST, School, World, school, when, world  # noqa: F401  (the fixtures)
 
 CLASSROOM_TOKEN = "classroom-test-token"
@@ -82,7 +84,6 @@ def classroom_token(app: FastAPI, monkeypatch: pytest.MonkeyPatch) -> None:
 # --- Crediting ---
 
 
-@pytest.mark.xfail(strict=True, reason="A3")
 async def test_the_student_sees_the_group_lessons_the_admin_credited(world: World, school: School) -> None:
     answer = await credit(school, world.admin, world.bob, 8, comment="Package of 8, paid by Pix")
 
@@ -171,7 +172,6 @@ async def test_a_lesson_ended_in_game_twice_and_then_conducted_in_the_panel_is_c
     assert [row["kind"] for row in await read(school, world.bob, HISTORY)] == ["lesson", "manual"]
 
 
-@pytest.mark.xfail(strict=True, reason="A3")
 async def test_a_cancelled_lesson_costs_nothing(world: World, school: School) -> None:
     await credit(school, world.admin, world.bob, 8)
     lesson = await school.lesson(world.anna, world.alpha["id"], when(PAST))
@@ -182,7 +182,6 @@ async def test_a_cancelled_lesson_costs_nothing(world: World, school: School) ->
     assert [row["kind"] for row in await read(school, world.bob, HISTORY)] == ["manual"]
 
 
-@pytest.mark.xfail(strict=True, reason="A3")
 async def test_a_student_who_was_never_credited_is_not_counted(world: World, school: School) -> None:
     untracked = {"tracked": False, "group": EMPTY, "individual": EMPTY}
     assert await read(school, world.bob, MINE) == untracked
@@ -269,7 +268,6 @@ async def test_a_teacher_cannot_mark_attendance_on_another_teachers_lesson(
     assert await left(school, world.bob) == (7, 0)
 
 
-@pytest.mark.xfail(strict=True, reason="A3")
 async def test_the_admin_takes_a_lesson_away_by_hand_with_a_comment(world: World, school: School) -> None:
     await credit(school, world.admin, world.bob, 8)
 
@@ -306,7 +304,6 @@ async def test_deleting_a_conducted_lesson_returns_it_and_keeps_its_date_in_the_
 # --- Access ---
 
 
-@pytest.mark.xfail(strict=True, reason="A3")
 @pytest.mark.parametrize("who", ["bob", "anna"])
 async def test_only_the_admin_reaches_the_balance_of_a_person(world: World, school: School, who: str) -> None:
     await credit(school, world.admin, world.cat, 8)
@@ -323,7 +320,6 @@ async def test_only_the_admin_reaches_the_balance_of_a_person(world: World, scho
     assert (await read(school, world.bob, MINE))["tracked"] is False
 
 
-@pytest.mark.xfail(strict=True, reason="A3")
 async def test_a_student_cannot_get_another_students_balance_through_their_own_pages(
     world: World, school: School
 ) -> None:
@@ -334,3 +330,169 @@ async def test_a_student_cannot_get_another_students_balance_through_their_own_p
 
         assert balance == {"tracked": False, "group": EMPTY, "individual": EMPTY}
         assert await read(school, world.bob, HISTORY, **query) == []
+
+
+# --- Refusals ---
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"amount": 0},
+        {"amount": 201},
+        {"amount": -201},
+        {"amount": 1.5},
+        {"comment": ""},
+        {"comment": "   "},
+        {"comment": "x" * 201},
+        {"lesson_kind": "trial"},
+    ],
+)
+async def test_a_wrong_hand_entry_is_refused_and_writes_nothing(
+    world: World, school: School, change: dict[str, Any]
+) -> None:
+    body = {"lesson_kind": "group", "amount": 8, "comment": "Paid"} | change
+
+    response = await school.post(world.admin, f"/api/people/{world.bob.id}/balance", body)
+
+    assert response.status_code == 422, response.text
+    assert await read(school, world.bob, HISTORY) == []
+
+
+async def test_the_largest_amounts_are_taken_and_the_comment_is_trimmed(world: World, school: School) -> None:
+    await credit(school, world.admin, world.bob, 200)
+    await credit(school, world.admin, world.bob, -200, comment="  Mistake  ")
+
+    assert await left(school, world.bob) == (0, 0)
+    assert (await read(school, world.bob, HISTORY))[0]["comment"] == "Mistake"
+
+
+@pytest.mark.parametrize(
+    ("who", "status", "code"), [(None, 404, "person_not_found"), ("anna", 409, "wrong_role")]
+)
+async def test_only_an_existing_student_has_a_balance(
+    world: World, school: School, who: str | None, status: int, code: str
+) -> None:
+    url = f"/api/people/{getattr(world, who).id if who else 9999}/balance"
+
+    seen = await school.client.get(url, headers=school.headers(world.admin))
+    changed = await school.post(world.admin, url, {"lesson_kind": "group", "amount": 5, "comment": "Gift"})
+
+    for response in (seen, changed):
+        assert response.status_code == status, response.text
+        assert response.json()["data"] == {"code": code}
+
+
+async def test_a_guest_does_not_see_a_balance(school: School) -> None:
+    for url in (MINE, HISTORY):
+        assert (await school.client.get(url)).status_code == 401
+
+
+# --- History pages ---
+
+
+async def test_the_history_is_read_in_pages_without_gaps_or_repeats(world: World, school: School) -> None:
+    for amount in range(1, 6):
+        await credit(school, world.admin, world.bob, amount)
+        await credit(school, world.admin, world.cat, amount)
+
+    pages: list[list[int]] = []
+    query: dict[str, int] = {"limit": 2}
+    while page := await read(school, world.bob, HISTORY, **query):
+        pages.append([row["amount"] for row in page])
+        query["before"] = page[-1]["id"]
+
+    assert pages == [[5, 4], [3, 2], [1]]
+
+
+@pytest.mark.parametrize("query", [{"limit": 0}, {"limit": 101}, {"before": 0}])
+async def test_a_wrong_history_page_is_refused(world: World, school: School, query: dict[str, int]) -> None:
+    response = await school.client.get(HISTORY, params=query, headers=school.headers(world.bob))
+
+    assert response.status_code == 422
+
+
+# --- The service the schedule calls ---
+
+
+async def charged_lesson(school: School, world: World) -> ChargedLesson:
+    lesson = await school.lesson(world.anna, world.alpha["id"], when(PAST))
+    return ChargedLesson(id=lesson["id"], starts_at=moment(lesson["starts_at"]))
+
+
+def teacher(world: World) -> Actor:
+    return Actor(id=world.anna.id, role="teacher")
+
+
+async def rows_of(school: School, student: UserModel) -> list[tuple[str, str, int]]:
+    """The student's rows about lessons, oldest first."""
+    rows = await read(school, student, HISTORY)
+    return [(r["kind"], r["lesson_kind"], r["amount"]) for r in reversed(rows) if r["kind"] != "manual"]
+
+
+async def test_a_lesson_is_charged_once_and_only_to_students_who_are_counted(
+    world: World, school: School
+) -> None:
+    await credit(school, world.admin, world.bob, 8)
+    lesson = await charged_lesson(school, world)
+    service = BalanceService(school.session)
+
+    for _ in range(2):
+        await service.charge_lesson(lesson, "group", [world.bob.id, world.cat.id], teacher(world))
+    await school.session.commit()
+
+    assert await rows_of(school, world.bob) == [("lesson", "group", -1)]
+    assert (await read(school, world.cat, MINE))["tracked"] is False
+
+
+async def test_a_returned_lesson_goes_back_and_is_charged_again_on_the_same_balance(
+    world: World, school: School
+) -> None:
+    await credit(school, world.admin, world.bob, 8)
+    await credit(school, world.admin, world.cat, 8)
+    lesson = await charged_lesson(school, world)
+    service = BalanceService(school.session)
+    actor = teacher(world)
+    both = [world.bob.id, world.cat.id]
+    await service.charge_lesson(lesson, "individual", both, actor)
+
+    for _ in range(2):
+        await service.return_lesson(lesson, [world.bob.id], actor)
+    # a returned lesson comes back only through charge_again
+    await service.charge_lesson(lesson, "group", both, actor)
+    await school.session.commit()
+
+    assert await rows_of(school, world.bob) == [
+        ("lesson", "individual", -1),
+        ("lesson_return", "individual", 1),
+    ]
+
+    for _ in range(2):
+        await service.charge_again(lesson, both, actor)
+    await school.session.commit()
+
+    assert await rows_of(school, world.bob) == [
+        ("lesson", "individual", -1),
+        ("lesson_return", "individual", 1),
+        ("lesson", "individual", -1),
+    ]
+    assert await rows_of(school, world.cat) == [("lesson", "individual", -1)]
+
+    await service.return_lesson(lesson, [world.bob.id], actor)
+    await school.session.commit()
+
+    assert await left(school, world.bob) == (8, 0)
+
+
+async def test_a_lesson_that_was_not_charged_is_neither_returned_nor_charged_again(
+    world: World, school: School
+) -> None:
+    lesson = await charged_lesson(school, world)
+    service = BalanceService(school.session)
+    await credit(school, world.admin, world.bob, 8)
+
+    await service.return_lesson(lesson, [world.bob.id], teacher(world))
+    await service.charge_again(lesson, [world.bob.id], teacher(world))
+    await school.session.commit()
+
+    assert await rows_of(school, world.bob) == []

@@ -14,6 +14,8 @@ PREFIXES = ("/api/people", "/api/groups", "/api/lessons", "/api/gallery/moderati
 EXPECTED_ROLES = {
     ("GET", "/api/people"): "admin",
     ("PATCH", "/api/people/{person_id}"): "admin",
+    ("GET", "/api/people/{person_id}/balance"): "admin",
+    ("POST", "/api/people/{person_id}/balance"): "admin",
     ("GET", "/api/groups"): "staff",
     ("POST", "/api/groups"): "admin",
     ("PATCH", "/api/groups/{group_id}"): "admin",

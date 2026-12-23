@@ -70,6 +70,61 @@
         "title": "AvatarChoice",
         "type": "object"
       },
+      "Balance": {
+        "description": "Both balances of a student.\n\nAttributes:\n    tracked: There is at least one entry; without one, lessons are not counted.\n    group: Group lessons.\n    individual: Individual lessons.",
+        "properties": {
+          "group": {
+            "$ref": "#/components/schemas/KindBalance"
+          },
+          "individual": {
+            "$ref": "#/components/schemas/KindBalance"
+          },
+          "tracked": {
+            "title": "Tracked",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "tracked",
+          "group",
+          "individual"
+        ],
+        "title": "Balance",
+        "type": "object"
+      },
+      "BalanceAdjustment": {
+        "additionalProperties": false,
+        "description": "Lessons the admin adds or takes by hand.\n\nAttributes:\n    lesson_kind: Which of the two balances.\n    amount: From -200 to 200, not zero.\n    comment: Why, 1-200 characters, trimmed.",
+        "properties": {
+          "amount": {
+            "maximum": 200.0,
+            "minimum": -200.0,
+            "title": "Amount",
+            "type": "integer"
+          },
+          "comment": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Comment",
+            "type": "string"
+          },
+          "lesson_kind": {
+            "enum": [
+              "group",
+              "individual"
+            ],
+            "title": "Lesson Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "lesson_kind",
+          "amount",
+          "comment"
+        ],
+        "title": "BalanceAdjustment",
+        "type": "object"
+      },
       "Body_login_api_auth_login_post": {
         "properties": {
           "client_id": {
@@ -1686,6 +1741,94 @@
           }
         },
         "title": "GroupUpdate",
+        "type": "object"
+      },
+      "KindBalance": {
+        "description": "The balance of one lesson kind.\n\nAttributes:\n    left: Lessons left; negative is a debt.\n    low: There are entries and few lessons are left, or none.\n    used: There is at least one entry of this kind.",
+        "properties": {
+          "left": {
+            "title": "Left",
+            "type": "integer"
+          },
+          "low": {
+            "title": "Low",
+            "type": "boolean"
+          },
+          "used": {
+            "title": "Used",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "left",
+          "low",
+          "used"
+        ],
+        "title": "KindBalance",
+        "type": "object"
+      },
+      "LedgerEntry": {
+        "description": "One row of the history; who made it is not shown.\n\nAttributes:\n    id: Pass the last one as ``before`` to get older rows.\n    lesson_kind: Which of the two balances.\n    amount: Lessons added (positive) or taken (negative).\n    kind: Why the row exists.\n    lesson_starts_at: When the lesson charged or given back started; null for other rows.\n    comment: Why, in words; may be empty.\n    created_at: When the row was added.",
+        "properties": {
+          "amount": {
+            "title": "Amount",
+            "type": "integer"
+          },
+          "comment": {
+            "title": "Comment",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "kind": {
+            "enum": [
+              "purchase",
+              "manual",
+              "lesson",
+              "lesson_return",
+              "refund"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "lesson_kind": {
+            "enum": [
+              "group",
+              "individual"
+            ],
+            "title": "Lesson Kind",
+            "type": "string"
+          },
+          "lesson_starts_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lesson Starts At"
+          }
+        },
+        "required": [
+          "id",
+          "lesson_kind",
+          "amount",
+          "kind",
+          "lesson_starts_at",
+          "comment",
+          "created_at"
+        ],
+        "title": "LedgerEntry",
         "type": "object"
       },
       "Lesson": {
@@ -5949,6 +6092,136 @@
         ]
       }
     },
+    "/api/my/balance": {
+      "get": {
+        "description": "Return the user's own balance of group and individual lessons.",
+        "operationId": "my_balance_api_my_balance_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Balance"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "The request cannot be carried out; `data.code` says why"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "The server or the Minecraft server failed"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "My Balance",
+        "tags": [
+          "balance"
+        ]
+      }
+    },
+    "/api/my/balance/history": {
+      "get": {
+        "description": "List the user's own changes of the balance, newest first; `before` is the last `id` received.",
+        "operationId": "my_balance_history_api_my_balance_history_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "before",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 2147483647,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Before"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/LedgerEntry"
+                  },
+                  "title": "Response My Balance History Api My Balance History Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "The request cannot be carried out; `data.code` says why"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "The server or the Minecraft server failed"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "My Balance History",
+        "tags": [
+          "balance"
+        ]
+      }
+    },
     "/api/my/lessons": {
       "get": {
         "description": "List the user's own lessons as a student that overlap the range, by start; cancelled ones too.\n\nAny role may ask; a teacher who is in no group gets an empty list.",
@@ -6169,6 +6442,146 @@
         "summary": "Update Person",
         "tags": [
           "people"
+        ]
+      }
+    },
+    "/api/people/{person_id}/balance": {
+      "get": {
+        "description": "Return a student's balance (admin only).",
+        "operationId": "person_balance_api_people__person_id__balance_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "person_id",
+            "required": true,
+            "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
+              "title": "Person Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Balance"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "`data.code` = `person_not_found`"
+          },
+          "409": {
+            "description": "`data.code` = `wrong_role`: the person is not a student"
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "The request cannot be carried out; `data.code` says why"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "The server or the Minecraft server failed"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Person Balance",
+        "tags": [
+          "balance"
+        ]
+      },
+      "post": {
+        "description": "Add or take a student's lessons by hand and return the new balance (admin only).",
+        "operationId": "adjust_person_balance_api_people__person_id__balance_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "person_id",
+            "required": true,
+            "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
+              "title": "Person Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BalanceAdjustment"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Balance"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "`data.code` = `person_not_found`"
+          },
+          "409": {
+            "description": "`data.code` = `wrong_role`: the person is not a student"
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "The request cannot be carried out; `data.code` says why"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "The server or the Minecraft server failed"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Adjust Person Balance",
+        "tags": [
+          "balance"
         ]
       }
     },

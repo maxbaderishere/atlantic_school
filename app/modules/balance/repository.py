@@ -53,6 +53,23 @@ class LedgerRepository:
             totals.setdefault(student_id, {})[lesson_kind] = int(amount)
         return totals
 
+    async def lesson_entries(
+        self, lesson_id: int, student_ids: Iterable[int]
+    ) -> dict[int, LessonLedgerModel]:
+        """Return the newest row about this lesson of each of these students, with one query.
+
+        A student the lesson was never charged to is absent.
+        """
+        ids = set(student_ids)
+        if not ids:
+            return {}
+        rows = await self._session.execute(
+            select(LessonLedgerModel)
+            .where(LessonLedgerModel.lesson_id == lesson_id, LessonLedgerModel.student_id.in_(ids))
+            .order_by(LessonLedgerModel.id),
+        )
+        return {row.student_id: row for row in rows.scalars()}
+
     async def history(self, student_id: int, before: int | None, limit: int) -> list[LessonLedgerModel]:
         """Return the student's rows, newest first.
 

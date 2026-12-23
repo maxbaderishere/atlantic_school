@@ -17,6 +17,7 @@ from app.infrastructure.mc_client import McClient
 from app.modules.auth.login_guard import LoginGuard
 from app.modules.auth.router import auth_router
 from app.modules.auth.tokens import TokenService
+from app.modules.balance.router import my_balance_router, people_balance_router
 from app.modules.execution.assets.bundle import pylib_assets
 from app.modules.execution.assets.router import assets_router
 from app.modules.execution.dispatcher import CommandDispatcher
@@ -135,6 +136,8 @@ app.include_router(router=groups_router)
 app.include_router(router=lessons_router)
 app.include_router(router=classroom_router)
 app.include_router(router=my_lessons_router)
+app.include_router(router=my_balance_router)
+app.include_router(router=people_balance_router)
 app.include_router(router=frontend_router)
 app.include_router(router=assets_router)
 app.include_router(router=web_router)

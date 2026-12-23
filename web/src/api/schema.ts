@@ -541,6 +541,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/my/balance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * My Balance
+         * @description Return the user's own balance of group and individual lessons.
+         */
+        get: operations["my_balance_api_my_balance_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/my/balance/history": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * My Balance History
+         * @description List the user's own changes of the balance, newest first; `before` is the last `id` received.
+         */
+        get: operations["my_balance_history_api_my_balance_history_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/my/lessons": {
         parameters: {
             query?: never;
@@ -601,6 +641,30 @@ export interface paths {
          * @description Set or clear a person's name and/or make or unmake a teacher (admin only).
          */
         patch: operations["update_person_api_people__person_id__patch"];
+        trace?: never;
+    };
+    "/api/people/{person_id}/balance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Person Balance
+         * @description Return a student's balance (admin only).
+         */
+        get: operations["person_balance_api_people__person_id__balance_get"];
+        put?: never;
+        /**
+         * Adjust Person Balance
+         * @description Add or take a student's lessons by hand and return the new balance (admin only).
+         */
+        post: operations["adjust_person_balance_api_people__person_id__balance_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/plot/reset": {
@@ -763,6 +827,41 @@ export interface components {
              * @enum {string}
              */
             avatar: "student" | "freckles" | "headphones" | "ribbons" | "fox" | "panda" | "axolotl" | "robot" | "dragon" | "bee";
+        };
+        /**
+         * Balance
+         * @description Both balances of a student.
+         *
+         *     Attributes:
+         *         tracked: There is at least one entry; without one, lessons are not counted.
+         *         group: Group lessons.
+         *         individual: Individual lessons.
+         */
+        Balance: {
+            group: components["schemas"]["KindBalance"];
+            individual: components["schemas"]["KindBalance"];
+            /** Tracked */
+            tracked: boolean;
+        };
+        /**
+         * BalanceAdjustment
+         * @description Lessons the admin adds or takes by hand.
+         *
+         *     Attributes:
+         *         lesson_kind: Which of the two balances.
+         *         amount: From -200 to 200, not zero.
+         *         comment: Why, 1-200 characters, trimmed.
+         */
+        BalanceAdjustment: {
+            /** Amount */
+            amount: number;
+            /** Comment */
+            comment: string;
+            /**
+             * Lesson Kind
+             * @enum {string}
+             */
+            lesson_kind: "group" | "individual";
         };
         /** Body_login_api_auth_login_post */
         Body_login_api_auth_login_post: {
@@ -1683,6 +1782,61 @@ export interface components {
             name?: string | null;
             /** Teacher Id */
             teacher_id?: number | null;
+        };
+        /**
+         * KindBalance
+         * @description The balance of one lesson kind.
+         *
+         *     Attributes:
+         *         left: Lessons left; negative is a debt.
+         *         low: There are entries and few lessons are left, or none.
+         *         used: There is at least one entry of this kind.
+         */
+        KindBalance: {
+            /** Left */
+            left: number;
+            /** Low */
+            low: boolean;
+            /** Used */
+            used: boolean;
+        };
+        /**
+         * LedgerEntry
+         * @description One row of the history; who made it is not shown.
+         *
+         *     Attributes:
+         *         id: Pass the last one as ``before`` to get older rows.
+         *         lesson_kind: Which of the two balances.
+         *         amount: Lessons added (positive) or taken (negative).
+         *         kind: Why the row exists.
+         *         lesson_starts_at: When the lesson charged or given back started; null for other rows.
+         *         comment: Why, in words; may be empty.
+         *         created_at: When the row was added.
+         */
+        LedgerEntry: {
+            /** Amount */
+            amount: number;
+            /** Comment */
+            comment: string;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Id */
+            id: number;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "purchase" | "manual" | "lesson" | "lesson_return" | "refund";
+            /**
+             * Lesson Kind
+             * @enum {string}
+             */
+            lesson_kind: "group" | "individual";
+            /** Lesson Starts At */
+            lesson_starts_at: string | null;
         };
         /**
          * Lesson
@@ -4167,6 +4321,85 @@ export interface operations {
             };
         };
     };
+    my_balance_api_my_balance_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Balance"];
+                };
+            };
+            /** @description The request cannot be carried out; `data.code` says why */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResult"];
+                };
+            };
+            /** @description The server or the Minecraft server failed */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResult"];
+                };
+            };
+        };
+    };
+    my_balance_history_api_my_balance_history_get: {
+        parameters: {
+            query?: {
+                before?: number | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LedgerEntry"][];
+                };
+            };
+            /** @description The request cannot be carried out; `data.code` says why */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResult"];
+                };
+            };
+            /** @description The server or the Minecraft server failed */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResult"];
+                };
+            };
+        };
+    };
     my_lessons_api_my_lessons_get: {
         parameters: {
             query: {
@@ -4280,6 +4513,118 @@ export interface operations {
                 content?: never;
             };
             /** @description `data.code` = `admin_role`: an admin's role changes only from the command line; `role_in_use`: `data.groups` and `data.lessons` say what holds the role */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The request cannot be carried out; `data.code` says why */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResult"];
+                };
+            };
+            /** @description The server or the Minecraft server failed */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResult"];
+                };
+            };
+        };
+    };
+    person_balance_api_people__person_id__balance_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                person_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Balance"];
+                };
+            };
+            /** @description `data.code` = `person_not_found` */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `data.code` = `wrong_role`: the person is not a student */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The request cannot be carried out; `data.code` says why */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResult"];
+                };
+            };
+            /** @description The server or the Minecraft server failed */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResult"];
+                };
+            };
+        };
+    };
+    adjust_person_balance_api_people__person_id__balance_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                person_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BalanceAdjustment"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Balance"];
+                };
+            };
+            /** @description `data.code` = `person_not_found` */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `data.code` = `wrong_role`: the person is not a student */
             409: {
                 headers: {
                     [name: string]: unknown;
