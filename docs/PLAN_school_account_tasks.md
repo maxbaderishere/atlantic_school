@@ -79,10 +79,10 @@
 - **Проверка:** `uv run pytest`; `cd web && npm run gen && npm run typecheck`
 - **Коммит:** `feat(schedule): show students the feedback of their lessons`
 
-### A6. Баланс в списках панели
+### A6. Баланс в списках панели ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** A4, A5
-- **Файлы:** `app/modules/people/{schemas,service,router}.py`, `app/modules/users/schemas.py`, `app/modules/schedule/{lesson_schemas,lesson_views}.py`, `app/modules/balance/{service,repository}.py`, `tests/test_balance.py`, `web/src/api/*`, `web/tests/features/teacher/{fake-panel-server,fake-schedule-server}.ts` (только новые поля)
+- **Файлы:** `app/modules/people/{schemas,service,router}.py`, `app/modules/users/schemas.py`, `app/modules/schedule/{lesson_schemas,lesson_views}.py`, `app/modules/balance/{service,repository}.py`, `tests/test_balance.py`, `web/src/api/*`, `web/tests/features/teacher/{fake-panel-server,fake-schedule-server}.ts`, `web/src/features/teacher/GroupDialog.tsx`, `tests/test_people.py`, `tests/test_lessons.py` (только новые поля)
 - **Сделать:** раздел 4 плана, без этого группе B нечего показывать. Сначала тесты (`xfail`, отдельный коммит). `GET /api/people` и `PATCH /api/people/{id}`: `balance_tracked` — есть ли у человека записи. Участник в `Lesson`: `out_of_lessons` — баланс ведётся, а остаток по виду этой группы 0 или меньше. Учитель не получает ни чисел, ни платежей. Остатки читаются одним запросом на список, а не по запросу на человека.
 - **Готово, когда:** новые тесты без метки; в ответах учителю нет чисел баланса
 - **Проверка:** `uv run pytest`; `cd web && npm run gen && npm run typecheck && npm test`
