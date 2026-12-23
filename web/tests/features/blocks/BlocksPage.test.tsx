@@ -131,6 +131,16 @@ describe("BlocksPage", { timeout: 20_000 }, () => {
     expect(screen.getByRole("status", { name: "Загрузка" })).toBeTruthy();
   });
 
+  it.fails("the compact toolbox icons have a name and a tooltip in the student's language", async () => {
+    const { runner } = setup();
+    await pageLoaded("События");
+    act(() => runner.ready());
+    expect(screen.getByRole("treeitem", { name: "События" })).toHaveAttribute("title", "События");
+    fireEvent.click(screen.getByRole("button", { name: /Steve/ }));
+    fireEvent.click(await screen.findByRole("menuitemradio", { name: /Português/ }));
+    expect(await screen.findByRole("treeitem", { name: "Eventos" })).toHaveAttribute("title", "Eventos");
+  });
+
   it("Start sends the program of the blocks as main.py", async () => {
     const { runner } = setup({
       projects: [{ id: 1, name: "Чат", data: messageProject("hi") }],
