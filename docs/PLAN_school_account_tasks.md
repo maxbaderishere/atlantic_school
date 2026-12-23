@@ -187,6 +187,8 @@
 - **Сделать:** находки 1, 2, 4, 5. Записать уроки можно, только пока на экране загруженный остаток. После потерянного ответа остаток перечитывается, а диалог говорит, что уроки могли записаться
 - **Коммиты:** `fix(web): never credit lessons again without seeing the balance, fit the actions on a phone`, `fix(web): explain a refused mark of attendance in its own words`
 
+**Группа B закрыта 2026-12-23:** повторный аудит без `important` (`docs/audits/school-account-B-fix.md`).
+
 ## Группа C. Оплата: контракт и поддельный провайдер
 
 ### Контракт API группы C
