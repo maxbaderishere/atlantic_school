@@ -64,10 +64,10 @@ web/                    React-фронт: src/api (openapi.json, schema.ts — �
                         src/core — ядро без React (протокол, воркеры, runner, auth, shared, ide, constructor);
                         src/shared — i18n.tsx (LocaleProvider, useText: язык без перезагрузки), app-link.tsx (ссылки Astryx через роутер), theme-mode.tsx (светлая, тёмная или системная тема, хранится в localStorage);
                         src/components — RunButtons (зелёный Старт, красный Стоп: варианты run и stop темы school), Console, ProjectPanel, ProjectsDialog, SendToGalleryDialog (проект → галерея), AccountMenu, LocaleSwitcher, ResetPlotButton;
-                        src/features — app (AppLayout: шапка AppHeader со школой и личным кабинетом, кроме входа и регистрации),
+                        src/features — app (AppLayout: шапка AppHeader со школой, меню «Студия» (StudioMenu: редакторы) и личным кабинетом, кроме входа и регистрации),
                         auth (SessionProvider, RequireSession, LoginPage, AuthLayout — вход и регистрация, как и лендинг, всегда светлые), home (CodeBackdrop — фон из строк кода), landing (лендинг для родителей по `/`: своя точка входа landing.html + src/landing.tsx, без роутера и сессии; тексты — landing-text.ts, язык — общий с приложением, до выбора — португальский (`DEFAULT_LOCALE`), «Войти» ведёт на `/next/login`, запись на урок — TrialDialog.tsx: чат WhatsApp по номеру из contacts.ts; дом на картинке строит программа house-program.ts), teacher (панель учителя /teacher: вкладки «Расписание» — schedule/, «Группы», «Люди» и «Галерея» (проверка проектов) — для админа; FullCalendar — только в schedule/ScheduleCalendar.tsx, свой чанк), ide (Ide: состояние — хук useIdeSession;
-                        IdeHeader светлее главной — слева Старт, Стоп, «Очистить плот» и статус сохранения, справа урок и проект; канвас — children; карточка задания
-                        урока справа — aside; пока Python и редактор не готовы, IDE inert под IdeLoading — тёмная полупрозрачная
+                        IdeHeader — слева Старт, Стоп, «Очистить плот» и статус сохранения, справа проект и урок; канвас — children, под ним сворачиваемая Console; урок
+                        справа скрывается целиком кнопкой LessonToggle в IdeHeader; пока Python и редактор не готовы, IDE inert под IdeLoading — тёмная полупрозрачная
                         карточка (вариант loading темы school) со спиннером, а при ошибке — «Перезагрузить»; run-session.ts — запуск без React),
                         python (/ide: PythonPage; python-editor.ts — редактор без React: модель на файл, подсказки, подчёркивания,
                         объяснение ошибки и переход к строке запущенного файла; monaco-kit.ts — единственный импорт Monaco и шрифта;
