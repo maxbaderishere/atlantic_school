@@ -85,3 +85,22 @@ describe("the history of the balance", () => {
     expect(screen.getByText("Групповые уроки: осталось 11")).toBeVisible();
   });
 });
+
+describe("what the history says when something is not as usual", () => {
+  // F11
+  it.fails("says that the older rows did not come, and adds them on another try", async () => {
+    const many = Array.from({ length: 60 }, (_, index) =>
+      entry(index + 1, "manual", 1, { comment: `Запись ${index + 1}` }),
+    );
+    const { server } = openAccount("/account/payments", { left: { group: 60 }, history: many });
+    expect(await screen.findByText("Запись 60")).toBeVisible();
+    server.down.add("/api/my/balance/history");
+    fireEvent.click(screen.getByRole("button", { name: "Показать ещё" }));
+    expect(await screen.findByText("Не удалось загрузить записи.")).toBeVisible();
+
+    server.down.clear();
+    fireEvent.click(screen.getByRole("button", { name: "Показать ещё" }));
+    expect(await screen.findByText("Запись 1")).toBeVisible();
+    expect(screen.queryByText("Не удалось загрузить записи.")).toBeNull();
+  });
+});

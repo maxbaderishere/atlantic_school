@@ -638,3 +638,72 @@ describe("the dialog while the request is on its way", () => {
     );
   });
 });
+
+describe("leaving the section while a payment is being made", () => {
+  async function leaveDuringPurchase(methods: Method[]) {
+    const view = open({ methods });
+    let answer: () => void = () => {};
+    const made = payment(
+      methods[0] === "pix" ? {} : { method: methods[0]!, checkout: { kind: "redirect", url: PAY_URL } },
+    );
+    view.server.start.mockImplementationOnce(
+      () =>
+        new Promise<Response>((resolve) => {
+          answer = () => {
+            view.server.payment = made;
+            view.server.mine = [made];
+            resolve(Response.json(made));
+          };
+        }),
+    );
+    await buy("10 уроков");
+    if (methods[0] === "pix") typeEmail();
+    pay();
+    await waitFor(() => expect(view.server.start).toHaveBeenCalled());
+    await act(() => view.router.navigate("/account/lessons"));
+    return { ...view, answer: () => act(async () => answer()) };
+  }
+
+  const comeBack = (router: ReturnType<typeof open>["router"]) =>
+    act(() => router.navigate("/account/payments"));
+
+  // F11
+  it.fails("repeats the same purchase with the same key, for the same payment", async () => {
+    const { server, router, answer } = await leaveDuringPurchase(["pix"]);
+    await answer();
+    await comeBack(router);
+    await buyByPix();
+    const keys = server.start.mock.calls.map(([sent]) => sent.key);
+    expect(keys).toHaveLength(2);
+    expect(keys[1]).toBe(keys[0]);
+  });
+
+  // F11
+  it.fails("does not take another section to the page of the provider", async () => {
+    const { router, assign, answer } = await leaveDuringPurchase(["paypal"]);
+    await answer();
+    expect(assign).not.toHaveBeenCalled();
+    expect(router.state.location.pathname).toBe("/account/lessons");
+    await comeBack(router);
+    expect(await screen.findByRole("button", { name: "Продолжить" })).toBeVisible();
+  });
+});
+
+describe("the key of an attempt and the sections", () => {
+  it("is still the same after a look at another section", async () => {
+    const { server, router } = open();
+    server.start.mockImplementationOnce(() =>
+      Response.json({ data: { code: "payments_unavailable" } }, { status: 503 }),
+    );
+    await buy("10 уроков");
+    typeEmail();
+    pay();
+    await dialog().findByText(/Оплата сейчас не отвечает/);
+    fireEvent.click(dialog().getByRole("button", { name: "Отмена" }));
+    await act(() => router.navigate("/account/lessons"));
+    await act(() => router.navigate("/account/payments"));
+    await buyByPix();
+    const keys = server.start.mock.calls.map(([sent]) => sent.key);
+    expect(keys[1]).toBe(keys[0]);
+  });
+});

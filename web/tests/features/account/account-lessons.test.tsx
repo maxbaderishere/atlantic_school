@@ -43,3 +43,34 @@ describe("lessons and the balance", () => {
     expect(screen.queryByText("Урок вернулся на баланс")).toBeNull();
   });
 });
+
+describe("which lessons the mark is for", () => {
+  // F11
+  it.fails("does not mark the cancelled lesson whose time was used again", async () => {
+    const again = lesson(2, "Again", -3, { starts_at: charged.starts_at, ends_at: charged.ends_at });
+    const cancelled = lesson(1, "Cancelled", -3, {
+      starts_at: charged.starts_at,
+      ends_at: charged.ends_at,
+      status: "cancelled",
+    });
+    openAccount("/account/lessons", {
+      left: { group: 7 },
+      lessons: [cancelled, again],
+      history: [entry(1, "lesson", -1, { lesson_starts_at: charged.starts_at })],
+    });
+    await waitFor(() => expect(row("Again")).toHaveTextContent("Списан один урок"));
+    expect(row("Cancelled")).not.toHaveTextContent("Списан один урок");
+  });
+
+  // F11
+  it.fails("marks a lesson that was finished before its time", async () => {
+    const early = lesson(1, "Early", -0.01, { status: "conducted" });
+    early.ends_at = new Date(Date.now() + 45 * 60_000).toISOString();
+    openAccount("/account/lessons", {
+      left: { group: 7 },
+      lessons: [early],
+      history: [entry(1, "lesson", -1, { lesson_starts_at: early.starts_at })],
+    });
+    await waitFor(() => expect(row("Early")).toHaveTextContent("Списан один урок"));
+  });
+});

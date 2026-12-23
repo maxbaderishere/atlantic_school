@@ -45,6 +45,13 @@ describe("historyRows", () => {
     expect(shown[0]!.date).toBe("7 декабря");
   });
 
+  // F11
+  it.fails("speaks of one lesson left as the balance does", () => {
+    expect(rows(balance(1), [entry(1, "purchase", 1)])[0]!.after).toBe("остался 1");
+    const [shown] = historyRows(balance(1), [entry(1, "purchase", 1)], "pt-br", uiText("pt-br"));
+    expect(shown!.after).toBe("resta 1");
+  });
+
   it("shows a debt with a minus", () => {
     const shown = rows(balance(-1), [entry(2, "lesson", -1), entry(1, "lesson", -1)]);
     expect(shown.map((row) => row.after)).toEqual(["осталось \u22121", "осталось 0"]);

@@ -1,5 +1,5 @@
 // The first screen of the account: what comes next (F8).
-import { fireEvent, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { lessonsOf } from "../../../src/features/lessons/catalog.ts";
@@ -10,7 +10,10 @@ const MINUTE = 1 / (24 * 60);
 
 const lessonLink = (name: string) => screen.findByRole("link", { name });
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
 
 describe("the overview", () => {
   it("shows the nearest planned lesson and skips a cancelled one", async () => {
@@ -87,5 +90,23 @@ describe("the overview", () => {
     });
     expect(await screen.findByText("Castle")).toBeVisible();
     expect(await screen.findByRole("button", { name: "Попробовать ещё раз" })).toBeVisible();
+  });
+});
+
+describe("the nearest lesson as time goes", () => {
+  it("says that a lesson that has begun is going on", async () => {
+    openAccount("/account", { lessons: [lesson(1, "Alpha", -10 * MINUTE, { status: "planned" })] });
+    expect(await screen.findByText("Урок идёт сейчас")).toBeVisible();
+  });
+
+  it("looks at the clock again every minute", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    openAccount("/account", { lessons: [lesson(1, "Alpha", 61.5 * MINUTE)] });
+    expect(await screen.findByText("Alpha")).toBeVisible();
+    expect(screen.queryByText("Скоро начнётся")).toBeNull();
+    await act(() => vi.advanceTimersByTimeAsync(2 * 60_000));
+    expect(screen.getByText("Скоро начнётся")).toBeVisible();
+    await act(() => vi.advanceTimersByTimeAsync(61 * 60_000));
+    expect(screen.getByText("Урок идёт сейчас")).toBeVisible();
   });
 });

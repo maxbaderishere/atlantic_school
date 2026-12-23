@@ -53,3 +53,13 @@ describe("the page of the states of the account", () => {
     expect(fetch).not.toHaveBeenCalled();
   });
 });
+
+describe("the states that can be looked at", () => {
+  // F11
+  it.fails("include a lesson list that is loading or failed, and every end of a payment", () => {
+    expect(Object.keys(fixtures.lessons)).toEqual(expect.arrayContaining(["loading", "failed"]));
+    expect(Object.keys(fixtures.paymentStatus)).toEqual(
+      expect.arrayContaining(["failed", "cancelled", "refunded", "code-copied", "code-not-copied"]),
+    );
+  });
+});

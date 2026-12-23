@@ -41,6 +41,13 @@ describe("lessonCharge", () => {
     expect(lessonCharge(lesson, [entry(1, "lesson", "2026-12-10T18:00:00+00:00")])).toBe("charged");
   });
 
+  // F11
+  it.fails("marks only a conducted lesson: a cancelled one can share its time with another", () => {
+    for (const status of ["cancelled", "planned"] as const) {
+      expect(lessonCharge({ ...lesson, status }, [entry(1, "lesson")])).toBeUndefined();
+    }
+  });
+
   it("says nothing without a row of this lesson", () => {
     expect(lessonCharge(lesson, [])).toBeUndefined();
     expect(

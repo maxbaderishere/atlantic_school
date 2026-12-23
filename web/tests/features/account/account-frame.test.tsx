@@ -1,5 +1,5 @@
 // The account is split into sections with their own addresses (F3, F7).
-import { fireEvent, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { lesson, openAccount, PAYMENT_ID, pixPayment } from "./account-server.ts";
@@ -98,5 +98,40 @@ describe("the sections of the account", () => {
     openAccount("/account/lessons", { ...student(), down: ["/api/auth/me"] });
     expect(await screen.findByText("Alpha")).toBeVisible();
     expect(await screen.findByRole("button", { name: "Попробовать ещё раз" })).toBeVisible();
+  });
+});
+
+describe("moving between the sections", () => {
+  // F11
+  it.fails("goes back to the previous section with one step of the browser", async () => {
+    const { router } = openAccount("/account", student());
+    fireEvent.click(await screen.findByRole("link", { name: "Уроки" }));
+    await waitFor(() => expect(router.state.location.pathname).toBe("/account/lessons"));
+    fireEvent.click(link("Профиль"));
+    await waitFor(() => expect(router.state.location.pathname).toBe("/account/settings"));
+    await act(() => router.navigate(-1));
+    expect(router.state.location.pathname).toBe("/account/lessons");
+  });
+
+  // F11
+  it.fails("leaves this page where it is on a click that opens a new tab", async () => {
+    const { router } = openAccount("/account", student());
+    const lessons = await screen.findByRole("link", { name: "Уроки" });
+    fireEvent.click(lessons, { ctrlKey: true });
+    fireEvent.click(lessons, { metaKey: true });
+    await act(async () => {});
+    expect(router.state.location.pathname).toBe("/account");
+  });
+
+  it("walks the links with the arrows without opening them", async () => {
+    const { router } = openAccount("/account", student());
+    const overview = await screen.findByRole("link", { name: "Обзор" });
+    overview.focus();
+    fireEvent.keyDown(overview, { key: "ArrowRight" });
+    expect(link("Уроки")).toHaveFocus();
+    expect(router.state.location.pathname).toBe("/account");
+    // Enter on a link is a click for the browser
+    fireEvent.click(link("Уроки"));
+    await waitFor(() => expect(router.state.location.pathname).toBe("/account/lessons"));
   });
 });

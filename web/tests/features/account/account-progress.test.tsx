@@ -48,3 +48,15 @@ describe("the courses in the account", () => {
     );
   });
 });
+
+describe("the courses without the server of progress", () => {
+  it("shows what this computer has", async () => {
+    const done = blocks[0]!;
+    openAccount("/account/progress", {
+      local: { [done.id]: { done: steps(done), hints: {}, projectId: null } },
+      down: ["/api/my/progress"],
+    });
+    expect(await screen.findByText("Пройдено уроков: 1 из 24")).toBeVisible();
+    expect(screen.queryByRole("button", { name: "Попробовать ещё раз" })).toBeNull();
+  });
+});

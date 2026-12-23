@@ -1,4 +1,4 @@
-import { screen } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import { beforeAll, describe, expect, it } from "vitest";
 
 import { ADMIN, BORIS, fakePanelServer } from "./fake-panel-server.ts";
@@ -54,5 +54,26 @@ describe("the frame of the teacher panel", () => {
     renderPanel("/teacher/people", people, { role: "teacher" });
     await screen.findByRole("heading", { name: /Где будем программировать/ });
     expect(people.callsTo("GET", "/api/people")).toHaveLength(0);
+  });
+});
+
+describe("moving between the tabs of the panel", () => {
+  // F11
+  it.fails("goes back to the previous tab with one step of the browser", async () => {
+    const { router } = renderPanel("/teacher", server());
+    fireEvent.click(await screen.findByRole("link", { name: "Группы" }));
+    await waitFor(() => expect(router.state.location.pathname).toBe("/teacher/groups"));
+    fireEvent.click(screen.getByRole("link", { name: "Люди" }));
+    await waitFor(() => expect(router.state.location.pathname).toBe("/teacher/people"));
+    await act(() => router.navigate(-1));
+    expect(router.state.location.pathname).toBe("/teacher/groups");
+  });
+
+  // F11
+  it.fails("leaves this page where it is on a click that opens a new tab", async () => {
+    const { router } = renderPanel("/teacher", server());
+    fireEvent.click(await screen.findByRole("link", { name: "Группы" }), { ctrlKey: true });
+    await act(async () => {});
+    expect(router.state.location.pathname).toBe("/teacher");
   });
 });
