@@ -29,7 +29,11 @@
         "pt-br": "Vá até a agência"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [
+          { "sent": { "command": "world.entity_move_to" } },
+          { "sent": { "command": "world.entity_remove" } }
+        ]
       }
     },
     {
@@ -40,7 +44,12 @@
         "pt-br": "Chegou!"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [
+          { "sent": { "command": "world.entity_move_to" } },
+          { "chat": {} },
+          { "sent": { "command": "world.entity_remove" } }
+        ]
       }
     },
     {
@@ -51,7 +60,12 @@
         "pt-br": "Parada no caminho"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [
+          { "sent": { "command": "world.entity_move_to", "count": 2 } },
+          { "chat": {} },
+          { "sent": { "command": "world.entity_remove" } }
+        ]
       }
     },
     {

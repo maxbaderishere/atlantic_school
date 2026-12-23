@@ -40,7 +40,8 @@
         "pt-br": "Abra a passagem"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [{ "blocks": { "block": "air", "in": [[-3, 0, 6, -3, 1, 6]] } }, { "chat": {} }]
       }
     },
     {
@@ -51,7 +52,8 @@
         "pt-br": "Feche de novo"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [{ "blocks": { "block": "bricks", "in": [[-3, 0, 6, -3, 1, 6]] } }, { "chat": {} }]
       }
     },
     {

@@ -29,7 +29,11 @@
         "pt-br": "Visita de cinco segundos"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [
+          { "sent": { "command": "world.spawn_entity" } },
+          { "sent": { "command": "world.entity_remove" } }
+        ]
       }
     },
     {
@@ -40,7 +44,12 @@
         "pt-br": "Plaquinha com nome"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [
+          { "sent": { "command": "world.spawn_entity" } },
+          { "sent": { "command": "world.entity_set_name" } },
+          { "sent": { "command": "world.entity_remove" } }
+        ]
       }
     },
     {
@@ -51,7 +60,15 @@
         "pt-br": "Ache o Pip"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [
+          { "sent": { "command": "world.spawn_entity" } },
+          {
+            "sent": { "command": "world.entity_glow", "args": { "on": true } },
+            "text": { "ru": "Сделай так, чтобы Пип светился.", "pt-br": "Faça o Pip brilhar." }
+          },
+          { "sent": { "command": "world.entity_remove" } }
+        ]
       }
     },
     {

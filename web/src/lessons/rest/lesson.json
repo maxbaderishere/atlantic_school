@@ -50,9 +50,7 @@
         "ru": "Две остановки",
         "pt-br": "Duas paradas"
       },
-      "check": {
-        "type": "run-ok"
-      }
+      "check": { "type": "commands", "needs": [{ "sent": { "command": "world.play_sound", "count": 4 } }] }
     },
     {
       "id": "outro",

@@ -50,9 +50,7 @@
         "ru": "Расставь метки",
         "pt-br": "Coloque as marcas"
       },
-      "check": {
-        "type": "run-ok"
-      }
+      "check": { "type": "commands", "needs": [{ "blocks": { "count": 3 } }] }
     },
     {
       "id": "outro",

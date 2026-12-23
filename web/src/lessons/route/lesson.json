@@ -29,9 +29,7 @@
         "ru": "Первая плитка",
         "pt-br": "Primeira peça"
       },
-      "check": {
-        "type": "run-ok"
-      }
+      "check": { "type": "commands", "needs": [{ "blocks": { "count": 4 } }] }
     },
     {
       "id": "loop",
@@ -40,9 +38,7 @@
         "ru": "Соедини места",
         "pt-br": "Ligue os lugares"
       },
-      "check": {
-        "type": "run-ok"
-      }
+      "check": { "type": "commands", "needs": [{ "blocks": { "count": 6 } }] }
     },
     {
       "id": "test",

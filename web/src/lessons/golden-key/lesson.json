@@ -40,7 +40,18 @@
         "pt-br": "Monte a pergunta"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [
+          { "sent": { "command": "world.get_block" } },
+          {
+            "chat": { "count": 0, "max": 0 },
+            "text": {
+              "ru": "Убери сообщение: в этом задании чат остаётся пустым.",
+              "pt-br": "Tire a mensagem: nesta tarefa o chat fica vazio."
+            }
+          },
+          { "blocks": { "block": ["blue_wool", "glowstone"], "in": [[-3, 1, 6]] } }
+        ]
       }
     },
     {
@@ -51,7 +62,12 @@
         "pt-br": "Acenda e apague"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [
+          { "sent": { "command": "world.get_block" } },
+          { "blocks": { "block": "gold_block", "in": [[-3, 0, 4]] } },
+          { "blocks": { "block": "glowstone", "in": [[-3, 1, 6]] } }
+        ]
       }
     },
     {

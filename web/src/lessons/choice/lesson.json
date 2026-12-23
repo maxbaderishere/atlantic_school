@@ -29,9 +29,7 @@
         "ru": "Правило победы",
         "pt-br": "Regra de vitória"
       },
-      "check": {
-        "type": "run-ok"
-      }
+      "check": { "type": "commands", "needs": [{ "sent": { "command": "world.get_block" } }, { "chat": {} }] }
     },
     {
       "id": "try",
@@ -40,9 +38,7 @@
         "ru": "Ещё одна попытка",
         "pt-br": "Outra tentativa"
       },
-      "check": {
-        "type": "run-ok"
-      }
+      "check": { "type": "commands", "needs": [{ "sent": { "command": "world.get_block" } }, { "chat": {} }] }
     },
     {
       "id": "three",
@@ -51,9 +47,7 @@
         "ru": "Проведи три испытания",
         "pt-br": "Faça três testes"
       },
-      "check": {
-        "type": "run-ok"
-      }
+      "check": { "type": "commands", "needs": [{ "sent": { "command": "world.get_block" } }, { "chat": {} }] }
     },
     {
       "id": "outro",

@@ -29,7 +29,8 @@
         "pt-br": "Receba a visita"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [{ "chat": {} }, { "blocks": { "block": "glowstone", "in": [[-3, 1, 6]] } }]
       }
     },
     {
@@ -40,7 +41,8 @@
         "pt-br": "Dê uma dica"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [{ "chat": {} }, { "blocks": { "block": "blue_wool", "in": [[-3, 1, 6]] } }]
       }
     },
     {
@@ -51,7 +53,8 @@
         "pt-br": "Teste o guardião"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [{ "sent": { "command": "world.get_block" } }, { "chat": { "max": 1 } }]
       }
     },
     {

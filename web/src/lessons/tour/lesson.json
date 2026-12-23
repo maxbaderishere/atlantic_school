@@ -29,7 +29,12 @@
         "pt-br": "Primeira parada"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [
+          { "sent": { "command": "world.entity_move_to" } },
+          { "chat": {} },
+          { "sent": { "command": "world.play_sound", "count": 2 } }
+        ]
       }
     },
     {
@@ -40,7 +45,12 @@
         "pt-br": "Segunda parada"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [
+          { "sent": { "command": "world.entity_move_to", "count": 2 } },
+          { "chat": { "count": 2 } },
+          { "sent": { "command": "world.play_sound", "count": 4 } }
+        ]
       }
     },
     {
@@ -51,7 +61,12 @@
         "pt-br": "A visita consegue acompanhar?"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [
+          { "sent": { "command": "world.entity_move_to", "count": 2 } },
+          { "chat": { "count": 2 } },
+          { "sent": { "command": "world.play_sound", "count": 4 } }
+        ]
       }
     },
     {

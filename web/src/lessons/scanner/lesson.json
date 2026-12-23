@@ -29,7 +29,8 @@
         "pt-br": "Leia a pedra"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [{ "sent": { "command": "world.get_block" } }, { "chat": { "contains": ["stone"] } }]
       }
     },
     {
@@ -40,7 +41,8 @@
         "pt-br": "Reconheça o ouro"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [{ "sent": { "command": "world.get_block" } }, { "chat": { "contains": ["gold_block"] } }]
       }
     },
     {
@@ -51,7 +53,12 @@
         "pt-br": "Adivinhe o material"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [
+          { "sent": { "command": "world.get_block" } },
+          { "chat": {} },
+          { "blocks": { "block": ["glass", "stone"], "in": [[-3, 0, 4]] } }
+        ]
       }
     },
     {
