@@ -71,7 +71,7 @@
 - **Проверка:** `uv run pytest`; одновременные `/end` и `conduct` на Postgres списывают один раз
 - **Коммит:** `feat(balance): charge a lesson when it is conducted`
 
-### A5. Отзыв учителя виден ученику
+### A5. Отзыв учителя виден ученику ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** —
 - **Файлы:** `app/modules/schedule/{models,lesson_service,lesson_schemas,lesson_views}.py`, `migrations/versions/<новая>.py`, `tests/test_lessons.py` и `tests/test_account.py` (там, где проверяется набор полей `MyLesson` или колонок), `web/src/api/*`, `web/tests/features/app/AccountPage.test.tsx` (только новые поля)
@@ -89,6 +89,8 @@
 - **Коммит:** `feat(balance): tell the panel whose lessons are not counted or have run out`
 
 ## Группа B. Баланс на экране
+
+**Не выкатывать на сервер A5 без B2:** после A5 новый отзыв сразу открыт ученику, а предупреждение учителю в форме появляется только в B2.
 
 ### B1. Тесты
 - **Исполнитель:** sonnet
