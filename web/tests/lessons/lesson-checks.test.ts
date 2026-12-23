@@ -53,6 +53,7 @@ const PREVIOUS_PASSES: Readonly<Record<string, string>> = {
 /** The starter of these passes: it is the answer of the lesson before. */
 const STARTER_PASSES: Readonly<Record<string, string>> = {
   "premiere/fix": "a change of the code without a new building",
+  "premiere/change": "a change of the code without a new building",
 };
 
 interface Task {
