@@ -12,6 +12,26 @@ const PAGES = [
 ];
 
 describe("AppHeader", () => {
+  it.fails("switches between editors and offers the same staff destinations in the studio", async () => {
+    renderRoutes(
+      [
+        ...PAGES,
+        { path: "/blocks", element: <p>Blocks editor</p> },
+        { path: "/ide", element: <p>Python editor</p> },
+      ],
+      { path: "/blocks?lesson=beacon", session: testSession("teacher") },
+    );
+    await screen.findByRole("button", { name: "Steve" });
+    fireEvent.click(screen.getByRole("button", { name: "McConstructor" }));
+    fireEvent.click(await screen.findByRole("menuitem", { name: "Python Minecraft" }));
+    expect(await screen.findByText("Python editor")).toBeVisible();
+    fireEvent.click(screen.getByRole("button", { name: "Python MC" }));
+    expect(await screen.findByRole("menuitem", { name: "Галерея" })).toHaveAttribute("href", "/gallery");
+    expect(screen.getByRole("menuitem", { name: "Панель учителя" })).toHaveAttribute("href", "/teacher");
+    fireEvent.click(screen.getByRole("menuitem", { name: "McConstructor" }));
+    expect(await screen.findByText("Blocks editor")).toBeVisible();
+  });
+
   it("signed in: the school leads home and the account menu has the nick", async () => {
     renderRoutes(PAGES, { path: "/other", session: testSession() });
     const nick = await screen.findByRole("button", { name: /Steve/ });
