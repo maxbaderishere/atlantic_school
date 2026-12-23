@@ -2,17 +2,19 @@
 import { Banner } from "@astryxdesign/core/Banner";
 import { Button } from "@astryxdesign/core/Button";
 import { Heading } from "@astryxdesign/core/Heading";
-import { HStack } from "@astryxdesign/core/HStack";
 import { List, ListItem } from "@astryxdesign/core/List";
+import { Stack } from "@astryxdesign/core/Stack";
 import { Text } from "@astryxdesign/core/Text";
 import { VStack } from "@astryxdesign/core/VStack";
 import type { JSX } from "react";
 
 import { useText } from "../../../shared/i18n.tsx";
+import { useNarrow } from "../../teacher/use-narrow.ts";
 import type { MyPaymentsViewProps } from "./contract.ts";
 
 export function MyPaymentsView(props: MyPaymentsViewProps): JSX.Element | null {
   const text = useText();
+  const narrow = useNarrow();
   if (props.status === "ready" && props.rows.length === 0) {
     return null;
   }
@@ -39,10 +41,14 @@ export function MyPaymentsView(props: MyPaymentsViewProps): JSX.Element | null {
                 </Text>
               }
               endContent={
-                <HStack gap={3} vAlign="center">
+                <Stack
+                  direction={narrow ? "vertical" : "horizontal"}
+                  gap={narrow ? 1 : 3}
+                  align={narrow ? "end" : "center"}
+                >
                   <Text type="supporting">{row.status}</Text>
                   {row.resume ? <Button label={text.payContinue} onClick={row.resume} /> : null}
-                </HStack>
+                </Stack>
               }
             />
           ))}

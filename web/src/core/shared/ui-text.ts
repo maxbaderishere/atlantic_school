@@ -233,7 +233,7 @@ const RU = {
   accountProfile: "Профиль",
   accountNoName: "Не указано",
   accountLessons: "Мои занятия",
-  accountLessonsPeriod: "60 дней назад и 30 вперёд · время вашего устройства",
+  accountLessonsPeriod: "60 дней назад и 30 вперёд · время твоего устройства",
   accountNoLessons: "В ближайшие 30 дней занятий нет.",
   sectionOverview: "Обзор",
   sectionLessons: "Уроки",
