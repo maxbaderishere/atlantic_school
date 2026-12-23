@@ -74,11 +74,12 @@ alias_mc()
 install_input()
 `;
 
-/** Pushes out a last line printed without "\n": batched output waits for a newline. */
+/** Pushes out a last line printed without "\n": batched output waits for a newline or fsync. */
 const FLUSH_OUTPUT = `
-import sys
-sys.stdout.flush()
-sys.stderr.flush()
+import os, sys
+for stream in (sys.stdout, sys.stderr):
+    stream.flush()
+    os.fsync(stream.fileno())
 `;
 
 /**
