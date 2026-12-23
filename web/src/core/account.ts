@@ -11,18 +11,6 @@ export type MyLesson = components["schemas"]["MyLesson"];
 export type Balance = components["schemas"]["Balance"];
 export type LessonKind = components["schemas"]["BalanceAdjustment"]["lesson_kind"];
 
-/**
- * One request for callers that ask while it is still on its way (StrictMode runs effects twice);
- * once it is answered, the next call asks again.
- */
-export function shareInFlight<T>(load: () => Promise<T>): () => Promise<T> {
-  let pending: Promise<T> | null = null;
-  return () =>
-    (pending ??= load().finally(() => {
-      pending = null;
-    }));
-}
-
 /** Lessons that are not over, as they came; lessons that are over, the newest first. */
 export function splitLessons(lessons: MyLesson[], now: Date): { upcoming: MyLesson[]; past: MyLesson[] } {
   const over = (lesson: MyLesson): boolean => new Date(lesson.ends_at) <= now;

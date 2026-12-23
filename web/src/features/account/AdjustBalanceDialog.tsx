@@ -123,8 +123,6 @@ export function AdjustBalanceDialog({ person, onClose, onRecorded }: AdjustBalan
           )}
           <Selector
             label={text.lessonKindLabel}
-            hasSearch
-            searchPlaceholder={text.panelSearch}
             options={[
               { value: "group", label: text.lessonKindGroup },
               { value: "individual", label: text.lessonKindIndividual },

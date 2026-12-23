@@ -182,7 +182,7 @@ async function openBalance(name = "Баланс уроков: Вера Своб�
 }
 
 function pickKind(dialog: HTMLElement, label: RegExp, option: string): void {
-  fireEvent.click(within(dialog).getByRole("button", { name: label }));
+  fireEvent.click(within(dialog).getByRole("combobox", { name: label }));
   fireEvent.click(screen.getByRole("option", { name: option }));
 }
 
@@ -299,6 +299,27 @@ describe("lesson balances of people", () => {
     expect(await within(dialog).findByText("Записано.")).toBeTruthy();
     expect(api.callsTo("POST", "/api/people/14/balance")).toHaveLength(1);
     expect(within(dialog).getByText("Групповые уроки: осталось 2")).toBeTruthy();
+  });
+
+  it.fails("shows the real balance when the answer to a record is lost", async () => {
+    const api = balanceServer();
+    const apply = api.adjustBalance.bind(api);
+    api.adjustBalance = (id, body) => {
+      apply(id, body);
+      throw new TypeError("Failed to fetch");
+    };
+    renderPanel("/teacher/people", api);
+    const dialog = await openBalance();
+    pickKind(dialog, /^Вид уроков/, "Групповые");
+    type(dialog, "Сколько уроков", "8");
+    type(dialog, "Комментарий", "Оплата");
+    record(dialog);
+
+    // The lessons are there already: the admin must see that before pressing again
+    expect(await within(dialog).findByText("Групповые уроки: осталось 8")).toBeTruthy();
+    expect(within(dialog).getByText("Нет связи с сервером.")).toBeTruthy();
+    expect(within(dialog).queryByText("Записано.")).toBeNull();
+    await waitFor(() => expect(screen.queryByText("Баланс не ведётся")).toBeNull());
   });
 
   it("credits lessons in Portuguese", async () => {

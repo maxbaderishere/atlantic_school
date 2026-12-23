@@ -12,11 +12,11 @@ import {
   UserIcon,
 } from "@heroicons/react/24/outline";
 import { Heading, Text } from "@astryxdesign/core/Text";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import type { JSX } from "react";
 
 import { avatars } from "../../components/avatars.ts";
-import { createAccountApi, shareInFlight, splitLessons } from "../../core/account.ts";
+import { createAccountApi, splitLessons } from "../../core/account.ts";
 import { useLocale } from "../../shared/i18n.tsx";
 import { BalanceSection } from "../account/BalanceSection.tsx";
 import { LessonsView } from "../account/views/LessonsView.tsx";
@@ -38,17 +38,13 @@ export function AccountPage(): JSX.Element {
   const compact = useMediaQuery("(max-width: 46rem)");
   const api = useMemo(() => createAccountApi(session), [session]);
   const profile = useRemote(api.profile);
-  const loadLessons = useMemo(
-    () =>
-      shareInFlight(() => {
-        const start = new Date();
-        start.setDate(start.getDate() - LESSON_DAYS_BACK);
-        const end = new Date();
-        end.setDate(end.getDate() + LESSON_DAYS_AHEAD);
-        return api.lessons(start, end);
-      }),
-    [api],
-  );
+  const loadLessons = useCallback(() => {
+    const start = new Date();
+    start.setDate(start.getDate() - LESSON_DAYS_BACK);
+    const end = new Date();
+    end.setDate(end.getDate() + LESSON_DAYS_AHEAD);
+    return api.lessons(start, end);
+  }, [api]);
   const lessons = useRemote(loadLessons);
 
   useEffect(() => {

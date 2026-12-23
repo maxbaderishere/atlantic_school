@@ -301,7 +301,7 @@ describe("groups, a schedule conflict", () => {
 // The kind of a group (group B): it says which balance the lessons are charged to.
 
 function pickKind(dialog: HTMLElement, option: string, label = /^Вид уроков/): void {
-  fireEvent.click(within(dialog).getByRole("button", { name: label }));
+  fireEvent.click(within(dialog).getByRole("combobox", { name: label }));
   fireEvent.click(screen.getByRole("option", { name: option }));
 }
 
@@ -309,7 +309,7 @@ const kindServer = (kind: "group" | "individual" = "group") =>
   fakePanelServer({ people: PEOPLE, groups: [[9, "Solo", 2, [10]]], kinds: { 9: kind } });
 
 const kindField = (dialog: HTMLElement): HTMLElement =>
-  within(dialog).getByRole("button", { name: /^Вид уроков/ });
+  within(dialog).getByRole("combobox", { name: /^Вид уроков/ });
 
 const save = (dialog: HTMLElement, label = "Сохранить"): void => {
   fireEvent.click(within(dialog).getByRole("button", { name: label }));
