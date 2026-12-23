@@ -62,20 +62,20 @@
 - **Проверка:** `uv run pytest`; `cd web && npm run gen && npm run typecheck`
 - **Коммит:** `feat(balance): let admins credit lessons and students see their balance`
 
-### A4. Списание за проведённый урок
+### A4. Списание за проведённый урок ✅
 - **Исполнитель:** opus — меняется главная точка расписания
 - **Зависит от:** A3
 - **Файлы:** `app/modules/schedule/lesson_service.py`, `app/modules/schedule/dependencies.py`, `app/modules/schedule/lessons_router.py`, `app/modules/schedule/{lesson_schemas,lesson_views,lesson_repository}.py`, `tests/test_balance.py`, `tests/test_panel_security.py`, `web/src/api/*`, `web/tests/features/teacher/fake-schedule-server.ts` (только новое поле)
 - **Сделать:** `charge_lesson` в `_mark_conducted` до `commit`; возврат в `delete` для проведённых уроков; `PUT /api/lessons/{id}/attendance` (под `ScheduleLock`, только проведённый урок) возвращает и списывает по отметке. Тесты, которых нет в A1: 409 `lesson_not_conducted`, 404 `person_not_found` для чужого id; урок, который прошёл до начала учёта, от отметок не списывается; после смены вида группы возврат и новое списание идут на прежний баланс.
-- **Готово, когда:** в `tests/test_balance.py` нет `xfail`; старые тесты расписания не менялись
+- **Готово, когда:** в `tests/test_balance.py` нет `xfail`; старые тесты расписания не менялись, кроме нового поля `attended` в наборе ключей участника
 - **Проверка:** `uv run pytest`; одновременные `/end` и `conduct` на Postgres списывают один раз
 - **Коммит:** `feat(balance): charge a lesson when it is conducted`
 
 ### A5. Отзыв учителя виден ученику
 - **Исполнитель:** sonnet
 - **Зависит от:** —
-- **Файлы:** `app/modules/schedule/{models,lesson_service,lesson_schemas,lesson_views}.py`, `migrations/versions/<новая>.py`, `tests/test_lessons.py`, `web/src/api/*`
-- **Сделать:** раздел 4а плана. Сначала тесты (`xfail`, отдельный коммит): ученик видит общий и свой отзыв; отзыв об однокласснике не приходит; отзыв, записанный до миграции, не виден; после пересохранения виден. Обновить docstring `MyLesson`: там сказано, что отзывов ученик не видит.
+- **Файлы:** `app/modules/schedule/{models,lesson_service,lesson_schemas,lesson_views}.py`, `migrations/versions/<новая>.py`, `tests/test_lessons.py` и `tests/test_account.py` (там, где проверяется набор полей `MyLesson` или колонок), `web/src/api/*`, `web/tests/features/app/AccountPage.test.tsx` (только новые поля)
+- **Сделать:** раздел 4а плана. Поля `MyLesson`: `feedback` — общий отзыв, `my_feedback` — личный; пустая строка, если отзыва нет или он не открыт. Отметка «не пришёл» отзыв не скрывает. Сначала тесты (`xfail`, отдельный коммит): ученик видит общий и свой отзыв; отзыв об однокласснике не приходит; отзыв, записанный до миграции, не виден; после пересохранения виден. Обновить docstring `MyLesson`: там сказано, что отзывов ученик не видит.
 - **Проверка:** `uv run pytest`; `cd web && npm run gen && npm run typecheck`
 - **Коммит:** `feat(schedule): show students the feedback of their lessons`
 
