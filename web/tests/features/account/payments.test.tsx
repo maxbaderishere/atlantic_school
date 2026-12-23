@@ -201,6 +201,12 @@ describe("the packages in the account", () => {
     expect(screen.getAllByRole("button", { name: "Купить" })).toHaveLength(3);
   });
 
+  it.fails("says in the dialog which lessons are bought", async () => {
+    open();
+    await buy("10 уроков");
+    expect(dialog().getByText("Групповые уроки: 10 уроков")).toBeVisible();
+  });
+
   it("speaks Portuguese", async () => {
     open({ locale: "pt-br" });
     expect(await screen.findByText("Comprar aulas")).toBeVisible();
