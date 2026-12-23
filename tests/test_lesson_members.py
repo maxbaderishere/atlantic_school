@@ -197,10 +197,12 @@ def test_the_migration_fixes_the_members_of_old_lessons(tmp_path: Path) -> None:
 
         with engine.connect() as c:
             fixed = dict(c.execute(text("SELECT id, participants_fixed FROM lessons")).all())
+            kinds = dict(c.execute(text("SELECT id, kind FROM lessons")).all())
             rows = sorted(
                 c.execute(text("SELECT lesson_id, student_id, feedback FROM lesson_participants")).all()
             )
     finally:
         engine.dispose()
     assert {k: bool(v) for k, v in fixed.items()} == {1: True, 2: True, 3: True, 4: False}
+    assert kinds == {1: "group", 2: "group", 3: "group", 4: None}
     assert rows == [(1, 2, "kept"), (2, 2, ""), (2, 3, ""), (3, 2, ""), (3, 3, "")]

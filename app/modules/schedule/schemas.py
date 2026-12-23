@@ -40,7 +40,7 @@ class GroupUpdate(BaseModel):
         name: New name.
         teacher_id: New teacher.
         member_ids: The whole new list of students.
-        kind: ``group`` or ``individual``; lessons already charged stay as they were.
+        kind: ``group`` or ``individual``; lessons that are over stay of the old kind.
     """
 
     model_config = ConfigDict(extra="forbid")

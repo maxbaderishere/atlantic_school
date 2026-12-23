@@ -32,7 +32,8 @@ class LessonViews:
 
         A lesson whose students are fixed (conducted, cancelled, or over when the group changed) shows the
         students recorded then, with their feedback; any other shows the group's current members.
-        Who has run out of lessons is judged by the present balance and kind of the group.
+        Who has run out of lessons is judged by the present balance of the group's kind; for a lesson
+        that is over but not marked yet, of the kind it will be charged by.
         """
         if not lessons:
             return []
@@ -56,6 +57,8 @@ class LessonViews:
             else:
                 students = dict.fromkeys(members[lesson.group_id], RecordedStudent("", attended=True))
             kind = groups[lesson.group_id].kind
+            if lesson.status == "planned" and lesson.kind is not None:
+                kind = lesson.kind
             return [
                 Participant(
                     **PersonRef.model_validate(student).model_dump(),

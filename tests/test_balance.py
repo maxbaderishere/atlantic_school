@@ -766,6 +766,18 @@ async def test_the_flag_follows_the_present_kind_of_the_group(world: World, scho
     assert await out_of_lessons(school, world.anna) == {"bob": False}
 
 
+@pytest.mark.parametrize(("lesson_kind", "out"), [("group", False), ("individual", True)])
+async def test_a_past_lesson_not_marked_yet_warns_about_the_balance_it_will_be_charged_to(
+    world: World, school: School, lesson_kind: str, out: bool
+) -> None:
+    await credit(school, world.admin, world.dan, 5, lesson_kind)
+    await school.lesson(world.olga, world.beta["id"], when(PAST))
+    changed = await school.patch(world.admin, f"/api/groups/{world.beta['id']}", {"kind": "individual"})
+    assert changed.status_code == 200, changed.text
+
+    assert await out_of_lessons(school, world.olga) == {"dan": out}
+
+
 async def test_the_teacher_learns_who_has_run_out_but_no_numbers(world: World, school: School) -> None:
     await credit(school, world.admin, world.bob, -3)
     await school.lesson(world.anna, world.alpha["id"], when(PAST))

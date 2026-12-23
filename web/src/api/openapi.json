@@ -1701,7 +1701,7 @@
       },
       "GroupUpdate": {
         "additionalProperties": false,
-        "description": "What changes in a group; what is absent stays.\n\nAttributes:\n    name: New name.\n    teacher_id: New teacher.\n    member_ids: The whole new list of students.\n    kind: ``group`` or ``individual``; lessons already charged stay as they were.",
+        "description": "What changes in a group; what is absent stays.\n\nAttributes:\n    name: New name.\n    teacher_id: New teacher.\n    member_ids: The whole new list of students.\n    kind: ``group`` or ``individual``; lessons that are over stay of the old kind.",
         "properties": {
           "kind": {
             "anyOf": [
