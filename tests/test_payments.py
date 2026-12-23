@@ -516,6 +516,20 @@ async def test_a_returned_payment_is_not_paid_again(shop: Shop, returned: Paymen
     assert await shop.ledger() == [("purchase", "group", 10), ("refund", "group", -10)]
 
 
+@pytest.mark.xfail(strict=True, reason="audit D")
+async def test_a_won_dispute_is_told_to_the_admin(shop: Shop, caplog: pytest.LogCaptureFixture) -> None:
+    """The lessons do not come back by themselves: the admin gives them by hand."""
+    payment = await shop.buy()
+    await shop.happens(payment, "paid")
+    await shop.happens(payment, "charged_back")
+    caplog.clear()
+
+    await shop.happens(payment, "paid")
+
+    [warning] = [record for record in caplog.records if record.levelname == "WARNING"]
+    assert payment["public_id"] in warning.getMessage()
+
+
 @pytest.mark.parametrize("status", ["paid", "failed", "expired", "cancelled", "refunded", "charged_back"])
 async def test_a_payment_that_is_not_waiting_has_no_checkout_anywhere(
     shop: Shop, status: PaymentStatus

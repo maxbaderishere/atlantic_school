@@ -8,9 +8,11 @@ import { lessonPanel, openPicker, setupLessons, toolbar } from "./lesson-setup.t
 const TOKEN = "token-1";
 
 /** What this computer remembers of a student. */
-function onThisComputer(lessons: Record<string, { done: string[]; hints?: Record<string, number> }>) {
+function onThisComputer(
+  lessons: Record<string, { done: string[]; hints?: Record<string, number>; projectId?: number }>,
+) {
   const entries = Object.entries(lessons).map(
-    ([id, { done, hints = {} }]) => [id, { done, hints, projectId: null }] as const,
+    ([id, { done, hints = {}, projectId = null }]) => [id, { done, hints, projectId }] as const,
   );
   return {
     "mcide:lessons:user-1": JSON.stringify({ version: 1, lessons: Object.fromEntries(entries), free: {} }),
@@ -103,6 +105,37 @@ describe("progress on two computers", () => {
 
     expect(api.calls.filter(([kind]) => kind === "create")).toEqual([]);
     expect(editor.text).toBe("# from the other computer");
+  });
+
+  it.fails("a project deleted here gives way to the one another computer made", async () => {
+    const server = fakeProgressServer();
+    server.keep(TOKEN, { lesson_id: "loops", project_id: 101 });
+    const { api, editor } = setupLessons({
+      path: "/ide?lesson=loops",
+      projects: [{ id: 101, name: "Циклы", text: "# from the other computer" }],
+      storage: onThisComputer({ loops: { done: ["about"], projectId: 55 } }),
+    });
+
+    await within(await toolbar()).findByRole("button", { name: /Циклы/ });
+
+    expect(api.calls.filter(([kind]) => kind === "create")).toEqual([]);
+    expect(editor.text).toBe("# from the other computer");
+    await waitFor(() =>
+      expect(server.record(TOKEN, "loops")).toMatchObject({ done: ["about"], project_id: 101 }),
+    );
+  });
+
+  it.fails("theory read again is not sent again", async () => {
+    const server = fakeProgressServer();
+    setupLessons({ path: "/ide?lesson=first-steps" });
+    const panel = await lessonPanel();
+    await readTheory(panel);
+    await waitFor(() => expect(server.uploads).toHaveLength(1));
+
+    await readTheory(panel);
+    await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
+
+    expect(server.uploads).toHaveLength(1);
   });
 
   it("a silent server does not keep the lesson and its project waiting", async () => {

@@ -299,6 +299,19 @@ async def test_a_refused_refund_is_an_error_with_a_reason(
     assert "cannot_refund_order" in caplog.text
 
 
+@pytest.mark.xfail(strict=True, reason="audit D")
+async def test_money_the_bank_took_back_is_not_refunded_again(
+    provider: PaymentProvider, server: FakeMercadoPago
+) -> None:
+    """The admin sees the payment as it is now instead of "the provider did not answer"."""
+    order_id = await start(provider)
+    server.become(order_id, "charged_back", "settled")
+
+    assert (await provider.refund(order_id, key="refund-1")).status == "charged_back"
+
+    assert server.sent("refund") == []
+
+
 # Webhooks
 
 
@@ -320,6 +333,15 @@ async def test_the_id_may_be_signed_in_lower_case(provider: PaymentProvider, ser
     headers["x-signature"] = f"ts=1,v1={sign(order_id.lower(), headers['x-request-id'], '1')}"
 
     assert await read(provider, headers, query) == order_id
+
+
+@pytest.mark.xfail(strict=True, reason="audit D")
+async def test_the_id_in_the_address_may_be_in_lower_case(
+    provider: PaymentProvider, server: FakeMercadoPago
+) -> None:
+    order_id = await start(provider)
+
+    assert await read(provider, *server.notification(order_id.lower())) == order_id
 
 
 async def test_a_notification_about_something_else(
