@@ -1,0 +1,66 @@
+{
+  "format": "lesson",
+  "version": 1,
+  "id": "py-while",
+  "order": 13,
+  "language": "python",
+  "title": {
+    "ru": "Пока не доберёшься",
+    "pt-br": "Até chegar lá"
+  },
+  "summary": {
+    "ru": "13. Повторяй, даже если не знаешь, сколько раз.",
+    "pt-br": "13. Repita mesmo sem saber quantas vezes."
+  },
+  "steps": [
+    {
+      "id": "intro",
+      "kind": "theory",
+      "title": {
+        "ru": "Повторяй, пока верно",
+        "pt-br": "Repita enquanto for verdade"
+      }
+    },
+    {
+      "id": "roof",
+      "kind": "task",
+      "title": {
+        "ru": "Золото на крыше",
+        "pt-br": "Ouro no topo"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "double",
+      "kind": "task",
+      "title": {
+        "ru": "Вдвое выше",
+        "pt-br": "O dobro da altura"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "digits",
+      "kind": "task",
+      "title": {
+        "ru": "Разбери число на цифры",
+        "pt-br": "Separe os algarismos"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "outro",
+      "kind": "theory",
+      "title": {
+        "ru": "for или while?",
+        "pt-br": "for ou while?"
+      }
+    }
+  ]
+}

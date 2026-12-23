@@ -1,0 +1,66 @@
+{
+  "format": "lesson",
+  "version": 1,
+  "id": "py-logic",
+  "order": 6,
+  "language": "python",
+  "title": {
+    "ru": "Замок с двумя условиями",
+    "pt-br": "Fechadura com duas condições"
+  },
+  "summary": {
+    "ru": "6. Соединяй проверки словами and, or и not.",
+    "pt-br": "6. Junte condições com and, or e not."
+  },
+  "steps": [
+    {
+      "id": "intro",
+      "kind": "theory",
+      "title": {
+        "ru": "И, или, не",
+        "pt-br": "E, ou, não"
+      }
+    },
+    {
+      "id": "level",
+      "kind": "task",
+      "title": {
+        "ru": "Только с пятого уровня",
+        "pt-br": "Só a partir do nível 5"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "both",
+      "kind": "task",
+      "title": {
+        "ru": "Уровень и ключ",
+        "pt-br": "Nível e chave"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "either",
+      "kind": "task",
+      "title": {
+        "ru": "Два ключа на выбор",
+        "pt-br": "Duas chaves possíveis"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "outro",
+      "kind": "theory",
+      "title": {
+        "ru": "Да или нет?",
+        "pt-br": "Sim ou não?"
+      }
+    }
+  ]
+}

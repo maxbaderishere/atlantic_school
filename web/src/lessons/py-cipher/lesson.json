@@ -1,0 +1,66 @@
+{
+  "format": "lesson",
+  "version": 1,
+  "id": "py-cipher",
+  "order": 20,
+  "language": "python",
+  "title": {
+    "ru": "Шифр Цезаря",
+    "pt-br": "A cifra de César"
+  },
+  "summary": {
+    "ru": "20. Проект: тайная переписка в общем чате.",
+    "pt-br": "20. Projeto: mensagens secretas no chat de todos."
+  },
+  "steps": [
+    {
+      "id": "intro",
+      "kind": "theory",
+      "title": {
+        "ru": "Каждая буква — число",
+        "pt-br": "Cada letra é um número"
+      }
+    },
+    {
+      "id": "shift",
+      "kind": "task",
+      "title": {
+        "ru": "Сдвинь слово",
+        "pt-br": "Desloque a palavra"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "circle",
+      "kind": "task",
+      "title": {
+        "ru": "Алфавит по кругу",
+        "pt-br": "O alfabeto em círculo"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "crack",
+      "kind": "task",
+      "title": {
+        "ru": "Взломай чужой шифр",
+        "pt-br": "Quebre a cifra"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "outro",
+      "kind": "theory",
+      "title": {
+        "ru": "Тайная почта",
+        "pt-br": "Correio secreto"
+      }
+    }
+  ]
+}

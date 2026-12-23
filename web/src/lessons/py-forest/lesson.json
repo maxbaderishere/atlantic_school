@@ -1,0 +1,66 @@
+{
+  "format": "lesson",
+  "version": 1,
+  "id": "py-forest",
+  "order": 33,
+  "language": "python",
+  "title": {
+    "ru": "Случайный лес",
+    "pt-br": "A floresta aleatória"
+  },
+  "summary": {
+    "ru": "33. Мини-проект: каждый запуск — новый лес.",
+    "pt-br": "33. Miniprojeto: cada execução cria outra floresta."
+  },
+  "steps": [
+    {
+      "id": "intro",
+      "kind": "theory",
+      "title": {
+        "ru": "Модуль random",
+        "pt-br": "O módulo random"
+      }
+    },
+    {
+      "id": "one",
+      "kind": "task",
+      "title": {
+        "ru": "Дерево где-нибудь",
+        "pt-br": "Uma árvore em algum lugar"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "many",
+      "kind": "task",
+      "title": {
+        "ru": "Лес",
+        "pt-br": "A floresta"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "kinds",
+      "kind": "task",
+      "title": {
+        "ru": "Редкие деревья",
+        "pt-br": "Árvores raras"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "outro",
+      "kind": "theory",
+      "title": {
+        "ru": "Случай по правилам",
+        "pt-br": "O acaso com regras"
+      }
+    }
+  ]
+}

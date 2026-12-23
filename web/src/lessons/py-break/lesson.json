@@ -1,0 +1,66 @@
+{
+  "format": "lesson",
+  "version": 1,
+  "id": "py-break",
+  "order": 14,
+  "language": "python",
+  "title": {
+    "ru": "Стоп, магма!",
+    "pt-br": "Pare, magma!"
+  },
+  "summary": {
+    "ru": "14. Выходи из цикла раньше или пропускай шаг.",
+    "pt-br": "14. Saia do laço antes da hora ou pule um passo."
+  },
+  "steps": [
+    {
+      "id": "intro",
+      "kind": "theory",
+      "title": {
+        "ru": "Две кнопки для цикла",
+        "pt-br": "Dois botões do laço"
+      }
+    },
+    {
+      "id": "stop",
+      "kind": "task",
+      "title": {
+        "ru": "Дальше нельзя",
+        "pt-br": "Daqui não passa"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "skip",
+      "kind": "task",
+      "title": {
+        "ru": "Стекло пропускаем",
+        "pt-br": "Pule o vidro"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "safe",
+      "kind": "task",
+      "title": {
+        "ru": "Дошли или нет?",
+        "pt-br": "Chegamos ou não?"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "outro",
+      "kind": "theory",
+      "title": {
+        "ru": "Чем они отличаются?",
+        "pt-br": "Qual é a diferença?"
+      }
+    }
+  ]
+}

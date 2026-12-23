@@ -1,0 +1,7 @@
+{
+  "format": "python",
+  "version": 1,
+  "files": {
+    "main.py": "mc.give(\"torch\", 5)\nmc.give(\"bread\", 2)\nbag = mc.get_inventory()\nmc.message(len(bag))\n"
+  }
+}

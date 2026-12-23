@@ -1,0 +1,66 @@
+{
+  "format": "lesson",
+  "version": 1,
+  "id": "py-dicts",
+  "order": 29,
+  "language": "python",
+  "title": {
+    "ru": "Магазин алмазов",
+    "pt-br": "A loja de diamantes"
+  },
+  "summary": {
+    "ru": "29. Находи значение по имени с помощью словаря.",
+    "pt-br": "29. Encontre um valor pelo nome com um dicionário."
+  },
+  "steps": [
+    {
+      "id": "intro",
+      "kind": "theory",
+      "title": {
+        "ru": "Словарь",
+        "pt-br": "O dicionário"
+      }
+    },
+    {
+      "id": "bag",
+      "kind": "task",
+      "title": {
+        "ru": "Что в рюкзаке?",
+        "pt-br": "O que há na mochila?"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "worth",
+      "kind": "task",
+      "title": {
+        "ru": "Оцени рюкзак",
+        "pt-br": "Quanto vale a mochila?"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "shop",
+      "kind": "task",
+      "title": {
+        "ru": "Купи алмаз",
+        "pt-br": "Compre um diamante"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "outro",
+      "kind": "theory",
+      "title": {
+        "ru": "Список или словарь?",
+        "pt-br": "Lista ou dicionário?"
+      }
+    }
+  ]
+}

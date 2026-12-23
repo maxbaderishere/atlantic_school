@@ -1,0 +1,66 @@
+{
+  "format": "lesson",
+  "version": 1,
+  "id": "py-planet",
+  "order": 35,
+  "language": "python",
+  "title": {
+    "ru": "Своя планета",
+    "pt-br": "O seu planeta"
+  },
+  "summary": {
+    "ru": "35. Мини-проект: круги и шары с модулем math.",
+    "pt-br": "35. Miniprojeto: círculos e esferas com o módulo math."
+  },
+  "steps": [
+    {
+      "id": "intro",
+      "kind": "theory",
+      "title": {
+        "ru": "Круг из квадратов",
+        "pt-br": "Um círculo de quadrados"
+      }
+    },
+    {
+      "id": "disk",
+      "kind": "task",
+      "title": {
+        "ru": "Круглая площадь",
+        "pt-br": "Uma praça redonda"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "ball",
+      "kind": "task",
+      "title": {
+        "ru": "Планета",
+        "pt-br": "O planeta"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "ring",
+      "kind": "task",
+      "title": {
+        "ru": "Кольцо Сатурна",
+        "pt-br": "O anel de Saturno"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "outro",
+      "kind": "theory",
+      "title": {
+        "ru": "Собери систему",
+        "pt-br": "Monte um sistema"
+      }
+    }
+  ]
+}

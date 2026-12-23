@@ -1,0 +1,66 @@
+{
+  "format": "lesson",
+  "version": 1,
+  "id": "py-types",
+  "order": 9,
+  "language": "python",
+  "title": {
+    "ru": "Число или текст?",
+    "pt-br": "Número ou texto?"
+  },
+  "summary": {
+    "ru": "9. Узнай, почему \"3\" и 3 — разные вещи.",
+    "pt-br": "9. Descubra por que \"3\" e 3 são coisas diferentes."
+  },
+  "steps": [
+    {
+      "id": "intro",
+      "kind": "theory",
+      "title": {
+        "ru": "Три типа",
+        "pt-br": "Três tipos"
+      }
+    },
+    {
+      "id": "glue",
+      "kind": "task",
+      "title": {
+        "ru": "Склей сообщение",
+        "pt-br": "Cole a mensagem"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "here",
+      "kind": "task",
+      "title": {
+        "ru": "Где я стою?",
+        "pt-br": "Onde eu estou?"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "signal",
+      "kind": "task",
+      "title": {
+        "ru": "Сигнал из записки",
+        "pt-br": "O sinal do bilhete"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "outro",
+      "kind": "theory",
+      "title": {
+        "ru": "Угадай тип",
+        "pt-br": "Adivinhe o tipo"
+      }
+    }
+  ]
+}

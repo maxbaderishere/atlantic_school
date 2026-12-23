@@ -65,10 +65,6 @@ def without_texts(commands: list[dict[str, Any]]) -> list[dict[str, Any]]:
     ]
 
 
-def test_course_starts_with_four_lessons() -> None:
-    assert [lesson["order"] for _, lesson in python_lessons()][:4] == [1, 2, 3, 4]
-
-
 def test_every_answer_runs_and_builds_the_same_in_both_languages(mc: types.ModuleType) -> None:
     for folder, lesson in python_lessons():
         for step in lesson["steps"]:

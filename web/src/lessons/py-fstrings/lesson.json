@@ -1,0 +1,66 @@
+{
+  "format": "lesson",
+  "version": 1,
+  "id": "py-fstrings",
+  "order": 19,
+  "language": "python",
+  "title": {
+    "ru": "Табло",
+    "pt-br": "O placar"
+  },
+  "summary": {
+    "ru": "19. Вставляй значения прямо внутрь текста.",
+    "pt-br": "19. Coloque valores direto dentro do texto."
+  },
+  "steps": [
+    {
+      "id": "intro",
+      "kind": "theory",
+      "title": {
+        "ru": "Буква f перед кавычкой",
+        "pt-br": "A letra f antes das aspas"
+      }
+    },
+    {
+      "id": "place",
+      "kind": "task",
+      "title": {
+        "ru": "Мой адрес",
+        "pt-br": "Meu endereço"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "bar",
+      "kind": "task",
+      "title": {
+        "ru": "Полоса загрузки",
+        "pt-br": "Barra de progresso"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "clock",
+      "kind": "task",
+      "title": {
+        "ru": "День за минуту",
+        "pt-br": "Um dia em um minuto"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "outro",
+      "kind": "theory",
+      "title": {
+        "ru": "Почини табло",
+        "pt-br": "Conserte o placar"
+      }
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "format": "lesson",
+  "version": 1,
+  "id": "py-errors",
+  "order": 31,
+  "language": "python",
+  "title": {
+    "ru": "Программа не падает",
+    "pt-br": "O programa não cai"
+  },
+  "summary": {
+    "ru": "31. Поймай ошибку и продолжай работу.",
+    "pt-br": "31. Capture o erro e continue trabalhando."
+  },
+  "steps": [
+    {
+      "id": "intro",
+      "kind": "theory",
+      "title": {
+        "ru": "Попробуй, а если не выйдет…",
+        "pt-br": "Tente e, se der errado…"
+      }
+    },
+    {
+      "id": "block",
+      "kind": "task",
+      "title": {
+        "ru": "Нет такого блока",
+        "pt-br": "Bloco que não existe"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "number",
+      "kind": "task",
+      "title": {
+        "ru": "Странный заказ",
+        "pt-br": "Um pedido estranho"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "safe",
+      "kind": "task",
+      "title": {
+        "ru": "Осторожный строитель",
+        "pt-br": "O construtor cuidadoso"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "outro",
+      "kind": "theory",
+      "title": {
+        "ru": "Не прячь ошибки",
+        "pt-br": "Não esconda os erros"
+      }
+    }
+  ]
+}

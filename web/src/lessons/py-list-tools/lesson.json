@@ -1,0 +1,66 @@
+{
+  "format": "lesson",
+  "version": 1,
+  "id": "py-list-tools",
+  "order": 22,
+  "language": "python",
+  "title": {
+    "ru": "Очередь заказов",
+    "pt-br": "A fila de pedidos"
+  },
+  "summary": {
+    "ru": "22. Превращай строку в список и меняй его.",
+    "pt-br": "22. Transforme um texto em lista e mude a lista."
+  },
+  "steps": [
+    {
+      "id": "intro",
+      "kind": "theory",
+      "title": {
+        "ru": "Из строки в список и обратно",
+        "pt-br": "Do texto para a lista e de volta"
+      }
+    },
+    {
+      "id": "order",
+      "kind": "task",
+      "title": {
+        "ru": "Выполни заказ",
+        "pt-br": "Faça o pedido"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "change",
+      "kind": "task",
+      "title": {
+        "ru": "Заказ изменился",
+        "pt-br": "O pedido mudou"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "queue",
+      "kind": "task",
+      "title": {
+        "ru": "По одному!",
+        "pt-br": "Um de cada vez!"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "outro",
+      "kind": "theory",
+      "title": {
+        "ru": "Очередь или стопка?",
+        "pt-br": "Fila ou pilha?"
+      }
+    }
+  ]
+}

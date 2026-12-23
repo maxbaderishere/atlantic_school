@@ -1,0 +1,66 @@
+{
+  "format": "lesson",
+  "version": 1,
+  "id": "py-scope",
+  "order": 27,
+  "language": "python",
+  "title": {
+    "ru": "Чья это переменная?",
+    "pt-br": "De quem é esta variável?"
+  },
+  "summary": {
+    "ru": "27. Пойми, что функция помнит и что забывает.",
+    "pt-br": "27. Entenda o que a função lembra e o que esquece."
+  },
+  "steps": [
+    {
+      "id": "intro",
+      "kind": "theory",
+      "title": {
+        "ru": "Что было в функции, остаётся в функции",
+        "pt-br": "O que nasce na função fica na função"
+      }
+    },
+    {
+      "id": "inside",
+      "kind": "task",
+      "title": {
+        "ru": "Спроси снаружи",
+        "pt-br": "Pergunte de fora"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "defaults",
+      "kind": "task",
+      "title": {
+        "ru": "Значения на всякий случай",
+        "pt-br": "Valores de reserva"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "score",
+      "kind": "task",
+      "title": {
+        "ru": "Счёт игры",
+        "pt-br": "O placar do jogo"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "outro",
+      "kind": "theory",
+      "title": {
+        "ru": "Дверь только через return",
+        "pt-br": "A saída é o return"
+      }
+    }
+  ]
+}

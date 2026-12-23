@@ -1,0 +1,66 @@
+{
+  "format": "lesson",
+  "version": 1,
+  "id": "py-nested",
+  "order": 15,
+  "language": "python",
+  "title": {
+    "ru": "Шахматный двор",
+    "pt-br": "O pátio de xadrez"
+  },
+  "summary": {
+    "ru": "15. Поставь цикл внутрь цикла и заполни площадь.",
+    "pt-br": "15. Coloque um laço dentro do outro e cubra uma área."
+  },
+  "steps": [
+    {
+      "id": "intro",
+      "kind": "theory",
+      "title": {
+        "ru": "Цикл в цикле",
+        "pt-br": "Um laço dentro do outro"
+      }
+    },
+    {
+      "id": "floor",
+      "kind": "task",
+      "title": {
+        "ru": "Площадка",
+        "pt-br": "O piso"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "chess",
+      "kind": "task",
+      "title": {
+        "ru": "Чёрное и белое",
+        "pt-br": "Preto e branco"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "table",
+      "kind": "task",
+      "title": {
+        "ru": "Горы умножения",
+        "pt-br": "Montanhas da tabuada"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "outro",
+      "kind": "theory",
+      "title": {
+        "ru": "Сколько всего?",
+        "pt-br": "Quantos no total?"
+      }
+    }
+  ]
+}

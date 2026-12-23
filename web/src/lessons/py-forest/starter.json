@@ -1,0 +1,7 @@
+{
+  "format": "python",
+  "version": 1,
+  "files": {
+    "main.py": "def tree(x, z):\n    mc.fill(\n        x - 1, 3, z - 1,\n        x + 1, 5, z + 1,\n        \"moss_block\",\n    )\n    mc.fill(\n        x, 0, z,\n        x, 3, z, \"oak_log\",\n    )\n\n\ntree(0, -24)\n"
+  }
+}

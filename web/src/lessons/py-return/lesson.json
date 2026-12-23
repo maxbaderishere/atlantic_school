@@ -1,0 +1,66 @@
+{
+  "format": "lesson",
+  "version": 1,
+  "id": "py-return",
+  "order": 26,
+  "language": "python",
+  "title": {
+    "ru": "Функция отвечает",
+    "pt-br": "A função responde"
+  },
+  "summary": {
+    "ru": "26. Пусть функция считает и возвращает результат.",
+    "pt-br": "26. Faça a função calcular e devolver o resultado."
+  },
+  "steps": [
+    {
+      "id": "intro",
+      "kind": "theory",
+      "title": {
+        "ru": "Слово return",
+        "pt-br": "A palavra return"
+      }
+    },
+    {
+      "id": "middle",
+      "kind": "task",
+      "title": {
+        "ru": "Найди середину",
+        "pt-br": "Ache o meio"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "top",
+      "kind": "task",
+      "title": {
+        "ru": "Флаг на вершине",
+        "pt-br": "Bandeira no topo"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "answer",
+      "kind": "task",
+      "title": {
+        "ru": "Да или нет",
+        "pt-br": "Sim ou não"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "outro",
+      "kind": "theory",
+      "title": {
+        "ru": "print или return?",
+        "pt-br": "print ou return?"
+      }
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "format": "python",
+  "version": 1,
+  "files": {
+    "main.py": "for x in range(1, 10):\n    if x % 2 == 0:\n        color = \"white_concrete\"\n    else:\n        color = \"blue_concrete\"\n    mc.place(x, -1, 6, color)\n"
+  }
+}

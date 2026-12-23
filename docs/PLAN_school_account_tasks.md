@@ -320,8 +320,8 @@
 - **Зависит от:** —
 - **Почему отложено:** нужен выбор между проверкой команд и проверкой мира
 
-## Группа I. Python-курс, части 2 и 3
-- Программа — `docs/python-course.md`. Один урок = одно задание, `sonnet`; проверка — `tests/test_python_lessons.py` и `web/tests/lessons`.
+## Группа I. Python-курс ✅ (2026-12-23)
+- 36 уроков, программа — `docs/python-course.md`; проверка — `tests/test_python_lessons.py`, `tests/test_python_course.py` и `web/tests/lessons`.
 
 ## Группа Z. Закрытие (оркестратор)
 - аудит, статусы в `docs/PLAN.md`, структура в `CLAUDE.md`, перенос готовых файлов в `docs/plans/done/`

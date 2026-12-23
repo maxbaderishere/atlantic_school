@@ -1,0 +1,66 @@
+{
+  "format": "lesson",
+  "version": 1,
+  "id": "py-camp",
+  "order": 4,
+  "language": "python",
+  "title": {
+    "ru": "Лагерь строителя",
+    "pt-br": "O acampamento do construtor"
+  },
+  "summary": {
+    "ru": "4. Проект: лагерь, который переезжает от одного числа.",
+    "pt-br": "4. Projeto: um acampamento que muda de lugar com um número."
+  },
+  "steps": [
+    {
+      "id": "plan",
+      "kind": "theory",
+      "title": {
+        "ru": "Чертёж",
+        "pt-br": "A planta"
+      }
+    },
+    {
+      "id": "floor",
+      "kind": "task",
+      "title": {
+        "ru": "Пол",
+        "pt-br": "O piso"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "hut",
+      "kind": "task",
+      "title": {
+        "ru": "Стены и вход",
+        "pt-br": "Paredes e entrada"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "fire",
+      "kind": "task",
+      "title": {
+        "ru": "Костёр и переезд",
+        "pt-br": "Fogueira e mudança"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "outro",
+      "kind": "theory",
+      "title": {
+        "ru": "Покажи проект",
+        "pt-br": "Mostre o projeto"
+      }
+    }
+  ]
+}

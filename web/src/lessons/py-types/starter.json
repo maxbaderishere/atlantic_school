@@ -1,0 +1,7 @@
+{
+  "format": "python",
+  "version": 1,
+  "files": {
+    "main.py": "level = mc.get_xp()\nmc.message(level)\n"
+  }
+}

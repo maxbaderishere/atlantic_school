@@ -1,0 +1,66 @@
+{
+  "format": "lesson",
+  "version": 1,
+  "id": "py-vault",
+  "order": 8,
+  "language": "python",
+  "title": {
+    "ru": "Сокровищница",
+    "pt-br": "A sala do tesouro"
+  },
+  "summary": {
+    "ru": "8. Проект: два ключа, один приз и хитрый страж.",
+    "pt-br": "8. Projeto: duas chaves, um prêmio e um guardião esperto."
+  },
+  "steps": [
+    {
+      "id": "plan",
+      "kind": "theory",
+      "title": {
+        "ru": "Правила игры",
+        "pt-br": "As regras do jogo"
+      }
+    },
+    {
+      "id": "room",
+      "kind": "task",
+      "title": {
+        "ru": "Комната с секретом",
+        "pt-br": "A sala secreta"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "keys",
+      "kind": "task",
+      "title": {
+        "ru": "Два ключа",
+        "pt-br": "Duas chaves"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "prize",
+      "kind": "task",
+      "title": {
+        "ru": "Приз и тревога",
+        "pt-br": "Prêmio e alarme"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "outro",
+      "kind": "theory",
+      "title": {
+        "ru": "Испытание другом",
+        "pt-br": "O teste do amigo"
+      }
+    }
+  ]
+}

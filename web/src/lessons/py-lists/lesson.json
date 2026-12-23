@@ -1,0 +1,66 @@
+{
+  "format": "lesson",
+  "version": 1,
+  "id": "py-lists",
+  "order": 21,
+  "language": "python",
+  "title": {
+    "ru": "Палитра строителя",
+    "pt-br": "A paleta do construtor"
+  },
+  "summary": {
+    "ru": "21. Храни много значений в одной переменной.",
+    "pt-br": "21. Guarde muitos valores em uma só variável."
+  },
+  "steps": [
+    {
+      "id": "intro",
+      "kind": "theory",
+      "title": {
+        "ru": "Список",
+        "pt-br": "A lista"
+      }
+    },
+    {
+      "id": "rainbow",
+      "kind": "task",
+      "title": {
+        "ru": "Радужный столб",
+        "pt-br": "A coluna arco-íris"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "append",
+      "kind": "task",
+      "title": {
+        "ru": "Список растёт",
+        "pt-br": "A lista cresce"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "pattern",
+      "kind": "task",
+      "title": {
+        "ru": "Узор без конца",
+        "pt-br": "Um padrão sem fim"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "outro",
+      "kind": "theory",
+      "title": {
+        "ru": "Номер за краем",
+        "pt-br": "Um número fora da lista"
+      }
+    }
+  ]
+}

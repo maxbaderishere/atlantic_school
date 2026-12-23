@@ -1,0 +1,66 @@
+{
+  "format": "lesson",
+  "version": 1,
+  "id": "py-comprehension",
+  "order": 23,
+  "language": "python",
+  "title": {
+    "ru": "Горы по росту",
+    "pt-br": "Montanhas em ordem"
+  },
+  "summary": {
+    "ru": "23. Сортируй списки и создавай их одной строчкой.",
+    "pt-br": "23. Ordene listas e crie listas em uma linha."
+  },
+  "steps": [
+    {
+      "id": "intro",
+      "kind": "theory",
+      "title": {
+        "ru": "Порядок и короткая запись",
+        "pt-br": "Ordem e escrita curta"
+      }
+    },
+    {
+      "id": "sort",
+      "kind": "task",
+      "title": {
+        "ru": "Построй по росту",
+        "pt-br": "Do menor para o maior"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "squares",
+      "kind": "task",
+      "title": {
+        "ru": "Одной строчкой",
+        "pt-br": "Em uma linha"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "field",
+      "kind": "task",
+      "title": {
+        "ru": "256 блоков за раз",
+        "pt-br": "256 blocos de uma vez"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "outro",
+      "kind": "theory",
+      "title": {
+        "ru": "Прочитай с середины",
+        "pt-br": "Leia a partir do meio"
+      }
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "format": "lesson",
+  "version": 1,
+  "id": "py-guide",
+  "order": 32,
+  "language": "python",
+  "title": {
+    "ru": "Экскурсовод",
+    "pt-br": "O guia da cidade"
+  },
+  "summary": {
+    "ru": "32. Управляй существом через его методы.",
+    "pt-br": "32. Controle uma criatura com os métodos dela."
+  },
+  "steps": [
+    {
+      "id": "intro",
+      "kind": "theory",
+      "title": {
+        "ru": "Объект умеет сам",
+        "pt-br": "O objeto sabe fazer"
+      }
+    },
+    {
+      "id": "meet",
+      "kind": "task",
+      "title": {
+        "ru": "Знакомство",
+        "pt-br": "Prazer em conhecer"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "walk",
+      "kind": "task",
+      "title": {
+        "ru": "Проводи меня",
+        "pt-br": "Venha comigo"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "stops",
+      "kind": "task",
+      "title": {
+        "ru": "Маршрут списком",
+        "pt-br": "O roteiro em uma lista"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "outro",
+      "kind": "theory",
+      "title": {
+        "ru": "Покажи город",
+        "pt-br": "Mostre a cidade"
+      }
+    }
+  ]
+}

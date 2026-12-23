@@ -1,0 +1,66 @@
+{
+  "format": "lesson",
+  "version": 1,
+  "id": "py-if",
+  "order": 5,
+  "language": "python",
+  "title": {
+    "ru": "Страж ворот",
+    "pt-br": "O guardião do portão"
+  },
+  "summary": {
+    "ru": "5. Программа сама решает: открыть или нет.",
+    "pt-br": "5. O programa decide sozinho: abrir ou não."
+  },
+  "steps": [
+    {
+      "id": "intro",
+      "kind": "theory",
+      "title": {
+        "ru": "Если и иначе",
+        "pt-br": "Se e senão"
+      }
+    },
+    {
+      "id": "look",
+      "kind": "task",
+      "title": {
+        "ru": "Что на камне?",
+        "pt-br": "O que há ali?"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "open",
+      "kind": "task",
+      "title": {
+        "ru": "Золотой ключ",
+        "pt-br": "A chave de ouro"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "answer",
+      "kind": "task",
+      "title": {
+        "ru": "Страж отвечает",
+        "pt-br": "O guardião responde"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "outro",
+      "kind": "theory",
+      "title": {
+        "ru": "Проверь обе дороги",
+        "pt-br": "Teste os dois caminhos"
+      }
+    }
+  ]
+}

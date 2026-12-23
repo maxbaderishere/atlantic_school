@@ -1,0 +1,66 @@
+{
+  "format": "lesson",
+  "version": 1,
+  "id": "py-modules",
+  "order": 30,
+  "language": "python",
+  "title": {
+    "ru": "Своя библиотека",
+    "pt-br": "A sua biblioteca"
+  },
+  "summary": {
+    "ru": "30. Разложи большую программу по файлам.",
+    "pt-br": "30. Separe um programa grande em arquivos."
+  },
+  "steps": [
+    {
+      "id": "intro",
+      "kind": "theory",
+      "title": {
+        "ru": "Файл — это модуль",
+        "pt-br": "Um arquivo é um módulo"
+      }
+    },
+    {
+      "id": "file",
+      "kind": "task",
+      "title": {
+        "ru": "Второй файл",
+        "pt-br": "O segundo arquivo"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "names",
+      "kind": "task",
+      "title": {
+        "ru": "Возьми только нужное",
+        "pt-br": "Pegue só o que precisa"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "palette",
+      "kind": "task",
+      "title": {
+        "ru": "Файл с настройками",
+        "pt-br": "O arquivo de ajustes"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "outro",
+      "kind": "theory",
+      "title": {
+        "ru": "Готовые модули",
+        "pt-br": "Módulos prontos"
+      }
+    }
+  ]
+}

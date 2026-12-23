@@ -72,9 +72,9 @@ describe("lessons of the app", () => {
     }
   });
 
-  it("the Python course opens with four translated lessons, each with a task to run", () => {
+  it("the Python course has 36 translated lessons, each with a task to run", () => {
     const course = LESSONS.filter((lesson) => lesson.language === "python");
-    expect(course.slice(0, 4).map(({ order }) => order)).toEqual([1, 2, 3, 4]);
+    expect(course.map(({ order }) => order)).toEqual(Array.from({ length: 36 }, (_, i) => i + 1));
     for (const lesson of course) {
       expect(
         lesson.steps.some((step) => step.kind === "task" && step.check.type === "run-ok"),

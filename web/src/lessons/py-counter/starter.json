@@ -1,0 +1,7 @@
+{
+  "format": "python",
+  "version": 1,
+  "files": {
+    "main.py": "mc.fill(0, 0, -4, 9, 1, -4, \"air\")\nmc.fill(0, 0, -4, 9, 0, -4, \"stone\")\nmc.place(2, 0, -4, \"gold_block\")\nmc.place(3, 0, -4, \"gold_block\")\nmc.place(6, 0, -4, \"diamond_block\")\nmc.place(8, 0, -4, \"gold_block\")\n"
+  }
+}

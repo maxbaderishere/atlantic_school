@@ -1,0 +1,7 @@
+{
+  "format": "python",
+  "version": 1,
+  "files": {
+    "main.py": "mc.fill(\n    0, 0, -8,\n    6, 3, -8, \"stone_bricks\",\n)\nmc.fill(\n    3, 0, -8,\n    3, 1, -8, \"oak_planks\",\n)\n"
+  }
+}

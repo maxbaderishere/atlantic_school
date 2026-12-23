@@ -1,0 +1,77 @@
+{
+  "format": "lesson",
+  "version": 1,
+  "id": "py-premiere",
+  "order": 36,
+  "language": "python",
+  "title": {
+    "ru": "Премьера",
+    "pt-br": "A estreia"
+  },
+  "summary": {
+    "ru": "36. Большой проект: своя игра для друга.",
+    "pt-br": "36. Projeto final: o seu próprio jogo para um amigo."
+  },
+  "steps": [
+    {
+      "id": "plan",
+      "kind": "theory",
+      "title": {
+        "ru": "Придумай игру",
+        "pt-br": "Invente o jogo"
+      }
+    },
+    {
+      "id": "arena",
+      "kind": "task",
+      "title": {
+        "ru": "Сцена",
+        "pt-br": "O cenário"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "rule",
+      "kind": "task",
+      "title": {
+        "ru": "Главное правило",
+        "pt-br": "A regra principal"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "prize",
+      "kind": "task",
+      "title": {
+        "ru": "Победа и поражение",
+        "pt-br": "Vitória e derrota"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "friend",
+      "kind": "task",
+      "title": {
+        "ru": "Премьера",
+        "pt-br": "O dia da estreia"
+      },
+      "check": {
+        "type": "none"
+      }
+    },
+    {
+      "id": "outro",
+      "kind": "theory",
+      "title": {
+        "ru": "Ты программист",
+        "pt-br": "Você programa"
+      }
+    }
+  ]
+}

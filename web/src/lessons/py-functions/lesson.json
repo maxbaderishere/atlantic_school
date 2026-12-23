@@ -2,15 +2,15 @@
   "format": "lesson",
   "version": 1,
   "id": "py-functions",
-  "order": 4,
+  "order": 25,
   "language": "python",
   "title": {
     "ru": "Дом одной командой",
     "pt-br": "Uma casa com um comando"
   },
   "summary": {
-    "ru": "4. Придумай свою команду и построй улицу.",
-    "pt-br": "4. Crie o seu comando e construa uma rua."
+    "ru": "25. Придумай свою команду и построй улицу.",
+    "pt-br": "25. Crie o seu comando e construa uma rua."
   },
   "steps": [
     {

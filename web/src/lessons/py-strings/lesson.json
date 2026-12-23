@@ -1,0 +1,66 @@
+{
+  "format": "lesson",
+  "version": 1,
+  "id": "py-strings",
+  "order": 17,
+  "language": "python",
+  "title": {
+    "ru": "Слово из блоков",
+    "pt-br": "Uma palavra de blocos"
+  },
+  "summary": {
+    "ru": "17. Разбирай текст по буквам и строй из него.",
+    "pt-br": "17. Separe um texto em letras e construa com ele."
+  },
+  "steps": [
+    {
+      "id": "intro",
+      "kind": "theory",
+      "title": {
+        "ru": "У букв есть номера",
+        "pt-br": "As letras têm número"
+      }
+    },
+    {
+      "id": "length",
+      "kind": "task",
+      "title": {
+        "ru": "Дорожка длиной в слово",
+        "pt-br": "Um caminho do tamanho da palavra"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "vowels",
+      "kind": "task",
+      "title": {
+        "ru": "Золотые гласные",
+        "pt-br": "Vogais de ouro"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "wall",
+      "kind": "task",
+      "title": {
+        "ru": "Чертёж стены",
+        "pt-br": "A planta da muralha"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "outro",
+      "kind": "theory",
+      "title": {
+        "ru": "Буква по номеру",
+        "pt-br": "Letra pelo número"
+      }
+    }
+  ]
+}

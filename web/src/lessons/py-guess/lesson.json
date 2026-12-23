@@ -1,0 +1,66 @@
+{
+  "format": "lesson",
+  "version": 1,
+  "id": "py-guess",
+  "order": 34,
+  "language": "python",
+  "title": {
+    "ru": "Угадай плитку",
+    "pt-br": "Adivinhe a peça"
+  },
+  "summary": {
+    "ru": "34. Мини-проект: игра, где отвечают ногами.",
+    "pt-br": "34. Miniprojeto: um jogo em que a resposta é com os pés."
+  },
+  "steps": [
+    {
+      "id": "intro",
+      "kind": "theory",
+      "title": {
+        "ru": "Ответ ногами",
+        "pt-br": "Responder com os pés"
+      }
+    },
+    {
+      "id": "tile",
+      "kind": "task",
+      "title": {
+        "ru": "На какой ты плитке?",
+        "pt-br": "Em que peça você está?"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "once",
+      "kind": "task",
+      "title": {
+        "ru": "Одна попытка",
+        "pt-br": "Uma tentativa"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "game",
+      "kind": "task",
+      "title": {
+        "ru": "Пять попыток",
+        "pt-br": "Cinco tentativas"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "outro",
+      "kind": "theory",
+      "title": {
+        "ru": "Непобедимая стратегия",
+        "pt-br": "A estratégia imbatível"
+      }
+    }
+  ]
+}

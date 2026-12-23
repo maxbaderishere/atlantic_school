@@ -1,0 +1,7 @@
+{
+  "format": "python",
+  "version": 1,
+  "files": {
+    "main.py": "def tower(x, height):\n    mc.fill(\n        x, 0, -4,\n        x, 20, -4, \"air\",\n    )\n    mc.fill(\n        x, 0, -4,\n        x, height - 1, -4, \"bricks\",\n    )\n\n\ntower(0, 5)\ntower(3, 8)\ntower(6, 3)\n"
+  }
+}

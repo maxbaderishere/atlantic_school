@@ -1,0 +1,66 @@
+{
+  "format": "lesson",
+  "version": 1,
+  "id": "py-elif",
+  "order": 7,
+  "language": "python",
+  "title": {
+    "ru": "Сканер руды",
+    "pt-br": "Detector de minérios"
+  },
+  "summary": {
+    "ru": "7. Выбирай один ответ из многих с elif.",
+    "pt-br": "7. Escolha uma resposta entre muitas com elif."
+  },
+  "steps": [
+    {
+      "id": "intro",
+      "kind": "theory",
+      "title": {
+        "ru": "А если ещё?",
+        "pt-br": "E se for outra coisa?"
+      }
+    },
+    {
+      "id": "scan",
+      "kind": "task",
+      "title": {
+        "ru": "Сколько стоит руда",
+        "pt-br": "Quanto vale o minério"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "column",
+      "kind": "task",
+      "title": {
+        "ru": "Столбик очков",
+        "pt-br": "Coluna de pontos"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "nested",
+      "kind": "task",
+      "title": {
+        "ru": "Условие внутри условия",
+        "pt-br": "Condição dentro de condição"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "outro",
+      "kind": "theory",
+      "title": {
+        "ru": "Порядок важен",
+        "pt-br": "A ordem importa"
+      }
+    }
+  ]
+}

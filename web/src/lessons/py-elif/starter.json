@@ -1,0 +1,7 @@
+{
+  "format": "python",
+  "version": 1,
+  "files": {
+    "main.py": "mc.fill(6, 0, -4, 6, 9, -4, \"air\")\nore = mc.get_block(3, 0, -4)\nif ore == \"coal_ore\":\n    points = 1\nelse:\n    points = 0\nmc.message(points)\n"
+  }
+}

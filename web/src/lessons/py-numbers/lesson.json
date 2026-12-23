@@ -1,0 +1,66 @@
+{
+  "format": "lesson",
+  "version": 1,
+  "id": "py-numbers",
+  "order": 3,
+  "language": "python",
+  "title": {
+    "ru": "Мост по расчёту",
+    "pt-br": "Uma ponte bem calculada"
+  },
+  "summary": {
+    "ru": "3. Пусть длину и середину считает Python.",
+    "pt-br": "3. Deixe o Python calcular o tamanho e o meio."
+  },
+  "steps": [
+    {
+      "id": "intro",
+      "kind": "theory",
+      "title": {
+        "ru": "Python-калькулятор",
+        "pt-br": "Python, a calculadora"
+      }
+    },
+    {
+      "id": "bridge",
+      "kind": "task",
+      "title": {
+        "ru": "Лишняя доска",
+        "pt-br": "Uma tábua a mais"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "middle",
+      "kind": "task",
+      "title": {
+        "ru": "Фонарь посередине",
+        "pt-br": "Lanterna no meio"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "share",
+      "kind": "task",
+      "title": {
+        "ru": "Кирпичи поровну",
+        "pt-br": "Tijolos divididos"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "outro",
+      "kind": "theory",
+      "title": {
+        "ru": "Посчитай в уме",
+        "pt-br": "Conta de cabeça"
+      }
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "format": "python",
+  "version": 1,
+  "files": {
+    "main.py": "name = mc.get_block(3, 0, -4)\nmc.message(name)\n"
+  }
+}

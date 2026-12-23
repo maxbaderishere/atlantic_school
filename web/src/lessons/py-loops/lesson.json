@@ -2,15 +2,15 @@
   "format": "lesson",
   "version": 1,
   "id": "py-loops",
-  "order": 3,
+  "order": 10,
   "language": "python",
   "title": {
     "ru": "Лестница в небо",
     "pt-br": "Escada para o céu"
   },
   "summary": {
-    "ru": "3. Повторяй команды циклом for.",
-    "pt-br": "3. Repita comandos com o laço for."
+    "ru": "10. Повторяй команды циклом for.",
+    "pt-br": "10. Repita comandos com o laço for."
   },
   "steps": [
     {

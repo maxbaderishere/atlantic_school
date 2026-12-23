@@ -1,0 +1,7 @@
+{
+  "format": "python",
+  "version": 1,
+  "files": {
+    "main.py": "heights = [5, 2, 7, 1, 4]\nfor x in range(len(heights)):\n    top = heights[x] - 1\n    mc.fill(\n        x, 0, -4,\n        x, top, -4, \"stone\",\n    )\n"
+  }
+}

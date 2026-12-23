@@ -1,0 +1,66 @@
+{
+  "format": "lesson",
+  "version": 1,
+  "id": "py-text-tools",
+  "order": 18,
+  "language": "python",
+  "title": {
+    "ru": "Мастерская текста",
+    "pt-br": "Oficina de texto"
+  },
+  "summary": {
+    "ru": "18. Вырезай, заменяй и ищи внутри строк.",
+    "pt-br": "18. Corte, troque e procure dentro das strings."
+  },
+  "steps": [
+    {
+      "id": "intro",
+      "kind": "theory",
+      "title": {
+        "ru": "Срезы и методы",
+        "pt-br": "Fatias e métodos"
+      }
+    },
+    {
+      "id": "color",
+      "kind": "task",
+      "title": {
+        "ru": "Какого цвета шерсть?",
+        "pt-br": "Qual é a cor da lã?"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "concrete",
+      "kind": "task",
+      "title": {
+        "ru": "Из шерсти в бетон",
+        "pt-br": "De lã para concreto"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "mirror",
+      "kind": "task",
+      "title": {
+        "ru": "Зеркальное слово",
+        "pt-br": "Palavra-espelho"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "outro",
+      "kind": "theory",
+      "title": {
+        "ru": "Отрежь нужное",
+        "pt-br": "Corte o pedaço certo"
+      }
+    }
+  ]
+}

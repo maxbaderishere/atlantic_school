@@ -1,0 +1,66 @@
+{
+  "format": "lesson",
+  "version": 1,
+  "id": "py-counter",
+  "order": 12,
+  "language": "python",
+  "title": {
+    "ru": "Счётчик сокровищ",
+    "pt-br": "O contador de tesouros"
+  },
+  "summary": {
+    "ru": "12. Считай, складывай и запоминай внутри цикла.",
+    "pt-br": "12. Conte, some e guarde valores dentro do laço."
+  },
+  "steps": [
+    {
+      "id": "intro",
+      "kind": "theory",
+      "title": {
+        "ru": "Переменная-копилка",
+        "pt-br": "A variável cofrinho"
+      }
+    },
+    {
+      "id": "count",
+      "kind": "task",
+      "title": {
+        "ru": "Сколько золота?",
+        "pt-br": "Quanto ouro?"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "score",
+      "kind": "task",
+      "title": {
+        "ru": "Сумма очков",
+        "pt-br": "Soma dos pontos"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "last",
+      "kind": "task",
+      "title": {
+        "ru": "Запомни последнее",
+        "pt-br": "Lembre do último"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "outro",
+      "kind": "theory",
+      "title": {
+        "ru": "Три привычки цикла",
+        "pt-br": "Três hábitos do laço"
+      }
+    }
+  ]
+}

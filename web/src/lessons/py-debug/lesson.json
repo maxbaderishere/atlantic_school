@@ -1,0 +1,66 @@
+{
+  "format": "lesson",
+  "version": 1,
+  "id": "py-debug",
+  "order": 16,
+  "language": "python",
+  "title": {
+    "ru": "Охотник на ошибки",
+    "pt-br": "Caçador de erros"
+  },
+  "summary": {
+    "ru": "16. Читай ошибки, следи за числами, наводи порядок.",
+    "pt-br": "16. Leia erros, siga os números e arrume o código."
+  },
+  "steps": [
+    {
+      "id": "intro",
+      "kind": "theory",
+      "title": {
+        "ru": "Ошибки бывают трёх видов",
+        "pt-br": "Três tipos de erro"
+      }
+    },
+    {
+      "id": "error",
+      "kind": "task",
+      "title": {
+        "ru": "Две поломки",
+        "pt-br": "Dois defeitos"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "trace",
+      "kind": "task",
+      "title": {
+        "ru": "Подсмотри за числами",
+        "pt-br": "Espie os números"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "review",
+      "kind": "task",
+      "title": {
+        "ru": "Наведи порядок",
+        "pt-br": "Arrume o código"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "outro",
+      "kind": "theory",
+      "title": {
+        "ru": "Обмен ошибками",
+        "pt-br": "Troca de erros"
+      }
+    }
+  ]
+}

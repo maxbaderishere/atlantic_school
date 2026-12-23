@@ -21,12 +21,8 @@ COURSE_LESSONS = 36
 KEY = (3, 0, -4)
 """Where the lessons ask to put a block by hand."""
 
-pytestmark = pytest.mark.xfail(strict=True, reason="python-course: 36 lessons")
 
-
-def after(
-    package: types.ModuleType, lesson: str, task: str, seed: int = 1, **before: Any
-) -> StudentWorld:
+def after(package: types.ModuleType, lesson: str, task: str, seed: int = 1, **before: Any) -> StudentWorld:
     """The world after the answer of a task; ``before`` describes it before the run."""
     return run_program(answer(LESSONS_DIR / lesson, task), package, StudentWorld(**before), seed)
 

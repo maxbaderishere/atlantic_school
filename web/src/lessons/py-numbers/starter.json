@@ -1,0 +1,7 @@
+{
+  "format": "python",
+  "version": 1,
+  "files": {
+    "main.py": "length = 9\nmc.fill(\n    0, 0, -4,\n    length, 0, -4,\n    \"oak_planks\",\n)\n"
+  }
+}

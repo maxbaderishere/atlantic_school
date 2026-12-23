@@ -1,0 +1,7 @@
+{
+  "format": "python",
+  "version": 1,
+  "files": {
+    "main.py": "x = -10\nz = -14\nsize = 7\nlast = size - 1\nmc.message(\"Camp!\")\n"
+  }
+}

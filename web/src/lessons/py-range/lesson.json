@@ -1,0 +1,66 @@
+{
+  "format": "lesson",
+  "version": 1,
+  "id": "py-range",
+  "order": 11,
+  "language": "python",
+  "title": {
+    "ru": "Пирамида и шаги",
+    "pt-br": "Pirâmide e passos"
+  },
+  "summary": {
+    "ru": "11. Начинай счёт с любого числа и шагай как хочешь.",
+    "pt-br": "11. Comece em qualquer número e escolha o tamanho do passo."
+  },
+  "steps": [
+    {
+      "id": "intro",
+      "kind": "theory",
+      "title": {
+        "ru": "Откуда, докуда, с каким шагом",
+        "pt-br": "De onde, até onde, de quanto em quanto"
+      }
+    },
+    {
+      "id": "lamps",
+      "kind": "task",
+      "title": {
+        "ru": "Фонари вдоль дороги",
+        "pt-br": "Lâmpadas na estrada"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "countdown",
+      "kind": "task",
+      "title": {
+        "ru": "Обратный отсчёт",
+        "pt-br": "Contagem regressiva"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "pyramid",
+      "kind": "task",
+      "title": {
+        "ru": "Пирамида",
+        "pt-br": "A pirâmide"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "outro",
+      "kind": "theory",
+      "title": {
+        "ru": "Допиши range",
+        "pt-br": "Complete o range"
+      }
+    }
+  ]
+}

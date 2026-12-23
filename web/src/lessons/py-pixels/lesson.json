@@ -1,0 +1,66 @@
+{
+  "format": "lesson",
+  "version": 1,
+  "id": "py-pixels",
+  "order": 24,
+  "language": "python",
+  "title": {
+    "ru": "Пиксельная картина",
+    "pt-br": "Arte em pixels"
+  },
+  "summary": {
+    "ru": "24. Проект: нарисуй картину текстом.",
+    "pt-br": "24. Projeto: desenhe um quadro com texto."
+  },
+  "steps": [
+    {
+      "id": "intro",
+      "kind": "theory",
+      "title": {
+        "ru": "Картина — это список строк",
+        "pt-br": "Um quadro é uma lista de textos"
+      }
+    },
+    {
+      "id": "creeper",
+      "kind": "task",
+      "title": {
+        "ru": "Портрет крипера",
+        "pt-br": "O retrato do creeper"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "fast",
+      "kind": "task",
+      "title": {
+        "ru": "Мгновенная картина",
+        "pt-br": "Quadro instantâneo"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "own",
+      "kind": "task",
+      "title": {
+        "ru": "Твоя картина",
+        "pt-br": "O seu quadro"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "outro",
+      "kind": "theory",
+      "title": {
+        "ru": "Выставка",
+        "pt-br": "A exposição"
+      }
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "format": "lesson",
+  "version": 1,
+  "id": "py-quarter",
+  "order": 28,
+  "language": "python",
+  "title": {
+    "ru": "Городской квартал",
+    "pt-br": "O quarteirão"
+  },
+  "summary": {
+    "ru": "28. Проект: улица, которая строится по списку.",
+    "pt-br": "28. Projeto: uma rua construída a partir de uma lista."
+  },
+  "steps": [
+    {
+      "id": "plan",
+      "kind": "theory",
+      "title": {
+        "ru": "Разбей на части",
+        "pt-br": "Divida em partes"
+      }
+    },
+    {
+      "id": "house",
+      "kind": "task",
+      "title": {
+        "ru": "Дом",
+        "pt-br": "A casa"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "lights",
+      "kind": "task",
+      "title": {
+        "ru": "Свет у обочины",
+        "pt-br": "Luz na calçada"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "street",
+      "kind": "task",
+      "title": {
+        "ru": "Улица по списку",
+        "pt-br": "A rua inteira"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "outro",
+      "kind": "theory",
+      "title": {
+        "ru": "Экскурсия по коду",
+        "pt-br": "Um passeio pelo código"
+      }
+    }
+  ]
+}
