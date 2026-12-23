@@ -17,14 +17,14 @@ describe("needText", () => {
     [
       "a block in its places",
       missing({ blocks: { block: "stone", in: AT } }, 1, 2),
-      "Блок «камень» стоит не на всех нужных местах: 1 из 2. Сверь координаты с заданием.",
-      "O bloco «pedra» não está em todos os lugares certos: 1 de 2. Confira as coordenadas da tarefa.",
+      "Блок «камень» стоит не на всех нужных местах: 1 из 2. Проверь координаты. Считаются только блоки этого запуска.",
+      "O bloco «pedra» não está em todos os lugares certos: 1 de 2. Confira as coordenadas. Só contam os blocos desta execução.",
     ],
     [
       "air in its places",
       missing({ blocks: { block: "air", in: AT } }, 1, 2),
-      "Освободи нужные клетки: свободно 1 из 2.",
-      "Deixe livres os lugares certos: 1 de 2 estão livres.",
+      "Освободи нужные клетки командой с воздухом: сделано 1 из 2.",
+      "Esvazie os lugares certos com um comando de ar: feito 1 de 2.",
     ],
     [
       "any block in its places",
@@ -35,12 +35,24 @@ describe("needText", () => {
     [
       "a block anywhere",
       missing({ blocks: { block: ["glass", "unknown_block"] } }, 1, 3),
-      "Поставь «стекло или unknown_block»: нужно 3, сейчас 1.",
-      "Coloque «vidro ou unknown_block»: precisa de 3, agora há 1.",
+      "Поставь «стекло или unknown_block»: нужно хотя бы 3, сейчас 1.",
+      "Coloque «vidro ou unknown_block»: precisa de pelo menos 3, agora há 1.",
     ],
     [
       "any block anywhere",
       missing({ blocks: {} }, 1, 3),
+      "Поставь блоки: нужно хотя бы 3, сейчас 1.",
+      "Coloque blocos: precisa de pelo menos 3, agora há 1.",
+    ],
+    [
+      "an exact number of a block",
+      missing({ blocks: { block: "stone", count: 3, max: 3 } }, 1, 3, 3),
+      "Поставь «камень»: нужно 3, сейчас 1.",
+      "Coloque «pedra»: precisa de 3, agora há 1.",
+    ],
+    [
+      "an exact number of any block",
+      missing({ blocks: { count: 3, max: 3 } }, 1, 3, 3),
       "Поставь блоки: нужно 3, сейчас 1.",
       "Coloque blocos: precisa de 3, agora há 1.",
     ],

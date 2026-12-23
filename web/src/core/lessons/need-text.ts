@@ -7,11 +7,14 @@ import type { Missing, Variants } from "./needs.ts";
 
 const RU = {
   or: " или ",
-  blockIn: "Блок «{block}» стоит не на всех нужных местах: {found} из {count}. Сверь координаты с заданием.",
-  airIn: "Освободи нужные клетки: свободно {found} из {count}.",
+  blockIn:
+    "Блок «{block}» стоит не на всех нужных местах: {found} из {count}. Проверь координаты. Считаются только блоки этого запуска.",
+  airIn: "Освободи нужные клетки командой с воздухом: сделано {found} из {count}.",
   anyIn: "Блоков на нужных местах: {found} из {count}. Сверь координаты с заданием.",
   block: "Поставь «{block}»: нужно {count}, сейчас {found}.",
+  blockMin: "Поставь «{block}»: нужно хотя бы {count}, сейчас {found}.",
   any: "Поставь блоки: нужно {count}, сейчас {found}.",
+  anyMin: "Поставь блоки: нужно хотя бы {count}, сейчас {found}.",
   blockOver: "«{block}» слишком много: {found}, а нужно не больше {max}.",
   anyOver: "Блоков слишком много: {found}, а нужно не больше {max}.",
   overIn: "Часть блоков стоит там, где их быть не должно. Сверь координаты с заданием.",
@@ -30,11 +33,13 @@ const TEXTS: Readonly<Record<Locale, Texts>> = {
   "pt-br": {
     or: " ou ",
     blockIn:
-      "O bloco «{block}» não está em todos os lugares certos: {found} de {count}. Confira as coordenadas da tarefa.",
-    airIn: "Deixe livres os lugares certos: {found} de {count} estão livres.",
+      "O bloco «{block}» não está em todos os lugares certos: {found} de {count}. Confira as coordenadas. Só contam os blocos desta execução.",
+    airIn: "Esvazie os lugares certos com um comando de ar: feito {found} de {count}.",
     anyIn: "Blocos nos lugares certos: {found} de {count}. Confira as coordenadas da tarefa.",
     block: "Coloque «{block}»: precisa de {count}, agora há {found}.",
+    blockMin: "Coloque «{block}»: precisa de pelo menos {count}, agora há {found}.",
     any: "Coloque blocos: precisa de {count}, agora há {found}.",
+    anyMin: "Coloque blocos: precisa de pelo menos {count}, agora há {found}.",
     blockOver: "«{block}» demais: há {found}, e o máximo é {max}.",
     anyOver: "Blocos demais: há {found}, e o máximo é {max}.",
     overIn: "Alguns blocos estão onde não deveriam. Confira as coordenadas da tarefa.",
@@ -123,8 +128,13 @@ export function needText({ need, found, count, max }: Missing, locale: Locale): 
       if (areas !== undefined) return texts.overIn;
       return block === undefined ? fill(texts.anyOver) : fill(texts.blockOver, block);
     }
-    if (block === undefined) return fill(areas === undefined ? texts.any : texts.anyIn);
-    if (areas === undefined) return fill(texts.block, block);
+    // Without an equal `max` the count is only the least that passes.
+    const exact = max === count;
+    if (block === undefined) {
+      if (areas !== undefined) return fill(texts.anyIn);
+      return fill(exact ? texts.any : texts.anyMin);
+    }
+    if (areas === undefined) return fill(exact ? texts.block : texts.blockMin, block);
     const isAir = list(block).every((id) => id === "air");
     return fill(isAir ? texts.airIn : texts.blockIn, block);
   }
