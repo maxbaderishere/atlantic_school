@@ -1259,6 +1259,47 @@ async def test_a_payment_without_a_notification_is_found_paid(
     assert await shop.ledger() == [("purchase", "group", 10)]
 
 
+@pytest.mark.xfail(strict=True, reason="P1")
+async def test_a_payment_the_provider_no_longer_has_is_over(shop: Shop) -> None:
+    payment = await shop.buy()
+    shop.provider.forget(shop.external_id(payment))
+
+    response = await shop.notify(payment)
+
+    assert response.status_code == 200, response.text
+    shown = await shop.show(payment)
+    assert (shown["status"], shown["checkout"]) == ("expired", None)
+    assert (await shop.balance())["tracked"] is False
+
+
+@pytest.mark.xfail(strict=True, reason="P1")
+async def test_a_paid_payment_the_provider_no_longer_has_stays_paid(shop: Shop) -> None:
+    payment = await shop.buy()
+    await shop.happens(payment, "paid")
+    shop.provider.forget(shop.external_id(payment))
+
+    response = await shop.notify(payment)
+
+    assert response.status_code == 200, response.text
+    assert (await shop.show(payment))["status"] == "paid"
+    assert await shop.ledger() == [("purchase", "group", 10)]
+
+
+@pytest.mark.xfail(strict=True, reason="P1")
+async def test_a_payment_that_is_gone_does_not_stop_the_check_of_the_others(
+    shop: Shop, watch: PaymentWatch
+) -> None:
+    paid = await shop.buy()
+    shop.provider.become(shop.external_id(paid), "paid")
+    gone = await shop.buy()  # the newest is checked first
+    shop.provider.forget(shop.external_id(gone))
+
+    await watch.check()
+
+    assert (await shop.show(gone))["status"] == "expired"
+    assert (await shop.show(paid))["status"] == "paid"
+
+
 async def test_only_payments_of_the_last_day_that_wait_are_checked(shop: Shop, watch: PaymentWatch) -> None:
     old = await shop.buy()
     await shop.age(old, timedelta(hours=25))

@@ -164,6 +164,10 @@ class FakeProvider:
         """Add a payment the service did not create here and return its id."""
         return self._add(key, Money(cents), status, external_id)
 
+    def forget(self, external_id: str) -> None:
+        """Drop the payment, as a provider does with one nobody has paid for long."""
+        del self.payments[external_id]
+
     def break_down(
         self, operation: Operation | None = None, *, times: int | None = 1, after_effect: bool = False
     ) -> None:
