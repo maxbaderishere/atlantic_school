@@ -92,10 +92,10 @@
 
 Отчёт — `docs/audits/school-account-A.md`. Находки 6 и 7 были до этой работы, они в `docs/bugs-found.md`.
 
-### A7. Вид урока запоминается вместе с составом
+### A7. Вид урока запоминается вместе с составом ✅
 - **Исполнитель:** opus — меняется правило, по которому списываются деньги
 - **Зависит от:** A6
-- **Файлы:** `app/modules/schedule/{models,lesson_members,service,lesson_service,router}.py`, `migrations/versions/<новая>.py`, `tests/test_balance.py`, `tests/test_lessons.py` (колонка)
+- **Файлы:** `app/modules/schedule/{models,lesson_members,service,lesson_service,router}.py`, `migrations/versions/<новая>.py`, `tests/test_balance.py`, `tests/test_lessons.py` (колонка), `web/src/api/*`
 - **Сделать:** находка 1. Прошедший урок списывается с баланса того вида, который был у группы, когда он прошёл. `lessons.kind` пуст, пока урок следует за группой: `LessonMembers.fix` записывает вид вместе с составом, `release` очищает. `GroupService.update` фиксирует прошедшие уроки до смены вида или состава. Описание `PATCH /api/groups/{id}` упоминает `kind`.
 - **Готово, когда:** оба случая из отчёта списывают групповой урок; урок, который ещё не прошёл, следует за новым видом группы
 - **Проверка:** `uv run pytest`; миграция на PostgreSQL
