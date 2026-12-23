@@ -10,6 +10,7 @@ import type { UiText } from "./shared/ui-text.ts";
 
 export type AvatarId = components["schemas"]["AvatarChoice"]["avatar"];
 export type MyLesson = components["schemas"]["MyLesson"];
+export type LedgerEntry = components["schemas"]["LedgerEntry"];
 export type Balance = components["schemas"]["Balance"];
 export type LessonKind = components["schemas"]["BalanceAdjustment"]["lesson_kind"];
 export type Shop = components["schemas"]["Shop"];
@@ -116,6 +117,9 @@ export function createAccountApi(session: Session) {
     lessons: async (from: Date, to: Date) =>
       read(await client.GET("/api/my/lessons", { params: { query: rangeQuery(from, to) } })),
     balance: async () => read(await client.GET("/api/my/balance")),
+    /** Newest first; `before` is the `id` of the last entry already received. */
+    history: async (before?: number, limit?: number) =>
+      read(await client.GET("/api/my/balance/history", { params: { query: { before, limit } } })),
     shop: async () => read(await client.GET("/api/my/packages")),
     payments: async () => read(await client.GET("/api/my/payments")),
     /** Null when the student has no such payment; rejects when it cannot be asked now. */

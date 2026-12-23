@@ -1,6 +1,9 @@
 // The props of the account views: what a screen shows, already worded or sorted. A view asks the
 // server for nothing; the requests and states live next to it, one level up.
-import type { LessonKind, MyLesson, Payment, PaymentMethod } from "../../../core/account.ts";
+import type { ReactNode } from "react";
+
+import type { AvatarId, LessonKind, MyLesson, Payment, PaymentMethod } from "../../../core/account.ts";
+import type { Locale } from "../../../core/shared/locale.ts";
 
 /** One balance in words. */
 export interface BalanceLine {
@@ -21,7 +24,7 @@ export interface LessonsViewProps {
   /** Lessons that are not over, the nearest first. */
   upcoming: MyLesson[];
   /** Lessons that are over, the newest first. */
-  past: MyLesson[];
+  past: PastLesson[];
 }
 
 /** A package on sale, in words. */
@@ -84,3 +87,142 @@ export interface PaymentRow {
 
 export type MyPaymentsViewProps =
   { status: "failed"; retry: () => Promise<void> } | { status: "ready"; rows: PaymentRow[] };
+
+/** Data of a screen: on its way, not loaded, or here. */
+export type Loadable<T> =
+  { status: "loading" } | { status: "failed"; retry: () => void } | { status: "ready"; data: T };
+
+export type SectionId = "overview" | "lessons" | "progress" | "payments" | "settings";
+
+export interface AccountFrameViewProps {
+  person: Loadable<{ name: string; role: string; avatar: AvatarId }>;
+  /** Only the sections this person has. */
+  sections: { id: SectionId; label: string; href: string }[];
+  current: SectionId;
+  open: (href: string) => void;
+  children: ReactNode;
+}
+
+export interface NextLesson {
+  group: string;
+  teacher: string;
+  /** Day and time, in words. */
+  when: string;
+  /** "soon": less than an hour is left. */
+  state: "later" | "soon" | "now";
+}
+
+export interface CourseStep {
+  /** The course and the lesson, in words. */
+  course: string;
+  title: string;
+  done: number;
+  total: number;
+  isStarted: boolean;
+  href: string;
+}
+
+export interface ProjectCard {
+  id: number;
+  name: string;
+  /** The language and when it was changed. */
+  details: string;
+  open: () => void;
+}
+
+export interface OverviewViewProps {
+  next: Loadable<NextLesson | null>;
+  /** Null: lessons are not counted, or this is no student. */
+  balance: BalanceViewProps | null;
+  /** Null inside: every lesson of both courses is done. */
+  course: Loadable<CourseStep | null>;
+  projects: Loadable<ProjectCard[]>;
+  /** The panel, for teachers and admins. */
+  panelHref: string | null;
+}
+
+/** A lesson that is over; `charge` says what happened to the balance, absent when nothing did. */
+export type PastLesson = MyLesson & { charge?: string };
+
+export interface CourseLesson {
+  id: string;
+  title: string;
+  state: "new" | "started" | "done";
+  done: number;
+  total: number;
+  href: string;
+}
+
+export interface Course {
+  id: "blocks" | "python";
+  name: string;
+  /** Lessons done, and all of them. */
+  done: number;
+  total: number;
+  lessons: CourseLesson[];
+}
+
+export interface ProgressViewProps {
+  courses: Loadable<Course[]>;
+}
+
+export interface HistoryRow {
+  id: number;
+  date: string;
+  title: string;
+  /** The comment, and the kind of lessons when both are used. */
+  note: string;
+  /** "+8" or "−1". */
+  amount: string;
+  isCredit: boolean;
+  /** Lessons of this kind left after it. */
+  after: string;
+}
+
+export type HistoryViewProps = Loadable<{ rows: HistoryRow[]; more: (() => void) | null; isBusy: boolean }>;
+
+export interface PaymentsViewProps {
+  balance: BalanceViewProps | null;
+  shop: ReactNode;
+  /** Null while lessons are not counted. */
+  history: HistoryViewProps | null;
+}
+
+export interface ShopFrameViewProps {
+  children: ReactNode;
+  /** The open dialog of a purchase or a payment; null when closed. */
+  dialog: ReactNode | null;
+  closeDialog: () => void;
+}
+
+export interface SettingsViewProps {
+  profile: Loadable<{ name: string | null; nick: string; username: string; avatar: AvatarId }>;
+  changeAvatar: () => void;
+  locales: { id: Locale; name: string }[];
+  locale: Locale;
+  chooseLocale: (locale: Locale) => void;
+  password: PasswordViewProps;
+}
+
+export interface PasswordViewProps {
+  current: string;
+  next: string;
+  confirmation: string;
+  change: (field: "current" | "next" | "confirmation", value: string) => void;
+  /** Why it failed; empty when there is nothing to say. */
+  error: string;
+  isSaved: boolean;
+  isBusy: boolean;
+  submit: () => void;
+}
+
+export interface AvatarPickerViewProps {
+  choices: AvatarId[];
+  choice: AvatarId;
+  choose: (avatar: AvatarId) => void;
+  canSave: boolean;
+  isBusy: boolean;
+  hasFailed: boolean;
+  save: () => void;
+  close: () => void;
+}

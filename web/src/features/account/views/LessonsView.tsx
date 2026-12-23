@@ -12,7 +12,7 @@ import type { MyLesson } from "../../../core/account.ts";
 import { formatSpan, formatTime, localDateKey } from "../../../core/shared/schedule-dates.ts";
 import { useLocale } from "../../../shared/i18n.tsx";
 import { statusLabel } from "../../teacher/schedule/lesson-status.ts";
-import type { LessonsViewProps } from "./contract.ts";
+import type { LessonsViewProps, PastLesson } from "./contract.ts";
 
 function lessonTime(lesson: MyLesson, day: Intl.DateTimeFormat): string {
   const start = new Date(lesson.starts_at);
@@ -30,7 +30,7 @@ export function LessonsView({ upcoming, past }: LessonsViewProps): JSX.Element {
     [locale],
   );
 
-  const row = (lesson: MyLesson): JSX.Element => {
+  const row = (lesson: PastLesson): JSX.Element => {
     const start = new Date(lesson.starts_at);
     return (
       <ListItem
@@ -61,6 +61,11 @@ export function LessonsView({ upcoming, past }: LessonsViewProps): JSX.Element {
             <Text type="supporting" color="secondary">
               {lesson.teacher.name ?? lesson.teacher.mc_nick} · {statusLabel(lesson.status, text)}
             </Text>
+            {lesson.charge ? (
+              <Text type="supporting" color="secondary">
+                {lesson.charge}
+              </Text>
+            ) : null}
             {lesson.feedback ? (
               <VStack gap={0.5}>
                 <Text type="supporting" weight="semibold">
