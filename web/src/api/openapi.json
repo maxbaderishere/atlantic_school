@@ -115,7 +115,7 @@
       },
       "BalanceAdjustment": {
         "additionalProperties": false,
-        "description": "Lessons the admin adds or takes by hand.\n\nAttributes:\n    lesson_kind: Which of the two balances.\n    amount: From -200 to 200, not zero.\n    comment: Why, 1-200 characters, trimmed.",
+        "description": "Lessons the admin adds or takes by hand.\n\nAttributes:\n    lesson_kind: Which of the two balances.\n    amount: From -200 to 200, not zero.\n    comment: Why, one line of 1-200 characters, trimmed.",
         "properties": {
           "amount": {
             "maximum": 200.0,
@@ -126,6 +126,7 @@
           "comment": {
             "maxLength": 200,
             "minLength": 1,
+            "pattern": "^[^\\x00-\\x1f\\x7f-\\x9f]*$",
             "title": "Comment",
             "type": "string"
           },
@@ -1853,7 +1854,7 @@
         "type": "object"
       },
       "Lesson": {
-        "description": "A lesson as the panel shows it.\n\nAttributes:\n    id: The lesson's id.\n    group: Its group.\n    teacher: Who teaches it.\n    participants: The group's current members while the lesson is planned and has not ended; the\n        students the group had when it was conducted, cancelled or over afterwards.\n    starts_at: Start, UTC.\n    ends_at: End, UTC.\n    series_id: Shared by the lessons of one series; null for a single lesson.\n    status: ``planned``, ``conducted`` or ``cancelled``.\n    feedback: The teacher's text about the lesson.",
+        "description": "A lesson as the panel shows it.\n\nAttributes:\n    id: The lesson's id.\n    group: Its group.\n    teacher: Who teaches it.\n    participants: The group's current members while the lesson is planned and has not ended; the\n        students the group had when it was conducted, cancelled or over afterwards.\n    starts_at: Start, UTC.\n    ends_at: End, UTC.\n    series_id: Shared by the lessons of one series; null for a single lesson.\n    status: ``planned``, ``conducted`` or ``cancelled``.\n    feedback: The teacher's text about the lesson.\n    feedback_shared: The students read the feedback of this lesson and about themselves; false until\n        it is saved on a conducted lesson.",
         "properties": {
           "ends_at": {
             "format": "date-time",
@@ -1863,6 +1864,10 @@
           "feedback": {
             "title": "Feedback",
             "type": "string"
+          },
+          "feedback_shared": {
+            "title": "Feedback Shared",
+            "type": "boolean"
           },
           "group": {
             "$ref": "#/components/schemas/GroupRef"
@@ -1917,7 +1922,8 @@
           "ends_at",
           "series_id",
           "status",
-          "feedback"
+          "feedback",
+          "feedback_shared"
         ],
         "title": "Lesson",
         "type": "object"

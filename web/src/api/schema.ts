@@ -881,7 +881,7 @@ export interface components {
          *     Attributes:
          *         lesson_kind: Which of the two balances.
          *         amount: From -200 to 200, not zero.
-         *         comment: Why, 1-200 characters, trimmed.
+         *         comment: Why, one line of 1-200 characters, trimmed.
          */
         BalanceAdjustment: {
             /** Amount */
@@ -1884,6 +1884,8 @@ export interface components {
          *         series_id: Shared by the lessons of one series; null for a single lesson.
          *         status: ``planned``, ``conducted`` or ``cancelled``.
          *         feedback: The teacher's text about the lesson.
+         *         feedback_shared: The students read the feedback of this lesson and about themselves; false until
+         *             it is saved on a conducted lesson.
          */
         Lesson: {
             /**
@@ -1893,6 +1895,8 @@ export interface components {
             ends_at: string;
             /** Feedback */
             feedback: string;
+            /** Feedback Shared */
+            feedback_shared: boolean;
             group: components["schemas"]["GroupRef"];
             /** Id */
             id: number;

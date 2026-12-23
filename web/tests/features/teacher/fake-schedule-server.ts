@@ -81,6 +81,7 @@ export function fakeScheduleServer({ actor, lessons: seeds = [], ...panelOptions
       series_id: seed.series ?? null,
       status,
       feedback: seed.feedback ?? "",
+      feedback_shared: false,
     };
   };
   stored.push(...seeds.map(build));
@@ -204,6 +205,7 @@ export function fakeScheduleServer({ actor, lessons: seeds = [], ...panelOptions
           return error(409, "lesson_not_conducted");
         }
         lesson.feedback = typeof body?.feedback === "string" ? body.feedback : "";
+        lesson.feedback_shared = true;
         const notes = (body?.participants ?? []) as { student_id: number; feedback: string }[];
         for (const p of lesson.participants) {
           p.feedback = notes.find((n) => n.student_id === p.id)?.feedback ?? "";

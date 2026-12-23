@@ -8,9 +8,10 @@ from typing import Any
 import pytest
 from alembic import command
 from alembic.config import Config
-from sqlalchemy import create_engine, event, inspect, text
+from sqlalchemy import create_engine, event, inspect, text, update
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession
 
+from app.modules.schedule.models import LessonModel
 from tests.panel import FUTURE, PAST, School, World, school, when, world  # noqa: F401  (the fixtures)
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -25,6 +26,7 @@ LESSON_FIELDS = {
     "series_id",
     "status",
     "feedback",
+    "feedback_shared",
 }
 NOT_FOUND = {"ok": False, "error": "No such lesson", "data": {"code": "lesson_not_found"}}
 
@@ -619,6 +621,37 @@ async def test_feedback_is_saved_on_a_conducted_lesson_for_the_lesson_and_its_pa
     listed = (await school.calendar(world.anna))[0]
     assert listed["feedback"] == "Good lesson <b>bold</b>"
     assert [p["feedback"] for p in listed["participants"]] == ["Fast", ""]
+
+
+async def test_a_lesson_says_whether_the_students_read_its_feedback(world: World, school: School) -> None:
+    lesson = await school.lesson(world.anna, world.alpha["id"], when(PAST))
+    assert lesson["feedback_shared"] is False
+
+    conducted = await school.conduct(world.anna, lesson)
+    assert conducted["feedback_shared"] is False
+
+    saved = await school.client.put(
+        f"/api/lessons/{lesson['id']}/feedback",
+        json={"feedback": "", "participants": []},
+        headers=school.headers(world.anna),
+    )
+
+    assert saved.json()["feedback_shared"] is True
+    assert (await school.calendar(world.anna))[0]["feedback_shared"] is True
+
+
+async def test_only_a_conducted_lesson_has_its_feedback_shared(
+    world: World,
+    school: School,
+    session: AsyncSession,
+) -> None:
+    lesson = await school.lesson(world.anna, world.alpha["id"], when(PAST))
+    await session.execute(
+        update(LessonModel).where(LessonModel.id == lesson["id"]).values(feedback_shared=True)
+    )
+    await session.commit()
+
+    assert (await school.calendar(world.anna))[0]["feedback_shared"] is False
 
 
 async def test_saving_feedback_again_replaces_what_was_there(world: World, school: School) -> None:

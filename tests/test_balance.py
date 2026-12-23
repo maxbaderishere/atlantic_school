@@ -102,6 +102,15 @@ async def test_the_student_sees_the_group_lessons_the_admin_credited(world: Worl
     assert (row["comment"], row["lesson_starts_at"]) == ("Package of 8, paid by Pix", None)
 
 
+@pytest.mark.parametrize(("amount", "low"), [(3, False), (2, True)])
+async def test_a_balance_is_low_from_two_lessons_down(
+    world: World, school: School, amount: int, low: bool
+) -> None:
+    answer = await credit(school, world.admin, world.bob, amount)
+
+    assert answer["group"] == {"left": amount, "low": low, "used": True}
+
+
 # --- Conducting ---
 
 
@@ -506,6 +515,11 @@ async def test_a_student_cannot_get_another_students_balance_through_their_own_p
         {"comment": ""},
         {"comment": "   "},
         {"comment": "x" * 201},
+        {"comment": "a\x00b"},
+        {"comment": "two\nlines"},
+        {"comment": "a\tb"},
+        {"comment": "a\x7fb"},
+        {"comment": "a\x9fb"},
         {"lesson_kind": "trial"},
     ],
 )

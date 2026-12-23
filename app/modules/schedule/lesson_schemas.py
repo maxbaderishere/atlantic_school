@@ -265,6 +265,8 @@ class Lesson(BaseModel):
         series_id: Shared by the lessons of one series; null for a single lesson.
         status: ``planned``, ``conducted`` or ``cancelled``.
         feedback: The teacher's text about the lesson.
+        feedback_shared: The students read the feedback of this lesson and about themselves; false until
+            it is saved on a conducted lesson.
     """
 
     id: int
@@ -276,6 +278,7 @@ class Lesson(BaseModel):
     series_id: UUID | None
     status: LessonStatus
     feedback: str
+    feedback_shared: bool
 
 
 class MyTeacher(BaseModel):

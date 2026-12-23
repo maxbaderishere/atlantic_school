@@ -23,7 +23,12 @@ def _not_zero(value: int) -> int:
 
 
 Amount = Annotated[int, Field(strict=True, ge=-MAX_ADJUSTMENT, le=MAX_ADJUSTMENT), AfterValidator(_not_zero)]
-Comment = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200)]
+COMMENT_PATTERN = r"^[^\x00-\x1f\x7f-\x9f]*$"
+"""One line of text: no control characters, so no tabs or line breaks either."""
+
+Comment = Annotated[
+    str, StringConstraints(strip_whitespace=True, min_length=1, max_length=200, pattern=COMMENT_PATTERN)
+]
 
 
 class KindBalance(BaseModel):
@@ -84,7 +89,7 @@ class BalanceAdjustment(BaseModel):
     Attributes:
         lesson_kind: Which of the two balances.
         amount: From -200 to 200, not zero.
-        comment: Why, 1-200 characters, trimmed.
+        comment: Why, one line of 1-200 characters, trimmed.
     """
 
     model_config = ConfigDict(extra="forbid")

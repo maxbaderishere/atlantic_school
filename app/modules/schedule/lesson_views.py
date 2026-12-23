@@ -77,6 +77,7 @@ class LessonViews:
                 series_id=lesson.series_id,
                 status=lesson.status,
                 feedback=lesson.feedback if lesson.status == "conducted" else "",
+                feedback_shared=lesson.status == "conducted" and lesson.feedback_shared,
             )
             for lesson in lessons
         ]
