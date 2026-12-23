@@ -28,9 +28,7 @@
         "ru": "Поздоровайся",
         "pt-br": "Diga oi"
       },
-      "check": {
-        "type": "run-ok"
-      }
+      "check": { "type": "commands", "needs": [{ "chat": {} }] }
     },
     {
       "id": "stone",
@@ -39,9 +37,7 @@
         "ru": "Поставь камень",
         "pt-br": "Coloque uma pedra"
       },
-      "check": {
-        "type": "run-ok"
-      }
+      "check": { "type": "commands", "needs": [{ "blocks": { "block": "stone", "in": [[3, 0, -4]] } }] }
     },
     {
       "id": "repair",
@@ -51,7 +47,11 @@
         "pt-br": "Quebre e conserte"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [
+          { "blocks": { "block": "stone", "in": [[3, 0, -4]] } },
+          { "blocks": { "block": "gold_block", "in": [[3, 1, -4]] } }
+        ]
       }
     },
     {

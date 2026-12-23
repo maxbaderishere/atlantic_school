@@ -59,7 +59,7 @@ describe("lessons of the app", () => {
     );
     for (const lesson of course) {
       expect(
-        lesson.steps.some((step) => step.kind === "task" && step.check.type === "run-ok"),
+        lesson.steps.some((step) => step.kind === "task" && step.check.type !== "none"),
         lesson.id,
       ).toBe(true);
       for (const step of lesson.steps) {
@@ -77,7 +77,7 @@ describe("lessons of the app", () => {
     expect(course.map(({ order }) => order)).toEqual(Array.from({ length: 36 }, (_, i) => i + 1));
     for (const lesson of course) {
       expect(
-        lesson.steps.some((step) => step.kind === "task" && step.check.type === "run-ok"),
+        lesson.steps.some((step) => step.kind === "task" && step.check.type !== "none"),
         lesson.id,
       ).toBe(true);
       for (const step of lesson.steps) {

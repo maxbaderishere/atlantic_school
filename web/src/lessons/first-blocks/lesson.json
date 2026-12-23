@@ -28,9 +28,7 @@
         "ru": "Напиши «Привет!»",
         "pt-br": "Escreva “Oi!”"
       },
-      "check": {
-        "type": "run-ok"
-      }
+      "check": { "type": "commands", "needs": [{ "chat": {} }] }
     },
     {
       "id": "place",
@@ -39,9 +37,7 @@
         "ru": "Поставь блок",
         "pt-br": "Coloque um bloco"
       },
-      "check": {
-        "type": "run-ok"
-      }
+      "check": { "type": "commands", "needs": [{ "blocks": {} }] }
     },
     {
       "id": "order",
@@ -50,9 +46,7 @@
         "ru": "Кто говорит первым?",
         "pt-br": "Quem fala primeiro?"
       },
-      "check": {
-        "type": "run-ok"
-      }
+      "check": { "type": "commands", "needs": [{ "chat": { "count": 2 } }, { "blocks": {} }] }
     },
     {
       "id": "outro",
