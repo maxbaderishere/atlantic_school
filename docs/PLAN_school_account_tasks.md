@@ -289,12 +289,44 @@
 - **Зависит от:** C; тестовый ключ Mercado Pago от Максима; раздел 6 плана — до боевого ключа
 - **Почему отложено:** три факта проверяются только в песочнице (раздел 5 плана)
 
-## Группа P. PayPal 📝 детализировать
-- **Настройки:** `PAYPAL_CLIENT_ID`, `PAYPAL_SECRET`, `PAYPAL_WEBHOOK_ID`. Адрес вебхука — `https://<сайт>/api/payments/webhooks/paypal`
+## Группа P. PayPal
 - **Цель:** оплата через PayPal: заказ, страница PayPal, списание (capture) внутри `fetch`, возврат
-- **Границы:** `app/modules/payments/providers/paypal.py`, настройки, `docs/deploy.md`. Контракт не менять
-- **Зависит от:** C; тестовое приложение PayPal от Максима; для боевых ключей — подтверждённый бизнес-аккаунт
-- **Почему отложено:** проверяется только в песочнице PayPal
+- **Границы:** `app/modules/payments/`, настройки, `docs/deploy.md`. Факты об API — раздел 5 плана, «PayPal»
+- **Настройки:** `PAYPAL_CLIENT_ID`, `PAYPAL_SECRET`, `PAYPAL_WEBHOOK_ID` (`SecretStr`), `PAYPAL_SANDBOX` (по умолчанию `true`: боевой режим включают явно). Способ `paypal` доступен, только если заданы все три; задана часть — сервер не стартует и называет, чего нет.
+- **Адрес вебхука:** `https://<сайт>/api/payments/webhooks/paypal`
+
+### P1. Заказ, которого у провайдера больше нет
+- **Исполнитель:** opus — контракт
+- **Зависит от:** C
+- **Файлы:** `app/modules/payments/{service,watch}.py`, `app/modules/payments/providers/{base,fake}.py`, `tests/{fake_payments,test_payments}.py`
+- **Сделать:** `fetch` получает ошибку `NoSuchPaymentError`: у провайдера такого платежа нет или уже нет. Ждущий платёж становится `expired`, остальные не меняются; уведомление о нём — 200. Такая ошибка об одном платеже не останавливает фоновую проверку остальных у того же провайдера. Тест первым.
+- **Проверка:** `uv run pytest`
+- **Коммит:** `feat(payments): expire a payment the provider no longer has`
+
+### P2. Тесты провайдера PayPal
+- **Исполнитель:** sonnet
+- **Зависит от:** P1
+- **Файлы:** `tests/fake_paypal.py`, `tests/test_paypal.py`
+- **Сделать:** `xfail`. `tests/fake_paypal.py` — поддельный сервер PayPal на `httpx.MockTransport` по ответам из раздела 5: токен, заказ, согласие плательщика, списание, возврат, проверка подписи. Провайдер в тестах создаётся как `PayPalProvider(client_id=..., secret=..., webhook_id=..., sandbox=True, transport=...)` из `app.modules.payments.providers.paypal`, находится по имени. Сценарии:
+  - заказ: сумма строкой с двумя знаками (`550.00`, `60.00`), `custom_id` и `PayPal-Request-Id` = ключ, страница без адреса доставки, на `pt-BR`; ссылка `payer-action` стала `RedirectCheckout`; почты плательщика в запросе нет;
+  - токен берётся один раз на много запросов и заново после истечения или ответа 401;
+  - `fetch`: ждёт согласия → `pending`, списания не было; `APPROVED` → одно списание → `paid`; уже списан → `paid` без второго списания; `PENDING` → `pending`; `DECLINED`, `FAILED` → `failed`; `REFUNDED` → `refunded`; `PARTIALLY_REFUNDED` → `paid`; `VOIDED` → `cancelled`; 404 → `NoSuchPaymentError`;
+  - карта отклонена при списании (422 `INSTRUMENT_DECLINED`) → `pending`: плательщик выбирает другую на странице PayPal;
+  - два `fetch` сразу и потерянный ответ списания → деньги списаны один раз;
+  - сумма, валюта и ключ — из ответа PayPal, а не из памяти;
+  - возврат: тот же ключ → один возврат; ответ потерян → повтор безопасен; уже возвращён → `refunded`;
+  - уведомление: тело уходит на проверку байт в байт; `SUCCESS` → номер заказа из события о заказе, о списании и о возврате; `FAILURE` или нет заголовка → `BadSignatureError`; чужое событие → `None`; PayPal не ответил → `ProviderUnavailableError`;
+  - 5xx, 429, обрыв связи и ответ не JSON → `ProviderUnavailableError`; в логе и текстах ошибок нет ключей, токена и почты.
+- **Проверка:** `uv run pytest`
+- **Коммит:** `test(payments): cover the PayPal provider (expected to fail)`
+
+### P3. Провайдер PayPal
+- **Исполнитель:** opus — деньги
+- **Зависит от:** P2
+- **Файлы:** `app/modules/payments/providers/{paypal,registry}.py`, `app/core/config.py`, `main.py`, `pyproject.toml`, `uv.lock`, `.env.example`, `docker-compose.yml`, `docs/deploy.md`, `tests/{test_paypal,test_payments_fake,test_compose}.py`
+- **Сделать:** провайдер по тестам P2, `httpx` — в основные зависимости, сборка в `registry.py`. В `docs/deploy.md` — вебхук: адрес, события, где взять ID. Затем пройти в песочнице полный путь: заказ, согласие, списание, возврат.
+- **Проверка:** `uv run pytest`
+- **Коммит:** `feat(payments): take payments through PayPal`
 
 ## Группа E. Прогресс курса на сервере 📝 детализировать
 - **Цель:** прогресс виден на любом компьютере и в кабинете

@@ -150,7 +150,7 @@ class ProviderPayment:
 
 Кабинет рисует оплату по виду `Checkout`, а не по имени провайдера. Новый провайдер — один класс и строка в сборке, без правок в сервисе, базе и интерфейсе.
 
-**Таблицы.** `lesson_packages`: вид урока, число уроков, подпись (`lessons` или `full_course`), цена в сентаво, валюта, активен ли, порядок. `payments`: `public_id`, ученик, копия пакета на момент покупки (вид, уроки, сумма), провайдер, `external_id`, статус, срок, даты. Уникальны `(provider, external_id)` и `(student_id, idempotency_key)`.
+**Таблицы.** `lesson_packages`: вид урока, число уроков, подпись (`lessons`, `full_course` или `python_course`), цена в сентаво, валюта, активен ли, порядок. `payments`: `public_id`, ученик, копия пакета на момент покупки (вид, уроки, сумма), провайдер, `external_id`, статус, срок, даты. Уникальны `(provider, external_id)` и `(student_id, idempotency_key)`.
 
 **Стартовые пакеты.** Набор выбрал Максим (2026-12-23): 1 урок, 10 уроков, полный курс. Цены условные, с рынком не сверялись, Максим их поменяет.
 
@@ -159,8 +159,9 @@ class ProviderPayment:
 | 1 урок | R$ 60 | R$ 60 | R$ 110 | R$ 110 |
 | 10 уроков | R$ 550 | R$ 55 | R$ 1000 | R$ 100 |
 | Полный курс, 24 урока | R$ 1200 | R$ 50 | R$ 2160 | R$ 90 |
+| Курс Python, 36 уроков | R$ 1800 | R$ 50 | R$ 3240 | R$ 90 |
 
-Полный курс — 24 урока, как в программе McConstructor. Шесть строк добавляет миграция, дальше цены меняет админ в панели без правки кода. Цена одного урока на экране считается из цены пакета.
+Полный курс — 24 урока, как в программе McConstructor. Курс Python Максим добавил отдельным пакетом 2026-12-23; цена урока в нём та же, что в полном курсе, и тоже условная. Восемь строк добавляют миграции, дальше цены меняет админ в панели без правки кода. Цена одного урока на экране считается из цены пакета.
 
 **Путь платежа:**
 
@@ -194,7 +195,18 @@ QR и «скопировать код» ── раз в несколько се
 
 **Mercado Pago, проверено по документации:** [создание Pix](https://www.mercadopago.com.br/developers/pt/docs/checkout-api-orders/payment-integration/pix) — `POST /v1/orders` с обязательным `X-Idempotency-Key` и почтой плательщика; срок от 30 минут до 30 дней. [Уведомления](https://www.mercadopago.com.br/developers/pt/docs/checkout-api-orders/notifications) ждут ответ 200 или 201 за 22 секунды, иначе повторяются каждые 15 минут. [Возврат](https://www.mercadopago.com.br/developers/pt/docs/checkout-api-orders/payment-management/refunds-cancellations) — до 180 дней. Подпись `x-signature` — HMAC-SHA256 от строки `id:<data.id>;request-id:<x-request-id>;ts:<ts>;`, взято из [официального SDK](https://github.com/mercadopago/sdk-python/blob/master/mercadopago/webhook/validator.py).
 
-**Проверить в песочнице:** нужен ли CPF плательщика; где именно в запросе стоит срок Pix; в секундах или миллисекундах `ts` (комментарий и код SDK расходятся).
+**PayPal, проверено в песочнице и по [спецификации API](https://github.com/paypal/paypal-rest-api-specifications) (2026-12-23):**
+- Адреса: `https://api-m.sandbox.paypal.com` и `https://api-m.paypal.com`. Токен — `POST /v1/oauth2/token` (Basic, `grant_type=client_credentials`), срок в `expires_in` (около 9 часов).
+- Заказ — `POST /v2/checkout/orders`, `intent: CAPTURE`, наш `public_id` в `custom_id` и в заголовке `PayPal-Request-Id`. Настройки страницы — `payment_source.paypal.experience_context`. Ссылка для плательщика — `links`, `rel = payer-action`. Реалы счёт песочницы принимает.
+- Повтор с тем же `PayPal-Request-Id` возвращает тот же заказ, даже если сумма в повторе другая: поэтому сумму сверяем по ответу.
+- Статусы заказа: `CREATED`, `SAVED`, `PAYER_ACTION_REQUIRED`, `APPROVED`, `COMPLETED`, `VOIDED`. Согласие плательщика (`APPROVED`) — ещё не деньги: их забирает `POST /v2/checkout/orders/{id}/capture`. До согласия он отвечает 422 `ORDER_NOT_APPROVED`.
+- Статусы списания: `COMPLETED`, `PENDING`, `DECLINED`, `FAILED`, `REFUNDED`, `PARTIALLY_REFUNDED`. Списания лежат в `purchase_units[0].payments.captures`.
+- Возврат — `POST /v2/payments/captures/{id}/refund` с пустым телом `{}`.
+- Несуществующий заказ — 404 `RESOURCE_NOT_FOUND`.
+- Подпись уведомления проверяет сам PayPal: `POST /v1/notifications/verify-webhook-signature` с пятью заголовками `PAYPAL-*`, `webhook_id` и телом **байт в байт**, как пришло. Без ответа 2xx уведомление повторяют до 25 раз за 3 дня. Только HTTPS, порт 443. События из симулятора эту проверку не проходят.
+- Не выяснено: через сколько исчезает неоплаченный заказ и как выглядит списание после проигранного спора.
+
+**Проверить в песочнице Mercado Pago:** нужен ли CPF плательщика; где именно в запросе стоит срок Pix; в секундах или миллисекундах `ts` (комментарий и код SDK расходятся).
 
 **Ограничение сайта.** Все страницы идут с COEP: чужой iframe и скрипт оплаты без нужных заголовков не загрузятся. Поэтому Pix показываем сами, а карту — переходом на страницу провайдера.
 
