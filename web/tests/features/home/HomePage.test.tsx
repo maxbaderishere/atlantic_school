@@ -16,6 +16,17 @@ describe("HomePage", () => {
     expect(sky()).toContain("sky.webp");
   });
 
+  it.fails("each editor has an island of its own, a picture that screen readers skip", () => {
+    renderRoutes([{ path: "/", element: <HomePage /> }]);
+    for (const [mode, island] of [
+      ["McConstructor", "island-blocks"],
+      ["Python MC", "island-python"],
+    ] as const) {
+      const picture = within(screen.getByRole("link", { name: mode })).getByTestId(island);
+      expect(picture).toHaveAttribute("aria-hidden", "true");
+    }
+  });
+
   it("a signed-in student chooses an illustrated editor before managing projects", async () => {
     renderRoutes([{ path: "/", element: <HomePage /> }], { session: testSession() });
     await screen.findByRole("button", { name: /Steve/ });

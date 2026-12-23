@@ -171,6 +171,17 @@ describe("the house of the picture", () => {
     expect(picture.innerHTML).not.toBe(initial);
   });
 
+  it.fails("is built again when the parent presses Start, step by step", async () => {
+    vi.useFakeTimers();
+    open();
+    const picture = screen.getByRole("img", { name: /строит дом/ });
+    const built = picture.innerHTML;
+    fireEvent.click(screen.getByRole("button", { name: "Старт" }));
+    expect(picture.innerHTML).not.toBe(built);
+    await act(() => vi.advanceTimersByTimeAsync(10_000));
+    expect(picture.innerHTML).toBe(built);
+  });
+
   it("is what its program builds: walls, a roof, an open door and two windows", () => {
     const house = buildHouse();
     const at = (x: number, y: number, z: number) => house.get([x, y, z].join(","));
