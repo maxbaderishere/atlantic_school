@@ -88,6 +88,28 @@
 - **Проверка:** `uv run pytest`; `cd web && npm run gen && npm run typecheck && npm test`
 - **Коммит:** `feat(balance): tell the panel whose lessons are not counted or have run out`
 
+## Исправления после аудита A
+
+Отчёт — `docs/audits/school-account-A.md`. Находки 6 и 7 были до этой работы, они в `docs/bugs-found.md`.
+
+### A7. Вид урока запоминается вместе с составом
+- **Исполнитель:** opus — меняется правило, по которому списываются деньги
+- **Зависит от:** A6
+- **Файлы:** `app/modules/schedule/{models,lesson_members,service,lesson_service,router}.py`, `migrations/versions/<новая>.py`, `tests/test_balance.py`, `tests/test_lessons.py` (колонка)
+- **Сделать:** находка 1. Прошедший урок списывается с баланса того вида, который был у группы, когда он прошёл. `lessons.kind` пуст, пока урок следует за группой: `LessonMembers.fix` записывает вид вместе с составом, `release` очищает. `GroupService.update` фиксирует прошедшие уроки до смены вида или состава. Описание `PATCH /api/groups/{id}` упоминает `kind`.
+- **Готово, когда:** оба случая из отчёта списывают групповой урок; урок, который ещё не прошёл, следует за новым видом группы
+- **Проверка:** `uv run pytest`; миграция на PostgreSQL
+- **Коммит:** `fix(balance): charge a past lesson by the kind the group had then`
+
+### A8. Мелкие находки аудита A
+- **Исполнитель:** sonnet
+- **Зависит от:** A7
+- **Файлы:** `app/modules/schedule/{lesson_schemas,lesson_views}.py`, `app/modules/balance/schemas.py`, `tests/test_lessons.py`, `tests/test_balance.py`, `web/src/api/*`, `web/tests/features/teacher/fake-schedule-server.ts` (только новое поле)
+- **Сделать:** находки 2, 3, 4. `feedback_shared: bool` в `Lesson`, чтобы форма в B2 отличала прежний отзыв от открытого. Комментарий к начислению с управляющими символами — 422 (как `TEXT_PATTERN` в `app/modules/gallery/schemas.py`). Тест границы `low`: остаток 3 — `false`, 2 — `true`.
+- **Готово, когда:** на каждую находку есть тест
+- **Проверка:** `uv run pytest`; `cd web && npm run gen && npm run typecheck`
+- **Коммит:** `fix(balance): close the small findings of the audit of group A`
+
 ## Группа B. Баланс на экране
 
 **Не выкатывать на сервер A5 без B2:** после A5 новый отзыв сразу открыт ученику, а предупреждение учителю в форме появляется только в B2.
@@ -96,14 +118,14 @@
 - **Исполнитель:** sonnet
 - **Зависит от:** A
 - **Файлы:** `web/tests/features/account/balance.test.tsx`, `web/tests/features/teacher/{people,groups,schedule}.test.tsx`
-- **Сделать:** `it.fails`: ученик видит остаток по каждому виду, на который ему начисляли или с которого списывали; пустого вида нет; «Осталось мало» при 2 и меньше; долг словами, а не только цветом; при `tracked: false` блока нет; ошибка загрузки не ломает остальной кабинет; админ начисляет уроки в «Людях», пустой комментарий не отправляется, двойное нажатие шлёт один запрос; учитель отмечает «не пришёл» в карточке проведённого урока; админ выбирает вид группы; ученик читает отзыв, а форма отзыва предупреждает учителя.
+- **Сделать:** `it.fails`: ученик видит остаток по каждому виду, на который ему начисляли или с которого списывали; пустого вида нет; «Осталось мало» при 2 и меньше; долг словами, а не только цветом; при `tracked: false` блока нет; ошибка загрузки не ломает остальной кабинет; админ начисляет уроки в «Людях», пустой комментарий не отправляется, двойное нажатие шлёт один запрос; учитель отмечает «не пришёл» в карточке проведённого урока; админ выбирает вид группы; ученик читает отзыв, а форма отзыва предупреждает учителя. Отзыв с `feedback_shared: false` перед первым открытием показывает учителю и личные тексты: он должен видеть всё, что откроет. Остаток и начисление есть только у учеников.
 - **Проверка:** `cd web && npm test`
 - **Коммит:** `test(web): cover the lesson balance (expected to fail)`
 
 ### B2. Баланс и отзыв в кабинете, начисление, посещение и вид группы в панели
 - **Исполнитель:** sonnet
 - **Зависит от:** B1
-- **Файлы:** `web/src/core/account.ts`, `web/src/features/account/*`, `web/src/features/app/AccountPage.tsx`, `web/src/features/teacher/{PeoplePage,GroupDialog}.tsx`, `web/src/features/teacher/schedule/*`, `web/src/core/shared/ui-text.ts`
+- **Файлы:** `web/src/core/account.ts`, `web/src/features/account/*`, `web/src/features/app/AccountPage.tsx`, `web/src/features/teacher/{PeoplePage,GroupDialog}.tsx`, `web/src/features/teacher/schedule/*`, `web/src/features/teacher/panel-errors.ts` (`individual_group_full`), `web/src/core/shared/{panel-api,ui-text}.ts`
 - **Сделать:** сразу по схеме Page / View из раздела 3 плана, на обычных компонентах Astryx. Тексты ru и pt-br, множественное число — через `Intl.PluralRules`.
 - **Готово, когда:** B1 без меток
 - **Проверка:** команды нового фронта из `docs/orchestration.md`
