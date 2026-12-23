@@ -388,7 +388,7 @@
 
 Таблица `lesson_progress`: `user_id` (→ `users.id`, `CASCADE`) и `lesson_id` — первичный ключ; `done` и `hints` — JSON; `project_id` — просто число, без внешнего ключа; `updated_at`.
 
-### E1. Тесты на прогресс на сервере
+### E1. Тесты на прогресс на сервере ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** —
 - **Файлы:** `tests/test_progress.py` (новый)
@@ -405,7 +405,7 @@
 - **Проверка:** `uv run pytest`
 - **Коммит:** `test(progress): cover the progress of a student on the server (expected to fail)`
 
-### E2. Модуль `progress`
+### E2. Модуль `progress` ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** E1
 - **Файлы:** `app/modules/progress/{__init__,models,repository,schemas,service,dependencies,router}.py` (новые), `app/core/db/models.py`, `main.py`, `app/core/{errors,exceptions,exception_handlers}.py`, `migrations/versions/<новая>.py`, `tests/test_progress.py`, `tests/test_init_db.py`, `web/src/api/{openapi.json,schema.ts}`
@@ -414,7 +414,7 @@
 - **Проверка:** `uv run pytest`; `cd web && npm run gen && npm run typecheck`
 - **Коммит:** `feat(progress): keep the progress of lessons on the server`
 
-### E3. Тест: чужой вход в соседней вкладке
+### E3. Тест: чужой вход в соседней вкладке ✅
 - **Исполнитель:** haiku
 - **Зависит от:** —
 - **Файлы:** `web/tests/core/auth.test.ts`
@@ -426,7 +426,7 @@
 - **Проверка:** `cd web && npm test -- tests/core/auth.test.ts`
 - **Коммит:** `test(web): cover a session taken over by another user (expected to fail)`
 
-### E4. Запросы не уходят от имени другого ученика
+### E4. Запросы не уходят от имени другого ученика ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** E3
 - **Файлы:** `web/src/core/auth.ts`, `web/tests/core/auth.test.ts`
@@ -435,7 +435,7 @@
 - **Проверка:** команды нового фронта
 - **Коммит:** `fix(web): never go on under another user's session`
 
-### E5. Тесты: прогресс на двух компьютерах
+### E5. Тесты: прогресс на двух компьютерах ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** E2
 - **Файлы:** `web/tests/features/lessons/fake-progress-server.ts`, `web/tests/features/lessons/lesson-sync.test.tsx` (новые)
@@ -452,7 +452,7 @@
 - **Проверка:** команды нового фронта
 - **Коммит:** `test(web): cover progress kept on two computers (expected to fail)`
 
-### E6. Хранилище, которое догоняет сервер
+### E6. Хранилище, которое догоняет сервер ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** E2
 - **Файлы:** `web/src/core/progress-api.ts`, `web/src/core/lessons/progress-sync.ts` (новые), `web/src/core/lessons/progress.ts`, `web/tests/core/lessons/progress-sync.test.ts` (новый), `web/tests/core/lessons/progress.test.ts`
@@ -465,7 +465,7 @@
 - **Проверка:** команды нового фронта
 - **Коммит:** `feat(web): keep the progress of lessons in step with the server`
 
-### E7. Режим урока на новом хранилище
+### E7. Режим урока на новом хранилище ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** E4, E5, E6, H4
 - **Файлы:** `web/src/features/lessons/use-lesson-mode.ts`, `web/src/features/ide/Ide.tsx`, `web/tests/features/lessons/lesson-sync.test.tsx`, `docs/writing-lessons.md` (раздел 7), `docs/architecture.md`
@@ -474,7 +474,7 @@
 - **Проверка:** команды нового фронта; вручную: два профиля браузера, один ученик
 - **Коммит:** `feat(web): show the same progress on every computer`
 
-### E8. Python-воркер не меняет ученика
+### E8. Python-воркер не меняет ученика ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** E4, H1 (тот же `_client.py`)
 - **Файлы:** `pylib/atlantic_school/_client.py`, его тест в `tests/`; если воркер не знает id ученика — `web/src/core/protocol.ts` и `web/src/core/worker/py-worker.ts`
@@ -676,7 +676,7 @@ export interface AvatarPickerViewProps {
 - **Остаток после операции** — от нынешнего баланса этого вида назад по записям. Баланс и первая страница истории спрашиваются вместе.
 - **Раздел «Баланс»** — только у ученика. Учителя и админа с `/account/payments` переводит на `/account`; ссылка на панель в «Обзоре» — у всех учителей и админов.
 
-### F1. Тесты на разделы кабинета
+### F1. Тесты на разделы кабинета ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** E2
 - **Файлы:** `web/tests/features/account/account-server.ts`, `web/tests/features/account/account-{frame,lessons,history,settings,progress,overview}.test.tsx` (все новые)
@@ -691,7 +691,7 @@ export interface AvatarPickerViewProps {
 - **Проверка:** команды нового фронта
 - **Коммит:** `test(web): cover the sections of the account (expected to fail)`
 
-### F2. Контракт экранов, тексты и история в клиенте
+### F2. Контракт экранов, тексты и история в клиенте ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** — (после коммитов группы D)
 - **Файлы:** `web/src/features/account/views/contract.ts`, `web/src/features/account/views/LessonsView.tsx` (только показать `charge`), `web/src/core/shared/ui-text.ts`, `web/src/core/account.ts`, `web/src/features/account/loadable.ts` (новый), `web/tests/features/account/loadable.test.ts` (новый)
@@ -1077,7 +1077,7 @@ py-premiere/prize | S player.position/world.get_block/player.get_xp/player.get_i
 
 **Где решение прошлого задания проходит и следующее** — это не ошибка, задание просит то, чего в командах не видно (пауза, испытание с другом, условие внутри условия, правка кода без новой постройки): `lantern/time`, `guard/trial`, `tour/guest`, `choice/try`, `choice/three`, `premiere/change`, `py-elif/nested`, `py-debug/review`, `py-pixels/own`, `py-dicts/worth`, `py-forest/kinds`, `py-guess/once`, `py-guess/game`, `py-premiere/prize`. `premiere/fix` по той же причине проходит с программой из прошлого урока.
 
-### H1. Программа отдаёт список выполненных команд
+### H1. Программа отдаёт список выполненных команд ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** —
 - **Файлы:** `pylib/atlantic_school/_journal.py` (новый), `pylib/atlantic_school/_client.py`, `web/src/core/protocol.ts`, `web/src/core/runner.ts`, `web/src/core/worker/py-worker.ts`, `web/src/features/ide/run-session.ts`, `web/src/core/lessons/check.ts` (только поле `RunResult`), `web/src/features/lessons/use-lesson-mode.ts` (только передать список), `tests/test_pylib_client.py`, `web/tests/core/runner.test.ts`, `web/tests/core/lessons/check.test.ts`, `web/tests/features/ide/fake-runner.ts`, `web/tests/features/ide/run-session.test.ts`, `web/tests/features/lessons/lesson-setup.tsx`
@@ -1090,7 +1090,7 @@ py-premiere/prize | S player.position/world.get_block/player.get_xp/player.get_i
 - **Проверка:** `uv run pytest`; команды нового фронта
 - **Коммит:** `feat(web): report the commands a run has carried out`
 
-### H2. Тесты: что видит ученик после проверки
+### H2. Тесты: что видит ученик после проверки ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** H1
 - **Файлы:** `web/tests/features/lessons/lesson-commands.test.tsx` (новый)
@@ -1107,7 +1107,7 @@ py-premiere/prize | S player.position/world.get_block/player.get_xp/player.get_i
 - **Проверка:** команды нового фронта
 - **Коммит:** `test(web): cover the check of what a program built (expected to fail)`
 
-### H3. Оценка требований
+### H3. Оценка требований ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** H1
 - **Файлы:** `web/src/core/lessons/needs.ts` (новый), `web/tests/core/lessons/needs.test.ts` (новый)
@@ -1116,7 +1116,7 @@ py-premiere/prize | S player.position/world.get_block/player.get_xp/player.get_i
 - **Проверка:** команды нового фронта
 - **Коммит:** `feat(web): judge a run by the commands it sent`
 
-### H4. Проверка `commands` в уроке и текст о том, чего не хватает
+### H4. Проверка `commands` в уроке и текст о том, чего не хватает ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** H2, H3
 - **Файлы:** `web/src/core/lessons/format.ts`, `web/src/core/lessons/check.ts`, `web/src/core/lessons/need-text.ts` (новый), `web/src/features/lessons/use-lesson-mode.ts`, `web/src/features/lessons/LessonStep.tsx`, `web/tests/core/lessons/{format,check}.test.ts`, `web/tests/core/lessons/need-text.test.ts` (новый), `web/tests/features/lessons/lesson-commands.test.tsx`, `web/tests/features/lessons/lesson-tasks.test.tsx` (только `taskChecks` с новым ключом)
@@ -1129,7 +1129,7 @@ py-premiere/prize | S player.position/world.get_block/player.get_xp/player.get_i
 - **Проверка:** команды нового фронта
 - **Коммит:** `feat(web): tell the student what a task still needs`
 
-### H5. Прогон всех уроков и первые два урока
+### H5. Прогон всех уроков и первые два урока ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** H4
 - **Файлы:** `web/tests/lessons/run_lessons.py`, `web/tests/lessons/run-lessons.ts`, `web/tests/lessons/lesson-checks.test.ts`, `web/tests/lessons/answers/first-blocks.py` (все новые), `web/tests/lessons/lessons.test.ts`, `web/src/lessons/first-blocks/lesson.json`, `web/src/lessons/py-first-code/lesson.json`
@@ -1145,7 +1145,7 @@ py-premiere/prize | S player.position/world.get_block/player.get_xp/player.get_i
 - **Проверка:** команды нового фронта; `uv run pytest`
 - **Коммит:** `test(lessons): run every answer and starter against the check of its task`
 
-### H6. Проверки блочных уроков 2–12
+### H6. Проверки блочных уроков 2–12 ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** H5
 - **Файлы:** `web/src/lessons/{coordinates-lesson-1,coordinates-lesson-2,coordinates-lesson-3,lantern,beacon,orchestra,festival,scoreboard,path,lamps,bridge}/lesson.json`, `web/tests/lessons/answers/<те же id>.py`
@@ -1154,7 +1154,7 @@ py-premiere/prize | S player.position/world.get_block/player.get_xp/player.get_i
 - **Проверка:** `cd web && npm test -- tests/lessons`; затем команды нового фронта
 - **Коммит:** `feat(lessons): check what is built in block lessons 2 to 12`
 
-### H7. Проверки блочных уроков 13–24
+### H7. Проверки блочных уроков 13–24 ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** H5
 - **Файлы:** `web/src/lessons/{scanner,golden-key,guard,gates,piglet,delivery,rest,tour,adventure,route,choice,premiere}/lesson.json`, `web/tests/lessons/answers/<те же id>.py`
@@ -1163,7 +1163,7 @@ py-premiere/prize | S player.position/world.get_block/player.get_xp/player.get_i
 - **Проверка:** как H6
 - **Коммит:** `feat(lessons): check what is built in block lessons 13 to 24`
 
-### H8. Проверки Python-уроков 2–18
+### H8. Проверки Python-уроков 2–18 ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** H5
 - **Файлы:** `web/src/lessons/{py-variables,py-numbers,py-camp,py-if,py-logic,py-elif,py-vault,py-types,py-loops,py-range,py-counter,py-while,py-break,py-nested,py-debug,py-strings,py-text-tools}/lesson.json`
@@ -1172,7 +1172,7 @@ py-premiere/prize | S player.position/world.get_block/player.get_xp/player.get_i
 - **Проверка:** как H6; `uv run pytest tests/test_python_lessons.py tests/test_python_course.py`
 - **Коммит:** `feat(lessons): check what is built in Python lessons 2 to 18`
 
-### H9. Проверки Python-уроков 19–36
+### H9. Проверки Python-уроков 19–36 ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** H5
 - **Файлы:** `web/src/lessons/{py-fstrings,py-cipher,py-lists,py-list-tools,py-comprehension,py-pixels,py-functions,py-return,py-scope,py-quarter,py-dicts,py-modules,py-errors,py-guide,py-forest,py-guess,py-planet,py-premiere}/lesson.json`
