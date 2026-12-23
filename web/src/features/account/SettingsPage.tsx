@@ -1,73 +1,52 @@
-// The profile of the account: the avatar, the names to sign in with and the password.
-import { Button } from "@astryxdesign/core/Button";
-import { Card } from "@astryxdesign/core/Card";
-import { Heading } from "@astryxdesign/core/Heading";
-import { Icon } from "@astryxdesign/core/Icon";
-import { HStack, VStack } from "@astryxdesign/core/Layout";
-import { Text } from "@astryxdesign/core/Text";
-import { CubeIcon, LockClosedIcon, PencilSquareIcon, UserIcon } from "@heroicons/react/24/outline";
+// The profile of the account: the avatar, the language of the pages and the password.
 import { useState } from "react";
 import type { JSX } from "react";
 
-import { avatars } from "../../components/avatars.ts";
-import { useText } from "../../shared/i18n.tsx";
-import { AvatarPicker } from "../app/AvatarPicker.tsx";
-import { ChangePasswordForm } from "../app/ChangePasswordForm.tsx";
+import { LOCALE_NAMES, LOCALES } from "../../core/shared/locale.ts";
+import { useLocale } from "../../shared/i18n.tsx";
 import { useSession } from "../auth/session.tsx";
 import { useAccount } from "./account-context.ts";
+import { AvatarPicker } from "./AvatarPicker.tsx";
+import { usePasswordForm } from "./ChangePasswordForm.tsx";
 import { loadable } from "./loadable.ts";
-import { RemoteBlock } from "./views/RemoteBlock.tsx";
+import type { SettingsViewProps } from "./views/contract.ts";
+import { SettingsView } from "./views/SettingsView.tsx";
+
+const locales = LOCALES.map((id) => ({ id, name: LOCALE_NAMES[id] }));
 
 export function SettingsPage(): JSX.Element {
-  const text = useText();
+  const language = useLocale();
   const { session, api, profile } = useAccount();
   const { updateAvatar } = useSession();
+  const password = usePasswordForm(api.changePassword);
   const [choosing, setChoosing] = useState(false);
   const current =
     (profile.state.status === "ready" ? profile.state.data.avatar : null) ?? session.user.avatar ?? "student";
-  const avatar = avatars[current] ?? avatars.student;
+
+  const loaded = loadable(profile);
+  const shown: SettingsViewProps["profile"] =
+    loaded.status === "ready"
+      ? {
+          status: "ready",
+          data: {
+            name: loaded.data.name ?? null,
+            nick: loaded.data.mc_nick,
+            username: loaded.data.username,
+            avatar: current,
+          },
+        }
+      : loaded;
 
   return (
-    <VStack gap={5}>
-      <Card padding={4} elevation="low">
-        <RemoteBlock data={loadable(profile)}>
-          {(user) => (
-            <HStack align="center" gap={4} wrap="wrap">
-              <img src={avatar.src} alt={text[avatar.label]} width={96} height={96} />
-              <VStack gap={2} style={{ flex: "1 1 12rem", minWidth: 0 }}>
-                <HStack align="center" gap={1.5} wrap="wrap">
-                  <Icon icon={CubeIcon} color="accent" size="sm" />
-                  <Text color="secondary">{text.mcNick}</Text>
-                  <Text weight="semibold">{user.mc_nick}</Text>
-                </HStack>
-                <HStack align="center" gap={1.5} wrap="wrap">
-                  <Icon icon={UserIcon} color="secondary" size="sm" />
-                  <Text color="secondary">{text.username}</Text>
-                  <Text weight="semibold" style={{ overflowWrap: "anywhere" }}>
-                    {user.username}
-                  </Text>
-                </HStack>
-              </VStack>
-              <Button
-                variant="studio"
-                size="lg"
-                label={text.avatarChange}
-                icon={<Icon icon={PencilSquareIcon} size="sm" />}
-                onClick={() => setChoosing(true)}
-              />
-            </HStack>
-          )}
-        </RemoteBlock>
-      </Card>
-      <Card padding={4} elevation="low">
-        <VStack gap={4}>
-          <HStack gap={3} align="center">
-            <Icon icon={LockClosedIcon} size="lg" color="purple" />
-            <Heading level={2}>{text.accountChangePassword}</Heading>
-          </HStack>
-          <ChangePasswordForm changePassword={api.changePassword} />
-        </VStack>
-      </Card>
+    <>
+      <SettingsView
+        profile={shown}
+        changeAvatar={() => setChoosing(true)}
+        locales={locales}
+        locale={language.locale}
+        chooseLocale={(chosen) => language.changeLocale(chosen)}
+        password={password}
+      />
       {choosing && (
         <AvatarPicker
           current={current}
@@ -79,6 +58,6 @@ export function SettingsPage(): JSX.Element {
           }}
         />
       )}
-    </VStack>
+    </>
   );
 }

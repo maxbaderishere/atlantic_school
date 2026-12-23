@@ -19,8 +19,7 @@ async function choose(language: string): Promise<void> {
 afterEach(() => vi.unstubAllGlobals());
 
 describe("the profile", () => {
-  // F6
-  it.fails("shows the nick and the login, and changes the language of the page at once", async () => {
+  it("shows the nick and the login, and changes the language of the page at once", async () => {
     openAccount("/account/settings");
     expect(await screen.findByText(PROFILE.mc_nick)).toBeVisible();
     expect(screen.getByText(PROFILE.username)).toBeVisible();

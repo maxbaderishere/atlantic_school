@@ -1,50 +1,35 @@
+// The dialog with the avatars: a preview, the choices and Save.
 import { Banner } from "@astryxdesign/core/Banner";
 import { Button } from "@astryxdesign/core/Button";
 import { Dialog, DialogHeader } from "@astryxdesign/core/Dialog";
 import { Grid } from "@astryxdesign/core/Grid";
 import { HStack, VStack } from "@astryxdesign/core/Layout";
 import { Text } from "@astryxdesign/core/Text";
-import { useState } from "react";
 import type { JSX } from "react";
 
-import { avatars } from "../../components/avatars.ts";
-import type { AvatarId } from "../../core/account.ts";
-import { useText } from "../../shared/i18n.tsx";
+import { avatars } from "../../../components/avatars.ts";
+import { useText } from "../../../shared/i18n.tsx";
+import type { AvatarPickerViewProps } from "./contract.ts";
 
-interface Props {
-  current: AvatarId;
-  save: (avatar: AvatarId) => Promise<void>;
-  close: () => void;
-}
-
-const choices = Object.keys(avatars) as AvatarId[];
-
-export function AvatarPicker({ current, save, close }: Props): JSX.Element {
+export function AvatarPickerView({
+  choices,
+  choice,
+  choose,
+  canSave,
+  isBusy,
+  hasFailed,
+  save,
+  close,
+}: AvatarPickerViewProps): JSX.Element {
   const text = useText();
-  const [choice, setChoice] = useState(current);
-  const [busy, setBusy] = useState(false);
-  const [failed, setFailed] = useState(false);
   const avatar = avatars[choice];
-
-  const submit = async () => {
-    if (busy || current === choice) return;
-    setBusy(true);
-    setFailed(false);
-    try {
-      await save(choice);
-      close();
-    } catch {
-      setFailed(true);
-      setBusy(false);
-    }
-  };
-  const dismiss = (open: boolean) => {
-    if (!open && !busy) close();
+  const change = (open: boolean): void => {
+    if (!open) close();
   };
 
   return (
-    <Dialog isOpen onOpenChange={dismiss} width="32rem" purpose="form" maxHeight="94dvh">
-      <DialogHeader title={text.avatarPick} onOpenChange={dismiss} />
+    <Dialog isOpen onOpenChange={change} width="32rem" purpose="form" maxHeight="94dvh">
+      <DialogHeader title={text.avatarPick} onOpenChange={change} />
       <VStack gap={5} padding={5} isScrollable>
         <VStack
           gap={2}
@@ -68,7 +53,7 @@ export function AvatarPicker({ current, save, close }: Props): JSX.Element {
                 aria-label={text[item.label]}
                 aria-pressed={selected}
                 variant="ghost"
-                isDisabled={busy}
+                isDisabled={isBusy}
                 style={{
                   width: "100%",
                   height: "auto",
@@ -81,10 +66,7 @@ export function AvatarPicker({ current, save, close }: Props): JSX.Element {
                   border: selected ? "0.15rem solid var(--color-accent)" : "thin solid var(--color-border)",
                   borderRadius: "var(--radius-container)",
                 }}
-                onClick={() => {
-                  setChoice(id);
-                  setFailed(false);
-                }}
+                onClick={() => choose(id)}
               >
                 <img
                   src={item.src}
@@ -95,16 +77,16 @@ export function AvatarPicker({ current, save, close }: Props): JSX.Element {
             );
           })}
         </Grid>
-        {failed && <Banner role="alert" status="error" title={text.avatarFailed} />}
+        {hasFailed && <Banner role="alert" status="error" title={text.avatarFailed} />}
         <HStack gap={3} justify="end">
-          <Button variant="studio" size="lg" label={text.cancel} isDisabled={busy} onClick={close} />
+          <Button variant="studio" size="lg" label={text.cancel} isDisabled={isBusy} onClick={close} />
           <Button
             variant="run"
             size="lg"
             label={text.save}
-            isDisabled={choice === current}
-            isLoading={busy}
-            onClick={() => void submit()}
+            isDisabled={!canSave}
+            isLoading={isBusy}
+            onClick={save}
           />
         </HStack>
       </VStack>
