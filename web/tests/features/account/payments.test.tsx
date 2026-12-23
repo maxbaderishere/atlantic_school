@@ -94,6 +94,8 @@ function open({
     payment: mine[0] ?? null,
     mine,
     groupLeft: 1,
+    /** The packages cannot be read. */
+    shopDown: false,
     /** Answers of POST /api/payments, one for each request. */
     start: vi.fn<(sent: Sent) => Response | Promise<Response>>(({ body }) => {
       const made = payment({
@@ -120,6 +122,9 @@ function open({
           individual: { left: 0, low: false, used: false },
         });
       case "/api/my/packages":
+        if (server.shopDown) {
+          return new Response(null, { status: 503 });
+        }
         return Response.json({ methods, packages: methods.length ? PACKAGES : [] });
       case "/api/my/payments":
         return Response.json(server.mine);
@@ -501,6 +506,19 @@ describe("the sum the server has confirmed", () => {
       expect(assign).not.toHaveBeenCalled();
     },
   );
+
+  it.fails("keeps the payment on the screen when the packages cannot be read again", async () => {
+    const { server, asked } = open();
+    raised(server);
+    await screen.findByText("10 уроков");
+    const before = asked("/api/my/packages").length;
+    server.shopDown = true;
+    await buyByPix();
+    await waitFor(() => expect(asked("/api/my/packages").length).toBeGreaterThan(before));
+    await waitFor(() => expect(dialog().getByText(/Цена изменилась/)).toBeVisible());
+    await act(async () => {});
+    expect(dialog().getByText("R$ 600,00")).toBeVisible();
+  });
 
   it("says the same in Portuguese", async () => {
     const { server } = open({ locale: "pt-br", methods: ["card"] });

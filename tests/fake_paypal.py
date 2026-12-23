@@ -90,7 +90,7 @@ class FakePayPal:
         token_lifetime: ``expires_in`` of the tokens it gives.
         capture_status: The status a capture gets.
         capture_issue: While set, a capture is refused with this 422 issue.
-        refunds_wait: A refund is accepted, but the money is not back yet.
+        refund_status: The status a refund gets; the money is back only when it is ``COMPLETED``.
         requests: Every request received.
         captures: The ids of the captures made: each one is money taken.
         refunds: The ids of the refunds made: each one is money given back.
@@ -101,7 +101,7 @@ class FakePayPal:
     token_lifetime: int = 32_400
     capture_status: str = "COMPLETED"
     capture_issue: str | None = None
-    refunds_wait: bool = False
+    refund_status: str = "COMPLETED"
     requests: list[httpx.Request] = field(default_factory=list)
     orders: dict[str, Order] = field(default_factory=dict)
     captures: list[str] = field(default_factory=list)
@@ -389,8 +389,8 @@ class FakePayPal:
             return _problem(404, "RESOURCE_NOT_FOUND", "INVALID_RESOURCE_ID")
         if order.capture.status == "REFUNDED":
             return _problem(422, "UNPROCESSABLE_ENTITY", "CAPTURE_FULLY_REFUNDED")
-        if self.refunds_wait:
-            return httpx.Response(201, json={"id": "1JU00000000000000", "status": "PENDING"})
+        if self.refund_status != "COMPLETED":
+            return httpx.Response(201, json={"id": "1JU00000000000000", "status": self.refund_status})
         self.give_money_back(order.id)
         return httpx.Response(201, json={"id": self.refunds[-1], "status": "COMPLETED"})
 

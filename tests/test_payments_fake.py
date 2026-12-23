@@ -71,12 +71,22 @@ def test_paypal_is_offered_when_all_its_settings_are_there() -> None:
     assert {method: provider.name for method, provider in offered.items()} == {"paypal": "paypal"}
 
 
+@pytest.mark.xfail(strict=True, reason="P4")
+def test_the_sandbox_works_without_a_webhook(caplog: pytest.LogCaptureFixture) -> None:
+    """A developer's site has no public address for notifications: the regular check is enough."""
+    keys = {name: value for name, value in PAYPAL.items() if name != "paypal_webhook_id"}
+
+    assert list(create_providers(settings(**keys), https=False)) == ["paypal"]
+
+    assert "PAYPAL_WEBHOOK_ID" in caplog.text
+
+
 @pytest.mark.parametrize("missing", PAYPAL)
 def test_a_school_with_half_of_paypal_does_not_start(missing: str) -> None:
     half = {name: value for name, value in PAYPAL.items() if name != missing}
 
     with pytest.raises(ValueError, match=missing.upper()) as caught:
-        create_providers(settings(**half), https=True)
+        create_providers(settings(**half, paypal_sandbox=False), https=True)
 
     assert not any(value in str(caught.value) for value in half.values())
 
@@ -94,6 +104,13 @@ def test_a_real_site_with_the_sandbox_is_told_so(
     assert create_providers(settings(**PAYPAL, **values), https=https)
 
     assert ("PAYPAL_SANDBOX" in caplog.text) == warned
+
+
+@pytest.mark.xfail(strict=True, reason="P4")
+def test_a_real_site_that_sends_payers_to_localhost_is_told_so(caplog: pytest.LogCaptureFixture) -> None:
+    assert create_providers(settings(**PAYPAL, paypal_sandbox=False), https=True)
+
+    assert "SITE_URL" in caplog.text
 
 
 @pytest.mark.parametrize(("method", "kind"), [("pix", PixCheckout), ("card", RedirectCheckout)])

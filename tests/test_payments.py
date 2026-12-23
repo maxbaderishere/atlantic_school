@@ -774,6 +774,18 @@ async def test_a_payment_the_school_does_not_know_is_taken_and_logged(
     assert any(r.levelno == logging.WARNING and r.name.startswith("app") for r in caplog.records)
 
 
+@pytest.mark.xfail(strict=True, reason="P4")
+async def test_a_huge_notification_is_refused_unread(shop: Shop) -> None:
+    """Anybody can send to the address, and a provider's notification is a few kilobytes."""
+    _, body = notification(None)
+    body += b" " * 1_000_000
+
+    response = await shop.deliver({SIGNATURE_HEADER: sign(body)}, body)
+
+    assert response.status_code == 401
+    assert response.json()["data"]["code"] == "bad_signature"
+
+
 async def test_a_notification_for_a_provider_that_is_not_on_is_not_found(shop: Shop) -> None:
     headers, body = notification(None)
     accepted = await shop.deliver(headers, body)
@@ -1338,6 +1350,19 @@ async def test_a_payment_that_always_fails_does_not_stop_the_check_of_older_ones
     await watch.check()
 
     assert [(await shop.show(payment))["status"] for payment in older] == ["paid", "paid"]
+
+
+@pytest.mark.xfail(strict=True, reason="P4")
+async def test_every_payment_gets_its_turn_however_many_wait(
+    shop: Shop, watch: PaymentWatch, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """New payments of one student must not keep the older ones of others from being checked."""
+    monkeypatch.setattr("app.modules.payments.watch.MAX_CHECKED", 2)
+    payments = [await shop.buy() for _ in range(5)]
+    for _ in range(3):
+        await watch.check()
+
+    assert set(shop.provider.fetched) == {shop.external_id(payment) for payment in payments}
 
 
 async def test_a_provider_that_is_down_is_asked_once_a_pass_and_then_about_everything(

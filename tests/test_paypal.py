@@ -535,9 +535,23 @@ async def test_a_refund_on_its_way_is_not_called_refunded(
     provider: PaymentProvider, paypal: FakePayPal
 ) -> None:
     order_id = await paid(provider, paypal)
-    paypal.refunds_wait = True
+    paypal.refund_status = "PENDING"
 
     assert (await provider.refund(order_id, key="refund-1")).status == "paid"
+
+
+@pytest.mark.xfail(strict=True, reason="P4")
+@pytest.mark.parametrize("status", ["FAILED", "CANCELLED"])
+async def test_a_refund_paypal_did_not_make_is_an_error(
+    provider: PaymentProvider, paypal: FakePayPal, caplog: pytest.LogCaptureFixture, status: str
+) -> None:
+    order_id = await paid(provider, paypal)
+    paypal.refund_status = status
+
+    with pytest.raises(ProviderError):
+        await provider.refund(order_id, key="refund-1")
+
+    assert status in caplog.text
 
 
 async def test_nothing_is_refunded_before_the_money_came(
@@ -600,6 +614,44 @@ async def test_a_notification_about_a_refund_names_the_order(
     assert await read(provider, *paypal.notification(event)) == order_id
     [sent] = paypal.calls("show_capture")
     assert sent.url.path == f"/v2/payments/captures/{paypal.captures[0]}"
+
+
+@pytest.mark.xfail(strict=True, reason="P4")
+async def test_a_notification_about_a_capture_that_does_not_name_its_order(
+    provider: PaymentProvider, paypal: FakePayPal
+) -> None:
+    order_id = await paid(provider, paypal)
+    event = paypal.capture_event(order_id)
+    del event["resource"]["supplementary_data"]
+
+    assert await read(provider, *paypal.notification(event)) == order_id
+
+
+@pytest.mark.xfail(strict=True, reason="P4")
+async def test_without_a_webhook_id_every_notification_is_refused(paypal: FakePayPal) -> None:
+    module = importlib.import_module("app.modules.payments.providers.paypal")
+    provider = module.PayPalProvider(
+        client_id=CLIENT_ID, secret=SECRET, webhook_id=None, transport=paypal.transport
+    )
+    order_id = await start(provider)
+
+    with pytest.raises(BadSignatureError):
+        await read(provider, *paypal.notification(paypal.order_approved_event(order_id)))
+
+    assert paypal.calls("verify") == []
+
+
+@pytest.mark.xfail(strict=True, reason="P4")
+async def test_a_refused_signature_is_told_to_the_admin(
+    provider: PaymentProvider, paypal: FakePayPal, caplog: pytest.LogCaptureFixture
+) -> None:
+    """A wrong PAYPAL_WEBHOOK_ID refuses every notification, and nothing on the site shows it."""
+    headers, body = paypal.notification(paypal.order_approved_event(await start(provider)))
+
+    with pytest.raises(BadSignatureError):
+        await read(provider, headers, body + b" ")
+
+    assert "PAYPAL_WEBHOOK_ID" in caplog.text
 
 
 async def test_a_changed_body_is_a_forgery(provider: PaymentProvider, paypal: FakePayPal) -> None:
