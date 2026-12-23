@@ -6,6 +6,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { components } from "../../../src/api/schema.ts";
 import type { Locale } from "../../../src/core/shared/locale.ts";
+import { uiText } from "../../../src/core/shared/ui-text.ts";
+import { balanceLines } from "../../../src/features/account/balance-text.ts";
 import { routes } from "../../../src/routes.tsx";
 import { renderRoutes, testSession } from "../../render.tsx";
 
@@ -178,6 +180,25 @@ describe("lesson balance in the account", () => {
       expect(screen.queryByText("Баланс уроков")).toBeNull();
       unmount();
     }
+  });
+});
+
+describe("the balance in words", () => {
+  const words = (left: number, locale: Locale) =>
+    balanceLines(balance({ group: left }), locale, uiText(locale)).map((line) => line.text);
+
+  it.each([
+    [0, "осталось 0", "restam 0"],
+    [1, "остался 1", "resta 1"],
+    [2, "осталось 2", "restam 2"],
+    [11, "осталось 11", "restam 11"],
+    [21, "остался 21", "restam 21"],
+    [-11, "11 уроков пока не оплачены", "11 aulas ainda não foram pagas"],
+    [-21, "21 урок пока не оплачен", "21 aulas ainda não foram pagas"],
+    [-22, "22 урока пока не оплачены", "22 aulas ainda não foram pagas"],
+  ])("says %i in both languages", (left, ru, pt) => {
+    expect(words(left, "ru")).toEqual([`Групповые уроки: ${ru}`]);
+    expect(words(left, "pt-br")).toEqual([`Aulas em grupo: ${pt}`]);
   });
 });
 

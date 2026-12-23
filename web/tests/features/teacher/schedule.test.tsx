@@ -729,6 +729,30 @@ describe("attendance", () => {
   });
 });
 
+describe("a refused mark of attendance", () => {
+  it.fails("is explained in its own words, not in those of the feedback or of a new teacher", async () => {
+    for (const [status, code, words] of [
+      [409, "lesson_not_conducted", "Урок уже изменили: расписание обновлено."],
+      [404, "person_not_found", "Урок уже изменили: расписание обновлено."],
+      [403, "forbidden", "Это действие вам недоступно."],
+      [422, null, "Проверьте введённые данные."],
+    ] as const) {
+      const server = fakeScheduleServer({
+        people: PEOPLE,
+        groups: GROUPS,
+        lessons: [conducted()],
+        actor: BORIS,
+      });
+      const { unmount } = renderPanel("/teacher", server, { role: "teacher" });
+      const card = await openCard(5);
+      server.failNext(status, code);
+      fireEvent.click(attendance(card, "Аня Ученикова"));
+      expect(await screen.findByText(words)).toBeTruthy();
+      unmount();
+    }
+  });
+});
+
 const WARNING = "Ученики ещё не видят этот отзыв. После сохранения они его прочитают.";
 
 describe("the text the students read", () => {

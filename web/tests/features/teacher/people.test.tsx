@@ -178,7 +178,10 @@ const balanceServer = (balances: Parameters<typeof fakePanelServer>[0]["balances
 
 async function openBalance(name = "Баланс уроков: Вера Свободная"): Promise<HTMLElement> {
   fireEvent.click(await screen.findByRole("button", { name }));
-  return screen.findByRole("dialog");
+  const dialog = await screen.findByRole("dialog");
+  // Lessons are credited to a balance the admin sees
+  await within(dialog).findAllByText(/^(Баланс не ведётся|Saldo não acompanhado|\S+ (уроки|em grupo): .+)$/);
+  return dialog;
 }
 
 function pickKind(dialog: HTMLElement, label: RegExp, option: string): void {
@@ -320,6 +323,44 @@ describe("lesson balances of people", () => {
     expect(within(dialog).getByText("Нет связи с сервером.")).toBeTruthy();
     expect(within(dialog).queryByText("Записано.")).toBeNull();
     await waitFor(() => expect(screen.queryByText("Баланс не ведётся")).toBeNull());
+  });
+
+  it.fails("does not credit again until the balance is seen when the connection is gone", async () => {
+    const api = balanceServer({ 14: { group: 3 } });
+    let offline = false;
+    const [apply, read] = [api.adjustBalance.bind(api), api.balanceOf.bind(api)];
+    api.balanceOf = (id) => {
+      if (offline) {
+        throw new TypeError("Failed to fetch");
+      }
+      return read(id);
+    };
+    api.adjustBalance = (id, body) => {
+      apply(id, body);
+      offline = true;
+      throw new TypeError("Failed to fetch");
+    };
+    renderPanel("/teacher/people", api);
+    const dialog = await openBalance();
+    pickKind(dialog, /^Вид уроков/, "Групповые");
+    type(dialog, "Сколько уроков", "8");
+    type(dialog, "Комментарий", "Оплата");
+    record(dialog);
+
+    expect(
+      await within(dialog).findByText(
+        "Уроки могли записаться. Проверьте остаток, прежде чем записывать снова.",
+      ),
+    ).toBeTruthy();
+    const retry = await within(dialog).findByRole("button", { name: "Попробовать ещё раз" });
+    expect(within(dialog).queryByText("Групповые уроки: осталось 3")).toBeNull();
+    record(dialog);
+    expect(api.callsTo("POST", "/api/people/14/balance")).toHaveLength(1);
+
+    offline = false;
+    fireEvent.click(retry);
+    expect(await within(dialog).findByText("Групповые уроки: осталось 11")).toBeTruthy();
+    expect(api.callsTo("POST", "/api/people/14/balance")).toHaveLength(1);
   });
 
   it("credits lessons in Portuguese", async () => {
