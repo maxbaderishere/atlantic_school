@@ -70,10 +70,11 @@ export async function requireSession(): Promise<Session> {
 /**
  * fetch for the API with the session's access token. The token lives 15 minutes: on 401 it is
  * renewed with the refresh cookie (the session gets the new one) and the request is sent again.
+ * A token of another user is not taken: the caller sees the 401, as after signing out.
  * @param session
  */
 export function authorizedFetch(session: Session): (url: string, init?: RequestInit) => Promise<Response> {
-  let renewing: Promise<Session | null> | undefined;
+  let renewing: Promise<boolean> | undefined;
   const send = (url: string, init: RequestInit) =>
     fetch(url, {
       ...init,
@@ -92,16 +93,20 @@ export function authorizedFetch(session: Session): (url: string, init?: RequestI
     if (session.accessToken === sentWith) {
       renewing ??= refreshSession()
         .then((renewed) => {
-          if (renewed && session.accessToken === sentWith) {
+          // Another user signed in in another tab: the cookie is theirs, not this page's
+          if (renewed?.user.id !== session.user.id) {
+            return false;
+          }
+          if (session.accessToken === sentWith) {
             session.accessToken = renewed.accessToken;
           }
-          return renewed;
+          return true;
         })
         .finally(() => {
           renewing = undefined;
         });
       if (!(await renewing)) {
-        return response; // signed out meanwhile: the caller sees the 401
+        return response; // no session of this user any more: the caller sees the 401
       }
     }
     return send(url, init);

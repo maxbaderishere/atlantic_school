@@ -38,8 +38,7 @@ it("renews an expired access token once for concurrent requests from the same cl
   expect(renew).toHaveBeenCalledTimes(1);
 });
 
-// E4
-it.fails("does not go on as another user who signed in in another tab", async () => {
+it("does not go on as another user who signed in in another tab", async () => {
   const session = {
     accessToken: "expired",
     user: { id: "1", username: "maks", mc_nick: "Steve", role: "student" as const },
