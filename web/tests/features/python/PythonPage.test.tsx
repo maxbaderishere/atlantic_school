@@ -138,6 +138,15 @@ describe("PythonPage", { timeout: 20_000 }, () => {
     await waitFor(() => expect(monaco.model("main.py")!.getValue()).toContain("x = 2"));
   });
 
+  it.fails("the keyboard reaches file actions after the tabs and before documentation", async () => {
+    setup();
+    const main = await pageLoaded();
+    const add = screen.getByRole("button", { name: "Новый файл" });
+    const docs = screen.getByRole("button", { name: "Документация" });
+    expect(main.compareDocumentPosition(add) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(add.compareDocumentPosition(docs) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
   it("the page opens an empty main.py", async () => {
     const { monaco } = setup();
     await pageLoaded();
