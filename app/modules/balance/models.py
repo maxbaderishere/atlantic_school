@@ -51,14 +51,10 @@ class LessonLedgerModel(Base):
     lesson_kind: Mapped[LessonKind] = mapped_column(String(16))
     amount: Mapped[int]
     kind: Mapped[LedgerKind] = mapped_column(String(16))
-    lesson_id: Mapped[int | None] = mapped_column(
-        ForeignKey("lessons.id", ondelete="SET NULL"), default=None
-    )
+    lesson_id: Mapped[int | None] = mapped_column(ForeignKey("lessons.id", ondelete="SET NULL"), default=None)
     lesson_starts_at: Mapped[datetime | None] = mapped_column(UtcDateTime(), default=None)
     round: Mapped[int] = mapped_column(default=1, server_default="1")
     payment_id: Mapped[int | None] = mapped_column(default=None)
     comment: Mapped[str] = mapped_column(String(200), default="", server_default="")
-    actor_id: Mapped[int | None] = mapped_column(
-        ForeignKey("users.id", ondelete="RESTRICT"), default=None
-    )
+    actor_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="RESTRICT"), default=None)
     created_at: Mapped[datetime] = mapped_column(UtcDateTime(), server_default=func.now())
