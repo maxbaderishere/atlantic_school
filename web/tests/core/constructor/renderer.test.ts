@@ -64,6 +64,52 @@ function rowKinds(info: RenderInfo): string[][] {
 }
 
 describe("the mc renderer", () => {
+  test.fails("if, else if and else each have a centered header above an equally indented branch", () => {
+    const { workspace, dispose } = renderedWorkspace();
+    try {
+      const b = block(workspace, "controls_if", { elseIfCount: 1, hasElse: true });
+      const info = infoOf(workspace, b);
+      info.measure();
+      const headers = info.inputRows.filter((row) => !row.hasStatement);
+      const branches = info.inputRows.filter((row) => row.hasStatement);
+      assert.equal(headers.length, 3);
+      assert.equal(branches.length, 3);
+      const { Types } = Blockly.blockRendering;
+      for (const [i, header] of headers.entries()) {
+        const label = header.elements.find(Types.isField);
+        const branch = branches[i]!;
+        assert.ok(label);
+        assert.equal(label.xPos, 12);
+        assert.equal(branch.getLastInput()?.xPos, 20);
+        assert.equal(header.height, headers[0]!.height);
+        assert.equal(label.centerline, header.yPos + header.height / 2);
+        assert.ok(header.yPos < branch.yPos);
+      }
+    } finally {
+      dispose();
+    }
+  });
+
+  test.fails("stacked commands share a shallow joint and a centered row", () => {
+    const { workspace, dispose } = renderedWorkspace();
+    try {
+      const top = block(workspace, "mc_place");
+      const bottom = block(workspace, "mc_message");
+      top.nextConnection!.connect(bottom.previousConnection!);
+      top.render();
+      const step = bottom.getRelativeToSurfaceXY().y - top.getRelativeToSurfaceXY().y;
+      assert.equal(step, 44);
+      assert.equal(top.height - step, 6);
+      const info = infoOf(workspace, top);
+      info.measure();
+      for (const elem of info.inputRows[0]!.elements) {
+        if (!Blockly.blockRendering.Types.isSpacer(elem)) assert.equal(elem.centerline, step / 2);
+      }
+    } finally {
+      dispose();
+    }
+  });
+
   test("registerRenderer twice does not fail", () => {
     registerRenderer(Blockly);
     registerRenderer(Blockly);
