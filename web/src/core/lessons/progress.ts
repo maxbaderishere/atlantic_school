@@ -1,6 +1,6 @@
 // Progress of a user in lessons, kept in localStorage under one key per user.
 
-import type { Lesson, LessonLanguage } from "./format.ts";
+import type { LessonLanguage } from "./format.ts";
 
 export interface LessonProgress {
   done: readonly string[];
@@ -133,8 +133,8 @@ export function createLocalProgressStore(
 
 /** How many steps of the lesson are done; ids that are not in the lesson do not count. */
 export function lessonProgress(
-  lesson: Lesson,
-  progress: LessonProgress,
+  lesson: { steps: readonly { id: string }[] },
+  progress: Partial<LessonProgress> & Pick<LessonProgress, "done">,
 ): { done: number; total: number; isComplete: boolean } {
   const ids = new Set(lesson.steps.map((step) => step.id));
   const done = new Set(progress.done.filter((id) => ids.has(id))).size;

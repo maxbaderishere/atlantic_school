@@ -10,6 +10,7 @@ import { AccountLayout } from "./features/account/AccountLayout.tsx";
 import { LessonsPage } from "./features/account/LessonsPage.tsx";
 import { OverviewPage } from "./features/account/OverviewPage.tsx";
 import { PaymentsPage } from "./features/account/PaymentsPage.tsx";
+import { ProgressPage } from "./features/account/ProgressPage.tsx";
 import { SettingsPage } from "./features/account/SettingsPage.tsx";
 import { AppLayout } from "./features/app/AppLayout.tsx";
 import { LoginPage } from "./features/auth/LoginPage.tsx";
@@ -57,6 +58,7 @@ export const routes: RouteObject[] = [
             children: [
               { index: true, element: <OverviewPage /> },
               { path: "lessons", element: <LessonsPage /> },
+              { path: "progress", element: <ProgressPage /> },
               { path: "payments", element: <PaymentsPage /> },
               { path: "settings", element: <SettingsPage /> },
               { path: "*", element: <Navigate to="/account" replace /> },

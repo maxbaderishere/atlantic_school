@@ -46,8 +46,7 @@ describe("the sections of the account", () => {
     await follow("Обзор", "/account", () => screen.findByText("Групповые уроки: осталось 5"), router);
   });
 
-  // F7
-  it.fails("opens the courses as the fifth section", async () => {
+  it("opens the courses as the fifth section", async () => {
     const { router } = openAccount("/account", student());
     await screen.findByRole("link", { name: "Курсы" });
     expect(link("Курсы")).toHaveAttribute("href", "/account/progress");
@@ -70,8 +69,7 @@ describe("the sections of the account", () => {
     expect(asked("/api/my/balance")).toHaveLength(0);
   });
 
-  // F7
-  it.fails("gives a teacher four sections", async () => {
+  it("gives a teacher four sections", async () => {
     openAccount("/account", { role: "teacher" });
     for (const name of ["Обзор", "Уроки", "Курсы", "Профиль"]) {
       expect(await screen.findByRole("link", { name })).toBeVisible();

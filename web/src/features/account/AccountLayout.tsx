@@ -44,6 +44,7 @@ export function AccountLayout(): JSX.Element {
   const sections = [
     section("overview", text.sectionOverview),
     section("lessons", text.sectionLessons),
+    section("progress", text.sectionProgress),
     ...(isStudent ? [section("payments", text.sectionPayments)] : []),
     section("settings", text.accountProfile),
   ];

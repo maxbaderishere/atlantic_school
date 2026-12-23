@@ -21,8 +21,7 @@ function row(lesson: Lesson): HTMLElement {
 afterEach(() => vi.unstubAllGlobals());
 
 describe("the courses in the account", () => {
-  // F7
-  it.fails("shows both courses with a done, a started and a new lesson", async () => {
+  it("shows both courses with a done, a started and a new lesson", async () => {
     const [done, started, fresh] = [blocks[0]!, blocks[1]!, blocks[2]!];
     openAccount("/account/progress", {
       progress: [record(done.id, steps(done)), record(started.id, [steps(started)[0]!])],
@@ -38,8 +37,7 @@ describe("the courses in the account", () => {
     expect(row(python[0]!)).toHaveTextContent(python[0]!.title.ru);
   });
 
-  // F7
-  it.fails("shows the progress of this computer and sends it to the server", async () => {
+  it("shows the progress of this computer and sends it to the server", async () => {
     const done = blocks[0]!;
     const { server } = openAccount("/account/progress", {
       local: { [done.id]: { done: steps(done), hints: {}, projectId: null } },
