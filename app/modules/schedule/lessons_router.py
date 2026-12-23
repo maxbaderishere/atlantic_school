@@ -4,7 +4,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Query, Response, status
 
-from app.core.schemas import PathId
+from app.core.schemas import ErrorResponses, PathId
 from app.modules.auth.dependencies import AdminDep, StaffDep
 from app.modules.schedule.dependencies import LessonServiceDep
 from app.modules.schedule.lesson_schemas import (
@@ -22,12 +22,12 @@ lessons_router = APIRouter(tags=["lessons"], prefix="/api/lessons")
 
 LessonId = PathId
 
-_NOT_FOUND = {
+_NOT_FOUND: ErrorResponses = {
     status.HTTP_404_NOT_FOUND: {
         "description": "`data.code` = `lesson_not_found`: no such lesson, or it is another teacher's (the same answer)",
     }
 }
-_CONFLICT = {
+_CONFLICT: ErrorResponses = {
     status.HTTP_409_CONFLICT: {
         "description": "`data.code` = `schedule_conflict` (`data.conflicts` say who is busy and when), `lesson_closed`, "
         "`lesson_not_started` or `lesson_not_conducted`",

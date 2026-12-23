@@ -6,6 +6,9 @@ from typing import Annotated
 from fastapi import Path
 from pydantic import AfterValidator, AwareDatetime, BaseModel, Field, StringConstraints
 
+type ErrorResponses = dict[int | str, dict[str, str]]
+"""HTTP status codes and error descriptions for FastAPI route documentation."""
+
 MAX_ID = 2**31 - 1
 """The largest id a PostgreSQL INTEGER holds; a bigger one makes the driver fail."""
 

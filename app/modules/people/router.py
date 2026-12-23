@@ -2,7 +2,7 @@
 
 from fastapi import APIRouter, status
 
-from app.core.schemas import PathId
+from app.core.schemas import ErrorResponses, PathId
 from app.modules.auth.dependencies import AdminDep
 from app.modules.people.dependencies import PeopleServiceDep
 from app.modules.people.schemas import PersonUpdate
@@ -11,7 +11,7 @@ from app.modules.users.schemas import Person
 
 people_router = APIRouter(tags=["people"], prefix="/api/people")
 
-_CONFLICT = {
+_CONFLICT: ErrorResponses = {
     status.HTTP_409_CONFLICT: {
         "description": "`data.code` = `admin_role`: an admin's role changes only from the command line; "
         "`role_in_use`: `data.groups` and `data.lessons` say what holds the role",

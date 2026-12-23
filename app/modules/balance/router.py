@@ -4,7 +4,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Header, Query, status
 
-from app.core.schemas import EntityId, IdempotencyKey, PathId
+from app.core.schemas import EntityId, ErrorResponses, IdempotencyKey, PathId
 from app.modules.auth.dependencies import ActorDep, AdminDep
 from app.modules.balance.dependencies import BalanceDeskDep, BalanceServiceDep
 from app.modules.balance.schemas import (
@@ -18,7 +18,7 @@ from app.modules.balance.schemas import (
 my_balance_router = APIRouter(tags=["balance"], prefix="/api/my/balance")
 people_balance_router = APIRouter(tags=["balance"], prefix="/api/people")
 
-_PERSON_ERRORS = {
+_PERSON_ERRORS: ErrorResponses = {
     status.HTTP_404_NOT_FOUND: {"description": "`data.code` = `person_not_found`"},
     status.HTTP_409_CONFLICT: {"description": "`data.code` = `wrong_role`: the person is not a student"},
 }

@@ -10,7 +10,7 @@ from app.core.exceptions import (
     PaymentsUnavailableError,
     WebhookSignatureError,
 )
-from app.core.schemas import EntityId, IdempotencyKey, PathId
+from app.core.schemas import EntityId, ErrorResponses, IdempotencyKey, PathId
 from app.modules.auth.dependencies import AdminDep
 from app.modules.payments.dependencies import (
     BuyerDep,
@@ -37,12 +37,16 @@ payments_router = APIRouter(tags=["payments"], prefix="/api/payments")
 MAX_NOTIFICATION = 256 * 1024
 """Longest notification that is read, in bytes: a real one is a few kilobytes."""
 
-_NOT_A_STUDENT = {
+_NOT_A_STUDENT: ErrorResponses = {
     status.HTTP_409_CONFLICT: {"description": "`data.code` = `wrong_role`: only students buy lessons"}
 }
-_NO_PAYMENT = {status.HTTP_404_NOT_FOUND: {"description": "`data.code` = `payment_not_found`"}}
-_NO_PACKAGE = {status.HTTP_404_NOT_FOUND: {"description": "`data.code` = `package_not_found`"}}
-_NO_ANSWER = {
+_NO_PAYMENT: ErrorResponses = {
+    status.HTTP_404_NOT_FOUND: {"description": "`data.code` = `payment_not_found`"}
+}
+_NO_PACKAGE: ErrorResponses = {
+    status.HTTP_404_NOT_FOUND: {"description": "`data.code` = `package_not_found`"}
+}
+_NO_ANSWER: ErrorResponses = {
     status.HTTP_503_SERVICE_UNAVAILABLE: {
         "description": "`data.code` = `payments_unavailable`: send the same request again"
     }

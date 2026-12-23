@@ -7,6 +7,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Path, Response, status
 
+from app.core.schemas import ErrorResponses
 from app.modules.projects.dependencies import ProjectServiceDep
 from app.modules.projects.schemas import (
     Project,
@@ -19,8 +20,10 @@ from app.modules.projects.schemas import (
 
 projects_router = APIRouter(tags=["projects"], prefix="/api/projects")
 
-_NOT_FOUND = {status.HTTP_404_NOT_FOUND: {"description": "The user has no project with this id"}}
-_CONFLICT = {
+_NOT_FOUND: ErrorResponses = {
+    status.HTTP_404_NOT_FOUND: {"description": "The user has no project with this id"}
+}
+_CONFLICT: ErrorResponses = {
     status.HTTP_409_CONFLICT: {
         "description": "`data.code` = `name_taken`: the name is taken; `too_many_projects`: the limit is reached; "
         "`project_changed`: the project was saved from elsewhere since `revision`",

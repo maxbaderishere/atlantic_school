@@ -18,7 +18,7 @@ OUTPUT = ROOT / "web" / "src" / "api" / "openapi.json"
 """Where the front end reads it (``web/``, the React front end)."""
 
 
-def drop_inline_mappings(node: Any) -> Any:
+def drop_inline_mappings[T](node: T) -> T:
     """Removes ``discriminator.mapping`` entries that are not references, in place.
 
     Pydantic writes a nested discriminated union (``AnyCommand``: ``type``, then ``name``) with

@@ -4,7 +4,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, Query, Response, status
 
-from app.core.schemas import MAX_ID, PathId
+from app.core.schemas import MAX_ID, ErrorResponses, PathId
 from app.modules.auth.dependencies import AdminDep
 from app.modules.gallery.dependencies import GalleryServiceDep
 from app.modules.gallery.models import GalleryStatus
@@ -18,12 +18,12 @@ from app.modules.gallery.schemas import (
 
 gallery_router = APIRouter(tags=["gallery"], prefix="/api/gallery")
 
-_NOT_FOUND = {
+_NOT_FOUND: ErrorResponses = {
     status.HTTP_404_NOT_FOUND: {
         "description": "`data.code` = `gallery_entry_not_found`: no such entry, or the user may not see it",
     }
 }
-_CHANGED = {
+_CHANGED: ErrorResponses = {
     status.HTTP_409_CONFLICT: {
         "description": "`data.code` = `gallery_entry_changed`: the entry was sent again or checked meanwhile",
     }

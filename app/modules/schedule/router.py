@@ -2,7 +2,7 @@
 
 from fastapi import APIRouter, Response, status
 
-from app.core.schemas import PathId
+from app.core.schemas import ErrorResponses, PathId
 from app.modules.auth.dependencies import AdminDep, StaffDep
 from app.modules.schedule.dependencies import GroupServiceDep
 from app.modules.schedule.schemas import Group, GroupCreate, GroupUpdate
@@ -11,12 +11,12 @@ groups_router = APIRouter(tags=["groups"], prefix="/api/groups")
 
 GroupId = PathId
 
-_NOT_FOUND = {
+_NOT_FOUND: ErrorResponses = {
     status.HTTP_404_NOT_FOUND: {
         "description": "`data.code` = `group_not_found`, or `person_not_found` for a teacher or student that does not exist",
     }
 }
-_CONFLICT = {
+_CONFLICT: ErrorResponses = {
     status.HTTP_409_CONFLICT: {
         "description": "`data.code` = `group_name_taken`: the name is taken; `wrong_role`: the teacher is a student "
         "or a member is not a student; `individual_group_full`: an individual group would have more than one student",
