@@ -165,3 +165,155 @@ describe("people", () => {
     expect(await row(/\bvera\b/)).toBeTruthy();
   });
 });
+
+// Lesson balances (group B): only students have one, and the admin credits lessons here.
+
+const UNCOUNTED = { ...VERA, balance_tracked: false };
+
+const balanceServer = (balances: Parameters<typeof fakePanelServer>[0]["balances"] = {}) =>
+  fakePanelServer({
+    people: [ADMIN, { ...BORIS, balance_tracked: false }, ANYA, balances[14] ? VERA : UNCOUNTED],
+    balances,
+  });
+
+async function openBalance(name = "Баланс уроков: Вера Свободная"): Promise<HTMLElement> {
+  fireEvent.click(await screen.findByRole("button", { name }));
+  return screen.findByRole("dialog");
+}
+
+function pickKind(dialog: HTMLElement, label: RegExp, option: string): void {
+  fireEvent.click(within(dialog).getByRole("button", { name: label }));
+  fireEvent.click(screen.getByRole("option", { name: option }));
+}
+
+function type(dialog: HTMLElement, label: string, value: string): void {
+  const input = within(dialog).getByLabelText(label);
+  fireEvent.change(input, { target: { value } });
+  fireEvent.blur(input);
+}
+
+const valueOf = (dialog: HTMLElement, label: string): string =>
+  within(dialog).getByLabelText<HTMLInputElement>(label).value;
+
+const record = (dialog: HTMLElement, label = "Записать"): void => {
+  fireEvent.click(within(dialog).getByRole("button", { name: label }));
+};
+
+describe("lesson balances of people", () => {
+  it.fails(
+    "marks a student whose lessons are not counted and offers a balance to students only",
+    async () => {
+      renderPanel("/teacher/people", balanceServer());
+      const vera = await row(/\bvera\b/);
+      expect(within(vera).getByText("Баланс не ведётся")).toBeTruthy();
+      expect(within(vera).getByRole("button", { name: "Баланс уроков: Вера Свободная" })).toBeTruthy();
+      expect(within(await row(/\banya\b/)).queryByText("Баланс не ведётся")).toBeNull();
+      for (const login of [/\bboris\b/, /\bada\b/]) {
+        const staff = await row(login);
+        expect(within(staff).queryByText("Баланс не ведётся")).toBeNull();
+        expect(within(staff).queryByRole("button", { name: /Баланс уроков/ })).toBeNull();
+      }
+    },
+  );
+
+  it.fails("the admin credits lessons: the dialog stays with the new balance and an empty form", async () => {
+    const api = balanceServer();
+    renderPanel("/teacher/people", api);
+    const dialog = await openBalance();
+    expect(await within(dialog).findByText("Баланс не ведётся")).toBeTruthy();
+    expect(within(dialog).getByText(/увидит/)).toBeTruthy();
+    pickKind(dialog, /^Вид уроков/, "Групповые");
+    type(dialog, "Сколько уроков", "8");
+    type(dialog, "Комментарий", "Оплата Pix за декабрь");
+    record(dialog);
+
+    expect(await within(dialog).findByText("Групповые уроки: осталось 8")).toBeTruthy();
+    expect(api.callsTo("POST", "/api/people/14/balance").map((call) => call.body)).toEqual([
+      { lesson_kind: "group", amount: 8, comment: "Оплата Pix за декабрь" },
+    ]);
+    expect(within(dialog).getByText("Записано.").closest("[role=status]")).not.toBeNull();
+    expect(valueOf(dialog, "Сколько уроков")).toBe("");
+    expect(valueOf(dialog, "Комментарий")).toBe("");
+    expect(screen.getByRole("dialog")).toBe(dialog);
+    await waitFor(() => expect(screen.queryByText("Баланс не ведётся")).toBeNull());
+  });
+
+  it.fails("shows what is left, a debt in words, and takes lessons away with a minus", async () => {
+    const api = balanceServer({ 14: { group: -1, individual: 5 } });
+    renderPanel("/teacher/people", api);
+    const dialog = await openBalance();
+    expect(await within(dialog).findByText("Групповые уроки: 1 урок пока не оплачен")).toBeTruthy();
+    expect(within(dialog).getByText("Индивидуальные уроки: осталось 5")).toBeTruthy();
+    pickKind(dialog, /^Вид уроков/, "Индивидуальные");
+    type(dialog, "Сколько уроков", "-4");
+    type(dialog, "Комментарий", "Ошибка в начислении");
+    record(dialog);
+
+    expect(await within(dialog).findByText("Индивидуальные уроки: остался 1")).toBeTruthy();
+    expect(api.callsTo("POST", "/api/people/14/balance")[0]?.body).toEqual({
+      lesson_kind: "individual",
+      amount: -4,
+      comment: "Ошибка в начислении",
+    });
+  });
+
+  it.fails("does not send an empty comment, zero, a fraction or more than 200 lessons", async () => {
+    for (const [amount, comment] of [
+      ["8", ""],
+      ["8", "   "],
+      ["0", "Подарок"],
+      ["1.5", "Подарок"],
+      ["201", "Подарок"],
+      ["-201", "Подарок"],
+    ] as const) {
+      const api = balanceServer();
+      const { unmount } = renderPanel("/teacher/people", api);
+      const dialog = await openBalance();
+      pickKind(dialog, /^Вид уроков/, "Групповые");
+      type(dialog, "Сколько уроков", amount);
+      type(dialog, "Комментарий", comment);
+      record(dialog);
+      await waitFor(() =>
+        expect(
+          within(dialog)
+            .getAllByRole("alert")
+            .map((alert) => alert.textContent)
+            .join("")
+            .trim(),
+        ).not.toBe(""),
+      );
+      expect(api.callsTo("POST", "/api/people/14/balance")).toHaveLength(0);
+      unmount();
+    }
+  });
+
+  it.fails("a double click records the lessons once", async () => {
+    const api = balanceServer();
+    renderPanel("/teacher/people", api);
+    const dialog = await openBalance();
+    pickKind(dialog, /^Вид уроков/, "Групповые");
+    type(dialog, "Сколько уроков", "2");
+    type(dialog, "Комментарий", "Оплата");
+    const release = api.hold();
+    record(dialog);
+    record(dialog);
+    await waitFor(() => expect(api.callsTo("POST", "/api/people/14/balance")).toHaveLength(1));
+    release();
+    expect(await within(dialog).findByText("Записано.")).toBeTruthy();
+    expect(api.callsTo("POST", "/api/people/14/balance")).toHaveLength(1);
+    expect(within(dialog).getByText("Групповые уроки: осталось 2")).toBeTruthy();
+  });
+
+  it.fails("credits lessons in Portuguese", async () => {
+    const api = balanceServer();
+    renderPanel("/teacher/people", api, { locale: "pt-br" });
+    expect(within(await row(/\bvera\b/)).getByText("Saldo não acompanhado")).toBeTruthy();
+    const dialog = await openBalance("Saldo de aulas: Вера Свободная");
+    pickKind(dialog, /^Tipo de aula/, "Em grupo");
+    type(dialog, "Quantas aulas", "8");
+    type(dialog, "Comentário", "Pix de dezembro");
+    record(dialog, "Registrar");
+    expect(await within(dialog).findByText("Registrado.")).toBeTruthy();
+    expect(within(dialog).getByText("Aulas em grupo: restam 8")).toBeTruthy();
+  });
+});

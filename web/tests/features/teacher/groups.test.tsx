@@ -297,3 +297,89 @@ describe("groups, a schedule conflict", () => {
     expect(screen.getByRole("dialog")).toBe(dialog);
   });
 });
+
+// The kind of a group (group B): it says which balance the lessons are charged to.
+
+function pickKind(dialog: HTMLElement, option: string, label = /^Вид уроков/): void {
+  fireEvent.click(within(dialog).getByRole("button", { name: label }));
+  fireEvent.click(screen.getByRole("option", { name: option }));
+}
+
+const kindServer = (kind: "group" | "individual" = "group") =>
+  fakePanelServer({ people: PEOPLE, groups: [[9, "Solo", 2, [10]]], kinds: { 9: kind } });
+
+const kindField = (dialog: HTMLElement): HTMLElement =>
+  within(dialog).getByRole("button", { name: /^Вид уроков/ });
+
+const save = (dialog: HTMLElement, label = "Сохранить"): void => {
+  fireEvent.click(within(dialog).getByRole("button", { name: label }));
+};
+
+/** Creates a group as the admin; `kind` is left as the form offers it when null. */
+async function createGroup(kind: string | null): Promise<ReturnType<typeof server>> {
+  const api = server();
+  renderPanel("/teacher/groups", api);
+  const dialog = await openDialog("Новая группа");
+  expect(kindField(dialog).textContent).toContain("Групповые");
+  fireEvent.change(within(dialog).getByLabelText("Название"), { target: { value: "Новая" } });
+  pickTeacher(dialog, "Борис Учителев");
+  if (kind !== null) {
+    pickKind(dialog, kind);
+  }
+  save(dialog);
+  await waitFor(() => expect(api.callsTo("POST", "/api/groups")).toHaveLength(1));
+  return api;
+}
+
+describe("the kind of a group", () => {
+  it.fails("a new group is a group one unless the admin picks otherwise, and the kind is sent", async () => {
+    const api = await createGroup(null);
+    expect(api.callsTo("POST", "/api/groups")[0]?.body).toMatchObject({ kind: "group" });
+  });
+
+  it.fails("the admin creates an individual group", async () => {
+    const api = await createGroup("Индивидуальные");
+    expect(api.callsTo("POST", "/api/groups")[0]?.body).toMatchObject({ kind: "individual" });
+  });
+
+  it.fails("the admin changes the kind of a group and only the kind is sent", async () => {
+    const api = kindServer();
+    renderPanel("/teacher/groups", api);
+    const dialog = await openDialog("Изменить группу «Solo»");
+    expect(kindField(dialog).textContent).toContain("Групповые");
+    pickKind(dialog, "Индивидуальные");
+    save(dialog);
+    await waitFor(() => expect(api.callsTo("PATCH", "/api/groups/9")).toHaveLength(1));
+    expect(api.callsTo("PATCH", "/api/groups/9")[0]?.body).toEqual({ kind: "individual" });
+  });
+
+  it.fails("shows the kind of the group, and renaming does not send it", async () => {
+    const api = kindServer("individual");
+    renderPanel("/teacher/groups", api);
+    const dialog = await openDialog("Изменить группу «Solo»");
+    expect(kindField(dialog).textContent).toContain("Индивидуальные");
+    fireEvent.change(within(dialog).getByLabelText("Название"), { target: { value: "Solo-2" } });
+    save(dialog);
+    await waitFor(() => expect(api.callsTo("PATCH", "/api/groups/9")).toHaveLength(1));
+    expect(api.callsTo("PATCH", "/api/groups/9")[0]?.body).toEqual({ name: "Solo-2" });
+  });
+
+  it.fails("says that an individual group takes one student and keeps the form", async () => {
+    renderPanel("/teacher/groups", server());
+    const dialog = await openDialog("Изменить группу «Python-1»");
+    pickKind(dialog, "Индивидуальные");
+    save(dialog);
+    expect(
+      await within(dialog).findByText("В индивидуальной группе может быть только один ученик."),
+    ).toBeTruthy();
+    expect(screen.getByRole("dialog")).toBe(dialog);
+  });
+
+  it.fails("says the same in Portuguese", async () => {
+    renderPanel("/teacher/groups", server(), { locale: "pt-br" });
+    const dialog = await openDialog("Editar o grupo «Python-1»");
+    pickKind(dialog, "Individuais", /^Tipo de aula/);
+    save(dialog, "Salvar");
+    expect(await within(dialog).findByText("Um grupo individual pode ter só um aluno.")).toBeTruthy();
+  });
+});

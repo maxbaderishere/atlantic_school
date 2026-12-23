@@ -606,3 +606,199 @@ describe("the schedule in Portuguese", () => {
     check();
   });
 });
+
+// Group B: attendance and lessons that ran out on the card, and a text the students read.
+
+const conducted = (seed: Partial<LessonSeed> = {}): LessonSeed => ({
+  id: 5,
+  group: 7,
+  start: new Date(2026, 5, 8, 10, 0),
+  status: "conducted",
+  ...seed,
+});
+
+const attendance = (card: HTMLElement, who: string): HTMLInputElement =>
+  within(card).getByRole<HTMLInputElement>("switch", { name: `Был на уроке: ${who}` });
+
+/** Astryx marks a disabled control with aria-disabled. */
+const isOff = (control: HTMLInputElement): boolean =>
+  control.disabled || control.getAttribute("aria-disabled") === "true";
+
+/** The smallest part of the card around `mark` that names a student says it is `who`. */
+function expectMarkOf(mark: HTMLElement, who: string, other: string): void {
+  let node: HTMLElement = mark;
+  while (!node.textContent?.includes(who) && !node.textContent?.includes(other)) {
+    node = node.parentElement!;
+  }
+  expect(node.textContent).toContain(who);
+  expect(node.textContent).not.toContain(other);
+}
+
+/** The schedule of a teacher with these lessons in place of the usual ones. */
+function openWith(lessons: LessonSeed[]) {
+  const { server, role } = setup(BORIS, lessons);
+  renderPanel("/teacher", server, { role });
+  return server;
+}
+
+const sent = (server: ReturnType<typeof openWith>) =>
+  server.lessonCalls("PUT", "/api/lessons/5/attendance").map((call) => call.body);
+
+describe("lessons that ran out", () => {
+  it.fails("marks the student on a planned and on a conducted lesson", async () => {
+    for (const lesson of [
+      { id: 1, group: 7, start: new Date(2026, 5, 10, 10, 0), outOfLessons: [10] },
+      conducted({ outOfLessons: [10] }),
+    ]) {
+      const server = fakeScheduleServer({ people: PEOPLE, groups: GROUPS, lessons: [lesson], actor: BORIS });
+      const { unmount } = renderPanel("/teacher", server, { role: "teacher" });
+      const card = await openCard(lesson.id);
+      const marks = within(card).getAllByText(/уроки закончились/);
+      expect(marks).toHaveLength(1);
+      expectMarkOf(marks[0]!, "Аня Ученикова", "Боря Ученичков");
+      unmount();
+    }
+  });
+});
+
+describe("attendance", () => {
+  it("a planned lesson has no attendance switches", async () => {
+    open();
+    const card = await openCard(1);
+    expect(within(card).queryByRole("switch", { name: /Был на уроке/ })).toBeNull();
+  });
+
+  it.fails("the teacher marks who did not come; every change sends the whole list", async () => {
+    const api = openWith([conducted()]);
+    const card = await openCard(5);
+    expect(attendance(card, "Аня Ученикова")).toBeChecked();
+    expect(attendance(card, "Боря Ученичков")).toBeChecked();
+
+    fireEvent.click(attendance(card, "Аня Ученикова"));
+    await waitFor(() => expect(sent(api)).toEqual([{ absent_ids: [10] }]));
+    expect(attendance(card, "Аня Ученикова")).not.toBeChecked();
+    await waitFor(() => expect(isOff(attendance(card, "Боря Ученичков"))).toBe(false));
+
+    fireEvent.click(attendance(card, "Боря Ученичков"));
+    await waitFor(() => expect(sent(api)).toHaveLength(2));
+    expect([...(sent(api)[1]!.absent_ids as number[])].sort()).toEqual([10, 11]);
+    await waitFor(() => expect(isOff(attendance(card, "Аня Ученикова"))).toBe(false));
+
+    fireEvent.click(attendance(card, "Аня Ученикова"));
+    await waitFor(() => expect(sent(api)).toHaveLength(3));
+    expect(sent(api)[2]).toEqual({ absent_ids: [11] });
+    expect(attendance(card, "Аня Ученикова")).toBeChecked();
+    expect(attendance(card, "Боря Ученичков")).not.toBeChecked();
+  });
+
+  it.fails("shows the marks made before", async () => {
+    openWith([conducted({ absent: [11] })]);
+    const card = await openCard(5);
+    expect(attendance(card, "Аня Ученикова")).toBeChecked();
+    expect(attendance(card, "Боря Ученичков")).not.toBeChecked();
+  });
+
+  it.fails("waits for the answer before another mark can be made", async () => {
+    const api = openWith([conducted()]);
+    const card = await openCard(5);
+    const release = api.holdLessons();
+    fireEvent.click(attendance(card, "Аня Ученикова"));
+    await waitFor(() => expect(sent(api)).toHaveLength(1));
+    expect(isOff(attendance(card, "Аня Ученикова"))).toBe(true);
+    expect(isOff(attendance(card, "Боря Ученичков"))).toBe(true);
+    release();
+    await waitFor(() => expect(isOff(attendance(card, "Боря Ученичков"))).toBe(false));
+  });
+
+  it.fails("a failed mark comes back with a message, and the typed text stays", async () => {
+    const api = openWith([conducted()]);
+    const card = await openCard(5);
+    const text = () => within(card).getByLabelText("Отзыв об уроке");
+    fireEvent.change(text(), { target: { value: "Ещё не сохранён" } });
+    api.failNext(500, null);
+    fireEvent.click(attendance(card, "Аня Ученикова"));
+    expect(await alertText(within(card))).not.toMatch(/Something went wrong/);
+    expect(attendance(card, "Аня Ученикова")).toBeChecked();
+    expect(text()).toHaveValue("Ещё не сохранён");
+
+    // A mark that goes through keeps the text too
+    fireEvent.click(attendance(card, "Аня Ученикова"));
+    await waitFor(() => expect(sent(api)).toHaveLength(2));
+    await waitFor(() => expect(attendance(card, "Аня Ученикова")).not.toBeChecked());
+    expect(text()).toHaveValue("Ещё не сохранён");
+  });
+});
+
+const WARNING = "Ученики ещё не видят этот отзыв. После сохранения они его прочитают.";
+
+describe("the text the students read", () => {
+  it.fails("asks the teacher what was done and says who will read it", async () => {
+    openWith([conducted()]);
+    const card = await openCard(5);
+    expect(
+      within(card).getByText(
+        "Расскажите, что вы сделали на уроке. Текст прочитают ученики и их родители. До 4000 знаков.",
+      ),
+    ).toBeTruthy();
+  });
+
+  it("does not warn when the students see the text already or there is none", async () => {
+    for (const lesson of [
+      conducted({ feedback: "Строили дом" }),
+      conducted({ shared: false, notes: { 10: "Молодец" } }),
+    ]) {
+      const server = fakeScheduleServer({ people: PEOPLE, groups: GROUPS, lessons: [lesson], actor: BORIS });
+      const { unmount } = renderPanel("/teacher", server, { role: "teacher" });
+      const card = await openCard(5);
+      expect(card.textContent).not.toContain(WARNING);
+      expect(within(card).getAllByRole("textbox")).toHaveLength(1);
+      unmount();
+    }
+  });
+
+  it.fails("warns before an old text opens, and saves it unchanged", async () => {
+    const api = openWith([conducted({ shared: false, feedback: "Строили дом", notes: { 10: "Молодец" } })]);
+    const card = await openCard(5);
+    expect(within(card).getByText(WARNING)).toBeTruthy();
+    expect(within(card).getAllByRole("textbox")).toHaveLength(1);
+
+    fireEvent.click(within(card).getByRole("button", { name: "Сохранить отзыв" }));
+    await waitFor(() => expect(api.lessonCalls("PUT", "/api/lessons/5/feedback")).toHaveLength(1));
+    expect(api.lessonCalls("PUT", "/api/lessons/5/feedback")[0]?.body).toEqual({
+      feedback: "Строили дом",
+      participants: [
+        { student_id: 10, feedback: "Молодец" },
+        { student_id: 11, feedback: "" },
+      ],
+    });
+    await waitFor(() => expect(within(card).queryByText(WARNING)).toBeNull());
+  });
+});
+
+describe("the card of group B in Portuguese", () => {
+  it.fails("speaks of attendance, lessons that ran out and the text the students read", async () => {
+    const latin: Person[] = [
+      { ...BORIS, name: "Bruno Teacher" },
+      { ...ANYA, name: "Ana Student" },
+      { ...BORYA, name: "Beto Student" },
+    ];
+    const server = fakeScheduleServer({
+      people: latin,
+      groups: [[7, "Python-1", 2, [10, 11]]],
+      actor: latin[0]!,
+      lessons: [conducted({ shared: false, feedback: "Casa pronta", outOfLessons: [10] })],
+    });
+    renderPanel("/teacher", server, { role: "teacher", locale: "pt-br" });
+    const card = await openCard(5);
+    expect(within(card).getByRole("switch", { name: "Esteve na aula: Ana Student" })).toBeChecked();
+    expect(within(card).getByText(/sem aulas no saldo/)).toBeTruthy();
+    expect(
+      within(card).getByText(
+        "Conte o que vocês fizeram na aula. Os alunos e os pais vão ler o texto. Até 4000 caracteres.",
+      ),
+    ).toBeTruthy();
+    expect(
+      within(card).getByText("Os alunos ainda não veem este comentário. Depois de salvar, eles vão ler."),
+    ).toBeTruthy();
+  });
+});

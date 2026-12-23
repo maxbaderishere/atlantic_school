@@ -1,5 +1,6 @@
-// The server of the teacher panel in memory: /api/people and /api/groups with the rules the
-// screens depend on (taken names, roles in use). Every request is recorded.
+// The server of the teacher panel in memory: /api/people (with lesson balances) and /api/groups with
+// the rules the screens depend on (taken names, roles in use, one student in an individual group).
+// Every request is recorded.
 import { vi } from "vitest";
 
 import type { components } from "../../../src/api/schema.ts";
@@ -7,6 +8,8 @@ import type { components } from "../../../src/api/schema.ts";
 type Schemas = components["schemas"];
 export type Person = Schemas["Person"];
 type Role = Person["role"];
+type Balance = Schemas["Balance"];
+export type LessonKind = Schemas["Group"]["kind"];
 
 export interface Call {
   method: string;
@@ -20,6 +23,7 @@ interface StoredGroup {
   name: string;
   teacherId: number;
   memberIds: number[];
+  kind: LessonKind;
 }
 
 export function person(id: number, extra: Partial<Person> = {}): Person {
@@ -62,15 +66,27 @@ export interface FakeServerOptions {
   groups?: [number, string, number, number[]][];
   /** Planned lessons per teacher id, for role_in_use. */
   lessons?: Record<number, number>;
+  /** Kinds of the groups by id; "group" by default. */
+  kinds?: Record<number, LessonKind>;
+  /** Lessons left per student id; a kind that is named has entries, one that is not has none. */
+  balances?: Record<number, Partial<Record<LessonKind, number>>>;
 }
 
-export function fakePanelServer({ people, groups = [], lessons = {} }: FakeServerOptions) {
+export function fakePanelServer({
+  people,
+  groups = [],
+  lessons = {},
+  kinds = {},
+  balances = {},
+}: FakeServerOptions) {
+  const ledger = new Map(Object.entries(balances).map(([id, left]) => [Number(id), { ...left }]));
   const persons = new Map(people.map((p) => [p.id, { ...p }]));
   const stored: StoredGroup[] = groups.map(([id, name, teacherId, memberIds]) => ({
     id,
     name,
     teacherId,
     memberIds,
+    kind: kinds[id] ?? "group",
   }));
   let nextGroupId = 100;
   const calls: Call[] = [];
@@ -107,7 +123,48 @@ export function fakePanelServer({ people, groups = [], lessons = {} }: FakeServe
         name: group.name,
         teacher: server.ref(group.teacherId),
         members: group.memberIds.map((id) => server.ref(id)),
+        kind: group.kind,
       };
+    },
+    kindOf(id: number): LessonKind {
+      return stored.find((g) => g.id === id)?.kind ?? "group";
+    },
+    balanceOf(id: number): Balance {
+      const left = ledger.get(id) ?? {};
+      const of = (kind: LessonKind) => {
+        const value = left[kind];
+        const used = value !== undefined;
+        return { left: value ?? 0, low: used && value <= 2, used };
+      };
+      const group = of("group");
+      const individual = of("individual");
+      return { tracked: group.used || individual.used, group, individual };
+    },
+    adjustBalance(id: number, body: Record<string, unknown>): Response {
+      const target = persons.get(id);
+      if (!target) {
+        return error(404, "person_not_found");
+      }
+      if (target.role !== "student") {
+        return error(409, "wrong_role");
+      }
+      const { lesson_kind: kind, amount, comment } = body;
+      if (
+        (kind !== "group" && kind !== "individual") ||
+        typeof amount !== "number" ||
+        !Number.isInteger(amount) ||
+        amount === 0 ||
+        Math.abs(amount) > 200 ||
+        typeof comment !== "string" ||
+        comment.trim().length < 1 ||
+        comment.trim().length > 200
+      ) {
+        return error(422, null);
+      }
+      const left = ledger.get(id) ?? {};
+      ledger.set(id, { ...left, [kind]: (left[kind] ?? 0) + amount });
+      target.balance_tracked = true;
+      return json(200, server.balanceOf(id));
     },
     /** Replaces fetch in this test; returns a restore function. */
     install(): () => void {
@@ -132,6 +189,14 @@ export function fakePanelServer({ people, groups = [], lessons = {} }: FakeServe
       }
       const person = /^\/api\/people\/(\d+)$/.exec(url.pathname);
       const group = /^\/api\/groups\/(\d+)$/.exec(url.pathname);
+      const balance = /^\/api\/people\/(\d+)\/balance$/.exec(url.pathname);
+      if (balance && method === "GET") {
+        const id = Number(balance[1]);
+        return persons.has(id) ? json(200, server.balanceOf(id)) : error(404, "person_not_found");
+      }
+      if (balance && method === "POST") {
+        return server.adjustBalance(Number(balance[1]), body ?? {});
+      }
       if (url.pathname === "/api/people" && method === "GET") {
         return json(200, [...persons.values()]);
       }
@@ -188,12 +253,16 @@ export function fakePanelServer({ people, groups = [], lessons = {} }: FakeServe
       if (stored.some((g) => g.name === name)) {
         return error(409, "group_name_taken");
       }
-      const created = {
+      const created: StoredGroup = {
         id: nextGroupId++,
         name,
         teacherId: body.teacher_id as number,
         memberIds: body.member_ids as number[],
+        kind: (body.kind as LessonKind | undefined) ?? "group",
       };
+      if (created.kind === "individual" && created.memberIds.length > 1) {
+        return error(409, "individual_group_full");
+      }
       stored.push(created);
       return json(201, server.groupBody(created));
     },
@@ -202,6 +271,12 @@ export function fakePanelServer({ people, groups = [], lessons = {} }: FakeServe
       if (!target) {
         return error(404, "group_not_found");
       }
+      const kind = (body.kind as LessonKind | undefined) ?? target.kind;
+      const memberCount = Array.isArray(body.member_ids) ? body.member_ids.length : target.memberIds.length;
+      if (kind === "individual" && memberCount > 1) {
+        return error(409, "individual_group_full");
+      }
+      target.kind = kind;
       if (typeof body.name === "string") {
         const name = body.name.trim();
         if (stored.some((g) => g.id !== id && g.name === name)) {

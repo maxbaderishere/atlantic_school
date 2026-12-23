@@ -28,6 +28,12 @@ export interface LessonSeed {
   feedback?: string;
   /** Texts about the participants of a conducted lesson, by student id. */
   notes?: Record<number, string>;
+  /** Whether students already see the feedback; true by default. */
+  shared?: boolean;
+  /** Participants marked as not having come, by student id. */
+  absent?: number[];
+  /** Participants with no lessons left, by student id. */
+  outOfLessons?: number[];
 }
 
 export interface ScheduleServerOptions extends Omit<FakeServerOptions, "lessons"> {
@@ -73,15 +79,15 @@ export function fakeScheduleServer({ actor, lessons: seeds = [], ...panelOptions
       participants: group[3].map((id) => ({
         ...ref(id),
         feedback: status === "conducted" ? (seed.notes?.[id] ?? "") : "",
-        attended: true,
-        out_of_lessons: false,
+        attended: !seed.absent?.includes(id),
+        out_of_lessons: seed.outOfLessons?.includes(id) ?? false,
       })),
       starts_at: seed.start.toISOString(),
       ends_at: end.toISOString(),
       series_id: seed.series ?? null,
       status,
       feedback: seed.feedback ?? "",
-      feedback_shared: false,
+      feedback_shared: seed.shared ?? true,
     };
   };
   stored.push(...seeds.map(build));
@@ -135,7 +141,13 @@ export function fakeScheduleServer({ actor, lessons: seeds = [], ...panelOptions
         const own = [...groups.values()].filter((g) => g[2] === actor.id);
         return json(
           200,
-          own.map((g) => ({ id: g[0], name: g[1], teacher: ref(g[2]), members: g[3].map(ref) })),
+          own.map((g) => ({
+            id: g[0],
+            name: g[1],
+            teacher: ref(g[2]),
+            members: g[3].map(ref),
+            kind: panel.kindOf(g[0]),
+          })),
         );
       }
       if (!url.pathname.startsWith("/api/lessons")) {
@@ -160,7 +172,7 @@ export function fakeScheduleServer({ actor, lessons: seeds = [], ...panelOptions
         failure = null;
         return error(status, code, data);
       }
-      const one = /^\/api\/lessons\/(\d+)(?:\/(cancel|conduct|feedback))?$/.exec(url.pathname);
+      const one = /^\/api\/lessons\/(\d+)(?:\/(cancel|conduct|feedback|attendance))?$/.exec(url.pathname);
       if (url.pathname === "/api/lessons" && method === "POST") {
         return server.create(body ?? {});
       }
@@ -209,6 +221,19 @@ export function fakeScheduleServer({ actor, lessons: seeds = [], ...panelOptions
         const notes = (body?.participants ?? []) as { student_id: number; feedback: string }[];
         for (const p of lesson.participants) {
           p.feedback = notes.find((n) => n.student_id === p.id)?.feedback ?? "";
+        }
+        return json(200, lesson);
+      }
+      if (action === "attendance" && method === "PUT") {
+        if (lesson.status !== "conducted") {
+          return error(409, "lesson_not_conducted");
+        }
+        const absent = (body?.absent_ids ?? []) as number[];
+        if (absent.some((id) => !lesson.participants.some((p) => p.id === id))) {
+          return error(404, "person_not_found");
+        }
+        for (const p of lesson.participants) {
+          p.attended = !absent.includes(p.id);
         }
         return json(200, lesson);
       }
