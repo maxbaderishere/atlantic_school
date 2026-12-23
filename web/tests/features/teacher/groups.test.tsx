@@ -65,7 +65,7 @@ describe("groups, the admin", () => {
 
     expect(await screen.findByRole("row", { name: /Python-2/ })).toBeTruthy();
     const [post] = api.callsTo("POST", "/api/groups");
-    expect(post?.body).toEqual({ name: "Python-2", teacher_id: 2, member_ids: [10] });
+    expect(post?.body).toEqual({ name: "Python-2", kind: "group", teacher_id: 2, member_ids: [10] });
   });
 
   it("a taken name is shown at the name field and the form stays open", async () => {
@@ -332,17 +332,17 @@ async function createGroup(kind: string | null): Promise<ReturnType<typeof serve
 }
 
 describe("the kind of a group", () => {
-  it.fails("a new group is a group one unless the admin picks otherwise, and the kind is sent", async () => {
+  it("a new group is a group one unless the admin picks otherwise, and the kind is sent", async () => {
     const api = await createGroup(null);
     expect(api.callsTo("POST", "/api/groups")[0]?.body).toMatchObject({ kind: "group" });
   });
 
-  it.fails("the admin creates an individual group", async () => {
+  it("the admin creates an individual group", async () => {
     const api = await createGroup("Индивидуальные");
     expect(api.callsTo("POST", "/api/groups")[0]?.body).toMatchObject({ kind: "individual" });
   });
 
-  it.fails("the admin changes the kind of a group and only the kind is sent", async () => {
+  it("the admin changes the kind of a group and only the kind is sent", async () => {
     const api = kindServer();
     renderPanel("/teacher/groups", api);
     const dialog = await openDialog("Изменить группу «Solo»");
@@ -353,7 +353,7 @@ describe("the kind of a group", () => {
     expect(api.callsTo("PATCH", "/api/groups/9")[0]?.body).toEqual({ kind: "individual" });
   });
 
-  it.fails("shows the kind of the group, and renaming does not send it", async () => {
+  it("shows the kind of the group, and renaming does not send it", async () => {
     const api = kindServer("individual");
     renderPanel("/teacher/groups", api);
     const dialog = await openDialog("Изменить группу «Solo»");
@@ -364,7 +364,7 @@ describe("the kind of a group", () => {
     expect(api.callsTo("PATCH", "/api/groups/9")[0]?.body).toEqual({ name: "Solo-2" });
   });
 
-  it.fails("says that an individual group takes one student and keeps the form", async () => {
+  it("says that an individual group takes one student and keeps the form", async () => {
     renderPanel("/teacher/groups", server());
     const dialog = await openDialog("Изменить группу «Python-1»");
     pickKind(dialog, "Индивидуальные");
@@ -375,7 +375,7 @@ describe("the kind of a group", () => {
     expect(screen.getByRole("dialog")).toBe(dialog);
   });
 
-  it.fails("says the same in Portuguese", async () => {
+  it("says the same in Portuguese", async () => {
     renderPanel("/teacher/groups", server(), { locale: "pt-br" });
     const dialog = await openDialog("Editar o grupo «Python-1»");
     pickKind(dialog, "Individuais", /^Tipo de aula/);

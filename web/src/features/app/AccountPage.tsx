@@ -11,54 +11,45 @@ import {
   PencilSquareIcon,
   UserIcon,
 } from "@heroicons/react/24/outline";
-import { List, ListItem } from "@astryxdesign/core/List";
 import { Heading, Text } from "@astryxdesign/core/Text";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { JSX } from "react";
 
 import { avatars } from "../../components/avatars.ts";
-import { createAccountApi } from "../../core/account.ts";
-import type { MyLesson } from "../../core/account.ts";
-import { formatSpan, formatTime, localDateKey } from "../../core/shared/schedule-dates.ts";
+import { createAccountApi, shareInFlight, splitLessons } from "../../core/account.ts";
 import { useLocale } from "../../shared/i18n.tsx";
+import { BalanceSection } from "../account/BalanceSection.tsx";
+import { LessonsView } from "../account/views/LessonsView.tsx";
 import { useSession, useSignedIn } from "../auth/session.tsx";
 import { RemoteView } from "../teacher/RemoteView.tsx";
-import { statusLabel } from "../teacher/schedule/lesson-status.ts";
 import { useRemote } from "../teacher/use-remote.ts";
 import { AvatarPicker } from "./AvatarPicker.tsx";
 import coast from "./coast.webp";
 import { ChangePasswordForm } from "./ChangePasswordForm.tsx";
 
-const LESSON_WINDOW_DAYS = 30;
-
-function lessonTime(lesson: MyLesson, day: Intl.DateTimeFormat): string {
-  const start = new Date(lesson.starts_at);
-  const end = new Date(lesson.ends_at);
-  if (localDateKey(start) === localDateKey(end)) {
-    return `${day.format(start)} · ${formatSpan(start, end)}`;
-  }
-  return `${day.format(start)}, ${formatTime(start)} – ${day.format(end)}, ${formatTime(end)}`;
-}
+const LESSON_DAYS_BACK = 60;
+const LESSON_DAYS_AHEAD = 30;
 
 export function AccountPage(): JSX.Element {
-  const { locale, text } = useLocale();
+  const { text } = useLocale();
   const session = useSignedIn();
   const { updateAvatar } = useSession();
   const [choosing, setChoosing] = useState(false);
   const compact = useMediaQuery("(max-width: 46rem)");
   const api = useMemo(() => createAccountApi(session), [session]);
   const profile = useRemote(api.profile);
-  const loadLessons = useCallback(() => {
-    const now = new Date();
-    const end = new Date(now);
-    end.setDate(end.getDate() + LESSON_WINDOW_DAYS);
-    return api.lessons(now, end);
-  }, [api]);
-  const lessons = useRemote(loadLessons);
-  const day = useMemo(
-    () => new Intl.DateTimeFormat(locale, { weekday: "short", day: "numeric", month: "long" }),
-    [locale],
+  const loadLessons = useMemo(
+    () =>
+      shareInFlight(() => {
+        const start = new Date();
+        start.setDate(start.getDate() - LESSON_DAYS_BACK);
+        const end = new Date();
+        end.setDate(end.getDate() + LESSON_DAYS_AHEAD);
+        return api.lessons(start, end);
+      }),
+    [api],
   );
+  const lessons = useRemote(loadLessons);
 
   useEffect(() => {
     document.title = `${text.accountTitle} — Atlantic School`;
@@ -185,6 +176,7 @@ export function AccountPage(): JSX.Element {
               )}
             </RemoteView>
           </VStack>
+          {session.user.role === "student" ? <BalanceSection load={api.balance} /> : null}
           <Grid columns={compact ? 1 : 2} width="100%" gap={5} align="stretch">
             <Card padding={compact ? 4 : 6} elevation="low">
               <VStack gap={4} height="100%">
@@ -208,67 +200,7 @@ export function AccountPage(): JSX.Element {
                   </VStack>
                 </HStack>
                 <RemoteView state={lessons.state} reload={lessons.reload}>
-                  {(items) =>
-                    items.length === 0 ? (
-                      <VStack align="center" justify="center" paddingBlock={8} gap={4} style={{ flex: 1 }}>
-                        <HStack
-                          padding={5}
-                          style={{
-                            borderRadius: "var(--radius-full)",
-                            backgroundColor: "var(--color-background-green)",
-                          }}
-                        >
-                          <CalendarDaysIcon
-                            aria-hidden="true"
-                            style={{ color: "var(--color-icon-accent)", width: "3rem" }}
-                          />
-                        </HStack>
-                        <Text color="secondary" justify="center">
-                          {text.accountNoLessons}
-                        </Text>
-                      </VStack>
-                    ) : (
-                      <List edge="flush" hasDividers>
-                        {items.map((lesson) => {
-                          const start = new Date(lesson.starts_at);
-                          return (
-                            <ListItem
-                              key={lesson.id}
-                              label={lesson.group}
-                              startContent={
-                                <VStack
-                                  align="center"
-                                  justify="center"
-                                  width="3.5rem"
-                                  height="3.5rem"
-                                  style={{
-                                    borderRadius: "var(--radius-container)",
-                                    backgroundColor: "var(--color-background-body)",
-                                  }}
-                                >
-                                  <Text weight="bold" style={{ fontSize: "1.25rem" }}>
-                                    {start.getDate()}
-                                  </Text>
-                                  <Text type="supporting" color="secondary">
-                                    {start.toLocaleDateString(locale, { weekday: "short" })}
-                                  </Text>
-                                </VStack>
-                              }
-                              description={
-                                <VStack gap={1}>
-                                  <Text>{lessonTime(lesson, day)}</Text>
-                                  <Text type="supporting" color="secondary">
-                                    {lesson.teacher.name ?? lesson.teacher.mc_nick} ·{" "}
-                                    {statusLabel(lesson.status, text)}
-                                  </Text>
-                                </VStack>
-                              }
-                            />
-                          );
-                        })}
-                      </List>
-                    )
-                  }
+                  {(items) => <LessonsView {...splitLessons(items, new Date())} />}
                 </RemoteView>
               </VStack>
             </Card>

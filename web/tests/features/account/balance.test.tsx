@@ -86,7 +86,7 @@ const follows = (earlier: Node, later: Node): boolean =>
 afterEach(() => vi.unstubAllGlobals());
 
 describe("lesson balance in the account", () => {
-  it.fails("shows the lessons left of a kind with entries, the rule, and nothing of the other", async () => {
+  it("shows the lessons left of a kind with entries, the rule, and nothing of the other", async () => {
     open({ left: { group: 5 } });
     expect(await screen.findByText("Групповые уроки: осталось 5")).toBeVisible();
     expect(screen.getByText("Баланс уроков")).toBeVisible();
@@ -97,14 +97,14 @@ describe("lesson balance in the account", () => {
     expect(screen.queryByText("Осталось мало уроков")).toBeNull();
   });
 
-  it.fails("shows both kinds and warns only about the one that is running out", async () => {
+  it("shows both kinds and warns only about the one that is running out", async () => {
     open({ left: { group: 1, individual: 5 } });
     expect(await screen.findByText("Групповые уроки: остался 1")).toBeVisible();
     expect(screen.getByText("Индивидуальные уроки: осталось 5")).toBeVisible();
     expect(screen.getAllByText("Осталось мало уроков")).toHaveLength(1);
   });
 
-  it.fails("warns at two lessons and at none, not at three", async () => {
+  it("warns at two lessons and at none, not at three", async () => {
     for (const [left, warns] of [
       [3, false],
       [2, true],
@@ -117,7 +117,7 @@ describe("lesson balance in the account", () => {
     }
   });
 
-  it.fails("says a debt in words, without the warning about few lessons", async () => {
+  it("says a debt in words, without the warning about few lessons", async () => {
     for (const [left, line] of [
       [-1, "Групповые уроки: 1 урок пока не оплачен"],
       [-2, "Групповые уроки: 2 урока пока не оплачены"],
@@ -130,7 +130,7 @@ describe("lesson balance in the account", () => {
     }
   });
 
-  it.fails("speaks Portuguese about what is left", async () => {
+  it("speaks Portuguese about what is left", async () => {
     open({ locale: "pt-br", left: { group: 5, individual: 1 } });
     expect(await screen.findByText("Aulas em grupo: restam 5")).toBeVisible();
     expect(screen.getByText("Aulas individuais: resta 1")).toBeVisible();
@@ -141,14 +141,14 @@ describe("lesson balance in the account", () => {
     ).toBeVisible();
   });
 
-  it.fails("speaks Portuguese about a debt", async () => {
+  it("speaks Portuguese about a debt", async () => {
     open({ locale: "pt-br", left: { group: -1, individual: -2 } });
     expect(await screen.findByText("Aulas em grupo: 1 aula ainda não foi paga")).toBeVisible();
     expect(screen.getByText("Aulas individuais: 2 aulas ainda não foram pagas")).toBeVisible();
     expect(screen.queryByText("Restam poucas aulas")).toBeNull();
   });
 
-  it.fails("shows no block at all to a student whose lessons are not counted", async () => {
+  it("shows no block at all to a student whose lessons are not counted", async () => {
     const { balanceAnswer } = open();
     await waitFor(() => expect(balanceAnswer).toHaveBeenCalled());
     expect(await screen.findByText("Alpha")).toBeVisible();
@@ -157,7 +157,7 @@ describe("lesson balance in the account", () => {
     expect(screen.queryByRole("button", { name: "Попробовать ещё раз" })).toBeNull();
   });
 
-  it.fails("keeps the rest of the account when the balance cannot be loaded, and retries", async () => {
+  it("keeps the rest of the account when the balance cannot be loaded, and retries", async () => {
     const { balanceAnswer } = open({ balanceFails: true });
     const retry = await screen.findByRole("button", { name: "Попробовать ещё раз" });
     expect(screen.getAllByRole("button", { name: "Попробовать ещё раз" })).toHaveLength(1);
@@ -186,7 +186,7 @@ describe("past lessons in the account", () => {
   const newer = () => lesson(2, "Newer", -2);
   const upcoming = () => lesson(3, "Upcoming", 3);
 
-  it.fails("asks once for 60 days back and 30 ahead and lists past lessons apart, newest first", async () => {
+  it("asks once for 60 days back and 30 ahead and lists past lessons apart, newest first", async () => {
     const { fetch } = open({ lessons: [older(), newer(), upcoming()] });
     const heading = await screen.findByText("Прошедшие уроки");
     const [first, second, next] = ["Newer", "Older", "Upcoming"].map((name) => screen.getByText(name));
@@ -210,7 +210,7 @@ describe("past lessons in the account", () => {
     expect(screen.queryByText("Прошедшие уроки")).toBeNull();
   });
 
-  it.fails("shows under a past lesson what was done at it, as plain text", async () => {
+  it("shows under a past lesson what was done at it, as plain text", async () => {
     open({
       lessons: [older(), lesson(2, "Newer", -2, { feedback: "<b>Строили дом</b>" })],
     });
@@ -221,7 +221,7 @@ describe("past lessons in the account", () => {
     expect(document.querySelector("b")).toBeNull();
   });
 
-  it.fails("names the past lessons and their text in Portuguese", async () => {
+  it("names the past lessons and their text in Portuguese", async () => {
     open({ locale: "pt-br", lessons: [lesson(2, "Newer", -2, { feedback: "Casa pronta" })] });
     expect(await screen.findByText("Aulas anteriores")).toBeVisible();
     expect(screen.getByText(/O que fizemos na aula/)).toBeVisible();

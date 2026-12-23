@@ -34,6 +34,12 @@ function mockAccount(role: "student" | "teacher" | "admin" = "student") {
         return profile();
       case "/api/my/lessons":
         return lessons();
+      case "/api/my/balance":
+        return Response.json({
+          tracked: false,
+          group: { left: 0, low: false, used: false },
+          individual: { left: 0, low: false, used: false },
+        });
       case "/api/auth/password":
         return change();
       case "/api/auth/avatar":

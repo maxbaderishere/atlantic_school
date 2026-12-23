@@ -1,0 +1,168 @@
+// The admin's dialog of a student's balance: what is left, and the form that adds or takes lessons.
+// The dialog stays open after a record, so the admin sees the new balance.
+import { Banner } from "@astryxdesign/core/Banner";
+import { Button } from "@astryxdesign/core/Button";
+import { Dialog, DialogHeader } from "@astryxdesign/core/Dialog";
+import { HStack } from "@astryxdesign/core/HStack";
+import { Selector } from "@astryxdesign/core/Selector";
+import { Text } from "@astryxdesign/core/Text";
+import { TextInput } from "@astryxdesign/core/TextInput";
+import { VStack } from "@astryxdesign/core/VStack";
+import { useCallback, useRef, useState } from "react";
+import type { FormEvent, JSX } from "react";
+
+import type { Balance, LessonKind } from "../../core/account.ts";
+import { personLabel } from "../../core/shared/panel-api.ts";
+import type { Person } from "../../core/shared/panel-api.ts";
+import { fillIn } from "../../core/shared/ui-text.ts";
+import { useLocale } from "../../shared/i18n.tsx";
+import { describePanelError } from "../teacher/panel-errors.ts";
+import { RemoteView } from "../teacher/RemoteView.tsx";
+import { usePanelApi } from "../teacher/use-panel-api.ts";
+import { useRemote } from "../teacher/use-remote.ts";
+import { balanceLines } from "./balance-text.ts";
+import { BalanceLinesView } from "./views/BalanceLinesView.tsx";
+
+/** The most lessons the server adds or takes at once, and the longest comment it keeps. */
+const MAX_AMOUNT = 200;
+const MAX_COMMENT = 200;
+
+export interface AdjustBalanceDialogProps {
+  person: Person;
+  onClose: () => void;
+  /** The server took the record; gets the balance as it is now. */
+  onRecorded: (balance: Balance) => void;
+}
+
+/** A whole number from -200 to 200 except zero, or null. */
+function parseAmount(value: string): number | null {
+  if (!/^[+-]?\d+$/.test(value.trim())) {
+    return null;
+  }
+  const amount = Number(value);
+  return amount !== 0 && Math.abs(amount) <= MAX_AMOUNT ? amount : null;
+}
+
+export function AdjustBalanceDialog({ person, onClose, onRecorded }: AdjustBalanceDialogProps): JSX.Element {
+  const { text, locale } = useLocale();
+  const api = usePanelApi();
+  const load = useCallback(() => api.balanceOf(person.id), [api, person.id]);
+  const { state, reload } = useRemote(load);
+  // The answer to a record is newer than whatever the first request brings
+  const [recorded, setRecorded] = useState<Balance | null>(null);
+  const [kind, setKind] = useState<LessonKind>("group");
+  const [amount, setAmount] = useState("");
+  const [comment, setComment] = useState("");
+  const [error, setError] = useState("");
+  const [done, setDone] = useState(false);
+  const [busy, setBusy] = useState(false);
+  // A second click may arrive before the button is drawn as busy
+  const sending = useRef(false);
+
+  const edit = (set: (value: string) => void) => (value: string) => {
+    set(value);
+    setError("");
+    setDone(false);
+  };
+
+  const submit = async (event: FormEvent): Promise<void> => {
+    event.preventDefault();
+    if (sending.current) {
+      return;
+    }
+    setError("");
+    setDone(false);
+    const lessons = parseAmount(amount);
+    if (lessons === null) {
+      setError(text.balanceAmountInvalid);
+      return;
+    }
+    if (!comment.trim()) {
+      setError(text.balanceCommentRequired);
+      return;
+    }
+    sending.current = true;
+    setBusy(true);
+    try {
+      const balance = await api.adjustBalance(person.id, {
+        lesson_kind: kind,
+        amount: lessons,
+        comment: comment.trim(),
+      });
+      setRecorded(balance);
+      setAmount("");
+      setComment("");
+      setDone(true);
+      onRecorded(balance);
+    } catch (err) {
+      setError(describePanelError(err, text));
+    }
+    sending.current = false;
+    setBusy(false);
+  };
+
+  const balanceView = (balance: Balance): JSX.Element =>
+    balance.tracked ? (
+      <BalanceLinesView lines={balanceLines(balance, locale, text)} />
+    ) : (
+      <Text color="secondary">{text.balanceUntracked}</Text>
+    );
+
+  const title = fillIn(text.balanceOfPerson, { who: personLabel(person) });
+  return (
+    <Dialog isOpen onOpenChange={(open) => (open ? undefined : onClose())} purpose="form" width={420}>
+      <DialogHeader title={title} onOpenChange={(open) => (open ? undefined : onClose())} />
+      <form onSubmit={(event) => void submit(event)}>
+        <VStack gap={3} padding={4}>
+          {recorded ? (
+            balanceView(recorded)
+          ) : (
+            <RemoteView state={state} reload={reload}>
+              {balanceView}
+            </RemoteView>
+          )}
+          <Selector
+            label={text.lessonKindLabel}
+            hasSearch
+            searchPlaceholder={text.panelSearch}
+            options={[
+              { value: "group", label: text.lessonKindGroup },
+              { value: "individual", label: text.lessonKindIndividual },
+            ]}
+            value={kind}
+            isDisabled={busy}
+            onChange={(value) => {
+              setKind(value as LessonKind);
+              setDone(false);
+            }}
+          />
+          <TextInput
+            label={text.balanceAmount}
+            description={text.balanceAmountHint}
+            autoComplete="off"
+            value={amount}
+            isDisabled={busy}
+            onChange={edit(setAmount)}
+          />
+          <TextInput
+            label={text.balanceComment}
+            description={text.balanceCommentHint}
+            autoComplete="off"
+            value={comment}
+            isDisabled={busy}
+            // The server counts characters, not UTF-16 units
+            onChange={edit((value) => setComment(Array.from(value).slice(0, MAX_COMMENT).join("")))}
+          />
+          {error ? <Banner role="alert" status="error" title={error} /> : null}
+          <Text size="sm" color="secondary" role="status">
+            {done ? text.balanceRecorded : ""}
+          </Text>
+          <HStack gap={2} hAlign="end">
+            <Button label={text.cancel} variant="ghost" onClick={onClose} />
+            <Button type="submit" variant="primary" label={text.balanceRecord} isLoading={busy} />
+          </HStack>
+        </VStack>
+      </form>
+    </Dialog>
+  );
+}

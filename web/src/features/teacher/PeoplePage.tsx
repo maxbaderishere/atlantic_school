@@ -1,5 +1,6 @@
 // /teacher/people (admins only): everyone on the site with the name, login, nick and role. The
-// admin sets names and makes or unmakes teachers; `admin` changes only by the CLI.
+// admin sets names, makes or unmakes teachers and credits lessons to students; `admin` changes only
+// by the CLI.
 import { Badge } from "@astryxdesign/core/Badge";
 import { Banner } from "@astryxdesign/core/Banner";
 import { EmptyState } from "@astryxdesign/core/EmptyState";
@@ -12,7 +13,7 @@ import type { TableColumn } from "@astryxdesign/core/Table";
 import { Text } from "@astryxdesign/core/Text";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import { VStack } from "@astryxdesign/core/VStack";
-import { PencilIcon } from "@heroicons/react/24/outline";
+import { PencilIcon, WalletIcon } from "@heroicons/react/24/outline";
 import { useCallback, useState } from "react";
 import type { JSX } from "react";
 
@@ -21,6 +22,7 @@ import type { Person, Role } from "../../core/shared/panel-api.ts";
 import { fillIn } from "../../core/shared/ui-text.ts";
 import type { UiText } from "../../core/shared/ui-text.ts";
 import { useText } from "../../shared/i18n.tsx";
+import { AdjustBalanceDialog } from "../account/AdjustBalanceDialog.tsx";
 import { NameDialog } from "./NameDialog.tsx";
 import { RemoteView } from "./RemoteView.tsx";
 import { useNarrow } from "./use-narrow.ts";
@@ -50,6 +52,7 @@ export function PeoplePage(): JSX.Element {
   const { state, reload, update } = useRemote(load);
   const [query, setQuery] = useState("");
   const [renaming, setRenaming] = useState<Person | null>(null);
+  const [crediting, setCrediting] = useState<Person | null>(null);
   const [problem, setProblem] = useState<string[]>([]);
   const [busy, setBusy] = useState<ReadonlySet<number>>(new Set());
 
@@ -82,9 +85,14 @@ export function PeoplePage(): JSX.Element {
       key: "name",
       header: text.peopleNameLabel,
       renderCell: (person) => (
-        <HStack gap={2} vAlign="center">
+        <HStack gap={2} vAlign="center" wrap="wrap">
           <Text color={person.name === null ? "secondary" : "primary"}>{personLabel(person)}</Text>
           {person.is_active ? null : <Badge variant="warning" label={text.personDisabled} />}
+          {person.role === "student" && !person.balance_tracked ? (
+            <Text size="sm" color="secondary">
+              {text.balanceUntracked}
+            </Text>
+          ) : null}
         </HStack>
       ),
     },
@@ -123,6 +131,15 @@ export function PeoplePage(): JSX.Element {
               onChange={(on) => void changeRole(person, on)}
             />
           )}
+          {person.role === "student" ? (
+            <IconButton
+              label={fillIn(text.balanceOfPerson, { who: personLabel(person) })}
+              size="sm"
+              variant="ghost"
+              icon={<Icon icon={WalletIcon} size="xsm" />}
+              onClick={() => setCrediting(person)}
+            />
+          ) : null}
           <IconButton
             label={fillIn(text.peopleEditName, { who: personLabel(person) })}
             size="sm"
@@ -158,6 +175,19 @@ export function PeoplePage(): JSX.Element {
             idKey="id"
             emptyState={<EmptyState title={text.peopleNone} isCompact />}
           />
+          {crediting ? (
+            <AdjustBalanceDialog
+              person={crediting}
+              onClose={() => setCrediting(null)}
+              onRecorded={(balance) =>
+                update((list) =>
+                  list.map((person) =>
+                    person.id === crediting.id ? { ...person, balance_tracked: balance.tracked } : person,
+                  ),
+                )
+              }
+            />
+          ) : null}
           {renaming ? (
             <NameDialog
               person={renaming}

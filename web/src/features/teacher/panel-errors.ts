@@ -17,6 +17,8 @@ export function describePanelError(err: unknown, text: UiText): string {
       return text.groupNameTaken;
     case "group_has_lessons":
       return text.groupHasLessons;
+    case "individual_group_full":
+      return text.individualGroupFull;
     case "person_not_found":
     case "group_not_found":
       return text.panelNotFound;

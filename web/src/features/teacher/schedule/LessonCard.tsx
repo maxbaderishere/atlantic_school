@@ -1,12 +1,15 @@
 // The card of a lesson: group, time, teacher, students and status, the actions that fit the status
 // (move, cancel, conducted, and for an admin substitution and delete) and, once the lesson is
-// conducted, the teacher's feedback as plain text. Unsaved feedback is not lost when the card closes.
+// conducted, who was there and the teacher's feedback as plain text. Unsaved feedback is not lost when
+// the card closes.
 import { AlertDialog } from "@astryxdesign/core/AlertDialog";
+import { Banner } from "@astryxdesign/core/Banner";
 import { Button } from "@astryxdesign/core/Button";
 import { Dialog, DialogHeader } from "@astryxdesign/core/Dialog";
 import { HStack } from "@astryxdesign/core/HStack";
 import { Icon } from "@astryxdesign/core/Icon";
 import { MetadataList, MetadataListItem } from "@astryxdesign/core/MetadataList";
+import { Switch } from "@astryxdesign/core/Switch";
 import { Text } from "@astryxdesign/core/Text";
 import { TextArea } from "@astryxdesign/core/TextArea";
 import { VStack } from "@astryxdesign/core/VStack";
@@ -65,6 +68,8 @@ export function LessonCard({
   const [draft, setDraft] = useState<string>();
   const [busy, setBusy] = useState(false);
   const [saved, setSaved] = useState(false);
+  // Who is absent by the mark on its way to the server; null when the lesson itself says it
+  const [marking, setMarking] = useState<ReadonlySet<number> | null>(null);
 
   const start = new Date(lesson.starts_at);
   const end = new Date(lesson.ends_at);
@@ -116,6 +121,20 @@ export function LessonCard({
       onChanged([await api.conductLesson(lesson.id)]);
     });
 
+  const markAttendance = async (studentId: number, present: boolean): Promise<void> => {
+    const absent = new Set(lesson.participants.filter((p) => !p.attended).map((p) => p.id));
+    if (present) {
+      absent.delete(studentId);
+    } else {
+      absent.add(studentId);
+    }
+    setMarking(absent);
+    await run(async () => {
+      onChanged([await api.markAttendance(lesson.id, [...absent])]);
+    });
+    setMarking(null);
+  };
+
   const saveFeedback = (): Promise<void> =>
     run(async () => {
       const answer = await api.saveFeedback(lesson.id, {
@@ -155,11 +174,31 @@ export function LessonCard({
               <Text>{personLabel(lesson.teacher)}</Text>
             </MetadataListItem>
             <MetadataListItem label={text.cardStudents}>
-              <Text>
-                {lesson.participants.length > 0
-                  ? lesson.participants.map(personLabel).join(", ")
-                  : text.groupNoMembers}
-              </Text>
+              {lesson.participants.length === 0 ? (
+                <Text>{text.groupNoMembers}</Text>
+              ) : (
+                <VStack gap={2}>
+                  {lesson.participants.map((p) => (
+                    <HStack key={p.id} gap={2} vAlign="center" wrap="wrap">
+                      {lesson.status === "conducted" ? (
+                        <Switch
+                          label={fillIn(text.lessonAttended, { who: personLabel(p) })}
+                          value={marking ? !marking.has(p.id) : p.attended}
+                          isDisabled={busy}
+                          onChange={(present) => void markAttendance(p.id, present)}
+                        />
+                      ) : (
+                        <Text>{personLabel(p)}</Text>
+                      )}
+                      {p.out_of_lessons ? (
+                        <Text size="sm" color="secondary">
+                          {text.lessonOutOfLessons}
+                        </Text>
+                      ) : null}
+                    </HStack>
+                  ))}
+                </VStack>
+              )}
             </MetadataListItem>
             <MetadataListItem label={text.cardStatus}>
               <HStack gap={1} vAlign="center">
@@ -176,6 +215,9 @@ export function LessonCard({
               <Text size="sm" color="secondary">
                 {fillIn(text.feedbackHint, { max: FEEDBACK_MAX })}
               </Text>
+              {!lesson.feedback_shared && lesson.feedback.trim() !== "" ? (
+                <Banner status="warning" title={text.feedbackNotShared} />
+              ) : null}
               <TextArea
                 label={text.feedbackLesson}
                 value={lessonText}

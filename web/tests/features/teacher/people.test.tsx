@@ -200,23 +200,20 @@ const record = (dialog: HTMLElement, label = "Записать"): void => {
 };
 
 describe("lesson balances of people", () => {
-  it.fails(
-    "marks a student whose lessons are not counted and offers a balance to students only",
-    async () => {
-      renderPanel("/teacher/people", balanceServer());
-      const vera = await row(/\bvera\b/);
-      expect(within(vera).getByText("Баланс не ведётся")).toBeTruthy();
-      expect(within(vera).getByRole("button", { name: "Баланс уроков: Вера Свободная" })).toBeTruthy();
-      expect(within(await row(/\banya\b/)).queryByText("Баланс не ведётся")).toBeNull();
-      for (const login of [/\bboris\b/, /\bada\b/]) {
-        const staff = await row(login);
-        expect(within(staff).queryByText("Баланс не ведётся")).toBeNull();
-        expect(within(staff).queryByRole("button", { name: /Баланс уроков/ })).toBeNull();
-      }
-    },
-  );
+  it("marks a student whose lessons are not counted and offers a balance to students only", async () => {
+    renderPanel("/teacher/people", balanceServer());
+    const vera = await row(/\bvera\b/);
+    expect(within(vera).getByText("Баланс не ведётся")).toBeTruthy();
+    expect(within(vera).getByRole("button", { name: "Баланс уроков: Вера Свободная" })).toBeTruthy();
+    expect(within(await row(/\banya\b/)).queryByText("Баланс не ведётся")).toBeNull();
+    for (const login of [/\bboris\b/, /\bada\b/]) {
+      const staff = await row(login);
+      expect(within(staff).queryByText("Баланс не ведётся")).toBeNull();
+      expect(within(staff).queryByRole("button", { name: /Баланс уроков/ })).toBeNull();
+    }
+  });
 
-  it.fails("the admin credits lessons: the dialog stays with the new balance and an empty form", async () => {
+  it("the admin credits lessons: the dialog stays with the new balance and an empty form", async () => {
     const api = balanceServer();
     renderPanel("/teacher/people", api);
     const dialog = await openBalance();
@@ -238,7 +235,7 @@ describe("lesson balances of people", () => {
     await waitFor(() => expect(screen.queryByText("Баланс не ведётся")).toBeNull());
   });
 
-  it.fails("shows what is left, a debt in words, and takes lessons away with a minus", async () => {
+  it("shows what is left, a debt in words, and takes lessons away with a minus", async () => {
     const api = balanceServer({ 14: { group: -1, individual: 5 } });
     renderPanel("/teacher/people", api);
     const dialog = await openBalance();
@@ -257,7 +254,7 @@ describe("lesson balances of people", () => {
     });
   });
 
-  it.fails("does not send an empty comment, zero, a fraction or more than 200 lessons", async () => {
+  it("does not send an empty comment, zero, a fraction or more than 200 lessons", async () => {
     for (const [amount, comment] of [
       ["8", ""],
       ["8", "   "],
@@ -287,7 +284,7 @@ describe("lesson balances of people", () => {
     }
   });
 
-  it.fails("a double click records the lessons once", async () => {
+  it("a double click records the lessons once", async () => {
     const api = balanceServer();
     renderPanel("/teacher/people", api);
     const dialog = await openBalance();
@@ -304,7 +301,7 @@ describe("lesson balances of people", () => {
     expect(within(dialog).getByText("Групповые уроки: осталось 2")).toBeTruthy();
   });
 
-  it.fails("credits lessons in Portuguese", async () => {
+  it("credits lessons in Portuguese", async () => {
     const api = balanceServer();
     renderPanel("/teacher/people", api, { locale: "pt-br" });
     expect(within(await row(/\bvera\b/)).getByText("Saldo não acompanhado")).toBeTruthy();

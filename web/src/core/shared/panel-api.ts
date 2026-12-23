@@ -22,6 +22,8 @@ export type LessonUpdate = Schemas["LessonUpdate"];
 export type Repeat = Schemas["Repeat"];
 export type FeedbackBody = Schemas["FeedbackBody"];
 export type ScheduleConflict = Schemas["ScheduleConflictItem"];
+export type Balance = Schemas["Balance"];
+export type BalanceAdjustment = Schemas["BalanceAdjustment"];
 /** One lesson, or this one and the following ones of its series. */
 export type Scope = Schemas["CancelBody"]["scope"];
 
@@ -108,6 +110,11 @@ export function createPanelApi(fetchWithAuth: FetchWithAuth) {
     /** Admin only. A name is trimmed by the server; null clears it. */
     updatePerson: (id: number, changes: PersonUpdate) =>
       unwrap<Person>(client.PATCH("/api/people/{person_id}", { ...person(id), body: changes })),
+    /** Admin only: the lessons a student has left. */
+    balanceOf: (id: number) => unwrap<Balance>(client.GET("/api/people/{person_id}/balance", person(id))),
+    /** Admin only: adds or takes lessons by hand and gives back the new balance. */
+    adjustBalance: (id: number, body: BalanceAdjustment) =>
+      unwrap<Balance>(client.POST("/api/people/{person_id}/balance", { ...person(id), body })),
     /** A teacher gets own groups, an admin all of them. */
     listGroups: () => unwrap<Group[]>(client.GET("/api/groups")),
     createGroup: (body: GroupCreate) => unwrap<Group>(client.POST("/api/groups", { body })),
@@ -133,6 +140,11 @@ export function createPanelApi(fetchWithAuth: FetchWithAuth) {
     /** The texts replace what was saved before. */
     saveFeedback: (id: number, body: FeedbackBody) =>
       unwrap<Lesson>(client.PUT("/api/lessons/{lesson_id}/feedback", { ...lesson(id), body })),
+    /** The whole list of those who missed a conducted lesson; everyone else was there. */
+    markAttendance: (id: number, absentIds: number[]) =>
+      unwrap<Lesson>(
+        client.PUT("/api/lessons/{lesson_id}/attendance", { ...lesson(id), body: { absent_ids: absentIds } }),
+      ),
     /** Admin only. */
     deleteLesson: (id: number, scope: Scope) =>
       unwrap<null>(

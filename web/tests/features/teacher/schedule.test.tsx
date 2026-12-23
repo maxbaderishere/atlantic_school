@@ -645,7 +645,7 @@ const sent = (server: ReturnType<typeof openWith>) =>
   server.lessonCalls("PUT", "/api/lessons/5/attendance").map((call) => call.body);
 
 describe("lessons that ran out", () => {
-  it.fails("marks the student on a planned and on a conducted lesson", async () => {
+  it("marks the student on a planned and on a conducted lesson", async () => {
     for (const lesson of [
       { id: 1, group: 7, start: new Date(2026, 5, 10, 10, 0), outOfLessons: [10] },
       conducted({ outOfLessons: [10] }),
@@ -668,7 +668,7 @@ describe("attendance", () => {
     expect(within(card).queryByRole("switch", { name: /Был на уроке/ })).toBeNull();
   });
 
-  it.fails("the teacher marks who did not come; every change sends the whole list", async () => {
+  it("the teacher marks who did not come; every change sends the whole list", async () => {
     const api = openWith([conducted()]);
     const card = await openCard(5);
     expect(attendance(card, "Аня Ученикова")).toBeChecked();
@@ -691,14 +691,14 @@ describe("attendance", () => {
     expect(attendance(card, "Боря Ученичков")).not.toBeChecked();
   });
 
-  it.fails("shows the marks made before", async () => {
+  it("shows the marks made before", async () => {
     openWith([conducted({ absent: [11] })]);
     const card = await openCard(5);
     expect(attendance(card, "Аня Ученикова")).toBeChecked();
     expect(attendance(card, "Боря Ученичков")).not.toBeChecked();
   });
 
-  it.fails("waits for the answer before another mark can be made", async () => {
+  it("waits for the answer before another mark can be made", async () => {
     const api = openWith([conducted()]);
     const card = await openCard(5);
     const release = api.holdLessons();
@@ -710,7 +710,7 @@ describe("attendance", () => {
     await waitFor(() => expect(isOff(attendance(card, "Боря Ученичков"))).toBe(false));
   });
 
-  it.fails("a failed mark comes back with a message, and the typed text stays", async () => {
+  it("a failed mark comes back with a message, and the typed text stays", async () => {
     const api = openWith([conducted()]);
     const card = await openCard(5);
     const text = () => within(card).getByLabelText("Отзыв об уроке");
@@ -732,7 +732,7 @@ describe("attendance", () => {
 const WARNING = "Ученики ещё не видят этот отзыв. После сохранения они его прочитают.";
 
 describe("the text the students read", () => {
-  it.fails("asks the teacher what was done and says who will read it", async () => {
+  it("asks the teacher what was done and says who will read it", async () => {
     openWith([conducted()]);
     const card = await openCard(5);
     expect(
@@ -756,7 +756,7 @@ describe("the text the students read", () => {
     }
   });
 
-  it.fails("warns before an old text opens, and saves it unchanged", async () => {
+  it("warns before an old text opens, and saves it unchanged", async () => {
     const api = openWith([conducted({ shared: false, feedback: "Строили дом", notes: { 10: "Молодец" } })]);
     const card = await openCard(5);
     expect(within(card).getByText(WARNING)).toBeTruthy();
@@ -776,7 +776,7 @@ describe("the text the students read", () => {
 });
 
 describe("the card of group B in Portuguese", () => {
-  it.fails("speaks of attendance, lessons that ran out and the text the students read", async () => {
+  it("speaks of attendance, lessons that ran out and the text the students read", async () => {
     const latin: Person[] = [
       { ...BORIS, name: "Bruno Teacher" },
       { ...ANYA, name: "Ana Student" },

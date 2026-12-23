@@ -1,4 +1,5 @@
-// The form of a group: the name, the teacher, the students. Only an admin opens it.
+// The form of a group: the name, the kind of its lessons, the teacher, the students. Only an admin
+// opens it.
 import { Banner } from "@astryxdesign/core/Banner";
 import { Button } from "@astryxdesign/core/Button";
 import { Dialog, DialogHeader } from "@astryxdesign/core/Dialog";
@@ -77,6 +78,7 @@ export function GroupDialog({ group, people, onClose, onSaved }: GroupDialogProp
   const api = usePanelApi();
   const initialMembers = useMemo(() => (group ? group.members.map((m) => String(m.id)) : []), [group]);
   const [name, setName] = useState(group?.name ?? "");
+  const [kind, setKind] = useState<Group["kind"]>(group?.kind ?? "group");
   const [teacher, setTeacher] = useState<string | null>(group ? String(group.teacher.id) : null);
   const [members, setMembers] = useState<string[]>(initialMembers);
   const [nameError, setNameError] = useState("");
@@ -108,11 +110,19 @@ export function GroupDialog({ group, people, onClose, onSaved }: GroupDialogProp
     setBusy(true);
     try {
       if (group === null) {
-        await api.createGroup({ name: trimmed, teacher_id: Number(teacher), member_ids: memberIds });
+        await api.createGroup({
+          name: trimmed,
+          kind,
+          teacher_id: Number(teacher),
+          member_ids: memberIds,
+        });
       } else {
         const changes: GroupUpdate = {};
         if (trimmed !== group.name) {
           changes.name = trimmed;
+        }
+        if (kind !== group.kind) {
+          changes.kind = kind;
         }
         if (Number(teacher) !== group.teacher.id) {
           changes.teacher_id = Number(teacher);
@@ -154,6 +164,17 @@ export function GroupDialog({ group, people, onClose, onSaved }: GroupDialogProp
             value={name}
             onChange={(value) => setName(value.slice(0, 64))}
             status={nameError ? { type: "error", message: nameError } : undefined}
+          />
+          <Selector
+            label={text.lessonKindLabel}
+            hasSearch
+            searchPlaceholder={text.panelSearch}
+            options={[
+              { value: "group", label: text.lessonKindGroup },
+              { value: "individual", label: text.lessonKindIndividual },
+            ]}
+            value={kind}
+            onChange={(value) => setKind(value as Group["kind"])}
           />
           <Selector
             label={text.groupTeacher}
