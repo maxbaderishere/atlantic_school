@@ -47,7 +47,7 @@
 ### A2. Таблица журнала, вид группы и миграция
 - **Исполнитель:** sonnet
 - **Зависит от:** —
-- **Файлы:** `app/modules/balance/{__init__,models,repository}.py`, `app/modules/schedule/{models,schemas,service,repository}.py`, `app/core/db/models.py`, `app/core/{errors,exceptions,exception_handlers}.py` (только `individual_group_full`), `migrations/versions/<новая>.py`, `tests/test_groups.py`, `web/src/api/*`
+- **Файлы:** `app/modules/balance/{__init__,models,repository}.py`, `app/modules/schedule/{models,schemas,service,repository}.py`, `app/core/db/models.py`, `app/core/{errors,exceptions,exception_handlers}.py` (только `individual_group_full`), `migrations/versions/<новая>.py`, `tests/test_groups.py`, `tests/test_init_db.py` и `tests/test_lessons.py` (только новая таблица и колонка в списках схемы), `app/modules/schedule/router.py` (только описание 409), `web/src/api/*`
 - **Сделать:** тип `LessonKind = Literal["group", "individual"]` живёт в `balance/models.py`. `LessonLedgerModel` по разделу 4 плана. `student_id` — `RESTRICT`, `lesson_id` — `SET NULL`, `payment_id` пока без внешнего ключа (таблицы ещё нет, ключ добавит C2). `CHECK amount <> 0`, обе уникальности, индекс `(student_id, created_at)`. Репозиторий: `add`, `total`, `totals(ids)` по видам, `history(student_id, before, limit)`. Поля `groups.kind` (у существующих групп — `group`) и `lesson_participants.attended` (по умолчанию `true`). Вид группы меняет только админ; в `individual` второго ученика добавить нельзя. На оба правила — тесты в `tests/test_groups.py`.
 - **Готово, когда:** `tests/test_migrations.py` и `tests/test_groups.py` зелёные
 - **Проверка:** `uv run pytest`; `cd web && npm run gen && npm run typecheck`
