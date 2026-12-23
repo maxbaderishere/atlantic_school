@@ -92,11 +92,11 @@ export function Ide({
   taskChecks,
 }: IdeProps): JSX.Element {
   const text = useText();
-  const userId = useSignedIn().user.id;
+  const session = useSignedIn();
   const ide = useIdeSession({ page, hasConsole, runner, createApi, createPlotApi });
   const lessonMode = useLessonMode({
     lessons,
-    userId,
+    session,
     lastRun: ide.run.lastRun,
     running: ide.run.running,
     checks: taskChecks ?? DEFAULT_CHECKS,

@@ -27,8 +27,7 @@ async function readTheory(panel: HTMLElement): Promise<void> {
 }
 
 describe("progress on two computers", () => {
-  // E7
-  it.fails("a lesson passed on another computer is marked in the list", async () => {
+  it("a lesson passed on another computer is marked in the list", async () => {
     const server = fakeProgressServer();
     server.keep(TOKEN, { lesson_id: "loops", done: ["about"] });
     setupLessons({ path: "/ide?lesson=first-steps" });
@@ -39,8 +38,7 @@ describe("progress on two computers", () => {
     expect(await within(dialog).findByText("Пройден")).toBeInTheDocument();
   });
 
-  // E7
-  it.fails("what was done before the server kept progress goes to it", async () => {
+  it("what was done before the server kept progress goes to it", async () => {
     const server = fakeProgressServer();
     setupLessons({
       path: "/ide?lesson=first-steps",
@@ -54,8 +52,7 @@ describe("progress on two computers", () => {
     expect(firstSteps(panel)).toHaveAttribute("aria-valuenow", "1");
   });
 
-  // E7
-  it.fails("steps of both computers are put together", async () => {
+  it("steps of both computers are put together", async () => {
     const server = fakeProgressServer();
     server.keep(TOKEN, { lesson_id: "first-steps", done: ["hello"] });
     setupLessons({
@@ -70,8 +67,7 @@ describe("progress on two computers", () => {
     );
   });
 
-  // E7
-  it.fails("a step goes to the server without a reload", async () => {
+  it("a step goes to the server without a reload", async () => {
     const server = fakeProgressServer();
     setupLessons({ path: "/ide?lesson=first-steps" });
 
@@ -80,8 +76,7 @@ describe("progress on two computers", () => {
     await waitFor(() => expect(server.record(TOKEN, "first-steps")?.done).toEqual(["intro"]));
   });
 
-  // E7
-  it.fails("a step done without a connection is sent when it is back", async () => {
+  it("a step done without a connection is sent when it is back", async () => {
     const server = fakeProgressServer();
     server.connection = "offline";
     setupLessons({ path: "/ide?lesson=first-steps" });
@@ -96,8 +91,7 @@ describe("progress on two computers", () => {
     await waitFor(() => expect(server.record(TOKEN, "first-steps")?.done).toEqual(["intro"]));
   });
 
-  // E7
-  it.fails("another computer opens the project of the lesson and makes no second one", async () => {
+  it("another computer opens the project of the lesson and makes no second one", async () => {
     const server = fakeProgressServer();
     server.keep(TOKEN, { lesson_id: "loops", project_id: 101 });
     const { api, editor } = setupLessons({

@@ -3,11 +3,14 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router";
 
+import type { Session } from "../../core/auth.ts";
 import { DEFAULT_CHECKS } from "../../core/lessons/check.ts";
 import type { CheckResult, TaskChecks } from "../../core/lessons/check.ts";
 import type { Lesson } from "../../core/lessons/format.ts";
+import { createSyncedProgressStore } from "../../core/lessons/progress-sync.ts";
 import { createLocalProgressStore, EMPTY_PROGRESS, lessonProjectName } from "../../core/lessons/progress.ts";
 import type { LessonProgress } from "../../core/lessons/progress.ts";
+import { createProgressApi } from "../../core/progress-api.ts";
 import type { ProjectSession } from "../../core/shared/project-session.ts";
 import { fillIn } from "../../core/shared/ui-text.ts";
 import { describeProjectError } from "../../components/project-errors.ts";
@@ -40,7 +43,7 @@ export interface LessonMode {
 
 export function useLessonMode({
   lessons,
-  userId,
+  session,
   lastRun = null,
   running = false,
   checks = DEFAULT_CHECKS,
@@ -48,7 +51,8 @@ export function useLessonMode({
   projectsReady = false,
 }: {
   lessons?: readonly Lesson[];
-  userId: string;
+  /** Whose progress: kept on this computer and, in the background, on the server. */
+  session: Session;
   /** The last finished run of the IDE: each new one checks the open task. */
   lastRun?: FinishedRun | null;
   /** A run is in progress: the task open when it starts is the one its end checks. */
@@ -87,17 +91,24 @@ export function useLessonMode({
     setShownLessonId(lessonId);
     setOpenStep({ lessonId: null, stepId: null });
   }
-  const store = useMemo(() => createLocalProgressStore(userId), [userId]);
+  const userId = session.user.id;
+  const store = useMemo(
+    () => createSyncedProgressStore(createProgressApi(session), createLocalProgressStore(session.user.id)),
+    [session],
+  );
   // Progress is held here too: the storage may be unavailable. Entries are per user and lesson.
   const [held, setHeld] = useState<{ userId: string; byLesson: Readonly<Record<string, LessonProgress>> }>({
     userId,
     byLesson: {},
   });
   const heldHere = held.userId === userId ? held.byLesson : {};
-  // Read from the storage once per lesson and user; later changes are held here.
+  // Read from the storage once per lesson and user; later changes are held here, until the server
+  // brings something and everything is read again.
   const stored = useMemo(
     () => (lessonId === null ? EMPTY_PROGRESS : store.load(lessonId)),
-    [store, lessonId],
+    // `held` is not read: it is emptied when the storage has to be read again
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [store, lessonId, held],
   );
   const progress = lessonId === null ? EMPTY_PROGRESS : (heldHere[lessonId] ?? stored);
   const stepId = openStep.lessonId === lessonId ? openStep.stepId : null;
@@ -109,6 +120,20 @@ export function useLessonMode({
     heldRef.current = held;
     latest.current = { lesson, stepId, userId, checks, store };
   });
+  const hasLessons = lessons !== undefined && lessons.length > 0;
+  useEffect(() => {
+    if (!hasLessons) return;
+    const unsubscribe = store.subscribe(() => {
+      const updated = { userId, byLesson: {} };
+      heldRef.current = updated;
+      setHeld(updated);
+    });
+    const stop = store.start();
+    return () => {
+      unsubscribe();
+      stop();
+    };
+  }, [store, userId, hasLessons]);
   const handledRun = useRef(lastRun?.count ?? 0);
   // The lesson and step that were open when the run started.
   const startedAt = useRef<{ lessonId: string | null; stepId: string | null } | null>(null);
@@ -221,8 +246,13 @@ export function useLessonMode({
       }
       // Only the first lesson owns the project ID, including when a later one opens first.
       const source = lessons?.find((item) => item.id === current.projectLesson) ?? current;
-      const known = heldRef.current.userId === userId ? heldRef.current.byLesson[source.id] : undefined;
-      const wanted = (known ?? owned.load(source.id)).projectId;
+      let wanted = owned.load(source.id).projectId;
+      if (wanted === null) {
+        // Another computer may have made it already: ask the server before making a second one.
+        await owned.firstSync;
+        if (entered.current !== current.id) return; // left the lesson while waiting
+        wanted = owned.load(source.id).projectId;
+      }
       if (wanted !== null && projects.state().project?.id === wanted) return;
       const create = async (): Promise<void> => {
         const taken = (await projects.list()).map((project) => project.name);
