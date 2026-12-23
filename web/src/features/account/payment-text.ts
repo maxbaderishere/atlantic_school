@@ -15,7 +15,7 @@ export function formatMoney(cents: number, currency: string): string {
   );
 }
 
-/** "10 уроков", or "Полный курс, 24 урока". */
+/** "10 уроков", "Полный курс, 24 урока" or "Курс Python, 36 уроков". */
 export function packageName(
   { lessons, label }: Pick<ShopPackage, "lessons" | "label">,
   locale: Locale,
@@ -25,7 +25,14 @@ export function packageName(
   const template =
     form === "one" ? text.shopLessonsOne : form === "few" ? text.shopLessonsFew : text.shopLessonsMany;
   const counted = fillIn(template, { count: lessons });
-  return label === "full_course" ? fillIn(text.shopFullCourse, { lessons: counted }) : counted;
+  switch (label) {
+    case "full_course":
+      return fillIn(text.shopFullCourse, { lessons: counted });
+    case "python_course":
+      return fillIn(text.shopPythonCourse, { lessons: counted });
+    case "lessons":
+      return counted;
+  }
 }
 
 /** The same with the kind of lessons, for where nothing around says it. */

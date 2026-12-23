@@ -1031,7 +1031,7 @@ export interface components {
              * Label
              * @enum {string}
              */
-            label: "lessons" | "full_course";
+            label: "lessons" | "full_course" | "python_course";
             /**
              * Lesson Kind
              * @enum {string}
@@ -1070,7 +1070,7 @@ export interface components {
              * Label
              * @enum {string}
              */
-            label: "lessons" | "full_course";
+            label: "lessons" | "full_course" | "python_course";
             /**
              * Lesson Kind
              * @enum {string}
@@ -2339,7 +2339,7 @@ export interface components {
          *         id: Pass it to buy the package.
          *         lesson_kind: Which balance the lessons go to.
          *         lessons: How many lessons.
-         *         label: ``full_course`` or just ``lessons``: how to name it.
+         *         label: ``full_course``, ``python_course`` or just ``lessons``: how to name it.
          *         price_cents: The price of the whole package, in cents.
          *         currency: ISO 4217 code of the price.
          */
@@ -2355,7 +2355,7 @@ export interface components {
              * Label
              * @enum {string}
              */
-            label: "lessons" | "full_course";
+            label: "lessons" | "full_course" | "python_course";
             /**
              * Lesson Kind
              * @enum {string}
@@ -2460,7 +2460,7 @@ export interface components {
              * Label
              * @enum {string}
              */
-            label: "lessons" | "full_course";
+            label: "lessons" | "full_course" | "python_course";
             /**
              * Lesson Kind
              * @enum {string}

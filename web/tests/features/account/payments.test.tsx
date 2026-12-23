@@ -203,8 +203,8 @@ describe("the packages in the account", () => {
     expect(screen.getAllByRole("button", { name: "Купить" })).toHaveLength(3);
   });
 
-  it.fails("names the package of the Python course", () => {
-    const course = { lessons: 36, label: "python_course" as string as Package["label"] };
+  it("names the package of the Python course", () => {
+    const course = { lessons: 36, label: "python_course" as const };
     expect(packageName(course, "ru", uiText("ru"))).toBe("Курс Python, 36 уроков");
     expect(packageName(course, "pt-br", uiText("pt-br"))).toBe("Curso de Python, 36 aulas");
   });

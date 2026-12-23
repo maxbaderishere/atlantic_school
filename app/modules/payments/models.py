@@ -12,8 +12,8 @@ from app.core.db.types import UtcDateTime
 from app.modules.balance.models import LessonKind
 from app.modules.payments.providers.base import Currency, PaymentMethod, PaymentStatus
 
-PackageLabel = Literal["lessons", "full_course"]
-"""How the page names a package: by its number of lessons, or as the full course."""
+PackageLabel = Literal["lessons", "full_course", "python_course"]
+"""How the page names a package: by its number of lessons, as the full course or as the Python course."""
 
 
 class LessonPackageModel(Base):

@@ -30,9 +30,11 @@ STARTING_PACKAGES = [
     ("group", 1, "lessons", 6_000),
     ("group", 10, "lessons", 55_000),
     ("group", 24, "full_course", 120_000),
+    ("group", 36, "python_course", 180_000),
     ("individual", 1, "lessons", 11_000),
     ("individual", 10, "lessons", 100_000),
     ("individual", 24, "full_course", 216_000),
+    ("individual", 36, "python_course", 324_000),
 ]
 """``(lesson_kind, lessons, label, price_cents)`` of the packages on sale, in their order."""
 

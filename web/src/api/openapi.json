@@ -62,7 +62,8 @@
           "label": {
             "enum": [
               "lessons",
-              "full_course"
+              "full_course",
+              "python_course"
             ],
             "title": "Label",
             "type": "string"
@@ -120,7 +121,8 @@
           "label": {
             "enum": [
               "lessons",
-              "full_course"
+              "full_course",
+              "python_course"
             ],
             "title": "Label",
             "type": "string"
@@ -2340,7 +2342,7 @@
         "type": "object"
       },
       "Package": {
-        "description": "A package on sale.\n\nAttributes:\n    id: Pass it to buy the package.\n    lesson_kind: Which balance the lessons go to.\n    lessons: How many lessons.\n    label: ``full_course`` or just ``lessons``: how to name it.\n    price_cents: The price of the whole package, in cents.\n    currency: ISO 4217 code of the price.",
+        "description": "A package on sale.\n\nAttributes:\n    id: Pass it to buy the package.\n    lesson_kind: Which balance the lessons go to.\n    lessons: How many lessons.\n    label: ``full_course``, ``python_course`` or just ``lessons``: how to name it.\n    price_cents: The price of the whole package, in cents.\n    currency: ISO 4217 code of the price.",
         "properties": {
           "currency": {
             "const": "BRL",
@@ -2354,7 +2356,8 @@
           "label": {
             "enum": [
               "lessons",
-              "full_course"
+              "full_course",
+              "python_course"
             ],
             "title": "Label",
             "type": "string"
@@ -2561,7 +2564,8 @@
           "label": {
             "enum": [
               "lessons",
-              "full_course"
+              "full_course",
+              "python_course"
             ],
             "title": "Label",
             "type": "string"
