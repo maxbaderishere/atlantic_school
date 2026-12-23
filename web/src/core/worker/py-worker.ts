@@ -190,7 +190,7 @@ async function run(files: Record<string, string>, entry: string) {
   const globals = pyodide.globals.get("dict")();
   try {
     projectFiles!.write(files);
-    runInOwnScope(CLEAR_JOURNAL);
+    clearJournal();
     globals.set("__name__", "__main__");
     pyodide.runPython(PRELUDE, { globals });
     await pyodide.runPythonAsync(files[entry]!, { globals, filename: entry });
@@ -211,6 +211,15 @@ function runInOwnScope(code: string): unknown {
     return pyodide!.runPython(code, { globals: scope });
   } finally {
     scope.destroy();
+  }
+}
+
+/** Empties the journal; an older mc.zip has none, and the program runs without it. */
+function clearJournal(): void {
+  try {
+    runInOwnScope(CLEAR_JOURNAL);
+  } catch {
+    // sentCommands() then reports no commands
   }
 }
 
