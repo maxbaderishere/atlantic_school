@@ -53,7 +53,7 @@
 - **Проверка:** `uv run pytest`; `cd web && npm run gen && npm run typecheck`
 - **Коммит:** `feat(balance): add the ledger of lessons and the kind of a group`
 
-### A3. BalanceService и ручки
+### A3. BalanceService и ручки ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** A1, A2
 - **Файлы:** `app/modules/balance/{service,schemas,dependencies,router}.py`, `app/core/errors.py`, `app/core/exceptions.py`, `app/core/exception_handlers.py`, `main.py`, `web/src/api/*` (генерируется), `tests/test_balance.py`, `tests/test_panel_security.py`
