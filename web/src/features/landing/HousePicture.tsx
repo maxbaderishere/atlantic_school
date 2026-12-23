@@ -1,173 +1,129 @@
-// The picture of the landing page: a McConstructor program and the house it builds, drawn from the
-// program itself (house-program.ts). It builds once when it comes into view; with reduced motion the
-// house is already there.
-import { useEffect, useRef, useState } from "react";
+// The picture of the landing page: a McConstructor program and the house it builds on an island, drawn
+// from the program itself (house-program.ts). It builds once when it comes into view and again when the
+// parent presses Start, as a student does. With reduced motion the house is already there, and Start
+// puts whole steps.
+import { HStack, VStack } from "@astryxdesign/core/Layout";
+import { useMediaQuery } from "@astryxdesign/core/hooks";
+import { Button } from "@astryxdesign/core/Button";
+import { Icon } from "@astryxdesign/core/Icon";
+import { PlayIcon } from "@heroicons/react/24/solid";
+import { useEffect, useMemo, useRef, useState } from "react";
 import type { JSX, RefObject } from "react";
 
+import { IslandPicture } from "../../components/island/IslandPicture.tsx";
+import { HOUSE_ISLAND } from "./islands.ts";
+import { fill } from "../../components/island/voxels.ts";
+import type { IslandScene } from "../../components/island/voxels.ts";
 import { CATEGORIES } from "../../core/constructor/categories.ts";
-import { HOUSE_PROGRAM, blockKey, buildHouse } from "./house-program.ts";
-import type { Material } from "./house-program.ts";
+import { HOUSE_PROGRAM, buildHouse } from "./house-program.ts";
 import type { LandingText } from "./landing-text.ts";
 
-const WIDTH = 660;
-const HEIGHT = 440;
-
+const TOTAL = HOUSE_PROGRAM.length;
 const STEP_MS = 800;
 const FRAME_MS = 50;
 
-/** How many steps are done: grows from 0 to all of them, a fraction inside a step. */
-function useBuilding(picture: RefObject<SVGSVGElement | null>): number {
-  const total = HOUSE_PROGRAM.length;
-  const [steps, setSteps] = useState(() =>
+function movesFreely(): boolean {
+  return (
     typeof window.matchMedia === "function" &&
-    typeof IntersectionObserver === "function" &&
     window.matchMedia("(prefers-reduced-motion: no-preference)").matches
-      ? 0
-      : total,
   );
-  const isDone = steps >= total;
+}
+
+interface Building {
+  /** How many steps are done: grows from 0 to all of them, a fraction inside a step. */
+  steps: number;
+  start: () => void;
+}
+
+function useBuilding(picture: RefObject<HTMLElement | null>): Building {
+  const [steps, setSteps] = useState(() =>
+    movesFreely() && typeof IntersectionObserver === "function" ? 0 : TOTAL,
+  );
+  const [isRunning, setRunning] = useState(false);
+  const waits = steps === 0 && !isRunning;
+
   useEffect(() => {
-    if (isDone || !picture.current) return;
-    let timer: number | undefined;
+    if (!waits || !picture.current) return;
     const observer = new IntersectionObserver(
       ([entry]) => {
-        if (!entry?.isIntersecting) return;
-        observer.disconnect();
-        timer = window.setInterval(
-          () => setSteps((done) => Math.min(done + FRAME_MS / STEP_MS, total)),
-          FRAME_MS,
-        );
+        if (entry?.isIntersecting) setRunning(true);
       },
       { threshold: 0.35 },
     );
     observer.observe(picture.current);
-    return () => {
-      observer.disconnect();
-      window.clearInterval(timer);
-    };
-  }, [isDone, total, picture]);
-  return steps;
+    return () => observer.disconnect();
+  }, [waits, picture]);
+
+  useEffect(() => {
+    if (!isRunning) return;
+    const [every, by] = movesFreely() ? [FRAME_MS, FRAME_MS / STEP_MS] : [STEP_MS, 1];
+    const timer = window.setInterval(() => setSteps((done) => Math.min(done + by, TOTAL)), every);
+    return () => window.clearInterval(timer);
+  }, [isRunning]);
+
+  if (isRunning && steps >= TOTAL) setRunning(false);
+
+  const start = () => {
+    setSteps(0);
+    setRunning(true);
+  };
+  return { steps, start };
+}
+
+/** The shade in the doorway: from this side only the edge of the wall shows there, so it looks closed. */
+const DOORWAY = fill("dark", [2, 0, 0], [2, 1, 0]);
+const DOOR_DONE = HOUSE_PROGRAM.findIndex(({ id }) => id === "door") + 1;
+
+/** The island with what the first `steps` steps have built. */
+function sceneAt(steps: number): IslandScene {
+  const house = [...buildHouse(steps)].map(([key, material]) => {
+    const [x = 0, y = 0, z = 0] = key.split(",").map(Number);
+    return { from: [x, y, z], to: [x, y, z], material } as const;
+  });
+  const shade = steps >= DOOR_DONE ? [DOORWAY] : [];
+  return { ...HOUSE_ISLAND, fills: [...HOUSE_ISLAND.fills, ...house, ...shade] };
 }
 
 export function HousePicture({ text }: { text: LandingText }): JSX.Element {
-  const picture = useRef<SVGSVGElement>(null);
-  const steps = useBuilding(picture);
+  const picture = useRef<HTMLDivElement>(null);
+  const { steps, start } = useBuilding(picture);
+  const scene = useMemo(() => sceneAt(steps), [steps]);
+  const phone = useMediaQuery("(max-width: 34rem)");
+  const program = <Program text={text} current={steps < TOTAL ? Math.floor(steps) : null} />;
+  const island = <IslandPicture scene={scene} label={text.pictureLabel} height={5} />;
+  const button = (
+    <Button
+      variant="run"
+      style={{ flexShrink: 0 }}
+      label={text.start}
+      icon={<Icon icon={PlayIcon} size="sm" />}
+      onClick={start}
+    />
+  );
+  // On a phone the program would be too small to read in the corner of the picture
+  if (phone) {
+    return (
+      <VStack ref={picture} gap={3}>
+        <HStack gap={3} hAlign="between" vAlign="end">
+          <VStack style={{ width: "54%" }}>{program}</VStack>
+          {button}
+        </HStack>
+        {island}
+      </VStack>
+    );
+  }
   return (
-    <svg
-      ref={picture}
-      role="img"
-      aria-label={text.pictureLabel}
-      viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
-      width="100%"
-      style={{ display: "block" }}
-    >
-      <Plot house={buildHouse(steps)} />
-      <Program text={text} current={steps < HOUSE_PROGRAM.length ? Math.floor(steps) : null} />
-    </svg>
+    <VStack ref={picture} style={{ position: "relative" }}>
+      {/* The program takes the corner of the sea that the island leaves free */}
+      <VStack style={{ marginInlineStart: "20%" }}>{island}</VStack>
+      <VStack style={{ position: "absolute", insetInlineStart: 0, top: 0, width: "36%" }}>{program}</VStack>
+      <VStack style={{ position: "absolute", insetInlineStart: 0, bottom: 0 }}>{button}</VStack>
+    </VStack>
   );
 }
-
-// ---- The plot, seen from above its corner x+ z-: the front of the house is on the right ----
-
-type Ground = "grass" | "dirt" | "stone";
-
-const UNIT = 25;
-const ORIGIN = { x: 556, y: 236 };
-/** The plot around the house, in blocks. */
-const PLOT = { from: -2, to: 6 };
 
 const mix = (color: string, percent: number, other: string): string =>
   `color-mix(in oklab, ${color} ${percent}%, ${other})`;
-
-const COLORS: Record<Material | Ground, string> = {
-  planks: mix("var(--color-warning)", 62, "var(--color-background-yellow)"),
-  glass: mix("var(--color-info)", 45, "white"),
-  grass: mix("var(--color-success)", 78, "var(--color-warning)"),
-  dirt: mix("var(--color-warning)", 58, "black"),
-  stone: "var(--color-border-control)",
-};
-
-function point(x: number, y: number, z: number): string {
-  return `${ORIGIN.x - (x + z) * UNIT},${ORIGIN.y + ((x - z) * UNIT) / 2 - y * UNIT * 1.12}`;
-}
-
-type Side = "top" | "front" | "side";
-
-/** Light from the front: the top is the brightest, the side wall is in the shade. */
-const SHADE: Record<Side, number> = { top: 100, front: 86, side: 66 };
-
-/** One face of the box from a to b (b is past the last block). */
-function Face({
-  side,
-  kind,
-  from: [x1, y1, z1],
-  to: [x2, y2, z2],
-}: {
-  side: Side;
-  kind: Material | Ground;
-  from: readonly [number, number, number];
-  to: readonly [number, number, number];
-}): JSX.Element {
-  const corners = {
-    top: [point(x1, y2, z1), point(x2, y2, z1), point(x2, y2, z2), point(x1, y2, z2)],
-    front: [point(x1, y1, z1), point(x2, y1, z1), point(x2, y2, z1), point(x1, y2, z1)],
-    side: [point(x2, y1, z1), point(x2, y1, z2), point(x2, y2, z2), point(x2, y2, z1)],
-  }[side];
-  const fill = mix(COLORS[kind], SHADE[side], "black");
-  return (
-    <polygon
-      points={corners.join(" ")}
-      fill={fill}
-      fillOpacity={kind === "glass" ? 0.7 : 1}
-      stroke={mix(fill, 82, "black")}
-      strokeWidth={0.8}
-      strokeLinejoin="round"
-    />
-  );
-}
-
-function Plot({ house }: { house: ReadonlyMap<string, Material> }): JSX.Element {
-  const blocks: { x: number; y: number; z: number; kind: Material | Ground }[] = [];
-  for (let x = PLOT.from; x <= PLOT.to; x++) {
-    for (let z = PLOT.from; z <= PLOT.to; z++) {
-      blocks.push({ x, y: -1, z, kind: house.get(blockKey(x, -1, z)) ?? "grass" });
-    }
-  }
-  for (const [key, kind] of house) {
-    const [x = 0, y = 0, z = 0] = key.split(",").map(Number);
-    if (y >= 0) blocks.push({ x, y, z, kind });
-  }
-  // Far blocks first: near ones are drawn over them
-  blocks.sort((a, b) => a.x - a.z + a.y - (b.x - b.z + b.y));
-
-  const solid = new Set(
-    blocks.filter(({ kind }) => kind !== "glass").map(({ x, y, z }) => blockKey(x, y, z)),
-  );
-  const { from, to } = PLOT;
-  return (
-    <g>
-      {(["stone", "dirt"] as const).map((kind, index) => {
-        const box = { from: [from, index - 3, from], to: [to + 1, index - 2, to + 1] } as const;
-        return (
-          <g key={kind}>
-            <Face side="side" kind={kind} {...box} />
-            <Face side="front" kind={kind} {...box} />
-          </g>
-        );
-      })}
-      {blocks.map(({ x, y, z, kind }) => {
-        const box = { from: [x, y, z], to: [x + 1, y + 1, z + 1] } as const;
-        return (
-          <g key={blockKey(x, y, z)}>
-            {solid.has(blockKey(x + 1, y, z)) ? null : <Face side="side" kind={kind} {...box} />}
-            {solid.has(blockKey(x, y, z - 1)) ? null : <Face side="front" kind={kind} {...box} />}
-            {solid.has(blockKey(x, y + 1, z)) ? null : <Face side="top" kind={kind} {...box} />}
-          </g>
-        );
-      })}
-    </g>
-  );
-}
 
 // ---- The program: the start block and a function block for each step ----
 
@@ -192,13 +148,20 @@ function outline(width: number, hasHat: boolean): string {
   return `${top} H${width - 4} a4 4 0 0 1 4 4 V${height - 4} a4 4 0 0 1 -4 4 H40 l-6 7 h-14 l-6 -7 H4 a4 4 0 0 1 -4 -4 ${start} Z`;
 }
 
+/** The program as McConstructor shows it; `current` is the step that runs now. */
 function Program({ text, current }: { text: LandingText; current: number | null }): JSX.Element {
   const steps = HOUSE_PROGRAM.map((step) => text.programSteps[step.id]);
   const blocks = [text.programStart, ...steps].map((label, index) => ({ label, index }));
   return (
-    <g style={{ fontFamily: "var(--font-family-body)", fontWeight: 600 }} fontSize={BLOCK.text}>
+    <svg
+      aria-hidden="true"
+      viewBox={`0 0 ${startWidth(text.programStart) + 4} ${BLOCK.top + blocks.length * BLOCK.height + 8}`}
+      width="100%"
+      fontSize={BLOCK.text}
+      style={{ display: "block", fontFamily: "var(--font-family-body)", fontWeight: 600 }}
+    >
       {/* The last block first: the tab of each one lies over the next */}
-      {blocks.reverse().map(({ label, index }) => {
+      {blocks.toReversed().map(({ label, index }) => {
         const colour = categoryColour(index === 0 ? "events" : "functions");
         const isCurrent = current !== null && index === current + 1;
         return (
@@ -206,8 +169,8 @@ function Program({ text, current }: { text: LandingText; current: number | null 
             <path
               d={outline(index === 0 ? startWidth(label) : BLOCK.stepWidth, index === 0)}
               fill={colour}
-              stroke={isCurrent ? "var(--color-text-primary)" : mix(colour, 80, "black")}
-              strokeWidth={isCurrent ? 2.5 : 1}
+              stroke={isCurrent ? "var(--school-on-sea)" : mix(colour, 60, "white")}
+              strokeWidth={isCurrent ? 3 : 1}
             />
             <text x={BLOCK.padding} y={BLOCK.height / 2 + 7} fill="white">
               {label}
@@ -215,6 +178,6 @@ function Program({ text, current }: { text: LandingText; current: number | null 
           </g>
         );
       })}
-    </g>
+    </svg>
   );
 }

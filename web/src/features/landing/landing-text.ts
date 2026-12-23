@@ -22,6 +22,8 @@ export interface LandingText {
   overview: string;
   facts: Record<"level" | "length" | "duration" | "project", Titled>;
   pictureLabel: string;
+  /** The button that runs the picture's program, named as in the editors. */
+  start: string;
   programStart: string;
   programSteps: Record<StepId, string>;
   lessonTitle: string;
@@ -78,6 +80,7 @@ export const LANDING_TEXT: Readonly<Record<Locale, LandingText>> = {
       project: { title: "Свой город", text: "Итоговый проект" },
     },
     pictureLabel: "Программа из пяти блоков строит дом: пол, стены, крыша, вход, окна",
+    start: "Старт",
     programStart: "когда нажали «Старт»",
     programSteps: { floor: "пол", walls: "стены", roof: "крыша", door: "вход", windows: "окна" },
     lessonTitle: "Как проходят 45 минут урока",
@@ -149,6 +152,7 @@ export const LANDING_TEXT: Readonly<Record<Locale, LandingText>> = {
       project: { title: "Cidade própria", text: "Projeto final" },
     },
     pictureLabel: "Um programa de cinco blocos constrói uma casa: piso, paredes, telhado, entrada, janelas",
+    start: "Executar",
     programStart: "quando clicar em «Executar»",
     programSteps: {
       floor: "piso",

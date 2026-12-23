@@ -171,7 +171,7 @@ describe("the house of the picture", () => {
     expect(picture.innerHTML).not.toBe(initial);
   });
 
-  it.fails("is built again when the parent presses Start, step by step", async () => {
+  it("is built again when the parent presses Start, step by step", async () => {
     vi.useFakeTimers();
     open();
     const picture = screen.getByRole("img", { name: /строит дом/ });
