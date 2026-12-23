@@ -65,14 +65,12 @@ def test_a_real_site_does_not_start_with_the_fake_provider() -> None:
         create_providers(settings(payments_fake=True), https=True)
 
 
-@pytest.mark.xfail(strict=True, reason="P3")
 def test_paypal_is_offered_when_all_its_settings_are_there() -> None:
     offered = create_providers(settings(**PAYPAL), https=True)
 
     assert {method: provider.name for method, provider in offered.items()} == {"paypal": "paypal"}
 
 
-@pytest.mark.xfail(strict=True, reason="P3")
 @pytest.mark.parametrize("missing", PAYPAL)
 def test_a_school_with_half_of_paypal_does_not_start(missing: str) -> None:
     half = {name: value for name, value in PAYPAL.items() if name != missing}
@@ -83,7 +81,6 @@ def test_a_school_with_half_of_paypal_does_not_start(missing: str) -> None:
     assert not any(value in str(caught.value) for value in half.values())
 
 
-@pytest.mark.xfail(strict=True, reason="P3")
 @pytest.mark.parametrize(
     ("values", "https", "warned"),
     [({}, True, True), ({"paypal_sandbox": False}, True, False), ({}, False, False)],

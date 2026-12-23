@@ -121,6 +121,11 @@ class PaymentSettings(BaseSettings):
         payments_fake: Offer every method through a provider that takes no money: for development only.
         payments_check_seconds: Seconds between the checks of the payments that wait: a notification
             may be lost.
+        paypal_client_id: Id of the school's application at PayPal.
+        paypal_secret: Its secret.
+        paypal_webhook_id: Id of the webhook set up there: notifications are signed for it.
+        paypal_sandbox: Use PayPal's sandbox, where money is not real; real payments are turned on
+            on purpose.
     """
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore", env_ignore_empty=True)
@@ -128,6 +133,10 @@ class PaymentSettings(BaseSettings):
     site_url: str = Field(default=DEFAULT_SITE_URL, pattern=r"^https?://[^/\s]+/?$")
     payments_fake: bool = False
     payments_check_seconds: PositiveFloat = 60.0
+    paypal_client_id: SecretStr | None = None
+    paypal_secret: SecretStr | None = None
+    paypal_webhook_id: SecretStr | None = None
+    paypal_sandbox: bool = True
 
 
 class Limits(BaseSettings):

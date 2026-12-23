@@ -83,6 +83,11 @@ services:
       SITE_URL: ${SITE_URL:-http://localhost:8080}
       # true: buying lessons without money, for development only
       PAYMENTS_FAKE: ${PAYMENTS_FAKE:-false}
+      # PayPal is on when all three are set; sandbox: money is not real
+      PAYPAL_CLIENT_ID: ${PAYPAL_CLIENT_ID:-}
+      PAYPAL_SECRET: ${PAYPAL_SECRET:-}
+      PAYPAL_WEBHOOK_ID: ${PAYPAL_WEBHOOK_ID:-}
+      PAYPAL_SANDBOX: ${PAYPAL_SANDBOX:-true}
       # Inside the compose network the server is reachable by its service name
       PLUGIN_URL: ws://mc:8765
       PLUGIN_TOKEN: ${PLUGIN_TOKEN:?set PLUGIN_TOKEN in .env}

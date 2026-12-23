@@ -33,7 +33,6 @@ def test_the_settings_of_payments_in_env_reach_the_api(line: str):
     assert f"      {line}\n" in _service("api")
 
 
-@pytest.mark.xfail(strict=True, reason="P3")
 @pytest.mark.parametrize(
     "line",
     [

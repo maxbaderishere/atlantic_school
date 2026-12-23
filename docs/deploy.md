@@ -75,6 +75,44 @@ docker compose logs -f caddy                     # первый сертифик
   `docker compose exec api python -m app.cli sync-whitelist` (иначе он зайдёт в Minecraft только после
   следующей синхронизации, например при регистрации другого пользователя или перезапуске `api`).
 
+## Оплата уроков
+
+Пока ни один провайдер не включён, покупки в кабинете нет, а баланс уроков работает. До настоящих денег —
+раздел 6 в `docs/PLAN_school_account.md`.
+
+**`SITE_URL`** — адрес сайта без пути, например `https://school.example.com`. На него страница оплаты
+возвращает плательщика. Без него плательщик вернётся на `http://localhost:8080`, то есть в никуда. За ngrok
+это адрес из `NGROK_DOMAIN` с `https://`.
+
+### PayPal
+
+1. **Приложение.** [developer.paypal.com](https://developer.paypal.com) → Apps & Credentials → Create App.
+   Переключатель Sandbox / Live вверху страницы: у песочницы и у настоящих денег разные ключи.
+2. **Вебхук.** Нужен сайт с публичным HTTPS на порту 443. В том же приложении → Webhooks → Add Webhook:
+   - адрес: `https://<сайт>/api/payments/webhooks/paypal`;
+   - события: `Checkout order approved`, `Payment capture completed`, `Payment capture pending`,
+     `Payment capture denied`, `Payment capture refunded`, `Payment capture reversed`.
+
+   После сохранения в списке появится Webhook ID.
+3. **`.env`:**
+   ```
+   SITE_URL=https://school.example.com
+   PAYPAL_CLIENT_ID=...
+   PAYPAL_SECRET=...
+   PAYPAL_WEBHOOK_ID=...
+   #PAYPAL_SANDBOX=false       # настоящие деньги, вместе с ключами Live
+   ```
+   Нужны все три ключа. Если задана только часть, `api` не стартует и в логе называет, чего не хватает.
+4. **Перезапуск:** `docker compose up -d api`. В кабинете ученика появится способ PayPal.
+
+Без `PAYPAL_SANDBOX=false` работает песочница: деньги там ненастоящие, и уроки может получить любой, у кого
+есть тестовый счёт. `api` предупреждает об этом в логе при старте. На сайте с настоящими учениками так не
+оставлять.
+
+Уведомление только ускоряет зачисление: статус школа всегда спрашивает у PayPal сама, а ждущие платежи
+проверяет раз в минуту. События из симулятора PayPal проверку подписи не проходят, это нормально: проверять
+покупкой с тестового счёта (Testing Tools → Sandbox Accounts, счёт Personal).
+
 ## Закрытый тест: ngrok и playit
 
 Сайт даёт ngrok (HTTPS, статический бесплатный домен), Minecraft — playit.gg. Caddy и открытые порты не нужны.

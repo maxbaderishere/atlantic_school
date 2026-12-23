@@ -42,8 +42,6 @@ from tests.fake_paypal import (
     Operation,
 )
 
-pytestmark = pytest.mark.xfail(strict=True, reason="P3")
-
 EMAIL = "parent.of.bob@example.com"
 RETURN_URL = "http://school.test/next/account?payment=1"
 CENTS = 55_000
