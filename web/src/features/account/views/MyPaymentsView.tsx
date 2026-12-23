@@ -31,8 +31,13 @@ export function MyPaymentsView(props: MyPaymentsViewProps): JSX.Element | null {
           {props.rows.map((row) => (
             <ListItem
               key={row.id}
-              label={row.name}
-              description={row.details}
+              // nodes, not strings: a string is cut to one line, and a phone shows too little of it
+              label={<Text>{row.name}</Text>}
+              description={
+                <Text type="supporting" color="secondary">
+                  {row.details}
+                </Text>
+              }
               endContent={
                 <HStack gap={3} vAlign="center">
                   <Text type="supporting">{row.status}</Text>

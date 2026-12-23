@@ -15,7 +15,14 @@ import type { Payment, PaymentMethod, Shop, ShopPackage, createAccountApi } from
 import { fillIn } from "../../core/shared/ui-text.ts";
 import { useLocale } from "../../shared/i18n.tsx";
 import { useRemote } from "../teacher/use-remote.ts";
-import { formatMoney, methodName, packageName, refusalText, statusText } from "./payment-text.ts";
+import {
+  formatMoney,
+  fullPackageName,
+  methodName,
+  packageName,
+  refusalText,
+  statusText,
+} from "./payment-text.ts";
 import { PaymentWatch } from "./PaymentWatch.tsx";
 import type { PaymentRow, ShopViewProps } from "./views/contract.ts";
 import { MyPaymentsView } from "./views/MyPaymentsView.tsx";
@@ -210,7 +217,7 @@ function Purchases({
   const date = new Intl.DateTimeFormat(locale, { day: "numeric", month: "long" });
   const row = (payment: Payment): PaymentRow => ({
     id: payment.public_id,
-    name: `${payment.lesson_kind === "group" ? text.shopGroup : text.shopIndividual}: ${packageName(payment, locale, text)}`,
+    name: fullPackageName(payment, locale, text),
     details: [
       formatMoney(payment.amount_cents, payment.currency),
       methodName(payment.method, text),
@@ -243,7 +250,7 @@ function Purchases({
           <VStack padding={4}>
             {dialog.step === "buy" ? (
               <PurchaseView
-                name={packageName(dialog.pkg, locale, text)}
+                name={fullPackageName(dialog.pkg, locale, text)}
                 price={formatMoney(dialog.pkg.price_cents, dialog.pkg.currency)}
                 methods={shop.methods}
                 method={dialog.method}

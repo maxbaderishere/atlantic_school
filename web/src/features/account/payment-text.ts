@@ -28,6 +28,16 @@ export function packageName(
   return label === "full_course" ? fillIn(text.shopFullCourse, { lessons: counted }) : counted;
 }
 
+/** The same with the kind of lessons, for where nothing around says it. */
+export function fullPackageName(
+  bought: Pick<ShopPackage, "lesson_kind" | "lessons" | "label">,
+  locale: Locale,
+  text: UiText,
+): string {
+  const kind = bought.lesson_kind === "group" ? text.shopGroup : text.shopIndividual;
+  return `${kind}: ${packageName(bought, locale, text)}`;
+}
+
 export function statusText(status: Payment["status"], text: UiText): string {
   return {
     pending: text.payPending,
