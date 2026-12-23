@@ -5,7 +5,6 @@ import uuid
 from collections.abc import Mapping
 from datetime import UTC, datetime, timedelta
 
-from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.exceptions import (
@@ -234,6 +233,16 @@ class PaymentService:
             raise _unavailable(provider, "look at a payment", exc) from None
         await self._settle(provider, answer)
 
+    async def give_up_unanswered(self) -> None:
+        """End the payments whose provider has not answered in the time a payment can be paid.
+
+        Nobody could pay them: there was nothing to show. If money does come, it is taken as late.
+        """
+        ended = await self._payments.expire_unanswered(datetime.now(UTC) - PAYMENT_LIFETIME)
+        await self._session.commit()
+        for public_id in ended:
+            logger.info("Payment %s expired without an answer of its provider", public_id)
+
     async def _add(self, student_id: int, key: str, wanted: PaymentCreate) -> PaymentModel:
         """Write down the payment before any money can move; return the other one if the same request,
         sent twice at once, has already done it."""
@@ -243,6 +252,12 @@ class PaymentService:
         package = await self._packages.get(wanted.package_id)
         if package is None or not package.is_active:
             raise PackageNotFoundError("No such package on sale")
+        # one at a time for each student, or requests sent together would all pass the limit
+        await self._users.hold(student_id)
+        twin = await self._payments.by_key(student_id, key)
+        if twin is not None:
+            await self._session.commit()
+            return twin
         if await self._payments.count_pending(student_id, datetime.now(UTC) - UNPAID_WINDOW) >= MAX_UNPAID:
             raise TooManyPaymentsError("Too many payments are waiting to be paid")
         payment = PaymentModel(
@@ -257,15 +272,8 @@ class PaymentService:
             provider=provider.name,
             idempotency_key=key,
         )
-        try:
-            await self._payments.add(payment)
-            await self._session.commit()
-        except IntegrityError:
-            await self._session.rollback()
-            twin = await self._payments.by_key(student_id, key)
-            if twin is None:
-                raise
-            return twin
+        await self._payments.add(payment)
+        await self._session.commit()
         logger.info("Payment %s started by user %s through %s", payment.public_id, student_id, provider.name)
         return payment
 

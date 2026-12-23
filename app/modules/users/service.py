@@ -140,6 +140,13 @@ class UserService:
         """Return the user with this id, or None."""
         return await self._users.get(user_id)
 
+    async def hold(self, user_id: int) -> None:
+        """Lock the user's row until the transaction ends: requests about this user take turns.
+
+        Only PostgreSQL does it; SQLite runs one writer at a time anyway.
+        """
+        await self._users.get_for_update(user_id)
+
     async def get_by_username(self, username: str) -> UserModel | None:
         """Return the user with this login (any letter case), or None."""
         return await self._users.get_by_username(normalize_username(username))

@@ -1317,7 +1317,6 @@ async def test_only_payments_of_the_last_day_that_wait_are_checked(shop: Shop, w
     assert shop.provider.fetched == [shop.external_id(recent)]
 
 
-@pytest.mark.xfail(strict=True, reason="CF1")
 @pytest.mark.parametrize("error", [ProviderUnavailableError("down"), RuntimeError("a bug")])
 async def test_a_payment_that_always_fails_does_not_stop_the_check_of_older_ones(
     shop: Shop, watch: PaymentWatch, monkeypatch: pytest.MonkeyPatch, error: Exception
@@ -1358,7 +1357,6 @@ async def test_a_provider_that_is_down_is_asked_once_a_pass_and_then_about_every
     assert {(await shop.show(payment))["status"] for payment in payments} == {"paid"}
 
 
-@pytest.mark.xfail(strict=True, reason="CF1")
 async def test_a_payment_the_provider_never_answered_about_is_over_in_an_hour(
     shop: Shop, watch: PaymentWatch
 ) -> None:

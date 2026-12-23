@@ -100,10 +100,13 @@ def upgrade() -> None:
 
 
 def downgrade() -> None:
-    """Downgrade schema: payments and packages are dropped, the rows of the ledger about payments stay."""
+    """Downgrade schema: payments and packages are dropped. The rows of the ledger about them stay, so do
+    the balances, but no longer say which payment they were for."""
     with op.batch_alter_table("lesson_ledger", schema=None) as batch_op:
         batch_op.drop_constraint(batch_op.f("fk_lesson_ledger_payment_id_payments"), type_="foreignkey")
         batch_op.drop_constraint(batch_op.f("uq_lesson_ledger_actor_id"), type_="unique")
         batch_op.drop_column("idempotency_key")
+    ledger = sa.table("lesson_ledger", sa.column("payment_id", sa.Integer))
+    op.execute(ledger.update().values(payment_id=None).where(ledger.c.payment_id.is_not(None)))
     op.drop_table("payments")
     op.drop_table("lesson_packages")

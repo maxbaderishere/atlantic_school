@@ -94,7 +94,6 @@ def test_eight_packages_are_on_sale_after_the_migration(alembic_config: tuple[Co
     assert [tuple(row) for row in packages] == STARTING_PACKAGES
 
 
-@pytest.mark.xfail(strict=True, reason="CF1")
 def test_the_payments_migration_can_be_undone_and_done_again_after_a_purchase(
     alembic_config: tuple[Config, str],
 ) -> None:

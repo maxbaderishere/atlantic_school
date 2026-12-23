@@ -4,7 +4,7 @@ import uuid
 from collections.abc import Collection
 from datetime import datetime
 
-from sqlalchemy import func, select
+from sqlalchemy import func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.payments.models import LessonPackageModel, PaymentModel
@@ -118,6 +118,20 @@ class PaymentRepository:
         query = select(PaymentModel).order_by(PaymentModel.id.desc()).limit(limit)
         if before is not None:
             query = query.where(PaymentModel.id < before)
+        return list((await self._session.execute(query)).scalars())
+
+    async def expire_unanswered(self, started_before: datetime) -> list[uuid.UUID]:
+        """End the payments started before this moment that the provider never gave an id; return them."""
+        query = (
+            update(PaymentModel)
+            .where(
+                PaymentModel.status == "pending",
+                PaymentModel.external_id.is_(None),
+                PaymentModel.created_at < started_before,
+            )
+            .values(status="expired")
+            .returning(PaymentModel.public_id)
+        )
         return list((await self._session.execute(query)).scalars())
 
     async def to_check(
