@@ -22,6 +22,8 @@ export interface LessonProgressStore {
   saveFreeProject(language: LessonLanguage, value: FreeProject | null): void;
   /** Ids of the projects of all lessons of the user. */
   projectIds(): number[];
+  /** Ids of the lessons that have progress. */
+  lessonIds(): string[];
 }
 
 interface Stored {
@@ -125,6 +127,7 @@ export function createLocalProgressStore(
       [...read().lessons.values()]
         .map((progress) => progress.projectId)
         .filter((id): id is number => id !== null),
+    lessonIds: () => [...read().lessons.keys()],
   };
 }
 

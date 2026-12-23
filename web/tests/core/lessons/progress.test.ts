@@ -44,6 +44,7 @@ describe("createLocalProgressStore", () => {
     expect(() => store.save("first", { done: ["intro"], hints: {}, projectId: 1 })).not.toThrow();
     expect(store.loadFreeProject("blocks")).toBeNull();
     expect(store.projectIds()).toEqual([]);
+    expect(store.lessonIds()).toEqual([]);
   });
 
   it("saves and reads the progress of a lesson", () => {
@@ -103,6 +104,13 @@ describe("createLocalProgressStore", () => {
     store.save("b", { done: [], hints: {}, projectId: null });
     store.save("c", { done: [], hints: {}, projectId: 9 });
     expect(store.projectIds().sort()).toEqual([4, 9]);
+  });
+
+  it("lists the lessons that have progress", () => {
+    const store = createLocalProgressStore("user-1", memoryStorage());
+    store.save("a", { done: ["intro"], hints: {}, projectId: null });
+    store.save("b", { done: [], hints: {}, projectId: 2 });
+    expect(store.lessonIds()).toEqual(["a", "b"]);
   });
 
   it("does not throw when the storage is blocked", () => {
