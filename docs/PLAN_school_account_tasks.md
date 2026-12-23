@@ -165,7 +165,7 @@
 - **Проверка:** `cd web && npm test`
 - **Коммит:** `test(web): cover the lesson balance (expected to fail)`
 
-### B2. Баланс и отзыв в кабинете, начисление, посещение и вид группы в панели
+### B2. Баланс и отзыв в кабинете, начисление, посещение и вид группы в панели ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** B1
 - **Файлы:** `web/src/core/account.ts`, `web/src/features/account/*`, `web/src/features/app/AccountPage.tsx`, `web/src/features/teacher/{PeoplePage,GroupDialog}.tsx`, `web/src/features/teacher/schedule/*`, `web/src/features/teacher/panel-errors.ts` (`individual_group_full`), `web/src/core/shared/{panel-api,ui-text}.ts`, `web/tests/features/app/AccountPage.test.tsx` и `web/tests/features/teacher/*` (снять метки, подмены сети)
