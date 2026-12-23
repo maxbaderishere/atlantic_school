@@ -73,7 +73,6 @@ describe("createBlocksEditor", { timeout: 20_000 }, () => {
   const EXPLAINED = {
     message:
       "Здесь (текст или число) нужно число, а пришло что-то другое. Наверное, в переменной лежит текст.",
-    technical: "WrongTypeError: bad",
   };
 
   it("load opens a new program and the toolbox in the page's language", async () => {
@@ -104,7 +103,8 @@ describe("createBlocksEditor", { timeout: 20_000 }, () => {
     const { editor: e } = await opened();
     e.project.open(messageProject("hi"));
     e.getFiles();
-    expect(e.explainError!("Traceback", failure(1))?.technical).toBe("WrongTypeError: bad");
+    // Only the explanation: the student of McConstructor never sees Python
+    expect(Object.keys(e.explainError!("Traceback", failure(1))!)).toEqual(["message"]);
     expect(warningOf(e, "mc_when_run")).not.toBeNull();
   });
 

@@ -1,4 +1,4 @@
-// IDE command bar: Run/Stop controls, plot reset and the save status; on the right the lesson trigger and active project menu.
+// IDE command bar: Run/Stop controls, plot reset and the save status; on the right the active project and the lesson.
 import { useMediaQuery } from "@astryxdesign/core/hooks";
 import { HStack } from "@astryxdesign/core/HStack";
 import { Toolbar } from "@astryxdesign/core/Toolbar";
@@ -10,6 +10,7 @@ import { ResetPlotButton } from "../../components/ResetPlotButton.tsx";
 import { RunButtons } from "../../components/RunButtons.tsx";
 import type { ProjectSession, ProjectState } from "../../core/shared/project-session.ts";
 import { useText } from "../../shared/i18n.tsx";
+import { FRAME } from "../app/AppLayout.tsx";
 import { useGalleryApi } from "../gallery/use-gallery-api.ts";
 import type { RunSnapshot } from "./run-session.ts";
 
@@ -22,7 +23,7 @@ export interface IdeHeaderProps {
   onStop: () => void;
   /** Stops the program and clears the plot; rejects with a PlotApiError. */
   onResetPlot: () => Promise<void>;
-  /** The Lesson button, before the project; none without lessons. */
+  /** The Lesson button and the toggle of its panel, after the project; none without lessons. */
   lessonControl?: ReactNode;
 }
 
@@ -42,11 +43,16 @@ export function IdeHeader({
   return (
     <Toolbar
       label={text.ideToolbar}
-      variant="section"
-      dividers={["bottom"]}
       size="lg"
       gap={3}
-      style={{ overflowX: "auto" }}
+      style={{
+        overflowX: "auto",
+        marginBottom: FRAME,
+        padding: "var(--spacing-1) var(--spacing-2)",
+        backgroundColor: "var(--color-background-surface)",
+        border: "thin solid var(--color-border)",
+        borderRadius: "var(--radius-container)",
+      }}
       startContent={
         <HStack gap={2} align="center">
           <RunButtons
@@ -62,8 +68,8 @@ export function IdeHeader({
       }
       endContent={
         <HStack gap={2} align="center">
-          {lessonControl}
           <ProjectPanel session={projects} state={projectState} gallery={gallery} />
+          {lessonControl}
         </HStack>
       }
     />

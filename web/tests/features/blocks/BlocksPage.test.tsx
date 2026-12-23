@@ -225,7 +225,7 @@ describe("BlocksPage", { timeout: 20_000 }, () => {
     ).toBe(true);
   });
 
-  it.fails("hiding a lesson and opening the console keeps the live block workspace", async () => {
+  it("hiding a lesson and opening the console keeps the live block workspace", async () => {
     const { runner } = setup({ path: "/blocks?lesson=first-blocks" });
     await pageLoaded("События");
     const workspace = Blockly.common.getMainWorkspace();

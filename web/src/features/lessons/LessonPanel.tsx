@@ -1,6 +1,6 @@
-// Lesson sidebar on the right of the IDE: progress header, step list with theory/task icons,
-// and single-step view inside a ScrollableArea.
+// The lesson header and navigation stay in place while a long task or list scrolls.
 import { Banner } from "@astryxdesign/core/Banner";
+import { Button } from "@astryxdesign/core/Button";
 import { Divider } from "@astryxdesign/core/Divider";
 import { Heading } from "@astryxdesign/core/Heading";
 import { HStack } from "@astryxdesign/core/HStack";
@@ -8,17 +8,15 @@ import { Icon } from "@astryxdesign/core/Icon";
 import { IconButton } from "@astryxdesign/core/IconButton";
 import { Stack, StackItem } from "@astryxdesign/core/Layout";
 import { List, ListItem } from "@astryxdesign/core/List";
-import { ProgressBar } from "@astryxdesign/core/ProgressBar";
 import { ScrollableArea } from "@astryxdesign/core/ScrollableArea";
-import { Section } from "@astryxdesign/core/Section";
 import { Text } from "@astryxdesign/core/Text";
-import { Token } from "@astryxdesign/core/Token";
 import { VStack } from "@astryxdesign/core/VStack";
 import {
+  ArrowLeftIcon,
+  ArrowRightIcon,
   BookOpenIcon,
   CheckCircleIcon,
   CheckIcon,
-  ChevronDoubleLeftIcon,
   ChevronDoubleRightIcon,
   SparklesIcon,
 } from "@heroicons/react/24/outline";
@@ -73,8 +71,78 @@ export interface LessonPanelProps {
   onMarkDone: (stepId: string) => void;
   /** Why the project of the lesson did not open. */
   projectError?: string | null;
-  isCollapsed: boolean;
-  onCollapsedChange: (isCollapsed: boolean) => void;
+  /** Hides the panel; the toolbar shows it again. */
+  onHide: () => void;
+}
+
+const inset = "clamp(var(--spacing-3), 7cqi, var(--spacing-6))";
+
+function StepNavigation({
+  lesson,
+  openStepId,
+  progress,
+  onOpenStep,
+}: Pick<LessonPanelProps, "lesson" | "openStepId" | "progress" | "onOpenStep">): JSX.Element {
+  const { locale, text } = useLocale();
+  const { done, total } = lessonProgress(lesson, progress);
+  // Keep seven steps on a single line even at the narrowest resizable width.
+  const size = `clamp(var(--spacing-6), calc(100% / ${total} - var(--spacing-1)), var(--spacing-8))`;
+
+  return (
+    <HStack justify="between" align="center" style={{ position: "relative" }}>
+      {/* Interactive controls must be siblings of the progressbar, whose children are presentational. */}
+      <HStack
+        role="progressbar"
+        aria-label={fillIn(text.lessonProgress, { title: lesson.title[locale] })}
+        aria-valuemin={0}
+        aria-valuemax={total}
+        aria-valuenow={done}
+        style={{
+          position: "absolute",
+          insetInline: "var(--spacing-3)",
+          height: "calc(var(--spacing-1) / 2)",
+          backgroundColor: "var(--color-border)",
+        }}
+      />
+      {lesson.steps.map((item, i) => {
+        const passed = progress.done.includes(item.id);
+        const selected = item.id === openStepId;
+        const number = fillIn(text.stepNumber, { number: i + 1, total });
+        const title = `${number} · ${item.title[locale]}${passed ? ` · ${text.stepDone}` : ""}`;
+        return (
+          <Button
+            key={item.id}
+            label={title}
+            tooltip={title}
+            variant="ghost"
+            aria-current={selected ? "step" : undefined}
+            onClick={() => onOpenStep(item.id)}
+            style={{
+              width: size,
+              height: "auto",
+              aspectRatio: "1",
+              padding: 0,
+              borderRadius: "var(--radius-full)",
+              border: selected || passed ? "none" : "thin solid var(--color-border)",
+              color: selected
+                ? "var(--color-on-accent)"
+                : passed
+                  ? "var(--color-text-accent)"
+                  : "var(--color-text-secondary)",
+              backgroundColor: selected
+                ? "var(--color-accent)"
+                : passed
+                  ? "var(--color-accent-muted)"
+                  : "var(--color-background-surface)",
+              boxShadow: selected ? "0 0 0 var(--spacing-1) var(--color-accent-muted)" : undefined,
+            }}
+          >
+            {passed ? <Icon icon={CheckIcon} size="sm" /> : i + 1}
+          </Button>
+        );
+      })}
+    </HStack>
+  );
 }
 
 export function LessonPanel({
@@ -88,8 +156,7 @@ export function LessonPanel({
   taskStatus,
   onMarkDone,
   projectError = null,
-  isCollapsed,
-  onCollapsedChange,
+  onHide,
 }: LessonPanelProps): JSX.Element {
   const { locale, text } = useLocale();
   const index = lesson.steps.findIndex((candidate) => candidate.id === openStepId);
@@ -97,171 +164,76 @@ export function LessonPanel({
   const nextStep = lesson.steps[index + 1];
   const cover = COVERS.indexOf(lesson.id);
   const { done, total, isComplete } = lessonProgress(lesson, progress);
-  const bar = (
-    <ProgressBar
-      label={fillIn(text.lessonProgress, { title: lesson.title[locale] })}
-      isLabelHidden
-      variant={isComplete ? "success" : "accent"}
-      value={done}
-      max={total}
-    />
-  );
-
-  if (isCollapsed) {
-    return (
-      <VStack gap={3} padding={2} align="center">
-        <IconButton
-          label={text.expandLesson}
-          tooltip={lesson.title[locale]}
-          variant="secondary"
-          size="sm"
-          icon={<Icon icon={ChevronDoubleLeftIcon} size="sm" />}
-          onClick={() => onCollapsedChange(false)}
-        />
-        {bar}
-      </VStack>
-    );
-  }
 
   return (
-    <Stack direction="vertical" height="100%" style={{ backgroundColor: "var(--color-background-surface)" }}>
-      <Section variant="section" paddingInline={4} paddingBlock={3}>
-        <VStack gap={3}>
-          <HStack gap={2} align="center" justify="between">
-            <HStack gap={3} align="center">
-              <Icon icon={BookOpenIcon} size="md" color="accent" />
-              <Text weight="semibold">
+    <Stack direction="vertical" height="100%" style={{ containerType: "inline-size" }}>
+      <VStack gap={4} style={{ padding: inset, paddingTop: "var(--spacing-5)" }}>
+        <HStack gap={2} align="center" justify="between">
+          {step ? (
+            <Heading
+              level={2}
+              style={{
+                color: "var(--color-text-accent)",
+                fontSize: "var(--font-size-base)",
+                fontWeight: 600,
+              }}
+            >
+              {text.lessonButton} {lesson.order} · {lesson.title[locale]}
+            </Heading>
+          ) : (
+            <VStack gap={1}>
+              <Text weight="semibold" style={{ color: "var(--color-text-accent)" }}>
                 {lessonCount
                   ? fillIn(text.lessonNumber, { number: lesson.order, total: lessonCount })
                   : text.lessonButton}
               </Text>
-            </HStack>
-            <IconButton
-              label={text.collapseLesson}
-              tooltip={text.collapseLesson}
-              icon={<Icon icon={ChevronDoubleRightIcon} size="sm" />}
-              variant="ghost"
-              size="sm"
-              onClick={() => onCollapsedChange(true)}
-            />
-          </HStack>
-          <Heading
-            level={2}
-            style={{ fontSize: "1.65rem", lineHeight: 1.15, fontWeight: 780, letterSpacing: "-0.04em" }}
-          >
-            {lesson.title[locale]}
-          </Heading>
-        </VStack>
-      </Section>
+              <Heading level={2}>{lesson.title[locale]}</Heading>
+            </VStack>
+          )}
+          <IconButton
+            label={text.collapseLesson}
+            tooltip={text.collapseLesson}
+            icon={<Icon icon={ChevronDoubleRightIcon} size="sm" />}
+            variant="ghost"
+            size="sm"
+            onClick={onHide}
+          />
+        </HStack>
+        <StepNavigation lesson={lesson} openStepId={openStepId} progress={progress} onOpenStep={onOpenStep} />
+      </VStack>
       <StackItem size="fill">
         <ScrollableArea key={openStepId} label={lesson.title[locale]} height="100%">
-          <VStack gap={4} paddingInline={4} style={{ paddingBottom: "var(--spacing-5)" }}>
-            {cover >= 0 && (
-              <HStack
-                aria-hidden="true"
-                style={{
-                  width: "100%",
-                  aspectRatio: "1.8",
-                  backgroundImage: `url(${covers})`,
-                  backgroundSize: "400% 600%",
-                  backgroundPosition: `${((cover % 4) * 100) / 3}% ${Math.floor(cover / 4) * 20}%`,
-                  borderRadius: "var(--radius-container)",
-                }}
-              />
-            )}
-            <VStack gap={2}>
-              <HStack
-                role="progressbar"
-                aria-label={fillIn(text.lessonProgress, { title: lesson.title[locale] })}
-                aria-valuemin={0}
-                aria-valuemax={total}
-                aria-valuenow={done}
-                align="center"
-                justify="center"
-                paddingInline={3}
-              >
-                {lesson.steps.map((item, i) => {
-                  const passed = progress.done.includes(item.id);
-                  const selected = item.id === openStepId;
-                  return (
-                    <HStack
-                      key={item.id}
-                      aria-hidden="true"
-                      align="center"
-                      style={{ flex: i === 0 ? "none" : 1 }}
-                    >
-                      {i > 0 && (
-                        <HStack
-                          style={{
-                            flex: 1,
-                            height: "0.2rem",
-                            backgroundColor: progress.done.includes(lesson.steps[i - 1]!.id)
-                              ? "var(--color-accent)"
-                              : "var(--color-border-emphasized)",
-                          }}
-                        />
-                      )}
-                      <HStack
-                        justify="center"
-                        align="center"
-                        style={{
-                          width: "1.15rem",
-                          height: "1.15rem",
-                          borderRadius: "var(--radius-full)",
-                          border: "0.2rem solid",
-                          borderColor:
-                            passed || selected ? "var(--color-accent)" : "var(--color-border-emphasized)",
-                          color: "var(--color-on-accent)",
-                          backgroundColor: passed ? "var(--color-accent)" : "var(--color-background-surface)",
-                        }}
-                      >
-                        {passed ? (
-                          <Icon icon={CheckIcon} size="xsm" />
-                        ) : selected ? (
-                          <HStack
-                            style={{
-                              width: "0.45rem",
-                              height: "0.45rem",
-                              borderRadius: "var(--radius-full)",
-                              backgroundColor: "var(--color-accent)",
-                            }}
-                          />
-                        ) : null}
-                      </HStack>
-                    </HStack>
-                  );
-                })}
-              </HStack>
-              <HStack justify="between" align="center">
-                <Text type="supporting" color="secondary">
-                  {step
-                    ? fillIn(text.stepNumber, { number: index + 1, total: lesson.steps.length })
-                    : text.lessonStepsTitle}
-                </Text>
-                <HStack gap={1} align="center">
-                  <Icon icon={CheckCircleIcon} size="xsm" color={isComplete ? "accent" : "secondary"} />
-                  <Text type="supporting" weight="semibold" color={isComplete ? "accent" : "secondary"}>
-                    {fillIn(text.lessonProgressCount, { done, total })}
-                  </Text>
-                </HStack>
-              </HStack>
-            </VStack>
+          <VStack gap={4} style={{ paddingInline: inset, paddingBottom: "var(--spacing-5)" }}>
             {projectError === null ? null : <Banner status="error" title={projectError} />}
             {isComplete ? <Banner status="success" title={text.lessonComplete} /> : null}
-
             {step ? (
               <LessonStep
                 step={step}
                 hintsShown={progress.hints[step.id] ?? 0}
-                onBack={onCloseStep}
-                onNext={nextStep ? () => onOpenStep(nextStep.id) : undefined}
                 onShowHint={() => onShowHint(step.id)}
                 isDone={progress.done.includes(step.id)}
                 status={taskStatus(step.id)}
                 onMarkDone={() => onMarkDone(step.id)}
               />
             ) : (
-              <VStack gap={2}>
+              <>
+                {cover >= 0 && (
+                  <HStack
+                    aria-hidden="true"
+                    style={{
+                      width: "100%",
+                      aspectRatio: "1.8",
+                      backgroundImage: `url(${covers})`,
+                      backgroundSize: "400% 600%",
+                      backgroundPosition: `${((cover % 4) * 100) / 3}% ${Math.floor(cover / 4) * 20}%`,
+                      borderRadius: "var(--radius-container)",
+                    }}
+                  />
+                )}
+                <HStack justify="between" align="center">
+                  <Text weight="semibold">{text.lessonStepsTitle}</Text>
+                  <Text color="secondary">{fillIn(text.lessonProgressCount, { done, total })}</Text>
+                </HStack>
                 <List>
                   {lesson.steps.map((item) => {
                     const itemDone = progress.done.includes(item.id);
@@ -276,13 +248,7 @@ export function LessonPanel({
                             size="sm"
                           />
                         }
-                        description={
-                          <Token
-                            label={item.kind === "theory" ? text.stepTheory : text.stepTask}
-                            size="sm"
-                            color={item.kind === "theory" ? "blue" : "purple"}
-                          />
-                        }
+                        description={item.kind === "theory" ? text.stepTheory : text.stepTask}
                         endContent={
                           itemDone ? (
                             <Icon icon={CheckCircleIcon} color="success" label={text.stepDone} />
@@ -293,12 +259,44 @@ export function LessonPanel({
                     );
                   })}
                 </List>
-                <Divider variant="subtle" />
-              </VStack>
+              </>
             )}
           </VStack>
         </ScrollableArea>
       </StackItem>
+      {step && (
+        <>
+          <Divider variant="subtle" />
+          <HStack
+            align="center"
+            justify="between"
+            gap={2}
+            paddingBlock={4}
+            style={{ paddingInline: inset, flexWrap: "wrap" }}
+          >
+            <Text color="secondary">{fillIn(text.stepNumber, { number: index + 1, total })}</Text>
+            <HStack align="center" gap={2}>
+              <IconButton
+                variant="secondary"
+                size="lg"
+                label={text.back}
+                tooltip={text.lessonStepsTitle}
+                icon={<Icon icon={ArrowLeftIcon} size="sm" />}
+                onClick={onCloseStep}
+              />
+              {nextStep && (
+                <Button
+                  variant="primary"
+                  label={text.nextStep}
+                  size="lg"
+                  endContent={<Icon icon={ArrowRightIcon} size="sm" />}
+                  onClick={() => onOpenStep(nextStep.id)}
+                />
+              )}
+            </HStack>
+          </HStack>
+        </>
+      )}
     </Stack>
   );
 }

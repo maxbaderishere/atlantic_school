@@ -82,7 +82,7 @@ describe("lesson progress", () => {
     expect(within(panel2).queryByText("Урок пройден!")).toBeNull();
   });
 
-  it.fails("the toolbar frees the entire lesson column and restores the same task and code", async () => {
+  it("the toolbar frees the entire lesson column and restores the same task and code", async () => {
     const { editor, router } = setupLessons({ path: "/ide?lesson=first-steps" });
     const panel = within(await lessonPanel());
     const bar = within(await toolbar());
@@ -100,7 +100,7 @@ describe("lesson progress", () => {
     expect(editor.text).toBe("print(42)");
   });
 
-  it.fails("choosing another lesson while the panel is hidden opens its steps", async () => {
+  it("choosing another lesson while the panel is hidden opens its steps", async () => {
     setupLessons({ path: "/ide?lesson=first-steps" });
     fireEvent.click(within(await lessonPanel()).getByRole("button", { name: "Свернуть урок" }));
     fireEvent.click(within(await openPicker()).getByText("Циклы"));

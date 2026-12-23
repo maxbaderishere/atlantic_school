@@ -1,7 +1,6 @@
 // Project menu in the IDE header: the name of the open project, saving and the list of projects.
 import { Button } from "@astryxdesign/core/Button";
 import { DropdownMenu, DropdownMenuDivider, DropdownMenuItem } from "@astryxdesign/core/DropdownMenu";
-import { useMediaQuery } from "@astryxdesign/core/hooks";
 import { HStack } from "@astryxdesign/core/HStack";
 import { Icon } from "@astryxdesign/core/Icon";
 import { Kbd } from "@astryxdesign/core/Kbd";
@@ -28,7 +27,6 @@ export function ProjectPanel({
   gallery?: StudentGallery;
 }): JSX.Element {
   const text = useText();
-  const compact = useMediaQuery("(max-width: 58rem)");
   const dialogRef = useRef<ProjectsDialogHandle>(null);
 
   const saveNow = useCallback(async (): Promise<void> => {
@@ -103,8 +101,8 @@ export function ProjectPanel({
         variant="studio"
         icon={<Icon icon={FolderOpenIcon} size="sm" />}
         size="lg"
-        isIconOnly={compact}
-        tooltip={compact ? text.myProjects : undefined}
+        isIconOnly
+        tooltip={text.myProjects}
         isDisabled={session === null}
         onClick={() => dialogRef.current?.showList()}
       />

@@ -1,5 +1,5 @@
-// One step of a lesson: back navigation, step kind tag, Markdown content, task verification banner,
-// and progressive hint cards.
+// One step of a lesson: its title and kind, Markdown content, the check of a task and its hints.
+// The way between the steps is LessonPanel's: it stays in place while a long step scrolls.
 import { Banner } from "@astryxdesign/core/Banner";
 import { Button } from "@astryxdesign/core/Button";
 import { Divider } from "@astryxdesign/core/Divider";
@@ -11,20 +11,21 @@ import { Section } from "@astryxdesign/core/Section";
 import { Text } from "@astryxdesign/core/Text";
 import { Token } from "@astryxdesign/core/Token";
 import { VStack } from "@astryxdesign/core/VStack";
-import { ArrowRightIcon, CheckCircleIcon, LightBulbIcon } from "@heroicons/react/24/outline";
-import type { JSX } from "react";
+import { CheckCircleIcon, LightBulbIcon } from "@heroicons/react/24/outline";
+import type { CSSProperties, JSX } from "react";
 
 import type { LessonStep as Step } from "../../core/lessons/format.ts";
 import { fillIn } from "../../core/shared/ui-text.ts";
 import { useLocale } from "../../shared/i18n.tsx";
 import type { TaskStatus } from "./use-lesson-mode.ts";
 
+// Bigger than the text of the interface: children read it.
+const READING = { "--text-body-size": "1rem", "--text-body-leading": "1.6" } as CSSProperties;
+
 export interface LessonStepProps {
   step: Step;
   /** How many hints of the task are open. */
   hintsShown: number;
-  onBack: () => void;
-  onNext?: () => void;
   onShowHint: () => void;
   /** The task is done. */
   isDone: boolean;
@@ -36,8 +37,6 @@ export interface LessonStepProps {
 export function LessonStep({
   step,
   hintsShown,
-  onBack,
-  onNext,
   onShowHint,
   isDone,
   status,
@@ -58,20 +57,20 @@ export function LessonStep({
 
   return (
     <VStack gap={4}>
-      <HStack justify="between" align="center">
-        <Heading level={3} style={{ fontSize: "1.2rem", lineHeight: 1.25, fontWeight: 750 }}>
-          {step.title[locale]}
-        </Heading>
+      <VStack gap={2} align="start">
         <Token
           label={step.kind === "theory" ? text.stepTheory : text.stepTask}
           size="sm"
-          color={step.kind === "theory" ? "blue" : "purple"}
+          color={step.kind === "theory" ? "blue" : "cyan"}
         />
-      </HStack>
+        <Heading level={3} style={{ fontSize: "1.6rem", lineHeight: 1.2, letterSpacing: "-0.04em" }}>
+          {step.title[locale]}
+        </Heading>
+      </VStack>
 
-      <Markdown headingLevelStart={3} density="compact">
-        {step.body[locale]}
-      </Markdown>
+      <VStack style={READING}>
+        <Markdown headingLevelStart={4}>{step.body[locale]}</Markdown>
+      </VStack>
 
       {step.kind === "task" ? (
         <>
@@ -116,23 +115,11 @@ export function LessonStep({
           label={text.hint}
           variant="hint"
           size="lg"
+          style={{ alignSelf: "flex-start" }}
           icon={<Icon icon={LightBulbIcon} size="md" />}
           onClick={onShowHint}
         />
       ) : null}
-      <HStack gap={3}>
-        <Button variant="studio" size="lg" label={text.back} style={{ flex: 1 }} onClick={onBack} />
-        {onNext && (
-          <Button
-            variant="primary"
-            label={text.nextStep}
-            size="lg"
-            icon={<Icon icon={ArrowRightIcon} size="sm" />}
-            style={{ flex: 1, height: "var(--spacing-10)", flexDirection: "row-reverse" }}
-            onClick={onNext}
-          />
-        )}
-      </HStack>
     </VStack>
   );
 }

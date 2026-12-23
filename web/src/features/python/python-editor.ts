@@ -109,46 +109,46 @@ const DARK_THEME: MonacoTheme = {
   base: "vs-dark",
   inherit: true,
   rules: [
-    { token: "keyword", foreground: "af98ff" }, // amethyst
-    { token: "string", foreground: "62c196" }, // emerald
-    { token: "number", foreground: "f1a849" }, // gold
-    { token: "comment", foreground: "7d8da3", fontStyle: "italic" },
+    { token: "keyword", foreground: "c8b3ff" }, // violet
+    { token: "string", foreground: "65dfb0" }, // green
+    { token: "number", foreground: "ffb37e" }, // orange
+    { token: "comment", foreground: "9db0c0", fontStyle: "italic" },
   ],
   colors: {
-    "editor.background": "#0d141f",
-    "editor.foreground": "#e2e8f0",
-    "editorLineNumber.foreground": "#5b6e87",
-    "editorLineNumber.activeForeground": "#f1f5f9",
-    "editor.lineHighlightBackground": "#16202d",
-    "editor.selectionBackground": "#0ea5e944",
-    "editorCursor.foreground": "#10b981",
-    "editorIndentGuide.background1": "#1e293b",
-    "editorWidget.background": "#131b26",
-    "editorWidget.border": "#243245",
-    "editorSuggestWidget.selectedBackground": "#1b2636",
+    "editor.background": "#142234",
+    "editor.foreground": "#edf5fc",
+    "editorLineNumber.foreground": "#8198ad",
+    "editorLineNumber.activeForeground": "#65dfd0",
+    "editor.lineHighlightBackground": "#203349",
+    "editor.selectionBackground": "#65dfd033",
+    "editorCursor.foreground": "#65dfd0",
+    "editorIndentGuide.background1": "#304256",
+    "editorWidget.background": "#1a2b40",
+    "editorWidget.border": "#304256",
+    "editorSuggestWidget.selectedBackground": "#1b423f",
   },
 };
 const LIGHT_THEME: MonacoTheme = {
   base: "vs",
   inherit: true,
   rules: [
-    { token: "keyword", foreground: "673bc0" }, // amethyst
-    { token: "string", foreground: "00704c" }, // emerald
-    { token: "number", foreground: "945d00" }, // gold
-    { token: "comment", foreground: "64748b", fontStyle: "italic" },
+    { token: "keyword", foreground: "673bc0" }, // violet
+    { token: "string", foreground: "00705f" }, // green
+    { token: "number", foreground: "a34e00" }, // orange
+    { token: "comment", foreground: "5b6b7a", fontStyle: "italic" },
   ],
   colors: {
     "editor.background": "#ffffff",
-    "editor.foreground": "#0f172a",
-    "editorLineNumber.foreground": "#8fa1b5",
-    "editorLineNumber.activeForeground": "#0f172a",
-    "editor.lineHighlightBackground": "#f3f6f9",
-    "editor.selectionBackground": "#0ea5e933",
-    "editorCursor.foreground": "#00704c",
-    "editorIndentGuide.background1": "#dbe3ec",
+    "editor.foreground": "#11253d",
+    "editorLineNumber.foreground": "#6f8496",
+    "editorLineNumber.activeForeground": "#00766d",
+    "editor.lineHighlightBackground": "#eef7f8",
+    "editor.selectionBackground": "#00766d2b",
+    "editorCursor.foreground": "#00766d",
+    "editorIndentGuide.background1": "#dce5ec",
     "editorWidget.background": "#ffffff",
-    "editorWidget.border": "#dbe3ec",
-    "editorSuggestWidget.selectedBackground": "#e8eef4",
+    "editorWidget.border": "#dce5ec",
+    "editorSuggestWidget.selectedBackground": "#e1f4f1",
   },
 };
 const THEMES: Readonly<Record<ResolvedThemeMode, { name: string; data: MonacoTheme }>> = {

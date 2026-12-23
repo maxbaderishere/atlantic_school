@@ -12,7 +12,7 @@ describe("Console", () => {
     const log = createConsoleLog((cb) => frames.push(cb));
     render(
       <Theme theme={themes[defaultThemeSlug]}>
-        <Console log={log} label="Консоль" />
+        <Console log={log} label="Консоль" isOpen onToggle={() => {}} />
       </Theme>,
     );
     log.write("<b>x</b>");

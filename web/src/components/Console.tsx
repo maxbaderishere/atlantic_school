@@ -1,10 +1,11 @@
-// Studio console panel: compact terminal header strip + auto-scrolling monospace output log.
+// The console under the canvas: a bar that opens and closes it, and the auto-scrolling output log.
+import { Button } from "@astryxdesign/core/Button";
 import { Icon } from "@astryxdesign/core/Icon";
 import { HStack, Stack, StackItem } from "@astryxdesign/core/Layout";
 import { ScrollableArea } from "@astryxdesign/core/ScrollableArea";
 import { Section } from "@astryxdesign/core/Section";
 import { Text } from "@astryxdesign/core/Text";
-import { CommandLineIcon } from "@heroicons/react/24/outline";
+import { ChevronDownIcon, ChevronUpIcon, CommandLineIcon } from "@heroicons/react/24/outline";
 import { useCallback, useLayoutEffect, useRef, useSyncExternalStore, type JSX, type UIEvent } from "react";
 
 import type { ConsoleStore } from "./console-log.ts";
@@ -17,7 +18,39 @@ function scrollToEnd(viewport: HTMLElement): void {
   viewport.scrollTop = viewport.scrollHeight;
 }
 
-export function Console({ log, label }: { log: ConsoleStore; label: string }): JSX.Element {
+export interface ConsoleProps {
+  log: ConsoleStore;
+  label: string;
+  /** Closed, only the bar is shown; the log keeps collecting the output. */
+  isOpen: boolean;
+  onToggle: () => void;
+}
+
+export function Console({ log, label, isOpen, onToggle }: ConsoleProps): JSX.Element {
+  return (
+    <Stack direction="vertical" height="100%">
+      <Section variant="section" paddingInline={2} paddingBlock={1} dividers={[isOpen ? "bottom" : "top"]}>
+        <HStack align="center">
+          <Button
+            label={label}
+            variant="ghost"
+            icon={<Icon icon={CommandLineIcon} size="sm" />}
+            endContent={<Icon icon={isOpen ? ChevronDownIcon : ChevronUpIcon} size="sm" />}
+            aria-expanded={isOpen}
+            onClick={onToggle}
+          />
+        </HStack>
+      </Section>
+      {isOpen ? (
+        <StackItem size="fill">
+          <Output log={log} label={label} />
+        </StackItem>
+      ) : null}
+    </Stack>
+  );
+}
+
+function Output({ log, label }: { log: ConsoleStore; label: string }): JSX.Element {
   const entries = useSyncExternalStore(
     useCallback((listener: () => void) => log.subscribe(listener), [log]),
     useCallback(() => log.getSnapshot(), [log]),
@@ -36,51 +69,39 @@ export function Console({ log, label }: { log: ConsoleStore; label: string }): J
   }, []);
 
   return (
-    <Stack direction="vertical" height="100%">
-      <Section variant="section" paddingInline={5} paddingBlock={3} dividers={["bottom"]}>
-        <HStack gap={2} align="center">
-          <Icon icon={CommandLineIcon} size="md" color="purple" />
-          <Text weight="semibold">{label}</Text>
-        </HStack>
-      </Section>
-      <StackItem size="fill">
-        <ScrollableArea
-          ref={viewportRef}
-          onScroll={onScroll}
-          label={label}
-          role="region"
-          // By default the area scrolls only once it has measured an overflow, after the effect above:
-          // a program that prints everything at once would leave the reader at the first line.
-          stickyContainment="always"
-          height="100%"
-          padding={5}
-        >
-          <pre
-            role="log"
-            aria-live="polite"
-            style={{
-              margin: 0,
-              whiteSpace: "pre-wrap",
-              fontFamily: "var(--font-family-code)",
-              fontSize: "0.95rem",
-              lineHeight: 1.65,
-            }}
+    <ScrollableArea
+      ref={viewportRef}
+      onScroll={onScroll}
+      label={label}
+      role="region"
+      // By default the area scrolls only once it has measured an overflow, after the effect above:
+      // a program that prints everything at once would leave the reader at the first line.
+      stickyContainment="always"
+      height="100%"
+      padding={4}
+    >
+      <pre
+        role="log"
+        aria-live="polite"
+        style={{
+          margin: 0,
+          whiteSpace: "pre-wrap",
+          fontFamily: "var(--font-family-code)",
+          fontSize: "0.875rem",
+          lineHeight: 1.65,
+        }}
+      >
+        {entries.map(({ id, text, kind }) => (
+          <Text
+            key={id}
+            type="inherit"
+            color={kind === "system" ? "secondary" : undefined}
+            style={kind === "stderr" || kind === "error" ? { color: "var(--color-text-error)" } : undefined}
           >
-            {entries.map(({ id, text, kind }) => (
-              <Text
-                key={id}
-                type="inherit"
-                color={kind === "system" ? "secondary" : undefined}
-                style={
-                  kind === "stderr" || kind === "error" ? { color: "var(--color-text-error)" } : undefined
-                }
-              >
-                {text}
-              </Text>
-            ))}
-          </pre>
-        </ScrollableArea>
-      </StackItem>
-    </Stack>
+            {text}
+          </Text>
+        ))}
+      </pre>
+    </ScrollableArea>
   );
 }

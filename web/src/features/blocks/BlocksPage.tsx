@@ -39,6 +39,8 @@ export function BlocksPage({ runner, createApi, createPlotApi }: BlocksPageProps
     <Ide
       page={editor}
       titleKey="titleBlocks"
+      hasConsole
+      isConsoleOpenAtStart={false}
       runner={runner}
       createApi={createApi}
       createPlotApi={createPlotApi}
@@ -84,10 +86,10 @@ function WorkspaceControls({ workspace }: { workspace: WorkspaceSvg }): JSX.Elem
       }}
     >
       <HStack
-        gap={2}
         style={{
           pointerEvents: "auto",
           backgroundColor: "var(--color-background-surface)",
+          border: "thin solid var(--color-border)",
           borderRadius: "var(--radius-element)",
         }}
       >
@@ -95,14 +97,14 @@ function WorkspaceControls({ workspace }: { workspace: WorkspaceSvg }): JSX.Elem
           label={text.undo}
           tooltip={text.undo}
           icon={<Icon icon={ArrowUturnLeftIcon} />}
-          variant="secondary"
+          variant="ghost"
           onClick={() => workspace.undo(false)}
         />
         <IconButton
           label={text.redo}
           tooltip={text.redo}
           icon={<Icon icon={ArrowUturnRightIcon} />}
-          variant="secondary"
+          variant="ghost"
           onClick={() => workspace.undo(true)}
         />
       </HStack>
@@ -111,7 +113,7 @@ function WorkspaceControls({ workspace }: { workspace: WorkspaceSvg }): JSX.Elem
         style={{
           pointerEvents: "auto",
           backgroundColor: "var(--color-background-surface)",
-          border: "thin solid var(--color-border-emphasized)",
+          border: "thin solid var(--color-border)",
           borderRadius: "var(--radius-element)",
         }}
       >
