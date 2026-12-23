@@ -64,7 +64,7 @@ function rowKinds(info: RenderInfo): string[][] {
 }
 
 describe("the mc renderer", () => {
-  test.fails("if, else if and else each have a centered header above an equally indented branch", () => {
+  test("if, else if and else each have a centered header above an equally indented branch", () => {
     const { workspace, dispose } = renderedWorkspace();
     try {
       const b = block(workspace, "controls_if", { elseIfCount: 1, hasElse: true });
@@ -76,7 +76,7 @@ describe("the mc renderer", () => {
       assert.equal(branches.length, 3);
       const { Types } = Blockly.blockRendering;
       for (const [i, header] of headers.entries()) {
-        const label = header.elements.find(Types.isField);
+        const label = header.elements.find((elem) => Types.isField(elem));
         const branch = branches[i]!;
         assert.ok(label);
         assert.equal(label.xPos, 12);
@@ -90,7 +90,7 @@ describe("the mc renderer", () => {
     }
   });
 
-  test.fails("stacked commands share a shallow joint and a centered row", () => {
+  test("stacked commands share a shallow joint and a centered row", () => {
     const { workspace, dispose } = renderedWorkspace();
     try {
       const top = block(workspace, "mc_place");
