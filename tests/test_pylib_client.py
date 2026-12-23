@@ -4,6 +4,7 @@ Checks the transport: the bearer token, renewing it with the refresh cookie on 4
 waiting on 429, and the error the student sees.
 """
 
+import base64
 import dataclasses
 import json
 import sys
@@ -12,6 +13,17 @@ from collections.abc import Iterator
 from typing import Any, ClassVar
 
 import pytest
+
+
+def access_token(student: str, issue: int = 1) -> str:
+    """A token shaped like the API's JWT: ``sub`` names the student; the signature is not checked here."""
+    claims = json.dumps({"sub": student, "iat": issue}).encode()
+    return f"header.{base64.urlsafe_b64encode(claims).decode().rstrip('=')}.signature"
+
+
+OLD_TOKEN = access_token("7")
+NEW_TOKEN = access_token("7", issue=2)
+"""The same student's next token."""
 
 
 class FakeXhr:
@@ -57,7 +69,7 @@ def mc(monkeypatch: pytest.MonkeyPatch) -> Iterator[types.ModuleType]:
     js.XMLHttpRequest = FakeXhr  # type: ignore[attr-defined]
     js.Atomics = types.SimpleNamespace(wait=lambda state, index, value, ms: waits.append(ms))  # type: ignore[attr-defined]
     js.interruptState = object()  # type: ignore[attr-defined]
-    js.mcToken = "old-token"  # type: ignore[attr-defined]
+    js.mcToken = OLD_TOKEN  # type: ignore[attr-defined]
     pyodide_js = types.ModuleType("pyodide_js")
     pyodide_js.checkInterrupt = lambda: None  # type: ignore[attr-defined]
     pyodide = types.ModuleType("pyodide")
@@ -96,21 +108,21 @@ def test_sends_the_command_with_the_access_token(mc: types.ModuleType) -> None:
 
     assert mc.get_player_pos() == (1.5, 64.0, -2.0, 90.0, 0.0)
     request = FakeXhr.sent[0]
-    assert request["headers"]["Authorization"] == "Bearer old-token"
+    assert request["headers"]["Authorization"] == f"Bearer {OLD_TOKEN}"
     assert json.loads(request["body"]) == {"type": "player", "name": "position", "args": {}}
 
 
 def test_renews_an_expired_token_and_repeats_the_command(mc: types.ModuleType) -> None:
     FakeXhr.script = [
         ("/api/execute", 401, {"ok": False, "data": None, "error": "Access token has expired"}, {}),
-        ("/api/auth/refresh", 200, {"access_token": "new-token", "token_type": "bearer"}, {}),
+        ("/api/auth/refresh", 200, {"access_token": NEW_TOKEN, "token_type": "bearer"}, {}),
         ("/api/execute", 200, ok({"changed": True}), {}),
     ]
 
     mc.place(0, 64, 0, "stone")
 
-    assert FakeXhr.sent[2]["headers"]["Authorization"] == "Bearer new-token"
-    assert mc.js.mcToken == "new-token"
+    assert FakeXhr.sent[2]["headers"]["Authorization"] == f"Bearer {NEW_TOKEN}"
+    assert mc.js.mcToken == NEW_TOKEN
 
 
 def test_a_signed_out_browser_gets_a_clear_error(mc: types.ModuleType) -> None:
@@ -123,11 +135,32 @@ def test_a_signed_out_browser_gets_a_clear_error(mc: types.ModuleType) -> None:
         mc.place(0, 64, 0, "stone")
 
 
+@pytest.mark.xfail(strict=True, reason="E8")
+@pytest.mark.parametrize(
+    "answered",
+    [access_token("8"), "not a token"],
+    ids=["another student", "a token that names nobody"],
+)
+def test_a_program_never_goes_on_under_another_students_session(mc: types.ModuleType, answered: str) -> None:
+    # another student signed in in a neighbouring tab: the refresh cookie is theirs now
+    FakeXhr.script = [
+        ("/api/execute", 401, {"ok": False, "data": None, "error": "Access token has expired"}, {}),
+        ("/api/auth/refresh", 200, {"access_token": answered}, {}),
+        ("/api/execute", 200, ok({"changed": True}), {}),
+    ]
+
+    with pytest.raises(mc.errors.SignedOutError, match="sign in again"):
+        mc.place(0, 64, 0, "stone")
+
+    assert [request["url"] for request in FakeXhr.sent] == ["/api/execute", "/api/auth/refresh"]
+    assert mc.js.mcToken == OLD_TOKEN
+
+
 def test_renews_only_once_per_call(mc: types.ModuleType) -> None:
     unauthorized = ("/api/execute", 401, {"ok": False, "data": None, "error": "Invalid access token"}, {})
     FakeXhr.script = [
         unauthorized,
-        ("/api/auth/refresh", 200, {"access_token": "new-token"}, {}),
+        ("/api/auth/refresh", 200, {"access_token": NEW_TOKEN}, {}),
         unauthorized,
     ]
 
