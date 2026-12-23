@@ -30,7 +30,7 @@ const MAX_COMMENT = 200;
 export interface AdjustBalanceDialogProps {
   person: Person;
   onClose: () => void;
-  /** The server took the record; gets the balance as it is now. */
+  /** The balance may have changed; gets it as it is now. */
   onRecorded: (balance: Balance) => void;
 }
 
@@ -48,7 +48,7 @@ export function AdjustBalanceDialog({ person, onClose, onRecorded }: AdjustBalan
   const api = usePanelApi();
   const load = useCallback(() => api.balanceOf(person.id), [api, person.id]);
   const { state, reload } = useRemote(load);
-  // The answer to a record is newer than whatever the first request brings
+  // The balance after a record is newer than whatever the first request brings
   const [recorded, setRecorded] = useState<Balance | null>(null);
   const [kind, setKind] = useState<LessonKind>("group");
   const [amount, setAmount] = useState("");
@@ -63,6 +63,11 @@ export function AdjustBalanceDialog({ person, onClose, onRecorded }: AdjustBalan
     set(value);
     setError("");
     setDone(false);
+  };
+
+  const show = (balance: Balance): void => {
+    setRecorded(balance);
+    onRecorded(balance);
   };
 
   const submit = async (event: FormEvent): Promise<void> => {
@@ -89,13 +94,15 @@ export function AdjustBalanceDialog({ person, onClose, onRecorded }: AdjustBalan
         amount: lessons,
         comment: comment.trim(),
       });
-      setRecorded(balance);
+      show(balance);
       setAmount("");
       setComment("");
       setDone(true);
-      onRecorded(balance);
     } catch (err) {
       setError(describePanelError(err, text));
+      // The answer may be lost after the server took the record: show what is there now, so the
+      // admin does not add the same lessons again
+      await api.balanceOf(person.id).then(show, () => undefined);
     }
     sending.current = false;
     setBusy(false);

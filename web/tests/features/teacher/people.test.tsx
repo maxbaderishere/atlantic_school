@@ -301,7 +301,7 @@ describe("lesson balances of people", () => {
     expect(within(dialog).getByText("Групповые уроки: осталось 2")).toBeTruthy();
   });
 
-  it.fails("shows the real balance when the answer to a record is lost", async () => {
+  it("shows the real balance when the answer to a record is lost", async () => {
     const api = balanceServer();
     const apply = api.adjustBalance.bind(api);
     api.adjustBalance = (id, body) => {
