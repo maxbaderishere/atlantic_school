@@ -283,6 +283,12 @@ class GroupHasLessonsError(PanelError):
     code = "group_has_lessons"
 
 
+class IndividualGroupFullError(PanelError):
+    """An individual group holds at most one student; answered with 409."""
+
+    code = "individual_group_full"
+
+
 class LessonNotFoundError(PanelError):
     """No such lesson, or not the caller's; answered with 404.
 

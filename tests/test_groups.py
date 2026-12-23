@@ -28,7 +28,7 @@ async def test_the_admin_creates_a_group_with_a_teacher_and_students(school: Sch
 
     assert response.status_code == 201
     group = response.json()
-    assert set(group) == {"id", "name", "teacher", "members"}
+    assert set(group) == {"id", "name", "teacher", "members", "kind"}
     assert group["name"] == "Python 1"
     assert group["teacher"] == {"id": anna.id, "name": "Anna Smith", "mc_nick": "Annie", "username": "anna"}
     assert [m["username"] for m in group["members"]] == ["bob", "zed"]
@@ -367,6 +367,7 @@ def test_the_migration_makes_the_group_tables(tmp_path: Path) -> None:
             "name",
             "teacher_id",
             "created_at",
+            "kind",
         }
         assert {c["name"] for c in inspect(engine).get_columns("group_members")} == {
             "group_id",
@@ -429,3 +430,105 @@ async def test_a_newly_added_person_must_still_be_active_and_a_student(school: S
     assert (disabled.status_code, disabled.json()["data"]) == (404, {"code": "person_not_found"})
     assert (teacher.status_code, teacher.json()["data"]) == (409, {"code": "wrong_role"})
     assert (new_teacher.status_code, new_teacher.json()["data"]) == (404, {"code": "person_not_found"})
+
+
+# --- the kind of a group ---
+
+
+async def test_a_group_is_of_the_kind_group_unless_the_admin_says_otherwise(school: School) -> None:
+    admin = await school.person("boss", "admin")
+    bob = await school.person("bob")
+    headers = school.headers(admin)
+
+    plain = await school.group(admin, "Python 1", admin, [bob])
+    individual = await school.client.post(
+        "/api/groups",
+        json={"name": "Bob", "teacher_id": admin.id, "member_ids": [bob.id], "kind": "individual"},
+        headers=headers,
+    )
+    listed = (await school.client.get("/api/groups", headers=headers)).json()
+
+    assert plain["kind"] == "group"
+    assert individual.status_code == 201
+    assert {g["name"]: g["kind"] for g in listed} == {"Python 1": "group", "Bob": "individual"}
+
+
+async def test_an_individual_group_is_not_created_with_two_students(school: School) -> None:
+    admin = await school.person("boss", "admin")
+    bob, cat = await school.person("bob"), await school.person("cat")
+    headers = school.headers(admin)
+
+    response = await school.client.post(
+        "/api/groups",
+        json={"name": "Two", "teacher_id": admin.id, "member_ids": [bob.id, cat.id], "kind": "individual"},
+        headers=headers,
+    )
+
+    assert response.status_code == 409
+    assert response.json()["data"] == {"code": "individual_group_full"}
+    assert (await school.client.get("/api/groups", headers=headers)).json() == []
+
+
+async def test_a_second_student_is_not_added_to_an_individual_group(school: School) -> None:
+    admin = await school.person("boss", "admin")
+    bob, cat = await school.person("bob"), await school.person("cat")
+    group = await school.group(admin, "Bob", admin, [bob])
+    url, headers = f"/api/groups/{group['id']}", school.headers(admin)
+    await school.client.patch(url, json={"kind": "individual"}, headers=headers)
+
+    added = await school.client.patch(url, json={"member_ids": [bob.id, cat.id]}, headers=headers)
+    replaced = await school.client.patch(url, json={"member_ids": [cat.id]}, headers=headers)
+
+    assert added.status_code == 409
+    assert added.json()["data"] == {"code": "individual_group_full"}
+    assert replaced.status_code == 200
+    assert [m["id"] for m in replaced.json()["members"]] == [cat.id]
+    assert replaced.json()["kind"] == "individual"
+
+
+async def test_a_group_of_two_students_does_not_become_individual(school: School) -> None:
+    admin = await school.person("boss", "admin")
+    bob, cat = await school.person("bob"), await school.person("cat")
+    group = await school.group(admin, "Python 1", admin, [bob, cat])
+    url, headers = f"/api/groups/{group['id']}", school.headers(admin)
+
+    refused = await school.client.patch(url, json={"kind": "individual"}, headers=headers)
+    kept = (await school.client.get("/api/groups", headers=headers)).json()[0]
+    together = await school.client.patch(
+        url, json={"kind": "individual", "member_ids": [bob.id]}, headers=headers
+    )
+    back = await school.client.patch(
+        url, json={"kind": "group", "member_ids": [bob.id, cat.id]}, headers=headers
+    )
+
+    assert refused.status_code == 409
+    assert refused.json()["data"] == {"code": "individual_group_full"}
+    assert kept["kind"] == "group"
+    assert (together.status_code, together.json()["kind"]) == (200, "individual")
+    assert (back.status_code, back.json()["kind"]) == (200, "group")
+
+
+async def test_a_teacher_cannot_change_the_kind_of_a_group(school: School) -> None:
+    admin = await school.person("boss", "admin")
+    anna = await school.person("anna", "teacher")
+    group = await school.group(admin, "Python 1", anna)
+
+    response = await school.client.patch(
+        f"/api/groups/{group['id']}", json={"kind": "individual"}, headers=school.headers(anna)
+    )
+    listed = (await school.client.get("/api/groups", headers=school.headers(anna))).json()
+
+    assert response.status_code == 403
+    assert listed[0]["kind"] == "group"
+
+
+@pytest.mark.parametrize("kind", ["private", None])
+async def test_an_unknown_kind_of_a_group_is_refused(school: School, kind: str | None) -> None:
+    admin = await school.person("boss", "admin")
+    group = await school.group(admin, "Python 1", admin)
+
+    response = await school.client.patch(
+        f"/api/groups/{group['id']}", json={"kind": kind}, headers=school.headers(admin)
+    )
+
+    assert response.status_code == 422

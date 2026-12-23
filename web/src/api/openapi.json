@@ -945,6 +945,7 @@
                   "group_not_found",
                   "group_name_taken",
                   "group_has_lessons",
+                  "individual_group_full",
                   "lesson_not_found",
                   "lesson_closed",
                   "lesson_not_started",
@@ -1520,11 +1521,19 @@
         "type": "object"
       },
       "Group": {
-        "description": "A group as the panel shows it.\n\nAttributes:\n    id: The group's id.\n    name: Its name.\n    teacher: Its teacher.\n    members: Its students, sorted by name or nick.",
+        "description": "A group as the panel shows it.\n\nAttributes:\n    id: The group's id.\n    name: Its name.\n    teacher: Its teacher.\n    members: Its students, sorted by name or nick.\n    kind: Which balance its lessons are charged to.",
         "properties": {
           "id": {
             "title": "Id",
             "type": "integer"
+          },
+          "kind": {
+            "enum": [
+              "group",
+              "individual"
+            ],
+            "title": "Kind",
+            "type": "string"
           },
           "members": {
             "items": {
@@ -1545,15 +1554,24 @@
           "id",
           "name",
           "teacher",
-          "members"
+          "members",
+          "kind"
         ],
         "title": "Group",
         "type": "object"
       },
       "GroupCreate": {
         "additionalProperties": false,
-        "description": "A new group.\n\nAttributes:\n    name: Unique name, 1-64 characters, trimmed.\n    teacher_id: A teacher or an admin.\n    member_ids: Students of the group.",
+        "description": "A new group.\n\nAttributes:\n    name: Unique name, 1-64 characters, trimmed.\n    teacher_id: A teacher or an admin.\n    member_ids: Students of the group.\n    kind: ``group`` (the default) or ``individual``, which holds at most one student.",
         "properties": {
+          "kind": {
+            "enum": [
+              "group",
+              "individual"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
           "member_ids": {
             "items": {
               "maximum": 2147483647.0,
@@ -1606,8 +1624,23 @@
       },
       "GroupUpdate": {
         "additionalProperties": false,
-        "description": "What changes in a group; what is absent stays.\n\nAttributes:\n    name: New name.\n    teacher_id: New teacher.\n    member_ids: The whole new list of students.",
+        "description": "What changes in a group; what is absent stays.\n\nAttributes:\n    name: New name.\n    teacher_id: New teacher.\n    member_ids: The whole new list of students.\n    kind: ``group`` or ``individual``; lessons already charged stay as they were.",
         "properties": {
+          "kind": {
+            "anyOf": [
+              {
+                "enum": [
+                  "group",
+                  "individual"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Kind"
+          },
           "member_ids": {
             "anyOf": [
               {
@@ -5227,7 +5260,7 @@
             "description": "`data.code` = `group_not_found`, or `person_not_found` for a teacher or student that does not exist"
           },
           "409": {
-            "description": "`data.code` = `group_name_taken`: the name is taken; `wrong_role`: the teacher is a student or a member is not a student"
+            "description": "`data.code` = `group_name_taken`: the name is taken; `wrong_role`: the teacher is a student or a member is not a student; `individual_group_full`: an individual group would have more than one student"
           },
           "4XX": {
             "content": {
@@ -5357,7 +5390,7 @@
             "description": "`data.code` = `group_not_found`, or `person_not_found` for a teacher or student that does not exist"
           },
           "409": {
-            "description": "`data.code` = `group_name_taken`: the name is taken; `wrong_role`: the teacher is a student or a member is not a student"
+            "description": "`data.code` = `group_name_taken`: the name is taken; `wrong_role`: the teacher is a student or a member is not a student; `individual_group_full`: an individual group would have more than one student"
           },
           "4XX": {
             "content": {

@@ -67,6 +67,7 @@ ApiErrorCode = Literal[
     "group_not_found",
     "group_name_taken",
     "group_has_lessons",
+    "individual_group_full",
     "lesson_not_found",
     "lesson_closed",
     "lesson_not_started",

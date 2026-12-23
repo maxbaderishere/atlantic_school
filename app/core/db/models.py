@@ -6,6 +6,7 @@ its ``models`` here.
 """
 
 from app.modules.auth.models import InviteModel, RefreshTokenModel
+from app.modules.balance.models import LessonLedgerModel
 from app.modules.gallery.models import GalleryEntryModel
 from app.modules.plots.models import PlotModel
 from app.modules.projects.models import ProjectModel
@@ -17,6 +18,7 @@ __all__ = [
     "GroupMemberModel",
     "GroupModel",
     "InviteModel",
+    "LessonLedgerModel",
     "LessonModel",
     "LessonParticipantModel",
     "PlotModel",

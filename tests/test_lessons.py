@@ -941,6 +941,7 @@ def test_the_migration_makes_the_lesson_tables(tmp_path: Path) -> None:
             "lesson_id",
             "student_id",
             "feedback",
+            "attended",
         }
         assert {tuple(i["column_names"]) for i in inspector.get_indexes("lessons")} == {
             ("group_id",),

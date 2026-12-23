@@ -19,7 +19,7 @@ _NOT_FOUND = {
 _CONFLICT = {
     status.HTTP_409_CONFLICT: {
         "description": "`data.code` = `group_name_taken`: the name is taken; `wrong_role`: the teacher is a student "
-        "or a member is not a student",
+        "or a member is not a student; `individual_group_full`: an individual group would have more than one student",
     }
 }
 

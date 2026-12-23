@@ -11,9 +11,11 @@ from app.core.exceptions import (
     GroupHasLessonsError,
     GroupNameTakenError,
     GroupNotFoundError,
+    IndividualGroupFullError,
     PersonNotFoundError,
     WrongRoleError,
 )
+from app.modules.balance.models import LessonKind
 from app.modules.schedule.lesson_members import LessonMembers
 from app.modules.schedule.lesson_repository import LessonRepository
 from app.modules.schedule.lock import ScheduleLock
@@ -90,13 +92,15 @@ class GroupService:
         Raises:
             PersonNotFoundError: The teacher or a student does not exist or is disabled.
             WrongRoleError: The teacher is a student, or a member is not a student.
+            IndividualGroupFullError: More than one student for an individual group.
             GroupNameTakenError: Another group has this name, also when it was taken a moment ago.
         """
         await self._begin(actor)
         member_ids = set(body.member_ids)
         await self._check_people(body.teacher_id, member_ids)
+        self._check_size(body.kind, len(member_ids))
         try:
-            group = await self._groups.add(body.name, body.teacher_id)
+            group = await self._groups.add(body.name, body.teacher_id, body.kind)
             await self._groups.set_members(group.id, member_ids)
             await self._session.commit()
         except IntegrityError as err:
@@ -106,12 +110,13 @@ class GroupService:
         return (await self._views([group]))[0]
 
     async def update(self, actor: Actor, group_id: int, body: GroupUpdate) -> Group:
-        """Change the name, the teacher and the students of a group.
+        """Change the name, the teacher, the students and the kind of a group.
 
         Raises:
             GroupNotFoundError: No such group.
             PersonNotFoundError: The new teacher or a student does not exist or is disabled.
             WrongRoleError: The new teacher is a student, or a member is not a student.
+            IndividualGroupFullError: The group would be individual with more than one student.
             GroupNameTakenError: Another group has the new name.
             ScheduleConflictError: A new student or the new teacher is busy at the time of one of the
                 group's planned lessons that have not ended.
@@ -121,17 +126,17 @@ class GroupService:
         member_ids = None if body.member_ids is None else set(body.member_ids)
         # People who stay are accepted as they are (a student may have been disabled since he joined);
         # only those who join now, and a teacher set now, have to exist, be active and have the role.
-        added = (
-            set()
-            if member_ids is None
-            else member_ids - set((await self._groups.members_of([group.id]))[group.id])
-        )
+        current_ids = set((await self._groups.members_of([group.id]))[group.id])
+        added = set() if member_ids is None else member_ids - current_ids
         new_teacher = body.teacher_id if body.teacher_id not in (None, group.teacher_id) else None
         await self._check_people(new_teacher, added)
+        self._check_size(body.kind or group.kind, len(current_ids if member_ids is None else member_ids))
         taken_over = await self._check_schedule(group, new_teacher, added)
         try:
             if body.name is not None and body.name != group.name:
                 group.name = body.name
+            if body.kind is not None:
+                group.kind = body.kind
             if new_teacher is not None:
                 group.teacher_id = new_teacher
                 await self._lessons.hand_over(taken_over, new_teacher)
@@ -238,6 +243,12 @@ class GroupService:
         if any(found[student_id].role != "student" for student_id in student_ids):
             raise WrongRoleError("Only students can be members of a group")
 
+    @staticmethod
+    def _check_size(kind: LessonKind, members: int) -> None:
+        """Check that a group of this kind may have this many students."""
+        if kind == "individual" and members > 1:
+            raise IndividualGroupFullError("An individual group has at most one student")
+
     async def _views(self, groups: list[GroupModel]) -> list[Group]:
         member_ids = await self._groups.members_of([group.id for group in groups])
         wanted = {group.teacher_id for group in groups} | {s for ids in member_ids.values() for s in ids}
@@ -251,6 +262,7 @@ class GroupService:
                     PersonRef.model_validate(student)
                     for student in sort_people(people[s] for s in member_ids[group.id])
                 ],
+                kind=group.kind,
             )
             for group in groups
         ]

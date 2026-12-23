@@ -1290,7 +1290,7 @@ export interface components {
          */
         ErrorData: {
             /** Code */
-            code?: ("bad_request" | "unauthorized" | "unknown_action" | "unknown_block" | "unknown_entity" | "unknown_item" | "forbidden_item" | "unknown_particle" | "unknown_sound" | "unknown_effect" | "forbidden_effect" | "world_not_found" | "out_of_world" | "player_not_found" | "too_many_blocks" | "out_of_workspace" | "not_your_entity" | "entity_gone" | "no_path" | "cannot_walk" | "entity_frozen" | "too_far" | "target_blocked" | "target_in_air" | "plot_reset" | "queue_full" | "internal_error" | "username_taken" | "nick_taken" | "taken" | "too_many_requests" | "too_many_attempts" | "project_error" | "project_not_found" | "name_taken" | "too_many_projects" | "project_changed" | "wrong_format" | "no_plot" | "invalid_invite" | "wrong_password" | "forbidden" | "person_not_found" | "admin_role" | "role_in_use" | "wrong_role" | "group_not_found" | "group_name_taken" | "group_has_lessons" | "lesson_not_found" | "lesson_closed" | "lesson_not_started" | "lesson_not_conducted" | "schedule_conflict" | "gallery_entry_not_found" | "gallery_entry_changed" | "not_a_number" | "not_a_text" | "invalid_argument" | "signed_out" | "unavailable" | "entity_stuck") | null;
+            code?: ("bad_request" | "unauthorized" | "unknown_action" | "unknown_block" | "unknown_entity" | "unknown_item" | "forbidden_item" | "unknown_particle" | "unknown_sound" | "unknown_effect" | "forbidden_effect" | "world_not_found" | "out_of_world" | "player_not_found" | "too_many_blocks" | "out_of_workspace" | "not_your_entity" | "entity_gone" | "no_path" | "cannot_walk" | "entity_frozen" | "too_far" | "target_blocked" | "target_in_air" | "plot_reset" | "queue_full" | "internal_error" | "username_taken" | "nick_taken" | "taken" | "too_many_requests" | "too_many_attempts" | "project_error" | "project_not_found" | "name_taken" | "too_many_projects" | "project_changed" | "wrong_format" | "no_plot" | "invalid_invite" | "wrong_password" | "forbidden" | "person_not_found" | "admin_role" | "role_in_use" | "wrong_role" | "group_not_found" | "group_name_taken" | "group_has_lessons" | "individual_group_full" | "lesson_not_found" | "lesson_closed" | "lesson_not_started" | "lesson_not_conducted" | "schedule_conflict" | "gallery_entry_not_found" | "gallery_entry_changed" | "not_a_number" | "not_a_text" | "invalid_argument" | "signed_out" | "unavailable" | "entity_stuck") | null;
             /** Conflicts */
             conflicts?: components["schemas"]["ScheduleConflictItem"][] | null;
             /** Errors */
@@ -1611,10 +1611,16 @@ export interface components {
          *         name: Its name.
          *         teacher: Its teacher.
          *         members: Its students, sorted by name or nick.
+         *         kind: Which balance its lessons are charged to.
          */
         Group: {
             /** Id */
             id: number;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "group" | "individual";
             /** Members */
             members: components["schemas"]["PersonRef"][];
             /** Name */
@@ -1629,8 +1635,14 @@ export interface components {
          *         name: Unique name, 1-64 characters, trimmed.
          *         teacher_id: A teacher or an admin.
          *         member_ids: Students of the group.
+         *         kind: ``group`` (the default) or ``individual``, which holds at most one student.
          */
         GroupCreate: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind?: "group" | "individual";
             /** Member Ids */
             member_ids: number[];
             /** Name */
@@ -1660,8 +1672,11 @@ export interface components {
          *         name: New name.
          *         teacher_id: New teacher.
          *         member_ids: The whole new list of students.
+         *         kind: ``group`` or ``individual``; lessons already charged stay as they were.
          */
         GroupUpdate: {
+            /** Kind */
+            kind?: ("group" | "individual") | null;
             /** Member Ids */
             member_ids?: number[] | null;
             /** Name */
@@ -3642,7 +3657,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description `data.code` = `group_name_taken`: the name is taken; `wrong_role`: the teacher is a student or a member is not a student */
+            /** @description `data.code` = `group_name_taken`: the name is taken; `wrong_role`: the teacher is a student or a member is not a student; `individual_group_full`: an individual group would have more than one student */
             409: {
                 headers: {
                     [name: string]: unknown;
@@ -3745,7 +3760,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description `data.code` = `group_name_taken`: the name is taken; `wrong_role`: the teacher is a student or a member is not a student */
+            /** @description `data.code` = `group_name_taken`: the name is taken; `wrong_role`: the teacher is a student or a member is not a student; `individual_group_full`: an individual group would have more than one student */
             409: {
                 headers: {
                     [name: string]: unknown;

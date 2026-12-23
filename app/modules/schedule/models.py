@@ -4,11 +4,12 @@ import uuid
 from datetime import datetime
 from typing import Literal
 
-from sqlalchemy import DateTime, ForeignKey, Index, String, Text, Uuid, false, func
+from sqlalchemy import DateTime, ForeignKey, Index, String, Text, Uuid, false, func, true
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.db.base import Base
 from app.core.db.types import UtcDateTime
+from app.modules.balance.models import LessonKind
 
 LessonStatus = Literal["planned", "conducted", "cancelled"]
 """``planned`` until a teacher says it was ``conducted`` or ``cancelled``; nothing goes back to planned."""
@@ -23,6 +24,7 @@ class GroupModel(Base):
         teacher_id: The group's teacher (a teacher or an admin); a user who still teaches
             a group cannot be deleted.
         created_at: When the group was created.
+        kind: Which balance its lessons are charged to; an ``individual`` group has at most one student.
     """
 
     __tablename__ = "groups"
@@ -31,6 +33,7 @@ class GroupModel(Base):
     name: Mapped[str] = mapped_column(String(64), unique=True)
     teacher_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="RESTRICT"), index=True)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    kind: Mapped[LessonKind] = mapped_column(String(16), default="group", server_default="group")
 
 
 class GroupMemberModel(Base):
@@ -92,6 +95,7 @@ class LessonParticipantModel(Base):
         lesson_id: The lesson.
         student_id: The student.
         feedback: The teacher's text about this student in this lesson.
+        attended: Whether the student was there; true until a teacher marks otherwise.
     """
 
     __tablename__ = "lesson_participants"
@@ -99,3 +103,4 @@ class LessonParticipantModel(Base):
     lesson_id: Mapped[int] = mapped_column(ForeignKey("lessons.id", ondelete="CASCADE"), primary_key=True)
     student_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
     feedback: Mapped[str] = mapped_column(Text, default="", server_default="")
+    attended: Mapped[bool] = mapped_column(default=True, server_default=true())

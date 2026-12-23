@@ -6,6 +6,7 @@ from collections.abc import Iterable
 from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.modules.balance.models import LessonKind
 from app.modules.schedule.models import GroupMemberModel, GroupModel
 
 
@@ -45,9 +46,9 @@ class GroupRepository:
             query = query.where(GroupModel.teacher_id == teacher_id)
         return list((await self._session.execute(query)).scalars().all())
 
-    async def add(self, name: str, teacher_id: int) -> GroupModel:
+    async def add(self, name: str, teacher_id: int, kind: LessonKind) -> GroupModel:
         """Add a group; the unique name is checked by the database when the session flushes."""
-        group = GroupModel(name=name, teacher_id=teacher_id)
+        group = GroupModel(name=name, teacher_id=teacher_id, kind=kind)
         self._session.add(group)
         await self._session.flush()
         return group
