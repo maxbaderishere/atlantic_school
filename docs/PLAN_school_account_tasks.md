@@ -1,0 +1,152 @@
+# Личный кабинет, баланс уроков и оплата по заданиям
+
+Общий план — `docs/PLAN_school_account.md`. Одно задание = один коммит. Ответы Максима внесены 2026-12-23. Начинать с группы A; вопросы 5 и 6 из плана решить до группы C.
+
+## Правила (читать перед каждым заданием)
+
+- Деньги — целые сентаво, `float` для денег запрещён. Уроки — целые числа.
+- Журнал `lesson_ledger` только пополняется: `UPDATE` и `DELETE` его строк нет нигде.
+- `balance` не импортирует `payments` и `schedule`. Они зовут `BalanceService`.
+- Списание и начисление — в транзакции того, кто их вызвал: `BalanceService` сам не делает `commit`.
+- Новая ручка панели проходит `tests/test_panel_security.py`, новый код ошибки — `tests/test_error_codes.py`.
+- В логах нет почты плательщика, кода Pix, токенов и тела уведомлений.
+- Внешний вид не трогать: им занимается ChatGPT по `docs/design-brief.md`.
+
+## Группа A. Баланс на сервере
+
+### A1. Тесты на сценарии баланса
+- **Исполнитель:** sonnet
+- **Зависит от:** —
+- **Файлы:** `tests/test_balance.py`
+- **Сделать:** через API на фикстурах `tests/panel.py`, все с `xfail(strict=True, reason="A3")` или `"A4"`; вид группы и отметка появляются в A2 и A4:
+  1. админ начислил 8 групповых с комментарием → ученик видит 8 групповых и 0 индивидуальных, в истории одна строка;
+  2. групповой урок проведён → у каждого участника с балансом на 1 групповой меньше, индивидуальные не тронуты, в истории дата урока; урок группы `individual` списывает индивидуальный;
+  3. урок проведён дважды (панель и `/internal/classroom/lessons/{id}/end`) → списан один раз;
+  4. урок отменён → баланс прежний;
+  5. ученик без записей → `tracked: false`, после урока записей по-прежнему нет;
+  6. при остатке 0 урок проведён → `-1`, `/api/execute` работает;
+  7. учитель отметил «не пришёл» → урок вернулся; повторная отметка ничего не меняет; отметку сняли → списан снова, в истории три строки; чужой урок учителю → 404; админ вручную снял урок → `-1` с комментарием;
+  8. админ удалил проведённый урок → списание возвращено, дата в истории осталась;
+  9. ученик и учитель на ручках админа → 403; чужой баланс ученик не получает никак.
+- **Готово, когда:** тесты падают из-за отсутствия ручек, а не из-за опечатки
+- **Проверка:** `uv run pytest`
+- **Коммит:** `test(balance): cover the lesson balance (expected to fail)`
+
+### A2. Таблица журнала, вид группы и миграция
+- **Исполнитель:** sonnet
+- **Зависит от:** —
+- **Файлы:** `app/modules/balance/{__init__,models,repository}.py`, `app/modules/schedule/{models,schemas,service,repository}.py`, `app/core/db/models.py`, `migrations/versions/<новая>.py`, `tests/test_groups.py`, `web/src/api/*`
+- **Сделать:** `LessonLedgerModel` по разделу 4 плана. `student_id` — `RESTRICT`, `lesson_id` — `SET NULL`, `payment_id` пока без внешнего ключа (таблицы ещё нет, ключ добавит C2). `CHECK amount <> 0`, обе уникальности, индекс `(student_id, created_at)`. Репозиторий: `add`, `total`, `totals(ids)` по видам, `history(student_id, before, limit)`. Поля `groups.kind` (у существующих групп — `group`) и `lesson_participants.attended` (по умолчанию `true`). Вид группы меняет только админ; в `individual` второго ученика добавить нельзя. На оба правила — тесты в `tests/test_groups.py`.
+- **Готово, когда:** `tests/test_migrations.py` и `tests/test_groups.py` зелёные
+- **Проверка:** `uv run pytest`; `cd web && npm run gen && npm run typecheck`
+- **Коммит:** `feat(balance): add the ledger of lessons and the kind of a group`
+
+### A3. BalanceService и ручки
+- **Исполнитель:** sonnet
+- **Зависит от:** A1, A2
+- **Файлы:** `app/modules/balance/{service,schemas,dependencies,router}.py`, `app/core/errors.py`, `app/core/exceptions.py`, `app/core/exception_handlers.py`, `main.py`, `web/src/api/*` (генерируется), `tests/test_balance.py`, `tests/test_panel_security.py`
+- **Сделать:** `of(student_id)`, `history`, `adjust(actor, student_id, lesson_kind, amount, comment)`, `charge_lesson(lesson, lesson_kind, student_ids)`, `return_lesson(...)` (возвращает на тот баланс, с которого списали). `charge_lesson` пропускает учеников без записей. Ручки из раздела 4 плана. Порог `low` — 2, константа с docstring.
+- **Готово, когда:** сценарии 1, 5 (часть про ручку) и 9 без метки
+- **Проверка:** `uv run pytest`; `cd web && npm run gen && npm run typecheck`
+- **Коммит:** `feat(balance): let admins credit lessons and students see their balance`
+
+### A4. Списание за проведённый урок
+- **Исполнитель:** opus — меняется главная точка расписания
+- **Зависит от:** A3
+- **Файлы:** `app/modules/schedule/lesson_service.py`, `app/modules/schedule/dependencies.py`, `app/modules/schedule/lessons_router.py`, `tests/test_balance.py`, `web/src/api/*`
+- **Сделать:** `charge_lesson` в `_mark_conducted` до `commit`; возврат в `delete` для проведённых уроков; `PUT /api/lessons/{id}/attendance` (под `ScheduleLock`, только проведённый урок) возвращает и списывает по отметке.
+- **Готово, когда:** в `tests/test_balance.py` нет `xfail`; старые тесты расписания не менялись
+- **Проверка:** `uv run pytest`; одновременные `/end` и `conduct` на Postgres списывают один раз
+- **Коммит:** `feat(balance): charge a lesson when it is conducted`
+
+### A5. Отзыв учителя виден ученику
+- **Исполнитель:** sonnet
+- **Зависит от:** —
+- **Файлы:** `app/modules/schedule/{models,lesson_service,lesson_schemas,lesson_views}.py`, `migrations/versions/<новая>.py`, `tests/test_lessons.py`, `web/src/api/*`
+- **Сделать:** раздел 4а плана. Сначала тесты (`xfail`, отдельный коммит): ученик видит общий и свой отзыв; отзыв об однокласснике не приходит; отзыв, записанный до миграции, не виден; после пересохранения виден. Обновить docstring `MyLesson`: там сказано, что отзывов ученик не видит.
+- **Проверка:** `uv run pytest`; `cd web && npm run gen && npm run typecheck`
+- **Коммит:** `feat(schedule): show students the feedback of their lessons`
+
+## Группа B. Баланс на экране
+
+### B1. Тесты
+- **Исполнитель:** sonnet
+- **Зависит от:** A
+- **Файлы:** `web/tests/features/account/balance.test.tsx`, `web/tests/features/teacher/{people,groups,schedule}.test.tsx`
+- **Сделать:** `it.fails`: ученик видит остаток по каждому виду, на который ему начисляли или с которого списывали; пустого вида нет; «Осталось мало» при 2 и меньше; долг словами, а не только цветом; при `tracked: false` блока нет; ошибка загрузки не ломает остальной кабинет; админ начисляет уроки в «Людях», пустой комментарий не отправляется, двойное нажатие шлёт один запрос; учитель отмечает «не пришёл» в карточке проведённого урока; админ выбирает вид группы; ученик читает отзыв, а форма отзыва предупреждает учителя.
+- **Проверка:** `cd web && npm test`
+- **Коммит:** `test(web): cover the lesson balance (expected to fail)`
+
+### B2. Баланс и отзыв в кабинете, начисление, посещение и вид группы в панели
+- **Исполнитель:** sonnet
+- **Зависит от:** B1
+- **Файлы:** `web/src/core/account.ts`, `web/src/features/account/*`, `web/src/features/app/AccountPage.tsx`, `web/src/features/teacher/{PeoplePage,GroupDialog}.tsx`, `web/src/features/teacher/schedule/*`, `web/src/core/shared/ui-text.ts`
+- **Сделать:** сразу по схеме Page / View из раздела 3 плана, на обычных компонентах Astryx. Тексты ru и pt-br, множественное число — через `Intl.PluralRules`.
+- **Готово, когда:** B1 без меток
+- **Проверка:** команды нового фронта из `docs/orchestration.md`
+- **Коммит:** `feat(web): show the lesson balance and let admins credit lessons`
+
+**После группы B баланс уже можно использовать:** деньги приходят на счёт школы, админ начисляет уроки.
+
+## Группа C. Оплата: контракт и поддельный провайдер
+
+### C1. Тесты на путь платежа
+- **Исполнитель:** sonnet
+- **Зависит от:** A
+- **Файлы:** `tests/test_payments.py`, `tests/fake_payments.py`
+- **Сделать:** `xfail`: оплата начисляет уроки пакета на баланс его вида; то же уведомление три раза — начислено один раз; два `settle` подряд — один раз; сумма или валюта не совпали — уроков нет, в логе ошибка; неверная подпись — 401 и ни одного `fetch`; повтор с тем же `Idempotency-Key` возвращает тот же платёж; оплата после срока начисляет; чужой платёж — 404; выключенный пакет не купить; цена пакета изменилась — старый платёж по старой цене; провайдер недоступен — 503, повтор не создаёт второй платёж; возврат снимает уроки один раз.
+- **Проверка:** `uv run pytest`
+- **Коммит:** `test(payments): cover buying lessons (expected to fail)`
+
+### C2. Контракт, таблицы и сервис
+- **Исполнитель:** opus — контракт
+- **Зависит от:** C1
+- **Файлы:** `app/modules/payments/**`, `app/core/db/models.py`, `app/core/{errors,exceptions,exception_handlers,config}.py`, `migrations/versions/<новая>.py`, `main.py`, `.env.example`, `docker-compose.yml`, `tests/test_payments.py`, `tests/test_compose.py`, `web/src/api/*`
+- **Сделать:** раздел 5 плана: `providers/base.py` (контракт), `providers/fake.py`, `PaymentService` с единственным `settle()`, фоновая проверка зависших платежей в `lifespan`. Старт с `fake` и `COOKIE_SECURE=true` запрещён, на это тест.
+- **Готово, когда:** в `tests/test_payments.py` нет `xfail`
+- **Проверка:** `uv run pytest`; `cd web && npm run gen && npm run typecheck`
+- **Коммит:** `feat(payments): sell lesson packages through a provider contract`
+
+### C3. Пакеты в панели и покупка в кабинете
+- **Исполнитель:** sonnet
+- **Зависит от:** C2, B2
+- **Файлы:** `web/src/features/account/*`, `web/src/features/teacher/*`, `web/src/core/account.ts`, `web/src/core/shared/ui-text.ts`, `web/tests/features/account/payments.test.tsx`
+- **Сделать:** тест первым коммитом. Выбор пакета, QR (рисует фронт из `copy_paste`), «Скопировать код», ожидание, «Оплачено», «Время вышло». Админ: список пакетов и платежей, возврат с подтверждением.
+- **Проверка:** команды нового фронта
+- **Коммит:** `feat(web): buy lesson packages with Pix`
+
+## Группа D. Mercado Pago 📝 детализировать
+- **Цель:** настоящая оплата Pix через Orders API
+- **Границы:** `app/modules/payments/providers/mercadopago.py`, настройки, `docs/deploy.md`. Контракт не менять: если он не подходит, это вопрос Максиму
+- **Зависит от:** C; тестовый ключ Mercado Pago от Максима; раздел 6 плана — до боевого ключа
+- **Почему отложено:** три факта проверяются только в песочнице (раздел 5 плана)
+
+## Группа E. Прогресс курса на сервере 📝 детализировать
+- **Цель:** прогресс виден на любом компьютере и в кабинете
+- **Границы:** новый модуль бэкенда, вторая реализация `LessonProgressStore`. Прогресс из `localStorage` объединяется с серверным и не теряется
+- **Зависит от:** —
+- **Почему отложено:** после баланса; формат зависит от группы H
+
+## Группа F. Новый кабинет 📝 детализировать
+- **Цель:** пять разделов из раздела 3 плана, `views/contract.ts`, `views/fixtures.ts`, страница `/next/design`
+- **Границы:** `web/src/features/account/`, маршруты. Без новых ручек
+- **Зависит от:** B; для раздела курсов — E; макеты ChatGPT
+- **Почему отложено:** контракт View пишется вместе с первым макетом
+
+## Группа G. Редизайн остального сайта 📝 детализировать
+- **Цель:** главная, вход, галерея, панель, лендинг, в конце редакторы
+- **Границы:** только `web/`, поведение и тесты сценариев не меняются
+- **Зависит от:** F
+- **Почему отложено:** сначала дизайн проверяется на кабинете
+
+## Группа H. Настоящая проверка заданий 📝 детализировать
+- **Цель:** задание засчитывается за постройку, а не за запуск без ошибок
+- **Границы:** новый `check.type` и `TaskCheck`; возможно, хватит списка команд, которые отправила программа, без плагина
+- **Зависит от:** —
+- **Почему отложено:** нужен выбор между проверкой команд и проверкой мира
+
+## Группа I. Python-курс, части 2 и 3
+- Программа — `docs/python-course.md`. Один урок = одно задание, `sonnet`; проверка — `tests/test_python_lessons.py` и `web/tests/lessons`.
+
+## Группа Z. Закрытие (оркестратор)
+- аудит, статусы в `docs/PLAN.md`, структура в `CLAUDE.md`, перенос готовых файлов в `docs/plans/done/`
