@@ -293,7 +293,7 @@ class MyTeacher(BaseModel):
 class MyLesson(BaseModel):
     """A lesson as its student sees it.
 
-    Without classmates and without feedback: only the lesson's teacher and the admin read that.
+    Without classmates and without the texts about them.
 
     Attributes:
         id: The lesson's id.
@@ -302,6 +302,8 @@ class MyLesson(BaseModel):
         starts_at: Start, UTC.
         ends_at: End, UTC.
         status: ``planned``, ``conducted`` or ``cancelled``.
+        feedback: The teacher's text about the lesson; empty if there is none or it is not open to students.
+        my_feedback: The teacher's text about this student; empty in the same cases.
     """
 
     id: int
@@ -310,3 +312,5 @@ class MyLesson(BaseModel):
     starts_at: datetime
     ends_at: datetime
     status: LessonStatus
+    feedback: str
+    my_feedback: str

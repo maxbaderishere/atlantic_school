@@ -66,6 +66,8 @@ class LessonModel(Base):
         series_id: Shared by the lessons made in one go from a repeat rule; null for a single lesson.
         status: ``planned``, ``conducted`` or ``cancelled``.
         feedback: The teacher's text about the lesson; only a conducted lesson has one.
+        feedback_shared: Whether the students read the feedback of this lesson and about themselves; false
+            for texts written before they could, which the teachers did not write for them.
         participants_fixed: Whether the students of the lesson are the rows of ``lesson_participants``
             (true: it was conducted, cancelled, or ended while the group changed) or the group's
             current members (false: a planned lesson that has not ended, or has ended but the group
@@ -84,6 +86,7 @@ class LessonModel(Base):
     series_id: Mapped[uuid.UUID | None] = mapped_column(Uuid, index=True, default=None)
     status: Mapped[LessonStatus] = mapped_column(String(16), default="planned", server_default="planned")
     feedback: Mapped[str] = mapped_column(Text, default="", server_default="")
+    feedback_shared: Mapped[bool] = mapped_column(default=False, server_default=false())
     participants_fixed: Mapped[bool] = mapped_column(default=False, server_default=false())
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 

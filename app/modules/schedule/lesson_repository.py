@@ -212,6 +212,18 @@ class LessonRepository:
                 found.setdefault(lesson_id, {})[student_id] = RecordedStudent(feedback, attended)
         return found
 
+    async def feedback_of_student(self, lesson_ids: Collection[int], student_id: int) -> dict[int, str]:
+        """Return the text about this student in each of the lessons; nobody else's text is read."""
+        if not lesson_ids:
+            return {}
+        rows = await self._session.execute(
+            select(LessonParticipantModel.lesson_id, LessonParticipantModel.feedback).where(
+                LessonParticipantModel.lesson_id.in_(lesson_ids),
+                LessonParticipantModel.student_id == student_id,
+            )
+        )
+        return {lesson_id: feedback for lesson_id, feedback in rows.all()}
+
     async def record_participants(self, lesson_id: int, student_ids: Iterable[int]) -> None:
         """Write the students who took part in the lesson."""
         self._session.add_all(

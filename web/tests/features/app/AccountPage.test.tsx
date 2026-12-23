@@ -20,6 +20,8 @@ function mockAccount(role: "student" | "teacher" | "admin" = "student") {
         starts_at: "2026-12-17T18:00:00Z",
         ends_at: "2026-12-17T19:00:00Z",
         status: "cancelled",
+        feedback: "",
+        my_feedback: "",
       },
     ]),
   );

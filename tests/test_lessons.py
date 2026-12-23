@@ -937,6 +937,7 @@ def test_the_migration_makes_the_lesson_tables(tmp_path: Path) -> None:
             "series_id",
             "status",
             "feedback",
+            "feedback_shared",
             "participants_fixed",
             "created_at",
         }

@@ -2015,7 +2015,7 @@ export interface components {
          * MyLesson
          * @description A lesson as its student sees it.
          *
-         *     Without classmates and without feedback: only the lesson's teacher and the admin read that.
+         *     Without classmates and without the texts about them.
          *
          *     Attributes:
          *         id: The lesson's id.
@@ -2024,6 +2024,8 @@ export interface components {
          *         starts_at: Start, UTC.
          *         ends_at: End, UTC.
          *         status: ``planned``, ``conducted`` or ``cancelled``.
+         *         feedback: The teacher's text about the lesson; empty if there is none or it is not open to students.
+         *         my_feedback: The teacher's text about this student; empty in the same cases.
          */
         MyLesson: {
             /**
@@ -2031,10 +2033,14 @@ export interface components {
              * Format: date-time
              */
             ends_at: string;
+            /** Feedback */
+            feedback: string;
             /** Group */
             group: string;
             /** Id */
             id: number;
+            /** My Feedback */
+            my_feedback: string;
             /**
              * Starts At
              * Format: date-time

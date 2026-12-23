@@ -2090,11 +2090,15 @@
         "type": "object"
       },
       "MyLesson": {
-        "description": "A lesson as its student sees it.\n\nWithout classmates and without feedback: only the lesson's teacher and the admin read that.\n\nAttributes:\n    id: The lesson's id.\n    group: Name of the group.\n    teacher: Who teaches it.\n    starts_at: Start, UTC.\n    ends_at: End, UTC.\n    status: ``planned``, ``conducted`` or ``cancelled``.",
+        "description": "A lesson as its student sees it.\n\nWithout classmates and without the texts about them.\n\nAttributes:\n    id: The lesson's id.\n    group: Name of the group.\n    teacher: Who teaches it.\n    starts_at: Start, UTC.\n    ends_at: End, UTC.\n    status: ``planned``, ``conducted`` or ``cancelled``.\n    feedback: The teacher's text about the lesson; empty if there is none or it is not open to students.\n    my_feedback: The teacher's text about this student; empty in the same cases.",
         "properties": {
           "ends_at": {
             "format": "date-time",
             "title": "Ends At",
+            "type": "string"
+          },
+          "feedback": {
+            "title": "Feedback",
             "type": "string"
           },
           "group": {
@@ -2104,6 +2108,10 @@
           "id": {
             "title": "Id",
             "type": "integer"
+          },
+          "my_feedback": {
+            "title": "My Feedback",
+            "type": "string"
           },
           "starts_at": {
             "format": "date-time",
@@ -2129,7 +2137,9 @@
           "teacher",
           "starts_at",
           "ends_at",
-          "status"
+          "status",
+          "feedback",
+          "my_feedback"
         ],
         "title": "MyLesson",
         "type": "object"

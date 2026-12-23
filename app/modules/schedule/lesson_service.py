@@ -86,7 +86,7 @@ class LessonService:
     async def of_student(self, student_id: int, within: LessonRange) -> list[MyLesson]:
         """Return the lessons the user has as a student that overlap the range, by start."""
         lessons = await self._lessons.find_of_student(within.from_, within.to, student_id)
-        return await self._views.build_for_student(lessons)
+        return await self._views.build_for_student(lessons, student_id)
 
     async def create(self, actor: Actor, body: LessonCreate) -> list[Lesson]:
         """Create a lesson, or a series of them; one conflict refuses all.
@@ -263,7 +263,7 @@ class LessonService:
     async def save_feedback(self, actor: Actor, lesson_id: int, body: FeedbackBody) -> Lesson:
         """Save the feedback of a conducted lesson, replacing what was there.
 
-        This is the one place feedback is written, so whatever must follow a saved feedback
+        The students read what is saved here. This is the one place feedback is written, so whatever must follow a saved feedback
         (a message to the students, later) is added here.
 
         Raises:
@@ -279,6 +279,7 @@ class LessonService:
         if any(item.student_id not in recorded for item in body.participants):
             raise PersonNotFoundError("No such person")
         lesson.feedback = body.feedback
+        lesson.feedback_shared = True
         await self._lessons.write_participant_feedback(
             lesson.id, {i.student_id: i.feedback for i in body.participants}
         )

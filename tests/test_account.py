@@ -165,7 +165,7 @@ async def test_a_student_sees_the_lessons_of_the_group_and_nothing_private(
     lessons = await my_lessons(school, world.bob)
 
     assert [lesson["id"] for lesson in lessons] == [first["id"], second["id"]]
-    # no classmates, no logins, no feedback: only the teacher and the admin read it
+    # no classmates, no logins; a lesson that is not conducted has no feedback
     assert lessons[0] == {
         "id": first["id"],
         "group": "Alpha",
@@ -173,6 +173,8 @@ async def test_a_student_sees_the_lessons_of_the_group_and_nothing_private(
         "starts_at": first["starts_at"],
         "ends_at": first["ends_at"],
         "status": "planned",
+        "feedback": "",
+        "my_feedback": "",
     }
 
 
@@ -273,7 +275,6 @@ async def feedback_seen(school: School, who: UserModel) -> list[tuple[str, str]]
     return [(x["feedback"], x["my_feedback"]) for x in await my_lessons(school, who, start=PAST)]
 
 
-@pytest.mark.xfail(strict=True, reason="A5")
 async def test_a_student_reads_the_feedback_of_the_lesson_and_about_themselves(
     world: World, school: School
 ) -> None:
@@ -285,7 +286,6 @@ async def test_a_student_reads_the_feedback_of_the_lesson_and_about_themselves(
     assert await feedback_seen(school, world.cat) == [("We built a house", "Cat asked good questions")]
 
 
-@pytest.mark.xfail(strict=True, reason="A5")
 async def test_the_feedback_about_a_classmate_never_reaches_a_student(world: World, school: School) -> None:
     lesson = await conducted_lesson(world, school)
     await save_feedback(school, world.anna, lesson, "", {world.cat.id: "Only for Cat"})
@@ -296,7 +296,6 @@ async def test_the_feedback_about_a_classmate_never_reaches_a_student(world: Wor
     assert "Only for Cat" not in str(seen)
 
 
-@pytest.mark.xfail(strict=True, reason="A5")
 async def test_a_student_marked_absent_still_reads_the_feedback(world: World, school: School) -> None:
     lesson = await conducted_lesson(world, school)
     await save_feedback(school, world.anna, lesson, "Loops", {world.bob.id: "Watch the recording"})
@@ -310,7 +309,6 @@ async def test_a_student_marked_absent_still_reads_the_feedback(world: World, sc
     assert await feedback_seen(school, world.bob) == [("Loops", "Watch the recording")]
 
 
-@pytest.mark.xfail(strict=True, reason="A5")
 async def test_feedback_written_before_students_could_read_it_stays_hidden(
     world: World, school: School
 ) -> None:
@@ -320,7 +318,6 @@ async def test_feedback_written_before_students_could_read_it_stays_hidden(
     assert await feedback_seen(school, world.bob) == [("", "")]
 
 
-@pytest.mark.xfail(strict=True, reason="A5")
 async def test_old_feedback_opens_once_the_teacher_saves_it_again(world: World, school: School) -> None:
     lesson = await conducted_lesson(world, school)
     await write_old_feedback(school, lesson, world.bob)
@@ -332,7 +329,6 @@ async def test_old_feedback_opens_once_the_teacher_saves_it_again(world: World, 
     assert await feedback_seen(school, world.bob) == [("Old, for the staff", "Old note about the student")]
 
 
-@pytest.mark.xfail(strict=True, reason="A5")
 async def test_a_lesson_that_is_not_conducted_gives_no_feedback(world: World, school: School) -> None:
     lesson = await school.lesson(world.anna, world.alpha["id"], when(PAST))
     await write_old_feedback(school, lesson, world.bob)
