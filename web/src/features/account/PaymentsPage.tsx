@@ -1,4 +1,4 @@
-// The balance section of a student: what is left and buying lessons.
+// The balance section of a student: what is left, buying lessons and the history.
 import { useCallback, useState } from "react";
 import type { JSX } from "react";
 import { Navigate } from "react-router";
@@ -6,6 +6,7 @@ import { Navigate } from "react-router";
 import { useAccount } from "./account-context.ts";
 import { ShopSection } from "./ShopSection.tsx";
 import { useBalance } from "./use-balance.ts";
+import { useHistory } from "./use-history.ts";
 import { PaymentsView } from "./views/PaymentsView.tsx";
 
 function StudentPayments(): JSX.Element {
@@ -14,12 +15,14 @@ function StudentPayments(): JSX.Element {
   const [paid, setPaid] = useState(0);
   const countPaid = useCallback(() => setPaid((count) => count + 1), []);
   const balance = useBalance(api.balance, paid);
+  const history = useHistory(api, paid);
 
   return (
     <PaymentsView
       balance={balance}
       shop={<ShopSection api={api} onPaid={countPaid} attemptRef={attemptRef} />}
-      history={null}
+      // Only once lessons are known to be counted
+      history={balance?.status === "ready" ? history : null}
     />
   );
 }

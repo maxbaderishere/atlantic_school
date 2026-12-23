@@ -24,8 +24,7 @@ afterEach(() => {
 });
 
 describe("the history of the balance", () => {
-  // F5
-  it.fails("shows each change with what is left after it, the newest first", async () => {
+  it("shows each change with what is left after it, the newest first", async () => {
     openAccount("/account/payments", { left: { group: 9 }, history });
     expect(await screen.findByText("История баланса")).toBeVisible();
     const bought = await waitFor(() => rowOf("Покупка уроков"));
@@ -43,8 +42,7 @@ describe("the history of the balance", () => {
     expect(follows(attended, bought)).toBe(true);
   });
 
-  // F5
-  it.fails("adds older rows with the button and hides it after the last ones", async () => {
+  it("adds older rows with the button and hides it after the last ones", async () => {
     const many = Array.from({ length: 60 }, (_, index) =>
       entry(index + 1, "manual", 1, { comment: `Запись ${index + 1}` }),
     );
@@ -58,8 +56,7 @@ describe("the history of the balance", () => {
     expect(screen.queryByRole("button", { name: "Показать ещё" })).toBeNull();
   });
 
-  // F5
-  it.fails("shows no history while lessons are not counted", async () => {
+  it("shows no history while lessons are not counted", async () => {
     const counted = openAccount("/account/payments", { left: { group: 9 }, history });
     expect(await screen.findByText("История баланса")).toBeVisible();
     counted.unmount();
@@ -69,8 +66,7 @@ describe("the history of the balance", () => {
     expect(screen.queryByText("История баланса")).toBeNull();
   });
 
-  // F5
-  it.fails("reads the history again after a payment", async () => {
+  it("reads the history again after a payment", async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     const { server } = openAccount(`/account/payments?payment=${PAYMENT_ID}`, {
       left: { group: 1 },
