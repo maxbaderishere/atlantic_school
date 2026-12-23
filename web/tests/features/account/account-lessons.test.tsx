@@ -20,8 +20,7 @@ const row = (group: string) => screen.getByText(group).closest("li")!;
 afterEach(() => vi.unstubAllGlobals());
 
 describe("lessons and the balance", () => {
-  // F4
-  it.fails("says which lesson was charged and which was given back", async () => {
+  it("says which lesson was charged and which was given back", async () => {
     openAccount("/account/lessons", { left: { group: 7 }, lessons: [charged, returned, free], history });
     await waitFor(() => expect(row("Charged")).toHaveTextContent("Списан один урок"));
     expect(row("Returned")).toHaveTextContent("Урок вернулся на баланс");
@@ -30,8 +29,7 @@ describe("lessons and the balance", () => {
     expect(row("Free")).not.toHaveTextContent("Урок вернулся на баланс");
   });
 
-  // F4
-  it.fails("shows the lessons without marks when the history cannot be loaded", async () => {
+  it("shows the lessons without marks when the history cannot be loaded", async () => {
     const { asked } = openAccount("/account/lessons", {
       left: { group: 7 },
       lessons: [charged, returned],
