@@ -5,6 +5,8 @@ from typing import Any
 
 import pytest
 from fastapi import FastAPI
+from sqlalchemy import event
+from sqlalchemy.ext.asyncio import AsyncEngine
 
 from app.modules.balance.service import BalanceService, ChargedLesson
 from app.modules.users.models import UserModel
@@ -586,3 +588,144 @@ async def test_a_lesson_that_was_not_charged_is_neither_returned_nor_charged_aga
     await school.session.commit()
 
     assert await rows_of(school, world.bob) == []
+
+
+# --- What the panel is told ---
+
+PARTICIPANT_FIELDS = {"id", "name", "mc_nick", "username", "feedback", "attended", "out_of_lessons"}
+
+
+async def tracked_in_the_list(school: School, admin: UserModel) -> dict[str, bool]:
+    """Return ``balance_tracked`` of everyone in the people list, by login."""
+    response = await school.client.get("/api/people", headers=school.headers(admin))
+    assert response.status_code == 200, response.text
+    return {person["username"]: person["balance_tracked"] for person in response.json()}
+
+
+async def out_of_lessons(school: School, who: UserModel) -> dict[str, bool]:
+    """Return ``out_of_lessons`` of the participants of the only lesson of the past, by login."""
+    [lesson] = await school.calendar(who)
+    return {p["username"]: p["out_of_lessons"] for p in lesson["participants"]}
+
+
+@pytest.mark.xfail(strict=True, reason="A6")
+async def test_the_people_list_says_whose_lessons_are_counted(world: World, school: School) -> None:
+    await credit(school, world.admin, world.bob, 8)
+    await credit(school, world.admin, world.cat, 1, "individual")
+    await credit(school, world.admin, world.cat, -1, "individual")  # nothing left, still counted
+
+    tracked = await tracked_in_the_list(school, world.admin)
+
+    assert tracked == {"boss": False, "anna": False, "olga": False, "bob": True, "cat": True, "dan": False}
+
+
+@pytest.mark.xfail(strict=True, reason="A6")
+async def test_a_changed_person_still_says_whether_their_lessons_are_counted(
+    world: World, school: School
+) -> None:
+    await credit(school, world.admin, world.bob, 8)
+
+    for person, tracked in ((world.bob, True), (world.cat, False)):
+        response = await school.patch(world.admin, f"/api/people/{person.id}", {"name": "New Name"})
+
+        assert response.status_code == 200, response.text
+        assert response.json()["balance_tracked"] is tracked
+
+
+@pytest.mark.xfail(strict=True, reason="A6")
+@pytest.mark.parametrize("conducted", [False, True])
+@pytest.mark.parametrize(("balance", "out"), [(1, False), (0, True), (-1, True)])
+async def test_the_lesson_card_says_who_has_run_out(
+    world: World, school: School, conducted: bool, balance: int, out: bool
+) -> None:
+    lesson = await school.lesson(world.anna, world.alpha["id"], when(PAST))
+    if conducted:
+        await school.conduct(world.anna, lesson)  # nobody is counted yet, so nothing is charged
+    await credit(school, world.admin, world.bob, 1)
+    if balance != 1:
+        await credit(school, world.admin, world.bob, balance - 1)
+
+    assert await out_of_lessons(school, world.anna) == {"bob": out, "cat": False}
+
+
+@pytest.mark.xfail(strict=True, reason="A6")
+async def test_the_charge_of_the_last_lesson_shows_in_the_answer_of_conducting(
+    world: World, school: School
+) -> None:
+    await credit(school, world.admin, world.bob, 1)
+    lesson = await school.lesson(world.anna, world.alpha["id"], when(PAST))
+
+    conducted = await school.conduct(world.anna, lesson)
+
+    assert {p["username"]: p["out_of_lessons"] for p in conducted["participants"]} == {
+        "bob": True,
+        "cat": False,
+    }
+
+
+@pytest.mark.xfail(strict=True, reason="A6")
+async def test_only_the_balance_of_the_kind_of_the_group_counts(world: World, school: School) -> None:
+    await credit(school, world.admin, world.bob, 4, "individual")  # no group lessons at all
+    await credit(school, world.admin, world.cat, 4)
+    await school.lesson(world.anna, world.alpha["id"], when(PAST))
+
+    assert await out_of_lessons(school, world.anna) == {"bob": True, "cat": False}
+
+
+@pytest.mark.xfail(strict=True, reason="A6")
+async def test_the_flag_follows_the_present_kind_of_the_group(world: World, school: School) -> None:
+    created = await school.post(
+        world.admin,
+        "/api/groups",
+        {"name": "Solo", "teacher_id": world.anna.id, "member_ids": [world.bob.id], "kind": "individual"},
+    )
+    assert created.status_code == 201, created.text
+    await credit(school, world.admin, world.bob, 4)
+    await school.conduct(world.anna, await school.lesson(world.anna, created.json()["id"], when(PAST)))
+
+    assert await out_of_lessons(school, world.anna) == {"bob": True}
+    changed = await school.patch(world.admin, f"/api/groups/{created.json()['id']}", {"kind": "group"})
+    assert changed.status_code == 200, changed.text
+    assert await out_of_lessons(school, world.anna) == {"bob": False}
+
+
+@pytest.mark.xfail(strict=True, reason="A6")
+async def test_the_teacher_learns_who_has_run_out_but_no_numbers(world: World, school: School) -> None:
+    await credit(school, world.admin, world.bob, -3)
+    await school.lesson(world.anna, world.alpha["id"], when(PAST))
+
+    [lesson] = await school.calendar(world.anna)
+    people = await school.client.get("/api/people", headers=school.headers(world.anna))
+
+    assert all(set(p) == PARTICIPANT_FIELDS for p in lesson["participants"])
+    assert people.status_code == 403
+
+
+@pytest.mark.xfail(strict=True, reason="A6")
+async def test_each_list_of_the_panel_reads_the_ledger_once(
+    world: World, school: School, engine: AsyncEngine
+) -> None:
+    for student in (world.bob, world.cat, world.dan):
+        await credit(school, world.admin, student, 8)
+    await school.lesson(world.anna, world.alpha["id"], when(PAST))
+    await school.lesson(world.olga, world.beta["id"], when(PAST, 1))
+    statements: list[str] = []
+
+    def count(conn: Any, cursor: Any, statement: str, parameters: Any, context: Any, many: bool) -> None:
+        statements.append(statement)
+
+    def ledger_reads() -> int:
+        reads = sum("lesson_ledger" in statement for statement in statements)
+        statements.clear()
+        return reads
+
+    event.listen(engine.sync_engine, "before_cursor_execute", count)
+    try:
+        await school.calendar(world.admin)
+        lessons = ledger_reads()
+        await tracked_in_the_list(school, world.admin)
+        people = ledger_reads()
+    finally:
+        event.remove(engine.sync_engine, "before_cursor_execute", count)
+
+    assert (lessons, people) == (1, 1)
