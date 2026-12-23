@@ -5,11 +5,13 @@ from typing import Any
 
 import pytest
 from httpx import AsyncClient, Response
+from sqlalchemy import update
 
 from app.modules.auth.router import REFRESH_COOKIE
+from app.modules.schedule.models import LessonModel, LessonParticipantModel
 from app.modules.users.models import UserModel
 from tests.conftest import LOGIN_MAX_FAILURES
-from tests.panel import FUTURE, PASSWORD, School, World, school, when, world  # noqa: F401  (the fixtures)
+from tests.panel import FUTURE, PASSWORD, PAST, School, World, school, when, world  # noqa: F401  (the fixtures)
 
 NEW_PASSWORD = "brand-new-password"
 
@@ -228,3 +230,115 @@ async def test_a_disabled_student_gets_401(world: World, school: School) -> None
     response = await school.client.get("/api/my/lessons", params=day, headers=school.headers(world.bob))
 
     assert response.status_code == 401
+
+
+# --- The teacher's feedback ---
+
+
+async def conducted_lesson(world: World, school: School) -> dict[str, Any]:
+    """A lesson of Alpha (bob, cat) long ago that Anna marked conducted."""
+    lesson = await school.lesson(world.anna, world.alpha["id"], when(PAST))
+    return await school.conduct(world.anna, lesson)
+
+
+async def save_feedback(
+    school: School, who: UserModel, lesson: dict[str, Any], feedback: str, about: dict[int, str]
+) -> None:
+    participants = [{"student_id": student, "feedback": text} for student, text in about.items()]
+    response = await school.client.put(
+        f"/api/lessons/{lesson['id']}/feedback",
+        json={"feedback": feedback, "participants": participants},
+        headers=school.headers(who),
+    )
+    assert response.status_code == 200, response.text
+
+
+async def write_old_feedback(school: School, lesson: dict[str, Any], student: UserModel) -> None:
+    """Put feedback straight into the tables, as it lies there since before students could read it."""
+    await school.session.execute(
+        update(LessonModel).where(LessonModel.id == lesson["id"]).values(feedback="Old, for the staff")
+    )
+    await school.session.execute(
+        update(LessonParticipantModel)
+        .where(
+            LessonParticipantModel.lesson_id == lesson["id"], LessonParticipantModel.student_id == student.id
+        )
+        .values(feedback="Old note about the student")
+    )
+    await school.session.commit()
+
+
+async def feedback_seen(school: School, who: UserModel) -> list[tuple[str, str]]:
+    """The general and the personal feedback of each past lesson in the account of ``who``."""
+    return [(x["feedback"], x["my_feedback"]) for x in await my_lessons(school, who, start=PAST)]
+
+
+@pytest.mark.xfail(strict=True, reason="A5")
+async def test_a_student_reads_the_feedback_of_the_lesson_and_about_themselves(
+    world: World, school: School
+) -> None:
+    lesson = await conducted_lesson(world, school)
+    about = {world.bob.id: "Bob was quick", world.cat.id: "Cat asked good questions"}
+    await save_feedback(school, world.anna, lesson, "We built a house", about)
+
+    assert await feedback_seen(school, world.bob) == [("We built a house", "Bob was quick")]
+    assert await feedback_seen(school, world.cat) == [("We built a house", "Cat asked good questions")]
+
+
+@pytest.mark.xfail(strict=True, reason="A5")
+async def test_the_feedback_about_a_classmate_never_reaches_a_student(world: World, school: School) -> None:
+    lesson = await conducted_lesson(world, school)
+    await save_feedback(school, world.anna, lesson, "", {world.cat.id: "Only for Cat"})
+
+    seen = await my_lessons(school, world.bob, start=PAST)
+
+    assert [(x["feedback"], x["my_feedback"]) for x in seen] == [("", "")]
+    assert "Only for Cat" not in str(seen)
+
+
+@pytest.mark.xfail(strict=True, reason="A5")
+async def test_a_student_marked_absent_still_reads_the_feedback(world: World, school: School) -> None:
+    lesson = await conducted_lesson(world, school)
+    await save_feedback(school, world.anna, lesson, "Loops", {world.bob.id: "Watch the recording"})
+    response = await school.client.put(
+        f"/api/lessons/{lesson['id']}/attendance",
+        json={"absent_ids": [world.bob.id]},
+        headers=school.headers(world.anna),
+    )
+    assert response.status_code == 200, response.text
+
+    assert await feedback_seen(school, world.bob) == [("Loops", "Watch the recording")]
+
+
+@pytest.mark.xfail(strict=True, reason="A5")
+async def test_feedback_written_before_students_could_read_it_stays_hidden(
+    world: World, school: School
+) -> None:
+    lesson = await conducted_lesson(world, school)
+    await write_old_feedback(school, lesson, world.bob)
+
+    assert await feedback_seen(school, world.bob) == [("", "")]
+
+
+@pytest.mark.xfail(strict=True, reason="A5")
+async def test_old_feedback_opens_once_the_teacher_saves_it_again(world: World, school: School) -> None:
+    lesson = await conducted_lesson(world, school)
+    await write_old_feedback(school, lesson, world.bob)
+    assert await feedback_seen(school, world.bob) == [("", "")]
+
+    about = {world.bob.id: "Old note about the student"}
+    await save_feedback(school, world.anna, lesson, "Old, for the staff", about)
+
+    assert await feedback_seen(school, world.bob) == [("Old, for the staff", "Old note about the student")]
+
+
+@pytest.mark.xfail(strict=True, reason="A5")
+async def test_a_lesson_that_is_not_conducted_gives_no_feedback(world: World, school: School) -> None:
+    lesson = await school.lesson(world.anna, world.alpha["id"], when(PAST))
+    await write_old_feedback(school, lesson, world.bob)
+    await school.session.execute(
+        update(LessonModel).where(LessonModel.id == lesson["id"]).values(feedback_shared=True)
+    )
+    await school.session.commit()
+
+    assert await feedback_seen(school, world.bob) == [("", "")]
