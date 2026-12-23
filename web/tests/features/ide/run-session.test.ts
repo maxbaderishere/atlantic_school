@@ -76,6 +76,37 @@ describe("run session", () => {
     expect(session.getSnapshot()).toMatchObject({ running: false, canRun: true });
   });
 
+  it("a question and its answer stay in the console, as in a terminal", async () => {
+    const { runner, lines, session } = setup();
+    session.start("t");
+    runner.ready();
+    session.editorLoaded();
+    await session.run();
+    runner.ask("Высота: ");
+    expect(session.getSnapshot().question).toBe("Высота: ");
+    session.answer("7");
+    session.answer("8"); // nobody asks any more
+    expect(runner.answers).toEqual(["7"]);
+    expect(session.getSnapshot().question).toBeNull();
+    expect(lines.slice(-2)).toEqual([
+      ["stdout", "Высота: "],
+      ["stdout", "7\n"],
+    ]);
+  });
+
+  it("a program that asks again after Stop can be stopped again", async () => {
+    const { runner, session } = setup();
+    session.start("t");
+    runner.ready();
+    session.editorLoaded();
+    await session.run();
+    runner.ask("Высота: ");
+    session.stop();
+    expect(session.getSnapshot()).toMatchObject({ question: null, stopDisabled: true });
+    runner.ask("Высота: ");
+    expect(session.getSnapshot().stopDisabled).toBe(false);
+  });
+
   it("an explained error shows the message and the Python line below", () => {
     const { runner, lines, session } = setup({
       explainError: () => ({ message: "Нет такого блока", technical: "ValueError: x" }),

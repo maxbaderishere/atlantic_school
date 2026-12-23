@@ -106,6 +106,13 @@ export function Ide({
   const narrow = useMediaQuery("(max-width: 53rem)");
   const [isLessonHidden, setIsLessonHidden] = useState(false);
   const [isConsoleOpen, setIsConsoleOpen] = useState(isConsoleOpenAtStart);
+  // A question opens a closed console: the program waits for an answer that has no other place
+  const isAsked = ide.run.question !== null;
+  const [wasAsked, setWasAsked] = useState(false);
+  if (isAsked !== wasAsked) {
+    setWasAsked(isAsked);
+    if (isAsked) setIsConsoleOpen(true);
+  }
   const consoleSize = useResizable({
     defaultSize: 200,
     minSize: 96,
@@ -227,6 +234,8 @@ export function Ide({
                         log={ide.consoleLog}
                         label={text.consoleLabel}
                         isOpen={isConsoleOpen}
+                        question={ide.run.question}
+                        onAnswer={ide.onAnswer}
                         onToggle={() => setIsConsoleOpen(!isConsoleOpen)}
                       />
                     </Stack>

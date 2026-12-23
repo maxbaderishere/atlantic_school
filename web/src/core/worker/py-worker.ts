@@ -1,14 +1,16 @@
 // Module worker: runs ALL of the student's code in Pyodide.
 // Only calls into the `mc` package leave the browser, as synchronous XHR to /api/execute.
 //
-// Startup (once per worker), on ToWorker.INIT { interruptBuffer, token }:
+// Startup (once per worker), on ToWorker.INIT { interruptBuffer, inputBuffer, token }:
 //   1. loadPyodide({ indexURL: PYODIDE_URL }) with stdout/stderr batched into STDOUT / STDERR.
 //   2. pyodide.setInterruptBuffer(new Uint8Array(interruptBuffer)).
 //      self.interruptState = new Int32Array(interruptBuffer): atlantic_school.utils.wait sleeps on it.
+//      self.askInput: input() of the student posts INPUT and sleeps on the inputBuffer (input-channel.ts).
 //      self.mcToken = token: atlantic_school._client sends it as "Authorization: Bearer" and replaces it
 //      when it expires (POST /api/auth/refresh with the cookie).
 //   3. fetch(MC_ZIP_URL) -> pyodide.unpackArchive(buf, "zip"): atlantic_school/ lands in the cwd, on sys.path;
-//      then alias_mc() makes every module also importable as mc (old projects with `import mc`).
+//      then alias_mc() makes every module also importable as mc (old projects with `import mc`),
+//      and install_input() replaces Python's input, which has no keyboard to read here.
 //   4. post FromWorker.READY.
 //
 // On ToWorker.RUN (one run at a time):
@@ -23,6 +25,7 @@
 //      traceback trimmed to frames of the student's files and the details of the exception
 //      (atlantic_school._report.describe(sys.last_exc)); always FromWorker.DONE at the end.
 
+import { waitForAnswer } from "../input-channel.ts";
 import { ToWorker, FromWorker, ENTRY_FILE } from "../protocol.ts";
 import type { ErrorDetails } from "../protocol.ts";
 import { PYODIDE_URL, MC_ZIP_URL } from "../config.ts";
@@ -36,11 +39,18 @@ declare global {
     mcToken: string | null;
     /** The interrupt buffer, which mc.utils.wait sleeps on. */
     interruptState: Int32Array;
+    /** Asks the student and blocks until the answer, for atlantic_school._input; undefined after Stop. */
+    askInput: (prompt: string) => string | undefined;
   }
 }
 
 type ToWorkerMessage =
-  | { type: typeof ToWorker.INIT; interruptBuffer: SharedArrayBuffer; token: string | null }
+  | {
+      type: typeof ToWorker.INIT;
+      interruptBuffer: SharedArrayBuffer;
+      inputBuffer: SharedArrayBuffer;
+      token: string | null;
+    }
   | { type: typeof ToWorker.RUN; files: Record<string, string>; entry?: string };
 
 /**
@@ -53,10 +63,15 @@ const PRELUDE = `
 import atlantic_school as mc
 `;
 
-/** Old projects: `import mc` and `from mc.world import place` (atlantic_school/_legacy.py). */
-const ALIAS_MC = `
+/**
+ * Old projects: `import mc` and `from mc.world import place` (atlantic_school/_legacy.py);
+ * input() through the page (atlantic_school/_input.py).
+ */
+const SET_UP_PACKAGE = `
+from atlantic_school._input import install_input
 from atlantic_school._legacy import alias_mc
 alias_mc()
+install_input()
 `;
 
 /** Pushes out a last line printed without "\n": batched output waits for a newline. */
@@ -87,7 +102,7 @@ let projectFiles: ReturnType<typeof createProjectFiles> | null = null;
 self.onmessage = async ({ data }: MessageEvent<ToWorkerMessage>) => {
   switch (data.type) {
     case ToWorker.INIT:
-      await init(data.interruptBuffer, data.token);
+      await init(data.interruptBuffer, data.inputBuffer, data.token);
       break;
     case ToWorker.RUN:
       await run(data.files, data.entry ?? ENTRY_FILE);
@@ -99,9 +114,14 @@ self.onmessage = async ({ data }: MessageEvent<ToWorkerMessage>) => {
  * Loads Pyodide and the `mc` package, then reports READY.
  * A failure is reported as ERR: the page stays without a working Run button.
  * @param interruptBuffer Shared with the main thread for Stop and wait().
+ * @param inputBuffer Shared with the main thread for the answers to input().
  * @param token IDE access token, read by the `mc` package.
  */
-async function init(interruptBuffer: SharedArrayBuffer, token: string | null) {
+async function init(
+  interruptBuffer: SharedArrayBuffer,
+  inputBuffer: SharedArrayBuffer,
+  token: string | null,
+) {
   self.mcToken = token ?? null;
   try {
     pyodide = await loadPyodideFrom(PYODIDE_URL, {
@@ -111,20 +131,26 @@ async function init(interruptBuffer: SharedArrayBuffer, token: string | null) {
 
     interruptView = new Uint8Array(interruptBuffer);
     pyodide.setInterruptBuffer(interruptView);
-    self.interruptState = new Int32Array(interruptBuffer);
+    const interruptState = new Int32Array(interruptBuffer);
+    self.interruptState = interruptState;
+    self.askInput = (prompt) =>
+      waitForAnswer(
+        inputBuffer,
+        () => post(FromWorker.INPUT, { prompt }),
+        () => Atomics.load(interruptState, 0) !== 0,
+      );
 
     const response = await fetch(MC_ZIP_URL);
     if (!response.ok) {
       throw new Error(`Could not load ${MC_ZIP_URL}: HTTP ${response.status}`);
     }
     pyodide.unpackArchive(await response.arrayBuffer(), "zip");
-    // `import mc` of old projects: the same modules under the name mc. A scope of its own, so
-    // that only `mc` lands in the student's globals.
-    const legacy = pyodide.globals.get("dict")();
+    // A scope of its own, so that only `mc` lands in the student's globals.
+    const scope = pyodide.globals.get("dict")();
     try {
-      pyodide.runPython(ALIAS_MC, { globals: legacy });
+      pyodide.runPython(SET_UP_PACKAGE, { globals: scope });
     } finally {
-      legacy.destroy();
+      scope.destroy();
     }
     projectFiles = createProjectFiles(pyodide);
 

@@ -33,6 +33,7 @@ export interface RunnerLike {
   start(handlers: RunnerCallbacks): boolean;
   run(files: Record<string, string>, entry?: string): boolean;
   stop(): void;
+  answer(text: string): boolean;
   isRunning(): boolean;
   dispose(): void;
 }
@@ -67,6 +68,8 @@ export interface RunSnapshot {
   checking: boolean;
   running: boolean;
   stopDisabled: boolean;
+  /** What the program asks with input() and waits for; null when it does not ask. */
+  question: string | null;
   /** The last finished run; null before the first one ends. */
   lastRun: FinishedRun | null;
 }
@@ -82,6 +85,8 @@ export interface RunSession {
   run(): Promise<void>;
   /** Stops the program, or gives up a run that still waits for the check. */
   stop(): void;
+  /** Answers the question of the program. */
+  answer(text: string): void;
   dispose(): void;
 }
 
@@ -101,6 +106,7 @@ export function createRunSession(options: {
   let editorReady = false;
   let stopRequested = false;
   let python: PythonState = { state: "loading" };
+  let question: string | null = null;
   let lastRun: FinishedRun | null = null;
   /** The outcome of the run in progress; null when no run was started by run(). */
   let outcome: RunOutcome | null = null;
@@ -119,6 +125,7 @@ export function createRunSession(options: {
       checking: check !== null,
       running,
       stopDisabled: !running || stopRequested,
+      question,
       lastRun,
     };
   };
@@ -174,12 +181,20 @@ export function createRunSession(options: {
         },
         onStdout: (chunk) => log.write(chunk, "stdout"),
         onStderr: (chunk) => log.write(chunk, "stderr"),
+        onInput(prompt) {
+          question = prompt;
+          // A program that survived Stop (`except:` around input) asks again: it can be stopped again
+          stopRequested = false;
+          log.write(prompt);
+          notify();
+        },
         onError: showError,
         onStopped() {
           if (outcome !== null) outcome = "stopped";
           log.system(getText().stopped);
         },
         onDone() {
+          question = null;
           stopRequested = false;
           if (outcome !== null) {
             lastRun = { count: (lastRun?.count ?? 0) + 1, outcome };
@@ -237,11 +252,23 @@ export function createRunSession(options: {
       if (!runner.isRunning()) return;
       runner.stop();
       stopRequested = true;
+      if (question !== null) {
+        question = null;
+        log.write("\n"); // the question stays without an answer: the next line is not glued to it
+      }
       log.system(getText().stopping);
+      notify();
+    },
+    answer(text) {
+      if (question === null) return;
+      question = null;
+      log.write(`${text}\n`); // after the question, as in a terminal
+      runner.answer(text);
       notify();
     },
     dispose() {
       check = null;
+      question = null;
       runner.dispose();
       listeners.clear();
     },

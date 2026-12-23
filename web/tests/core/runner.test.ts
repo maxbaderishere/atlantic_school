@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { dispose, isRunning, run, start } from "../../src/core/runner.ts";
+import { answer, dispose, isRunning, run, start, stop } from "../../src/core/runner.ts";
+import { waitForAnswer } from "../../src/core/input-channel.ts";
 import { FromWorker } from "../../src/core/protocol.ts";
 
 const workers: FakeWorker[] = [];
@@ -73,5 +74,41 @@ describe("runner.dispose", () => {
     expect(onReady).not.toHaveBeenCalled();
     expect(newOnReady).not.toHaveBeenCalled();
     expect(run({ "main.py": "" })).toBe(false);
+  });
+});
+
+describe("input() of the program", () => {
+  /** A running program that calls input(); `react` is what the page does with the question. */
+  function askWhileRunning(react: () => void) {
+    stubBrowser();
+    const onInput = vi.fn(react);
+    start({ onInput });
+    const worker = workerAt(0);
+    worker.onmessage!({ data: { type: FromWorker.READY } });
+    run({ "main.py": "" });
+    const { inputBuffer } = worker.posted[0] as { inputBuffer: SharedArrayBuffer };
+    const question = () => worker.onmessage!({ data: { type: FromWorker.INPUT, prompt: "?" } });
+    const result = waitForAnswer(inputBuffer, question, () => false);
+    return { result, onInput, question };
+  }
+
+  it("the answer of the page wakes the worker", () => {
+    const { result, onInput } = askWhileRunning(() => answer("Макс"));
+    expect(onInput).toHaveBeenCalledWith("?");
+    expect(result).toBe("Макс");
+  });
+
+  it("Stop wakes the worker without an answer; a late question is not shown", () => {
+    const { result, onInput, question } = askWhileRunning(() => stop());
+    expect(result).toBeUndefined();
+    question();
+    expect(onInput).toHaveBeenCalledTimes(1);
+  });
+
+  it("without a question there is nothing to answer", () => {
+    stubBrowser();
+    expect(answer("7")).toBe(false);
+    start({});
+    expect(answer("7")).toBe(false);
   });
 });

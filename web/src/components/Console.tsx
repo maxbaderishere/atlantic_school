@@ -1,13 +1,25 @@
-// The console under the canvas: a bar that opens and closes it, and the auto-scrolling output log.
+// The console under the canvas: a bar that opens and closes it, the auto-scrolling output log,
+// and a field for the answer while the program waits in input().
 import { Button } from "@astryxdesign/core/Button";
 import { Icon } from "@astryxdesign/core/Icon";
 import { HStack, Stack, StackItem } from "@astryxdesign/core/Layout";
 import { ScrollableArea } from "@astryxdesign/core/ScrollableArea";
 import { Section } from "@astryxdesign/core/Section";
 import { Text } from "@astryxdesign/core/Text";
+import { TextInput } from "@astryxdesign/core/TextInput";
 import { ChevronDownIcon, ChevronUpIcon, CommandLineIcon } from "@heroicons/react/24/outline";
-import { useCallback, useLayoutEffect, useRef, useSyncExternalStore, type JSX, type UIEvent } from "react";
+import {
+  useCallback,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type JSX,
+  type UIEvent,
+} from "react";
 
+import { MAX_ANSWER_LENGTH } from "../core/input-channel.ts";
+import { useText } from "../shared/i18n.tsx";
 import type { ConsoleStore } from "./console-log.ts";
 
 /** Within this many pixels of the bottom the panel counts as "at the bottom" and follows new output. */
@@ -24,9 +36,19 @@ export interface ConsoleProps {
   /** Closed, only the bar is shown; the log keeps collecting the output. */
   isOpen: boolean;
   onToggle: () => void;
+  /** What the program asks with input(); null or absent when it does not wait for an answer. */
+  question?: string | null;
+  onAnswer?: (text: string) => void;
 }
 
-export function Console({ log, label, isOpen, onToggle }: ConsoleProps): JSX.Element {
+export function Console({
+  log,
+  label,
+  isOpen,
+  onToggle,
+  question = null,
+  onAnswer,
+}: ConsoleProps): JSX.Element {
   return (
     <Stack direction="vertical" height="100%">
       <Section variant="section" paddingInline={2} paddingBlock={1} dividers={[isOpen ? "bottom" : "top"]}>
@@ -46,7 +68,45 @@ export function Console({ log, label, isOpen, onToggle }: ConsoleProps): JSX.Ele
           <Output log={log} label={label} />
         </StackItem>
       ) : null}
+      {isOpen && question !== null ? <Answer question={question} onAnswer={onAnswer} /> : null}
     </Stack>
+  );
+}
+
+/** The question itself is the last line of the log; here it only names the field. */
+function Answer({
+  question,
+  onAnswer,
+}: {
+  question: string;
+  onAnswer: ConsoleProps["onAnswer"];
+}): JSX.Element {
+  const text = useText();
+  const [value, setValue] = useState("");
+  const submit = (): void => {
+    setValue(""); // the next question may come before the field goes away
+    onAnswer?.(value);
+  };
+  return (
+    <Section variant="section" padding={2} dividers={["top"]}>
+      <HStack gap={2} align="center">
+        <StackItem size="fill">
+          <TextInput
+            label={question.trim() || text.consoleAnswer}
+            isLabelHidden
+            placeholder={text.consoleAnswerHint}
+            value={value}
+            onChange={(typed) => setValue(typed.slice(0, MAX_ANSWER_LENGTH))}
+            onEnter={submit}
+            hasAutoFocus
+            autoComplete="off"
+            enterKeyHint="send"
+            width="100%"
+          />
+        </StackItem>
+        <Button label={text.consoleAnswerSend} variant="primary" onClick={submit} />
+      </HStack>
+    </Section>
   );
 }
 

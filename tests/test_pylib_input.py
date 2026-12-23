@@ -12,8 +12,6 @@ from tests.test_pylib_client import mc
 
 __all__ = ["mc"]  # the fixture
 
-pytestmark = pytest.mark.xfail(strict=True, reason="input() in the IDE")
-
 
 @pytest.fixture
 def ask(mc: types.ModuleType, monkeypatch: pytest.MonkeyPatch) -> Callable[[str | None], list[str]]:
@@ -53,10 +51,12 @@ def test_text_printed_before_the_question_is_shown_first(
     ask: Callable[[str | None], list[str]], monkeypatch: pytest.MonkeyPatch
 ) -> None:
     ask("7")
-    flushed: list[bool] = []
-    monkeypatch.setattr("sys.stdout", types.SimpleNamespace(flush=lambda: flushed.append(True)))
+    done: list[object] = []
+    stdout = types.SimpleNamespace(flush=lambda: done.append("flush"), fileno=lambda: 1)
+    monkeypatch.setattr("sys.stdout", stdout)
+    monkeypatch.setattr("os.fsync", done.append)
     input("Height: ")
-    assert flushed == [True]
+    assert done == ["flush", 1], "Pyodide shows an unfinished line only after fsync"
 
 
 def test_stop_ends_the_program_that_waits(ask: Callable[[str | None], list[str]]) -> None:

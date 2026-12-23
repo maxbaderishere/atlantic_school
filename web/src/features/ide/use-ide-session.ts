@@ -59,6 +59,8 @@ export interface IdeSession {
   consoleLog: ConsoleStore;
   onRun: () => void;
   onStop: () => void;
+  /** Answers the question of the program (`run.question`). */
+  onAnswer: (text: string) => void;
   /** Stops the program, then clears the plot; rejects with a PlotApiError. */
   resetPlot: () => Promise<void>;
 }
@@ -70,6 +72,7 @@ const NO_RUN: RunSnapshot = {
   checking: false,
   running: false,
   stopDisabled: true,
+  question: null,
   lastRun: null,
 };
 /** Why the program did not start, in the student's words. */
@@ -167,6 +170,7 @@ export function useIdeSession({
     consoleLog,
     onRun: () => void run?.run(),
     onStop: () => run?.stop(),
+    onAnswer: (answer) => run?.answer(answer),
     // The program stops first: what it sends after the reset would build on the fresh plot
     resetPlot: async () => {
       run?.stop();

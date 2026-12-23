@@ -60,7 +60,7 @@ export function fakeRunner(): RunnerLike & {
       return running;
     },
     ask(prompt: string): void {
-      (fake.handlers as { onInput?: (prompt: string) => void }).onInput?.(prompt);
+      fake.handlers.onInput?.(prompt);
     },
     ready(): void {
       fake.handlers.onReady?.();

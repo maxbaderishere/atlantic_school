@@ -135,7 +135,7 @@ describe("Ide", () => {
       return runner;
     }
 
-    it.fails("the student types the answer in the console and presses Enter", async () => {
+    it("the student types the answer in the console and presses Enter", async () => {
       const runner = await asked("Как тебя зовут? ");
       const field = screen.getByRole("textbox", { name: "Как тебя зовут?" });
       expect(field).toHaveFocus();
@@ -146,14 +146,14 @@ describe("Ide", () => {
       await waitFor(() => expect(screen.getByRole("log")).toHaveTextContent("Как тебя зовут? Макс"));
     });
 
-    it.fails("an empty answer is an answer too, and a question without words has a name", async () => {
+    it("an empty answer is an answer too, and a question without words has a name", async () => {
       const runner = await asked("");
       expect(screen.getByRole("textbox", { name: "Ответ программе" })).toBeInTheDocument();
       fireEvent.click(screen.getByRole("button", { name: "Ответить" }));
       expect(runner.answers).toEqual([""]);
     });
 
-    it.fails("Stop takes the question away", async () => {
+    it("Stop takes the question away", async () => {
       const runner = await asked("Высота: ");
       expect(screen.getByRole("textbox", { name: "Высота:" })).toBeInTheDocument();
       fireEvent.click(screen.getByRole("button", { name: "Стоп" }));
@@ -161,7 +161,7 @@ describe("Ide", () => {
       expect(screen.queryByRole("textbox", { name: "Высота:" })).toBeNull();
     });
 
-    it.fails("a closed console opens for the question", async () => {
+    it("a closed console opens for the question", async () => {
       const runner = await asked("Первый: ");
       fireEvent.click(screen.getByRole("button", { name: "Ответить" }));
       fireEvent.click(screen.getByRole("button", { name: "Консоль" }));
