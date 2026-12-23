@@ -118,8 +118,10 @@ O `.env` precisa de `DATABASE_URL`, que não tem valor padrão.
 ```sh
 uv sync
 uv run alembic upgrade head
-uv run uvicorn main:app --reload
+uv run atlantic-school dev
 ```
+
+Use `uv run atlantic-school doctor` para verificar a conexão com o banco de dados, o Redis e o McIde. Depois de instalar as dependências do frontend, execute `uv run atlantic-school lessons validate` para verificar os arquivos das aulas e as soluções. Consulte `uv run atlantic-school --help` para ver os comandos de gerenciamento de contas.
 
 ### Frontend
 

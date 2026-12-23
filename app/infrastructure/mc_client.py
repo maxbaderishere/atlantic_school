@@ -92,6 +92,10 @@ class McClient:
         ws = await self._ensure_connected()
         return await self._call(ws, action, args or {}, owner, player, plot, timeout)
 
+    async def connect(self) -> None:
+        """Open and authenticate a session without sending a game command."""
+        await self._ensure_connected()
+
     async def close(self) -> None:
         """Cancel running event handlers and close the connection, if there is one."""
         tasks = list(self._event_tasks)

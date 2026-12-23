@@ -117,8 +117,10 @@ The Minecraft server, Redis and the database stay in Docker; the API runs locall
 ```sh
 uv sync
 uv run alembic upgrade head
-uv run uvicorn main:app --reload
+uv run atlantic-school dev
 ```
+
+Use `uv run atlantic-school doctor` to check the database, Redis and McIde. After installing the frontend dependencies, run `uv run atlantic-school lessons validate` to check lesson files and solutions. See `uv run atlantic-school --help` for account commands.
 
 ### Front end
 

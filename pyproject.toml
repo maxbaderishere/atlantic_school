@@ -1,7 +1,7 @@
 [project]
-name = "coding-school-api"
+name = "atlantic-school"
 version = "0.1.0"
-description = "Add your description here"
+description = "Atlantic School API and command-line tools"
 readme = "README.md"
 authors = [
     { name = "Maksim Bader-Baer", email = "maksim.bader@gmail.com" }
@@ -24,7 +24,10 @@ dependencies = [
 ]
 
 [project.scripts]
-coding-school-api = "coding_school_api:main"
+atlantic-school = "atlantic_school_cli:main"
+
+[tool.uv.build-backend]
+module-name = "atlantic_school_cli"
 
 [build-system]
 requires = ["uv_build>=0.12.0,<0.13.0"]

@@ -115,8 +115,10 @@ Swagger — <http://localhost:8000/docs> (Authorize → логин и парол
 ```sh
 uv sync
 uv run alembic upgrade head
-uv run uvicorn main:app --reload
+uv run atlantic-school dev
 ```
+
+Команда `uv run atlantic-school doctor` проверяет подключение к БД, Redis и McIde. После установки зависимостей фронтенда запусти `uv run atlantic-school lessons validate` для проверки файлов уроков и решений. Команды управления аккаунтами перечислены в `uv run atlantic-school --help`.
 
 ### Фронтенд
 

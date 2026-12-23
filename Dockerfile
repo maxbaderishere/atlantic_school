@@ -12,9 +12,10 @@ ENV UV_COMPILE_BYTECODE=1 \
 COPY pyproject.toml uv.lock ./
 RUN uv sync --frozen --no-dev --no-install-project
 
-COPY main.py alembic.ini ./
+COPY main.py alembic.ini README.md ./
 COPY app ./app
 COPY src ./src
+RUN uv sync --frozen --no-dev
 COPY migrations ./migrations
 
 # Browser-side Python: the server builds mc.zip, mcide.zip and the mc manifest

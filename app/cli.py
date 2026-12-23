@@ -135,18 +135,9 @@ def _sync_whitelist(args: argparse.Namespace) -> int:
     return 0
 
 
-def main(argv: list[str] | None = None) -> int:
-    """Run the command line.
-
-    Args:
-        argv: Arguments without the program name; ``sys.argv`` if None.
-
-    Returns:
-        The exit code: 0 on success, 2 for invalid input.
-    """
-    parser = argparse.ArgumentParser(prog="python -m app.cli")
+def add_commands(parser: argparse.ArgumentParser):
+    """Register account commands and return the group for additional commands."""
     commands = parser.add_subparsers(dest="command", required=True)
-
     create = commands.add_parser("create-user", help="add a user who can sign in")
     create.add_argument("--username", required=True, help="login, 3-32 of a-z, 0-9, _ . -")
     create.add_argument("--nick", required=True, help="the user's Minecraft nick")
@@ -170,12 +161,24 @@ def main(argv: list[str] | None = None) -> int:
     sync = commands.add_parser("sync-whitelist", help="send the school's nicks to the Minecraft whitelist")
     sync.set_defaults(run=_sync_whitelist)
 
+    return commands
+
+
+def run(parser: argparse.ArgumentParser, argv: list[str] | None) -> int:
+    """Dispatch a parsed command and report input errors."""
     args = parser.parse_args(argv)
     try:
         return args.run(args)
     except (ValueError, AppError) as err:
         print(f"error: {err}", file=sys.stderr)
         return 2
+
+
+def main(argv: list[str] | None = None) -> int:
+    """Run the original account management entry point."""
+    parser = argparse.ArgumentParser(prog="python -m app.cli")
+    add_commands(parser)
+    return run(parser, argv)
 
 
 if __name__ == "__main__":

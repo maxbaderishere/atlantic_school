@@ -107,7 +107,7 @@
   - Плагин: `./gradlew test`, 52 теста: `TaskScheduler`, `Workspace`, `RequestHandler`, `Request`, `Texts` на чистом JUnit, действия на MockBukkit 4.45.1.
   - `[2026-12-06]` API — 351 тест; плагин — 166 тестов McIde без пропущенных (частицы и звук идут на `RecordingWorld`), 53 Classroom, 4 api; конфиг плагина покрыт `McIdeConfigTest`.
   - Линтеров (ruff, mypy) в dev-зависимостях по-прежнему нет.
-- `sqlalchemy` есть в зависимостях, но нигде не используется. `src/coding_school_api/__init__.py` — заглушка из шаблона `uv`, а `app/core/exceptions.py` лежит вне пакета.
+- ✅ [2026-12-23] CLI `atlantic-school` в `src/atlantic_school_cli/` запускает API (`dev`), проверяет связь с БД, Redis и McIde (`doctor`), запускает проверки уроков (`lessons validate`) и поддерживает команды `app.cli`.
 - Сборка плагина: Gradle + shadow, Java 21, Java-WebSocket перепакован (`plugin/mcide/build.gradle.kts`). Проект `plugin/` делится на `api`, `mcide`, `classroom`; jar-ы плагинов собираются в `plugin/build/libs`, она монтируется в контейнер `mc`.
 
 ---

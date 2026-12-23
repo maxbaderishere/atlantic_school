@@ -1,4 +1,4 @@
-# coding_school_api
+# Atlantic School
 
 Школьная инфраструктура для уроков программирования в Minecraft. Ученик пишет Python в браузерной IDE, и код управляет миром Paper-сервера. План и статусы — в `docs/PLAN.md` (после каждого этапа обновлять статусы там). Устройство IDE — в `docs/architecture.md`, плагина — в `plugin/README.md`.
 
@@ -29,6 +29,7 @@ IDE: Pyodide-воркер ──sync XHR + Bearer JWT──▶ POST /api/execute
 ## Структура
 
 ```
+src/atlantic_school_cli/  CLI atlantic-school для разработки, диагностики и проверки уроков. Команды аккаунтов берёт из app/cli.py
 main.py                 FastAPI-приложение: lifespan создаёт сервисы модулей (McClient, Redis, БД, TokenService, LoginGuard,
                         лимитер, диспетчер) и подключает их роутеры
 app/
@@ -116,7 +117,10 @@ docker compose restart mc                   # подхватить новый ja
 docker compose --profile proxy up -d --build # на сервере: + caddy с HTTPS (DOMAIN, COOKIE_SECURE=true в .env)
 
 # API локально (mc и redis в Docker)
-uv run uvicorn main:app --reload            # IDE на http://localhost:8000/; mc.zip, mcide.zip и манифест mc
+uv run atlantic-school --help               # все команды, включая управление аккаунтами
+uv run atlantic-school doctor               # БД, Redis и авторизация в McIde без игровых команд
+uv run atlantic-school lessons validate     # pytest и Vitest для уроков после npm install в web/
+uv run atlantic-school dev                  # IDE на http://localhost:8000/; mc.zip, mcide.zip и манифест mc
                                             # сервер собирает из pylib/ сам (--reload перезапускает после правок)
 uv run alembic upgrade head                 # миграции на локальной БД (db в Docker)
 uv run python -m app.cli create-user --username maks --nick Steve   # пароль спросит дважды

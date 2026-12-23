@@ -29,7 +29,15 @@ def from_env[S: BaseSettings](settings_class: type[S]) -> S:
     return settings_class()
 
 
-class Settings(BaseSettings):
+class RedisSettings(BaseSettings):
+    """Redis connection settings, independent of Minecraft authentication."""
+
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
+
+    redis_url: str = "redis://localhost:6379/0"
+
+
+class Settings(RedisSettings):
     """Application settings read from environment variables and the .env file.
 
     Attributes:
@@ -46,13 +54,10 @@ class Settings(BaseSettings):
             their plot.
     """
 
-    model_config = SettingsConfigDict(env_file=".env", extra="ignore")
-
     plugin_url: str = "ws://localhost:8765"
     plugin_token: SecretStr
     plugin_timeout: PositiveFloat = 10.0
     plugin_reconnect_seconds: PositiveFloat = 5.0
-    redis_url: str = "redis://localhost:6379/0"
     queue_retry_after: PositiveInt = 1
     plot_reset_timeout: PositiveFloat = 120.0
     plot_reset_cooldown: PositiveInt = 30
