@@ -259,6 +259,150 @@ for _ in range(2):
   ],
 };
 
+// PENDING-START
+const PENDING: Readonly<Record<string, readonly Other[]>> = {
+  "py-premiere/rule": [
+    {
+      why: "the program answers with a building, not with a message",
+      code: 'mc.fill(0, -1, 0, 6, -1, 6, "white_concrete")\nmc.message("Ты кладёшь блок")\nmc.message("Я строю из него дом")\nmc.wait(5)\nmaterial = mc.get_block(0, 0, 0)\nmc.fill(2, 0, 2, 4, 2, 4, material, mode="hollow")\n',
+    },
+    {
+      why: "the answer is a tile under the player",
+      code: 'mc.fill(0, -1, 0, 6, -1, 6, "white_concrete")\nmc.message("Ты кладёшь блок")\nmc.message("Я строю из него дом")\nmc.wait(5)\nx, y, z, yaw, pitch = mc.get_player_pos()\nmc.place(int(x), -1, int(z), "gold_block")\n',
+    },
+  ],
+  "py-loops/stairs": [
+    {
+      why: "the stairs stand one row further than the tower",
+      code: 'for i in range(6):\n    mc.place(i + 1, i, -5, "bricks")\n',
+    },
+  ],
+  "py-errors/safe": [
+    {
+      why: "the row has no gap at the misspelt block",
+      code: 'def safe_place(x, block):\n    try:\n        mc.place(x, 0, -12, block)\n        return True\n    except mc.errors.UnknownBlockError:\n        return False\n\n\nx = 0\nfor block in ["stone", "diamond_blok", "glass", "bricks"]:\n    if safe_place(x, block):\n        x += 1\nmc.message(x)\n',
+    },
+  ],
+  "py-list-tools/order": [
+    {
+      why: "the row starts at X = 1",
+      code: 'blocks = "stone glass tnt bricks".split()\nx = 1\nfor block in blocks:\n    mc.place(x, 0, -4, block)\n    x += 1\nmc.message(len(blocks))\n',
+    },
+  ],
+  "py-list-tools/change": [
+    {
+      why: "the row starts at X = 1",
+      code: 'blocks = "stone glass tnt bricks".split()\nif "tnt" in blocks:\n    blocks.remove("tnt")\nblocks.insert(0, "gold_block")\nblocks.append("glass")\nmc.fill(0, 0, -4, 9, 0, -4, "air")\nx = 1\nfor block in blocks:\n    mc.place(x, 0, -4, block)\n    x += 1\n',
+    },
+  ],
+  "py-lists/pattern": [
+    {
+      why: "the row starts at X = 1",
+      code: 'colors = ["red_wool", "yellow_wool", "lime_wool", "blue_wool"]\nfor i in range(12):\n    mc.place(i + 1, 0, -12, colors[i % 4])\n',
+    },
+  ],
+  "py-range/lamps": [
+    {
+      why: "the lamps stand on posts",
+      code: 'for x in range(0, 13, 3):\n    mc.place(x, 0, -4, "oak_log")\n    mc.place(x, 1, -4, "glowstone")\n',
+    },
+  ],
+  "py-variables/material": [
+    {
+      why: "the tree is a stripped log",
+      code: 'wood = "stripped_birch_log"\nmc.place(2, 0, -4, wood)\nmc.place(2, 1, -4, wood)\nmc.place(2, 2, -4, "glowstone")\n',
+    },
+    {
+      why: "the tree is birch planks",
+      code: 'wood = "birch_planks"\nmc.place(2, 0, -4, wood)\nmc.place(2, 1, -4, wood)\nmc.place(2, 2, -4, "glowstone")\n',
+    },
+  ],
+  "py-vault/keys": [
+    {
+      why: "the Portuguese word sair has air in it",
+      code: 'mc.fill(-12, 0, -16, -6, 3, -10, "deepslate_bricks", mode="hollow")\nleft = mc.get_block(-12, 0, -4)\nright = mc.get_block(-6, 0, -4)\nif left == "gold_block" and right == "emerald_block":\n    mc.message("Aberto! Pode entrar e sair")\nelse:\n    mc.message("Fechado")\n',
+      world: {
+        blocks: [
+          [-12, 0, -4, "gold_block"],
+          [-6, 0, -4, "emerald_block"],
+        ],
+      },
+    },
+  ],
+  "py-break/safe": [
+    {
+      why: "a greeting before the road",
+      code: 'mc.message("Строим дорогу")\nfor x in range(15):\n    if mc.get_block(x, -1, -4) == "magma_block":\n        mc.message("Дальше магма!")\n        break\n    if mc.get_block(x, -1, -4) != "glass":\n        mc.place(x, 0, -4, "torch")\nelse:\n    mc.message("Дорога безопасна")\n',
+      world: {
+        blocks: [
+          [3, -1, -4, "glass"],
+          [6, -1, -4, "glass"],
+          [9, -1, -4, "magma_block"],
+        ],
+      },
+    },
+  ],
+  "guard/trial": [
+    {
+      why: "the program also greets before the check",
+      code: "mc.place(-3, 0, 4, 'gold_block')\nmc.place(-3, 1, 6, 'blue_wool')\nmc.message('Стража проснулась')\nif mc.get_block(-3, 0, 4) == 'gold_block':\n    mc.place(-3, 1, 6, 'glowstone')\n    mc.message('Добро пожаловать!')\nelse:\n    mc.message('Ищи жёлтый ключ')\n",
+    },
+  ],
+  "coordinates-lesson-3/windows": [
+    {
+      why: "the windows are further from the entrance",
+      code: "mc.fill(0, -1, 0, 4, -1, 4, 'oak_planks')\nmc.fill(0, 0, 0, 4, 3, 0, 'stone')\nmc.fill(0, 0, 4, 4, 3, 4, 'stone')\nmc.fill(0, 0, 1, 0, 3, 3, 'stone')\nmc.fill(4, 0, 1, 4, 3, 3, 'stone')\nmc.fill(0, 4, 0, 4, 4, 4, 'oak_planks')\nmc.fill(2, 0, 0, 2, 1, 0, 'air')\nmc.place(0, 1, 0, 'glass')\nmc.place(4, 1, 0, 'glass')\n",
+    },
+  ],
+  "py-fstrings/bar": [
+    {
+      why: "the ten steps go from 0% to 90%",
+      code: 'for step in range(10):\n    mc.message("[" + "#" * step + "." * (10 - step) + f"] {step * 10}%")\n    mc.wait(0.5)\n',
+    },
+  ],
+  "py-fstrings/clock": [
+    {
+      why: "the clock hours go from 0 to 22",
+      code: 'for hour in range(0, 24, 2):\n    mc.set_time((hour - 6) % 24 * 1000)\n    mc.message(f"{hour:02}:00")\n    mc.wait(1)\nmc.reset_time()\n',
+    },
+  ],
+  "py-functions/house": [
+    {
+      why: "the door is above the floor of the house",
+      code: 'def house(x):\n    mc.fill(0, 0, -12, 4, 3, -8, "oak_planks", mode="hollow")\n    mc.fill(2, 1, -8, 2, 2, -8, "air")\n\n\nhouse(0)\n',
+    },
+    {
+      why: "the door is off the middle of the wall",
+      code: 'mc.fill(0, 0, -12, 4, 3, -8, "oak_planks", mode="hollow")\nmc.fill(1, 0, -8, 1, 1, -8, "air")\n',
+    },
+  ],
+  "py-functions/village": [
+    {
+      why: "the doors are above the floor",
+      code: 'mc.fill(0, 0, -12, 4, 3, -8, "oak_planks", mode="hollow")\nmc.fill(2, 1, -8, 2, 2, -8, "air")\nmc.fill(7, 0, -12, 11, 3, -8, "bricks", mode="hollow")\nmc.fill(9, 1, -8, 9, 2, -8, "air")\n',
+    },
+  ],
+  "py-quarter/house": [
+    {
+      why: "the door is above the floor",
+      code: 'mc.fill(0, 0, -27, 4, 3, -22, "bricks", mode="hollow")\nmc.fill(0, 4, -27, 4, 4, -22, "dark_oak_planks")\nmc.fill(2, 1, -22, 2, 2, -22, "air")\n',
+    },
+  ],
+  "py-camp/hut": [
+    {
+      why: "the door is above the floor of the hut",
+      code: 'x = -10\nz = -14\nmc.fill(x, -1, z, x + 6, -1, z + 6, "oak_planks")\nmc.fill(x, 0, z, x + 6, 3, z + 6, "spruce_planks", mode="hollow")\nmc.fill(x + 3, 1, z + 6, x + 3, 2, z + 6, "air")\n',
+    },
+  ],
+  "py-modules/file": [
+    {
+      why: "the lamp moved is the taller one of the lesson about scope",
+      code: 'def lamp(x):\n    mc.fill(x, 0, -4, x, 2, -4, "oak_log")\n    mc.place(x, 3, -4, "glowstone")\n\n\nfor x in (0, 4, 8):\n    lamp(x)\n',
+    },
+  ],
+};
+// PENDING-END
+
 /** The starter of a task in another world, where it must not pass. */
 const WRONG_WORLDS: Readonly<Record<string, readonly string[]>> = {
   "py-text-tools/color": ["red_concrete", "redstone_block"],
@@ -356,6 +500,7 @@ describe.skipIf(SKIP)(`the checks of the lessons${SKIP ? ` (${SKIP})` : ""}`, ()
     empty: ProgramRun;
     previous: ProgramRun | null;
     others: ProgramRun[][];
+    pending: ProgramRun[][];
     wrong: ProgramRun[];
   }
   const runs = new Map<string, Runs>();
@@ -383,6 +528,11 @@ describe.skipIf(SKIP)(`the checks of the lessons${SKIP ? ` (${SKIP})` : ""}`, ()
             queue({ files: { [ENTRY_FILE]: other.code }, world: other.world ?? world, seed }),
           ),
         ),
+        pending: (PENDING[task.id] ?? []).map((other) =>
+          SEEDS.map((seed) =>
+            queue({ files: { [ENTRY_FILE]: other.code }, world: other.world ?? world, seed }),
+          ),
+        ),
         wrong: (WRONG_WORLDS[task.id] ?? []).map((block) => queue(starterOf(task.lesson, at(block))!)),
       };
     });
@@ -394,6 +544,7 @@ describe.skipIf(SKIP)(`the checks of the lessons${SKIP ? ` (${SKIP})` : ""}`, ()
         empty: plan.empty(results),
         previous: plan.previous?.(results) ?? null,
         others: plan.others.map((reads) => reads.map((read) => read(results))),
+        pending: plan.pending.map((reads) => reads.map((read) => read(results))),
         wrong: plan.wrong.map((read) => read(results)),
       });
     }
@@ -432,5 +583,17 @@ describe.skipIf(SKIP)(`the checks of the lessons${SKIP ? ` (${SKIP})` : ""}`, ()
   it.each(Object.keys(WRONG_WORLDS))("%s: the starter does not pass on another block", (id) => {
     const task = TASKS.find((candidate) => candidate.id === id)!;
     for (const run of runs.get(id)!.wrong) expect(passes(task, run)).toBe(false);
+  });
+
+  it.fails.each(
+    Object.entries(PENDING).flatMap(([id, others]) =>
+      others.map((other, index) => ({ id, index, why: other.why })),
+    ),
+  )("$id: a second look, another right answer passes: $why", ({ id, index }) => {
+    const task = TASKS.find((candidate) => candidate.id === id)!;
+    for (const run of runs.get(id)!.pending[index]!) {
+      expect(run.error).toBeNull();
+      expect(firstMissing(task.needs, run.commands)).toBeNull();
+    }
   });
 });
