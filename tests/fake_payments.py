@@ -17,10 +17,10 @@ from app.modules.payments.providers.base import (
     CreatedPayment,
     Currency,
     Money,
+    NoSuchPaymentError,
     PaymentRequest,
     PaymentStatus,
     PixCheckout,
-    ProviderError,
     ProviderPayment,
     ProviderUnavailableError,
     RawWebhook,
@@ -193,7 +193,7 @@ class FakeProvider:
 
     def _get(self, external_id: str) -> ProviderPayment:
         if external_id not in self.payments:
-            raise ProviderError("The fake provider has no such payment")
+            raise NoSuchPaymentError("The fake provider has no such payment")
         return self.payments[external_id]
 
     def _failure(self, operation: Operation) -> bool | None:

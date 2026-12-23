@@ -22,6 +22,10 @@ class ProviderUnavailableError(ProviderError):
     """The provider did not answer, or answered with a failure of its own; asking again may help."""
 
 
+class NoSuchPaymentError(ProviderError):
+    """The provider has no such payment, or no longer has it; asking again will not help."""
+
+
 class BadSignatureError(ProviderError):
     """A webhook is not signed by the provider: anyone could have sent it."""
 
@@ -162,6 +166,7 @@ class PaymentProvider(Protocol):
         here, so ``paid`` always means that the money has come. Safe to repeat.
 
         Raises:
+            NoSuchPaymentError: It has no such payment: some forget one that nobody has paid.
             ProviderUnavailableError: No usable answer.
         """
         ...

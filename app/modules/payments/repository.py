@@ -73,12 +73,22 @@ class PaymentRepository:
         )
         return (await self._session.execute(query)).scalar_one_or_none()
 
-    async def has_external_id(self, provider: str, external_id: str) -> bool:
-        """Return whether some payment already has this id at the provider."""
-        query = select(PaymentModel.id).where(
+    async def by_external_id(
+        self, provider: str, external_id: str, *, lock: bool = False
+    ) -> PaymentModel | None:
+        """Return the payment with this id at the provider, or None.
+
+        Args:
+            provider: The provider's name.
+            external_id: The payment's id there.
+            lock: Hold its row until the transaction ends, and read it again.
+        """
+        query = select(PaymentModel).where(
             PaymentModel.provider == provider, PaymentModel.external_id == external_id
         )
-        return (await self._session.execute(query)).scalar_one_or_none() is not None
+        if lock:
+            query = query.with_for_update().execution_options(populate_existing=True)
+        return (await self._session.execute(query)).scalar_one_or_none()
 
     async def count_pending(self, student_id: int, since: datetime) -> int:
         """Return how many payments the student started after this moment and has not paid."""

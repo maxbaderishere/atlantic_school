@@ -10,9 +10,9 @@ from app.modules.payments.providers.base import (
     BadSignatureError,
     CreatedPayment,
     Money,
+    NoSuchPaymentError,
     PaymentRequest,
     PixCheckout,
-    ProviderError,
     ProviderPayment,
     RawWebhook,
     RedirectCheckout,
@@ -48,7 +48,7 @@ class FakeProvider:
         """Return the payment: paid once its time has come."""
         key, _, cents = external_id.rpartition(".")
         if not key or not cents.isdecimal():
-            raise ProviderError("The fake provider has no such payment")
+            raise NoSuchPaymentError("The fake provider has no such payment")
         started = self._started.get(external_id)
         waits = started is not None and datetime.now(UTC) - started < PAID_AFTER
         status = "refunded" if external_id in self._refunded else "pending" if waits else "paid"

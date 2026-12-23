@@ -22,6 +22,7 @@ from app.modules.payments.models import LessonPackageModel, PaymentModel
 from app.modules.payments.providers.base import (
     Checkout,
     Money,
+    NoSuchPaymentError,
     PaymentProvider,
     PaymentProviders,
     PaymentRequest,
@@ -119,7 +120,7 @@ class PackageService:
 class PaymentService:
     """The way of a payment. Commits.
 
-    ``_settle`` is the only place where a payment changes its status and the balance, and it
+    ``_settle`` is the only place where a payment is paid or refunded and the balance changes, and it
     believes only what the provider itself says. No provider is ever called inside a transaction: the
     network may be slow, and the row of the payment has to be there whatever the provider answers.
     """
@@ -226,6 +227,9 @@ class PaymentService:
         """
         try:
             answer = await provider.fetch(external_id)
+        except NoSuchPaymentError:
+            await self._give_up(provider, external_id)
+            return
         except ProviderError as exc:
             raise _unavailable(provider, "look at a payment", exc) from None
         await self._settle(provider, answer)
@@ -323,13 +327,22 @@ class PaymentService:
                 await self._move(payment, answer.status)
         await self._session.commit()
 
+    async def _give_up(self, provider: PaymentProvider, external_id: str) -> None:
+        """End a payment that waits for money at a provider that no longer has it."""
+        payment = await self._payments.by_external_id(provider.name, external_id, lock=True)
+        if payment is None:
+            logger.warning("Provider %s has no payment %s, nor has the school", provider.name, external_id)
+        elif payment.status == "pending":
+            await self._move(payment, "expired")
+        await self._session.commit()
+
     async def _matches(
         self, provider: PaymentProvider, payment: PaymentModel, answer: ProviderPayment
     ) -> bool:
         """Return whether the answer is about this payment, for this money and from its own provider."""
         if payment.external_id is None:
             # the answer to `create` was lost; the id must not be another payment's
-            known = not await self._payments.has_external_id(provider.name, answer.external_id)
+            known = await self._payments.by_external_id(provider.name, answer.external_id) is None
         else:
             known = payment.external_id == answer.external_id
         return (

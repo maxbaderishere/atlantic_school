@@ -1259,7 +1259,6 @@ async def test_a_payment_without_a_notification_is_found_paid(
     assert await shop.ledger() == [("purchase", "group", 10)]
 
 
-@pytest.mark.xfail(strict=True, reason="P1")
 async def test_a_payment_the_provider_no_longer_has_is_over(shop: Shop) -> None:
     payment = await shop.buy()
     shop.provider.forget(shop.external_id(payment))
@@ -1272,7 +1271,6 @@ async def test_a_payment_the_provider_no_longer_has_is_over(shop: Shop) -> None:
     assert (await shop.balance())["tracked"] is False
 
 
-@pytest.mark.xfail(strict=True, reason="P1")
 async def test_a_paid_payment_the_provider_no_longer_has_stays_paid(shop: Shop) -> None:
     payment = await shop.buy()
     await shop.happens(payment, "paid")
@@ -1285,7 +1283,6 @@ async def test_a_paid_payment_the_provider_no_longer_has_stays_paid(shop: Shop) 
     assert await shop.ledger() == [("purchase", "group", 10)]
 
 
-@pytest.mark.xfail(strict=True, reason="P1")
 async def test_a_payment_that_is_gone_does_not_stop_the_check_of_the_others(
     shop: Shop, watch: PaymentWatch
 ) -> None:
