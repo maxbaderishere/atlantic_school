@@ -18,6 +18,8 @@ export interface World {
   blocks?: [number, number, number, string][];
   level?: number;
   inventory?: Record<string, number>;
+  /** Where the player stands each time the program asks; the last place repeats. */
+  positions?: [number, number, number][];
 }
 
 export type Program = ({ files: Record<string, string> } | { answer: string }) & {

@@ -66,6 +66,204 @@ const RUN_OK: Readonly<Record<string, string>> = {
   "rest/listen": "the student listens to the ready chain",
 };
 
+/** A program a student could write from the text of a task, other than the answer in its hint. */
+interface Other {
+  why: string;
+  code: string;
+  world?: World;
+  seeds?: readonly number[];
+}
+
+const guessOnce = `
+for x in range(1, 10):
+    mc.place(x, -1, 6, "white_concrete")
+mc.wait(3)
+tile = int(mc.get_player_pos()[0])
+secret = 5
+if tile == secret:
+    mc.message("Угадал!")
+elif secret > tile:
+    mc.message("Моё число больше")
+else:
+    mc.message("Моё число меньше")
+`;
+
+const vaultRoom = `
+mc.fill(-12, 0, -16, -6, 3, -10, "deepslate_bricks", mode="hollow")
+mc.fill(-9, 0, -10, -9, 1, -10, "iron_block")
+mc.place(-9, 0, -13, "diamond_block")
+left = mc.get_block(-12, 0, -4)
+right = mc.get_block(-6, 0, -4)
+mc.message(left)
+mc.message(right)
+left_ok = left == "gold_block"
+right_ok = right == "emerald_block"
+if left_ok and right_ok:
+    mc.fill(-9, 0, -10, -9, 1, -10, "air")
+    mc.message("Открыто!")
+elif left_ok or right_ok:
+    mc.message("Один ключ подходит")
+else:
+    mc.message("Закрыто")
+`;
+
+const counterScore = `
+mc.fill(0, 0, -4, 9, 1, -4, "air")
+mc.fill(0, 0, -4, 9, 0, -4, "stone")
+mc.place(2, 0, -4, "gold_block")
+mc.place(3, 0, -4, "gold_block")
+mc.place(6, 0, -4, "diamond_block")
+mc.place(8, 0, -4, "gold_block")
+
+gold = 0
+for x in range(10):
+    if mc.get_block(x, 0, -4) == "gold_block":
+        gold += 1
+mc.message("Золота: " + str(gold))
+
+score = 0
+for x in range(10):
+    block = mc.get_block(x, 0, -4)
+    if block == "gold_block":
+        score += 5
+    elif block == "diamond_block":
+        score += 10
+mc.message("Очки: " + str(score))
+`;
+
+const worthNumber = `
+mc.give("torch", 5)
+mc.give("bread", 2)
+prices = {"bread": 1, "torch": 2, "diamond": 10}
+total = 0
+for item, count in mc.get_inventory().items():
+    total += prices.get(item, 0) * count
+mc.message(total)
+`;
+
+/** The trunk is exactly \`height\` blocks, one lower than in the hint. */
+const exactTrunks = `
+import random
+
+mc.fill(-21, 0, -41, 21, 9, -19, "air")
+for i in range(15):
+    x = random.randint(-20, 20)
+    z = random.randint(-40, -20)
+    height = random.randint(3, 6)
+    crown = random.choice(["moss_block", "lime_wool", "orange_wool"])
+    if random.random() < 0.1:
+        crown = "gold_block"
+    mc.fill(x - 1, height, z - 1, x + 1, height + 2, z + 1, crown)
+    mc.fill(x, 0, z, x, height - 1, z, "oak_log")
+`;
+
+const inputGame = `
+import random
+
+
+def build_arena():
+    mc.fill(0, -1, 0, 6, -1, 6, "white_concrete")
+    mc.message("Я загадал число")
+    mc.message("Угадай его")
+
+
+build_arena()
+secret = random.randint(1, 9)
+`;
+
+const inputTurn = `
+guess = int(input("Число? "))
+if guess == secret:
+    mc.message("Угадал!")
+elif guess < secret:
+    mc.message("Больше")
+else:
+    mc.message("Меньше")
+`;
+
+const inputTurns = `
+for n in range(3):
+    guess = int(input("Число? "))
+    if guess == secret:
+        mc.message("Победа!")
+        mc.give("diamond")
+        break
+    mc.message("Мимо")
+else:
+    mc.message("Проигрыш")
+`;
+
+/** Right programs that are not the hint's: by task. */
+const OTHERS: Readonly<Record<string, readonly Other[]>> = {
+  "py-guess/once": [{ why: "one of the three messages the task asks for, nothing more", code: guessOnce }],
+  "py-guess/game": [
+    {
+      why: "the number is guessed at the first try, so there is one message",
+      code: `
+import random
+
+secret = random.randint(1, 9)
+for n in range(5):
+    mc.wait(4)
+    if int(mc.get_player_pos()[0]) == secret:
+        mc.message("Угадал!")
+        break
+    mc.message("Мимо")
+`,
+      world: { positions: [[3.5, 0, 6.5]] },
+      seeds: [1],
+    },
+  ],
+  "py-dicts/worth": [{ why: "the message is the total alone", code: worthNumber }],
+  "py-vault/keys": [{ why: "the messages of the starter stay", code: vaultRoom }],
+  "py-counter/score": [{ why: "the count of the task before stays", code: counterScore }],
+  "py-fstrings/place": [
+    {
+      why: "the X is typed on a Russian keyboard layout",
+      code: `
+x, y, z, yaw, pitch = mc.get_player_pos()
+mc.message(f"Я тут: Х = {x:.1f}, Z = {z:.1f}")
+`,
+    },
+  ],
+  "py-forest/kinds": [
+    { why: "a trunk is as high as the task says", code: exactTrunks, seeds: [1, 2, 3, 31, 46, 97] },
+  ],
+  "py-types/glue": [
+    {
+      why: "the text before the number has no vowel: XP",
+      code: 'mc.message("XP: " + str(mc.get_xp()))\n',
+      world: { level: 7 },
+    },
+    {
+      why: "the text before the number has no vowel: Lvl",
+      code: 'mc.message("Lvl " + str(mc.get_xp()))\n',
+      world: { level: 7 },
+    },
+  ],
+  "py-premiere/rule": [{ why: "the move is made with input()", code: inputGame + inputTurn }],
+  "py-premiere/prize": [{ why: "the moves are made with input()", code: inputGame + inputTurns }],
+  "route/loop": [
+    {
+      why: "a road of two planks: the five repeats are only the example",
+      code: `
+mc.place(0, 0, 11, "stone")
+mc.place(3, 0, 11, "red_wool")
+mc.place(6, 0, 11, "lime_wool")
+x = 1
+for _ in range(2):
+    mc.place(x, 0, 12, "oak_planks")
+    x += 1
+`,
+    },
+  ],
+};
+
+/** The starter of a task in another world, where it must not pass. */
+const WRONG_WORLDS: Readonly<Record<string, readonly string[]>> = {
+  "py-text-tools/color": ["red_concrete", "redstone_block"],
+};
+
 interface Task {
   id: string;
   lesson: Lesson;
@@ -157,6 +355,8 @@ describe.skipIf(SKIP)(`the checks of the lessons${SKIP ? ` (${SKIP})` : ""}`, ()
     starter: ProgramRun | null;
     empty: ProgramRun;
     previous: ProgramRun | null;
+    others: ProgramRun[][];
+    wrong: ProgramRun[];
   }
   const runs = new Map<string, Runs>();
 
@@ -178,6 +378,12 @@ describe.skipIf(SKIP)(`the checks of the lessons${SKIP ? ` (${SKIP})` : ""}`, ()
         starter: starter && queue(starter),
         empty: queue({ files: { [ENTRY_FILE]: "" }, world }),
         previous: previous && queue({ ...answersOf(previous.lesson, previous.id.split("/")[1]!)[0]!, world }),
+        others: (OTHERS[task.id] ?? []).map((other) =>
+          (other.seeds ?? SEEDS).map((seed) =>
+            queue({ files: { [ENTRY_FILE]: other.code }, world: other.world ?? world, seed }),
+          ),
+        ),
+        wrong: (WRONG_WORLDS[task.id] ?? []).map((block) => queue(starterOf(task.lesson, at(block))!)),
       };
     });
     const results = runLessons(programs);
@@ -187,6 +393,8 @@ describe.skipIf(SKIP)(`the checks of the lessons${SKIP ? ` (${SKIP})` : ""}`, ()
         starter: plan.starter?.(results) ?? null,
         empty: plan.empty(results),
         previous: plan.previous?.(results) ?? null,
+        others: plan.others.map((reads) => reads.map((read) => read(results))),
+        wrong: plan.wrong.map((read) => read(results)),
       });
     }
   }, 300_000);
@@ -207,5 +415,22 @@ describe.skipIf(SKIP)(`the checks of the lessons${SKIP ? ` (${SKIP})` : ""}`, ()
   it.each(TASKS)("$id: the answer of the task before does not pass", (task) => {
     const { previous } = runs.get(task.id)!;
     expect(previous !== null && passes(task, previous)).toBe(task.id in PREVIOUS_PASSES);
+  });
+
+  const otherCases = Object.entries(OTHERS).flatMap(([id, others]) =>
+    others.map((other, index) => ({ id, index, why: other.why })),
+  );
+
+  it.fails.each(otherCases)("$id: another right answer passes: $why", ({ id, index }) => {
+    const task = TASKS.find((candidate) => candidate.id === id)!;
+    for (const run of runs.get(id)!.others[index]!) {
+      expect(run.error).toBeNull();
+      expect(firstMissing(task.needs, run.commands)).toBeNull();
+    }
+  });
+
+  it.fails.each(Object.keys(WRONG_WORLDS))("%s: the starter does not pass on another block", (id) => {
+    const task = TASKS.find((candidate) => candidate.id === id)!;
+    for (const run of runs.get(id)!.wrong) expect(passes(task, run)).toBe(false);
   });
 });
