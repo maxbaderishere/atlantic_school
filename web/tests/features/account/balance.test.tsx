@@ -49,14 +49,19 @@ function open({
   locale = "ru",
   left = {},
   lessons = [lesson(21, "Alpha", 3)],
+  balanceFails = false,
 }: {
   role?: Role;
   locale?: Locale;
   left?: { group?: number; individual?: number };
   lessons?: MyLesson[];
+  /** The balance answers 503 until the test changes `balanceAnswer`. */
+  balanceFails?: boolean;
 } = {}) {
   const session = testSession(role);
-  const balanceAnswer = vi.fn(() => Response.json(balance(left)));
+  const balanceAnswer = vi.fn(() =>
+    balanceFails ? Response.json({}, { status: 503 }) : Response.json(balance(left)),
+  );
   const fetch = vi.fn<(path: string, init?: RequestInit) => Promise<Response>>(async (path) => {
     switch (new URL(path, "http://test.local").pathname) {
       case "/api/auth/me":
@@ -153,8 +158,7 @@ describe("lesson balance in the account", () => {
   });
 
   it.fails("keeps the rest of the account when the balance cannot be loaded, and retries", async () => {
-    const { balanceAnswer } = open({ left: { group: 4 } });
-    balanceAnswer.mockImplementation(() => Response.json({}, { status: 503 }));
+    const { balanceAnswer } = open({ balanceFails: true });
     const retry = await screen.findByRole("button", { name: "Попробовать ещё раз" });
     expect(screen.getAllByRole("button", { name: "Попробовать ещё раз" })).toHaveLength(1);
     expect(await screen.findByText("Alpha")).toBeVisible();
@@ -191,6 +195,7 @@ describe("past lessons in the account", () => {
     expect(follows(next!, heading)).toBe(true);
 
     const asked = fetch.mock.calls.filter(([path]) => path.startsWith("/api/my/lessons?"));
+    expect(asked).toHaveLength(1);
     for (const [path] of asked) {
       const params = new URL(path, "http://test.local").searchParams;
       const days = (name: string) => (new Date(params.get(name)!).getTime() - Date.now()) / DAY_MS;
