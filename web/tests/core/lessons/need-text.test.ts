@@ -17,8 +17,8 @@ describe("needText", () => {
     [
       "a block in its places",
       missing({ blocks: { block: "stone", in: AT } }, 1, 2),
-      "«камень» стоит не на всех нужных местах: 1 из 2. Сверь координаты с заданием.",
-      "«pedra» não está em todos os lugares certos: 1 de 2. Confira as coordenadas da tarefa.",
+      "Блок «камень» стоит не на всех нужных местах: 1 из 2. Сверь координаты с заданием.",
+      "O bloco «pedra» não está em todos os lugares certos: 1 de 2. Confira as coordenadas da tarefa.",
     ],
     [
       "air in its places",

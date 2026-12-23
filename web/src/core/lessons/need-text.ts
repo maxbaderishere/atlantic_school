@@ -7,7 +7,7 @@ import type { Missing, Variants } from "./needs.ts";
 
 const RU = {
   or: " или ",
-  blockIn: "«{block}» стоит не на всех нужных местах: {found} из {count}. Сверь координаты с заданием.",
+  blockIn: "Блок «{block}» стоит не на всех нужных местах: {found} из {count}. Сверь координаты с заданием.",
   airIn: "Освободи нужные клетки: свободно {found} из {count}.",
   anyIn: "Блоков на нужных местах: {found} из {count}. Сверь координаты с заданием.",
   block: "Поставь «{block}»: нужно {count}, сейчас {found}.",
@@ -30,7 +30,7 @@ const TEXTS: Readonly<Record<Locale, Texts>> = {
   "pt-br": {
     or: " ou ",
     blockIn:
-      "«{block}» não está em todos os lugares certos: {found} de {count}. Confira as coordenadas da tarefa.",
+      "O bloco «{block}» não está em todos os lugares certos: {found} de {count}. Confira as coordenadas da tarefa.",
     airIn: "Deixe livres os lugares certos: {found} de {count} estão livres.",
     anyIn: "Blocos nos lugares certos: {found} de {count}. Confira as coordenadas da tarefa.",
     block: "Coloque «{block}»: precisa de {count}, agora há {found}.",

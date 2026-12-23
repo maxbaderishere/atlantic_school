@@ -9,7 +9,7 @@ import { FIXTURE_FILES } from "./lesson-fixtures.ts";
 import { lessonPanel, readyToRun, runProgram, setupLessons } from "./lesson-setup.tsx";
 
 const FAILED = "Пока не получилось: попробуй ещё раз";
-const STONES = "«камень» стоит не на всех нужных местах: 1 из 2. Сверь координаты с заданием.";
+const STONES = "Блок «камень» стоит не на всех нужных местах: 1 из 2. Сверь координаты с заданием.";
 const NO_CHAT = "Программа пока ничего не написала в чат.";
 
 const NEEDS = [
@@ -106,7 +106,7 @@ describe("a task checked by the commands of the program", () => {
 
     expect(
       await within(panel).findByText(
-        "«pedra» não está em todos os lugares certos: 1 de 2. Confira as coordenadas da tarefa.",
+        "O bloco «pedra» não está em todos os lugares certos: 1 de 2. Confira as coordenadas da tarefa.",
       ),
     ).toBeInTheDocument();
     expect(within(panel).queryByText(STONES)).toBeNull();
