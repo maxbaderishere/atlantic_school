@@ -700,7 +700,7 @@ export interface AvatarPickerViewProps {
 - **Проверка:** команды нового фронта
 - **Коммит:** `feat(web): agree on what the screens of the account show`
 
-### F3. Каркас кабинета и разделы на прежних блоках
+### F3. Каркас кабинета и разделы на прежних блоках ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** F1, F2
 - **Файлы:** `web/src/routes.tsx`, `web/src/features/app/AccountPage.tsx` (удалить), `web/src/features/app/coast.webp` → `web/src/features/account/views/coast.webp`, `web/src/features/account/{AccountLayout,OverviewPage,LessonsPage,PaymentsPage,SettingsPage}.tsx`, `web/src/features/account/{BalanceSection.tsx,use-balance.ts,ShopSection.tsx}`, `web/src/features/account/views/{AccountFrameView,OverviewView,PaymentsView,ShopFrameView,RemoteBlock}.tsx`, `web/tests/features/app/AccountPage.test.tsx`, `web/tests/features/account/{balance,payments,account-frame}.test.tsx`
@@ -714,7 +714,7 @@ export interface AvatarPickerViewProps {
 - **Проверка:** команды нового фронта
 - **Коммит:** `refactor(web): split the account into sections`
 
-### F4. Уроки: что стало с балансом
+### F4. Уроки: что стало с балансом ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** F3
 - **Файлы:** `web/src/features/account/LessonsPage.tsx`, `web/src/features/account/lesson-charge.ts` (новый), `web/tests/features/account/{account-lessons.test.tsx,lesson-charge.test.ts}`
@@ -830,7 +830,7 @@ export interface AvatarPickerViewProps {
 
 | Случай | ru | pt-br |
 |---|---|---|
-| блок, есть `in` | «{block}» стоит не на всех нужных местах: {found} из {count}. Сверь координаты с заданием. | «{block}» não está em todos os lugares certos: {found} de {count}. Confira as coordenadas da tarefa. |
+| блок, есть `in` | Блок «{block}» стоит не на всех нужных местах: {found} из {count}. Сверь координаты с заданием. | O bloco «{block}» não está em todos os lugares certos: {found} de {count}. Confira as coordenadas da tarefa. |
 | воздух, есть `in` | Освободи нужные клетки: свободно {found} из {count}. | Deixe livres os lugares certos: {found} de {count} estão livres. |
 | любой блок, есть `in` | Блоков на нужных местах: {found} из {count}. Сверь координаты с заданием. | Blocos nos lugares certos: {found} de {count}. Confira as coordenadas da tarefa. |
 | блок без `in` | Поставь «{block}»: нужно {count}, сейчас {found}. | Coloque «{block}»: precisa de {count}, agora há {found}. |
@@ -1095,7 +1095,7 @@ py-premiere/prize | S player.position/world.get_block/player.get_xp/player.get_i
 - **Зависит от:** H1
 - **Файлы:** `web/tests/features/lessons/lesson-commands.test.tsx` (новый)
 - **Сделать:** сценарии через `setupLessons`, `readyToRun`, `runProgram(runner, "ok", commands)`. Урок с проверкой собирать **внутри** теста: `buildCatalog` на копии `FIXTURE_FILES`, где у `first-steps/hello` `check` = `{ type: "commands", needs: [{ blocks: { block: "stone", in: [[3,0,-4],[3,1,-4]] } }, { chat: {} }] }`. До H4 формат такой урок не читает, поэтому все тесты — `it.fails`, рядом комментарий `// H4`:
-  1. программа поставила один камень из двух → «Пока не получилось: попробуй ещё раз» и ««камень» стоит не на всех нужных местах: 1 из 2. Сверь координаты с заданием.», «Сделано» нет;
+  1. программа поставила один камень из двух → «Пока не получилось: попробуй ещё раз» и «Блок «камень» стоит не на всех нужных местах: 1 из 2. Сверь координаты с заданием.», «Сделано» нет;
   2. оба камня одной командой `world.fill` и сообщение → «Сделано», текста о недостающем нет;
   3. камни есть, сообщения нет → «Программа пока ничего не написала в чат.»;
   4. то же, что 1, с `locale: "pt-br"` → португальский текст, русского нет;
@@ -1181,7 +1181,7 @@ py-premiere/prize | S player.position/world.get_block/player.get_xp/player.get_i
 - **Проверка:** как H8
 - **Коммит:** `feat(lessons): check what is built in Python lessons 19 to 36`
 
-### H10. Закрыть список `run-ok` и описать проверку
+### H10. Закрыть список `run-ok` и описать проверку ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** H6, H7, H8, H9
 - **Файлы:** `web/tests/lessons/lesson-checks.test.ts`, `docs/writing-lessons.md` (разделы 2 и 7), `docs/constructor-course.md` (строка о `run-ok`), `docs/python-course.md` («Проверка» и первый пункт «Что пока слабо»), `docs/architecture.md` (протокол: список команд в `DONE`)
@@ -1190,7 +1190,7 @@ py-premiere/prize | S player.position/world.get_block/player.get_xp/player.get_i
 - **Проверка:** команды нового фронта
 - **Коммит:** `docs: describe the check of what a task builds`
 
-### H11. Проверка на живом запуске
+### H11. Проверка на живом запуске ✅
 - **Исполнитель:** opus — ручная проверка в браузере
 - **Зависит от:** H10
 - **Файлы:** —
