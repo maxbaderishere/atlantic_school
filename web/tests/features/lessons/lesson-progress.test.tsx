@@ -1,8 +1,8 @@
 // Scenarios of the lesson mode: progress of the lessons and the collapsed panel.
-import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
-import { lessonPanel, openPicker, savedStorage, setupLessons } from "./lesson-setup.tsx";
+import { lessonPanel, openPicker, savedStorage, setupLessons, toolbar } from "./lesson-setup.tsx";
 
 describe("lesson progress", () => {
   it("the panel shows the progress of the lesson and marks passed steps", async () => {
@@ -82,7 +82,32 @@ describe("lesson progress", () => {
     expect(within(panel2).queryByText("Урок пройден!")).toBeNull();
   });
 
-  it("the panel collapses to a strip and opens again", async () => {
+  it.fails("the toolbar frees the entire lesson column and restores the same task and code", async () => {
+    const { editor, router } = setupLessons({ path: "/ide?lesson=first-steps" });
+    const panel = within(await lessonPanel());
+    const bar = within(await toolbar());
+    fireEvent.click(panel.getByText("Скажи привет"));
+    await panel.findByRole("heading", { name: "Скажи привет" });
+    act(() => editor.type("print(42)"));
+    const canvas = screen.getByText("editor");
+    fireEvent.click(bar.getByRole("button", { name: "Свернуть урок", expanded: true }));
+    expect(screen.queryByRole("complementary", { name: "Урок" })).toBeNull();
+    expect(screen.queryByRole("separator", { name: "Изменить ширину урока" })).toBeNull();
+    expect(router.state.location.search).toBe("?lesson=first-steps");
+    fireEvent.click(bar.getByRole("button", { name: "Развернуть урок", expanded: false }));
+    expect(within(await lessonPanel()).getByRole("heading", { name: "Скажи привет" })).toBeVisible();
+    expect(screen.getByText("editor")).toBe(canvas);
+    expect(editor.text).toBe("print(42)");
+  });
+
+  it.fails("choosing another lesson while the panel is hidden opens its steps", async () => {
+    setupLessons({ path: "/ide?lesson=first-steps" });
+    fireEvent.click(within(await lessonPanel()).getByRole("button", { name: "Свернуть урок" }));
+    fireEvent.click(within(await openPicker()).getByText("Циклы"));
+    expect(await within(await lessonPanel()).findByRole("heading", { name: "Циклы" })).toBeVisible();
+  });
+
+  it("the collapsed lesson keeps a progress indicator and opens again", async () => {
     setupLessons({ path: "/ide?lesson=first-steps" });
     const panel = await lessonPanel();
 
