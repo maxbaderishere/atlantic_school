@@ -7,6 +7,9 @@ from typing import Literal, Protocol
 
 Currency = Literal["BRL"]
 
+PaymentMethod = Literal["pix", "card", "paypal"]
+"""What the payer chooses. A provider may take several: Mercado Pago takes Pix and cards."""
+
 PaymentStatus = Literal["pending", "paid", "failed", "expired", "cancelled", "refunded", "charged_back"]
 """Where a payment is. ``charged_back``: the payer's bank took the money back."""
 
@@ -42,17 +45,23 @@ class PaymentRequest:
 
     Attributes:
         key: The payment's ``public_id``: the idempotency key and the reference the provider gives back.
+        method: How the payer wants to pay; one of those the provider was set up for.
         amount: How much.
         description: What the payer sees they are paying for.
-        payer_email: The payer's address. Personal data: passed on, never stored or logged.
+        payer_email: The payer's address, always there for Pix. Personal data: passed on, never
+            stored or logged.
         expires_in: How long the payment can be paid.
+        return_url: The page of the school the payer comes back to from the provider's own page.
+            Coming back proves nothing: the status comes from ``fetch``.
     """
 
     key: str
+    method: PaymentMethod
     amount: Money
     description: str
-    payer_email: str = field(repr=False)
+    payer_email: str | None = field(repr=False)
     expires_in: timedelta
+    return_url: str
 
 
 @dataclass(frozen=True, slots=True)
@@ -149,6 +158,9 @@ class PaymentProvider(Protocol):
     async def fetch(self, external_id: str) -> ProviderPayment:
         """Return the payment as it is now: the only source of a status the service believes.
 
+        A provider that waits for a last step after the payer agreed (PayPal's capture) takes it
+        here, so ``paid`` always means that the money has come. Safe to repeat.
+
         Raises:
             ProviderUnavailableError: No usable answer.
         """
@@ -162,7 +174,7 @@ class PaymentProvider(Protocol):
         """
         ...
 
-    def read_webhook(self, webhook: RawWebhook) -> str | None:
+    async def read_webhook(self, webhook: RawWebhook) -> str | None:
         """Check the signature and return the ``external_id`` of the payment it is about.
 
         Nothing else is taken from a webhook: the status comes from ``fetch``.
@@ -172,5 +184,6 @@ class PaymentProvider(Protocol):
 
         Raises:
             BadSignatureError: It is not signed by the provider.
+            ProviderUnavailableError: The provider itself has to check the signature and did not answer.
         """
         ...
