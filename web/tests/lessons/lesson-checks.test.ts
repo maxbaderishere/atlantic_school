@@ -421,7 +421,7 @@ describe.skipIf(SKIP)(`the checks of the lessons${SKIP ? ` (${SKIP})` : ""}`, ()
     others.map((other, index) => ({ id, index, why: other.why })),
   );
 
-  it.fails.each(otherCases)("$id: another right answer passes: $why", ({ id, index }) => {
+  it.each(otherCases)("$id: another right answer passes: $why", ({ id, index }) => {
     const task = TASKS.find((candidate) => candidate.id === id)!;
     for (const run of runs.get(id)!.others[index]!) {
       expect(run.error).toBeNull();
@@ -429,7 +429,7 @@ describe.skipIf(SKIP)(`the checks of the lessons${SKIP ? ` (${SKIP})` : ""}`, ()
     }
   });
 
-  it.fails.each(Object.keys(WRONG_WORLDS))("%s: the starter does not pass on another block", (id) => {
+  it.each(Object.keys(WRONG_WORLDS))("%s: the starter does not pass on another block", (id) => {
     const task = TASKS.find((candidate) => candidate.id === id)!;
     for (const run of runs.get(id)!.wrong) expect(passes(task, run)).toBe(false);
   });

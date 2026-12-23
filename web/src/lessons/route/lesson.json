@@ -38,7 +38,7 @@
         "ru": "Соедини места",
         "pt-br": "Ligue os lugares"
       },
-      "check": { "type": "commands", "needs": [{ "blocks": { "count": 6 } }] }
+      "check": { "type": "commands", "needs": [{ "blocks": { "count": 5 } }] }
     },
     {
       "id": "test",

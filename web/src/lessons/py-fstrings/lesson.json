@@ -38,7 +38,7 @@
           },
           {
             "chat": {
-              "contains": ["x", "z"]
+              "contains": [["x", "х"], "z"]
             }
           }
         ]

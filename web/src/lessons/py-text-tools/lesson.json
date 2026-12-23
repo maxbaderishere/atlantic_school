@@ -38,7 +38,7 @@
           },
           {
             "chat": {
-              "without": ["_wool"],
+              "without": ["_wool", "_concrete", "_block"],
               "contains": [
                 [
                   "white",

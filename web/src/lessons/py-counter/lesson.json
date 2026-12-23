@@ -64,8 +64,7 @@
           },
           {
             "chat": {
-              "contains": ["25"],
-              "max": 1
+              "contains": ["25"]
             }
           }
         ]

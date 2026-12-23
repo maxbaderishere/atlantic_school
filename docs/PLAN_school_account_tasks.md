@@ -865,7 +865,7 @@ export interface AvatarPickerViewProps {
 
 ### Таблицы проверок
 
-Запись сжатая: `урок/задание | требование + требование`, порядок сохранять. Буквы: `B` — `blocks`, `P` — `put`, `C` — `chat`, `S` — `sent`. `*` — без `block`; `a/b` — варианты; `@(x,y,z);(x1,y1,z1..x2,y2,z2)` — `in`; `n=` — `count`, `max=` — `max`; `has=` — `contains`; `not=` — `without`; `{...}` после команды — `args`. `COLORS` — 16 цветов Minecraft (`white, orange, magenta, light_blue, yellow, lime, pink, gray, light_gray, cyan, purple, blue, brown, green, red, black`), `CONCRETES` — они же с `_concrete`, `VOWELS` — `"а","е","и","о","у","ы","э","ю","я","a","e","i","o","u"`. Чего нет в записи, того нет и в JSON.
+Запись сжатая: `урок/задание | требование + требование`, порядок сохранять. Буквы: `B` — `blocks`, `P` — `put`, `C` — `chat`, `S` — `sent`. `*` — без `block`; `a/b` — варианты; `@(x,y,z);(x1,y1,z1..x2,y2,z2)` — `in`; `n=` — `count`, `max=` — `max`; `has=` — `contains`; `not=` — `without`; `{...}` после команды — `args`. `COLORS` — 16 цветов Minecraft (`white, orange, magenta, light_blue, yellow, lime, pink, gray, light_gray, cyan, purple, blue, brown, green, red, black`), `CONCRETES` — они же с `_concrete`, `VOWELS` — `"а","е","и","о","у","ы","э","ю","я","a","e","i","o","u"`, `LETTERS` — все буквы, русские (с «ё») и латинские, `DIGITS_NOT_2` — `"1","3","4","5","6","7","8","9"`. Чего нет в записи, того нет и в JSON.
 
 Перенос делать временным скриптом вне репозитория (в `lesson.json` меняется только `check`), потом `npx prettier --write` на этих файлах.
 
@@ -946,7 +946,7 @@ tour/second | S world.entity_move_to n=2 + C n=2 + S world.play_sound n=4
 tour/guest | S world.entity_move_to n=2 + C n=2 + S world.play_sound n=4
 adventure/marks | B * n=3
 route/start | B * n=4
-route/loop | B * n=6
+route/loop | B * n=5
 choice/rule | S world.get_block + C
 choice/try | S world.get_block + C
 choice/three | S world.get_block + C
@@ -979,9 +979,9 @@ py-elif/scan | S world.get_block + C has=[["3","10"]]
 py-elif/column | S world.get_block + B gold_block @(6,0,-4..6,9,-4) n=1
 py-elif/nested | S world.get_block + B gold_block @(6,0,-4..6,9,-4) n=1 + C max=1
 py-vault/room | B deepslate_bricks n=60 + B iron_block @(-9,0,-10..-9,1,-10) + B diamond_block @(-9,0,-13)
-py-vault/keys | B deepslate_bricks n=60 + S world.get_block n=2 + C max=1
+py-vault/keys | B deepslate_bricks n=60 + S world.get_block n=2 + C not=["air","_block"]
 py-vault/prize | S world.get_block n=2 + C + S player.play_sound/world.play_sound
-py-types/glue | S player.get_xp + C has=[[VOWELS]]
+py-types/glue | S player.get_xp + C has=[[LETTERS]]
 py-types/here | S player.position + C + B gold_block
 py-types/signal | P glowstone + B blue_wool @(0,1,-4)
 py-types/ask | B bricks @(3,0,-4)
@@ -992,7 +992,7 @@ py-range/lamps | B glowstone @(0,0,-4);(3,0,-4);(6,0,-4);(9,0,-4);(12,0,-4)
 py-range/countdown | C n=6 has=["5","4","3","2","1"] + S world.spawn_particle
 py-range/pyramid | B sandstone @(0,0,-20..8,0,-12);(1,1,-19..7,1,-13);(2,2,-18..6,2,-14);(3,3,-17..5,3,-15);(4,4,-16)
 py-counter/count | S world.get_block n=10 + C max=1 has=["3"]
-py-counter/score | S world.get_block n=10 + C max=1 has=["25"]
+py-counter/score | S world.get_block n=10 + C has=["25"]
 py-counter/last | S world.get_block n=10 + B glowstone @(8,1,-4) + B glowstone max=1
 py-while/roof | S world.get_block n=2 + B gold_block @(0,0,-4..0,20,-4) n=1 max=1
 py-while/double | B copper_block @(0,0,-8);(2,0,-8..2,1,-8);(4,0,-8..4,3,-8);(6,0,-8..6,7,-8);(8,0,-8..8,15,-8)
@@ -1009,7 +1009,7 @@ py-debug/review | B bricks @(0,-1,-4..9,-1,-4) + B glowstone @(0,0,-4);(3,0,-4);
 py-strings/length | B lime_wool n=2 + C
 py-strings/vowels | B gold_block n=3 max=3 + B stone n=6 max=6
 py-strings/wall | B stone_bricks n=10
-py-text-tools/color | S world.get_block + C max=1 has=[COLORS] not=["_wool"]
+py-text-tools/color | S world.get_block + C max=1 has=[COLORS] not=["_wool","_concrete","_block"]
 py-text-tools/concrete | S world.get_block + B CONCRETES @(5,0,-4)
 py-text-tools/mirror | B emerald_block @(0,0,-8)
 ```
@@ -1017,7 +1017,7 @@ py-text-tools/mirror | B emerald_block @(0,0,-8)
 Python, уроки 19–36 (H9):
 
 ```
-py-fstrings/place | S player.position + C has=["x","z"]
+py-fstrings/place | S player.position + C has=[["x","х"],"z"]
 py-fstrings/bar | C n=10 has=["10%","50%","100%"]
 py-fstrings/clock | S player.set_time n=12 + C n=12 has=["06:00","08:00","22:00","00:00","04:00"]
 py-cipher/shift | C has=["KHOOR"]
@@ -1048,7 +1048,7 @@ py-quarter/house | B * @(0,0,-27..4,3,-22) n=60 + B dark_oak_planks @(0,4,-27..4
 py-quarter/lights | B oak_fence @(6,0,-21..6,2,-21) + B glowstone @(6,3,-21)
 py-quarter/street | B dark_oak_planks n=90 + B glowstone n=3
 py-dicts/bag | S player.get_inventory + C n=2 has=[["torch","bread"]]
-py-dicts/worth | S player.get_inventory + C has=[[VOWELS]]
+py-dicts/worth | S player.get_inventory + C has=[[DIGITS_NOT_2, VOWELS]]
 py-dicts/shop | S player.clear_inventory + S player.give {"item":"diamond"} + C
 py-modules/file | B glowstone @(0,1,-4);(4,1,-4);(8,1,-4)
 py-modules/names | B oak_planks n=120 + B glowstone
@@ -1061,16 +1061,16 @@ py-guide/walk | S world.entity_move_to + C + S world.entity_remove
 py-guide/stops | S world.entity_move_to n=3 + C n=3 + S world.entity_remove
 py-forest/one | B oak_log n=3 + C
 py-forest/many | S world.fill {"block":"air"} + P oak_log n=60
-py-forest/kinds | S world.fill {"block":"air"} + P oak_log n=60
+py-forest/kinds | S world.fill {"block":"air"} + P oak_log n=45
 py-guess/tile | S player.position + C
-py-guess/once | S player.position + C n=2
-py-guess/game | S player.position + C n=2
+py-guess/once | S player.position + C
+py-guess/game | S player.position + C
 py-planet/disk | S world.place_many + B smooth_stone n=105
 py-planet/ball | S world.place_many + B blue_concrete n=300 + C
 py-planet/ring | S world.place_many + B blue_concrete n=300 + B gold_block n=80
 py-premiere/arena | B * n=9 + C n=2
-py-premiere/rule | S player.position/world.get_block/player.get_xp/player.get_inventory + C
-py-premiere/prize | S player.position/world.get_block/player.get_xp/player.get_inventory + C n=3
+py-premiere/rule | C n=3
+py-premiere/prize | C n=3
 ```
 
 **Мир для прогона** (что стоит до запуска; остальным хватает пустого плота): `py-if/open` — `gold_block` на (3, 0, -4); `py-logic/level` — уровень 5; `py-logic/both` — уровень 5 и `gold_block` там же; `py-logic/either` — уровень 5 и `diamond_block` там же; `py-elif/scan`, `column`, `nested` — `iron_ore` там же; `py-text-tools/color`, `concrete` — `red_wool` там же; `py-dicts/shop` — 5 `emerald` в инвентаре.

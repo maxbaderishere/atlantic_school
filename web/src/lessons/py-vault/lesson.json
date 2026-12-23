@@ -76,7 +76,7 @@
           },
           {
             "chat": {
-              "max": 1
+              "without": ["air", "_block"]
             }
           }
         ]

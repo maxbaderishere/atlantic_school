@@ -99,7 +99,7 @@
           {
             "put": {
               "block": "oak_log",
-              "count": 60
+              "count": 45
             }
           }
         ]
