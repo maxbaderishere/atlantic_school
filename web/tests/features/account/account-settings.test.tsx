@@ -24,12 +24,12 @@ describe("the profile", () => {
     openAccount("/account/settings");
     expect(await screen.findByText(PROFILE.mc_nick)).toBeVisible();
     expect(screen.getByText(PROFILE.username)).toBeVisible();
-    expect(screen.getByRole("form", { name: "Сменить пароль" })).toBeVisible();
+    expect(screen.getByRole("form", { name: "Смена пароля" })).toBeVisible();
 
     await choose("Português");
 
     expect(await screen.findByRole("link", { name: "Perfil" })).toBeVisible();
-    expect(screen.getByRole("form", { name: "Alterar senha" })).toBeVisible();
+    expect(screen.getByRole("form", { name: "Alteração de senha" })).toBeVisible();
     expect(localStorage.getItem("mcide:locale")).toBe("pt-br");
   });
 });

@@ -41,7 +41,7 @@ describe("the sections of the account", () => {
     await follow(
       "Профиль",
       "/account/settings",
-      () => screen.findByRole("form", { name: "Сменить пароль" }),
+      () => screen.findByRole("form", { name: "Смена пароля" }),
       router,
     );
     await follow("Обзор", "/account", () => screen.findByText("Групповые уроки: осталось 5"), router);
