@@ -1230,3 +1230,5 @@ py-premiere/prize | C n=3
 
 ## Группа Z. Закрытие (оркестратор)
 - аудит, статусы в `docs/PLAN.md`, структура в `CLAUDE.md`, перенос готовых файлов в `docs/plans/done/`
+- **Сделано 2026-12-23:** аудиты групп A–F, H и P без находок `important` (`docs/audits/school-account-*.md`); `docs/PLAN.md`, `CLAUDE.md` и `docs/architecture.md` обновлены. Полный pytest прошёл, в полном Vitest одна проверка галереи не уложилась во время под нагрузкой, отдельно проходит.
+- **Осталось:** D2 (нужен `MERCADOPAGO_ACCESS_TOKEN`), оплата PayPal тестовым покупателем и возврат, группа G (вид). Файлы переносим в `docs/plans/done/` после них.
