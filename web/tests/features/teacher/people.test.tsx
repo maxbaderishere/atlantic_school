@@ -325,7 +325,7 @@ describe("lesson balances of people", () => {
     await waitFor(() => expect(screen.queryByText("Баланс не ведётся")).toBeNull());
   });
 
-  it.fails("does not credit again until the balance is seen when the connection is gone", async () => {
+  it("does not credit again until the balance is seen when the connection is gone", async () => {
     const api = balanceServer({ 14: { group: 3 } });
     let offline = false;
     const [apply, read] = [api.adjustBalance.bind(api), api.balanceOf.bind(api)];

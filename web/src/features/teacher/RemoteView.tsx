@@ -11,10 +11,12 @@ import type { Remote } from "./use-remote.ts";
 export interface RemoteViewProps<T> {
   state: Remote<T>;
   reload: () => void;
+  /** What could not be loaded; the list by default. */
+  failedText?: string;
   children: (data: T) => ReactNode;
 }
 
-export function RemoteView<T>({ state, reload, children }: RemoteViewProps<T>): JSX.Element {
+export function RemoteView<T>({ state, reload, failedText, children }: RemoteViewProps<T>): JSX.Element {
   const text = useText();
   switch (state.status) {
     case "loading":
@@ -28,7 +30,7 @@ export function RemoteView<T>({ state, reload, children }: RemoteViewProps<T>): 
         <Banner
           role="alert"
           status="error"
-          title={text.panelLoadFailed}
+          title={failedText ?? text.panelLoadFailed}
           endContent={<Button label={text.tryAgain} onClick={reload} />}
         />
       );

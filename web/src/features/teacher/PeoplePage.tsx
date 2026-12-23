@@ -8,7 +8,7 @@ import { HStack } from "@astryxdesign/core/HStack";
 import { Icon } from "@astryxdesign/core/Icon";
 import { IconButton } from "@astryxdesign/core/IconButton";
 import { Switch } from "@astryxdesign/core/Switch";
-import { Table } from "@astryxdesign/core/Table";
+import { pixel, Table } from "@astryxdesign/core/Table";
 import type { TableColumn } from "@astryxdesign/core/Table";
 import { Text } from "@astryxdesign/core/Text";
 import { TextInput } from "@astryxdesign/core/TextInput";
@@ -18,7 +18,7 @@ import { useCallback, useState } from "react";
 import type { JSX } from "react";
 
 import { personLabel } from "../../core/shared/panel-api.ts";
-import type { Person, Role } from "../../core/shared/panel-api.ts";
+import type { Balance, Person, Role } from "../../core/shared/panel-api.ts";
 import { fillIn } from "../../core/shared/ui-text.ts";
 import type { UiText } from "../../core/shared/ui-text.ts";
 import { useText } from "../../shared/i18n.tsx";
@@ -59,6 +59,14 @@ export function PeoplePage(): JSX.Element {
   const replace = useCallback(
     (changed: Person) =>
       update((people) => people.map((person) => (person.id === changed.id ? changed : person))),
+    [update],
+  );
+
+  const showTracked = useCallback(
+    (id: number, balance: Balance) =>
+      update((people) =>
+        people.map((person) => (person.id === id ? { ...person, balance_tracked: balance.tracked } : person)),
+      ),
     [update],
   );
 
@@ -120,8 +128,10 @@ export function PeoplePage(): JSX.Element {
       key: "actions",
       header: "",
       align: "end",
+      // The switch and two buttons side by side: a third of a phone's width would cut the switch
+      width: narrow ? pixel(120) : undefined,
       renderCell: (person) => (
-        <HStack gap={3} vAlign="center" hAlign="end">
+        <HStack gap={narrow ? 1 : 3} vAlign="center" hAlign="end">
           {person.role === "admin" ? null : (
             <Switch
               label={fillIn(text.peopleTeacherSwitch, { who: personLabel(person) })}
@@ -179,13 +189,7 @@ export function PeoplePage(): JSX.Element {
             <AdjustBalanceDialog
               person={crediting}
               onClose={() => setCrediting(null)}
-              onRecorded={(balance) =>
-                update((list) =>
-                  list.map((person) =>
-                    person.id === crediting.id ? { ...person, balance_tracked: balance.tracked } : person,
-                  ),
-                )
-              }
+              onBalance={showTracked}
             />
           ) : null}
           {renaming ? (
