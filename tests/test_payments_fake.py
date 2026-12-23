@@ -73,7 +73,6 @@ def test_paypal_is_offered_when_all_its_settings_are_there() -> None:
     assert {method: provider.name for method, provider in offered.items()} == {"paypal": "paypal"}
 
 
-@pytest.mark.xfail(strict=True, reason="D1")
 def test_every_method_has_its_real_provider() -> None:
     offered = create_providers(settings(**PAYPAL, **MERCADOPAGO), https=True)
 
@@ -85,7 +84,6 @@ def test_every_method_has_its_real_provider() -> None:
     assert offered["pix"] is offered["card"]
 
 
-@pytest.mark.xfail(strict=True, reason="D1")
 def test_mercado_pago_works_without_a_webhook(caplog: pytest.LogCaptureFixture) -> None:
     token = {"mercadopago_access_token": "token-of-ours"}
 
@@ -94,7 +92,6 @@ def test_mercado_pago_works_without_a_webhook(caplog: pytest.LogCaptureFixture) 
     assert "MERCADOPAGO_WEBHOOK_SECRET" in caplog.text
 
 
-@pytest.mark.xfail(strict=True, reason="D1")
 def test_a_school_with_only_the_secret_of_mercado_pago_does_not_start() -> None:
     with pytest.raises(ValueError, match="MERCADOPAGO_ACCESS_TOKEN") as caught:
         create_providers(settings(mercadopago_webhook_secret="mark-of-ours"), https=True)

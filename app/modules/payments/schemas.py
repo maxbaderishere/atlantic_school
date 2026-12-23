@@ -99,7 +99,7 @@ class PaymentCreate(BaseModel):
     Attributes:
         package_id: The package.
         method: One of the methods on offer.
-        payer_email: The payer's address: needed for Pix. Goes to the provider and is not kept.
+        payer_email: The payer's address: needed for Pix and cards. Goes to the provider and is not kept.
     """
 
     model_config = ConfigDict(extra="forbid", hide_input_in_errors=True)
@@ -109,9 +109,9 @@ class PaymentCreate(BaseModel):
     payer_email: PayerEmail | None = Field(default=None, repr=False)
 
     @model_validator(mode="after")
-    def _pix_needs_an_address(self) -> Self:
-        if self.method == "pix" and self.payer_email is None:
-            raise ValueError("payer_email is needed for pix")
+    def _needs_an_address(self) -> Self:
+        if self.method != "paypal" and self.payer_email is None:
+            raise ValueError("payer_email is needed for pix and card")
         return self
 
 

@@ -27,8 +27,6 @@ from app.modules.payments.providers.base import (
 )
 from tests.fake_mercadopago import TOKEN, WEBHOOK_SECRET, FakeMercadoPago, Fault, Operation, sign
 
-pytestmark = pytest.mark.xfail(strict=True, reason="D1")
-
 EMAIL = "parent.of.bob@example.com"
 RETURN_URL = "https://school.test/next/account?payment=1"
 
@@ -94,7 +92,7 @@ async def test_pix_gives_a_code_to_pay(
         {
             "amount": value,
             "payment_method": {"id": "pix", "type": "bank_transfer"},
-            "expiration_time": "PT1H",
+            "expiration_time": "PT60M",
         }
     ]
     answer = await provider.fetch(created.external_id)
@@ -114,7 +112,7 @@ async def test_a_card_is_paid_on_the_providers_page(
     [sent] = server.sent("create")
     body = json.loads(sent.content)
     assert (body["type"], body["processing_mode"]) == ("online", "manual")
-    assert (body["total_amount"], body["expiration_time"]) == ("550.00", "PT1H")
+    assert (body["total_amount"], body["expiration_time"]) == ("550.00", "PT60M")
     assert body["payer"] == {"email": EMAIL}
     assert body["items"] == [{"title": request.description, "quantity": 1, "unit_price": "550.00"}]
     assert body["config"]["online"] == {

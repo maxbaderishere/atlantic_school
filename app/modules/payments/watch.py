@@ -13,8 +13,8 @@ from app.modules.payments.service import PaymentService
 
 logger = logging.getLogger(__name__)
 
-CHECKED: frozenset[PaymentStatus] = frozenset({"pending", "expired"})
-"""An expired payment may still be paid: the money of a Pix can come late."""
+CHECKED: frozenset[PaymentStatus] = frozenset({"pending", "expired", "failed"})
+"""Payments money may still come for: a Pix paid late, or another card after the first was refused."""
 
 CHECKED_FOR = timedelta(days=1)
 """How long after its start a payment is checked; later only a notification moves it."""

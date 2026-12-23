@@ -27,6 +27,11 @@ export const PAYMENTS_PAGE = 50;
 /** A started payment, or why it was not: `data.code` of the refusal, null when it has none. */
 export type StartedPayment = { payment: Payment } | { code: string | null };
 
+/** PayPal knows who signs in; Mercado Pago asks the school for the payer's address. */
+export function needsEmail(method: PaymentMethod): boolean {
+  return method !== "paypal";
+}
+
 /** A new `Idempotency-Key`; not randomUUID, which a site without HTTPS does not have. */
 export function newPaymentKey(): string {
   return Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) =>

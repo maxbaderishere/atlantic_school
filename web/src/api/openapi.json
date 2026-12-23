@@ -2640,7 +2640,7 @@
       },
       "PaymentCreate": {
         "additionalProperties": false,
-        "description": "What to buy and how to pay. There is no amount: the price comes from the package.\n\nAttributes:\n    package_id: The package.\n    method: One of the methods on offer.\n    payer_email: The payer's address: needed for Pix. Goes to the provider and is not kept.",
+        "description": "What to buy and how to pay. There is no amount: the price comes from the package.\n\nAttributes:\n    package_id: The package.\n    method: One of the methods on offer.\n    payer_email: The payer's address: needed for Pix and cards. Goes to the provider and is not kept.",
         "properties": {
           "method": {
             "enum": [

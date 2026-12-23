@@ -32,14 +32,12 @@ from app.modules.payments.providers.base import (
     RawWebhook,
     RedirectCheckout,
 )
+from app.modules.payments.providers.http import ProviderApi, as_text
 
 logger = logging.getLogger(__name__)
 
 LIVE_URL = "https://api-m.paypal.com"
 SANDBOX_URL = "https://api-m.sandbox.paypal.com"
-
-TIMEOUT = httpx.Timeout(10.0)
-"""PayPal waits 30 seconds for the answer to a notification, and checking one takes a few requests."""
 
 TOKEN_MARGIN = 60.0
 """Seconds before its end when a token is no longer used: it must live through the request."""
@@ -192,11 +190,15 @@ class PayPalProvider:
             sandbox: Use PayPal's sandbox, where money is not real.
             transport: What carries the requests, for tests.
         """
-        self._url = SANDBOX_URL if sandbox else LIVE_URL
+        self._api = ProviderApi(
+            "PayPal",
+            SANDBOX_URL if sandbox else LIVE_URL,
+            codes=_issues,
+            trace="paypal-debug-id",
+            transport=transport,
+        )
         self._auth = httpx.BasicAuth(client_id, secret)
         self._webhook_id = webhook_id
-        self._transport = transport
-        self._tls = httpx.create_ssl_context()
         self._token: str | None = None
         self._token_until = 0.0
         self._token_lock = asyncio.Lock()
@@ -211,7 +213,10 @@ class PayPalProvider:
                 "intent": "CAPTURE",
                 "purchase_units": [
                     {
-                        "amount": {"currency_code": request.amount.currency, "value": _text(request.amount)},
+                        "amount": {
+                            "currency_code": request.amount.currency,
+                            "value": as_text(request.amount),
+                        },
                         "custom_id": request.key,
                         "description": request.description[:MAX_DESCRIPTION],
                     }
@@ -229,7 +234,7 @@ class PayPalProvider:
                 },
             },
         )
-        order = _read(_NewOrder, response)
+        order = self._api.read(_NewOrder, response)
         page = next((link.href for link in order.links if link.rel == "payer-action"), None)
         if page is None:
             raise ProviderUnavailableError("PayPal gave no page to pay on")
@@ -255,7 +260,7 @@ class PayPalProvider:
             "POST", f"/v2/payments/captures/{capture.id}/refund", request_id=key, content={}
         )
         if response.status_code != 422 or "CAPTURE_FULLY_REFUNDED" not in _issues(response):
-            refund = _read(_Refund, response)
+            refund = self._api.read(_Refund, response)
             if refund.status in ("FAILED", "CANCELLED"):
                 logger.warning("PayPal did not refund order %s: %s", order.id, refund.status)
                 raise ProviderError("PayPal did not make the refund")
@@ -301,7 +306,7 @@ class PayPalProvider:
         response = await self._call("POST", "/v1/notifications/verify-webhook-signature", content=content)
         if response.status_code in (400, 422):
             raise BadSignatureError("PayPal cannot read the signature")
-        if _read(_Verification, response).verification_status != "SUCCESS":
+        if self._api.read(_Verification, response).verification_status != "SUCCESS":
             # a stranger's, or the settings are wrong: then PayPal's own are refused too
             logger.warning("A notification is not signed for the webhook in PAYPAL_WEBHOOK_ID")
             raise BadSignatureError("The notification is not signed by PayPal")
@@ -323,7 +328,7 @@ class PayPalProvider:
         response = await self._call("GET", f"/v2/payments/captures/{capture_id}")
         if _is_missing(response):
             return None
-        return _read(_AboutOrder, response).supplementary_data.related_ids.order_id
+        return self._api.read(_AboutOrder, response).supplementary_data.related_ids.order_id
 
     async def _order(self, order_id: str) -> _Order:
         """Return the order as it is now."""
@@ -332,7 +337,7 @@ class PayPalProvider:
         response = await self._call("GET", f"/v2/checkout/orders/{order_id}")
         if _is_missing(response):
             raise NoSuchPaymentError("PayPal has no such order")
-        return _read(_Order, response)
+        return self._api.read(_Order, response)
 
     async def _capture(self, order_id: str) -> None:
         """Take the money. A refusal is no error: the order, read again, tells where the payment is."""
@@ -340,7 +345,7 @@ class PayPalProvider:
             "POST", f"/v2/checkout/orders/{order_id}/capture", request_id=f"capture-{order_id}", content={}
         )
         if response.status_code != 422:
-            _read(_Identified, response)
+            self._api.read(_Identified, response)
             return
         issues = _issues(response)
         if not issues & _NOT_TAKEN:
@@ -375,7 +380,7 @@ class PayPalProvider:
         for _ in range(2):
             token = await self._valid_token()
             headers["Authorization"] = f"Bearer {token}"
-            response = await self._send(method, path, headers=headers, content=body)
+            response = await self._api.send(method, path, headers=headers, content=body)
             if response.status_code != 401:
                 return response
             if self._token == token:
@@ -386,39 +391,16 @@ class PayPalProvider:
         """Return the token of the application, asking for a new one when there is none or it ends."""
         async with self._token_lock:
             if self._token is None or time.monotonic() >= self._token_until:
-                response = await self._send(
+                response = await self._api.send(
                     "POST", "/v1/oauth2/token", data={"grant_type": "client_credentials"}, auth=self._auth
                 )
                 if response.status_code == 401:
                     logger.warning("PayPal does not know PAYPAL_CLIENT_ID and PAYPAL_SECRET")
                     raise ProviderUnavailableError("PayPal does not know the keys of the school")
-                token = _read(_Token, response)
+                token = self._api.read(_Token, response)
                 self._token = token.access_token
                 self._token_until = time.monotonic() + token.expires_in - TOKEN_MARGIN
             return self._token
-
-    async def _send(self, method: str, path: str, **request: Any) -> httpx.Response:
-        """Send one request and return the answer unless PayPal itself is in trouble."""
-        try:
-            async with httpx.AsyncClient(
-                transport=self._transport, verify=self._tls, timeout=TIMEOUT
-            ) as client:
-                response = await client.request(method, self._url + path, **request)
-        except httpx.HTTPError as exc:
-            raise ProviderUnavailableError(f"PayPal did not answer: {type(exc).__name__}") from None
-        if response.status_code == 429 or response.is_server_error:
-            raise _refused(response)
-        return response
-
-
-def _read[M: BaseModel](model: type[M], response: httpx.Response) -> M:
-    """Return the answer as the model; anything else is no answer."""
-    if not response.is_success:
-        raise _refused(response)
-    try:
-        return model.model_validate_json(response.content)
-    except ValidationError:
-        raise ProviderUnavailableError(f"PayPal's answer is not a {model.__name__}") from None
 
 
 def _part[M: BaseModel](model: type[M], resource: dict[str, Any]) -> M | None:
@@ -446,24 +428,6 @@ def _is_missing(response: httpx.Response) -> bool:
     """PayPal itself says that it has no such thing, not some server on the way."""
     problem = _problem(response) if response.status_code == 404 else None
     return problem is not None and problem.name == "RESOURCE_NOT_FOUND"
-
-
-def _refused(response: httpx.Response) -> ProviderUnavailableError:
-    """Log the refusal without its text, which may repeat what was sent; the number lets PayPal's
-    support find the request."""
-    logger.warning(
-        "PayPal answered %s to %s %s: %s, debug id %s",
-        response.status_code,
-        response.request.method,
-        response.request.url.path,
-        ", ".join(sorted(_issues(response))) or "no reason",
-        response.headers.get("paypal-debug-id"),
-    )
-    return ProviderUnavailableError(f"PayPal answered {response.status_code}")
-
-
-def _text(amount: Money) -> str:
-    return f"{amount.cents // 100}.{amount.cents % 100:02d}"
 
 
 def _payment(order: _Order) -> ProviderPayment:

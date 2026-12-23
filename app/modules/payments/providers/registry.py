@@ -2,9 +2,12 @@
 
 import logging
 
+from pydantic import SecretStr
+
 from app.core.config import PaymentSettings
-from app.modules.payments.providers.base import PaymentProviders
+from app.modules.payments.providers.base import PaymentMethod, PaymentProvider, PaymentProviders
 from app.modules.payments.providers.fake import FakeProvider
+from app.modules.payments.providers.mercadopago import MercadoPagoProvider
 from app.modules.payments.providers.paypal import PayPalProvider
 
 logger = logging.getLogger(__name__)
@@ -26,8 +29,29 @@ def create_providers(settings: PaymentSettings, *, https: bool) -> PaymentProvid
             raise ValueError("PAYMENTS_FAKE gives lessons for free: turn it off where COOKIE_SECURE is true")
         fake = FakeProvider()
         return {"pix": fake, "card": fake, "paypal": fake}
-    paypal = _create_paypal(settings, https=https)
-    return {} if paypal is None else {"paypal": paypal}
+    providers: dict[PaymentMethod, PaymentProvider] = {}
+    if mercadopago := _create_mercadopago(settings):
+        providers |= {"pix": mercadopago, "card": mercadopago}
+    if paypal := _create_paypal(settings, https=https):
+        providers["paypal"] = paypal
+    if providers and https and "//localhost" in settings.site_url:
+        logger.warning("SITE_URL is %s: payers come back from the provider's page to it", settings.site_url)
+    return providers
+
+
+def _create_mercadopago(settings: PaymentSettings) -> MercadoPagoProvider | None:
+    """Return Mercado Pago, or None when nothing of it is set up."""
+    token, secret = settings.mercadopago_access_token, settings.mercadopago_webhook_secret
+    if token is None:
+        if secret is not None:
+            raise ValueError("Mercado Pago is set up only in part: set MERCADOPAGO_ACCESS_TOKEN too")
+        return None
+    if secret is None:
+        logger.warning(
+            "Notifications of Mercado Pago are refused without MERCADOPAGO_WEBHOOK_SECRET: "
+            "payments are only polled"
+        )
+    return MercadoPagoProvider(access_token=token.get_secret_value(), webhook_secret=_value(secret))
 
 
 def _create_paypal(settings: PaymentSettings, *, https: bool) -> PayPalProvider | None:
@@ -44,8 +68,6 @@ def _create_paypal(settings: PaymentSettings, *, https: bool) -> PayPalProvider 
         raise ValueError(f"PayPal is set up only in part: set {missing} too, or remove the rest")
     if webhook_id is None:
         logger.warning("PayPal sends no notifications without PAYPAL_WEBHOOK_ID: payments are only polled")
-    if https and "//localhost" in settings.site_url:
-        logger.warning("SITE_URL is %s: payers come back from PayPal to it", settings.site_url)
     if https and settings.paypal_sandbox:
         logger.warning(
             "PayPal works in its sandbox, where money is not real: anyone can get lessons for free. "
@@ -54,6 +76,10 @@ def _create_paypal(settings: PaymentSettings, *, https: bool) -> PayPalProvider 
     return PayPalProvider(
         client_id=client_id.get_secret_value(),
         secret=secret.get_secret_value(),
-        webhook_id=webhook_id and webhook_id.get_secret_value(),
+        webhook_id=_value(webhook_id),
         sandbox=settings.paypal_sandbox,
     )
+
+
+def _value(secret: SecretStr | None) -> str | None:
+    return None if secret is None else secret.get_secret_value()

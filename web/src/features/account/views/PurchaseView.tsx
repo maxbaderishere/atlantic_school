@@ -8,6 +8,7 @@ import { TextInput } from "@astryxdesign/core/TextInput";
 import { VStack } from "@astryxdesign/core/VStack";
 import type { JSX } from "react";
 
+import { needsEmail } from "../../../core/account.ts";
 import type { PaymentMethod } from "../../../core/account.ts";
 import { useText } from "../../../shared/i18n.tsx";
 import { methodName } from "../payment-text.ts";
@@ -38,7 +39,7 @@ export function PurchaseView(props: PurchaseViewProps): JSX.Element {
             <RadioListItem key={method} value={method} label={methodName(method, text)} />
           ))}
         </RadioList>
-        {props.method === "pix" ? (
+        {needsEmail(props.method) ? (
           <TextInput
             type="email"
             label={text.payEmail}

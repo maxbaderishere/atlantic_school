@@ -260,7 +260,7 @@ describe("paying by Pix", () => {
     expect(JSON.stringify({ ...localStorage })).not.toContain("mae@");
   });
 
-  it.fails("asks for the address for a card too, but not for PayPal", async () => {
+  it("asks for the address for a card too, but not for PayPal", async () => {
     const { server } = open();
     await buy("10 уроков");
     fireEvent.click(dialog().getByRole("radio", { name: "PayPal" }));
@@ -512,6 +512,9 @@ describe("the sum the server has confirmed", () => {
       const { server, assign } = open({ methods: [method] });
       raised(server);
       await buy("10 уроков");
+      if (method === "card") {
+        typeEmail();
+      }
       pay();
       expect(await dialog().findByRole("link", { name: "Открыть страницу оплаты" })).toHaveAttribute(
         "href",
@@ -537,7 +540,7 @@ describe("the sum the server has confirmed", () => {
   });
 
   it("says the same in Portuguese", async () => {
-    const { server } = open({ locale: "pt-br", methods: ["card"] });
+    const { server } = open({ locale: "pt-br", methods: ["paypal"] });
     raised(server);
     await buy("10 aulas", "Comprar");
     fireEvent.click(dialog().getByRole("button", { name: "Pagar" }));

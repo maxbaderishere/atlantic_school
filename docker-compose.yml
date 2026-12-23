@@ -83,6 +83,9 @@ services:
       SITE_URL: ${SITE_URL:-http://localhost:8080}
       # true: buying lessons without money, for development only
       PAYMENTS_FAKE: ${PAYMENTS_FAKE:-false}
+      # Mercado Pago (Pix and cards) is on with the token; the secret checks its notifications
+      MERCADOPAGO_ACCESS_TOKEN: ${MERCADOPAGO_ACCESS_TOKEN:-}
+      MERCADOPAGO_WEBHOOK_SECRET: ${MERCADOPAGO_WEBHOOK_SECRET:-}
       # PayPal is on with these set; sandbox: money is not real, and it works without the webhook
       PAYPAL_CLIENT_ID: ${PAYPAL_CLIENT_ID:-}
       PAYPAL_SECRET: ${PAYPAL_SECRET:-}

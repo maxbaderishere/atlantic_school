@@ -52,7 +52,8 @@ class PaymentRequest:
         method: How the payer wants to pay; one of those the provider was set up for.
         amount: How much.
         description: What the payer sees they are paying for.
-        payer_email: The payer's address, always there for Pix. Personal data: passed on, never
+        payer_email: The payer's address, always there for Pix and
+            cards. Personal data: passed on, never
             stored or logged.
         expires_in: How long the payment can be paid.
         return_url: The page of the school the payer comes back to from the provider's own page.

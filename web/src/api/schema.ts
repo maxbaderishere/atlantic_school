@@ -2493,7 +2493,7 @@ export interface components {
          *     Attributes:
          *         package_id: The package.
          *         method: One of the methods on offer.
-         *         payer_email: The payer's address: needed for Pix. Goes to the provider and is not kept.
+         *         payer_email: The payer's address: needed for Pix and cards. Goes to the provider and is not kept.
          */
         PaymentCreate: {
             /**

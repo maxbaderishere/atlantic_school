@@ -84,6 +84,30 @@ docker compose logs -f caddy                     # первый сертифик
 возвращает плательщика. Без него плательщик вернётся на `http://localhost:8080`, то есть в никуда. За ngrok
 это адрес из `NGROK_DOMAIN` с `https://`.
 
+### Mercado Pago: Pix и карты
+
+1. **Приложение.** [mercadopago.com.br/developers](https://www.mercadopago.com.br/developers) → Suas integrações →
+   Criar aplicação. Продукт — Checkout Pro (Orders API). Access Token лежит в разделе Credenciais: у тестового
+   и настоящего режима он свой.
+2. **`.env`:**
+   ```
+   SITE_URL=https://school.example.com
+   MERCADOPAGO_ACCESS_TOKEN=...
+   MERCADOPAGO_WEBHOOK_SECRET=...      # можно позже: без него статус узнаётся раз в минуту
+   ```
+3. **Вебхук**, когда у сайта есть публичный HTTPS. В приложении → Webhooks → Configurar notificações:
+   - адрес: `https://<сайт>/api/payments/webhooks/mercadopago`;
+   - событие: `Order (Mercado Pago)`.
+
+   После сохранения появится Assinatura secreta, это и есть `MERCADOPAGO_WEBHOOK_SECRET`.
+4. **Перезапуск:** `docker compose up -d api`. В кабинете ученика появятся Pix и карта.
+
+Номер карты вводят на странице Mercado Pago, к школе он не попадает. По токену нельзя понять, тестовый он или
+настоящий: с тестовым уроки достаются бесплатно, поэтому на сайте с учениками его не оставлять.
+
+Провайдер написан по документации и **ещё не проверен в песочнице**: список того, что проверить первой тестовой
+покупкой, — в `docs/PLAN_school_account.md`, раздел 5.
+
 ### PayPal
 
 1. **Приложение.** [developer.paypal.com](https://developer.paypal.com) → Apps & Credentials → Create App.

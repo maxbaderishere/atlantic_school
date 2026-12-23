@@ -359,9 +359,7 @@ async def test_a_method_that_is_not_on_cannot_be_paid_with(
     assert (shop.provider.created, shop.paypal.created) == ([], [])
 
 
-@pytest.mark.parametrize(
-    "method", ["pix", pytest.param("card", marks=pytest.mark.xfail(strict=True, reason="D1"))]
-)
+@pytest.mark.parametrize("method", ["pix", "card"])
 @pytest.mark.parametrize("without", ["missing", "null"])
 async def test_pix_and_cards_need_the_payers_address(shop: Shop, method: PaymentMethod, without: str) -> None:
     body = await shop.body(method=method)
@@ -1353,7 +1351,6 @@ async def test_a_payment_that_always_fails_does_not_stop_the_check_of_older_ones
     assert [(await shop.show(payment))["status"] for payment in older] == ["paid", "paid"]
 
 
-@pytest.mark.xfail(strict=True, reason="D1")
 async def test_a_card_refused_at_first_may_still_be_paid(shop: Shop, watch: PaymentWatch) -> None:
     """The payer tries another card on the provider's page, and the notification is lost."""
     payment = await shop.buy()

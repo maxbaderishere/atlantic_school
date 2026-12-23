@@ -121,6 +121,8 @@ class PaymentSettings(BaseSettings):
         payments_fake: Offer every method through a provider that takes no money: for development only.
         payments_check_seconds: Seconds between the checks of the payments that wait: a notification
             may be lost.
+        mercadopago_access_token: Access Token of the school's application at Mercado Pago.
+        mercadopago_webhook_secret: Secret signature of the webhook set up there.
         paypal_client_id: Id of the school's application at PayPal.
         paypal_secret: Its secret.
         paypal_webhook_id: Id of the webhook set up there: notifications are signed for it.
@@ -133,6 +135,8 @@ class PaymentSettings(BaseSettings):
     site_url: str = Field(default=DEFAULT_SITE_URL, pattern=r"^https?://[^/\s]+/?$")
     payments_fake: bool = False
     payments_check_seconds: PositiveFloat = 60.0
+    mercadopago_access_token: SecretStr | None = None
+    mercadopago_webhook_secret: SecretStr | None = None
     paypal_client_id: SecretStr | None = None
     paypal_secret: SecretStr | None = None
     paypal_webhook_id: SecretStr | None = None

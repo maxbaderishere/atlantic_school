@@ -10,7 +10,7 @@ import { useCallback, useRef, useState } from "react";
 import type { JSX } from "react";
 import { useSearchParams } from "react-router";
 
-import { newPaymentKey } from "../../core/account.ts";
+import { needsEmail, newPaymentKey } from "../../core/account.ts";
 import type { Payment, PaymentMethod, Shop, ShopPackage, createAccountApi } from "../../core/account.ts";
 import { fillIn } from "../../core/shared/ui-text.ts";
 import { useLocale } from "../../shared/i18n.tsx";
@@ -129,7 +129,7 @@ function Purchases({
     }
     setError("");
     const address = email.trim();
-    if (method === "pix" && !EMAIL.test(address)) {
+    if (needsEmail(method) && !EMAIL.test(address)) {
       setError(text.payEmailInvalid);
       return;
     }
@@ -140,7 +140,7 @@ function Purchases({
     sending.current = true;
     setBusy(true);
     try {
-      const body = { package_id: pkg.id, method, ...(method === "pix" ? { payer_email: address } : {}) };
+      const body = { package_id: pkg.id, method, ...(needsEmail(method) ? { payer_email: address } : {}) };
       let started = await api.startPayment(body, key);
       // The key of the lost attempt brought back a payment that is already over: this is a new purchase
       if (repeated && !("code" in started) && started.payment.status !== "pending") {
