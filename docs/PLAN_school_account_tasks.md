@@ -287,14 +287,14 @@
 
 Не чиним: № 7 (потерянный ответ на возврат: админ повторяет, это безопасно, или приходит уведомление) и № 8 (окно начисления закрыли после обрыва: при новом открытии админ видит свежий баланс; ключ, который живёт дольше окна, мог бы молча съесть настоящее второе начисление). № 11 (`SITE_URL`) — в P3.
 
-### CF1. Проверка платежей, лимит и откат миграции
+### CF1. Проверка платежей, лимит и откат миграции ✅
 - **Исполнитель:** opus — деньги
 - **Файлы:** `app/modules/payments/{watch,service,repository}.py`, `app/modules/users/service.py`, `migrations/versions/2026_12_23_2100-d4b8e62f9c31_payments.py`, `tests/{test_payments,test_migrations}.py`
 - **Сделать:** № 1 — сбой на одном платеже не мешает остальным: он уходит в конец очереди следующего прохода, неожиданное исключение пишется в лог и не прерывает проход. № 4 — платёж, на который провайдер так и не ответил, через час становится `expired`. № 5 — лимит держится и при одновременных запросах. № 9 — после отката и повторной миграции база с платежами поднимается.
 - **Проверка:** `uv run pytest`, гонки на временном PostgreSQL
 - **Коммит:** `fix(payments): keep checking the other payments when one fails`
 
-### CF2. Экраны говорят только то, что подтвердил сервер
+### CF2. Экраны говорят только то, что подтвердил сервер ✅
 - **Исполнитель:** sonnet
 - **Файлы:** `web/src/features/account/*`, `web/src/features/teacher/{PaymentList,RefundDialog}.tsx`, `web/src/core/shared/ui-text.ts`, `web/tests/features/account/payments.test.tsx`, `web/tests/features/teacher/payments.test.tsx`
 - **Сделать:** тест первым коммитом.
@@ -326,7 +326,7 @@
 - **Проверка:** `uv run pytest`
 - **Коммит:** `feat(payments): expire a payment the provider no longer has`
 
-### P2. Тесты провайдера PayPal
+### P2. Тесты провайдера PayPal ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** P1
 - **Файлы:** `tests/fake_paypal.py`, `tests/test_paypal.py`
