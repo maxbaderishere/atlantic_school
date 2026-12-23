@@ -33,6 +33,22 @@ const PythonPage = lazy(() =>
   import("./features/python/PythonPage.tsx").then((module) => ({ default: module.PythonPage })),
 );
 
+/** Every state of the account without a server: in development only, so no build carries it. */
+const devRoutes: RouteObject[] = [];
+if (import.meta.env.DEV) {
+  const DesignPage = lazy(() =>
+    import("./features/design/DesignPage.tsx").then((module) => ({ default: module.DesignPage })),
+  );
+  devRoutes.push({
+    path: "/design",
+    element: (
+      <Suspense fallback={null}>
+        <DesignPage />
+      </Suspense>
+    ),
+  });
+}
+
 const panel = (
   <Suspense fallback={null}>
     <TeacherPanel />
@@ -49,6 +65,7 @@ export const routes: RouteObject[] = [
     children: [
       { path: "/", element: <HomePage /> },
       { path: "/login", element: <LoginPage /> },
+      ...devRoutes,
       {
         element: <RequireSession />,
         children: [
