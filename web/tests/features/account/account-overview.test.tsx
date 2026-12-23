@@ -13,8 +13,7 @@ const lessonLink = (name: string) => screen.findByRole("link", { name });
 afterEach(() => vi.unstubAllGlobals());
 
 describe("the overview", () => {
-  // F8
-  it.fails("shows the nearest planned lesson and skips a cancelled one", async () => {
+  it("shows the nearest planned lesson and skips a cancelled one", async () => {
     openAccount("/account", {
       lessons: [lesson(1, "Cancelled", 1, { status: "cancelled" }), lesson(2, "Alpha", 2)],
     });
@@ -25,15 +24,13 @@ describe("the overview", () => {
     expect(screen.queryByText("Скоро начнётся")).toBeNull();
   });
 
-  // F8
-  it.fails("says that a lesson half an hour away starts soon", async () => {
+  it("says that a lesson half an hour away starts soon", async () => {
     openAccount("/account", { lessons: [lesson(1, "Alpha", 30 * MINUTE)] });
     expect(await screen.findByText("Последние проекты")).toBeVisible();
     expect(await screen.findByText("Скоро начнётся")).toBeVisible();
   });
 
-  // F8
-  it.fails("offers to go on with the lesson that was started", async () => {
+  it("offers to go on with the lesson that was started", async () => {
     const started = blocks[1]!;
     openAccount("/account", { progress: [record(started.id, [started.steps[0]!.id])] });
     expect(await screen.findByText("Продолжить курс")).toBeVisible();
@@ -41,15 +38,13 @@ describe("the overview", () => {
     expect(screen.getByText(started.title.ru)).toBeVisible();
   });
 
-  // F8
-  it.fails("offers the first lesson to a newcomer", async () => {
+  it("offers the first lesson to a newcomer", async () => {
     openAccount("/account");
     expect(await lessonLink("Начать урок")).toHaveAttribute("href", `/blocks?lesson=${blocks[0]!.id}`);
     expect(screen.getByText("Здесь появятся твои проекты.")).toBeVisible();
   });
 
-  // F8
-  it.fails("shows the last three projects of both languages and opens one", async () => {
+  it("shows the last three projects of both languages and opens one", async () => {
     const { router } = openAccount("/account", {
       projects: [
         project(1, "Oldest", "python", 9),
@@ -68,8 +63,7 @@ describe("the overview", () => {
     expect(localStorage.getItem("mcide:project:python:user-1")).toBe("3");
   });
 
-  // F8
-  it.fails("leads a teacher to the panel and asks for no balance", async () => {
+  it("leads a teacher to the panel and asks for no balance", async () => {
     const { asked } = openAccount("/account", { role: "teacher" });
     expect(await screen.findByText("Последние проекты")).toBeVisible();
     // One link is in the header, the other on the overview
@@ -79,16 +73,14 @@ describe("the overview", () => {
     expect(asked("/api/my/balance")).toHaveLength(0);
   });
 
-  // F8
-  it.fails("keeps the other blocks when the projects cannot be loaded", async () => {
+  it("keeps the other blocks when the projects cannot be loaded", async () => {
     openAccount("/account", { lessons: [lesson(1, "Alpha", 2)], down: ["/api/projects"] });
     expect(await screen.findByText("Alpha")).toBeVisible();
     expect(await lessonLink("Начать урок")).toBeVisible();
     expect(await screen.findByRole("button", { name: "Попробовать ещё раз" })).toBeVisible();
   });
 
-  // F8
-  it.fails("keeps the other blocks when the lessons cannot be loaded", async () => {
+  it("keeps the other blocks when the lessons cannot be loaded", async () => {
     openAccount("/account", {
       projects: [project(1, "Castle", "mcconstructor", 1)],
       down: ["/api/my/lessons"],
