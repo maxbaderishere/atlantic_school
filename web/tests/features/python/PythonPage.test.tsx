@@ -29,6 +29,8 @@ interface SetupOptions {
   rules?: PythonRules;
   /** fakeLangClient() (not ready) by default. */
   jedi?: ReturnType<typeof fakeLangClient>;
+  /** "/ide" by default. */
+  path?: string;
   /** Put into localStorage after the render (renderRoutes clears it): a "reload". */
   storage?: Record<string, string>;
 }
@@ -72,7 +74,7 @@ function setup(options: SetupOptions = {}) {
       { path: "/login", element: <p>login</p> },
     ],
     {
-      path: "/ide",
+      path: options.path ?? "/ide",
       session: options.session === undefined ? testSession() : options.session,
       locale: options.locale ?? "ru",
     },
@@ -126,6 +128,14 @@ describe("PythonPage", { timeout: 20_000 }, () => {
     expect(screen.getByText("Python MC")).toBeVisible();
     fireEvent.click(screen.getByRole("button", { name: "Мои проекты" }));
     expect(await screen.findByText("Пока нет сохранённых проектов.")).toBeVisible();
+  });
+
+  it.fails("a lesson in the address opens next to the editor with its own program", async () => {
+    const { monaco } = setup({ path: "/ide?lesson=py-variables" });
+    await pageLoaded();
+    const panel = await screen.findByRole("complementary", { name: "Урок" });
+    expect(within(panel).getByText("Фонарь по адресу")).toBeTruthy();
+    await waitFor(() => expect(monaco.model("main.py")!.getValue()).toContain("x = 2"));
   });
 
   it("the page opens an empty main.py", async () => {

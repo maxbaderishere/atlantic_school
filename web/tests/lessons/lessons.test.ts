@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 
 import { buildCatalog, type LessonFiles } from "../../src/core/lessons/catalog.ts";
 import { readProject } from "../../src/core/constructor/project.ts";
+import { readPythonProject } from "../../src/core/python-project.ts";
 import { LESSONS } from "../../src/features/lessons/catalog.ts";
 import { openWorkspace } from "../core/constructor/harness.ts";
 
@@ -71,6 +72,22 @@ describe("lessons of the app", () => {
     }
   });
 
+  it.fails("the Python course opens with four translated lessons, each with a task to run", () => {
+    const course = LESSONS.filter((lesson) => lesson.language === "python");
+    expect(course.slice(0, 4).map(({ order }) => order)).toEqual([1, 2, 3, 4]);
+    for (const lesson of course) {
+      expect(
+        lesson.steps.some((step) => step.kind === "task" && step.check.type === "run-ok"),
+        lesson.id,
+      ).toBe(true);
+      for (const step of lesson.steps) {
+        const hints = step.kind === "task" ? step.hints["pt-br"] : [];
+        const label = `${lesson.id}/${step.id}`;
+        expect([step.title["pt-br"], step.body["pt-br"], ...hints].join(" "), label).not.toMatch(/[а-яё]/i);
+      }
+    }
+  });
+
   it("the last three stages share the adventure project and reject an unknown source", () => {
     const stages = LESSONS.filter(
       (lesson) => lesson.order >= 22 && lesson.order <= 24 && lesson.language === "blocks",
@@ -96,6 +113,13 @@ describe("lessons of the app", () => {
       if (lesson.language !== "blocks" || lesson.starter === null) continue;
       const project = readProject(lesson.starter);
       openWorkspace(project.workspace).dispose();
+    }
+  });
+
+  it("every Python starter opens in Python MC", () => {
+    for (const lesson of buildCatalog(allFiles())) {
+      if (lesson.language !== "python" || lesson.starter === null) continue;
+      expect(Object.keys(readPythonProject(lesson.starter)), lesson.id).toContain("main.py");
     }
   });
 });
