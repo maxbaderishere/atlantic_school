@@ -55,9 +55,7 @@
         "type": "commands",
         "needs": [
           {
-            "chat": {
-              "count": 3
-            }
+            "chat": {}
           }
         ]
       }

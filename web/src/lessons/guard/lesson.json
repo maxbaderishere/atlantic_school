@@ -30,7 +30,17 @@
       },
       "check": {
         "type": "commands",
-        "needs": [{ "chat": {} }, { "blocks": { "block": "glowstone", "in": [[-3, 1, 6]] } }]
+        "needs": [
+          {
+            "chat": {}
+          },
+          {
+            "blocks": {
+              "block": "glowstone",
+              "in": [[-3, 1, 6]]
+            }
+          }
+        ]
       }
     },
     {
@@ -42,7 +52,17 @@
       },
       "check": {
         "type": "commands",
-        "needs": [{ "chat": {} }, { "blocks": { "block": "blue_wool", "in": [[-3, 1, 6]] } }]
+        "needs": [
+          {
+            "chat": {}
+          },
+          {
+            "blocks": {
+              "block": "blue_wool",
+              "in": [[-3, 1, 6]]
+            }
+          }
+        ]
       }
     },
     {
@@ -54,7 +74,16 @@
       },
       "check": {
         "type": "commands",
-        "needs": [{ "sent": { "command": "world.get_block" } }, { "chat": { "max": 1 } }]
+        "needs": [
+          {
+            "sent": {
+              "command": "world.get_block"
+            }
+          },
+          {
+            "chat": {}
+          }
+        ]
       }
     },
     {

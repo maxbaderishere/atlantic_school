@@ -44,6 +44,7 @@ const PREVIOUS_PASSES: Readonly<Record<string, string>> = {
   "py-debug/review": "a change of the code without a new building",
   "py-pixels/own": "a change of the code without a new building",
   "py-dicts/worth": "a change of the code without a new building",
+  "py-premiere/rule": "the move of the game may be anything",
   "py-forest/kinds": "a change of the code without a new building",
   "py-guess/once": "a try with a friend",
   "py-guess/game": "a try with a friend",
@@ -141,7 +142,7 @@ for item, count in mc.get_inventory().items():
 mc.message(total)
 `;
 
-/** The trunk is exactly \`height\` blocks, one lower than in the hint. */
+/** The trunk is exactly `height` blocks, one lower than in the hint. */
 const exactTrunks = `
 import random
 
@@ -215,7 +216,19 @@ for n in range(5):
     },
   ],
   "py-dicts/worth": [{ why: "the message is the total alone", code: worthNumber }],
-  "py-vault/keys": [{ why: "the messages of the starter stay", code: vaultRoom }],
+  "py-vault/keys": [
+    {
+      why: "the Portuguese word sair has air in it",
+      code: 'mc.fill(-12, 0, -16, -6, 3, -10, "deepslate_bricks", mode="hollow")\nleft = mc.get_block(-12, 0, -4)\nright = mc.get_block(-6, 0, -4)\nif left == "gold_block" and right == "emerald_block":\n    mc.message("Aberto! Pode entrar e sair")\nelse:\n    mc.message("Fechado")\n',
+      world: {
+        blocks: [
+          [-12, 0, -4, "gold_block"],
+          [-6, 0, -4, "emerald_block"],
+        ],
+      },
+    },
+    { why: "the messages of the starter stay", code: vaultRoom },
+  ],
   "py-counter/score": [{ why: "the count of the task before stays", code: counterScore }],
   "py-fstrings/place": [
     {
@@ -241,7 +254,17 @@ mc.message(f"Я тут: Х = {x:.1f}, Z = {z:.1f}")
       world: { level: 7 },
     },
   ],
-  "py-premiere/rule": [{ why: "the move is made with input()", code: inputGame + inputTurn }],
+  "py-premiere/rule": [
+    {
+      why: "the program answers with a building, not with a message",
+      code: 'mc.fill(0, -1, 0, 6, -1, 6, "white_concrete")\nmc.message("Ты кладёшь блок")\nmc.message("Я строю из него дом")\nmc.wait(5)\nmaterial = mc.get_block(0, 0, 0)\nmc.fill(2, 0, 2, 4, 2, 4, material, mode="hollow")\n',
+    },
+    {
+      why: "the answer is a tile under the player",
+      code: 'mc.fill(0, -1, 0, 6, -1, 6, "white_concrete")\nmc.message("Ты кладёшь блок")\nmc.message("Я строю из него дом")\nmc.wait(5)\nx, y, z, yaw, pitch = mc.get_player_pos()\nmc.place(int(x), -1, int(z), "gold_block")\n',
+    },
+    { why: "the move is made with input()", code: inputGame + inputTurn },
+  ],
   "py-premiere/prize": [{ why: "the moves are made with input()", code: inputGame + inputTurns }],
   "route/loop": [
     {
@@ -255,20 +278,6 @@ for _ in range(2):
     mc.place(x, 0, 12, "oak_planks")
     x += 1
 `,
-    },
-  ],
-};
-
-// PENDING-START
-const PENDING: Readonly<Record<string, readonly Other[]>> = {
-  "py-premiere/rule": [
-    {
-      why: "the program answers with a building, not with a message",
-      code: 'mc.fill(0, -1, 0, 6, -1, 6, "white_concrete")\nmc.message("Ты кладёшь блок")\nmc.message("Я строю из него дом")\nmc.wait(5)\nmaterial = mc.get_block(0, 0, 0)\nmc.fill(2, 0, 2, 4, 2, 4, material, mode="hollow")\n',
-    },
-    {
-      why: "the answer is a tile under the player",
-      code: 'mc.fill(0, -1, 0, 6, -1, 6, "white_concrete")\nmc.message("Ты кладёшь блок")\nmc.message("Я строю из него дом")\nmc.wait(5)\nx, y, z, yaw, pitch = mc.get_player_pos()\nmc.place(int(x), -1, int(z), "gold_block")\n',
     },
   ],
   "py-loops/stairs": [
@@ -315,18 +324,6 @@ const PENDING: Readonly<Record<string, readonly Other[]>> = {
     {
       why: "the tree is birch planks",
       code: 'wood = "birch_planks"\nmc.place(2, 0, -4, wood)\nmc.place(2, 1, -4, wood)\nmc.place(2, 2, -4, "glowstone")\n',
-    },
-  ],
-  "py-vault/keys": [
-    {
-      why: "the Portuguese word sair has air in it",
-      code: 'mc.fill(-12, 0, -16, -6, 3, -10, "deepslate_bricks", mode="hollow")\nleft = mc.get_block(-12, 0, -4)\nright = mc.get_block(-6, 0, -4)\nif left == "gold_block" and right == "emerald_block":\n    mc.message("Aberto! Pode entrar e sair")\nelse:\n    mc.message("Fechado")\n',
-      world: {
-        blocks: [
-          [-12, 0, -4, "gold_block"],
-          [-6, 0, -4, "emerald_block"],
-        ],
-      },
     },
   ],
   "py-break/safe": [
@@ -401,7 +398,6 @@ const PENDING: Readonly<Record<string, readonly Other[]>> = {
     },
   ],
 };
-// PENDING-END
 
 /** The starter of a task in another world, where it must not pass. */
 const WRONG_WORLDS: Readonly<Record<string, readonly string[]>> = {
@@ -500,7 +496,6 @@ describe.skipIf(SKIP)(`the checks of the lessons${SKIP ? ` (${SKIP})` : ""}`, ()
     empty: ProgramRun;
     previous: ProgramRun | null;
     others: ProgramRun[][];
-    pending: ProgramRun[][];
     wrong: ProgramRun[];
   }
   const runs = new Map<string, Runs>();
@@ -528,11 +523,6 @@ describe.skipIf(SKIP)(`the checks of the lessons${SKIP ? ` (${SKIP})` : ""}`, ()
             queue({ files: { [ENTRY_FILE]: other.code }, world: other.world ?? world, seed }),
           ),
         ),
-        pending: (PENDING[task.id] ?? []).map((other) =>
-          SEEDS.map((seed) =>
-            queue({ files: { [ENTRY_FILE]: other.code }, world: other.world ?? world, seed }),
-          ),
-        ),
         wrong: (WRONG_WORLDS[task.id] ?? []).map((block) => queue(starterOf(task.lesson, at(block))!)),
       };
     });
@@ -544,7 +534,6 @@ describe.skipIf(SKIP)(`the checks of the lessons${SKIP ? ` (${SKIP})` : ""}`, ()
         empty: plan.empty(results),
         previous: plan.previous?.(results) ?? null,
         others: plan.others.map((reads) => reads.map((read) => read(results))),
-        pending: plan.pending.map((reads) => reads.map((read) => read(results))),
         wrong: plan.wrong.map((read) => read(results)),
       });
     }
@@ -583,17 +572,5 @@ describe.skipIf(SKIP)(`the checks of the lessons${SKIP ? ` (${SKIP})` : ""}`, ()
   it.each(Object.keys(WRONG_WORLDS))("%s: the starter does not pass on another block", (id) => {
     const task = TASKS.find((candidate) => candidate.id === id)!;
     for (const run of runs.get(id)!.wrong) expect(passes(task, run)).toBe(false);
-  });
-
-  it.fails.each(
-    Object.entries(PENDING).flatMap(([id, others]) =>
-      others.map((other, index) => ({ id, index, why: other.why })),
-    ),
-  )("$id: a second look, another right answer passes: $why", ({ id, index }) => {
-    const task = TASKS.find((candidate) => candidate.id === id)!;
-    for (const run of runs.get(id)!.pending[index]!) {
-      expect(run.error).toBeNull();
-      expect(firstMissing(task.needs, run.commands)).toBeNull();
-    }
   });
 });

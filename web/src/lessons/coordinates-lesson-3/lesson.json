@@ -41,7 +41,14 @@
       },
       "check": {
         "type": "commands",
-        "needs": [{ "blocks": { "block": "oak_planks", "in": [[0, -1, 0, 4, -1, 4]] } }]
+        "needs": [
+          {
+            "blocks": {
+              "block": "oak_planks",
+              "in": [[0, -1, 0, 4, -1, 4]]
+            }
+          }
+        ]
       }
     },
     {
@@ -78,8 +85,17 @@
       "check": {
         "type": "commands",
         "needs": [
-          { "blocks": { "in": [[0, 4, 0, 4, 4, 4]] } },
-          { "blocks": { "block": "air", "in": [[2, 0, 0, 2, 1, 0]] } }
+          {
+            "blocks": {
+              "in": [[0, 4, 0, 4, 4, 4]]
+            }
+          },
+          {
+            "blocks": {
+              "block": "air",
+              "in": [[2, 0, 0, 2, 1, 0]]
+            }
+          }
         ]
       }
     },
@@ -96,10 +112,15 @@
           {
             "blocks": {
               "block": "glass",
-              "in": [
-                [1, 1, 0],
-                [3, 1, 0]
-              ]
+              "in": [[0, 1, 0, 1, 1, 0]],
+              "count": 1
+            }
+          },
+          {
+            "blocks": {
+              "block": "glass",
+              "in": [[3, 1, 0, 4, 1, 0]],
+              "count": 1
             }
           }
         ]

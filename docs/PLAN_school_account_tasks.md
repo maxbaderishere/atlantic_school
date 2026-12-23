@@ -867,7 +867,7 @@ export interface AvatarPickerViewProps {
 
 ### Таблицы проверок
 
-Запись сжатая: `урок/задание | требование + требование`, порядок сохранять. Буквы: `B` — `blocks`, `P` — `put`, `C` — `chat`, `S` — `sent`. `*` — без `block`; `a/b` — варианты; `@(x,y,z);(x1,y1,z1..x2,y2,z2)` — `in`; `n=` — `count`, `max=` — `max`; `has=` — `contains`; `not=` — `without`; `{...}` после команды — `args`. `COLORS` — 16 цветов Minecraft (`white, orange, magenta, light_blue, yellow, lime, pink, gray, light_gray, cyan, purple, blue, brown, green, red, black`), `CONCRETES` — они же с `_concrete`, `VOWELS` — `"а","е","и","о","у","ы","э","ю","я","a","e","i","o","u"`, `LETTERS` — все буквы, русские (с «ё») и латинские, `DIGITS_NOT_2` — `"1","3","4","5","6","7","8","9"`. Чего нет в записи, того нет и в JSON.
+Запись сжатая: `урок/задание | требование + требование`, порядок сохранять. Буквы: `B` — `blocks`, `P` — `put`, `C` — `chat`, `S` — `sent`. `*` — без `block`; `a/b` — варианты; `@(x,y,z);(x1,y1,z1..x2,y2,z2)` — `in`; `n=` — `count`, `max=` — `max`; `has=` — `contains`; `not=` — `without`; `{...}` после команды — `args`. `COLORS` — 16 цветов Minecraft (`white, orange, magenta, light_blue, yellow, lime, pink, gray, light_gray, cyan, purple, blue, brown, green, red, black`), `CONCRETES` — они же с `_concrete`, `VOWELS` — `"а","е","и","о","у","ы","э","ю","я","a","e","i","o","u"`, `LETTERS` — все буквы, русские (с «ё») и латинские, `DIGITS_NOT_2` — `"1","3","4","5","6","7","8","9"`, `LETTERS_NOT_AIR` — `LETTERS` без латинских `a`, `i`, `r`, `ROW(z)` — коробка `(-64,0,z..63,0,z)`: ряд с любого X. Чего нет в записи, того нет и в JSON.
 
 Перенос делать временным скриптом вне репозитория (в `lesson.json` меняется только `check`), потом `npx prettier --write` на этих файлах.
 
@@ -898,7 +898,7 @@ coordinates-lesson-2/torch | B oak_log @(-5,0,1..-5,2,1) + B glowstone @(-5,3,1)
 coordinates-lesson-3/build-a-house-2 | B oak_planks @(0,-1,0..4,-1,4)
 coordinates-lesson-3/build-a-house-3 | B * @(0,0,0..4,3,0);(0,0,4..4,3,4);(0,0,1..0,3,3);(4,0,1..4,3,3) n=60
 coordinates-lesson-3/roof | B * @(0,4,0..4,4,4) + B air @(2,0,0..2,1,0)
-coordinates-lesson-3/windows | B glass @(1,1,0);(3,1,0)
+coordinates-lesson-3/windows | B glass @(0,1,0..1,1,0) n=1 + B glass @(3,1,0..4,1,0) n=1
 lantern/on | B glowstone @(6,3,0)
 lantern/off | P glowstone + B blue_wool @(6,3,0)
 lantern/time | P glowstone + B blue_wool @(6,3,0)
@@ -933,7 +933,7 @@ golden-key/check | S world.get_block + C n=0 max=0 + B blue_wool/glowstone @(-3,
 golden-key/test | S world.get_block + B gold_block @(-3,0,4) + B glowstone @(-3,1,6)
 guard/welcome | C + B glowstone @(-3,1,6)
 guard/else | C + B blue_wool @(-3,1,6)
-guard/trial | S world.get_block + C max=1
+guard/trial | S world.get_block + C
 gates/unlock | B air @(-3,0,6..-3,1,6) + C
 gates/lock | B bricks @(-3,0,6..-3,1,6) + C
 piglet/spawn | S world.spawn_entity + S world.entity_remove
@@ -963,13 +963,13 @@ py-first-code/chat | C
 py-first-code/stone | B stone @(3,0,-4)
 py-first-code/repair | B stone @(3,0,-4) + B gold_block @(3,1,-4)
 py-variables/move | B * @(6,0,-4..6,1,-4) + B glowstone @(6,2,-4)
-py-variables/material | B birch_log/spruce_log/jungle_log/acacia_log/dark_oak_log/cherry_log/mangrove_log/pale_oak_log n=2
+py-variables/material | B birch_log/spruce_log/jungle_log/acacia_log/dark_oak_log/cherry_log/mangrove_log/pale_oak_log/stripped_birch_log/stripped_spruce_log/stripped_jungle_log/stripped_acacia_log/stripped_dark_oak_log/stripped_cherry_log/stripped_mangrove_log/stripped_pale_oak_log/birch_planks/spruce_planks/jungle_planks/acacia_planks/dark_oak_planks/cherry_planks/mangrove_planks/pale_oak_planks/crimson_stem/warped_stem n=2
 py-variables/second | B glowstone n=2 + B * n=6
 py-numbers/bridge | B oak_planks n=9 max=9
 py-numbers/middle | B oak_planks n=9 + B glowstone
 py-numbers/share | B bricks @(0,0,-8..0,5,-8);(3,0,-8..3,5,-8);(6,0,-8..6,5,-8) + B gold_block n=2 max=2
 py-camp/floor | B oak_planks n=49
-py-camp/hut | B oak_planks n=49 + B spruce_planks n=100 + B air @(-7,0,-8..-7,1,-8)
+py-camp/hut | B oak_planks n=49 + B spruce_planks n=100 + B air @(-7,0,-8..-7,2,-8) n=2
 py-camp/fire | B spruce_planks n=60 + B campfire
 py-if/look | S world.get_block + C
 py-if/open | S world.get_block + B air @(3,0,-8..3,1,-8)
@@ -981,16 +981,16 @@ py-elif/scan | S world.get_block + C has=[["3","10"]]
 py-elif/column | S world.get_block + B gold_block @(6,0,-4..6,9,-4) n=1
 py-elif/nested | S world.get_block + B gold_block @(6,0,-4..6,9,-4) n=1 + C max=1
 py-vault/room | B deepslate_bricks n=60 + B iron_block @(-9,0,-10..-9,1,-10) + B diamond_block @(-9,0,-13)
-py-vault/keys | B deepslate_bricks n=60 + S world.get_block n=2 + C not=["air","_block"]
+py-vault/keys | B deepslate_bricks n=60 + S world.get_block n=2 + C has=[[LETTERS_NOT_AIR]] not=["_block"]
 py-vault/prize | S world.get_block n=2 + C + S player.play_sound/world.play_sound
 py-types/glue | S player.get_xp + C has=[[LETTERS]]
 py-types/here | S player.position + C + B gold_block
 py-types/signal | P glowstone + B blue_wool @(0,1,-4)
 py-types/ask | B bricks @(3,0,-4)
 py-loops/tower | B stone @(0,0,-4..0,5,-4)
-py-loops/stairs | B bricks @(1,0,-4);(2,1,-4);(3,2,-4);(4,3,-4);(5,4,-4);(6,5,-4)
+py-loops/stairs | B bricks @(1,0,-64..1,0,63);(2,1,-64..2,1,63);(3,2,-64..3,2,63);(4,3,-64..4,3,63);(5,4,-64..5,4,63);(6,5,-64..6,5,63) n=6
 py-loops/inside | B bricks n=6 + C max=1
-py-range/lamps | B glowstone @(0,0,-4);(3,0,-4);(6,0,-4);(9,0,-4);(12,0,-4)
+py-range/lamps | B glowstone @(0,0,-4..0,5,-4);(3,0,-4..3,5,-4);(6,0,-4..6,5,-4);(9,0,-4..9,5,-4);(12,0,-4..12,5,-4) n=5
 py-range/countdown | C n=6 has=["5","4","3","2","1"] + S world.spawn_particle
 py-range/pyramid | B sandstone @(0,0,-20..8,0,-12);(1,1,-19..7,1,-13);(2,2,-18..6,2,-14);(3,3,-17..5,3,-15);(4,4,-16)
 py-counter/count | S world.get_block n=10 + C max=1 has=["3"]
@@ -1001,7 +1001,7 @@ py-while/double | B copper_block @(0,0,-8);(2,0,-8..2,1,-8);(4,0,-8..4,3,-8);(6,
 py-while/digits | B quartz_block @(0,0,-12..0,1,-12);(2,0,-12..2,6,-12);(4,0,-12..4,3,-12);(6,0,-12)
 py-break/stop | B torch @(0,0,-4..8,0,-4) + B torch @(9,0,-4..14,0,-4) n=0 max=0
 py-break/skip | B torch @(0,0,-4..2,0,-4);(4,0,-4..5,0,-4);(7,0,-4..8,0,-4) + B torch @(3,0,-4);(6,0,-4);(9,0,-4..14,0,-4) n=0 max=0
-py-break/safe | B torch n=7 + C max=1
+py-break/safe | B torch n=7 + C
 py-nested/floor | B white_concrete @(0,-1,-12..5,-1,-7)
 py-nested/chess | B white_concrete n=32 + B black_concrete n=32
 py-nested/table | B prismarine n=225
@@ -1020,16 +1020,16 @@ Python, уроки 19–36 (H9):
 
 ```
 py-fstrings/place | S player.position + C has=[["x","х"],"z"]
-py-fstrings/bar | C n=10 has=["10%","50%","100%"]
-py-fstrings/clock | S player.set_time n=12 + C n=12 has=["06:00","08:00","22:00","00:00","04:00"]
+py-fstrings/bar | C n=10 has=["10%","50%","90%"]
+py-fstrings/clock | S player.set_time n=12 + C n=12 has=["06:00","08:00","22:00"]
 py-cipher/shift | C has=["KHOOR"]
 py-cipher/circle | C has=["CRPELH"]
 py-cipher/crack | C has=["CREEPER"]
 py-lists/rainbow | B red_wool @(0,0,-4) + B yellow_wool @(0,1,-4) + B lime_wool @(0,2,-4) + B blue_wool @(0,3,-4)
 py-lists/append | S world.get_block n=4 + B red_wool @(3,0,-4) + B yellow_wool @(3,1,-4) + B lime_wool @(3,2,-4) + B blue_wool @(3,3,-4)
-py-lists/pattern | B * @(0,0,-12..11,0,-12) + B red_wool @(0,0,-12..11,0,-12) n=2
-py-list-tools/order | B stone @(0,0,-4) + B glass @(1,0,-4) + B tnt @(2,0,-4) + B bricks @(3,0,-4) + C has=["4"]
-py-list-tools/change | B gold_block @(0,0,-4) + B stone @(1,0,-4) + B glass @(2,0,-4);(4,0,-4) + B bricks @(3,0,-4)
+py-lists/pattern | B * @ROW(-12) n=12 + B red_wool @ROW(-12) n=2
+py-list-tools/order | B stone @ROW(-4) n=1 + B glass @ROW(-4) n=1 + B tnt @ROW(-4) n=1 + B bricks @ROW(-4) n=1 + C has=["4"]
+py-list-tools/change | B gold_block @ROW(-4) n=1 + B stone @ROW(-4) n=1 + B glass @ROW(-4) n=2 + B bricks @ROW(-4) n=1 + B tnt @ROW(-4) n=0 max=0
 py-list-tools/queue | B * @(0,0,-8..0,20,-8) n=3 + C n=3
 py-comprehension/sort | B * @(0,0,-8);(1,0,-8..1,1,-8);(2,0,-8..2,3,-8);(3,0,-8..3,4,-8);(4,0,-8..4,6,-8) + B * @(0,1,-8);(1,2,-8);(2,4,-8);(3,5,-8);(4,7,-8) n=0 max=0 + C has=["7"]
 py-comprehension/squares | B copper_block @(1,0,-12);(2,0,-12..2,3,-12);(3,0,-12..3,8,-12);(4,0,-12..4,15,-12);(5,0,-12..5,24,-12)
@@ -1038,26 +1038,26 @@ py-pixels/creeper | B black_wool n=20 max=20 + B lime_wool n=44 max=44
 py-pixels/fast | S world.place_many + B black_wool n=20 max=20 + B lime_wool n=44 max=44
 py-pixels/own | S world.place_many + B * n=5
 py-functions/street | B glowstone @(0,1,-4);(3,1,-4);(6,1,-4);(9,1,-4)
-py-functions/house | B * @(0,0,-12..4,3,-8) n=60 + B air @(2,0,-8..2,1,-8)
-py-functions/village | B * @(0,0,-12..4,3,-8) n=60 + B * @(7,0,-12..11,3,-8) n=60 + B air @(2,0,-8..2,1,-8);(9,0,-8..9,1,-8)
+py-functions/house | B * @(0,0,-12..4,3,-8) n=60 + B air @(1,0,-8..3,2,-8) n=2
+py-functions/village | B * @(0,0,-12..4,3,-8) n=60 + B * @(7,0,-12..11,3,-8) n=60 + B air @(1,0,-8..3,2,-8) n=2 + B air @(8,0,-8..10,2,-8) n=2
 py-return/middle | B gold_block max=1 + B stone n=2
 py-return/top | S world.get_block n=3 + B red_wool n=3
 py-return/answer | S world.get_block + C
 py-scope/inside | B glowstone + C
 py-scope/defaults | B glowstone @(0,3,-4);(4,6,-4) + B sea_lantern @(8,3,-4)
 py-scope/score | C has=["15"]
-py-quarter/house | B * @(0,0,-27..4,3,-22) n=60 + B dark_oak_planks @(0,4,-27..4,4,-22) + B air @(2,0,-22..2,1,-22)
+py-quarter/house | B * @(0,0,-27..4,3,-22) n=60 + B dark_oak_planks @(0,4,-27..4,4,-22) + B air @(2,0,-22..2,2,-22) n=2
 py-quarter/lights | B oak_fence @(6,0,-21..6,2,-21) + B glowstone @(6,3,-21)
 py-quarter/street | B dark_oak_planks n=90 + B glowstone n=3
 py-dicts/bag | S player.get_inventory + C n=2 has=[["torch","bread"]]
 py-dicts/worth | S player.get_inventory + C has=[[DIGITS_NOT_2, VOWELS]]
 py-dicts/shop | S player.clear_inventory + S player.give {"item":"diamond"} + C
-py-modules/file | B glowstone @(0,1,-4);(4,1,-4);(8,1,-4)
+py-modules/file | B glowstone @(0,0,-64..0,10,63);(4,0,-64..4,10,63);(8,0,-64..8,10,63) n=3
 py-modules/names | B oak_planks n=120 + B glowstone
 py-modules/palette | B * n=160 + B glowstone n=2
 py-errors/block | B stone @(0,0,-4) + C
 py-errors/number | B bricks @(0,0,-8..0,2,-8);(2,0,-8..2,4,-8) + C
-py-errors/safe | B stone @(0,0,-12) + B glass @(2,0,-12) + B bricks @(3,0,-12) + C has=["3"]
+py-errors/safe | B stone @ROW(-12) n=1 + B glass @ROW(-12) n=1 + B bricks @ROW(-12) n=1 + C has=["3"]
 py-guide/meet | S world.spawn_entity + S world.entity_glow + S world.entity_set_name + S world.entity_remove
 py-guide/walk | S world.entity_move_to + C + S world.entity_remove
 py-guide/stops | S world.entity_move_to n=3 + C n=3 + S world.entity_remove
@@ -1071,13 +1071,13 @@ py-planet/disk | S world.place_many + B smooth_stone n=105
 py-planet/ball | S world.place_many + B blue_concrete n=300 + C
 py-planet/ring | S world.place_many + B blue_concrete n=300 + B gold_block n=80
 py-premiere/arena | B * n=9 + C n=2
-py-premiere/rule | C n=3
+py-premiere/rule | C
 py-premiere/prize | C n=3
 ```
 
 **Мир для прогона** (что стоит до запуска; остальным хватает пустого плота): `py-if/open` — `gold_block` на (3, 0, -4); `py-logic/level` — уровень 5; `py-logic/both` — уровень 5 и `gold_block` там же; `py-logic/either` — уровень 5 и `diamond_block` там же; `py-elif/scan`, `column`, `nested` — `iron_ore` там же; `py-text-tools/color`, `concrete` — `red_wool` там же; `py-dicts/shop` — 5 `emerald` в инвентаре.
 
-**Где решение прошлого задания проходит и следующее** — это не ошибка, задание просит то, чего в командах не видно (пауза, испытание с другом, условие внутри условия, правка кода без новой постройки): `lantern/time`, `guard/trial`, `tour/guest`, `choice/try`, `choice/three`, `premiere/change`, `py-elif/nested`, `py-debug/review`, `py-pixels/own`, `py-dicts/worth`, `py-forest/kinds`, `py-guess/once`, `py-guess/game`, `py-premiere/prize`. `premiere/fix` по той же причине проходит с программой из прошлого урока.
+**Где решение прошлого задания проходит и следующее** — это не ошибка, задание просит то, чего в командах не видно (пауза, испытание с другом, условие внутри условия, правка кода без новой постройки): `lantern/time`, `guard/trial`, `tour/guest`, `choice/try`, `choice/three`, `premiere/change`, `py-elif/nested`, `py-debug/review`, `py-pixels/own`, `py-dicts/worth`, `py-premiere/rule`, `py-forest/kinds`, `py-guess/once`, `py-guess/game`, `py-premiere/prize`. `premiere/fix` по той же причине проходит с программой из прошлого урока.
 
 ### H1. Программа отдаёт список выполненных команд ✅
 - **Исполнитель:** sonnet
