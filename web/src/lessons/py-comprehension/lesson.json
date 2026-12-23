@@ -29,7 +29,38 @@
         "pt-br": "Do menor para o maior"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [
+          {
+            "blocks": {
+              "in": [
+                [0, 0, -8],
+                [1, 0, -8, 1, 1, -8],
+                [2, 0, -8, 2, 3, -8],
+                [3, 0, -8, 3, 4, -8],
+                [4, 0, -8, 4, 6, -8]
+              ]
+            }
+          },
+          {
+            "blocks": {
+              "in": [
+                [0, 1, -8],
+                [1, 2, -8],
+                [2, 4, -8],
+                [3, 5, -8],
+                [4, 7, -8]
+              ],
+              "count": 0,
+              "max": 0
+            }
+          },
+          {
+            "chat": {
+              "contains": ["7"]
+            }
+          }
+        ]
       }
     },
     {
@@ -40,7 +71,21 @@
         "pt-br": "Em uma linha"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [
+          {
+            "blocks": {
+              "block": "copper_block",
+              "in": [
+                [1, 0, -12],
+                [2, 0, -12, 2, 3, -12],
+                [3, 0, -12, 3, 8, -12],
+                [4, 0, -12, 4, 15, -12],
+                [5, 0, -12, 5, 24, -12]
+              ]
+            }
+          }
+        ]
       }
     },
     {
@@ -51,7 +96,20 @@
         "pt-br": "256 blocos de uma vez"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [
+          {
+            "sent": {
+              "command": "world.place_many"
+            }
+          },
+          {
+            "blocks": {
+              "block": "snow_block",
+              "in": [[0, 0, -32, 15, 0, -17]]
+            }
+          }
+        ]
       }
     },
     {

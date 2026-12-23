@@ -29,7 +29,18 @@
         "pt-br": "Uma árvore em algum lugar"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [
+          {
+            "blocks": {
+              "block": "oak_log",
+              "count": 3
+            }
+          },
+          {
+            "chat": {}
+          }
+        ]
       }
     },
     {
@@ -40,7 +51,27 @@
         "pt-br": "A floresta"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [
+          {
+            "sent": {
+              "command": "world.fill",
+              "args": {
+                "block": "air"
+              }
+            },
+            "text": {
+              "ru": "Перед посадкой очисти поляну: заполни её воздухом.",
+              "pt-br": "Antes de plantar, limpe a clareira: encha tudo com ar."
+            }
+          },
+          {
+            "put": {
+              "block": "oak_log",
+              "count": 60
+            }
+          }
+        ]
       }
     },
     {
@@ -51,7 +82,27 @@
         "pt-br": "Árvores raras"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [
+          {
+            "sent": {
+              "command": "world.fill",
+              "args": {
+                "block": "air"
+              }
+            },
+            "text": {
+              "ru": "Перед посадкой очисти поляну: заполни её воздухом.",
+              "pt-br": "Antes de plantar, limpe a clareira: encha tudo com ar."
+            }
+          },
+          {
+            "put": {
+              "block": "oak_log",
+              "count": 60
+            }
+          }
+        ]
       }
     },
     {

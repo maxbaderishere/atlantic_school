@@ -29,7 +29,20 @@
         "pt-br": "O que há na mochila?"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [
+          {
+            "sent": {
+              "command": "player.get_inventory"
+            }
+          },
+          {
+            "chat": {
+              "contains": [["torch", "bread"]],
+              "count": 2
+            }
+          }
+        ]
       }
     },
     {
@@ -40,7 +53,19 @@
         "pt-br": "Quanto vale a mochila?"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [
+          {
+            "sent": {
+              "command": "player.get_inventory"
+            }
+          },
+          {
+            "chat": {
+              "contains": [["а", "е", "и", "о", "у", "ы", "э", "ю", "я", "a", "e", "i", "o", "u"]]
+            }
+          }
+        ]
       }
     },
     {
@@ -51,7 +76,29 @@
         "pt-br": "Compre um diamante"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [
+          {
+            "sent": {
+              "command": "player.clear_inventory"
+            }
+          },
+          {
+            "sent": {
+              "command": "player.give",
+              "args": {
+                "item": "diamond"
+              }
+            },
+            "text": {
+              "ru": "Выдай игроку алмаз.",
+              "pt-br": "Entregue um diamante ao jogador."
+            }
+          },
+          {
+            "chat": {}
+          }
+        ]
       }
     },
     {

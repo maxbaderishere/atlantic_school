@@ -29,7 +29,20 @@
         "pt-br": "Uma alameda de lanternas"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [
+          {
+            "blocks": {
+              "block": "glowstone",
+              "in": [
+                [0, 1, -4],
+                [3, 1, -4],
+                [6, 1, -4],
+                [9, 1, -4]
+              ]
+            }
+          }
+        ]
       }
     },
     {
@@ -40,7 +53,21 @@
         "pt-br": "A receita da casa"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [
+          {
+            "blocks": {
+              "in": [[0, 0, -12, 4, 3, -8]],
+              "count": 60
+            }
+          },
+          {
+            "blocks": {
+              "block": "air",
+              "in": [[2, 0, -8, 2, 1, -8]]
+            }
+          }
+        ]
       }
     },
     {
@@ -51,7 +78,30 @@
         "pt-br": "Uma rua colorida"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [
+          {
+            "blocks": {
+              "in": [[0, 0, -12, 4, 3, -8]],
+              "count": 60
+            }
+          },
+          {
+            "blocks": {
+              "in": [[7, 0, -12, 11, 3, -8]],
+              "count": 60
+            }
+          },
+          {
+            "blocks": {
+              "block": "air",
+              "in": [
+                [2, 0, -8, 2, 1, -8],
+                [9, 0, -8, 9, 1, -8]
+              ]
+            }
+          }
+        ]
       }
     },
     {

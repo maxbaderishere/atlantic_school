@@ -29,7 +29,19 @@
         "pt-br": "O cenário"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [
+          {
+            "blocks": {
+              "count": 9
+            }
+          },
+          {
+            "chat": {
+              "count": 2
+            }
+          }
+        ]
       }
     },
     {
@@ -40,7 +52,21 @@
         "pt-br": "A regra principal"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [
+          {
+            "sent": {
+              "command": ["player.position", "world.get_block", "player.get_xp", "player.get_inventory"]
+            },
+            "text": {
+              "ru": "Программа ещё ничего не узнаёт о тебе и мире: спроси, где ты стоишь, какой там блок, какой у тебя уровень опыта или что в инвентаре.",
+              "pt-br": "O programa ainda não consulta nada: pergunte onde você está, qual bloco há no mundo, o seu nível de experiência ou o que há no inventário."
+            }
+          },
+          {
+            "chat": {}
+          }
+        ]
       }
     },
     {
@@ -51,7 +77,23 @@
         "pt-br": "Vitória e derrota"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [
+          {
+            "sent": {
+              "command": ["player.position", "world.get_block", "player.get_xp", "player.get_inventory"]
+            },
+            "text": {
+              "ru": "Программа ещё ничего не узнаёт о тебе и мире: спроси, где ты стоишь, какой там блок, какой у тебя уровень опыта или что в инвентаре.",
+              "pt-br": "O programa ainda não consulta nada: pergunte onde você está, qual bloco há no mundo, o seu nível de experiência ou o que há no inventário."
+            }
+          },
+          {
+            "chat": {
+              "count": 3
+            }
+          }
+        ]
       }
     },
     {

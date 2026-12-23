@@ -29,7 +29,38 @@
         "pt-br": "Faça o pedido"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [
+          {
+            "blocks": {
+              "block": "stone",
+              "in": [[0, 0, -4]]
+            }
+          },
+          {
+            "blocks": {
+              "block": "glass",
+              "in": [[1, 0, -4]]
+            }
+          },
+          {
+            "blocks": {
+              "block": "tnt",
+              "in": [[2, 0, -4]]
+            }
+          },
+          {
+            "blocks": {
+              "block": "bricks",
+              "in": [[3, 0, -4]]
+            }
+          },
+          {
+            "chat": {
+              "contains": ["4"]
+            }
+          }
+        ]
       }
     },
     {
@@ -40,7 +71,36 @@
         "pt-br": "O pedido mudou"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [
+          {
+            "blocks": {
+              "block": "gold_block",
+              "in": [[0, 0, -4]]
+            }
+          },
+          {
+            "blocks": {
+              "block": "stone",
+              "in": [[1, 0, -4]]
+            }
+          },
+          {
+            "blocks": {
+              "block": "glass",
+              "in": [
+                [2, 0, -4],
+                [4, 0, -4]
+              ]
+            }
+          },
+          {
+            "blocks": {
+              "block": "bricks",
+              "in": [[3, 0, -4]]
+            }
+          }
+        ]
       }
     },
     {
@@ -51,7 +111,20 @@
         "pt-br": "Um de cada vez!"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [
+          {
+            "blocks": {
+              "in": [[0, 0, -8, 0, 20, -8]],
+              "count": 3
+            }
+          },
+          {
+            "chat": {
+              "count": 3
+            }
+          }
+        ]
       }
     },
     {

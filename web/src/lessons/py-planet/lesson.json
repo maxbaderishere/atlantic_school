@@ -29,7 +29,20 @@
         "pt-br": "Uma praça redonda"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [
+          {
+            "sent": {
+              "command": "world.place_many"
+            }
+          },
+          {
+            "blocks": {
+              "block": "smooth_stone",
+              "count": 105
+            }
+          }
+        ]
       }
     },
     {
@@ -40,7 +53,23 @@
         "pt-br": "O planeta"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [
+          {
+            "sent": {
+              "command": "world.place_many"
+            }
+          },
+          {
+            "blocks": {
+              "block": "blue_concrete",
+              "count": 300
+            }
+          },
+          {
+            "chat": {}
+          }
+        ]
       }
     },
     {
@@ -51,7 +80,26 @@
         "pt-br": "O anel de Saturno"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [
+          {
+            "sent": {
+              "command": "world.place_many"
+            }
+          },
+          {
+            "blocks": {
+              "block": "blue_concrete",
+              "count": 300
+            }
+          },
+          {
+            "blocks": {
+              "block": "gold_block",
+              "count": 80
+            }
+          }
+        ]
       }
     },
     {

@@ -29,7 +29,29 @@
         "pt-br": "Prazer em conhecer"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [
+          {
+            "sent": {
+              "command": "world.spawn_entity"
+            }
+          },
+          {
+            "sent": {
+              "command": "world.entity_glow"
+            }
+          },
+          {
+            "sent": {
+              "command": "world.entity_set_name"
+            }
+          },
+          {
+            "sent": {
+              "command": "world.entity_remove"
+            }
+          }
+        ]
       }
     },
     {
@@ -40,7 +62,22 @@
         "pt-br": "Venha comigo"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [
+          {
+            "sent": {
+              "command": "world.entity_move_to"
+            }
+          },
+          {
+            "chat": {}
+          },
+          {
+            "sent": {
+              "command": "world.entity_remove"
+            }
+          }
+        ]
       }
     },
     {
@@ -51,7 +88,25 @@
         "pt-br": "O roteiro em uma lista"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [
+          {
+            "sent": {
+              "command": "world.entity_move_to",
+              "count": 3
+            }
+          },
+          {
+            "chat": {
+              "count": 3
+            }
+          },
+          {
+            "sent": {
+              "command": "world.entity_remove"
+            }
+          }
+        ]
       }
     },
     {

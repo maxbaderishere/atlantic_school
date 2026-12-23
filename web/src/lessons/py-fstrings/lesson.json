@@ -29,7 +29,19 @@
         "pt-br": "Meu endereço"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [
+          {
+            "sent": {
+              "command": "player.position"
+            }
+          },
+          {
+            "chat": {
+              "contains": ["x", "z"]
+            }
+          }
+        ]
       }
     },
     {
@@ -40,7 +52,15 @@
         "pt-br": "Barra de progresso"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [
+          {
+            "chat": {
+              "contains": ["10%", "50%", "100%"],
+              "count": 10
+            }
+          }
+        ]
       }
     },
     {
@@ -51,7 +71,21 @@
         "pt-br": "Um dia em um minuto"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [
+          {
+            "sent": {
+              "command": "player.set_time",
+              "count": 12
+            }
+          },
+          {
+            "chat": {
+              "contains": ["06:00", "08:00", "22:00", "00:00", "04:00"],
+              "count": 12
+            }
+          }
+        ]
       }
     },
     {

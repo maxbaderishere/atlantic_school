@@ -29,7 +29,17 @@
         "pt-br": "Em que peça você está?"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [
+          {
+            "sent": {
+              "command": "player.position"
+            }
+          },
+          {
+            "chat": {}
+          }
+        ]
       }
     },
     {
@@ -40,7 +50,19 @@
         "pt-br": "Uma tentativa"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [
+          {
+            "sent": {
+              "command": "player.position"
+            }
+          },
+          {
+            "chat": {
+              "count": 2
+            }
+          }
+        ]
       }
     },
     {
@@ -51,7 +73,19 @@
         "pt-br": "Cinco tentativas"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [
+          {
+            "sent": {
+              "command": "player.position"
+            }
+          },
+          {
+            "chat": {
+              "count": 2
+            }
+          }
+        ]
       }
     },
     {

@@ -29,7 +29,18 @@
         "pt-br": "Bloco que não existe"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [
+          {
+            "blocks": {
+              "block": "stone",
+              "in": [[0, 0, -4]]
+            }
+          },
+          {
+            "chat": {}
+          }
+        ]
       }
     },
     {
@@ -40,7 +51,21 @@
         "pt-br": "Um pedido estranho"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [
+          {
+            "blocks": {
+              "block": "bricks",
+              "in": [
+                [0, 0, -8, 0, 2, -8],
+                [2, 0, -8, 2, 4, -8]
+              ]
+            }
+          },
+          {
+            "chat": {}
+          }
+        ]
       }
     },
     {
@@ -51,7 +76,32 @@
         "pt-br": "O construtor cuidadoso"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [
+          {
+            "blocks": {
+              "block": "stone",
+              "in": [[0, 0, -12]]
+            }
+          },
+          {
+            "blocks": {
+              "block": "glass",
+              "in": [[2, 0, -12]]
+            }
+          },
+          {
+            "blocks": {
+              "block": "bricks",
+              "in": [[3, 0, -12]]
+            }
+          },
+          {
+            "chat": {
+              "contains": ["3"]
+            }
+          }
+        ]
       }
     },
     {

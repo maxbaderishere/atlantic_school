@@ -29,7 +29,17 @@
         "pt-br": "Pergunte de fora"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [
+          {
+            "blocks": {
+              "block": "glowstone"
+            }
+          },
+          {
+            "chat": {}
+          }
+        ]
       }
     },
     {
@@ -40,7 +50,24 @@
         "pt-br": "Valores de reserva"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [
+          {
+            "blocks": {
+              "block": "glowstone",
+              "in": [
+                [0, 3, -4],
+                [4, 6, -4]
+              ]
+            }
+          },
+          {
+            "blocks": {
+              "block": "sea_lantern",
+              "in": [[8, 3, -4]]
+            }
+          }
+        ]
       }
     },
     {
@@ -51,7 +78,14 @@
         "pt-br": "O placar do jogo"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [
+          {
+            "chat": {
+              "contains": ["15"]
+            }
+          }
+        ]
       }
     },
     {

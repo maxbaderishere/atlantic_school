@@ -29,7 +29,19 @@
         "pt-br": "O segundo arquivo"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [
+          {
+            "blocks": {
+              "block": "glowstone",
+              "in": [
+                [0, 1, -4],
+                [4, 1, -4],
+                [8, 1, -4]
+              ]
+            }
+          }
+        ]
       }
     },
     {
@@ -40,7 +52,20 @@
         "pt-br": "Pegue só o que precisa"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [
+          {
+            "blocks": {
+              "block": "oak_planks",
+              "count": 120
+            }
+          },
+          {
+            "blocks": {
+              "block": "glowstone"
+            }
+          }
+        ]
       }
     },
     {
@@ -51,7 +76,20 @@
         "pt-br": "O arquivo de ajustes"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [
+          {
+            "blocks": {
+              "count": 160
+            }
+          },
+          {
+            "blocks": {
+              "block": "glowstone",
+              "count": 2
+            }
+          }
+        ]
       }
     },
     {

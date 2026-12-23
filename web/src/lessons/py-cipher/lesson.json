@@ -29,7 +29,14 @@
         "pt-br": "Desloque a palavra"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [
+          {
+            "chat": {
+              "contains": ["KHOOR"]
+            }
+          }
+        ]
       }
     },
     {
@@ -40,7 +47,14 @@
         "pt-br": "O alfabeto em círculo"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [
+          {
+            "chat": {
+              "contains": ["CRPELH"]
+            }
+          }
+        ]
       }
     },
     {
@@ -51,7 +65,14 @@
         "pt-br": "Quebre a cifra"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [
+          {
+            "chat": {
+              "contains": ["CREEPER"]
+            }
+          }
+        ]
       }
     },
     {

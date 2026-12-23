@@ -29,7 +29,33 @@
         "pt-br": "A coluna arco-íris"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [
+          {
+            "blocks": {
+              "block": "red_wool",
+              "in": [[0, 0, -4]]
+            }
+          },
+          {
+            "blocks": {
+              "block": "yellow_wool",
+              "in": [[0, 1, -4]]
+            }
+          },
+          {
+            "blocks": {
+              "block": "lime_wool",
+              "in": [[0, 2, -4]]
+            }
+          },
+          {
+            "blocks": {
+              "block": "blue_wool",
+              "in": [[0, 3, -4]]
+            }
+          }
+        ]
       }
     },
     {
@@ -40,7 +66,39 @@
         "pt-br": "A lista cresce"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [
+          {
+            "sent": {
+              "command": "world.get_block",
+              "count": 4
+            }
+          },
+          {
+            "blocks": {
+              "block": "red_wool",
+              "in": [[3, 0, -4]]
+            }
+          },
+          {
+            "blocks": {
+              "block": "yellow_wool",
+              "in": [[3, 1, -4]]
+            }
+          },
+          {
+            "blocks": {
+              "block": "lime_wool",
+              "in": [[3, 2, -4]]
+            }
+          },
+          {
+            "blocks": {
+              "block": "blue_wool",
+              "in": [[3, 3, -4]]
+            }
+          }
+        ]
       }
     },
     {
@@ -51,7 +109,21 @@
         "pt-br": "Um padrão sem fim"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [
+          {
+            "blocks": {
+              "in": [[0, 0, -12, 11, 0, -12]]
+            }
+          },
+          {
+            "blocks": {
+              "block": "red_wool",
+              "in": [[0, 0, -12, 11, 0, -12]],
+              "count": 2
+            }
+          }
+        ]
       }
     },
     {

@@ -29,7 +29,27 @@
         "pt-br": "A casa"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [
+          {
+            "blocks": {
+              "in": [[0, 0, -27, 4, 3, -22]],
+              "count": 60
+            }
+          },
+          {
+            "blocks": {
+              "block": "dark_oak_planks",
+              "in": [[0, 4, -27, 4, 4, -22]]
+            }
+          },
+          {
+            "blocks": {
+              "block": "air",
+              "in": [[2, 0, -22, 2, 1, -22]]
+            }
+          }
+        ]
       }
     },
     {
@@ -40,7 +60,21 @@
         "pt-br": "Luz na calçada"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [
+          {
+            "blocks": {
+              "block": "oak_fence",
+              "in": [[6, 0, -21, 6, 2, -21]]
+            }
+          },
+          {
+            "blocks": {
+              "block": "glowstone",
+              "in": [[6, 3, -21]]
+            }
+          }
+        ]
       }
     },
     {
@@ -51,7 +85,21 @@
         "pt-br": "A rua inteira"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [
+          {
+            "blocks": {
+              "block": "dark_oak_planks",
+              "count": 90
+            }
+          },
+          {
+            "blocks": {
+              "block": "glowstone",
+              "count": 3
+            }
+          }
+        ]
       }
     },
     {
