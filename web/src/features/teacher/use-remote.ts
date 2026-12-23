@@ -1,5 +1,5 @@
 // Loading of one thing from the server for a screen: loading, ready or failed, and a way to ask again.
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 
 export type Remote<T> =
   { status: "loading" } | { status: "ready"; data: T } | { status: "failed"; error: unknown };
@@ -20,17 +20,21 @@ export interface RemoteHandle<T> {
 export function useRemote<T>(load: () => Promise<T>): RemoteHandle<T> {
   const [state, setState] = useState<Remote<T>>({ status: "loading" });
   const [attempt, setAttempt] = useState(0);
+  // The number of the newest request: the answer of an older one that comes late is dropped
+  const newest = useRef(0);
 
   useEffect(() => {
+    // Off for another `load` and for a screen that is gone
     let active = true;
+    const request = ++newest.current;
     load().then(
       (data) => {
-        if (active) {
+        if (active && request === newest.current) {
           setState({ status: "ready", data });
         }
       },
       (error: unknown) => {
-        if (active) {
+        if (active && request === newest.current) {
           setState({ status: "failed", error });
         }
       },
@@ -46,10 +50,15 @@ export function useRemote<T>(load: () => Promise<T>): RemoteHandle<T> {
   }, []);
 
   const refresh = useCallback(async () => {
+    const request = ++newest.current;
+    let next: Remote<T>;
     try {
-      setState({ status: "ready", data: await load() });
+      next = { status: "ready", data: await load() };
     } catch (error) {
-      setState({ status: "failed", error });
+      next = { status: "failed", error };
+    }
+    if (request === newest.current) {
+      setState(next);
     }
   }, [load]);
 

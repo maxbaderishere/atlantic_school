@@ -11,8 +11,7 @@ function held() {
 }
 
 describe("useRemote", () => {
-  // F11
-  it.fails("keeps the answer of the newest request when an older one comes late", async () => {
+  it("keeps the answer of the newest request when an older one comes late", async () => {
     const { answers, load } = held();
     const { result } = renderHook(() => useRemote(load));
     let refreshed: Promise<void>;
