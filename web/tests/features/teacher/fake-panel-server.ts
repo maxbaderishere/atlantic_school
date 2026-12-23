@@ -30,6 +30,7 @@ export function person(id: number, extra: Partial<Person> = {}): Person {
     username: `user${id}`,
     role: "student",
     is_active: true,
+    balance_tracked: true,
     ...extra,
   };
 }

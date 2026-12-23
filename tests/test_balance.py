@@ -608,7 +608,6 @@ async def out_of_lessons(school: School, who: UserModel) -> dict[str, bool]:
     return {p["username"]: p["out_of_lessons"] for p in lesson["participants"]}
 
 
-@pytest.mark.xfail(strict=True, reason="A6")
 async def test_the_people_list_says_whose_lessons_are_counted(world: World, school: School) -> None:
     await credit(school, world.admin, world.bob, 8)
     await credit(school, world.admin, world.cat, 1, "individual")
@@ -619,7 +618,6 @@ async def test_the_people_list_says_whose_lessons_are_counted(world: World, scho
     assert tracked == {"boss": False, "anna": False, "olga": False, "bob": True, "cat": True, "dan": False}
 
 
-@pytest.mark.xfail(strict=True, reason="A6")
 async def test_a_changed_person_still_says_whether_their_lessons_are_counted(
     world: World, school: School
 ) -> None:
@@ -632,7 +630,6 @@ async def test_a_changed_person_still_says_whether_their_lessons_are_counted(
         assert response.json()["balance_tracked"] is tracked
 
 
-@pytest.mark.xfail(strict=True, reason="A6")
 @pytest.mark.parametrize("conducted", [False, True])
 @pytest.mark.parametrize(("balance", "out"), [(1, False), (0, True), (-1, True)])
 async def test_the_lesson_card_says_who_has_run_out(
@@ -648,7 +645,6 @@ async def test_the_lesson_card_says_who_has_run_out(
     assert await out_of_lessons(school, world.anna) == {"bob": out, "cat": False}
 
 
-@pytest.mark.xfail(strict=True, reason="A6")
 async def test_the_charge_of_the_last_lesson_shows_in_the_answer_of_conducting(
     world: World, school: School
 ) -> None:
@@ -663,7 +659,6 @@ async def test_the_charge_of_the_last_lesson_shows_in_the_answer_of_conducting(
     }
 
 
-@pytest.mark.xfail(strict=True, reason="A6")
 async def test_only_the_balance_of_the_kind_of_the_group_counts(world: World, school: School) -> None:
     await credit(school, world.admin, world.bob, 4, "individual")  # no group lessons at all
     await credit(school, world.admin, world.cat, 4)
@@ -672,7 +667,6 @@ async def test_only_the_balance_of_the_kind_of_the_group_counts(world: World, sc
     assert await out_of_lessons(school, world.anna) == {"bob": True, "cat": False}
 
 
-@pytest.mark.xfail(strict=True, reason="A6")
 async def test_the_flag_follows_the_present_kind_of_the_group(world: World, school: School) -> None:
     created = await school.post(
         world.admin,
@@ -689,7 +683,6 @@ async def test_the_flag_follows_the_present_kind_of_the_group(world: World, scho
     assert await out_of_lessons(school, world.anna) == {"bob": False}
 
 
-@pytest.mark.xfail(strict=True, reason="A6")
 async def test_the_teacher_learns_who_has_run_out_but_no_numbers(world: World, school: School) -> None:
     await credit(school, world.admin, world.bob, -3)
     await school.lesson(world.anna, world.alpha["id"], when(PAST))
@@ -701,7 +694,6 @@ async def test_the_teacher_learns_who_has_run_out_but_no_numbers(world: World, s
     assert people.status_code == 403
 
 
-@pytest.mark.xfail(strict=True, reason="A6")
 async def test_each_list_of_the_panel_reads_the_ledger_once(
     world: World, school: School, engine: AsyncEngine
 ) -> None:

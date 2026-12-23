@@ -9,7 +9,7 @@ from app.cli import main
 from app.core.db.base import Base
 from tests.panel import School, school  # noqa: F401  (the fixture)
 
-PERSON_FIELDS = {"id", "name", "mc_nick", "username", "role", "is_active"}
+PERSON_FIELDS = {"id", "name", "mc_nick", "username", "role", "is_active", "balance_tracked"}
 
 
 async def test_the_admin_lists_people_sorted_by_name_or_nick_ignoring_case(school: School) -> None:
@@ -73,6 +73,7 @@ async def test_the_admin_sets_a_name_trimmed_and_clears_it_with_null(school: Sch
         "username": "anna",
         "role": "student",
         "is_active": True,
+        "balance_tracked": False,
     }
     assert cleared.json()["name"] is None
 

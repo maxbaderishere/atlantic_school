@@ -29,7 +29,9 @@ class Person(PersonRef):
     Attributes:
         role: ``student``, ``teacher`` or ``admin``.
         is_active: A disabled user cannot sign in.
+        balance_tracked: There are entries about their lessons, so lessons are counted.
     """
 
     role: Role
     is_active: bool
+    balance_tracked: bool

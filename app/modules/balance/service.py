@@ -4,6 +4,7 @@ import logging
 from collections.abc import Collection
 from dataclasses import dataclass
 from datetime import datetime
+from typing import get_args
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -60,6 +61,22 @@ class BalanceService:
             return KindBalance(left=left, low=used and left <= LOW_BALANCE, used=used)
 
         return Balance(tracked=bool(totals), group=kind("group"), individual=kind("individual"))
+
+    async def tracked(self, student_ids: Collection[int]) -> set[int]:
+        """Return those of these people who have any row, so their lessons are counted. One query."""
+        return set(await self._ledger.totals(student_ids))
+
+    async def used_up(self, student_ids: Collection[int]) -> dict[int, set[LessonKind]]:
+        """Return the lesson kinds each of these students has no lessons left of. One query.
+
+        A student whose lessons are not counted is absent. For a counted one a kind without rows
+        has nothing left.
+        """
+        totals = await self._ledger.totals(student_ids)
+        return {
+            student_id: {kind for kind in get_args(LessonKind) if kinds.get(kind, 0) <= 0}
+            for student_id, kinds in totals.items()
+        }
 
     async def of_person(self, person_id: int) -> Balance:
         """Return the balances of a person the admin names.

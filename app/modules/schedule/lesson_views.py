@@ -4,6 +4,7 @@ from collections.abc import Sequence
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.modules.balance.service import BalanceService
 from app.modules.schedule.lesson_repository import LessonRepository, RecordedStudent
 from app.modules.schedule.lesson_schemas import GroupRef, Lesson, MyLesson, MyTeacher, Participant
 from app.modules.schedule.models import LessonModel
@@ -24,12 +25,14 @@ class LessonViews:
         self._groups = GroupRepository(session)
         self._lessons = LessonRepository(session)
         self._users = UserService(session)
+        self._balance = BalanceService(session)
 
     async def build(self, lessons: Sequence[LessonModel]) -> list[Lesson]:
         """Return the lessons as answers, in the same order.
 
         A lesson whose students are fixed (conducted, cancelled, or over when the group changed) shows the
         students recorded then, with their feedback; any other shows the group's current members.
+        Who has run out of lessons is judged by the present balance and kind of the group.
         """
         if not lessons:
             return []
@@ -41,21 +44,24 @@ class LessonViews:
         recorded = await self._lessons.participants_of(
             lesson.id for lesson in lessons if lesson.participants_fixed
         )
-        wanted = {lesson.teacher_id for lesson in lessons}
-        wanted |= {student for ids in members.values() for student in ids}
-        wanted |= {student for row in recorded.values() for student in row}
+        students_of_all = {student for ids in members.values() for student in ids}
+        students_of_all |= {student for row in recorded.values() for student in row}
+        wanted = students_of_all | {lesson.teacher_id for lesson in lessons}
         people = {user.id: user for user in await self._users.get_many(wanted)}
+        used_up = await self._balance.used_up(students_of_all)
 
         def participants(lesson: LessonModel) -> list[Participant]:
             if lesson.participants_fixed:
                 students = recorded.get(lesson.id, {})
             else:
                 students = dict.fromkeys(members[lesson.group_id], RecordedStudent("", attended=True))
+            kind = groups[lesson.group_id].kind
             return [
                 Participant(
                     **PersonRef.model_validate(student).model_dump(),
                     feedback=students[student.id].feedback,
                     attended=students[student.id].attended,
+                    out_of_lessons=kind in used_up.get(student.id, ()),
                 )
                 for student in sort_people(people[student_id] for student_id in students)
             ]

@@ -243,10 +243,12 @@ class Participant(PersonRef):
     Attributes:
         feedback: The teacher's text about the student; empty until the lesson is conducted.
         attended: False once the student is marked absent from a conducted lesson.
+        out_of_lessons: The student's lessons are counted and none of the group's kind are left.
     """
 
     feedback: str
     attended: bool
+    out_of_lessons: bool
 
 
 class Lesson(BaseModel):

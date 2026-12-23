@@ -2074,6 +2074,7 @@ export interface components {
          *     Attributes:
          *         feedback: The teacher's text about the student; empty until the lesson is conducted.
          *         attended: False once the student is marked absent from a conducted lesson.
+         *         out_of_lessons: The student's lessons are counted and none of the group's kind are left.
          */
         Participant: {
             /** Attended */
@@ -2086,6 +2087,8 @@ export interface components {
             mc_nick: string;
             /** Name */
             name: string | null;
+            /** Out Of Lessons */
+            out_of_lessons: boolean;
             /** Username */
             username: string;
         };
@@ -2124,8 +2127,11 @@ export interface components {
          *     Attributes:
          *         role: ``student``, ``teacher`` or ``admin``.
          *         is_active: A disabled user cannot sign in.
+         *         balance_tracked: There are entries about their lessons, so lessons are counted.
          */
         Person: {
+            /** Balance Tracked */
+            balance_tracked: boolean;
             /** Id */
             id: number;
             /** Is Active */

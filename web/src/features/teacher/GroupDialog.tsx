@@ -66,7 +66,7 @@ function withCurrent(people: Person[], current: Group | null, role: "teacher" | 
   const refs = current ? (role === "teacher" ? [current.teacher] : current.members) : [];
   for (const ref of refs) {
     if (!known.has(ref.id)) {
-      list.push({ ...ref, role, is_active: true });
+      list.push({ ...ref, role, is_active: true, balance_tracked: true });
     }
   }
   return list;

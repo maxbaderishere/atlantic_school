@@ -74,6 +74,7 @@ export function fakeScheduleServer({ actor, lessons: seeds = [], ...panelOptions
         ...ref(id),
         feedback: status === "conducted" ? (seed.notes?.[id] ?? "") : "",
         attended: true,
+        out_of_lessons: false,
       })),
       starts_at: seed.start.toISOString(),
       ends_at: end.toISOString(),

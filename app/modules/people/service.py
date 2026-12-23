@@ -1,15 +1,17 @@
 """People: names and roles, and the one place that decides whether a role may change."""
 
 import logging
+from collections.abc import Sequence
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.exceptions import AdminRoleError, PersonNotFoundError, RoleInUseError
+from app.modules.balance.service import BalanceService
 from app.modules.people.schemas import PersonUpdate
 from app.modules.schedule.service import GroupService
 from app.modules.users.models import UserModel
 from app.modules.users.roles import Actor, Role, parse_role
-from app.modules.users.schemas import Person
+from app.modules.users.schemas import Person, PersonRef
 from app.modules.users.service import UserService
 
 logger = logging.getLogger(__name__)
@@ -31,10 +33,11 @@ class PeopleService:
         self._session = session
         self._users = UserService(session)
         self._groups = GroupService(session)
+        self._balance = BalanceService(session)
 
     async def people(self, role: Role | None = None) -> list[Person]:
         """Return all people, or those with this role, sorted by name or nick."""
-        return [Person.model_validate(user) for user in await self._users.people(role)]
+        return await self._shown(await self._users.people(role))
 
     async def update(self, actor: Actor, person_id: int, body: PersonUpdate) -> Person:
         """Change a person's name and/or make or unmake a teacher.
@@ -66,7 +69,8 @@ class PeopleService:
                 user.role,
                 actor.id,
             )
-        return Person.model_validate(user)
+        [person] = await self._shown([user])
+        return person
 
     async def set_role_by_username(self, username: str, role: str) -> UserModel:
         """Give a user a role from the command line: the only way to give or take admin.
@@ -92,6 +96,19 @@ class PeopleService:
                 user.role,
             )
         return user
+
+    async def _shown(self, users: Sequence[UserModel]) -> list[Person]:
+        """Return the users as the admin sees them, reading the ledger once for all of them."""
+        tracked = await self._balance.tracked([user.id for user in users])
+        return [
+            Person(
+                **PersonRef.model_validate(user).model_dump(),
+                role=user.role,
+                is_active=user.is_active,
+                balance_tracked=user.id in tracked,
+            )
+            for user in users
+        ]
 
     async def _change_role(self, user: UserModel, role: Role, *, by_cli: bool) -> None:
         if user.role == role:

@@ -2171,7 +2171,7 @@
         "type": "object"
       },
       "Participant": {
-        "description": "A student of a lesson.\n\nAttributes:\n    feedback: The teacher's text about the student; empty until the lesson is conducted.\n    attended: False once the student is marked absent from a conducted lesson.",
+        "description": "A student of a lesson.\n\nAttributes:\n    feedback: The teacher's text about the student; empty until the lesson is conducted.\n    attended: False once the student is marked absent from a conducted lesson.\n    out_of_lessons: The student's lessons are counted and none of the group's kind are left.",
         "properties": {
           "attended": {
             "title": "Attended",
@@ -2200,6 +2200,10 @@
             ],
             "title": "Name"
           },
+          "out_of_lessons": {
+            "title": "Out Of Lessons",
+            "type": "boolean"
+          },
           "username": {
             "title": "Username",
             "type": "string"
@@ -2211,7 +2215,8 @@
           "mc_nick",
           "username",
           "feedback",
-          "attended"
+          "attended",
+          "out_of_lessons"
         ],
         "title": "Participant",
         "type": "object"
@@ -2263,8 +2268,12 @@
         "type": "object"
       },
       "Person": {
-        "description": "A person as the admin sees them in the people list.\n\nAttributes:\n    role: ``student``, ``teacher`` or ``admin``.\n    is_active: A disabled user cannot sign in.",
+        "description": "A person as the admin sees them in the people list.\n\nAttributes:\n    role: ``student``, ``teacher`` or ``admin``.\n    is_active: A disabled user cannot sign in.\n    balance_tracked: There are entries about their lessons, so lessons are counted.",
         "properties": {
+          "balance_tracked": {
+            "title": "Balance Tracked",
+            "type": "boolean"
+          },
           "id": {
             "title": "Id",
             "type": "integer"
@@ -2308,7 +2317,8 @@
           "mc_nick",
           "username",
           "role",
-          "is_active"
+          "is_active",
+          "balance_tracked"
         ],
         "title": "Person",
         "type": "object"

@@ -52,7 +52,7 @@ async def test_a_teacher_creates_a_lesson_in_own_group(world: World, school: Sch
     assert lesson["teacher"] == {"id": world.anna.id, "name": None, "mc_nick": "Annie", "username": "anna"}
     assert [p["username"] for p in lesson["participants"]] == ["bob", "cat"]
     assert all(
-        set(p) == PERSON_REF | {"feedback", "attended"} and p["feedback"] == ""
+        set(p) == PERSON_REF | {"feedback", "attended", "out_of_lessons"} and p["feedback"] == ""
         for p in lesson["participants"]
     )
     assert (lesson["status"], lesson["feedback"], lesson["series_id"]) == ("planned", "", None)
