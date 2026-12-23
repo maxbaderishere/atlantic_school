@@ -29,7 +29,11 @@
         "pt-br": "O que muda a altura?"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [
+          { "blocks": { "block": "diamond_block", "in": [[3, 0, 0]] } },
+          { "blocks": { "block": "glass", "in": [[3, 1, 0]] } }
+        ]
       }
     },
     {
@@ -48,7 +52,17 @@
         "pt-br": "Cinco passos até o ouro"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [
+          { "blocks": { "block": "diamond_block", "in": [[3, 0, 0]] } },
+          {
+            "blocks": { "block": "gold_block", "in": [[-2, 0, 0]] },
+            "text": {
+              "ru": "Отсчитай от X = 3 пять шагов к меньшим числам: там должно стоять золото.",
+              "pt-br": "Conte cinco passos a partir de X = 3 para os números menores: o ouro fica ali."
+            }
+          }
+        ]
       }
     },
     {

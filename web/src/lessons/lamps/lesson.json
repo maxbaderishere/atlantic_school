@@ -29,7 +29,20 @@
         "pt-br": "Saltos de dois"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [
+          {
+            "blocks": {
+              "block": "oak_log",
+              "in": [
+                [0, 0, -4],
+                [2, 0, -4],
+                [4, 0, -4],
+                [6, 0, -4]
+              ]
+            }
+          }
+        ]
       }
     },
     {
@@ -40,7 +53,31 @@
         "pt-br": "Uma luz em cada poste"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [
+          {
+            "blocks": {
+              "block": "oak_log",
+              "in": [
+                [0, 0, -4],
+                [2, 0, -4],
+                [4, 0, -4],
+                [6, 0, -4]
+              ]
+            }
+          },
+          {
+            "blocks": {
+              "block": "glowstone",
+              "in": [
+                [0, 1, -4],
+                [2, 1, -4],
+                [4, 1, -4],
+                [6, 1, -4]
+              ]
+            }
+          }
+        ]
       }
     },
     {
@@ -51,7 +88,11 @@
         "pt-br": "Mais uma lanterna"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [
+          { "blocks": { "block": "oak_log", "in": [[8, 0, -4]] } },
+          { "blocks": { "block": "glowstone", "in": [[8, 1, -4]] } }
+        ]
       }
     },
     {

@@ -29,7 +29,8 @@
         "pt-br": "Um poste sem buracos"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [{ "blocks": { "block": "oak_log", "in": [[-5, 0, 1, -5, 2, 1]] } }]
       }
     },
     {
@@ -40,7 +41,11 @@
         "pt-br": "Acenda a tocha"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [
+          { "blocks": { "block": "oak_log", "in": [[-5, 0, 1, -5, 2, 1]] } },
+          { "blocks": { "block": "glowstone", "in": [[-5, 3, 1]] } }
+        ]
       }
     },
     {

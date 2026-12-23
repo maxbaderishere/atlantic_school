@@ -40,7 +40,18 @@
         "pt-br": "Não caia da ponte"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [
+          {
+            "blocks": {
+              "block": "oak_log",
+              "in": [
+                [0, 1, -8, 4, 1, -8],
+                [0, 1, -6, 4, 1, -6]
+              ]
+            }
+          }
+        ]
       }
     },
     {
@@ -51,7 +62,19 @@
         "pt-br": "Chegue à margem"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [
+          { "blocks": { "block": "oak_planks", "in": [[0, 0, -8, 6, 0, -6]] } },
+          {
+            "blocks": {
+              "block": "oak_log",
+              "in": [
+                [0, 1, -8, 6, 1, -8],
+                [0, 1, -6, 6, 1, -6]
+              ]
+            }
+          }
+        ]
       }
     },
     {

@@ -29,7 +29,13 @@
         "pt-br": "Mais agudo ou mais grave?"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [
+          {
+            "sent": { "command": "world.play_sound", "args": { "pitch": 2 } },
+            "text": { "ru": "Поменяй тон ноты на 2.", "pt-br": "Mude o tom da nota para 2." }
+          }
+        ]
       }
     },
     {
@@ -40,7 +46,17 @@
         "pt-br": "Toque a dupla"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [
+          {
+            "sent": { "command": "world.play_sound", "args": { "pitch": 1 } },
+            "text": { "ru": "Сыграй ноту с тоном 1.", "pt-br": "Toque uma nota com tom 1." }
+          },
+          {
+            "sent": { "command": "world.play_sound", "args": { "pitch": 2 } },
+            "text": { "ru": "Сыграй ноту с тоном 2.", "pt-br": "Toque uma nota com tom 2." }
+          }
+        ]
       }
     },
     {
@@ -50,9 +66,7 @@
         "ru": "Мини-концерт",
         "pt-br": "Miniconcerto"
       },
-      "check": {
-        "type": "run-ok"
-      }
+      "check": { "type": "commands", "needs": [{ "sent": { "command": "world.play_sound", "count": 6 } }] }
     },
     {
       "id": "outro",

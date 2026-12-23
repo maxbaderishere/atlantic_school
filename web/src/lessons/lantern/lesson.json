@@ -28,9 +28,7 @@
         "ru": "Лампа на верхушке",
         "pt-br": "Luz no topo"
       },
-      "check": {
-        "type": "run-ok"
-      }
+      "check": { "type": "commands", "needs": [{ "blocks": { "block": "glowstone", "in": [[6, 3, 0]] } }] }
     },
     {
       "id": "off",
@@ -40,7 +38,11 @@
         "pt-br": "Cadê a luz?"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [
+          { "put": { "block": "glowstone" } },
+          { "blocks": { "block": "blue_wool", "in": [[6, 3, 0]] } }
+        ]
       }
     },
     {
@@ -51,7 +53,11 @@
         "pt-br": "Conte os segundos"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [
+          { "put": { "block": "glowstone" } },
+          { "blocks": { "block": "blue_wool", "in": [[6, 3, 0]] } }
+        ]
       }
     },
     {

@@ -28,9 +28,7 @@
         "ru": "Начни с нуля",
         "pt-br": "Comece do zero"
       },
-      "check": {
-        "type": "run-ok"
-      }
+      "check": { "type": "commands", "needs": [{ "chat": { "contains": ["0"] } }] }
     },
     {
       "id": "count",
@@ -39,9 +37,7 @@
         "ru": "Три гола",
         "pt-br": "Três gols"
       },
-      "check": {
-        "type": "run-ok"
-      }
+      "check": { "type": "commands", "needs": [{ "chat": { "contains": ["1", "2", "3"], "count": 3 } }] }
     },
     {
       "id": "score",
@@ -50,9 +46,7 @@
         "ru": "Двойные очки",
         "pt-br": "Pontos em dobro"
       },
-      "check": {
-        "type": "run-ok"
-      }
+      "check": { "type": "commands", "needs": [{ "chat": { "contains": ["2", "4", "6"], "count": 3 } }] }
     },
     {
       "id": "outro",

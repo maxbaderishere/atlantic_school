@@ -40,7 +40,11 @@
         "pt-br": "Três piscadas"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [
+          { "put": { "block": "glowstone", "count": 3 } },
+          { "put": { "block": "blue_wool", "count": 3 } }
+        ]
       }
     },
     {
@@ -51,7 +55,11 @@
         "pt-br": "Novo sinal"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [
+          { "put": { "block": "glowstone", "count": 4 } },
+          { "put": { "block": "blue_wool", "count": 4 } }
+        ]
       }
     },
     {

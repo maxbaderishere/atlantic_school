@@ -28,9 +28,7 @@
         "ru": "Звук и свет",
         "pt-br": "Som e luz"
       },
-      "check": {
-        "type": "run-ok"
-      }
+      "check": { "type": "commands", "needs": [{ "sent": { "command": "world.play_sound", "count": 2 } }] }
     },
     {
       "id": "chat",
@@ -40,7 +38,11 @@
         "pt-br": "Um anúncio só"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [
+          { "sent": { "command": "world.play_sound", "count": 2 } },
+          { "chat": { "count": 1, "max": 1 } }
+        ]
       }
     },
     {
@@ -51,7 +53,11 @@
         "pt-br": "Acorde final"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [
+          { "sent": { "command": "world.play_sound", "count": 3 } },
+          { "chat": { "count": 1, "max": 1 } }
+        ]
       }
     },
     {

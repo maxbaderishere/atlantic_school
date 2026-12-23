@@ -28,9 +28,7 @@
         "ru": "Куда пропали доски?",
         "pt-br": "Cadê as tábuas?"
       },
-      "check": {
-        "type": "run-ok"
-      }
+      "check": { "type": "commands", "needs": [{ "put": { "block": "oak_planks", "count": 5 } }] }
     },
     {
       "id": "path",
@@ -40,7 +38,8 @@
         "pt-br": "Cinco lugares diferentes"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [{ "blocks": { "block": "oak_planks", "in": [[0, 0, -3, 4, 0, -3]] } }]
       }
     },
     {
@@ -51,7 +50,11 @@
         "pt-br": "Onde o contador parou?"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [
+          { "blocks": { "block": "oak_planks", "in": [[0, 0, -3, 4, 0, -3]] } },
+          { "chat": { "contains": ["5"] } }
+        ]
       }
     },
     {
