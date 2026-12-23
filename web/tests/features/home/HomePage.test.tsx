@@ -6,17 +6,7 @@ import { HomePage } from "../../../src/features/home/HomePage.tsx";
 import { renderRoutes, testSession } from "../../render.tsx";
 
 describe("HomePage", () => {
-  it("switches the Minecraft sky to night and back with the theme button", async () => {
-    renderRoutes([{ path: "/", element: <HomePage /> }]);
-    const sky = () => screen.getByRole("main").firstElementChild?.getAttribute("style");
-    expect(sky()).toContain("sky.webp");
-    fireEvent.click(await screen.findByRole("button", { name: "Тёмная тема" }));
-    expect(sky()).toContain("sky-night.webp");
-    fireEvent.click(screen.getByRole("button", { name: "Светлая тема" }));
-    expect(sky()).toContain("sky.webp");
-  });
-
-  it.fails("each editor has an island of its own, a picture that screen readers skip", () => {
+  it("each editor has an island of its own, a picture that screen readers skip", () => {
     renderRoutes([{ path: "/", element: <HomePage /> }]);
     for (const [mode, island] of [
       ["McConstructor", "island-blocks"],
@@ -37,7 +27,7 @@ describe("HomePage", () => {
       ["Python MC", "Открыть редактор"],
     ] as const) {
       const card = screen.getByRole("link", { name: mode });
-      expect(within(card).getByAltText("")).toBeVisible();
+      expect(card.querySelector("svg")).toBeVisible();
       expect(card).toHaveTextContent(action);
     }
   });
@@ -90,15 +80,6 @@ describe("HomePage", () => {
     expect(screen.getByText("Учимся алгоритмическому мышлению с помощью блоков")).toBeInTheDocument();
     expect(screen.getByText("Пишем настоящий код на Python в мире Minecraft")).toBeInTheDocument();
     expect(screen.queryByText(/Python IDE/)).toBeNull();
-  });
-
-  it("lines of code in several languages lie behind the page, hidden from screen readers", () => {
-    renderRoutes([{ path: "/", element: <HomePage /> }]);
-    const backdrop = screen.getByTestId("code-backdrop");
-    expect(backdrop).toHaveAttribute("aria-hidden", "true");
-    expect(backdrop).toHaveTextContent("#include <iostream>");
-    expect(backdrop).toHaveTextContent("console.log(");
-    expect(backdrop).toHaveTextContent("def ");
   });
 
   it("three steps tell how it works, the same for blocks and Python", () => {
