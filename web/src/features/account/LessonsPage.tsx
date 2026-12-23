@@ -42,13 +42,12 @@ export function LessonsPage(): JSX.Element {
 
   const split = (items: MyLesson[]): LessonsViewProps => {
     const { upcoming, past } = splitLessons(items, new Date());
-    return {
-      upcoming,
-      past: past.map((lesson) => {
-        const charge = lessonCharge(lesson, entries);
-        return charge ? { ...lesson, charge: words[charge] } : lesson;
-      }),
+    // A coming lesson too may be charged: the teacher can finish it before its time
+    const mark = (lesson: MyLesson) => {
+      const charge = lessonCharge(lesson, entries);
+      return charge ? { ...lesson, charge: words[charge] } : lesson;
     };
+    return { upcoming: upcoming.map(mark), past: past.map(mark) };
   };
 
   return (

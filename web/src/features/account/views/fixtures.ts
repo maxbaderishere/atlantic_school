@@ -13,6 +13,7 @@ import type {
   HistoryRow,
   HistoryViewProps,
   LessonsViewProps,
+  Loadable,
   MyPaymentsViewProps,
   NextLesson,
   OverviewViewProps,
@@ -100,6 +101,14 @@ export function accountFixtures(locale: Locale) {
   };
   const failed = { status: "failed" as const, retry: noop };
   const loading = { status: "loading" as const };
+  /** The states of a block that waits for the server: these, loading and failed. */
+  const remote = <T>(states: Record<string, T>): Record<string, Loadable<T>> => ({
+    ...Object.fromEntries(
+      Object.entries(states).map(([name, data]) => [name, { status: "ready" as const, data }]),
+    ),
+    loading,
+    failed,
+  });
 
   const sections = [
     { id: "overview" as const, label: text.sectionOverview, href: "/design?screen=frame" },
@@ -112,7 +121,6 @@ export function accountFixtures(locale: Locale) {
     person: { status: "ready", data: { name: words("Максим", "Miguel"), role: "student", avatar: "fox" } },
     sections,
     current: "overview",
-    open: noop,
     children: null,
   };
 
@@ -149,7 +157,7 @@ export function accountFixtures(locale: Locale) {
     note: "",
     amount: "\u22121",
     isCredit: false,
-    after: fillIn(text.historyAfter, { count: 7 }),
+    after: fillIn(text.balanceLeftMany, { count: 7 }),
     ...extra,
   });
   const rows = [
@@ -162,7 +170,10 @@ export function accountFixtures(locale: Locale) {
     row(2, { note: text.historyGroup }),
     row(1, { title: text.historyPurchase, amount: "+8", isCredit: true }),
   ];
-  const history: HistoryViewProps = { status: "ready", data: { rows, more: null, isBusy: false } };
+  const history: HistoryViewProps = {
+    status: "ready",
+    data: { rows, more: null, isBusy: false, moreFailed: false },
+  };
 
   const items = (kind: "group" | "individual", price: string) => ({
     kind,
@@ -295,7 +306,7 @@ export function accountFixtures(locale: Locale) {
       loading: { ...overview, next: loading, balance: null, course: loading, projects: loading },
       failed: { ...overview, next: failed, balance: balanceFailed, course: failed, projects: failed },
     } satisfies Record<string, OverviewViewProps>,
-    lessons: {
+    lessons: remote({
       empty: { upcoming: [], past: [] },
       usual: {
         upcoming: [lesson(1, group, "2026-12-27", { status: "planned" })],
@@ -319,7 +330,7 @@ export function accountFixtures(locale: Locale) {
         ],
         past: [],
       },
-    } satisfies Record<string, LessonsViewProps>,
+    } satisfies Record<string, LessonsViewProps>),
     progress: {
       usual: {
         courses: {
@@ -340,9 +351,10 @@ export function accountFixtures(locale: Locale) {
     } satisfies Record<string, BalanceViewProps>,
     history: {
       usual: history,
-      "more-pages": { status: "ready", data: { rows, more: noop, isBusy: false } },
-      "reading-more": { status: "ready", data: { rows, more: noop, isBusy: true } },
-      empty: { status: "ready", data: { rows: [], more: null, isBusy: false } },
+      "more-pages": { status: "ready", data: { rows, more: noop, isBusy: false, moreFailed: false } },
+      "reading-more": { status: "ready", data: { rows, more: noop, isBusy: true, moreFailed: false } },
+      "more-failed": { status: "ready", data: { rows, more: noop, isBusy: false, moreFailed: true } },
+      empty: { status: "ready", data: { rows: [], more: null, isBusy: false, moreFailed: false } },
       loading,
       failed,
     } satisfies Record<string, HistoryViewProps>,
@@ -395,6 +407,12 @@ export function accountFixtures(locale: Locale) {
       offline: { ...status, offline: true },
       paid: { ...status, payment: { ...pix, status: "paid", checkout: null } },
       expired: { ...status, payment: { ...pix, status: "expired", checkout: null }, retry: noop },
+      failed: { ...status, payment: { ...pix, status: "failed", checkout: null }, retry: noop },
+      cancelled: { ...status, payment: { ...pix, status: "cancelled", checkout: null }, retry: noop },
+      refunded: { ...status, payment: { ...pix, status: "refunded", checkout: null } },
+      "charged-back": { ...status, payment: { ...pix, status: "charged_back", checkout: null } },
+      "code-copied": { ...status, copied: "yes" },
+      "code-not-copied": { ...status, copied: "failed" },
       loading: { ...status, payment: undefined },
       missing: { ...status, payment: undefined, missing: true },
     } satisfies Record<string, PaymentStatusViewProps>,

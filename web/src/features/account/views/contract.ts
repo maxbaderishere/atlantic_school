@@ -21,8 +21,8 @@ export type BalanceViewProps =
   { status: "failed"; retry: () => Promise<void> } | { status: "ready"; lines: BalanceLine[] };
 
 export interface LessonsViewProps {
-  /** Lessons that are not over, the nearest first. */
-  upcoming: MyLesson[];
+  /** Lessons that are not over, the nearest first; one finished early has its `charge` already. */
+  upcoming: PastLesson[];
   /** Lessons that are over, the newest first. */
   past: PastLesson[];
 }
@@ -99,7 +99,6 @@ export interface AccountFrameViewProps {
   /** Only the sections this person has. */
   sections: { id: SectionId; label: string; href: string }[];
   current: SectionId;
-  open: (href: string) => void;
   children: ReactNode;
 }
 
@@ -141,7 +140,7 @@ export interface OverviewViewProps {
   panelHref: string | null;
 }
 
-/** A lesson that is over; `charge` says what happened to the balance, absent when nothing did. */
+/** A lesson that may be over; `charge` says what happened to the balance, absent when nothing did. */
 export type PastLesson = MyLesson & { charge?: string };
 
 export interface CourseLesson {
@@ -179,7 +178,13 @@ export interface HistoryRow {
   after: string;
 }
 
-export type HistoryViewProps = Loadable<{ rows: HistoryRow[]; more: (() => void) | null; isBusy: boolean }>;
+export type HistoryViewProps = Loadable<{
+  rows: HistoryRow[];
+  more: (() => void) | null;
+  isBusy: boolean;
+  /** The older rows did not come; `more` asks again. */
+  moreFailed: boolean;
+}>;
 
 export interface PaymentsViewProps {
   balance: BalanceViewProps | null;

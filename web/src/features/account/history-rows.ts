@@ -3,6 +3,7 @@ import type { Balance, LedgerEntry, LessonKind } from "../../core/account.ts";
 import type { Locale } from "../../core/shared/locale.ts";
 import { fillIn } from "../../core/shared/ui-text.ts";
 import type { UiText } from "../../core/shared/ui-text.ts";
+import { leftText } from "./balance-text.ts";
 import type { HistoryRow } from "./views/contract.ts";
 
 const MINUS = "\u2212";
@@ -27,6 +28,10 @@ export function historyRows(
 ): HistoryRow[] {
   const day = new Intl.DateTimeFormat(locale, { day: "numeric", month: "long" });
   const date = (moment: string): string => day.format(new Date(moment));
+  const rules = new Intl.PluralRules(locale);
+  // A debt is shown as a number here, with its sign: the block of the balance names it in words
+  const remainder = (count: number): string =>
+    count < 0 ? fillIn(text.balanceLeftMany, { count: signed(count) }) : leftText(count, rules, text);
   const both = balance.group.used && balance.individual.used;
   const kinds: Record<LessonKind, string> = { group: text.historyGroup, individual: text.historyIndividual };
   // Walking back in time: what was left after a row is what is left now without the later rows
@@ -61,7 +66,7 @@ export function historyRows(
       note: [entry.comment, both ? kinds[entry.lesson_kind] : ""].filter(Boolean).join(" · "),
       amount: entry.amount > 0 ? `+${entry.amount}` : signed(entry.amount),
       isCredit: entry.amount > 0,
-      after: fillIn(text.historyAfter, { count: signed(after) }),
+      after: remainder(after),
     };
   });
 }

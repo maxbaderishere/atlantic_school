@@ -1,7 +1,7 @@
 // The account: loads the profile once, shows it above the sections and hands it to the open one.
 import { useEffect, useMemo, useRef } from "react";
 import type { JSX } from "react";
-import { Navigate, Outlet, useLocation, useNavigate } from "react-router";
+import { Navigate, Outlet, useLocation } from "react-router";
 
 import { createAccountApi } from "../../core/account.ts";
 import { useText } from "../../shared/i18n.tsx";
@@ -19,7 +19,6 @@ export function AccountLayout(): JSX.Element {
   const text = useText();
   const session = useSignedIn();
   const { pathname, search } = useLocation();
-  const navigate = useNavigate();
   const api = useMemo(() => createAccountApi(session), [session]);
   const profile = useRemote(api.profile);
   // Lives here, not with the shop: leaving the section and coming back must not forget the key
@@ -65,12 +64,7 @@ export function AccountLayout(): JSX.Element {
   const context: AccountContext = { session, api, profile, attemptRef };
 
   return (
-    <AccountFrameView
-      person={person}
-      sections={sections}
-      current={current}
-      open={(href) => void navigate(href)}
-    >
+    <AccountFrameView person={person} sections={sections} current={current}>
       <Outlet context={context} />
     </AccountFrameView>
   );

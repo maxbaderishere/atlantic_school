@@ -7,12 +7,17 @@ import type { BalanceLine } from "./views/contract.ts";
 
 const KINDS: readonly LessonKind[] = ["group", "individual"];
 
+/** "осталось 5" or "остался 1": how many lessons there are, when it is not a debt. */
+export function leftText(left: number, rules: Intl.PluralRules, text: UiText): string {
+  // pt-br puts 0 into "one", but only 1 is said in the singular ("restam 0", "resta 1")
+  const one = left !== 0 && rules.select(left) === "one";
+  return fillIn(one ? text.balanceLeftOne : text.balanceLeftMany, { count: left });
+}
+
 /** "осталось 5", or the debt: "2 урока пока не оплачены". */
 function rest(left: number, rules: Intl.PluralRules, text: UiText): string {
   if (left >= 0) {
-    // pt-br puts 0 into "one", but only 1 is said in the singular ("restam 0", "resta 1")
-    const one = left !== 0 && rules.select(left) === "one";
-    return fillIn(one ? text.balanceLeftOne : text.balanceLeftMany, { count: left });
+    return leftText(left, rules, text);
   }
   const count = -left;
   const form = rules.select(count);

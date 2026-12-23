@@ -667,8 +667,7 @@ describe("leaving the section while a payment is being made", () => {
   const comeBack = (router: ReturnType<typeof open>["router"]) =>
     act(() => router.navigate("/account/payments"));
 
-  // F11
-  it.fails("repeats the same purchase with the same key, for the same payment", async () => {
+  it("repeats the same purchase with the same key, for the same payment", async () => {
     const { server, router, answer } = await leaveDuringPurchase(["pix"]);
     await answer();
     await comeBack(router);
@@ -678,8 +677,7 @@ describe("leaving the section while a payment is being made", () => {
     expect(keys[1]).toBe(keys[0]);
   });
 
-  // F11
-  it.fails("does not take another section to the page of the provider", async () => {
+  it("does not take another section to the page of the provider", async () => {
     const { router, assign, answer } = await leaveDuringPurchase(["paypal"]);
     await answer();
     expect(assign).not.toHaveBeenCalled();

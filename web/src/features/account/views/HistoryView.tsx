@@ -1,4 +1,5 @@
 // The history of the balance: a row for each change, the newest first.
+import { Banner } from "@astryxdesign/core/Banner";
 import { Button } from "@astryxdesign/core/Button";
 import { Card } from "@astryxdesign/core/Card";
 import { Heading } from "@astryxdesign/core/Heading";
@@ -19,7 +20,7 @@ export function HistoryView(props: HistoryViewProps): JSX.Element {
       <VStack gap={3}>
         <Heading level={2}>{text.historyTitle}</Heading>
         <RemoteBlock data={props}>
-          {({ rows, more, isBusy }) =>
+          {({ rows, more, isBusy, moreFailed }) =>
             rows.length === 0 ? (
               <Text color="secondary">{text.historyEmpty}</Text>
             ) : (
@@ -28,7 +29,8 @@ export function HistoryView(props: HistoryViewProps): JSX.Element {
                   {rows.map((row) => (
                     <ListItem
                       key={row.id}
-                      label={row.title}
+                      // A node, not a string: a string is cut to one line
+                      label={<Text>{row.title}</Text>}
                       description={
                         <VStack gap={0.5}>
                           <Text type="supporting" color="secondary">
@@ -45,6 +47,7 @@ export function HistoryView(props: HistoryViewProps): JSX.Element {
                     />
                   ))}
                 </List>
+                {moreFailed ? <Banner role="alert" status="error" title={text.historyMoreFailed} /> : null}
                 {more ? (
                   <HStack justify="center">
                     <Button variant="studio" label={text.historyMore} isLoading={isBusy} onClick={more} />

@@ -26,6 +26,7 @@ export function useHistory(api: ReturnType<typeof createAccountApi>, version: nu
     }
   }, [version, refresh]);
   const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
   const asking = useRef(false);
 
   if (state.status === "loading") {
@@ -42,6 +43,7 @@ export function useHistory(api: ReturnType<typeof createAccountApi>, version: nu
     }
     asking.current = true;
     setBusy(true);
+    setFailed(false);
     const before = entries.at(-1)!.id;
     try {
       const older = await api.history(before, PAGE);
@@ -52,7 +54,7 @@ export function useHistory(api: ReturnType<typeof createAccountApi>, version: nu
           : data,
       );
     } catch {
-      // The button stays: pressing it asks again
+      setFailed(true);
     }
     asking.current = false;
     setBusy(false);
@@ -64,6 +66,7 @@ export function useHistory(api: ReturnType<typeof createAccountApi>, version: nu
       rows: historyRows(balance, entries, locale, text),
       more: hasMore ? () => void more() : null,
       isBusy: busy,
+      moreFailed: failed,
     },
   };
 }

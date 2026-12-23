@@ -58,8 +58,7 @@ describe("the frame of the teacher panel", () => {
 });
 
 describe("moving between the tabs of the panel", () => {
-  // F11
-  it.fails("goes back to the previous tab with one step of the browser", async () => {
+  it("goes back to the previous tab with one step of the browser", async () => {
     const { router } = renderPanel("/teacher", server());
     fireEvent.click(await screen.findByRole("link", { name: "Группы" }));
     await waitFor(() => expect(router.state.location.pathname).toBe("/teacher/groups"));
@@ -69,8 +68,7 @@ describe("moving between the tabs of the panel", () => {
     expect(router.state.location.pathname).toBe("/teacher/groups");
   });
 
-  // F11
-  it.fails("leaves this page where it is on a click that opens a new tab", async () => {
+  it("leaves this page where it is on a click that opens a new tab", async () => {
     const { router } = renderPanel("/teacher", server());
     fireEvent.click(await screen.findByRole("link", { name: "Группы" }), { ctrlKey: true });
     await act(async () => {});

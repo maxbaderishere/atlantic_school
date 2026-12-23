@@ -15,7 +15,6 @@ export function AccountFrameView({
   person,
   sections,
   current,
-  open,
   children,
 }: AccountFrameViewProps): JSX.Element {
   const text = useText();
@@ -112,15 +111,9 @@ export function AccountFrameView({
               )}
             </RemoteBlock>
           </VStack>
-          <TabList
-            value={current}
-            onChange={(id) => {
-              const section = sections.find((item) => item.id === id);
-              if (section) {
-                open(section.href);
-              }
-            }}
-          >
+          {/* The link of a tab opens its section by itself: navigating here too would make two entries of
+          history, and would move this page on a click that opens a new tab */}
+          <TabList value={current} onChange={() => {}}>
             {sections.map((section) => (
               <Tab key={section.id} value={section.id} label={section.label} href={section.href} />
             ))}

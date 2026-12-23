@@ -102,8 +102,7 @@ describe("the sections of the account", () => {
 });
 
 describe("moving between the sections", () => {
-  // F11
-  it.fails("goes back to the previous section with one step of the browser", async () => {
+  it("goes back to the previous section with one step of the browser", async () => {
     const { router } = openAccount("/account", student());
     fireEvent.click(await screen.findByRole("link", { name: "Уроки" }));
     await waitFor(() => expect(router.state.location.pathname).toBe("/account/lessons"));
@@ -113,8 +112,7 @@ describe("moving between the sections", () => {
     expect(router.state.location.pathname).toBe("/account/lessons");
   });
 
-  // F11
-  it.fails("leaves this page where it is on a click that opens a new tab", async () => {
+  it("leaves this page where it is on a click that opens a new tab", async () => {
     const { router } = openAccount("/account", student());
     const lessons = await screen.findByRole("link", { name: "Уроки" });
     fireEvent.click(lessons, { ctrlKey: true });

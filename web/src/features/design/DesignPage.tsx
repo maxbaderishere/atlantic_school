@@ -23,6 +23,7 @@ import { PaymentStatusView } from "../account/views/PaymentStatusView.tsx";
 import { PaymentsView } from "../account/views/PaymentsView.tsx";
 import { ProgressView } from "../account/views/ProgressView.tsx";
 import { PurchaseView } from "../account/views/PurchaseView.tsx";
+import { RemoteBlock } from "../account/views/RemoteBlock.tsx";
 import { SettingsView } from "../account/views/SettingsView.tsx";
 import { ShopFrameView } from "../account/views/ShopFrameView.tsx";
 import { ShopView } from "../account/views/ShopView.tsx";
@@ -50,9 +51,9 @@ export function DesignPage(): JSX.Element {
   const screens = {
     frame: draw(fixtures.frame, (props) => <AccountFrameView {...props} />),
     overview: draw(fixtures.overview, (props) => <OverviewView {...props} />),
-    lessons: draw(fixtures.lessons, (props) => (
+    lessons: draw(fixtures.lessons, (data) => (
       <LessonsFrame>
-        <LessonsView {...props} />
+        <RemoteBlock data={data}>{(props) => <LessonsView {...props} />}</RemoteBlock>
       </LessonsFrame>
     )),
     progress: draw(fixtures.progress, (props) => <ProgressView {...props} />),

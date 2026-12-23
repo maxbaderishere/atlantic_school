@@ -87,8 +87,7 @@ describe("the history of the balance", () => {
 });
 
 describe("what the history says when something is not as usual", () => {
-  // F11
-  it.fails("says that the older rows did not come, and adds them on another try", async () => {
+  it("says that the older rows did not come, and adds them on another try", async () => {
     const many = Array.from({ length: 60 }, (_, index) =>
       entry(index + 1, "manual", 1, { comment: `Запись ${index + 1}` }),
     );

@@ -6,7 +6,7 @@ import { Tab, TabList } from "@astryxdesign/core/TabList";
 import { VStack } from "@astryxdesign/core/VStack";
 import { useEffect } from "react";
 import type { JSX, ReactNode } from "react";
-import { useLocation, useNavigate } from "react-router";
+import { useLocation } from "react-router";
 
 import { useText } from "../../shared/i18n.tsx";
 import { ADMIN_ROLES, hasRole, useSession } from "../auth/session.tsx";
@@ -29,7 +29,6 @@ export function PanelFrame({ children }: { children: ReactNode }): JSX.Element {
   const text = useText();
   const { state } = useSession();
   const { pathname } = useLocation();
-  const navigate = useNavigate();
 
   useEffect(() => {
     document.title = text.titleTeacher;
@@ -43,7 +42,8 @@ export function PanelFrame({ children }: { children: ReactNode }): JSX.Element {
         <LayoutHeader hasDivider padding={4}>
           <VStack gap={3}>
             <Heading level={1}>{text.teacherPanel}</Heading>
-            <TabList value={tabOf(pathname)} onChange={(tab) => void navigate(tab)} size="sm">
+            {/* The link of a tab navigates by itself: see views/AccountFrameView.tsx */}
+            <TabList value={tabOf(pathname)} onChange={() => {}} size="sm">
               <Tab value={SCHEDULE} label={text.tabSchedule} href={SCHEDULE} />
               <Tab value={GROUPS} label={text.tabGroups} href={GROUPS} />
               {hasRole(state, ADMIN_ROLES) ? (

@@ -2,7 +2,7 @@
 // payments. Nothing at all while the school takes no payments.
 import { Banner } from "@astryxdesign/core/Banner";
 import { Button } from "@astryxdesign/core/Button";
-import { useCallback, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { JSX, RefObject } from "react";
 import { useSearchParams } from "react-router";
 
@@ -103,6 +103,14 @@ function Purchases({
   const [busy, setBusy] = useState(false);
   // A second click may arrive before the button is drawn as busy
   const sending = useRef(false);
+  // False once the student has left the section: an answer that comes later is not shown
+  const onScreen = useRef(true);
+  useEffect(() => {
+    onScreen.current = true;
+    return () => {
+      onScreen.current = false;
+    };
+  }, []);
   // `attemptRef` is the last attempt without a payment on the screen: the same choice again goes with
   // its key, until a payment is opened from the list or finishes
 
@@ -148,11 +156,19 @@ function Purchases({
     try {
       const body = { package_id: pkg.id, method, ...(needsEmail(method) ? { payer_email: address } : {}) };
       let started = await api.startPayment(body, key);
+      // Nothing of the answer has been shown: the attempt keeps its key, so that the same purchase
+      // gives the same payment, and nobody is taken from another page to the provider's
+      if (!onScreen.current) {
+        return;
+      }
       // The key of the lost attempt brought back a payment that is already over: this is a new purchase
       if (repeated && !("code" in started) && started.payment.status !== "pending") {
         key = newPaymentKey();
         attemptRef.current = { packageId: pkg.id, method, key };
         started = await api.startPayment(body, key);
+        if (!onScreen.current) {
+          return;
+        }
       }
       if ("code" in started) {
         setError(refusalText(started.code, text));

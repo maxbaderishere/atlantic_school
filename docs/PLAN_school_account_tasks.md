@@ -498,7 +498,7 @@
 
 ### Контракт экранов F
 
-Дополняет `views/contract.ts`; прежние типы остаются, кроме `LessonsViewProps.past`.
+Дополняет `views/contract.ts`; прежние типы остаются, кроме `LessonsViewProps.past` и `LessonsViewProps.upcoming` (оба — `PastLesson[]`).
 
 ```ts
 /** Data of a screen: on its way, not loaded, or here. */
@@ -512,7 +512,6 @@ export interface AccountFrameViewProps {
   /** Only the sections this person has. */
   sections: { id: SectionId; label: string; href: string }[];
   current: SectionId;
-  open: (href: string) => void;
   children: ReactNode;
 }
 
@@ -551,7 +550,7 @@ export interface OverviewViewProps {
   panelHref: string | null;
 }
 
-/** A lesson that is over; `charge` says what happened to the balance, absent when nothing did. */
+/** A lesson that may be over; `charge` says what happened to the balance, absent when nothing did. */
 export type PastLesson = MyLesson & { charge?: string };
 
 export interface CourseLesson {
@@ -586,7 +585,13 @@ export interface HistoryRow {
   /** Lessons of this kind left after it. */
   after: string;
 }
-export type HistoryViewProps = Loadable<{ rows: HistoryRow[]; more: (() => void) | null; isBusy: boolean }>;
+export type HistoryViewProps = Loadable<{
+  rows: HistoryRow[];
+  more: (() => void) | null;
+  isBusy: boolean;
+  /** The older rows did not come; `more` asks again. */
+  moreFailed: boolean;
+}>;
 export interface PaymentsViewProps {
   balance: BalanceViewProps | null;
   shop: ReactNode;
@@ -663,7 +668,7 @@ export interface AvatarPickerViewProps {
 | `historyLesson` | Урок {date} | Aula de {date} |
 | `historyLessonReturn` | Возврат урока {date} | Devolução da aula de {date} |
 | `historyRefund` | Возврат денег | Reembolso |
-| `historyAfter` | осталось {count} | restam {count} |
+| `historyMoreFailed` | Не удалось загрузить записи. | Não foi possível carregar os registros. |
 | `historyGroup` | групповые уроки | aulas em grupo |
 | `historyIndividual` | индивидуальные уроки | aulas individuais |
 
@@ -672,7 +677,7 @@ export interface AvatarPickerViewProps {
 - **Ближайший урок** — первый из `upcoming` со статусом `planned` на 30 дней вперёд.
 - **Продолжить курс:** начатый и не законченный урок, который меняли последним (`updated_at`); нет такого — следующий по `order` не законченный после последнего изменённого, в том же курсе; прогресса нет — первый урок McConstructor. Весь курс пройден — первый не законченный другого.
 - **Последние проекты** — три самых новых по `updated_at` из обоих языков. Открыть: записать id в `mcide:project:<язык>:<id пользователя>` (этот ключ читает `project-session.ts`) и перейти на `/ide` или `/blocks`.
-- **Списание у урока** — последняя по `id` запись `lesson` или `lesson_return` с тем же `lesson_starts_at`. Записи: одна страница истории, `limit=100`. История не загрузилась — уроки видны без пометки.
+- **Списание у урока** — пометка только у урока со статусом `conducted` (в том числе законченного раньше своего `ends_at`): отменённый урок время не занимает, и на то же время могли поставить другой. Это последняя по `id` запись `lesson` или `lesson_return` с тем же `lesson_starts_at`. Записи: одна страница истории, `limit=100`. История не загрузилась — уроки видны без пометки.
 - **Остаток после операции** — от нынешнего баланса этого вида назад по записям. Баланс и первая страница истории спрашиваются вместе.
 - **Раздел «Баланс»** — только у ученика. Учителя и админа с `/account/payments` переводит на `/account`; ссылка на панель в «Обзоре» — у всех учителей и админов.
 
@@ -780,6 +785,12 @@ export interface AvatarPickerViewProps {
 - **Готово, когда:** найденное исправлено
 - **Проверка:** команды нового фронта
 - **Коммит:** `docs: describe the sections of the account`
+
+### F11. Находки аудита кабинета ✅
+- **Зависит от:** F10
+- **Файлы:** `web/src/features/account/**`, `web/src/features/design/DesignPage.tsx`, `web/src/features/teacher/{PanelFrame.tsx,use-remote.ts}`, `web/src/core/shared/ui-text.ts`, тесты этих папок
+- **Сделать:** находки `docs/audits/school-account-F.md`: переход по вкладке — одна запись в истории, щелчок с Ctrl/⌘ открывает только новую вкладку (и в панели учителя); пометка о списании только у проведённого урока, в том числе законченного раньше времени; ответ на создание платежа, пришедший после ухода из раздела, не теряет ключ попытки и не уводит к провайдеру; «Показать ещё» показывает ошибку; названия переносятся, а не обрезаются; «остался 1»; недостающие состояния в `/next/design`; старый ответ в `use-remote` не затирает новый
+- **Коммит:** `test(web): cover what the audit of the account found (expected to fail)`, затем `fix(web): …`
 
 ## Группа G. Редизайн остального сайта 📝 детализировать
 - **Цель:** главная, вход, галерея, панель, лендинг, в конце редакторы

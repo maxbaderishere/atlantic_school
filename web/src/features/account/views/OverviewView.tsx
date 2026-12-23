@@ -85,8 +85,13 @@ export function OverviewView({ next, balance, course, projects, panelHref }: Ove
                   {cards.map((card) => (
                     <ListItem
                       key={card.id}
-                      label={card.name}
-                      description={card.details}
+                      // Nodes, not strings: a string is cut to one line
+                      label={<Text>{card.name}</Text>}
+                      description={
+                        <Text type="supporting" color="secondary">
+                          {card.details}
+                        </Text>
+                      }
                       onClick={card.open}
                     />
                   ))}

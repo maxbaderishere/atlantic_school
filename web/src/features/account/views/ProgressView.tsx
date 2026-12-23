@@ -40,8 +40,13 @@ export function ProgressView({ courses }: ProgressViewProps): JSX.Element {
                   {course.lessons.map((lesson) => (
                     <ListItem
                       key={lesson.id}
-                      label={lesson.title}
-                      description={state(lesson)}
+                      // Nodes, not strings: a string is cut to one line
+                      label={<Text>{lesson.title}</Text>}
+                      description={
+                        <Text type="supporting" color="secondary">
+                          {state(lesson)}
+                        </Text>
+                      }
                       href={lesson.href}
                     />
                   ))}
