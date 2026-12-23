@@ -104,14 +104,23 @@ export function Ide({
     projectsReady: ide.projectsReady,
   });
   const narrow = useMediaQuery("(max-width: 53rem)");
-  const [isLessonHidden, setIsLessonHidden] = useState(false);
+  // Hiding applies only to this visit. Back and Forward can change lessons without using the picker.
+  const lessonId = lessonMode.lesson?.id ?? null;
+  const [hiddenLessonId, setHiddenLessonId] = useState<string | null>(null);
+  if (hiddenLessonId !== null && hiddenLessonId !== lessonId) setHiddenLessonId(null);
+  const isLessonHidden = lessonId !== null && hiddenLessonId === lessonId;
+  const setIsLessonHidden = (hidden: boolean): void => setHiddenLessonId(hidden ? lessonId : null);
   const [isConsoleOpen, setIsConsoleOpen] = useState(isConsoleOpenAtStart);
   // A question opens a closed console: the program waits for an answer that has no other place
   const isAsked = ide.run.question !== null;
   const [wasAsked, setWasAsked] = useState(false);
   if (isAsked !== wasAsked) {
     setWasAsked(isAsked);
-    if (isAsked) setIsConsoleOpen(true);
+    if (isAsked) {
+      setIsConsoleOpen(true);
+      // On phones the lesson covers the focused answer field.
+      if (narrow) setIsLessonHidden(true);
+    }
   }
   const consoleSize = useResizable({
     defaultSize: 200,

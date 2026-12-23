@@ -20,7 +20,7 @@ async function askInLesson(): Promise<void> {
 }
 
 describe("lesson visibility", () => {
-  it.fails("Back and Forward open the destination lesson even after hiding the previous one", async () => {
+  it("Back and Forward open the destination lesson even after hiding the previous one", async () => {
     const { router } = setupLessons({ path: "/ide?lesson=first-steps" });
     fireEvent.click(within(await openPicker()).getByText("Циклы"));
     await within(await lessonPanel()).findByRole("heading", { name: "Циклы" });
@@ -33,7 +33,7 @@ describe("lesson visibility", () => {
     expect(within(await lessonPanel()).getByRole("heading", { name: "Циклы" })).toBeVisible();
   });
 
-  it.fails("input uncovers the answer field on a phone and the same task can be reopened", async () => {
+  it("input uncovers the answer field on a phone and the same task can be reopened", async () => {
     vi.stubGlobal("matchMedia", (query: string) => ({
       media: query,
       matches: query.includes("max-width"),
