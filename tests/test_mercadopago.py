@@ -299,7 +299,6 @@ async def test_a_refused_refund_is_an_error_with_a_reason(
     assert "cannot_refund_order" in caplog.text
 
 
-@pytest.mark.xfail(strict=True, reason="audit D")
 async def test_money_the_bank_took_back_is_not_refunded_again(
     provider: PaymentProvider, server: FakeMercadoPago
 ) -> None:
@@ -335,7 +334,6 @@ async def test_the_id_may_be_signed_in_lower_case(provider: PaymentProvider, ser
     assert await read(provider, headers, query) == order_id
 
 
-@pytest.mark.xfail(strict=True, reason="audit D")
 async def test_the_id_in_the_address_may_be_in_lower_case(
     provider: PaymentProvider, server: FakeMercadoPago
 ) -> None:

@@ -188,7 +188,7 @@ class MercadoPagoProvider:
     async def refund(self, external_id: str, *, key: str) -> ProviderPayment:
         """Give the money back. It stays ``paid`` while the refund is on its way."""
         order = await self._order(external_id)
-        if order.status == "refunded":
+        if order.status == "refunded" or _payment(order).status == "charged_back":
             return _payment(order)
         response = await self._call("POST", f"/v1/orders/{order.id}/refund", key=key)
         if response.status_code != 409:
@@ -204,6 +204,7 @@ class MercadoPagoProvider:
         """Check the signature, which covers the id in the address but not the body."""
         order_id = webhook.query.get("data.id", "")
         self._verify(webhook, order_id)
+        order_id = order_id.upper()  # as the ids of orders are written
         if webhook.query.get("type") != "order" or not re.fullmatch(_ID, order_id):
             return None
         return order_id

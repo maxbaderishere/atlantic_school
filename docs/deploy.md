@@ -93,7 +93,7 @@ docker compose logs -f caddy                     # первый сертифик
    ```
    SITE_URL=https://school.example.com
    MERCADOPAGO_ACCESS_TOKEN=...
-   MERCADOPAGO_WEBHOOK_SECRET=...      # можно позже: без него статус узнаётся раз в минуту
+   MERCADOPAGO_WEBHOOK_SECRET=...      # без него оплату школа узнаёт раз в минуту, а о долгом возврате и споре не узнаёт
    ```
 3. **Вебхук**, когда у сайта есть публичный HTTPS. В приложении → Webhooks → Configurar notificações:
    - адрес: `https://<сайт>/api/payments/webhooks/mercadopago`;

@@ -516,7 +516,6 @@ async def test_a_returned_payment_is_not_paid_again(shop: Shop, returned: Paymen
     assert await shop.ledger() == [("purchase", "group", 10), ("refund", "group", -10)]
 
 
-@pytest.mark.xfail(strict=True, reason="audit D")
 async def test_a_won_dispute_is_told_to_the_admin(shop: Shop, caplog: pytest.LogCaptureFixture) -> None:
     """The lessons do not come back by themselves: the admin gives them by hand."""
     payment = await shop.buy()

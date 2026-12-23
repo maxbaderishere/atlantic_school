@@ -48,8 +48,8 @@ def _create_mercadopago(settings: PaymentSettings) -> MercadoPagoProvider | None
         return None
     if secret is None:
         logger.warning(
-            "Notifications of Mercado Pago are refused without MERCADOPAGO_WEBHOOK_SECRET: "
-            "payments are only polled"
+            "Notifications of Mercado Pago are refused without MERCADOPAGO_WEBHOOK_SECRET: payments "
+            "that wait are polled, a late refund or a dispute stays unknown"
         )
     return MercadoPagoProvider(access_token=token.get_secret_value(), webhook_secret=_value(secret))
 

@@ -333,6 +333,11 @@ class PaymentService:
             payment.external_id = answer.external_id
             if answer.status in _NEXT[payment.status]:
                 await self._move(payment, answer.status)
+            elif (payment.status, answer.status) == ("charged_back", "paid"):
+                logger.warning(
+                    "Payment %s: the dispute may be won, the lessons are given back by hand",
+                    payment.public_id,
+                )
         await self._session.commit()
 
     async def _give_up(self, provider: PaymentProvider, external_id: str) -> None:
