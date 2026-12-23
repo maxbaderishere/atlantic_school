@@ -157,7 +157,7 @@
 - Отзыв один, общий: что сделали на уроке (Максим, 2026-12-23). Подсказка формы: «Расскажите, что вы сделали на уроке. Текст прочитают ученики и их родители. До {max} знаков.» / «Conte o que vocês fizeram na aula. Os alunos e os pais vão ler o texto. Até {max} caracteres.» Подпись поля «Отзыв об уроке» прежняя. Полей для личных отзывов нет; прежние личные заметки уходят в запросе без изменений.
 - `feedback_shared: false`, и общий текст непустой: предупреждение «Ученики ещё не видят этот отзыв. После сохранения они его прочитают.» / «Os alunos ainda não veem este comentário. Depois de salvar, eles vão ler.» Сохранить такой отзыв можно и без правок, после сохранения предупреждения нет.
 
-### B1. Тесты
+### B1. Тесты ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** A
 - **Файлы:** `web/tests/features/account/balance.test.tsx`, `web/tests/features/teacher/{people,groups,schedule}.test.tsx`, `web/tests/features/teacher/{fake-panel-server,fake-schedule-server}.ts` (ручки баланса и посещения, `kind` группы, `feedback_shared`; значения по умолчанию такие, чтобы старые тесты не изменились)
@@ -170,7 +170,7 @@
 - **Зависит от:** B1
 - **Файлы:** `web/src/core/account.ts`, `web/src/features/account/*`, `web/src/features/app/AccountPage.tsx`, `web/src/features/teacher/{PeoplePage,GroupDialog}.tsx`, `web/src/features/teacher/schedule/*`, `web/src/features/teacher/panel-errors.ts` (`individual_group_full`), `web/src/core/shared/{panel-api,ui-text}.ts`, `web/tests/features/app/AccountPage.test.tsx` и `web/tests/features/teacher/*` (снять метки, подмены сети)
 - **Сделать:** сразу по схеме Page / View из раздела 3 плана, на обычных компонентах Astryx. Тексты ru и pt-br, множественное число — через `Intl.PluralRules`.
-- **Готово, когда:** B1 без меток; прежние тесты кабинета и панели проходят, в них меняются только подмены сети и подпись, которую меняет контракт
+- **Готово, когда:** B1 без меток; прежние тесты кабинета и панели проходят, в них меняются только подмены сети (`/api/my/balance` в `AccountPage.test.tsx`), подпись, которую меняет контракт, и тело создания группы в `groups.test.tsx` «creates a group with a teacher and students»: к нему добавляется `kind: "group"`
 - **Проверка:** команды нового фронта из `docs/orchestration.md`
 - **Коммит:** `feat(web): show the lesson balance and let admins credit lessons`
 
