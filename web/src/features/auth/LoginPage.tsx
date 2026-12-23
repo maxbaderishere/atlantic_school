@@ -4,10 +4,9 @@ import { IconButton } from "@astryxdesign/core/IconButton";
 import { Icon } from "@astryxdesign/core/Icon";
 import { HStack, VStack } from "@astryxdesign/core/Layout";
 import { Link } from "@astryxdesign/core/Link";
-import { Heading, Text } from "@astryxdesign/core/Text";
+import { Text } from "@astryxdesign/core/Text";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import {
-  ArrowRightIcon,
   EyeIcon,
   EyeSlashIcon,
   CubeIcon,
@@ -26,6 +25,7 @@ import {
   signIn as coreSignIn,
   validPasswordLength,
 } from "../../core/auth.ts";
+import { DisplayHeading } from "../../components/DisplayHeading.tsx";
 import type { UiText } from "../../core/shared/ui-text.ts";
 import { AppLink } from "../../shared/app-link.tsx";
 import { useText } from "../../shared/i18n.tsx";
@@ -218,17 +218,9 @@ export function LoginPage({
     >
       <VStack gap={registering ? 4 : 6} hAlign="stretch">
         <VStack gap={2}>
-          <Heading
-            level={1}
-            style={{
-              fontSize: "clamp(1.75rem, 3vw, 2.5rem)",
-              letterSpacing: "-0.04em",
-              fontWeight: 800,
-              lineHeight: 1.15,
-            }}
-          >
+          <DisplayHeading level={1} size="clamp(1.4rem, 2.2vw, 1.75rem)">
             {title}
-          </Heading>
+          </DisplayHeading>
           {!registering && <Text color="secondary">{text.loginSubtitle}</Text>}
         </VStack>
 
@@ -305,7 +297,6 @@ export function LoginPage({
           variant="primary"
           size="lg"
           style={{ height: "var(--spacing-12)", fontSize: "var(--font-size-lg)" }}
-          endContent={<Icon icon={ArrowRightIcon} size="md" />}
           label={registering ? text.signUp : text.signIn}
           width="100%"
           isLoading={sending}

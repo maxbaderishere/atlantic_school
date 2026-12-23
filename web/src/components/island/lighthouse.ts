@@ -30,9 +30,8 @@ export const LIGHTHOUSE_ISLAND: IslandScene = {
     fill("glass", [4, 6, 4]),
     fill("dark", [1, 9, 2], [5, 9, 6]),
     fill("lamp", [2, 10, 3], [4, 11, 5]),
-    fill("red", [1, 12, 2], [5, 12, 6]),
-    fill("red", [2, 13, 3], [4, 13, 5]),
-    fill("red", [3, 14, 4]),
+    fill("red", [2, 12, 3], [4, 12, 5]),
+    fill("red", [3, 13, 4]),
     // The house of the keeper
     fill("planks", [7, 0, 3], [9, 1, 5]),
     fill("glass", [8, 1, 3]),

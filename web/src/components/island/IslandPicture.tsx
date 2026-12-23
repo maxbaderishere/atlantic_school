@@ -28,8 +28,12 @@ function path(corners: readonly Corner[]): string {
 /** Light from the front: the top is the brightest, the side is in the shade, blue as the sea. */
 const SHADE: Record<Side, number> = { top: 100, front: 84, side: 66 };
 
+/** A lamp shines on every side. */
+const LAMP_SHADE: Record<Side, number> = { top: 100, front: 96, side: 90 };
+
 function colour(material: Material, side: Side): string {
-  return `color-mix(in oklab, var(--school-voxel-${material}) ${SHADE[side]}%, var(--school-voxel-shade))`;
+  const shade = (material === "lamp" ? LAMP_SHADE : SHADE)[side];
+  return `color-mix(in oklab, var(--school-voxel-${material}) ${shade}%, var(--school-voxel-shade))`;
 }
 
 function facePath(side: Side, { x, y, z }: Voxel): string {
