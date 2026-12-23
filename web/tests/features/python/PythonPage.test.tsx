@@ -130,7 +130,7 @@ describe("PythonPage", { timeout: 20_000 }, () => {
     expect(await screen.findByText("Пока нет сохранённых проектов.")).toBeVisible();
   });
 
-  it.fails("a lesson in the address opens next to the editor with its own program", async () => {
+  it("a lesson in the address opens next to the editor with its own program", async () => {
     const { monaco } = setup({ path: "/ide?lesson=py-variables" });
     await pageLoaded();
     const panel = await screen.findByRole("complementary", { name: "Урок" });

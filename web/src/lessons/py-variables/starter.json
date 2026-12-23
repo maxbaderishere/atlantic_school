@@ -1,0 +1,7 @@
+{
+  "format": "python",
+  "version": 1,
+  "files": {
+    "main.py": "x = 2\nmc.place(x, 0, -4, \"oak_log\")\nmc.place(x, 1, -4, \"oak_log\")\nmc.place(x, 2, -4, \"glowstone\")\n"
+  }
+}

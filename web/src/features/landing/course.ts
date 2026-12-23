@@ -1,9 +1,11 @@
-// The lessons of the course for the landing page, read from src/lessons: only their titles, so the
-// page does not load the lessons' texts and pictures.
+// The lessons of the McConstructor course for the landing page, read from src/lessons: only their
+// titles, so the page does not load the lessons' texts and pictures. The Python lessons are a course
+// of their own, the page does not list them.
 import type { Locale } from "../../core/shared/locale.ts";
 
 interface LessonHead {
   order: number;
+  language: string;
   title: Record<Locale, string>;
 }
 
@@ -14,7 +16,9 @@ const HEADS = Object.values(
     eager: true,
     import: "default",
   }),
-).sort((a, b) => a.order - b.order);
+)
+  .filter((lesson) => lesson.language === "blocks")
+  .sort((a, b) => a.order - b.order);
 
 /** The titles of the lessons, by part of the course. */
 export function courseParts(locale: Locale): string[][] {

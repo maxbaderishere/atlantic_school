@@ -1,0 +1,66 @@
+{
+  "format": "lesson",
+  "version": 1,
+  "id": "py-functions",
+  "order": 4,
+  "language": "python",
+  "title": {
+    "ru": "Дом одной командой",
+    "pt-br": "Uma casa com um comando"
+  },
+  "summary": {
+    "ru": "4. Придумай свою команду и построй улицу.",
+    "pt-br": "4. Crie o seu comando e construa uma rua."
+  },
+  "steps": [
+    {
+      "id": "intro",
+      "kind": "theory",
+      "title": {
+        "ru": "Своя команда",
+        "pt-br": "Um comando só seu"
+      }
+    },
+    {
+      "id": "street",
+      "kind": "task",
+      "title": {
+        "ru": "Аллея фонарей",
+        "pt-br": "Uma alameda de lanternas"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "house",
+      "kind": "task",
+      "title": {
+        "ru": "Рецепт дома",
+        "pt-br": "A receita da casa"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "village",
+      "kind": "task",
+      "title": {
+        "ru": "Разноцветная улица",
+        "pt-br": "Uma rua colorida"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "outro",
+      "kind": "theory",
+      "title": {
+        "ru": "Объясни рецепт",
+        "pt-br": "Explique a receita"
+      }
+    }
+  ]
+}

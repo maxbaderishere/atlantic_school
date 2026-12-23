@@ -1,0 +1,66 @@
+{
+  "format": "lesson",
+  "version": 1,
+  "id": "py-first-code",
+  "order": 1,
+  "language": "python",
+  "title": {
+    "ru": "Первая строчка кода",
+    "pt-br": "A primeira linha de código"
+  },
+  "summary": {
+    "ru": "1. Напиши команды сам, без блоков.",
+    "pt-br": "1. Escreva os comandos sem usar blocos."
+  },
+  "steps": [
+    {
+      "id": "intro",
+      "kind": "theory",
+      "title": {
+        "ru": "Блок превращается в строчку",
+        "pt-br": "O bloco vira uma linha"
+      }
+    },
+    {
+      "id": "chat",
+      "kind": "task",
+      "title": {
+        "ru": "Поздоровайся",
+        "pt-br": "Diga oi"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "stone",
+      "kind": "task",
+      "title": {
+        "ru": "Поставь камень",
+        "pt-br": "Coloque uma pedra"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "repair",
+      "kind": "task",
+      "title": {
+        "ru": "Сломай и почини",
+        "pt-br": "Quebre e conserte"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "outro",
+      "kind": "theory",
+      "title": {
+        "ru": "Прочитай вслух",
+        "pt-br": "Leia em voz alta"
+      }
+    }
+  ]
+}

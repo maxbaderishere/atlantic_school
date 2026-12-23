@@ -72,7 +72,7 @@ describe("lessons of the app", () => {
     }
   });
 
-  it.fails("the Python course opens with four translated lessons, each with a task to run", () => {
+  it("the Python course opens with four translated lessons, each with a task to run", () => {
     const course = LESSONS.filter((lesson) => lesson.language === "python");
     expect(course.slice(0, 4).map(({ order }) => order)).toEqual([1, 2, 3, 4]);
     for (const lesson of course) {

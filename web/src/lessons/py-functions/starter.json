@@ -1,0 +1,7 @@
+{
+  "format": "python",
+  "version": 1,
+  "files": {
+    "main.py": "def lamp(x):\n    mc.place(x, 0, -4, \"oak_log\")\n    mc.place(x, 1, -4, \"glowstone\")\n\n\nlamp(0)\n"
+  }
+}

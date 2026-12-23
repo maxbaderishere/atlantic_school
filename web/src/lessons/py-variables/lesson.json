@@ -1,0 +1,66 @@
+{
+  "format": "lesson",
+  "version": 1,
+  "id": "py-variables",
+  "order": 2,
+  "language": "python",
+  "title": {
+    "ru": "Фонарь по адресу",
+    "pt-br": "Lanterna no endereço certo"
+  },
+  "summary": {
+    "ru": "2. Поменяй одно число и передвинь всю постройку.",
+    "pt-br": "2. Mude um número e mova a construção inteira."
+  },
+  "steps": [
+    {
+      "id": "intro",
+      "kind": "theory",
+      "title": {
+        "ru": "Коробка с именем",
+        "pt-br": "Uma caixa com nome"
+      }
+    },
+    {
+      "id": "move",
+      "kind": "task",
+      "title": {
+        "ru": "Передвинь фонарь",
+        "pt-br": "Mova a lanterna"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "material",
+      "kind": "task",
+      "title": {
+        "ru": "Переменная для материала",
+        "pt-br": "Uma variável para o material"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "second",
+      "kind": "task",
+      "title": {
+        "ru": "Второй фонарь",
+        "pt-br": "A segunda lanterna"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "outro",
+      "kind": "theory",
+      "title": {
+        "ru": "Что лежит в x?",
+        "pt-br": "O que está guardado em x?"
+      }
+    }
+  ]
+}

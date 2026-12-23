@@ -1,0 +1,66 @@
+{
+  "format": "lesson",
+  "version": 1,
+  "id": "py-loops",
+  "order": 3,
+  "language": "python",
+  "title": {
+    "ru": "Лестница в небо",
+    "pt-br": "Escada para o céu"
+  },
+  "summary": {
+    "ru": "3. Повторяй команды циклом for.",
+    "pt-br": "3. Repita comandos com o laço for."
+  },
+  "steps": [
+    {
+      "id": "intro",
+      "kind": "theory",
+      "title": {
+        "ru": "Повторить — это for",
+        "pt-br": "Repetir é usar for"
+      }
+    },
+    {
+      "id": "tower",
+      "kind": "task",
+      "title": {
+        "ru": "Башня в две строчки",
+        "pt-br": "Uma torre em duas linhas"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "stairs",
+      "kind": "task",
+      "title": {
+        "ru": "Ступеньки",
+        "pt-br": "Degraus"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "inside",
+      "kind": "task",
+      "title": {
+        "ru": "Внутри или снаружи?",
+        "pt-br": "Dentro ou fora?"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
+      "id": "outro",
+      "kind": "theory",
+      "title": {
+        "ru": "Предскажи число",
+        "pt-br": "Preveja o número"
+      }
+    }
+  ]
+}

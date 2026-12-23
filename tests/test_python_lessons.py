@@ -10,8 +10,6 @@ import types
 from pathlib import Path
 from typing import Any
 
-import pytest
-
 from app.core.config import PROJECT_ROOT
 from tests.test_pylib_client import FakeXhr, mc, ok
 
@@ -55,7 +53,6 @@ def without_texts(commands: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return [{**command, "args": {}} if command["name"] == "message" else command for command in commands]
 
 
-@pytest.mark.xfail(strict=True, reason="Python course, part 1")
 def test_course_starts_with_four_lessons() -> None:
     assert [lesson["order"] for _, lesson in python_lessons()][:4] == [1, 2, 3, 4]
 
