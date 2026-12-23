@@ -26,7 +26,7 @@
 - `PUT /api/lessons/{id}/attendance`, тело `{"absent_ids": [id, ...]}` — полный список тех, кто не пришёл, остальные были → `Lesson`, у каждого `participants[]` поле `attended`. Урок не проведён — 409 `lesson_not_conducted`, id не из участников — 404 `person_not_found`, чужой урок — 404 `lesson_not_found`.
 - Отметка «был» списывает урок снова, только если его раньше списали и вернули, и на том же балансе. Урок, который прошёл до начала учёта, от отметок не списывается.
 
-### A1. Тесты на сценарии баланса
+### A1. Тесты на сценарии баланса ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** —
 - **Файлы:** `tests/test_balance.py`
@@ -57,7 +57,7 @@
 - **Исполнитель:** sonnet
 - **Зависит от:** A1, A2
 - **Файлы:** `app/modules/balance/{service,schemas,dependencies,router}.py`, `app/core/errors.py`, `app/core/exceptions.py`, `app/core/exception_handlers.py`, `main.py`, `web/src/api/*` (генерируется), `tests/test_balance.py`, `tests/test_panel_security.py`
-- **Сделать:** `of(student_id)`, `history`, `adjust(actor, student_id, lesson_kind, amount, comment)`, `charge_lesson(lesson, lesson_kind, student_ids, actor)`, `return_lesson(...)` (возвращает на тот баланс, с которого списали), `charge_again(...)` (для снятой отметки: только тем, кому урок списали и вернули, на том же балансе, `round` + 1). Повторный вызов любого из трёх ничего не меняет. Урок передаётся своим типом модуля `balance` (id и начало), не `LessonModel`. `charge_lesson` пропускает учеников без записей. Ручки из раздела 4 плана. Порог `low` — 2, константа с docstring.
+- **Сделать:** `of(student_id)`, `history`, `adjust(actor, student_id, lesson_kind, amount, comment)`, `charge_lesson(lesson, lesson_kind, student_ids, actor)`, `return_lesson(...)` (возвращает на тот баланс, с которого списали), `charge_again(...)` (для снятой отметки: только тем, кому урок списали и вернули, на том же балансе, `round` + 1). Повторный вызов любого из трёх ничего не меняет. Урок передаётся своим типом модуля `balance` (id и начало), не `LessonModel`. `charge_lesson` пропускает учеников без записей. Ручки из раздела 4 плана. Порог `low` — 2, константа с docstring. Тесты на отказы, которых нет в A1: 422 на `amount` 0, 201 и -201 и на пустой комментарий, 404 `person_not_found`, 409 `wrong_role`; `before` и `limit` истории (страницы без пропусков и повторов).
 - **Готово, когда:** в `tests/test_balance.py` нет меток `A3`; `charge_lesson`, `return_lesson` и `charge_again` проверены тестами сервиса в том же файле
 - **Проверка:** `uv run pytest`; `cd web && npm run gen && npm run typecheck`
 - **Коммит:** `feat(balance): let admins credit lessons and students see their balance`
@@ -66,7 +66,7 @@
 - **Исполнитель:** opus — меняется главная точка расписания
 - **Зависит от:** A3
 - **Файлы:** `app/modules/schedule/lesson_service.py`, `app/modules/schedule/dependencies.py`, `app/modules/schedule/lessons_router.py`, `app/modules/schedule/{lesson_schemas,lesson_views,lesson_repository}.py`, `tests/test_balance.py`, `tests/test_panel_security.py`, `web/src/api/*`, `web/tests/features/teacher/fake-schedule-server.ts` (только новое поле)
-- **Сделать:** `charge_lesson` в `_mark_conducted` до `commit`; возврат в `delete` для проведённых уроков; `PUT /api/lessons/{id}/attendance` (под `ScheduleLock`, только проведённый урок) возвращает и списывает по отметке.
+- **Сделать:** `charge_lesson` в `_mark_conducted` до `commit`; возврат в `delete` для проведённых уроков; `PUT /api/lessons/{id}/attendance` (под `ScheduleLock`, только проведённый урок) возвращает и списывает по отметке. Тесты, которых нет в A1: 409 `lesson_not_conducted`, 404 `person_not_found` для чужого id; урок, который прошёл до начала учёта, от отметок не списывается; после смены вида группы возврат и новое списание идут на прежний баланс.
 - **Готово, когда:** в `tests/test_balance.py` нет `xfail`; старые тесты расписания не менялись
 - **Проверка:** `uv run pytest`; одновременные `/end` и `conduct` на Postgres списывают один раз
 - **Коммит:** `feat(balance): charge a lesson when it is conducted`
