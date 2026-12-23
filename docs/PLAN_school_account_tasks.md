@@ -254,7 +254,7 @@
 - **Проверка:** `uv run pytest`; `cd web && npm run gen && npm run typecheck`
 - **Коммит:** `feat(payments): sell lesson packages through a provider contract`
 
-### C3. Покупка уроков в кабинете
+### C3. Покупка уроков в кабинете ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** C2, B2
 - **Файлы:** `web/src/features/account/*`, `web/src/features/app/AccountPage.tsx`, `web/src/core/account.ts`, `web/src/core/shared/ui-text.ts`, `web/package.json`, `web/package-lock.json`, `web/tests/features/account/payments.test.tsx`
