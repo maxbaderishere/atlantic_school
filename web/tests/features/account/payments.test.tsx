@@ -454,3 +454,143 @@ describe("the student's own payments", () => {
     expect(server.start).not.toHaveBeenCalled();
   });
 });
+
+describe("the sum the server has confirmed", () => {
+  /** The server answers a purchase with a price that is not the one on the screen. */
+  function raised(server: ReturnType<typeof open>["server"]): void {
+    server.start.mockImplementation(({ body }) => {
+      const checkout: Payment["checkout"] =
+        body.method === "pix" ? pix() : { kind: "redirect", url: PAY_URL };
+      server.payment = payment({ method: body.method, amount_cents: 60000, checkout });
+      return Response.json(server.payment);
+    });
+  }
+
+  it.fails("shows the package and the sum of the payment", async () => {
+    open();
+    await buyByPix();
+    expect(dialog().getByText("Групповые уроки: 10 уроков")).toBeVisible();
+    expect(dialog().getByText("R$ 550,00")).toBeVisible();
+    expect(dialog().queryByText(/Цена изменилась/)).toBeNull();
+  });
+
+  it.fails("says that the price has changed and reads the packages again", async () => {
+    const { server, asked } = open();
+    raised(server);
+    await waitFor(() => expect(asked("/api/my/packages")).toHaveLength(1));
+    await buyByPix();
+    expect(dialog().getByText("R$ 600,00")).toBeVisible();
+    expect(dialog().getByText(/Цена изменилась: было R\$\s550,00, теперь R\$\s600,00/)).toBeVisible();
+    await waitFor(() => expect(asked("/api/my/packages")).toHaveLength(2));
+  });
+
+  it.fails.each<Method>(["card", "paypal"])(
+    "does not leave for the %s page by itself after a change of price",
+    async (method) => {
+      const { server, assign } = open({ methods: [method] });
+      raised(server);
+      await buy("10 уроков");
+      pay();
+      expect(await dialog().findByRole("link", { name: "Открыть страницу оплаты" })).toHaveAttribute(
+        "href",
+        PAY_URL,
+      );
+      expect(dialog().getByText("R$ 600,00")).toBeVisible();
+      expect(dialog().getByText(/Цена изменилась/)).toBeVisible();
+      expect(assign).not.toHaveBeenCalled();
+    },
+  );
+
+  it.fails("says the same in Portuguese", async () => {
+    const { server } = open({ locale: "pt-br", methods: ["card"] });
+    raised(server);
+    await buy("10 aulas", "Comprar");
+    fireEvent.click(dialog().getByRole("button", { name: "Pagar" }));
+    expect(await dialog().findByText(/O preço mudou: era R\$\s550,00, agora é R\$\s600,00/)).toBeVisible();
+  });
+});
+
+describe("a new purchase", () => {
+  /** The server as it is with keys: a key that was seen returns its payment. */
+  function remembering(server: ReturnType<typeof open>["server"]) {
+    const made = new Map<string, Payment>();
+    let lost = true;
+    server.start.mockImplementation(({ key }) => {
+      let found = made.get(key!);
+      if (!found) {
+        found = payment({ public_id: `44444444-4444-4444-8444-00000000000${made.size}` });
+        made.set(key!, found);
+        server.payment = found;
+        server.mine = [found, ...server.mine];
+      }
+      if (lost) {
+        lost = false;
+        return Promise.reject(new TypeError("offline"));
+      }
+      return Response.json(found);
+    });
+    return {
+      made,
+      settle(): void {
+        const [key, first] = [...made][0]!;
+        const paid: Payment = { ...first, status: "paid", checkout: null };
+        made.set(key, paid);
+        server.payment = paid;
+        server.mine = [paid];
+      },
+    };
+  }
+
+  async function loseTheAnswer(): Promise<void> {
+    await buy("10 уроков");
+    typeEmail();
+    pay();
+    await dialog().findByText(/Нет связи с сервером/);
+  }
+
+  async function buyAgain(): Promise<void> {
+    await buy("10 уроков");
+    typeEmail();
+    pay();
+    expect(await screen.findByRole("img", { name: "QR-код Pix" })).toBeVisible();
+  }
+
+  it.fails("is a new payment after the lost one was continued from the list", async () => {
+    const { server } = open();
+    remembering(server);
+    await loseTheAnswer();
+    fireEvent.click(dialog().getByRole("button", { name: "Отмена" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Продолжить" }));
+    fireEvent.click(dialog().getByRole("button", { name: "Закрыть" }));
+    await buyAgain();
+    const keys = server.start.mock.calls.map(([sent]) => sent.key);
+    expect(keys).toHaveLength(2);
+    expect(keys[1]).not.toBe(keys[0]);
+  });
+
+  it.fails("is a new payment when the lost one has been paid meanwhile", async () => {
+    const { server } = open();
+    const keys = remembering(server);
+    await loseTheAnswer();
+    keys.settle();
+    pay();
+    expect(await screen.findByRole("img", { name: "QR-код Pix" })).toBeVisible();
+    expect(dialog().queryByText("Оплачено")).toBeNull();
+    expect(keys.made.size).toBe(2);
+  });
+});
+
+describe("the dialog while the request is on its way", () => {
+  it.fails("does not offer to cancel", async () => {
+    const { server } = open();
+    let answer: (response: Response) => void = () => {};
+    server.start.mockImplementation(() => new Promise<Response>((resolve) => (answer = resolve)));
+    await buy("10 уроков");
+    typeEmail();
+    pay();
+    await waitFor(() => expect(server.start).toHaveBeenCalled());
+    expect(dialog().getByRole("button", { name: "Отмена" })).toBeDisabled();
+    answer(Response.json({ data: { code: "payments_unavailable" } }, { status: 503 }));
+    await waitFor(() => expect(dialog().getByRole("button", { name: "Отмена" })).toBeEnabled());
+  });
+});

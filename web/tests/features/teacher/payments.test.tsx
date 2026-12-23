@@ -350,3 +350,26 @@ describe("a refund", () => {
     expect(within(dialog).getByRole("button", { name: /^Devolver R\$\s550,00$/ })).toBeTruthy();
   });
 });
+
+describe("a refund the provider has not finished", () => {
+  it.fails.each([
+    ["ru", "Вернуть деньги", /Возврат принят, деньги ещё возвращаются/, /Уроки снимутся/, "Закрыть"],
+    ["pt-br", "Devolver o dinheiro", /Devolução aceita/, /As aulas serão retiradas/, "Fechar"],
+  ] as const)("says so (%s)", async (locale, offer, accepted, later, closing) => {
+    const { server } = open({ locale });
+    server.refundFailures.push(Response.json(server.payments[0]));
+    fireEvent.click(await screen.findByRole("button", { name: offer }));
+    const dialog = await screen.findByRole("dialog");
+    const confirmButton = await within(dialog).findByRole("button", { name: /R\$\s550,00$/ });
+    await waitFor(() => expect(confirmButton).toBeEnabled());
+    const asked = server.callsTo("GET", "/api/payments").length;
+    fireEvent.click(confirmButton);
+
+    expect(await within(dialog).findByText(accepted)).toBeTruthy();
+    expect(within(dialog).getByText(later)).toBeTruthy();
+    expect(within(dialog).queryByRole("button", { name: /R\$\s550,00$/ })).toBeNull();
+    fireEvent.click(within(dialog).getAllByRole("button", { name: closing }).at(-1)!);
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    await waitFor(() => expect(server.callsTo("GET", "/api/payments")).toHaveLength(asked + 1));
+  });
+});
