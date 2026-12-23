@@ -25,6 +25,14 @@ def test_closing_registration_in_env_reaches_the_api():
     )
 
 
+@pytest.mark.parametrize(
+    "line", ["SITE_URL: ${SITE_URL:-http://localhost:8080}", "PAYMENTS_FAKE: ${PAYMENTS_FAKE:-false}"]
+)
+def test_the_settings_of_payments_in_env_reach_the_api(line: str):
+    """The admin sets up payments in .env, and the site sells lessons."""
+    assert f"      {line}\n" in _service("api")
+
+
 def test_players_join_minecraft_by_the_server_address():
     """A player enters the server's own address without a port and gets into the game."""
     assert re.search(r'^      - "25565:25565"$', _service("mc"), re.MULTILINE)

@@ -2,9 +2,9 @@
 
 from typing import Annotated
 
-from fastapi import APIRouter, Query, status
+from fastapi import APIRouter, Header, Query, status
 
-from app.core.schemas import EntityId, PathId
+from app.core.schemas import EntityId, IdempotencyKey, PathId
 from app.modules.auth.dependencies import ActorDep, AdminDep
 from app.modules.balance.dependencies import BalanceDeskDep, BalanceServiceDep
 from app.modules.balance.schemas import (
@@ -47,9 +47,26 @@ async def person_balance(actor: AdminDep, person_id: PathId, balance: BalanceSer
     return await balance.of_person(person_id)
 
 
-@people_balance_router.post("/{person_id}/balance", responses=_PERSON_ERRORS)
+@people_balance_router.post(
+    "/{person_id}/balance",
+    responses=_PERSON_ERRORS
+    | {
+        status.HTTP_409_CONFLICT: {
+            "description": "`data.code` = `wrong_role` (not a student), `entry_key_reused` (the "
+            "`Idempotency-Key` belongs to another entry)"
+        }
+    },
+)
 async def adjust_person_balance(
-    actor: AdminDep, person_id: PathId, body: BalanceAdjustment, desk: BalanceDeskDep
+    actor: AdminDep,
+    person_id: PathId,
+    body: BalanceAdjustment,
+    desk: BalanceDeskDep,
+    idempotency_key: Annotated[IdempotencyKey | None, Header(alias="Idempotency-Key")] = None,
 ) -> Balance:
-    """Add or take a student's lessons by hand and return the new balance (admin only)."""
-    return await desk.adjust(actor, person_id, body.lesson_kind, body.amount, body.comment)
+    """Add or take a student's lessons by hand and return the new balance (admin only).
+
+    Sent again with the same `Idempotency-Key` it changes nothing, so a request without an answer
+    is safe to repeat.
+    """
+    return await desk.adjust(actor, person_id, body.lesson_kind, body.amount, body.comment, idempotency_key)

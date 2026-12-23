@@ -10,6 +10,7 @@ from app.core.exceptions import (
     AdminRoleError,
     AppError,
     AuthenticationError,
+    EntryKeyReusedError,
     ForbiddenError,
     GalleryEntryChangedError,
     GalleryEntryNotFoundError,
@@ -24,7 +25,14 @@ from app.core.exceptions import (
     LessonNotFoundError,
     LessonNotStartedError,
     NoPlotError,
+    PackageNotFoundError,
     PanelError,
+    PaymentError,
+    PaymentKeyReusedError,
+    PaymentNotFoundError,
+    PaymentNotPaidError,
+    PaymentProviderNotFoundError,
+    PaymentsUnavailableError,
     PersonNotFoundError,
     PluginActionError,
     PluginAuthError,
@@ -37,8 +45,10 @@ from app.core.exceptions import (
     ProjectNotFoundError,
     RoleInUseError,
     ScheduleConflictError,
+    TooManyPaymentsError,
     TooManyRequestsError,
     UserExistsError,
+    WebhookSignatureError,
     WrongPasswordError,
     WrongRoleError,
 )
@@ -209,11 +219,31 @@ async def _gallery(_: Request, exc: Exception) -> JSONResponse:
     return _error(status_code, exc.detail, {"code": exc.code})
 
 
+_PAYMENT_ERROR_STATUS: dict[type[PaymentError], int] = {
+    PackageNotFoundError: status.HTTP_404_NOT_FOUND,
+    PaymentNotFoundError: status.HTTP_404_NOT_FOUND,
+    PaymentProviderNotFoundError: status.HTTP_404_NOT_FOUND,
+    PaymentKeyReusedError: status.HTTP_409_CONFLICT,
+    TooManyPaymentsError: status.HTTP_409_CONFLICT,
+    PaymentNotPaidError: status.HTTP_409_CONFLICT,
+    PaymentsUnavailableError: status.HTTP_503_SERVICE_UNAVAILABLE,
+    WebhookSignatureError: status.HTTP_401_UNAUTHORIZED,
+}
+
+
+async def _payment(_: Request, exc: Exception) -> JSONResponse:
+    """Answer 401/404/409/503 with ``data.code`` when a payment request cannot be carried out."""
+    assert isinstance(exc, PaymentError)
+    status_code = _PAYMENT_ERROR_STATUS.get(type(exc), status.HTTP_400_BAD_REQUEST)
+    return _error(status_code, exc.detail, {"code": exc.code})
+
+
 _PANEL_ERROR_STATUS: dict[type[PanelError], int] = {
     PersonNotFoundError: status.HTTP_404_NOT_FOUND,
     GroupNotFoundError: status.HTTP_404_NOT_FOUND,
     AdminRoleError: status.HTTP_409_CONFLICT,
     WrongRoleError: status.HTTP_409_CONFLICT,
+    EntryKeyReusedError: status.HTTP_409_CONFLICT,
     RoleInUseError: status.HTTP_409_CONFLICT,
     GroupNameTakenError: status.HTTP_409_CONFLICT,
     GroupHasLessonsError: status.HTTP_409_CONFLICT,
@@ -278,6 +308,7 @@ def register_exception_handlers(app: FastAPI) -> None:
     app.add_exception_handler(TooManyRequestsError, _too_many_requests)
     app.add_exception_handler(ProjectError, _project)
     app.add_exception_handler(GalleryError, _gallery)
+    app.add_exception_handler(PaymentError, _payment)
     app.add_exception_handler(PanelError, _panel)
     app.add_exception_handler(AppError, _app_error)
     app.add_exception_handler(RequestValidationError, _validation)

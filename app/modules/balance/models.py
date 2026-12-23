@@ -31,7 +31,8 @@ class LessonLedgerModel(Base):
         lesson_id: The lesson charged or given back; null for other rows and once the lesson is deleted.
         lesson_starts_at: When that lesson started; stays when the lesson is deleted.
         round: Which charge of the lesson this is: 1, and one more after each return and new charge.
-        payment_id: The payment; not a foreign key while there is no table of payments.
+        payment_id: The payment that was credited or refunded; null for other rows.
+        idempotency_key: The key a hand entry came with: the same key again is the same entry.
         comment: Why, in words; empty when there is nothing to say.
         actor_id: Who made the row; null when nobody did (a payment).
         created_at: When the row was added.
@@ -43,6 +44,7 @@ class LessonLedgerModel(Base):
         # A lesson is charged, and a payment credited, once even when the requests come at the same time
         UniqueConstraint("lesson_id", "student_id", "kind", "round"),
         UniqueConstraint("payment_id", "kind"),
+        UniqueConstraint("actor_id", "idempotency_key"),
         Index("ix_lesson_ledger_student_id_created_at", "student_id", "created_at"),
     )
 
@@ -54,7 +56,10 @@ class LessonLedgerModel(Base):
     lesson_id: Mapped[int | None] = mapped_column(ForeignKey("lessons.id", ondelete="SET NULL"), default=None)
     lesson_starts_at: Mapped[datetime | None] = mapped_column(UtcDateTime(), default=None)
     round: Mapped[int] = mapped_column(default=1, server_default="1")
-    payment_id: Mapped[int | None] = mapped_column(default=None)
+    payment_id: Mapped[int | None] = mapped_column(
+        ForeignKey("payments.id", ondelete="RESTRICT"), default=None
+    )
+    idempotency_key: Mapped[str | None] = mapped_column(String(64), default=None)
     comment: Mapped[str] = mapped_column(String(200), default="", server_default="")
     actor_id: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="RESTRICT"), default=None)
     created_at: Mapped[datetime] = mapped_column(UtcDateTime(), server_default=func.now())

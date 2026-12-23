@@ -8,7 +8,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from redis.asyncio import Redis
 
-from app.core.config import AuthSettings, DatabaseSettings, Settings, from_env, limits
+from app.core.config import AuthSettings, DatabaseSettings, PaymentSettings, Settings, from_env, limits
 from app.core.db.session import create_engine, create_sessionmaker, init_db
 from app.core.errors import ERROR_RESPONSES
 from app.core.exception_handlers import register_exception_handlers
@@ -29,6 +29,9 @@ from app.modules.execution.services.world import WorldService
 from app.modules.gallery.router import gallery_router
 from app.modules.pages.router import frontend_router
 from app.modules.pages.web_router import web_router
+from app.modules.payments.providers.registry import create_providers
+from app.modules.payments.router import my_payments_router, payments_router
+from app.modules.payments.watch import PaymentWatch
 from app.modules.people.router import people_router
 from app.modules.plots.assignment import PlotAssignment
 from app.modules.plots.reset import PlotReset
@@ -58,6 +61,8 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     """
     settings = from_env(Settings)
     auth = from_env(AuthSettings)
+    payments = from_env(PaymentSettings)
+    payment_providers = create_providers(payments, https=auth.cookie_secure)
     # mc.zip, mcide.zip and the mc manifest from pylib/: a broken module stops the start, not a page
     pylib_assets()
 
@@ -95,6 +100,8 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     )
     assignment = PlotAssignment(app.state.sessionmaker, plugin)
     app.state.player_events = PlayerEvents()
+    app.state.payment_providers = payment_providers
+    app.state.site_url = payments.site_url
 
     async def handle_event(name: str, data: dict) -> None:
         if name == "player.action":
@@ -106,11 +113,16 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
     whitelist = WhitelistSync(app.state.sessionmaker, plugin)
     app.state.whitelist = whitelist
     plugin.set_connect_handler(whitelist.sync)
-    reconnect = asyncio.create_task(plugin.keep_connected(settings.plugin_reconnect_seconds))
+    watch = PaymentWatch(app.state.sessionmaker, payment_providers, payments.site_url)
+    background = [
+        asyncio.create_task(plugin.keep_connected(settings.plugin_reconnect_seconds)),
+        asyncio.create_task(watch.run(payments.payments_check_seconds)),
+    ]
     yield
-    reconnect.cancel()
-    with contextlib.suppress(asyncio.CancelledError):
-        await reconnect
+    for task in background:
+        task.cancel()
+        with contextlib.suppress(asyncio.CancelledError):
+            await task
     await plugin.close()
     await redis.aclose()
     await engine.dispose()
@@ -138,6 +150,8 @@ app.include_router(router=classroom_router)
 app.include_router(router=my_lessons_router)
 app.include_router(router=my_balance_router)
 app.include_router(router=people_balance_router)
+app.include_router(router=my_payments_router)
+app.include_router(router=payments_router)
 app.include_router(router=frontend_router)
 app.include_router(router=assets_router)
 app.include_router(router=web_router)

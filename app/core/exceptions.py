@@ -209,6 +209,64 @@ class GalleryEntryChangedError(GalleryError):
     code = "gallery_entry_changed"
 
 
+class PaymentError(AppError):
+    """A request about buying lessons cannot be carried out.
+
+    Attributes:
+        code: Machine-readable reason, sent in ``data.code``.
+    """
+
+    code: str
+
+
+class PackageNotFoundError(PaymentError):
+    """No such package, or it is not on sale; answered with 404."""
+
+    code = "package_not_found"
+
+
+class PaymentNotFoundError(PaymentError):
+    """No such payment, or not the caller's; answered with 404, the same for both."""
+
+    code = "payment_not_found"
+
+
+class PaymentKeyReusedError(PaymentError):
+    """The idempotency key already belongs to a payment for something else; answered with 409."""
+
+    code = "payment_key_reused"
+
+
+class TooManyPaymentsError(PaymentError):
+    """The student has started too many payments without paying them; answered with 409."""
+
+    code = "too_many_payments"
+
+
+class PaymentNotPaidError(PaymentError):
+    """Only a paid payment can be refunded; answered with 409."""
+
+    code = "payment_not_paid"
+
+
+class PaymentsUnavailableError(PaymentError):
+    """This way to pay is switched off, or its provider did not answer; answered with 503."""
+
+    code = "payments_unavailable"
+
+
+class PaymentProviderNotFoundError(PaymentError):
+    """A notification for a provider that is not on; answered with 404."""
+
+    code = "payment_provider_not_found"
+
+
+class WebhookSignatureError(PaymentError):
+    """A notification is not signed by its provider; answered with 401."""
+
+    code = "bad_signature"
+
+
 class PanelError(AppError):
     """A request of the teacher's panel cannot be carried out.
 
@@ -238,6 +296,12 @@ class WrongRoleError(PanelError):
     """The person has the wrong role for this place in a group; answered with 409."""
 
     code = "wrong_role"
+
+
+class EntryKeyReusedError(PanelError):
+    """The idempotency key already belongs to another entry of the balance; answered with 409."""
+
+    code = "entry_key_reused"
 
 
 class RoleInUseError(PanelError):

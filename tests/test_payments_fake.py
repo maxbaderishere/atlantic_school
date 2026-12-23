@@ -1,0 +1,79 @@
+"""The provider that takes no money: where it may be on, and what a developer sees with it."""
+
+import uuid
+from datetime import timedelta
+
+import pytest
+
+from app.core.config import PaymentSettings
+from app.modules.payments.providers import fake
+from app.modules.payments.providers.base import (
+    BadSignatureError,
+    Money,
+    PaymentMethod,
+    PaymentRequest,
+    PixCheckout,
+    RawWebhook,
+    RedirectCheckout,
+)
+from app.modules.payments.providers.registry import create_providers
+
+
+def request(method: PaymentMethod = "pix") -> PaymentRequest:
+    return PaymentRequest(
+        key=str(uuid.uuid4()),
+        method=method,
+        amount=Money(55_000),
+        description="Ten lessons",
+        payer_email=None,
+        expires_in=timedelta(hours=1),
+        return_url="http://school.test/next/account",
+    )
+
+
+def test_a_school_without_settings_takes_no_payments() -> None:
+    assert create_providers(PaymentSettings(payments_fake=False), https=True) == {}
+
+
+def test_the_fake_provider_offers_every_method() -> None:
+    offered = create_providers(PaymentSettings(payments_fake=True), https=False)
+
+    assert list(offered) == ["pix", "card", "paypal"]
+
+
+def test_a_real_site_does_not_start_with_the_fake_provider() -> None:
+    with pytest.raises(ValueError, match="PAYMENTS_FAKE"):
+        create_providers(PaymentSettings(payments_fake=True), https=True)
+
+
+@pytest.mark.parametrize(("method", "kind"), [("pix", PixCheckout), ("card", RedirectCheckout)])
+async def test_a_payment_waits_and_is_then_paid(
+    monkeypatch: pytest.MonkeyPatch, method: PaymentMethod, kind: type
+) -> None:
+    provider = fake.FakeProvider()
+    wanted = request(method)
+
+    created = await provider.create(wanted)
+    again = await provider.create(wanted)
+
+    assert again == created
+    assert isinstance(created.checkout, kind)
+    waiting = await provider.fetch(created.external_id)
+    assert (waiting.key, waiting.amount, waiting.status) == (wanted.key, wanted.amount, "pending")
+    monkeypatch.setattr(fake, "PAID_AFTER", timedelta(0))
+    assert (await provider.fetch(created.external_id)).status == "paid"
+
+
+async def test_a_payment_survives_a_restart_and_can_be_refunded() -> None:
+    wanted = request()
+    external_id = (await fake.FakeProvider().create(wanted)).external_id
+    restarted = fake.FakeProvider()
+
+    assert (await restarted.fetch(external_id)).status == "paid"
+    assert (await restarted.refund(external_id, key="refund")).status == "refunded"
+    assert (await restarted.fetch(external_id)).status == "refunded"
+
+
+async def test_a_notification_to_the_fake_provider_is_a_forgery() -> None:
+    with pytest.raises(BadSignatureError):
+        await fake.FakeProvider().read_webhook(RawWebhook(headers={}, query={}, body=b"{}"))

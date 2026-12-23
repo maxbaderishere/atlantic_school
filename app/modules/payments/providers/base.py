@@ -187,3 +187,7 @@ class PaymentProvider(Protocol):
             ProviderUnavailableError: The provider itself has to check the signature and did not answer.
         """
         ...
+
+
+type PaymentProviders = Mapping[PaymentMethod, PaymentProvider]
+"""Who takes the money for each method on offer, in the order the page shows them."""

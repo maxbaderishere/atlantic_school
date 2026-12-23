@@ -49,6 +49,10 @@ app/
                         lock.py — общая блокировка записи (только Postgres)
     balance/            /api/my/balance, /api/people/{id}/balance: журнал уроков lesson_ledger (только пополняется), остаток = сумма;
                         не знает о расписании и оплате: LessonService списывает урок сам, в своей транзакции
+    payments/           /api/my/packages, /api/my/payments, /api/payments: пакеты уроков, платежи, возврат, уведомления провайдеров;
+                        providers/ (base.py — контракт провайдера, registry.py — кто включён по .env, fake.py — без денег, PAYMENTS_FAKE),
+                        PaymentService._settle — единственное место, где платёж меняет статус и начисляет уроки, верит только fetch;
+                        watch.py — фоновая проверка ждущих платежей; почта плательщика не хранится и не пишется в лог
     projects/           /api/projects: таблица, сервис, schemas.py (конверт данных)
     gallery/            /api/gallery: отправка проекта (копия данных, фото), проверка админом, опубликованные проекты
     plots/              /api/plot: таблица, PlotService (клетка по спирали, PlotLookup), assignment (player.join → плот →

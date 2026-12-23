@@ -43,6 +43,165 @@
         "title": "AddXpArgs",
         "type": "object"
       },
+      "AdminPackage": {
+        "description": "A package as the admin sees it.\n\nAttributes:\n    is_active: On sale.",
+        "properties": {
+          "currency": {
+            "const": "BRL",
+            "title": "Currency",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "is_active": {
+            "title": "Is Active",
+            "type": "boolean"
+          },
+          "label": {
+            "enum": [
+              "lessons",
+              "full_course"
+            ],
+            "title": "Label",
+            "type": "string"
+          },
+          "lesson_kind": {
+            "enum": [
+              "group",
+              "individual"
+            ],
+            "title": "Lesson Kind",
+            "type": "string"
+          },
+          "lessons": {
+            "title": "Lessons",
+            "type": "integer"
+          },
+          "price_cents": {
+            "title": "Price Cents",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "lesson_kind",
+          "lessons",
+          "label",
+          "price_cents",
+          "currency",
+          "is_active"
+        ],
+        "title": "AdminPackage",
+        "type": "object"
+      },
+      "AdminPayment": {
+        "description": "A payment as the admin sees it.\n\nAttributes:\n    id: Pass the last one as ``before`` to get older payments.\n    student: Whose balance it is for.\n    provider: Who takes the money.",
+        "properties": {
+          "amount_cents": {
+            "title": "Amount Cents",
+            "type": "integer"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "currency": {
+            "const": "BRL",
+            "title": "Currency",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "label": {
+            "enum": [
+              "lessons",
+              "full_course"
+            ],
+            "title": "Label",
+            "type": "string"
+          },
+          "lesson_kind": {
+            "enum": [
+              "group",
+              "individual"
+            ],
+            "title": "Lesson Kind",
+            "type": "string"
+          },
+          "lessons": {
+            "title": "Lessons",
+            "type": "integer"
+          },
+          "method": {
+            "enum": [
+              "pix",
+              "card",
+              "paypal"
+            ],
+            "title": "Method",
+            "type": "string"
+          },
+          "paid_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Paid At"
+          },
+          "provider": {
+            "title": "Provider",
+            "type": "string"
+          },
+          "public_id": {
+            "format": "uuid",
+            "title": "Public Id",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "pending",
+              "paid",
+              "failed",
+              "expired",
+              "cancelled",
+              "refunded",
+              "charged_back"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "student": {
+            "$ref": "#/components/schemas/PersonRef"
+          }
+        },
+        "required": [
+          "public_id",
+          "status",
+          "method",
+          "lesson_kind",
+          "lessons",
+          "label",
+          "amount_cents",
+          "currency",
+          "created_at",
+          "paid_at",
+          "id",
+          "student",
+          "provider"
+        ],
+        "title": "AdminPayment",
+        "type": "object"
+      },
       "AttendanceBody": {
         "additionalProperties": false,
         "description": "Who missed a lesson; it replaces what was marked before.\n\nAttributes:\n    absent_ids: The participants who did not come; everyone else was there.",
@@ -1030,6 +1189,15 @@
                   "schedule_conflict",
                   "gallery_entry_not_found",
                   "gallery_entry_changed",
+                  "entry_key_reused",
+                  "package_not_found",
+                  "payment_not_found",
+                  "payment_key_reused",
+                  "too_many_payments",
+                  "payment_not_paid",
+                  "payments_unavailable",
+                  "payment_provider_not_found",
+                  "bad_signature",
                   "not_a_number",
                   "not_a_text",
                   "invalid_argument",
@@ -2171,6 +2339,86 @@
         "title": "MyTeacher",
         "type": "object"
       },
+      "Package": {
+        "description": "A package on sale.\n\nAttributes:\n    id: Pass it to buy the package.\n    lesson_kind: Which balance the lessons go to.\n    lessons: How many lessons.\n    label: ``full_course`` or just ``lessons``: how to name it.\n    price_cents: The price of the whole package, in cents.\n    currency: ISO 4217 code of the price.",
+        "properties": {
+          "currency": {
+            "const": "BRL",
+            "title": "Currency",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "label": {
+            "enum": [
+              "lessons",
+              "full_course"
+            ],
+            "title": "Label",
+            "type": "string"
+          },
+          "lesson_kind": {
+            "enum": [
+              "group",
+              "individual"
+            ],
+            "title": "Lesson Kind",
+            "type": "string"
+          },
+          "lessons": {
+            "title": "Lessons",
+            "type": "integer"
+          },
+          "price_cents": {
+            "title": "Price Cents",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "lesson_kind",
+          "lessons",
+          "label",
+          "price_cents",
+          "currency"
+        ],
+        "title": "Package",
+        "type": "object"
+      },
+      "PackageUpdate": {
+        "additionalProperties": false,
+        "description": "What an admin changes in a package; a missing field stays as it is.\n\nAttributes:\n    price_cents: The new price in cents; started payments keep the old one.\n    is_active: On sale or not.",
+        "properties": {
+          "is_active": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Is Active"
+          },
+          "price_cents": {
+            "anyOf": [
+              {
+                "maximum": 1000000.0,
+                "minimum": 100.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Price Cents"
+          }
+        },
+        "title": "PackageUpdate",
+        "type": "object"
+      },
       "Participant": {
         "description": "A student of a lesson.\n\nAttributes:\n    feedback: The teacher's text about the student; empty until the lesson is conducted.\n    attended: False once the student is marked absent from a conducted lesson.\n    out_of_lessons: The student's lessons are counted and none of the group's kind are left.",
         "properties": {
@@ -2266,6 +2514,164 @@
           "new_password"
         ],
         "title": "PasswordChange",
+        "type": "object"
+      },
+      "Payment": {
+        "description": "A payment as its student sees it.\n\nAttributes:\n    checkout: How to pay it; null unless the payment is ``pending``, and also while the provider\n        has not answered yet (send the same request again).",
+        "properties": {
+          "amount_cents": {
+            "title": "Amount Cents",
+            "type": "integer"
+          },
+          "checkout": {
+            "anyOf": [
+              {
+                "discriminator": {
+                  "mapping": {
+                    "pix": "#/components/schemas/PixCheckoutBody",
+                    "redirect": "#/components/schemas/RedirectCheckoutBody"
+                  },
+                  "propertyName": "kind"
+                },
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/PixCheckoutBody"
+                  },
+                  {
+                    "$ref": "#/components/schemas/RedirectCheckoutBody"
+                  }
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Checkout"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "currency": {
+            "const": "BRL",
+            "title": "Currency",
+            "type": "string"
+          },
+          "label": {
+            "enum": [
+              "lessons",
+              "full_course"
+            ],
+            "title": "Label",
+            "type": "string"
+          },
+          "lesson_kind": {
+            "enum": [
+              "group",
+              "individual"
+            ],
+            "title": "Lesson Kind",
+            "type": "string"
+          },
+          "lessons": {
+            "title": "Lessons",
+            "type": "integer"
+          },
+          "method": {
+            "enum": [
+              "pix",
+              "card",
+              "paypal"
+            ],
+            "title": "Method",
+            "type": "string"
+          },
+          "paid_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Paid At"
+          },
+          "public_id": {
+            "format": "uuid",
+            "title": "Public Id",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "pending",
+              "paid",
+              "failed",
+              "expired",
+              "cancelled",
+              "refunded",
+              "charged_back"
+            ],
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "public_id",
+          "status",
+          "method",
+          "lesson_kind",
+          "lessons",
+          "label",
+          "amount_cents",
+          "currency",
+          "created_at",
+          "paid_at",
+          "checkout"
+        ],
+        "title": "Payment",
+        "type": "object"
+      },
+      "PaymentCreate": {
+        "additionalProperties": false,
+        "description": "What to buy and how to pay. There is no amount: the price comes from the package.\n\nAttributes:\n    package_id: The package.\n    method: One of the methods on offer.\n    payer_email: The payer's address: needed for Pix. Goes to the provider and is not kept.",
+        "properties": {
+          "method": {
+            "enum": [
+              "pix",
+              "card",
+              "paypal"
+            ],
+            "title": "Method",
+            "type": "string"
+          },
+          "package_id": {
+            "maximum": 2147483647.0,
+            "minimum": 1.0,
+            "title": "Package Id",
+            "type": "integer"
+          },
+          "payer_email": {
+            "anyOf": [
+              {
+                "maxLength": 254,
+                "pattern": "^[^@\\s\\x00-\\x1f\\x7f]+@[^@\\s\\x00-\\x1f\\x7f]+\\.[^@\\s\\x00-\\x1f\\x7f]+$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Payer Email"
+          }
+        },
+        "required": [
+          "package_id",
+          "method"
+        ],
+        "title": "PaymentCreate",
         "type": "object"
       },
       "Person": {
@@ -2394,6 +2800,32 @@
           }
         },
         "title": "PersonUpdate",
+        "type": "object"
+      },
+      "PixCheckoutBody": {
+        "description": "Pix: show the code and draw the QR code from it.\n\nAttributes:\n    copy_paste: The \"copia e cola\" code.\n    expires_at: Until when it can be paid.",
+        "properties": {
+          "copy_paste": {
+            "title": "Copy Paste",
+            "type": "string"
+          },
+          "expires_at": {
+            "format": "date-time",
+            "title": "Expires At",
+            "type": "string"
+          },
+          "kind": {
+            "const": "pix",
+            "default": "pix",
+            "title": "Kind",
+            "type": "string"
+          }
+        },
+        "required": [
+          "copy_paste",
+          "expires_at"
+        ],
+        "title": "PixCheckoutBody",
         "type": "object"
       },
       "Place": {
@@ -3037,6 +3469,26 @@
         "title": "PythonProjectRules",
         "type": "object"
       },
+      "RedirectCheckoutBody": {
+        "description": "The provider's own page: open it in the whole tab.\n\nAttributes:\n    url: Its address.",
+        "properties": {
+          "kind": {
+            "const": "redirect",
+            "default": "redirect",
+            "title": "Kind",
+            "type": "string"
+          },
+          "url": {
+            "title": "Url",
+            "type": "string"
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "title": "RedirectCheckoutBody",
+        "type": "object"
+      },
       "RegisterRequest": {
         "additionalProperties": false,
         "description": "A new user; the same rules as ``python -m app.cli create-user``.\n\nAttributes:\n    username: Login, 3-32 of ``a-z 0-9 _ . -``; stored in lower case.\n    password: Password, 6-128 characters.\n    mc_nick: Minecraft nick, 3-16 letters, digits or ``_``.\n    invite_code: Single-use invite code; required unless\n        REGISTRATION_INVITE_REQUIRED is false.",
@@ -3374,6 +3826,36 @@
           }
         },
         "title": "SetWeatherArgs",
+        "type": "object"
+      },
+      "Shop": {
+        "description": "What a student can buy and how. Both lists are empty while the school takes no payments.\n\nAttributes:\n    methods: The ways to pay, in the order to show them.\n    packages: The packages on sale, in the order to show them.",
+        "properties": {
+          "methods": {
+            "items": {
+              "enum": [
+                "pix",
+                "card",
+                "paypal"
+              ],
+              "type": "string"
+            },
+            "title": "Methods",
+            "type": "array"
+          },
+          "packages": {
+            "items": {
+              "$ref": "#/components/schemas/Package"
+            },
+            "title": "Packages",
+            "type": "array"
+          }
+        },
+        "required": [
+          "methods",
+          "packages"
+        ],
+        "title": "Shop",
         "type": "object"
       },
       "SpawnEntity": {
@@ -6418,6 +6900,579 @@
         ]
       }
     },
+    "/api/my/packages": {
+      "get": {
+        "description": "List what a student can buy and how; both lists are empty while the school takes no payments.",
+        "operationId": "my_packages_api_my_packages_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Shop"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "409": {
+            "description": "`data.code` = `wrong_role`: only students buy lessons"
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "The request cannot be carried out; `data.code` says why"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "The server or the Minecraft server failed"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "My Packages",
+        "tags": [
+          "payments"
+        ]
+      }
+    },
+    "/api/my/payments": {
+      "get": {
+        "description": "List the student's own last 20 payments, newest first.",
+        "operationId": "my_payments_api_my_payments_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/Payment"
+                  },
+                  "title": "Response My Payments Api My Payments Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "409": {
+            "description": "`data.code` = `wrong_role`: only students buy lessons"
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "The request cannot be carried out; `data.code` says why"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "The server or the Minecraft server failed"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "My Payments",
+        "tags": [
+          "payments"
+        ]
+      }
+    },
+    "/api/payments": {
+      "get": {
+        "description": "List everyone's payments, newest first; `before` is the last `id` received (admin only).",
+        "operationId": "list_payments_api_payments_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "before",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maximum": 2147483647,
+                  "minimum": 1,
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Before"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AdminPayment"
+                  },
+                  "title": "Response List Payments Api Payments Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "The request cannot be carried out; `data.code` says why"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "The server or the Minecraft server failed"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "List Payments",
+        "tags": [
+          "payments"
+        ]
+      },
+      "post": {
+        "description": "Start buying a package.\n\nSent again with the same `Idempotency-Key` it returns the same payment, so a request without an\nanswer is safe to repeat.",
+        "operationId": "start_payment_api_payments_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": true,
+            "schema": {
+              "maxLength": 64,
+              "minLength": 8,
+              "pattern": "^[A-Za-z0-9_-]+$",
+              "title": "Idempotency-Key",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PaymentCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Payment"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "`data.code` = `package_not_found`"
+          },
+          "409": {
+            "description": "`data.code` = `wrong_role` (not a student), `payment_key_reused` (the `Idempotency-Key` belongs to another payment), `too_many_payments` (5 unpaid in the last hour)"
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "The request cannot be carried out; `data.code` says why"
+          },
+          "503": {
+            "description": "`data.code` = `payments_unavailable`: send the same request again"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "The server or the Minecraft server failed"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Start Payment",
+        "tags": [
+          "payments"
+        ]
+      }
+    },
+    "/api/payments/packages": {
+      "get": {
+        "description": "List every package, also those not on sale (admin only).",
+        "operationId": "list_packages_api_payments_packages_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AdminPackage"
+                  },
+                  "title": "Response List Packages Api Payments Packages Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "The request cannot be carried out; `data.code` says why"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "The server or the Minecraft server failed"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "List Packages",
+        "tags": [
+          "payments"
+        ]
+      }
+    },
+    "/api/payments/packages/{package_id}": {
+      "patch": {
+        "description": "Change the price of a package or take it off sale; started payments keep their price (admin only).",
+        "operationId": "change_package_api_payments_packages__package_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "package_id",
+            "required": true,
+            "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
+              "title": "Package Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PackageUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminPackage"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "`data.code` = `package_not_found`"
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "The request cannot be carried out; `data.code` says why"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "The server or the Minecraft server failed"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Change Package",
+        "tags": [
+          "payments"
+        ]
+      }
+    },
+    "/api/payments/webhooks/{provider_name}": {
+      "post": {
+        "description": "Take a provider's notification about a payment. No sign-in: the provider signs it.\n\nOnly the payment's id is taken from it, the rest is asked from the provider. Any answer but 200\nmakes the provider send it again.",
+        "operationId": "take_notification_api_payments_webhooks__provider_name__post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "provider_name",
+            "required": true,
+            "schema": {
+              "title": "Provider Name",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "The request cannot be carried out; `data.code` says why"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "The server or the Minecraft server failed"
+          }
+        },
+        "summary": "Take Notification",
+        "tags": [
+          "payments"
+        ]
+      }
+    },
+    "/api/payments/{public_id}": {
+      "get": {
+        "description": "Return the student's own payment as the school knows it now; ask again to follow it.",
+        "operationId": "show_payment_api_payments__public_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "public_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Public Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Payment"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "`data.code` = `payment_not_found`"
+          },
+          "409": {
+            "description": "`data.code` = `wrong_role`: only students buy lessons"
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "The request cannot be carried out; `data.code` says why"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "The server or the Minecraft server failed"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Show Payment",
+        "tags": [
+          "payments"
+        ]
+      }
+    },
+    "/api/payments/{public_id}/refund": {
+      "post": {
+        "description": "Give all the money back and take all the lessons of the package (admin only).",
+        "operationId": "refund_payment_api_payments__public_id__refund_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "public_id",
+            "required": true,
+            "schema": {
+              "format": "uuid",
+              "title": "Public Id",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AdminPayment"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "`data.code` = `payment_not_found`"
+          },
+          "409": {
+            "description": "`data.code` = `payment_not_paid`"
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "The request cannot be carried out; `data.code` says why"
+          },
+          "503": {
+            "description": "`data.code` = `payments_unavailable`: send the same request again"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "The server or the Minecraft server failed"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Refund Payment",
+        "tags": [
+          "payments"
+        ]
+      }
+    },
     "/api/people": {
       "get": {
         "description": "List the people, sorted by name or nick; `role` keeps only one role (admin only).",
@@ -6634,7 +7689,7 @@
         ]
       },
       "post": {
-        "description": "Add or take a student's lessons by hand and return the new balance (admin only).",
+        "description": "Add or take a student's lessons by hand and return the new balance (admin only).\n\nSent again with the same `Idempotency-Key` it changes nothing, so a request without an answer\nis safe to repeat.",
         "operationId": "adjust_person_balance_api_people__person_id__balance_post",
         "parameters": [
           {
@@ -6646,6 +7701,25 @@
               "minimum": 1,
               "title": "Person Id",
               "type": "integer"
+            }
+          },
+          {
+            "in": "header",
+            "name": "Idempotency-Key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "maxLength": 64,
+                  "minLength": 8,
+                  "pattern": "^[A-Za-z0-9_-]+$",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Idempotency-Key"
             }
           }
         ],
@@ -6674,7 +7748,7 @@
             "description": "`data.code` = `person_not_found`"
           },
           "409": {
-            "description": "`data.code` = `wrong_role`: the person is not a student"
+            "description": "`data.code` = `wrong_role` (not a student), `entry_key_reused` (the `Idempotency-Key` belongs to another entry)"
           },
           "4XX": {
             "content": {

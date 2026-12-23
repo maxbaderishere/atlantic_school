@@ -109,6 +109,27 @@ class AuthSettings(BaseSettings):
     login_lock_seconds: PositiveInt = 900
 
 
+DEFAULT_SITE_URL = "http://localhost:8080"
+"""The site of ``docker compose up`` on the developer's own computer."""
+
+
+class PaymentSettings(BaseSettings):
+    """Settings of selling lessons. Without a provider the school takes no payments.
+
+    Attributes:
+        site_url: Address of the site without a path: a provider's page sends the payer back to it.
+        payments_fake: Offer every method through a provider that takes no money: for development only.
+        payments_check_seconds: Seconds between the checks of the payments that wait: a notification
+            may be lost.
+    """
+
+    model_config = SettingsConfigDict(env_file=".env", extra="ignore", env_ignore_empty=True)
+
+    site_url: str = Field(default=DEFAULT_SITE_URL, pattern=r"^https?://[^/\s]+/?$")
+    payments_fake: bool = False
+    payments_check_seconds: PositiveFloat = 60.0
+
+
 class Limits(BaseSettings):
     """Limits on what students may send, read from the environment and the .env file.
 

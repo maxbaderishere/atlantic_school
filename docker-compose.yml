@@ -79,6 +79,10 @@ services:
       COOKIE_SECURE: ${COOKIE_SECURE:-false}
       # true: registration only with a code from `python -m app.cli create-invite`
       REGISTRATION_INVITE_REQUIRED: ${REGISTRATION_INVITE_REQUIRED:-false}
+      # Address of the site: a payment page sends the payer back to it
+      SITE_URL: ${SITE_URL:-http://localhost:8080}
+      # true: buying lessons without money, for development only
+      PAYMENTS_FAKE: ${PAYMENTS_FAKE:-false}
       # Inside the compose network the server is reachable by its service name
       PLUGIN_URL: ws://mc:8765
       PLUGIN_TOKEN: ${PLUGIN_TOKEN:?set PLUGIN_TOKEN in .env}

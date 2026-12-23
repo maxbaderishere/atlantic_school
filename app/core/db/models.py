@@ -8,6 +8,7 @@ its ``models`` here.
 from app.modules.auth.models import InviteModel, RefreshTokenModel
 from app.modules.balance.models import LessonLedgerModel
 from app.modules.gallery.models import GalleryEntryModel
+from app.modules.payments.models import LessonPackageModel, PaymentModel
 from app.modules.plots.models import PlotModel
 from app.modules.projects.models import ProjectModel
 from app.modules.schedule.models import GroupMemberModel, GroupModel, LessonModel, LessonParticipantModel
@@ -20,7 +21,9 @@ __all__ = [
     "InviteModel",
     "LessonLedgerModel",
     "LessonModel",
+    "LessonPackageModel",
     "LessonParticipantModel",
+    "PaymentModel",
     "PlotModel",
     "ProjectModel",
     "RefreshTokenModel",

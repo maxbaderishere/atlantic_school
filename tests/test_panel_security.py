@@ -10,7 +10,14 @@ from app.modules.auth.dependencies import get_admin, get_staff
 from main import app
 from tests.panel import School, school  # noqa: F401  (the fixture)
 
-PREFIXES = ("/api/people", "/api/groups", "/api/lessons", "/api/gallery/moderation")
+PREFIXES = ("/api/people", "/api/groups", "/api/lessons", "/api/gallery/moderation", "/api/payments")
+NOT_THE_PANELS = {
+    ("POST", "/api/payments"),
+    ("GET", "/api/payments/{public_id}"),
+    ("POST", "/api/payments/webhooks/{provider_name}"),
+}
+"""A student buys and looks at their own payment, a provider notifies: ``tests/test_payments.py``."""
+
 EXPECTED_ROLES = {
     ("GET", "/api/people"): "admin",
     ("PATCH", "/api/people/{person_id}"): "admin",
@@ -30,6 +37,10 @@ EXPECTED_ROLES = {
     ("DELETE", "/api/lessons/{lesson_id}"): "admin",
     ("GET", "/api/gallery/moderation"): "admin",
     ("POST", "/api/gallery/moderation/{entry_id}"): "admin",
+    ("GET", "/api/payments"): "admin",
+    ("GET", "/api/payments/packages"): "admin",
+    ("PATCH", "/api/payments/packages/{package_id}"): "admin",
+    ("POST", "/api/payments/{public_id}/refund"): "admin",
 }
 
 
@@ -58,7 +69,9 @@ def _panel_routes() -> list[tuple[str, str, str | None]]:
             continue
         calls = set(_calls(dependant))
         needed = "admin" if get_admin in calls else "staff" if get_staff in calls else None
-        found.extend((method, path, needed) for method in sorted(methods))
+        found.extend(
+            (method, path, needed) for method in sorted(methods) if (method, path) not in NOT_THE_PANELS
+        )
     return found
 
 

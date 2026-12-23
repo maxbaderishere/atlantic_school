@@ -23,12 +23,19 @@ class LedgerRepository:
         """Add a row.
 
         Raises:
-            IntegrityError: The lesson was already charged or the payment already credited,
-                or the amount is zero.
+            IntegrityError: The lesson was already charged, the payment already credited or the key
+                already used, or the amount is zero.
         """
         self._session.add(entry)
         await self._session.flush()
         return entry
+
+    async def by_key(self, actor_id: int, key: str) -> LessonLedgerModel | None:
+        """Return the row this person made by hand with this key, or None."""
+        query = select(LessonLedgerModel).where(
+            LessonLedgerModel.actor_id == actor_id, LessonLedgerModel.idempotency_key == key
+        )
+        return (await self._session.execute(query)).scalar_one_or_none()
 
     async def total(self, student_id: int) -> dict[LessonKind, int]:
         """Return the student's balance of each lesson kind that has rows; a kind without rows is absent."""

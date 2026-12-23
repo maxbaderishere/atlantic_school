@@ -10,6 +10,7 @@ from alembic.migration import MigrationContext
 from sqlalchemy import create_engine, inspect, text
 
 from app.core.db.base import Base
+from tests.test_payments import STARTING_PACKAGES
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -73,3 +74,21 @@ def test_users_from_before_public_ids_get_their_own(alembic_config: tuple[Config
     assert len(public_ids) == 2
     assert None not in public_ids
     assert public_ids[0] != public_ids[1]
+
+
+def test_six_packages_are_on_sale_after_the_migration(alembic_config: tuple[Config, str]) -> None:
+    config, sync_url = alembic_config
+    command.upgrade(config, "head")
+    engine = create_engine(sync_url)
+    try:
+        with engine.connect() as connection:
+            packages = connection.execute(
+                text(
+                    "SELECT lesson_kind, lessons, label, price_cents FROM lesson_packages"
+                    " WHERE is_active AND currency = 'BRL' ORDER BY position"
+                )
+            ).all()
+    finally:
+        engine.dispose()
+
+    assert [tuple(row) for row in packages] == STARTING_PACKAGES

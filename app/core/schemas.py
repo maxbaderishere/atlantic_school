@@ -4,7 +4,7 @@ from datetime import UTC, date, datetime
 from typing import Annotated
 
 from fastapi import Path
-from pydantic import AfterValidator, AwareDatetime, BaseModel, Field
+from pydantic import AfterValidator, AwareDatetime, BaseModel, Field, StringConstraints
 
 MAX_ID = 2**31 - 1
 """The largest id a PostgreSQL INTEGER holds; a bigger one makes the driver fail."""
@@ -14,6 +14,9 @@ EntityId = Annotated[int, Field(ge=1, le=MAX_ID)]
 
 PathId = Annotated[int, Path(ge=1, le=MAX_ID)]
 """An id of a row in a path."""
+
+IdempotencyKey = Annotated[str, StringConstraints(min_length=8, max_length=64, pattern=r"^[A-Za-z0-9_-]+$")]
+"""The ``Idempotency-Key`` header: a request sent again with the same key is carried out once."""
 
 MIN_DATE = date(2000, 1, 1)
 MAX_DATE = date(2100, 1, 1)

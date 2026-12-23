@@ -6,9 +6,10 @@ from dataclasses import dataclass
 from datetime import datetime
 from typing import get_args
 
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.exceptions import PersonNotFoundError, WrongRoleError
+from app.core.exceptions import EntryKeyReusedError, PersonNotFoundError, WrongRoleError
 from app.modules.balance.models import LessonKind, LessonLedgerModel
 from app.modules.balance.repository import LedgerRepository
 from app.modules.balance.schemas import Balance, KindBalance, LedgerEntry
@@ -100,14 +101,20 @@ class BalanceService:
         return [LedgerEntry.model_validate(row) for row in rows]
 
     async def adjust(
-        self, actor: Actor, student_id: int, lesson_kind: LessonKind, amount: int, comment: str
+        self,
+        actor: Actor,
+        student_id: int,
+        lesson_kind: LessonKind,
+        amount: int,
+        comment: str,
+        key: str | None = None,
     ) -> Balance:
         """Add or take lessons by hand and return the new balance.
 
         Raises:
             PersonNotFoundError: No such person.
             WrongRoleError: The person is not a student.
-            IntegrityError: The amount is zero.
+            IntegrityError: The amount is zero, or this person already made an entry with this key.
         """
         await self._require_student(student_id)
         await self._ledger.add(
@@ -118,9 +125,60 @@ class BalanceService:
                 kind="manual",
                 comment=comment,
                 actor_id=actor.id,
+                idempotency_key=key,
             )
         )
         return await self.of(student_id)
+
+    async def adjusted(
+        self, actor: Actor, student_id: int, lesson_kind: LessonKind, amount: int, comment: str, key: str
+    ) -> bool:
+        """Return whether this person has already made this very entry with this key.
+
+        Raises:
+            EntryKeyReusedError: The key belongs to another entry.
+        """
+        entry = await self._ledger.by_key(actor.id, key)
+        if entry is None:
+            return False
+        made = (entry.student_id, entry.lesson_kind, entry.amount, entry.comment)
+        if made != (student_id, lesson_kind, amount, comment):
+            raise EntryKeyReusedError("This key belongs to another entry")
+        return True
+
+    async def add_paid(self, student_id: int, payment_id: int, lesson_kind: LessonKind, lessons: int) -> None:
+        """Add the lessons of a payment.
+
+        Raises:
+            IntegrityError: They were already added.
+        """
+        await self._ledger.add(
+            LessonLedgerModel(
+                student_id=student_id,
+                lesson_kind=lesson_kind,
+                amount=lessons,
+                kind="purchase",
+                payment_id=payment_id,
+            )
+        )
+
+    async def take_refunded(
+        self, student_id: int, payment_id: int, lesson_kind: LessonKind, lessons: int
+    ) -> None:
+        """Take the lessons of a payment back, even those already used: the balance may become a debt.
+
+        Raises:
+            IntegrityError: They were already taken back.
+        """
+        await self._ledger.add(
+            LessonLedgerModel(
+                student_id=student_id,
+                lesson_kind=lesson_kind,
+                amount=-lessons,
+                kind="refund",
+                payment_id=payment_id,
+            )
+        )
 
     async def charge_lesson(
         self,
@@ -220,16 +278,41 @@ class BalanceDesk:
         self._balance = BalanceService(session)
 
     async def adjust(
-        self, actor: Actor, student_id: int, lesson_kind: LessonKind, amount: int, comment: str
+        self,
+        actor: Actor,
+        student_id: int,
+        lesson_kind: LessonKind,
+        amount: int,
+        comment: str,
+        key: str | None = None,
     ) -> Balance:
         """Add or take lessons by hand, commit, and return the new balance.
+
+        Args:
+            actor: Who makes the entry.
+            student_id: Whose balance.
+            lesson_kind: Which of the two balances.
+            amount: Lessons to add (positive) or take (negative).
+            comment: Why.
+            key: The same key again changes nothing and returns the balance as it is now.
 
         Raises:
             PersonNotFoundError: No such person.
             WrongRoleError: The person is not a student.
+            EntryKeyReusedError: The key belongs to another entry.
         """
-        balance = await self._balance.adjust(actor, student_id, lesson_kind, amount, comment)
-        await self._session.commit()
+        entry = (actor, student_id, lesson_kind, amount, comment)
+        if key is not None and await self._balance.adjusted(*entry, key):
+            return await self._balance.of(student_id)
+        try:
+            balance = await self._balance.adjust(*entry, key)
+            await self._session.commit()
+        except IntegrityError:
+            # the same request, sent twice at once, was written by the other one
+            await self._session.rollback()
+            if key is None or not await self._balance.adjusted(*entry, key):
+                raise
+            return await self._balance.of(student_id)
         logger.info(
             "Balance of user %s changed by %+d %s lessons by user %s",
             student_id,

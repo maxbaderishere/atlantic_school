@@ -623,6 +623,176 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/my/packages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * My Packages
+         * @description List what a student can buy and how; both lists are empty while the school takes no payments.
+         */
+        get: operations["my_packages_api_my_packages_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/my/payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * My Payments
+         * @description List the student's own last 20 payments, newest first.
+         */
+        get: operations["my_payments_api_my_payments_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/payments": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Payments
+         * @description List everyone's payments, newest first; `before` is the last `id` received (admin only).
+         */
+        get: operations["list_payments_api_payments_get"];
+        put?: never;
+        /**
+         * Start Payment
+         * @description Start buying a package.
+         *
+         *     Sent again with the same `Idempotency-Key` it returns the same payment, so a request without an
+         *     answer is safe to repeat.
+         */
+        post: operations["start_payment_api_payments_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/payments/packages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Packages
+         * @description List every package, also those not on sale (admin only).
+         */
+        get: operations["list_packages_api_payments_packages_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/payments/packages/{package_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Change Package
+         * @description Change the price of a package or take it off sale; started payments keep their price (admin only).
+         */
+        patch: operations["change_package_api_payments_packages__package_id__patch"];
+        trace?: never;
+    };
+    "/api/payments/webhooks/{provider_name}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Take Notification
+         * @description Take a provider's notification about a payment. No sign-in: the provider signs it.
+         *
+         *     Only the payment's id is taken from it, the rest is asked from the provider. Any answer but 200
+         *     makes the provider send it again.
+         */
+        post: operations["take_notification_api_payments_webhooks__provider_name__post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/payments/{public_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Show Payment
+         * @description Return the student's own payment as the school knows it now; ask again to follow it.
+         */
+        get: operations["show_payment_api_payments__public_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/payments/{public_id}/refund": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Refund Payment
+         * @description Give all the money back and take all the lessons of the package (admin only).
+         */
+        post: operations["refund_payment_api_payments__public_id__refund_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/people": {
         parameters: {
             query?: never;
@@ -679,6 +849,9 @@ export interface paths {
         /**
          * Adjust Person Balance
          * @description Add or take a student's lessons by hand and return the new balance (admin only).
+         *
+         *     Sent again with the same `Idempotency-Key` it changes nothing, so a request without an answer
+         *     is safe to repeat.
          */
         post: operations["adjust_person_balance_api_people__person_id__balance_post"];
         delete?: never;
@@ -836,6 +1009,95 @@ export interface components {
         AddXpArgs: {
             /** Levels */
             levels: number;
+        };
+        /**
+         * AdminPackage
+         * @description A package as the admin sees it.
+         *
+         *     Attributes:
+         *         is_active: On sale.
+         */
+        AdminPackage: {
+            /**
+             * Currency
+             * @constant
+             */
+            currency: "BRL";
+            /** Id */
+            id: number;
+            /** Is Active */
+            is_active: boolean;
+            /**
+             * Label
+             * @enum {string}
+             */
+            label: "lessons" | "full_course";
+            /**
+             * Lesson Kind
+             * @enum {string}
+             */
+            lesson_kind: "group" | "individual";
+            /** Lessons */
+            lessons: number;
+            /** Price Cents */
+            price_cents: number;
+        };
+        /**
+         * AdminPayment
+         * @description A payment as the admin sees it.
+         *
+         *     Attributes:
+         *         id: Pass the last one as ``before`` to get older payments.
+         *         student: Whose balance it is for.
+         *         provider: Who takes the money.
+         */
+        AdminPayment: {
+            /** Amount Cents */
+            amount_cents: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Currency
+             * @constant
+             */
+            currency: "BRL";
+            /** Id */
+            id: number;
+            /**
+             * Label
+             * @enum {string}
+             */
+            label: "lessons" | "full_course";
+            /**
+             * Lesson Kind
+             * @enum {string}
+             */
+            lesson_kind: "group" | "individual";
+            /** Lessons */
+            lessons: number;
+            /**
+             * Method
+             * @enum {string}
+             */
+            method: "pix" | "card" | "paypal";
+            /** Paid At */
+            paid_at: string | null;
+            /** Provider */
+            provider: string;
+            /**
+             * Public Id
+             * Format: uuid
+             */
+            public_id: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pending" | "paid" | "failed" | "expired" | "cancelled" | "refunded" | "charged_back";
+            student: components["schemas"]["PersonRef"];
         };
         /**
          * AttendanceBody
@@ -1420,7 +1682,7 @@ export interface components {
          */
         ErrorData: {
             /** Code */
-            code?: ("bad_request" | "unauthorized" | "unknown_action" | "unknown_block" | "unknown_entity" | "unknown_item" | "forbidden_item" | "unknown_particle" | "unknown_sound" | "unknown_effect" | "forbidden_effect" | "world_not_found" | "out_of_world" | "player_not_found" | "too_many_blocks" | "out_of_workspace" | "not_your_entity" | "entity_gone" | "no_path" | "cannot_walk" | "entity_frozen" | "too_far" | "target_blocked" | "target_in_air" | "plot_reset" | "queue_full" | "internal_error" | "username_taken" | "nick_taken" | "taken" | "too_many_requests" | "too_many_attempts" | "project_error" | "project_not_found" | "name_taken" | "too_many_projects" | "project_changed" | "wrong_format" | "no_plot" | "invalid_invite" | "wrong_password" | "forbidden" | "person_not_found" | "admin_role" | "role_in_use" | "wrong_role" | "group_not_found" | "group_name_taken" | "group_has_lessons" | "individual_group_full" | "lesson_not_found" | "lesson_closed" | "lesson_not_started" | "lesson_not_conducted" | "schedule_conflict" | "gallery_entry_not_found" | "gallery_entry_changed" | "not_a_number" | "not_a_text" | "invalid_argument" | "signed_out" | "unavailable" | "entity_stuck") | null;
+            code?: ("bad_request" | "unauthorized" | "unknown_action" | "unknown_block" | "unknown_entity" | "unknown_item" | "forbidden_item" | "unknown_particle" | "unknown_sound" | "unknown_effect" | "forbidden_effect" | "world_not_found" | "out_of_world" | "player_not_found" | "too_many_blocks" | "out_of_workspace" | "not_your_entity" | "entity_gone" | "no_path" | "cannot_walk" | "entity_frozen" | "too_far" | "target_blocked" | "target_in_air" | "plot_reset" | "queue_full" | "internal_error" | "username_taken" | "nick_taken" | "taken" | "too_many_requests" | "too_many_attempts" | "project_error" | "project_not_found" | "name_taken" | "too_many_projects" | "project_changed" | "wrong_format" | "no_plot" | "invalid_invite" | "wrong_password" | "forbidden" | "person_not_found" | "admin_role" | "role_in_use" | "wrong_role" | "group_not_found" | "group_name_taken" | "group_has_lessons" | "individual_group_full" | "lesson_not_found" | "lesson_closed" | "lesson_not_started" | "lesson_not_conducted" | "schedule_conflict" | "gallery_entry_not_found" | "gallery_entry_changed" | "entry_key_reused" | "package_not_found" | "payment_not_found" | "payment_key_reused" | "too_many_payments" | "payment_not_paid" | "payments_unavailable" | "payment_provider_not_found" | "bad_signature" | "not_a_number" | "not_a_text" | "invalid_argument" | "signed_out" | "unavailable" | "entity_stuck") | null;
             /** Conflicts */
             conflicts?: components["schemas"]["ScheduleConflictItem"][] | null;
             /** Errors */
@@ -2070,6 +2332,55 @@ export interface components {
             name: string | null;
         };
         /**
+         * Package
+         * @description A package on sale.
+         *
+         *     Attributes:
+         *         id: Pass it to buy the package.
+         *         lesson_kind: Which balance the lessons go to.
+         *         lessons: How many lessons.
+         *         label: ``full_course`` or just ``lessons``: how to name it.
+         *         price_cents: The price of the whole package, in cents.
+         *         currency: ISO 4217 code of the price.
+         */
+        Package: {
+            /**
+             * Currency
+             * @constant
+             */
+            currency: "BRL";
+            /** Id */
+            id: number;
+            /**
+             * Label
+             * @enum {string}
+             */
+            label: "lessons" | "full_course";
+            /**
+             * Lesson Kind
+             * @enum {string}
+             */
+            lesson_kind: "group" | "individual";
+            /** Lessons */
+            lessons: number;
+            /** Price Cents */
+            price_cents: number;
+        };
+        /**
+         * PackageUpdate
+         * @description What an admin changes in a package; a missing field stays as it is.
+         *
+         *     Attributes:
+         *         price_cents: The new price in cents; started payments keep the old one.
+         *         is_active: On sale or not.
+         */
+        PackageUpdate: {
+            /** Is Active */
+            is_active?: boolean | null;
+            /** Price Cents */
+            price_cents?: number | null;
+        };
+        /**
          * Participant
          * @description A student of a lesson.
          *
@@ -2121,6 +2432,79 @@ export interface components {
             current_password: string;
             /** New Password */
             new_password: string;
+        };
+        /**
+         * Payment
+         * @description A payment as its student sees it.
+         *
+         *     Attributes:
+         *         checkout: How to pay it; null unless the payment is ``pending``, and also while the provider
+         *             has not answered yet (send the same request again).
+         */
+        Payment: {
+            /** Amount Cents */
+            amount_cents: number;
+            /** Checkout */
+            checkout: (components["schemas"]["PixCheckoutBody"] | components["schemas"]["RedirectCheckoutBody"]) | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /**
+             * Currency
+             * @constant
+             */
+            currency: "BRL";
+            /**
+             * Label
+             * @enum {string}
+             */
+            label: "lessons" | "full_course";
+            /**
+             * Lesson Kind
+             * @enum {string}
+             */
+            lesson_kind: "group" | "individual";
+            /** Lessons */
+            lessons: number;
+            /**
+             * Method
+             * @enum {string}
+             */
+            method: "pix" | "card" | "paypal";
+            /** Paid At */
+            paid_at: string | null;
+            /**
+             * Public Id
+             * Format: uuid
+             */
+            public_id: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pending" | "paid" | "failed" | "expired" | "cancelled" | "refunded" | "charged_back";
+        };
+        /**
+         * PaymentCreate
+         * @description What to buy and how to pay. There is no amount: the price comes from the package.
+         *
+         *     Attributes:
+         *         package_id: The package.
+         *         method: One of the methods on offer.
+         *         payer_email: The payer's address: needed for Pix. Goes to the provider and is not kept.
+         */
+        PaymentCreate: {
+            /**
+             * Method
+             * @enum {string}
+             */
+            method: "pix" | "card" | "paypal";
+            /** Package Id */
+            package_id: number;
+            /** Payer Email */
+            payer_email?: string | null;
         };
         /**
          * Person
@@ -2185,6 +2569,28 @@ export interface components {
             name?: string | null;
             /** Role */
             role?: ("student" | "teacher") | null;
+        };
+        /**
+         * PixCheckoutBody
+         * @description Pix: show the code and draw the QR code from it.
+         *
+         *     Attributes:
+         *         copy_paste: The "copia e cola" code.
+         *         expires_at: Until when it can be paid.
+         */
+        PixCheckoutBody: {
+            /** Copy Paste */
+            copy_paste: string;
+            /**
+             * Expires At
+             * Format: date-time
+             */
+            expires_at: string;
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "pix";
         };
         /**
          * Place
@@ -2555,6 +2961,22 @@ export interface components {
             reserved_modules?: string[];
         };
         /**
+         * RedirectCheckoutBody
+         * @description The provider's own page: open it in the whole tab.
+         *
+         *     Attributes:
+         *         url: Its address.
+         */
+        RedirectCheckoutBody: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "redirect";
+            /** Url */
+            url: string;
+        };
+        /**
          * RegisterRequest
          * @description A new user; the same rules as ``python -m app.cli create-user``.
          *
@@ -2772,6 +3194,20 @@ export interface components {
         SetWeatherArgs: {
             /** Weather */
             weather?: ("clear" | "rain") | null;
+        };
+        /**
+         * Shop
+         * @description What a student can buy and how. Both lists are empty while the school takes no payments.
+         *
+         *     Attributes:
+         *         methods: The ways to pay, in the order to show them.
+         *         packages: The packages on sale, in the order to show them.
+         */
+        Shop: {
+            /** Methods */
+            methods: ("pix" | "card" | "paypal")[];
+            /** Packages */
+            packages: components["schemas"]["Package"][];
         };
         /**
          * SpawnEntity
@@ -4547,6 +4983,446 @@ export interface operations {
             };
         };
     };
+    my_packages_api_my_packages_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Shop"];
+                };
+            };
+            /** @description `data.code` = `wrong_role`: only students buy lessons */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The request cannot be carried out; `data.code` says why */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResult"];
+                };
+            };
+            /** @description The server or the Minecraft server failed */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResult"];
+                };
+            };
+        };
+    };
+    my_payments_api_my_payments_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Payment"][];
+                };
+            };
+            /** @description `data.code` = `wrong_role`: only students buy lessons */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The request cannot be carried out; `data.code` says why */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResult"];
+                };
+            };
+            /** @description The server or the Minecraft server failed */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResult"];
+                };
+            };
+        };
+    };
+    list_payments_api_payments_get: {
+        parameters: {
+            query?: {
+                before?: number | null;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminPayment"][];
+                };
+            };
+            /** @description The request cannot be carried out; `data.code` says why */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResult"];
+                };
+            };
+            /** @description The server or the Minecraft server failed */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResult"];
+                };
+            };
+        };
+    };
+    start_payment_api_payments_post: {
+        parameters: {
+            query?: never;
+            header: {
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PaymentCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Payment"];
+                };
+            };
+            /** @description `data.code` = `package_not_found` */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `data.code` = `wrong_role` (not a student), `payment_key_reused` (the `Idempotency-Key` belongs to another payment), `too_many_payments` (5 unpaid in the last hour) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `data.code` = `payments_unavailable`: send the same request again */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The request cannot be carried out; `data.code` says why */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResult"];
+                };
+            };
+            /** @description The server or the Minecraft server failed */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResult"];
+                };
+            };
+        };
+    };
+    list_packages_api_payments_packages_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminPackage"][];
+                };
+            };
+            /** @description The request cannot be carried out; `data.code` says why */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResult"];
+                };
+            };
+            /** @description The server or the Minecraft server failed */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResult"];
+                };
+            };
+        };
+    };
+    change_package_api_payments_packages__package_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                package_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PackageUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminPackage"];
+                };
+            };
+            /** @description `data.code` = `package_not_found` */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The request cannot be carried out; `data.code` says why */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResult"];
+                };
+            };
+            /** @description The server or the Minecraft server failed */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResult"];
+                };
+            };
+        };
+    };
+    take_notification_api_payments_webhooks__provider_name__post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                provider_name: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                };
+            };
+            /** @description The request cannot be carried out; `data.code` says why */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResult"];
+                };
+            };
+            /** @description The server or the Minecraft server failed */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResult"];
+                };
+            };
+        };
+    };
+    show_payment_api_payments__public_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Payment"];
+                };
+            };
+            /** @description `data.code` = `payment_not_found` */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `data.code` = `wrong_role`: only students buy lessons */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The request cannot be carried out; `data.code` says why */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResult"];
+                };
+            };
+            /** @description The server or the Minecraft server failed */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResult"];
+                };
+            };
+        };
+    };
+    refund_payment_api_payments__public_id__refund_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                public_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminPayment"];
+                };
+            };
+            /** @description `data.code` = `payment_not_found` */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `data.code` = `payment_not_paid` */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `data.code` = `payments_unavailable`: send the same request again */
+            503: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The request cannot be carried out; `data.code` says why */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResult"];
+                };
+            };
+            /** @description The server or the Minecraft server failed */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResult"];
+                };
+            };
+        };
+    };
     list_people_api_people_get: {
         parameters: {
             query?: {
@@ -4702,7 +5578,9 @@ export interface operations {
     adjust_person_balance_api_people__person_id__balance_post: {
         parameters: {
             query?: never;
-            header?: never;
+            header?: {
+                "Idempotency-Key"?: string | null;
+            };
             path: {
                 person_id: number;
             };
@@ -4730,7 +5608,7 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description `data.code` = `wrong_role`: the person is not a student */
+            /** @description `data.code` = `wrong_role` (not a student), `entry_key_reused` (the `Idempotency-Key` belongs to another entry) */
             409: {
                 headers: {
                     [name: string]: unknown;

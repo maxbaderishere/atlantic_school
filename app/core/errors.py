@@ -75,6 +75,15 @@ ApiErrorCode = Literal[
     "schedule_conflict",
     "gallery_entry_not_found",
     "gallery_entry_changed",
+    "entry_key_reused",
+    "package_not_found",
+    "payment_not_found",
+    "payment_key_reused",
+    "too_many_payments",
+    "payment_not_paid",
+    "payments_unavailable",
+    "payment_provider_not_found",
+    "bad_signature",
 ]
 """Codes of the API's own errors (``app/core/exceptions.py``)."""
 

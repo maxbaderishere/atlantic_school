@@ -8,18 +8,20 @@ the notification.
 
 import logging
 import uuid
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 import pytest
 from fastapi import FastAPI
 from httpx import Response
-from sqlalchemy import select
-from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy import select, update
+from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from app.core.db.base import Base
 from app.modules.payments.dependencies import get_payment_providers
+from app.modules.payments.models import LessonPackageModel, PaymentModel
 from app.modules.payments.providers.base import Money, PaymentMethod, PaymentStatus
+from app.modules.payments.watch import PaymentWatch
 from app.modules.users.models import UserModel
 from tests.fake_payments import SIGNATURE_HEADER, FakeProvider, notification, sign
 from tests.panel import School, school  # noqa: F401  (the fixture)
@@ -78,12 +80,19 @@ def providers(app: FastAPI, provider: FakeProvider, paypal: FakeProvider) -> Non
 
 @pytest.fixture
 async def catalogue(session: AsyncSession) -> None:
-    """Put ``STARTING_PACKAGES`` on sale.
-
-    The one place that writes packages: ``init_db`` makes the tables without the migration that
-    seeds them. C2 adds here a row of ``lesson_packages`` for every entry of ``STARTING_PACKAGES``
-    (all active, in BRL, the order of the list as their order) and commits.
-    """
+    """Put ``STARTING_PACKAGES`` on sale: ``init_db`` makes the tables without the migration that does it."""
+    session.add_all(
+        LessonPackageModel(
+            lesson_kind=lesson_kind,
+            lessons=lessons,
+            label=label,
+            price_cents=price_cents,
+            currency="BRL",
+            position=position,
+        )
+        for position, (lesson_kind, lessons, label, price_cents) in enumerate(STARTING_PACKAGES)
+    )
+    await session.commit()
 
 
 def new_key() -> str:
@@ -212,6 +221,14 @@ class Shop:
         """Change a package as the admin."""
         return await self.school.patch(self.admin, f"{ADMIN_PACKAGES}/{package_id}", fields)
 
+    async def age(self, payment: dict[str, Any], by: timedelta) -> None:
+        """Make the payment older."""
+        ours = PaymentModel.public_id == uuid.UUID(payment["public_id"])
+        await self.school.session.execute(
+            update(PaymentModel).where(ours).values(created_at=datetime.now(UTC) - by)
+        )
+        await self.school.session.commit()
+
     async def stored(self) -> str:
         """Return every row of every table as one text."""
         rows: list[str] = []
@@ -238,7 +255,6 @@ def refusal(response: Response) -> tuple[int, str | None]:
 # --- The packages on sale ---
 
 
-@pytest.mark.xfail(strict=True, reason="C2")
 async def test_the_student_sees_the_packages_on_sale_in_their_order(shop: Shop) -> None:
     answer = await shop.get(shop.bob, PACKAGES)
 
@@ -252,7 +268,6 @@ async def test_the_student_sees_the_packages_on_sale_in_their_order(shop: Shop) 
     assert len({p["id"] for p in answer["packages"]}) == len(STARTING_PACKAGES)
 
 
-@pytest.mark.xfail(strict=True, reason="C2")
 async def test_the_admin_sees_every_package_and_whether_it_is_on_sale(shop: Shop) -> None:
     listed = await shop.get(shop.admin, ADMIN_PACKAGES)
 
@@ -263,7 +278,6 @@ async def test_the_admin_sees_every_package_and_whether_it_is_on_sale(shop: Shop
 # --- Buying ---
 
 
-@pytest.mark.xfail(strict=True, reason="C2")
 async def test_buying_a_package_gives_a_pending_payment_with_a_pix_code(shop: Shop) -> None:
     payment = await shop.buy("group", 10)
 
@@ -285,7 +299,6 @@ async def test_buying_a_package_gives_a_pending_payment_with_a_pix_code(shop: Sh
     assert (await shop.balance())["tracked"] is False
 
 
-@pytest.mark.xfail(strict=True, reason="C2")
 @pytest.mark.parametrize("method", ["card", "paypal"])
 async def test_a_card_or_paypal_payment_is_paid_on_the_providers_page(
     shop: Shop, method: PaymentMethod
@@ -300,7 +313,6 @@ async def test_a_card_or_paypal_payment_is_paid_on_the_providers_page(
     assert request.return_url.startswith(("http://", "https://"))
 
 
-@pytest.mark.xfail(strict=True, reason="C2")
 @pytest.mark.parametrize("method", ["pix", "card", "paypal"])
 async def test_a_payment_goes_to_the_provider_of_its_method_and_keeps_the_method(
     shop: Shop, method: PaymentMethod
@@ -316,7 +328,6 @@ async def test_a_payment_goes_to_the_provider_of_its_method_and_keeps_the_method
     assert [p["method"] for p in await shop.get(shop.bob, MINE)] == [method]
 
 
-@pytest.mark.xfail(strict=True, reason="C2")
 async def test_only_the_methods_that_are_on_are_offered(
     shop: Shop, app: FastAPI, paypal: FakeProvider
 ) -> None:
@@ -328,7 +339,6 @@ async def test_only_the_methods_that_are_on_are_offered(
     assert len(answer["packages"]) == len(STARTING_PACKAGES)
 
 
-@pytest.mark.xfail(strict=True, reason="C2")
 async def test_a_method_that_is_not_on_cannot_be_paid_with(
     shop: Shop, app: FastAPI, provider: FakeProvider
 ) -> None:
@@ -341,7 +351,6 @@ async def test_a_method_that_is_not_on_cannot_be_paid_with(
     assert (shop.provider.created, shop.paypal.created) == ([], [])
 
 
-@pytest.mark.xfail(strict=True, reason="C2")
 @pytest.mark.parametrize("without", ["missing", "null"])
 async def test_pix_needs_the_payers_address(shop: Shop, without: str) -> None:
     body = await shop.body(method="pix")
@@ -356,7 +365,6 @@ async def test_pix_needs_the_payers_address(shop: Shop, without: str) -> None:
     assert shop.provider.created == []
 
 
-@pytest.mark.xfail(strict=True, reason="C2")
 @pytest.mark.parametrize("method", ["card", "paypal"])
 @pytest.mark.parametrize("without", ["missing", "null"])
 async def test_cards_and_paypal_need_no_address(shop: Shop, method: PaymentMethod, without: str) -> None:
@@ -376,7 +384,6 @@ async def test_cards_and_paypal_need_no_address(shop: Shop, method: PaymentMetho
 # --- Paying ---
 
 
-@pytest.mark.xfail(strict=True, reason="C2")
 @pytest.mark.parametrize(("lesson_kind", "left"), [("group", (10, 0)), ("individual", (0, 10))])
 async def test_a_paid_package_adds_its_lessons_to_the_balance_of_its_kind(
     shop: Shop, lesson_kind: str, left: tuple[int, int]
@@ -392,7 +399,6 @@ async def test_a_paid_package_adds_its_lessons_to_the_balance_of_its_kind(
     assert paid["paid_at"] is not None
 
 
-@pytest.mark.xfail(strict=True, reason="C2")
 @pytest.mark.parametrize("method", ["pix", "card", "paypal"])
 async def test_a_notification_at_the_address_of_its_provider_adds_the_lessons(
     shop: Shop, method: PaymentMethod
@@ -408,7 +414,6 @@ async def test_a_notification_at_the_address_of_its_provider_adds_the_lessons(
     assert await shop.ledger() == [("purchase", "group", 10)]
 
 
-@pytest.mark.xfail(strict=True, reason="C2")
 async def test_another_providers_payment_with_the_same_key_adds_nothing(
     shop: Shop, caplog: pytest.LogCaptureFixture
 ) -> None:
@@ -426,7 +431,6 @@ async def test_another_providers_payment_with_the_same_key_adds_nothing(
     assert (await shop.balance())["tracked"] is False
 
 
-@pytest.mark.xfail(strict=True, reason="C2")
 async def test_a_provider_that_cannot_check_a_signature_now_is_asked_to_repeat(shop: Shop) -> None:
     payment = await shop.buy(method="paypal")
     shop.paypal.become(shop.external_id(payment), "paid")
@@ -444,7 +448,6 @@ async def test_a_provider_that_cannot_check_a_signature_now_is_asked_to_repeat(s
     assert await shop.ledger() == [("purchase", "group", 10)]
 
 
-@pytest.mark.xfail(strict=True, reason="C2")
 async def test_the_first_purchase_starts_counting_the_lessons_of_a_student(shop: Shop) -> None:
     payment = await shop.buy("group", 1)
     assert await shop.balance() == {"tracked": False, "group": EMPTY, "individual": EMPTY}
@@ -459,7 +462,6 @@ async def test_the_first_purchase_starts_counting_the_lessons_of_a_student(shop:
     assert (await shop.balance(shop.cat))["tracked"] is False
 
 
-@pytest.mark.xfail(strict=True, reason="C2")
 async def test_the_same_notification_three_times_adds_the_lessons_once(shop: Shop) -> None:
     payment = await shop.buy()
     shop.provider.become(shop.external_id(payment), "paid")
@@ -470,7 +472,6 @@ async def test_the_same_notification_three_times_adds_the_lessons_once(shop: Sho
     assert await shop.ledger() == [("purchase", "group", 10)]
 
 
-@pytest.mark.xfail(strict=True, reason="C2")
 @pytest.mark.parametrize("late", ["failed", "expired", "cancelled"])
 async def test_money_that_comes_late_still_adds_the_lessons(shop: Shop, late: PaymentStatus) -> None:
     payment = await shop.buy()
@@ -483,7 +484,6 @@ async def test_money_that_comes_late_still_adds_the_lessons(shop: Shop, late: Pa
     assert await shop.ledger() == [("purchase", "group", 10)]
 
 
-@pytest.mark.xfail(strict=True, reason="C2")
 @pytest.mark.parametrize("late", ["pending", "failed", "expired", "cancelled"])
 async def test_a_late_answer_does_not_take_a_paid_payment_back(shop: Shop, late: PaymentStatus) -> None:
     payment = await shop.buy()
@@ -496,7 +496,6 @@ async def test_a_late_answer_does_not_take_a_paid_payment_back(shop: Shop, late:
     assert await shop.ledger() == [("purchase", "group", 10)]
 
 
-@pytest.mark.xfail(strict=True, reason="C2")
 @pytest.mark.parametrize("returned", ["refunded", "charged_back"])
 async def test_a_returned_payment_is_not_paid_again(shop: Shop, returned: PaymentStatus) -> None:
     payment = await shop.buy()
@@ -509,7 +508,6 @@ async def test_a_returned_payment_is_not_paid_again(shop: Shop, returned: Paymen
     assert await shop.ledger() == [("purchase", "group", 10), ("refund", "group", -10)]
 
 
-@pytest.mark.xfail(strict=True, reason="C2")
 @pytest.mark.parametrize("status", ["paid", "failed", "expired", "cancelled", "refunded", "charged_back"])
 async def test_a_payment_that_is_not_waiting_has_no_checkout_anywhere(
     shop: Shop, status: PaymentStatus
@@ -527,7 +525,6 @@ async def test_a_payment_that_is_not_waiting_has_no_checkout_anywhere(
     assert code not in await shop.stored()
 
 
-@pytest.mark.xfail(strict=True, reason="C2")
 async def test_looking_at_a_payment_does_not_ask_the_provider(shop: Shop) -> None:
     payment = await shop.buy()
     shop.provider.become(shop.external_id(payment), "paid")
@@ -543,7 +540,6 @@ async def test_looking_at_a_payment_does_not_ask_the_provider(shop: Shop) -> Non
 # --- The idempotency key ---
 
 
-@pytest.mark.xfail(strict=True, reason="C2")
 async def test_the_same_key_again_gives_the_same_payment(shop: Shop) -> None:
     key = new_key()
     first = await shop.buy(key=key)
@@ -555,7 +551,6 @@ async def test_the_same_key_again_gives_the_same_payment(shop: Shop) -> None:
     assert len(await shop.get(shop.bob, MINE)) == 1
 
 
-@pytest.mark.xfail(strict=True, reason="C2")
 async def test_the_key_of_a_paid_payment_does_not_start_another_one(shop: Shop) -> None:
     key = new_key()
     payment = await shop.buy(key=key)
@@ -568,7 +563,6 @@ async def test_the_key_of_a_paid_payment_does_not_start_another_one(shop: Shop) 
     assert await shop.left() == (10, 0)
 
 
-@pytest.mark.xfail(strict=True, reason="C2")
 async def test_the_same_key_for_another_package_is_refused(shop: Shop) -> None:
     key = new_key()
     first = await shop.buy("group", 10, key=key)
@@ -580,7 +574,6 @@ async def test_the_same_key_for_another_package_is_refused(shop: Shop) -> None:
     assert [p["public_id"] for p in await shop.get(shop.bob, MINE)] == [first["public_id"]]
 
 
-@pytest.mark.xfail(strict=True, reason="C2")
 @pytest.mark.parametrize("method", ["card", "paypal"])
 async def test_the_same_key_for_another_method_is_refused(shop: Shop, method: PaymentMethod) -> None:
     key = new_key()
@@ -593,7 +586,6 @@ async def test_the_same_key_for_another_method_is_refused(shop: Shop, method: Pa
     assert [p["public_id"] for p in await shop.get(shop.bob, MINE)] == [first["public_id"]]
 
 
-@pytest.mark.xfail(strict=True, reason="C2")
 async def test_two_students_may_use_the_same_key(shop: Shop) -> None:
     key = new_key()
     first = await shop.buy(key=key)
@@ -604,7 +596,6 @@ async def test_two_students_may_use_the_same_key(shop: Shop) -> None:
     assert len(shop.provider.payments) == 2
 
 
-@pytest.mark.xfail(strict=True, reason="C2")
 @pytest.mark.parametrize("key", ["a" * 8, "a" * 64, "Ab3_-xyZ"])
 async def test_a_key_of_an_allowed_shape_is_taken(shop: Shop, key: str) -> None:
     response = await shop.send(await shop.body(), key)
@@ -612,7 +603,6 @@ async def test_a_key_of_an_allowed_shape_is_taken(shop: Shop, key: str) -> None:
     assert response.status_code == 200, response.text
 
 
-@pytest.mark.xfail(strict=True, reason="C2")
 @pytest.mark.parametrize(
     "key",
     [None, "", "a" * 7, "a" * 65, "with space", "with.a.dot", "slash/slash"],
@@ -625,7 +615,6 @@ async def test_a_missing_or_wrong_key_is_refused(shop: Shop, key: str | None) ->
     assert shop.provider.created == []
 
 
-@pytest.mark.xfail(strict=True, reason="C2")
 @pytest.mark.parametrize(
     "change",
     [
@@ -657,7 +646,6 @@ async def test_a_wrong_body_is_refused_and_nothing_is_started(shop: Shop, change
 # --- The provider does not answer ---
 
 
-@pytest.mark.xfail(strict=True, reason="C2")
 @pytest.mark.parametrize("answer_lost", [False, True], ids=["not-created", "answer-lost"])
 async def test_the_same_key_continues_a_payment_the_provider_did_not_answer_about(
     shop: Shop, answer_lost: bool
@@ -680,7 +668,6 @@ async def test_the_same_key_continues_a_payment_the_provider_did_not_answer_abou
     assert [p["public_id"] for p in await shop.get(shop.bob, MINE)] == [payment["public_id"]]
 
 
-@pytest.mark.xfail(strict=True, reason="C2")
 async def test_a_notification_the_provider_cannot_back_up_is_asked_for_again(shop: Shop) -> None:
     payment = await shop.buy()
     shop.provider.become(shop.external_id(payment), "paid")
@@ -701,7 +688,6 @@ async def test_a_notification_the_provider_cannot_back_up_is_asked_for_again(sho
 # --- What a notification is not believed about ---
 
 
-@pytest.mark.xfail(strict=True, reason="C2")
 @pytest.mark.parametrize("change", [{"cents": 100}, {"currency": "USD"}], ids=["amount", "currency"])
 async def test_another_amount_or_currency_adds_nothing_and_is_logged(
     shop: Shop, caplog: pytest.LogCaptureFixture, change: dict[str, Any]
@@ -719,7 +705,6 @@ async def test_another_amount_or_currency_adds_nothing_and_is_logged(
     assert (await shop.balance())["tracked"] is False
 
 
-@pytest.mark.xfail(strict=True, reason="C2")
 async def test_the_key_of_another_payment_adds_nothing_and_is_logged(
     shop: Shop, caplog: pytest.LogCaptureFixture
 ) -> None:
@@ -739,7 +724,6 @@ async def test_the_key_of_another_payment_adds_nothing_and_is_logged(
     assert (await shop.balance(shop.cat))["tracked"] is False
 
 
-@pytest.mark.xfail(strict=True, reason="C2")
 @pytest.mark.parametrize("forgery", ["no-signature", "wrong-signature", "changed-body"])
 async def test_a_notification_that_is_not_signed_is_refused_without_asking_the_provider(
     shop: Shop, forgery: str
@@ -762,7 +746,6 @@ async def test_a_notification_that_is_not_signed_is_refused_without_asking_the_p
     assert (await shop.show(payment))["status"] == "pending"
 
 
-@pytest.mark.xfail(strict=True, reason="C2")
 async def test_an_event_that_is_not_about_a_payment_is_taken_without_asking_the_provider(shop: Shop) -> None:
     response = await shop.deliver(*notification(None))
 
@@ -770,7 +753,6 @@ async def test_an_event_that_is_not_about_a_payment_is_taken_without_asking_the_
     assert shop.provider.fetched == []
 
 
-@pytest.mark.xfail(strict=True, reason="C2")
 async def test_a_payment_the_school_does_not_know_is_taken_and_logged(
     shop: Shop, caplog: pytest.LogCaptureFixture
 ) -> None:
@@ -784,7 +766,6 @@ async def test_a_payment_the_school_does_not_know_is_taken_and_logged(
     assert any(r.levelno == logging.WARNING and r.name.startswith("app") for r in caplog.records)
 
 
-@pytest.mark.xfail(strict=True, reason="C2")
 async def test_a_notification_for_a_provider_that_is_not_on_is_not_found(shop: Shop) -> None:
     headers, body = notification(None)
     accepted = await shop.deliver(headers, body)
@@ -799,7 +780,6 @@ async def test_a_notification_for_a_provider_that_is_not_on_is_not_found(shop: S
 # --- Refunds ---
 
 
-@pytest.mark.xfail(strict=True, reason="C2")
 async def test_the_admin_refunds_a_paid_payment_and_its_lessons_are_taken_back(shop: Shop) -> None:
     payment = await shop.buy()
     await shop.happens(payment, "paid")
@@ -815,7 +795,6 @@ async def test_the_admin_refunds_a_paid_payment_and_its_lessons_are_taken_back(s
     assert await shop.ledger() == [("purchase", "group", 10), ("refund", "group", -10)]
 
 
-@pytest.mark.xfail(strict=True, reason="C2")
 async def test_a_second_refund_is_refused_and_takes_nothing_more(shop: Shop) -> None:
     payment = await shop.buy()
     await shop.happens(payment, "paid")
@@ -829,7 +808,6 @@ async def test_a_second_refund_is_refused_and_takes_nothing_more(shop: Shop) -> 
     assert await shop.ledger() == [("purchase", "group", 10), ("refund", "group", -10)]
 
 
-@pytest.mark.xfail(strict=True, reason="C2")
 async def test_the_notification_about_the_admins_refund_takes_nothing_more(shop: Shop) -> None:
     payment = await shop.buy()
     await shop.happens(payment, "paid")
@@ -843,7 +821,6 @@ async def test_the_notification_about_the_admins_refund_takes_nothing_more(shop:
     assert await shop.ledger() == [("purchase", "group", 10), ("refund", "group", -10)]
 
 
-@pytest.mark.xfail(strict=True, reason="C2")
 @pytest.mark.parametrize("answer_lost", [False, True], ids=["not-refunded", "answer-lost"])
 async def test_a_refund_the_provider_did_not_answer_about_can_be_repeated(
     shop: Shop, answer_lost: bool
@@ -867,7 +844,6 @@ async def test_a_refund_the_provider_did_not_answer_about_can_be_repeated(
     assert await shop.ledger() == [("purchase", "group", 10), ("refund", "group", -10)]
 
 
-@pytest.mark.xfail(strict=True, reason="C2")
 @pytest.mark.parametrize("status", ["pending", "expired"])
 async def test_a_payment_that_is_not_paid_cannot_be_refunded(shop: Shop, status: PaymentStatus) -> None:
     payment = await shop.buy()
@@ -880,7 +856,6 @@ async def test_a_payment_that_is_not_paid_cannot_be_refunded(shop: Shop, status:
     assert (await shop.show(payment))["status"] == status
 
 
-@pytest.mark.xfail(strict=True, reason="C2")
 async def test_a_payment_that_does_not_exist_cannot_be_refunded(shop: Shop) -> None:
     response = await shop.refund({"public_id": str(uuid.uuid4())})
 
@@ -888,7 +863,6 @@ async def test_a_payment_that_does_not_exist_cannot_be_refunded(shop: Shop) -> N
     assert shop.provider.refunds == []
 
 
-@pytest.mark.xfail(strict=True, reason="C2")
 async def test_a_refund_after_lessons_were_used_leaves_a_debt(shop: Shop) -> None:
     payment = await shop.buy()
     await shop.happens(payment, "paid")
@@ -905,7 +879,6 @@ async def test_a_refund_after_lessons_were_used_leaves_a_debt(shop: Shop) -> Non
     assert await shop.left() == (-3, 0)
 
 
-@pytest.mark.xfail(strict=True, reason="C2")
 @pytest.mark.parametrize("returned", ["refunded", "charged_back"])
 async def test_money_returned_at_the_provider_takes_the_lessons_back_once(
     shop: Shop, returned: PaymentStatus
@@ -921,7 +894,6 @@ async def test_money_returned_at_the_provider_takes_the_lessons_back_once(
     assert await shop.ledger() == [("purchase", "individual", 10), ("refund", "individual", -10)]
 
 
-@pytest.mark.xfail(strict=True, reason="C2")
 @pytest.mark.parametrize("returned", ["refunded", "charged_back"])
 async def test_money_returned_before_the_school_saw_it_paid_leaves_the_balance_alone(
     shop: Shop, returned: PaymentStatus
@@ -938,7 +910,6 @@ async def test_money_returned_before_the_school_saw_it_paid_leaves_the_balance_a
 # --- The packages the admin changes ---
 
 
-@pytest.mark.xfail(strict=True, reason="C2")
 async def test_a_package_taken_off_sale_is_not_listed_and_cannot_be_bought(shop: Shop) -> None:
     body = await shop.body("group", 10)
 
@@ -957,7 +928,6 @@ async def test_a_package_taken_off_sale_is_not_listed_and_cannot_be_bought(shop:
     assert shop.provider.created == []
 
 
-@pytest.mark.xfail(strict=True, reason="C2")
 async def test_a_package_that_does_not_exist_cannot_be_bought(shop: Shop) -> None:
     response = await shop.send({"package_id": 999_999, "method": "pix", "payer_email": EMAIL}, new_key())
 
@@ -965,14 +935,12 @@ async def test_a_package_that_does_not_exist_cannot_be_bought(shop: Shop) -> Non
     assert shop.provider.created == []
 
 
-@pytest.mark.xfail(strict=True, reason="C2")
 async def test_a_package_that_does_not_exist_cannot_be_changed(shop: Shop) -> None:
     response = await shop.change_package(999_999, price_cents=500)
 
     assert refusal(response) == (404, "package_not_found")
 
 
-@pytest.mark.xfail(strict=True, reason="C2")
 async def test_a_new_price_is_for_new_payments_only(shop: Shop) -> None:
     old = await shop.buy("group", 10)
 
@@ -989,7 +957,6 @@ async def test_a_new_price_is_for_new_payments_only(shop: Shop) -> None:
     assert await shop.left(shop.cat) == (10, 0)
 
 
-@pytest.mark.xfail(strict=True, reason="C2")
 async def test_a_retried_payment_keeps_the_price_it_was_started_with(shop: Shop) -> None:
     body = await shop.body("group", 10)
     key = new_key()
@@ -1006,7 +973,6 @@ async def test_a_retried_payment_keeps_the_price_it_was_started_with(shop: Shop)
     assert shop.provider.created[-1].amount == Money(55_000)
 
 
-@pytest.mark.xfail(strict=True, reason="C2")
 @pytest.mark.parametrize(
     ("price", "status"),
     [(99, 422), (100, 200), (1_000_000, 200), (1_000_001, 422), (550.5, 422), (-100, 422)],
@@ -1023,7 +989,6 @@ async def test_a_price_is_a_whole_number_of_cents_within_its_bounds(
     assert (await shop.package("group", 10))["price_cents"] == expected
 
 
-@pytest.mark.xfail(strict=True, reason="C2")
 async def test_only_the_price_and_the_sale_of_a_package_change(shop: Shop) -> None:
     before = await shop.get(shop.admin, ADMIN_PACKAGES)
 
@@ -1035,7 +1000,6 @@ async def test_only_the_price_and_the_sale_of_a_package_change(shop: Shop) -> No
 # --- Payments switched off ---
 
 
-@pytest.mark.xfail(strict=True, reason="C2")
 async def test_without_a_provider_nothing_is_on_sale(shop: Shop, app: FastAPI) -> None:
     app.dependency_overrides[get_payment_providers] = no_providers
 
@@ -1043,7 +1007,6 @@ async def test_without_a_provider_nothing_is_on_sale(shop: Shop, app: FastAPI) -
     assert (await shop.balance())["tracked"] is False
 
 
-@pytest.mark.xfail(strict=True, reason="C2")
 async def test_without_a_provider_nothing_can_be_bought(shop: Shop, app: FastAPI) -> None:
     body = await shop.body()
     app.dependency_overrides[get_payment_providers] = no_providers
@@ -1054,7 +1017,6 @@ async def test_without_a_provider_nothing_can_be_bought(shop: Shop, app: FastAPI
     assert shop.provider.created == []
 
 
-@pytest.mark.xfail(strict=True, reason="C2")
 async def test_without_a_provider_no_notification_is_taken(shop: Shop, app: FastAPI) -> None:
     headers, body = notification(None)
     accepted = await shop.deliver(headers, body)
@@ -1069,7 +1031,6 @@ async def test_without_a_provider_no_notification_is_taken(shop: Shop, app: Fast
 # --- Too many unpaid payments ---
 
 
-@pytest.mark.xfail(strict=True, reason="C2")
 async def test_a_sixth_unpaid_payment_is_refused(shop: Shop) -> None:
     for _ in range(5):
         await shop.buy()
@@ -1082,7 +1043,6 @@ async def test_a_sixth_unpaid_payment_is_refused(shop: Shop) -> None:
     await shop.buy(who=shop.cat)  # the limit is each student's own
 
 
-@pytest.mark.xfail(strict=True, reason="C2")
 async def test_at_the_limit_an_earlier_payment_can_still_be_continued(shop: Shop) -> None:
     key = new_key()
     first = await shop.buy(key=key)
@@ -1094,7 +1054,6 @@ async def test_at_the_limit_an_earlier_payment_can_still_be_continued(shop: Shop
     assert again == first
 
 
-@pytest.mark.xfail(strict=True, reason="C2")
 async def test_paid_payments_do_not_count_against_the_limit(shop: Shop) -> None:
     for _ in range(6):
         await shop.happens(await shop.buy("group", 1), "paid")
@@ -1102,10 +1061,21 @@ async def test_paid_payments_do_not_count_against_the_limit(shop: Shop) -> None:
     assert await shop.left() == (6, 0)
 
 
+async def test_a_payment_left_unpaid_an_hour_ago_does_not_count_against_the_limit(shop: Shop) -> None:
+    left = await shop.buy()
+    for _ in range(4):
+        await shop.buy()
+    await shop.age(left, timedelta(minutes=61))
+
+    await shop.buy()
+
+    refused = await shop.send(await shop.body(), new_key())
+    assert refusal(refused) == (409, "too_many_payments")
+
+
 # --- Who may do what ---
 
 
-@pytest.mark.xfail(strict=True, reason="C2")
 @pytest.mark.parametrize("who", ["teacher", "admin"])
 @pytest.mark.parametrize(
     ("method", "url"),
@@ -1130,7 +1100,6 @@ ADMIN_ENDPOINTS = [
 ]
 
 
-@pytest.mark.xfail(strict=True, reason="C2")
 @pytest.mark.parametrize("who", ["bob", "teacher"])
 @pytest.mark.parametrize(
     ("method", "url", "body"), ADMIN_ENDPOINTS, ids=["packages", "price", "list", "refund"]
@@ -1146,7 +1115,6 @@ async def test_only_the_admin_reaches_the_admins_side_of_payments(
     assert shop.provider.refunds == []
 
 
-@pytest.mark.xfail(strict=True, reason="C2")
 @pytest.mark.parametrize(
     ("method", "url"),
     [
@@ -1163,7 +1131,6 @@ async def test_a_guest_does_not_reach_payments(shop: Shop, method: str, url: str
     assert response.status_code == 401, response.text
 
 
-@pytest.mark.xfail(strict=True, reason="C2")
 async def test_another_students_payment_looks_like_one_that_does_not_exist(shop: Shop) -> None:
     payment = await shop.buy()
     assert (await shop.show(payment))["public_id"] == payment["public_id"]
@@ -1179,7 +1146,6 @@ async def test_another_students_payment_looks_like_one_that_does_not_exist(shop:
 # --- The payer's address ---
 
 
-@pytest.mark.xfail(strict=True, reason="C2")
 async def test_the_payers_address_is_in_no_answer_and_no_log_line(
     shop: Shop, caplog: pytest.LogCaptureFixture
 ) -> None:
@@ -1210,7 +1176,6 @@ async def test_the_payers_address_is_in_no_answer_and_no_log_line(
     assert EMAIL not in "\n".join(r.getMessage() for r in caplog.records)
 
 
-@pytest.mark.xfail(strict=True, reason="C2")
 async def test_the_payers_address_is_not_stored(shop: Shop) -> None:
     payment = await shop.buy()
 
@@ -1223,7 +1188,6 @@ async def test_the_payers_address_is_not_stored(shop: Shop) -> None:
 # --- Hand entries ---
 
 
-@pytest.mark.xfail(strict=True, reason="C2")
 async def test_a_hand_entry_sent_again_with_its_key_is_written_once(shop: Shop) -> None:
     async def credit(key: str | None) -> dict[str, Any]:
         headers = shop.school.headers(shop.admin)
@@ -1251,10 +1215,82 @@ async def test_a_hand_entry_sent_again_with_its_key_is_written_once(shop: Shop) 
     assert await shop.left() == (32, 0)
 
 
+@pytest.mark.parametrize("change", [{"amount": 9}, {"comment": "Another"}, {"lesson_kind": "individual"}])
+async def test_the_key_of_another_hand_entry_is_refused(shop: Shop, change: dict[str, Any]) -> None:
+    url = f"/api/people/{shop.bob.id}/balance"
+    headers = shop.school.headers(shop.admin) | {"Idempotency-Key": new_key()}
+    entry = {"lesson_kind": "group", "amount": 8, "comment": "Paid in cash"}
+    first = await shop.school.client.post(url, json=entry, headers=headers)
+    assert first.status_code == 200, first.text
+
+    changed = await shop.school.client.post(url, json=entry | change, headers=headers)
+    other = await shop.school.client.post(f"/api/people/{shop.cat.id}/balance", json=entry, headers=headers)
+
+    assert refusal(changed) == (409, "entry_key_reused")
+    assert refusal(other) == (409, "entry_key_reused")
+    assert await shop.ledger() == [("manual", "group", 8)]
+    assert await shop.ledger(shop.cat) == []
+
+
+# --- Lost notifications ---
+
+
+@pytest.fixture
+def watch(
+    sessions: async_sessionmaker[AsyncSession], provider: FakeProvider, paypal: FakeProvider
+) -> PaymentWatch:
+    return PaymentWatch(sessions, {"pix": provider, "card": provider, "paypal": paypal}, "http://school.test")
+
+
+@pytest.mark.parametrize("before", ["pending", "expired"])
+async def test_a_payment_without_a_notification_is_found_paid(
+    shop: Shop, watch: PaymentWatch, before: PaymentStatus
+) -> None:
+    payment = await shop.buy()
+    await shop.happens(payment, before)
+    shop.provider.become(shop.external_id(payment), "paid")
+
+    await watch.check()
+    await watch.check()
+
+    assert (await shop.show(payment))["status"] == "paid"
+    assert await shop.ledger() == [("purchase", "group", 10)]
+
+
+async def test_only_payments_of_the_last_day_that_wait_are_checked(shop: Shop, watch: PaymentWatch) -> None:
+    old = await shop.buy()
+    await shop.age(old, timedelta(hours=25))
+    recent = await shop.buy()
+    await shop.age(recent, timedelta(hours=23))
+    paid = await shop.buy()
+    await shop.happens(paid, "paid")
+    shop.provider.fetched.clear()
+
+    await watch.check()
+
+    assert shop.provider.fetched == [shop.external_id(recent)]
+
+
+async def test_a_silent_provider_does_not_stop_the_check_of_another(shop: Shop, watch: PaymentWatch) -> None:
+    by_paypal = await shop.buy(method="paypal")
+    shop.paypal.become(shop.external_id(by_paypal), "paid")
+    by_pix = await shop.buy()
+    shop.provider.become(shop.external_id(by_pix), "paid")
+    shop.provider.break_down("fetch")
+
+    await watch.check()
+
+    assert (await shop.show(by_paypal))["status"] == "paid"
+    assert (await shop.show(by_pix))["status"] == "pending"
+
+    await watch.check()
+
+    assert (await shop.show(by_pix))["status"] == "paid"
+
+
 # --- The lists ---
 
 
-@pytest.mark.xfail(strict=True, reason="C2")
 async def test_the_student_sees_their_last_twenty_payments_newest_first(shop: Shop) -> None:
     others = await shop.buy(who=shop.cat)
     made: list[str] = []
@@ -1270,7 +1306,6 @@ async def test_the_student_sees_their_last_twenty_payments_newest_first(shop: Sh
     assert [p["public_id"] for p in await shop.get(shop.cat, MINE)] == [others["public_id"]]
 
 
-@pytest.mark.xfail(strict=True, reason="C2")
 async def test_the_admin_sees_who_pays_what_and_through_whom(shop: Shop) -> None:
     first = await shop.buy("group", 10)
     second = await shop.buy("individual", 1, who=shop.cat, method="paypal")
@@ -1287,7 +1322,6 @@ async def test_the_admin_sees_who_pays_what_and_through_whom(shop: Shop) -> None
     ]
 
 
-@pytest.mark.xfail(strict=True, reason="C2")
 async def test_the_admins_list_is_read_in_pages_without_gaps_or_repeats(shop: Shop) -> None:
     made = [(await shop.buy(who=who))["public_id"] for who in [shop.bob, shop.cat] * 2 + [shop.bob]]
 
@@ -1300,7 +1334,6 @@ async def test_the_admins_list_is_read_in_pages_without_gaps_or_repeats(shop: Sh
     assert pages == [[made[4], made[3]], [made[2], made[1]], [made[0]]]
 
 
-@pytest.mark.xfail(strict=True, reason="C2")
 async def test_the_admins_list_gives_fifty_payments_when_not_told_how_many(shop: Shop) -> None:
     for _ in range(51):
         await shop.happens(await shop.buy("group", 1), "paid")
@@ -1309,7 +1342,6 @@ async def test_the_admins_list_gives_fifty_payments_when_not_told_how_many(shop:
     assert len(await shop.get(shop.admin, PAYMENTS, limit=100)) == 51
 
 
-@pytest.mark.xfail(strict=True, reason="C2")
 @pytest.mark.parametrize("query", [{"limit": 0}, {"limit": 101}, {"before": 0}])
 async def test_a_wrong_page_of_the_admins_list_is_refused(shop: Shop, query: dict[str, int]) -> None:
     response = await shop.school.client.get(PAYMENTS, params=query, headers=shop.school.headers(shop.admin))
