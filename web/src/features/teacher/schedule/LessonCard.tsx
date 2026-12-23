@@ -23,7 +23,7 @@ import { formatDay, formatSpan } from "../../../core/shared/schedule-dates.ts";
 import { fillIn } from "../../../core/shared/ui-text.ts";
 import { useLocale } from "../../../shared/i18n.tsx";
 import { usePanelApi } from "../use-panel-api.ts";
-import { describeLessonProblem } from "./lesson-errors.ts";
+import { describeAttendanceProblem, describeLessonProblem } from "./lesson-errors.ts";
 import type { LessonProblem } from "./lesson-errors.ts";
 import { statusLabel } from "./lesson-status.ts";
 import { ProblemBanner } from "./ProblemBanner.tsx";
@@ -83,14 +83,17 @@ export function LessonCard({
   const requestClose = (): void => (dirty ? setAskDiscard(true) : onClose());
 
   /** Runs a request; the card shows its error, or hands over to the page when the lesson is stale. */
-  const run = async (request: () => Promise<void>): Promise<void> => {
+  const run = async (
+    request: () => Promise<void>,
+    describe = (err: unknown): LessonProblem => describeLessonProblem(err, text, locale),
+  ): Promise<void> => {
     setBusy(true);
     setProblem(null);
     setSaved(false);
     try {
       await request();
     } catch (err) {
-      const found = describeLessonProblem(err, text, locale);
+      const found = describe(err);
       if (found.stale) {
         onStale(found);
       } else {
@@ -129,9 +132,12 @@ export function LessonCard({
       absent.add(studentId);
     }
     setMarking(absent);
-    await run(async () => {
-      onChanged([await api.markAttendance(lesson.id, [...absent])]);
-    });
+    await run(
+      async () => {
+        onChanged([await api.markAttendance(lesson.id, [...absent])]);
+      },
+      (err) => describeAttendanceProblem(err, text),
+    );
     setMarking(null);
   };
 

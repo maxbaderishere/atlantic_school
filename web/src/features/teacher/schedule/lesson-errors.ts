@@ -42,6 +42,24 @@ export function conflictLine(conflict: ScheduleConflict, text: UiText, locale: L
 }
 
 /**
+ * A refused mark of attendance: the codes of the other requests mean something else here.
+ * @param err Whatever the request threw.
+ * @param text Interface texts.
+ */
+export function describeAttendanceProblem(err: unknown, text: UiText): LessonProblem {
+  switch (err instanceof PanelApiError ? err.code : null) {
+    // The lesson is not conducted any more, or its students are others
+    case "lesson_not_conducted":
+    case "person_not_found":
+      return { message: text.lessonChanged, lines: [], stale: true };
+    case "lesson_not_found":
+      return { message: text.lessonNotFound, lines: [], stale: true };
+    default:
+      return { message: describePanelError(err, text), lines: [], stale: false };
+  }
+}
+
+/**
  * @param err Whatever a lesson request threw.
  * @param text Interface texts.
  * @param locale The interface language, for the dates of a conflict.

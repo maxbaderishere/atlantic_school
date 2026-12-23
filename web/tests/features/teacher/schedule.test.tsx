@@ -730,7 +730,7 @@ describe("attendance", () => {
 });
 
 describe("a refused mark of attendance", () => {
-  it.fails("is explained in its own words, not in those of the feedback or of a new teacher", async () => {
+  it("is explained in its own words, not in those of the feedback or of a new teacher", async () => {
     for (const [status, code, words] of [
       [409, "lesson_not_conducted", "Урок уже изменили: расписание обновлено."],
       [404, "person_not_found", "Урок уже изменили: расписание обновлено."],
