@@ -254,13 +254,34 @@
 - **Проверка:** `uv run pytest`; `cd web && npm run gen && npm run typecheck`
 - **Коммит:** `feat(payments): sell lesson packages through a provider contract`
 
-### C3. Пакеты в панели и покупка в кабинете
+### C3. Покупка уроков в кабинете
 - **Исполнитель:** sonnet
 - **Зависит от:** C2, B2
-- **Файлы:** `web/src/features/account/*`, `web/src/features/teacher/*`, `web/src/core/account.ts`, `web/src/core/shared/ui-text.ts`, `web/tests/features/account/payments.test.tsx`
-- **Сделать:** тест первым коммитом. Выбор пакета и способа. Pix: почта, QR (рисует фронт из `copy_paste`), «Скопировать код», ожидание, «Оплачено», «Время вышло». Карта и PayPal: переход на страницу провайдера и возврат в кабинет к тому же платежу. Диалог начисления в «Людях» шлёт `Idempotency-Key`. Админ: список пакетов с правкой цены и доступности, список платежей, возврат с подтверждением.
+- **Файлы:** `web/src/features/account/*`, `web/src/features/app/AccountPage.tsx`, `web/src/core/account.ts`, `web/src/core/shared/ui-text.ts`, `web/package.json`, `web/package-lock.json`, `web/tests/features/account/payments.test.tsx`
+- **Сделать:** тест первым коммитом (`it.fails`), затем логика. Данные и состояния — рядом с `BalanceSection`, вид — в `views/` по пропсам из `contract.ts`. Только обычные компоненты Astryx: внешний вид делает ChatGPT. Тексты на ru и pt-br.
+  - `methods` пустой → покупки в кабинете нет совсем. Иначе — пакеты двух видов с ценой, ценой одного урока и «Купить».
+  - Выбор способа из `methods`. Для Pix — поле почты (`autocomplete="email"`), она нигде не сохраняется.
+  - **Ключ.** Один `Idempotency-Key` на попытку: повтор после 503 или обрыва связи идёт с тем же ключом. Новый ключ — только если изменили пакет или способ. Пока запрос идёт, второй не отправить.
+  - Pix: QR из `copy_paste` (библиотека `uqr`, рисуем SVG сами, чёрное на белом в обеих темах), «Скопировать код», до какого времени оплатить.
+  - Карта и PayPal: переход всей вкладки на `checkout.url`. Возврат — `/next/account?payment=<public_id>`: кабинет открывает этот платёж. Сам возврат ничего не значит, верим только статусу.
+  - Пока `pending`, раз в 3 секунды `GET /api/payments/{public_id}`, но не в скрытой вкладке. Обрыв связи ожидание не прерывает. Любой другой статус или закрытие окна — запросы прекращаются.
+  - `paid` → «Оплачено», баланс и история обновились без перезагрузки. `expired` → «Время вышло» и «Попробовать ещё раз» с новым ключом. Если `expires_at` прошёл, а статус ещё `pending`, код больше не показываем, но проверять продолжаем: деньги могли уйти.
+  - Окно закрыли — неоплаченный платёж виден в списке своих платежей с «Продолжить» (по `checkout`, без нового платежа).
+  - Коды `too_many_payments`, `payments_unavailable`, `package_not_found`, `payment_key_reused` и обрыв связи — понятные тексты.
 - **Проверка:** команды нового фронта
-- **Коммит:** `feat(web): buy lesson packages with Pix`
+- **Коммиты:** `test(web): cover buying lessons (expected to fail)`, `feat(web): buy lesson packages in the account`
+
+### C4. Пакеты, платежи и возврат в панели
+- **Исполнитель:** sonnet
+- **Зависит от:** C3
+- **Файлы:** `web/src/features/teacher/*`, `web/src/features/account/AdjustBalanceDialog.tsx`, `web/src/core/account.ts`, `web/src/core/shared/ui-text.ts`, `web/tests/features/teacher/payments.test.tsx`, `web/tests/features/teacher/people.test.tsx`
+- **Сделать:** тест первым коммитом (`it.fails`), затем логика. Вкладка «Оплата» в панели учителя, только у админа.
+  - Пакеты: цена в реалах (понимает `55`, `55,00` и `55.00`; от R$ 1 до R$ 10 000, без дробных сентаво) и «В продаже». Деньги считаются целыми сентаво, не через `float`.
+  - Платежи: ученик, пакет, способ, сумма, статус, дата; «Показать ещё» по `before`.
+  - Возврат — только у `paid`, с подтверждением: сумма, сколько уроков снимется и какой станет баланс (`GET /api/people/{id}/balance`), минус показан явно. Баланс не загрузился — это сказано, возврат возможен. После 503 повтор безопасен. `payment_not_paid` — список обновляется.
+  - Диалог начисления в «Людях» шлёт `Idempotency-Key`: повтор того же начисления — с тем же ключом, изменили сумму, вид или комментарий — новый. После потерянного ответа повтор теперь безопасен, текст ошибки это говорит.
+- **Проверка:** команды нового фронта
+- **Коммиты:** `test(web): cover selling lessons in the panel (expected to fail)`, `feat(web): manage packages, payments and refunds`
 
 ## Группа D. Mercado Pago: Pix и карты 📝 детализировать
 - **Цель:** настоящая оплата Pix и картами через Orders API; карта — на странице Mercado Pago, номер карты к нам не попадает
