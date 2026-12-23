@@ -54,6 +54,7 @@ ApiErrorCode = Literal[
     "project_not_found",
     "name_taken",
     "too_many_projects",
+    "too_much_progress",
     "project_changed",
     "wrong_format",
     "no_plot",

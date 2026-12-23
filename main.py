@@ -36,6 +36,7 @@ from app.modules.people.router import people_router
 from app.modules.plots.assignment import PlotAssignment
 from app.modules.plots.reset import PlotReset
 from app.modules.plots.router import plot_router
+from app.modules.progress.router import my_progress_router
 from app.modules.projects.router import projects_router
 from app.modules.schedule.classroom_router import classroom_router
 from app.modules.schedule.lessons_router import lessons_router
@@ -149,6 +150,7 @@ app.include_router(router=lessons_router)
 app.include_router(router=classroom_router)
 app.include_router(router=my_lessons_router)
 app.include_router(router=my_balance_router)
+app.include_router(router=my_progress_router)
 app.include_router(router=people_balance_router)
 app.include_router(router=my_payments_router)
 app.include_router(router=payments_router)

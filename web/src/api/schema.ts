@@ -663,6 +663,32 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/my/progress": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * My Progress
+         * @description Return the user's own progress of every lesson, sorted by lesson id.
+         */
+        get: operations["my_progress_api_my_progress_get"];
+        put?: never;
+        /**
+         * Add My Progress
+         * @description Merge what a computer has into the user's progress and return all of it.
+         *
+         *     Nothing done is taken away, so sending the same again, or an old copy, is safe.
+         */
+        post: operations["add_my_progress_api_my_progress_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/payments": {
         parameters: {
             query?: never;
@@ -1682,7 +1708,7 @@ export interface components {
          */
         ErrorData: {
             /** Code */
-            code?: ("bad_request" | "unauthorized" | "unknown_action" | "unknown_block" | "unknown_entity" | "unknown_item" | "forbidden_item" | "unknown_particle" | "unknown_sound" | "unknown_effect" | "forbidden_effect" | "world_not_found" | "out_of_world" | "player_not_found" | "too_many_blocks" | "out_of_workspace" | "not_your_entity" | "entity_gone" | "no_path" | "cannot_walk" | "entity_frozen" | "too_far" | "target_blocked" | "target_in_air" | "plot_reset" | "queue_full" | "internal_error" | "username_taken" | "nick_taken" | "taken" | "too_many_requests" | "too_many_attempts" | "project_error" | "project_not_found" | "name_taken" | "too_many_projects" | "project_changed" | "wrong_format" | "no_plot" | "invalid_invite" | "wrong_password" | "forbidden" | "person_not_found" | "admin_role" | "role_in_use" | "wrong_role" | "group_not_found" | "group_name_taken" | "group_has_lessons" | "individual_group_full" | "lesson_not_found" | "lesson_closed" | "lesson_not_started" | "lesson_not_conducted" | "schedule_conflict" | "gallery_entry_not_found" | "gallery_entry_changed" | "entry_key_reused" | "package_not_found" | "payment_not_found" | "payment_key_reused" | "too_many_payments" | "payment_not_paid" | "payments_unavailable" | "payment_provider_not_found" | "bad_signature" | "not_a_number" | "not_a_text" | "invalid_argument" | "signed_out" | "unavailable" | "entity_stuck") | null;
+            code?: ("bad_request" | "unauthorized" | "unknown_action" | "unknown_block" | "unknown_entity" | "unknown_item" | "forbidden_item" | "unknown_particle" | "unknown_sound" | "unknown_effect" | "forbidden_effect" | "world_not_found" | "out_of_world" | "player_not_found" | "too_many_blocks" | "out_of_workspace" | "not_your_entity" | "entity_gone" | "no_path" | "cannot_walk" | "entity_frozen" | "too_far" | "target_blocked" | "target_in_air" | "plot_reset" | "queue_full" | "internal_error" | "username_taken" | "nick_taken" | "taken" | "too_many_requests" | "too_many_attempts" | "project_error" | "project_not_found" | "name_taken" | "too_many_projects" | "too_much_progress" | "project_changed" | "wrong_format" | "no_plot" | "invalid_invite" | "wrong_password" | "forbidden" | "person_not_found" | "admin_role" | "role_in_use" | "wrong_role" | "group_not_found" | "group_name_taken" | "group_has_lessons" | "individual_group_full" | "lesson_not_found" | "lesson_closed" | "lesson_not_started" | "lesson_not_conducted" | "schedule_conflict" | "gallery_entry_not_found" | "gallery_entry_changed" | "entry_key_reused" | "package_not_found" | "payment_not_found" | "payment_key_reused" | "too_many_payments" | "payment_not_paid" | "payments_unavailable" | "payment_provider_not_found" | "bad_signature" | "not_a_number" | "not_a_text" | "invalid_argument" | "signed_out" | "unavailable" | "entity_stuck") | null;
             /** Conflicts */
             conflicts?: components["schemas"]["ScheduleConflictItem"][] | null;
             /** Errors */
@@ -2205,6 +2231,56 @@ export interface components {
             starts_at: string;
             /** Teacher Id */
             teacher_id?: number | null;
+        };
+        /**
+         * LessonProgress
+         * @description What a computer has of one lesson.
+         *
+         *     Attributes:
+         *         lesson_id: The lesson.
+         *         done: Steps done.
+         *         hints: Step id -> how many of its hints were opened.
+         *         project_id: The project the lesson is written in; null when this computer knows none.
+         */
+        LessonProgress: {
+            /** Done */
+            done: string[];
+            /** Hints */
+            hints: {
+                [key: string]: number;
+            };
+            /** Lesson Id */
+            lesson_id: string;
+            /** Project Id */
+            project_id: number | null;
+        };
+        /**
+         * LessonRecord
+         * @description The progress of one lesson as the server keeps it.
+         *
+         *     Attributes:
+         *         lesson_id: The lesson.
+         *         done: Steps done.
+         *         hints: Step id -> how many of its hints were opened.
+         *         project_id: The project the lesson is written in; null when none is known.
+         *         updated_at: When this record last changed.
+         */
+        LessonRecord: {
+            /** Done */
+            done: string[];
+            /** Hints */
+            hints: {
+                [key: string]: number;
+            };
+            /** Lesson Id */
+            lesson_id: string;
+            /** Project Id */
+            project_id: number | null;
+            /**
+             * Updated At
+             * Format: date-time
+             */
+            updated_at: string;
         };
         /**
          * LessonUpdate
@@ -5047,6 +5123,93 @@ export interface operations {
                 };
             };
             /** @description `data.code` = `wrong_role`: only students buy lessons */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The request cannot be carried out; `data.code` says why */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResult"];
+                };
+            };
+            /** @description The server or the Minecraft server failed */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResult"];
+                };
+            };
+        };
+    };
+    my_progress_api_my_progress_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LessonRecord"][];
+                };
+            };
+            /** @description The request cannot be carried out; `data.code` says why */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResult"];
+                };
+            };
+            /** @description The server or the Minecraft server failed */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResult"];
+                };
+            };
+        };
+    };
+    add_my_progress_api_my_progress_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["LessonProgress"][];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LessonRecord"][];
+                };
+            };
+            /** @description `data.code` = `too_much_progress` */
             409: {
                 headers: {
                     [name: string]: unknown;

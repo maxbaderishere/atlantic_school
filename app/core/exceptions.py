@@ -107,6 +107,12 @@ class WrongPasswordError(AppError):
     code = "wrong_password"
 
 
+class TooMuchProgressError(AppError):
+    """A user's progress would be bigger than the limits allow; answered with 409."""
+
+    code = "too_much_progress"
+
+
 class PluginError(AppError):
     """Error talking to the Minecraft server through the plugin."""
 

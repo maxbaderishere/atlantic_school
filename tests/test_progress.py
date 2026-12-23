@@ -10,8 +10,6 @@ from tests.panel import School, World, school, world  # noqa: F401  (the fixture
 URL = "/api/my/progress"
 RECORD_FIELDS = {"lesson_id", "done", "hints", "project_id", "updated_at"}
 
-not_yet = pytest.mark.xfail(strict=True, reason="E2")
-
 
 def record(
     lesson_id: str = "first-blocks",
@@ -42,7 +40,6 @@ def without_time(records: list[dict[str, Any]]) -> list[dict[str, Any]]:
     return [{key: value for key, value in item.items() if key != "updated_at"} for item in records]
 
 
-@not_yet
 async def test_what_a_student_did_on_one_computer_is_there_on_another(school: School, world: World) -> None:
     assert await read(school, world.bob) == []
 
@@ -56,7 +53,6 @@ async def test_what_a_student_did_on_one_computer_is_there_on_another(school: Sc
     assert got[0]["updated_at"]
 
 
-@not_yet
 async def test_all_lessons_come_back_sorted_by_id(school: School, world: World) -> None:
     await send(school, world.bob, [record("orchestra", ["tone"])])
 
@@ -65,7 +61,6 @@ async def test_all_lessons_come_back_sorted_by_id(school: School, world: World) 
     assert [item["lesson_id"] for item in answer] == ["beacon", "orchestra"]
 
 
-@not_yet
 async def test_steps_of_two_computers_are_added_up_and_the_bigger_hint_stays(
     school: School, world: World
 ) -> None:
@@ -82,7 +77,6 @@ async def test_steps_of_two_computers_are_added_up_and_the_bigger_hint_stays(
     assert got["hints"] == {"place": 2, "order": 3, "extra": 1}
 
 
-@not_yet
 async def test_an_old_computer_takes_nothing_away(school: School, world: World) -> None:
     full = record(done=["hello", "place"], hints={"place": 2}, project_id=7)
     await send(school, world.bob, [full])
@@ -92,7 +86,6 @@ async def test_an_old_computer_takes_nothing_away(school: School, world: World) 
     assert without_time(await read(school, world.bob)) == [full]
 
 
-@not_yet
 async def test_the_same_progress_sent_again_changes_nothing(school: School, world: World) -> None:
     sent = [record(done=["hello"], hints={"hello": 1}, project_id=7)]
     first = await send(school, world.bob, sent)
@@ -101,7 +94,6 @@ async def test_the_same_progress_sent_again_changes_nothing(school: School, worl
     assert await read(school, world.bob) == first
 
 
-@not_yet
 async def test_no_project_keeps_the_known_one_and_another_number_replaces_it(
     school: School, world: World
 ) -> None:
@@ -114,7 +106,6 @@ async def test_no_project_keeps_the_known_one_and_another_number_replaces_it(
     assert (await read(school, world.bob))[0]["project_id"] == 9
 
 
-@not_yet
 async def test_nobody_sees_or_changes_the_progress_of_another(school: School, world: World) -> None:
     mine = record(done=["hello"], project_id=7)
     await send(school, world.bob, [mine])
@@ -126,7 +117,6 @@ async def test_nobody_sees_or_changes_the_progress_of_another(school: School, wo
     assert without_time(await read(school, world.bob)) == [mine]
 
 
-@not_yet
 @pytest.mark.parametrize("method", ["GET", "POST"])
 async def test_a_guest_is_refused(school: School, method: str) -> None:
     response = await school.client.request(method, URL, json=[record()] if method == "POST" else None)
@@ -134,7 +124,6 @@ async def test_a_guest_is_refused(school: School, method: str) -> None:
     assert response.status_code == 401
 
 
-@not_yet
 @pytest.mark.parametrize(
     "body",
     [
@@ -177,7 +166,6 @@ async def test_a_wrong_body_is_refused(school: School, world: World, body: list[
     assert await read(school, world.bob) == []
 
 
-@not_yet
 async def test_no_more_than_300_lessons_and_nothing_of_the_refused_request_is_written(
     school: School, world: World
 ) -> None:
@@ -195,7 +183,6 @@ async def test_no_more_than_300_lessons_and_nothing_of_the_refused_request_is_wr
     await send(school, world.bob, [record("lesson-0-0", ["hello"])])
 
 
-@not_yet
 @pytest.mark.parametrize("field", ["done", "hints"])
 async def test_no_more_than_100_steps_in_a_lesson_after_the_merge(
     school: School, world: World, field: str

@@ -1170,6 +1170,7 @@
                   "project_not_found",
                   "name_taken",
                   "too_many_projects",
+                  "too_much_progress",
                   "project_changed",
                   "wrong_format",
                   "no_plot",
@@ -2148,6 +2149,112 @@
           "ends_at"
         ],
         "title": "LessonCreate",
+        "type": "object"
+      },
+      "LessonProgress": {
+        "additionalProperties": false,
+        "description": "What a computer has of one lesson.\n\nAttributes:\n    lesson_id: The lesson.\n    done: Steps done.\n    hints: Step id -> how many of its hints were opened.\n    project_id: The project the lesson is written in; null when this computer knows none.",
+        "properties": {
+          "done": {
+            "items": {
+              "maxLength": 64,
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+              "type": "string"
+            },
+            "maxItems": 100,
+            "title": "Done",
+            "type": "array"
+          },
+          "hints": {
+            "maxProperties": 100,
+            "patternProperties": {
+              "^[a-z0-9]+(-[a-z0-9]+)*$": {
+                "maximum": 50.0,
+                "minimum": 0.0,
+                "type": "integer"
+              }
+            },
+            "propertyNames": {
+              "maxLength": 64
+            },
+            "title": "Hints",
+            "type": "object"
+          },
+          "lesson_id": {
+            "maxLength": 64,
+            "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$",
+            "title": "Lesson Id",
+            "type": "string"
+          },
+          "project_id": {
+            "anyOf": [
+              {
+                "maximum": 2147483647.0,
+                "minimum": 1.0,
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Project Id"
+          }
+        },
+        "required": [
+          "lesson_id",
+          "done",
+          "hints",
+          "project_id"
+        ],
+        "title": "LessonProgress",
+        "type": "object"
+      },
+      "LessonRecord": {
+        "description": "The progress of one lesson as the server keeps it.\n\nAttributes:\n    lesson_id: The lesson.\n    done: Steps done.\n    hints: Step id -> how many of its hints were opened.\n    project_id: The project the lesson is written in; null when none is known.\n    updated_at: When this record last changed.",
+        "properties": {
+          "done": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Done",
+            "type": "array"
+          },
+          "hints": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Hints",
+            "type": "object"
+          },
+          "lesson_id": {
+            "title": "Lesson Id",
+            "type": "string"
+          },
+          "project_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Project Id"
+          },
+          "updated_at": {
+            "format": "date-time",
+            "title": "Updated At",
+            "type": "string"
+          }
+        },
+        "required": [
+          "lesson_id",
+          "done",
+          "hints",
+          "project_id",
+          "updated_at"
+        ],
+        "title": "LessonRecord",
         "type": "object"
       },
       "LessonUpdate": {
@@ -7005,6 +7112,125 @@
         "summary": "My Payments",
         "tags": [
           "payments"
+        ]
+      }
+    },
+    "/api/my/progress": {
+      "get": {
+        "description": "Return the user's own progress of every lesson, sorted by lesson id.",
+        "operationId": "my_progress_api_my_progress_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/LessonRecord"
+                  },
+                  "title": "Response My Progress Api My Progress Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "The request cannot be carried out; `data.code` says why"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "The server or the Minecraft server failed"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "My Progress",
+        "tags": [
+          "progress"
+        ]
+      },
+      "post": {
+        "description": "Merge what a computer has into the user's progress and return all of it.\n\nNothing done is taken away, so sending the same again, or an old copy, is safe.",
+        "operationId": "add_my_progress_api_my_progress_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "items": {
+                  "$ref": "#/components/schemas/LessonProgress"
+                },
+                "maxItems": 100,
+                "minItems": 1,
+                "title": "Lessons",
+                "type": "array"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/LessonRecord"
+                  },
+                  "title": "Response Add My Progress Api My Progress Post",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "409": {
+            "description": "`data.code` = `too_much_progress`"
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "The request cannot be carried out; `data.code` says why"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "The server or the Minecraft server failed"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Add My Progress",
+        "tags": [
+          "progress"
         ]
       }
     },

@@ -10,6 +10,7 @@ from app.modules.balance.models import LessonLedgerModel
 from app.modules.gallery.models import GalleryEntryModel
 from app.modules.payments.models import LessonPackageModel, PaymentModel
 from app.modules.plots.models import PlotModel
+from app.modules.progress.models import LessonProgressModel
 from app.modules.projects.models import ProjectModel
 from app.modules.schedule.models import GroupMemberModel, GroupModel, LessonModel, LessonParticipantModel
 from app.modules.users.models import UserModel
@@ -23,6 +24,7 @@ __all__ = [
     "LessonModel",
     "LessonPackageModel",
     "LessonParticipantModel",
+    "LessonProgressModel",
     "PaymentModel",
     "PlotModel",
     "ProjectModel",

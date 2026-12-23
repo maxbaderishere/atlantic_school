@@ -47,6 +47,7 @@ from app.core.exceptions import (
     ScheduleConflictError,
     TooManyPaymentsError,
     TooManyRequestsError,
+    TooMuchProgressError,
     UserExistsError,
     WebhookSignatureError,
     WrongPasswordError,
@@ -169,6 +170,12 @@ async def _forbidden(_: Request, exc: Exception) -> JSONResponse:
 async def _no_plot(_: Request, exc: Exception) -> JSONResponse:
     """Answer 409 when the user has no plot yet."""
     assert isinstance(exc, NoPlotError)
+    return _error(status.HTTP_409_CONFLICT, exc.detail, {"code": exc.code})
+
+
+async def _too_much_progress(_: Request, exc: Exception) -> JSONResponse:
+    """Answer 409 when a user's progress would exceed the limits."""
+    assert isinstance(exc, TooMuchProgressError)
     return _error(status.HTTP_409_CONFLICT, exc.detail, {"code": exc.code})
 
 
@@ -302,6 +309,7 @@ def register_exception_handlers(app: FastAPI) -> None:
     app.add_exception_handler(AuthenticationError, _authentication)
     app.add_exception_handler(ForbiddenError, _forbidden)
     app.add_exception_handler(NoPlotError, _no_plot)
+    app.add_exception_handler(TooMuchProgressError, _too_much_progress)
     app.add_exception_handler(InvalidInviteError, _invalid_invite)
     app.add_exception_handler(WrongPasswordError, _wrong_password)
     app.add_exception_handler(UserExistsError, _user_exists)

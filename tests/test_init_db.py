@@ -25,6 +25,7 @@ async def test_init_db_creates_the_tables_and_is_repeatable() -> None:
             "lessons",
             "lesson_participants",
             "lesson_ledger",
+            "lesson_progress",
             "lesson_packages",
             "payments",
             "gallery_entries",
