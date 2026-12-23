@@ -110,16 +110,18 @@ class PaymentProvider(Protocol):
     async def create(self, request: PaymentRequest) -> CreatedPayment: ...
     async def fetch(self, external_id: str) -> ProviderPayment: ...
     async def refund(self, external_id: str, *, key: str) -> ProviderPayment: ...
-    def read_webhook(self, webhook: RawWebhook) -> str | None: ...
+    async def read_webhook(self, webhook: RawWebhook) -> str | None: ...
 
 
 @dataclass(frozen=True, slots=True)
 class PaymentRequest:
     key: str                 # our payment's public id: the idempotency key and the external reference
+    method: PaymentMethod    # pix | card | paypal
     amount: Money            # whole cents and a currency, never a float
     description: str
-    payer_email: str
+    payer_email: str | None  # always there for Pix
     expires_in: timedelta
+    return_url: str          # where the provider's page sends the payer back
 
 
 type Checkout = PixCheckout | RedirectCheckout
@@ -163,7 +165,7 @@ class ProviderPayment:
 **Путь платежа:**
 
 ```
-Кабинет ── POST /api/payments {package_id, payer_email} + Idempotency-Key
+Кабинет ── POST /api/payments {package_id, method, payer_email} + Idempotency-Key
    │        строка payments → provider.create(key = public_id) → PixCheckout
    ▼
 QR и «скопировать код» ── раз в несколько секунд GET /api/payments/{public_id}
@@ -186,7 +188,8 @@ QR и «скопировать код» ── раз в несколько се
 | Имя | Когда | Зачем |
 |---|---|---|
 | `fake` | сразу | тесты и разработка. Если он включён вместе с `COOKIE_SECURE=true`, сервер не стартует: на настоящем сайте он раздавал бы бесплатные уроки |
-| `mercadopago` | группа D | Pix через Orders API, потом карта через их страницу |
+| `mercadopago` | группа D | Pix и карты через Orders API. Карта — на странице Mercado Pago (Visa, Mastercard, Amex, Elo, Hipercard), номер карты к нам не попадает |
+| `paypal` | группа P | счёт PayPal, на странице PayPal |
 | прямой Pix через банк | если понадобится | тот же `PixCheckout` |
 
 **Mercado Pago, проверено по документации:** [создание Pix](https://www.mercadopago.com.br/developers/pt/docs/checkout-api-orders/payment-integration/pix) — `POST /v1/orders` с обязательным `X-Idempotency-Key` и почтой плательщика; срок от 30 минут до 30 дней. [Уведомления](https://www.mercadopago.com.br/developers/pt/docs/checkout-api-orders/notifications) ждут ответ 200 или 201 за 22 секунды, иначе повторяются каждые 15 минут. [Возврат](https://www.mercadopago.com.br/developers/pt/docs/checkout-api-orders/payment-management/refunds-cancellations) — до 180 дней. Подпись `x-signature` — HMAC-SHA256 от строки `id:<data.id>;request-id:<x-request-id>;ts:<ts>;`, взято из [официального SDK](https://github.com/mercadopago/sdk-python/blob/master/mercadopago/webhook/validator.py).
@@ -216,4 +219,5 @@ QR и «скопировать код» ── раз в несколько се
 | 4 | Показывать ученику отзыв учителя? | ✅ Максим, 2026-12-23: да, один общий отзыв об уроке («что мы сегодня сделали»), без личных; по предложению — только новые отзывы |
 | 5 | Кто платит? | ✅ Максим, 2026-12-23: родитель из аккаунта ребёнка. Pix он оплачивает с телефона по QR или по скопированному коду. Роли «родитель» в этой теме нет |
 | 6 | Какие пакеты и цены? | ✅ Максим, 2026-12-23: 1 урок, 10 уроков и полный курс, цены пока условные (раздел 5). До первой настоящей оплаты Максим ставит свои |
+| 8 | Какие способы оплаты? | ✅ Максим, 2026-12-23: сразу Pix, карты и PayPal. Pix и карты принимает Mercado Pago |
 | 7 | Код в подсказках Python-уроков: в L2 (`docs/PLAN_lessons.md`) решено не показывать код в заданиях | ⬜ Предложение: оставить в теории и подсказках. Без кода Python не объяснить |

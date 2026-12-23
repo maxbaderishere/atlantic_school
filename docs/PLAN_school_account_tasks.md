@@ -195,12 +195,14 @@
 
 Уточнён перед началом группы (2026-12-23). Общее устройство — раздел 5 плана.
 
-**Включение.** `PAYMENT_PROVIDER` в `.env`: пусто — оплаты нет, `fake` — поддельный провайдер. Он вместе с `COOKIE_SECURE=true` не даёт серверу стартовать. Баланс от этой настройки не зависит.
+**Способы оплаты** (Максим, 2026-12-23): `pix`, `card`, `paypal`. Pix и карты принимает Mercado Pago, PayPal — свой провайдер. Ученик выбирает способ, сервер находит провайдера сам: `get_payment_providers` отдаёт словарь «способ → провайдер».
+
+**Включение.** Способ доступен, если в `.env` есть ключи его провайдера (группы D и P). `PAYMENTS_FAKE=true` включает все три способа на поддельном провайдере; вместе с `COOKIE_SECURE=true` сервер с ним не стартует. Нет ни одного способа — оплаты нет, баланс работает. `SITE_URL` — адрес сайта, на который платёжная страница возвращает плательщика.
 
 **Ученик** (только своя роль: учителю и админу — 409 `wrong_role`):
-- `GET /api/my/packages` → `{"enabled": bool, "packages": [Package]}`. `Package`: `{"id", "lesson_kind", "lessons", "label": "lessons" | "full_course", "price_cents", "currency": "BRL"}`, только доступные, по порядку. Оплаты нет — `enabled: false` и пустой список.
-- `POST /api/payments`, заголовок `Idempotency-Key` (8–64 символа `A-Za-z0-9_-`, иначе 422), тело `{"package_id", "payer_email"}` → 200 `Payment`. Сумму сервер берёт из пакета, лишние поля — 422. Повтор с тем же ключом → тот же платёж; тот же ключ с другим пакетом — 409 `payment_key_reused`. Пакета нет или он выключен — 404 `package_not_found`. Пять неоплаченных платежей за последний час — 409 `too_many_payments`. Оплата выключена или провайдер не ответил — 503 `payments_unavailable`; повтор с тем же ключом продолжает тот же платёж.
-- `Payment`: `{"public_id", "status", "lesson_kind", "lessons", "label", "amount_cents", "currency", "created_at", "paid_at": str | null, "checkout"}`. `checkout` — `{"kind": "pix", "copy_paste", "expires_at"}`, `{"kind": "redirect", "url"}` или `null`; он есть только у платежа в статусе `pending`.
+- `GET /api/my/packages` → `{"methods": ["pix" | "card" | "paypal", ...], "packages": [Package]}`. `Package`: `{"id", "lesson_kind", "lessons", "label": "lessons" | "full_course", "price_cents", "currency": "BRL"}`, только доступные, по порядку. Оплаты нет — оба списка пустые.
+- `POST /api/payments`, заголовок `Idempotency-Key` (8–64 символа `A-Za-z0-9_-`, иначе 422), тело `{"package_id", "method", "payer_email"?}` → 200 `Payment`. Почта обязательна для `pix`, для остальных необязательна. Сумму сервер берёт из пакета, лишние поля — 422. Повтор с тем же ключом → тот же платёж; тот же ключ с другим пакетом или способом — 409 `payment_key_reused`. Пакета нет или он выключен — 404 `package_not_found`. Пять неоплаченных платежей за последний час — 409 `too_many_payments`. Способ не включён или провайдер не ответил — 503 `payments_unavailable`; повтор с тем же ключом продолжает тот же платёж.
+- `Payment`: `{"public_id", "status", "method", "lesson_kind", "lessons", "label", "amount_cents", "currency", "created_at", "paid_at": str | null, "checkout"}`. `checkout` — `{"kind": "pix", "copy_paste", "expires_at"}`, `{"kind": "redirect", "url"}` или `null`; он есть только у платежа в статусе `pending`.
 - `GET /api/payments/{public_id}` → свой `Payment`; чужой и несуществующий — одинаковый 404 `payment_not_found`. Читает базу, провайдера не зовёт.
 - `GET /api/my/payments` → последние 20 своих, от новых к старым.
 
@@ -223,7 +225,7 @@
 - **Исполнитель:** opus — контракт
 - **Зависит от:** B
 - **Файлы:** `app/modules/payments/{__init__,dependencies}.py`, `app/modules/payments/providers/{__init__,base}.py`
-- **Сделать:** `PaymentProvider`, `PaymentRequest`, `Money`, `Checkout`, `ProviderPayment`, `RawWebhook`, `PaymentStatus`, ошибки `ProviderUnavailableError` и `BadSignatureError`; `get_payment_provider` (провайдер или `None`), который тесты подменяют. Без таблиц, ручек и логики: это то, что импортируют тесты C1
+- **Сделать:** `PaymentProvider`, `PaymentRequest`, `Money`, `Checkout`, `ProviderPayment`, `RawWebhook`, `PaymentStatus`, ошибки `ProviderUnavailableError` и `BadSignatureError`; `get_payment_providers` (способ → провайдер), который тесты подменяют. Без таблиц, ручек и логики: это то, что импортируют тесты C1
 - **Проверка:** `uv run pytest`
 - **Коммит:** `feat(payments): add the contract of a payment provider`
 
@@ -239,7 +241,7 @@
 - **Исполнитель:** opus — контракт
 - **Зависит от:** C1
 - **Файлы:** `app/modules/payments/**`, `app/core/db/models.py`, `app/core/{errors,exceptions,exception_handlers,config}.py`, `migrations/versions/<новая>.py`, `main.py`, `.env.example`, `docker-compose.yml`, `tests/test_payments.py`, `tests/test_compose.py`, `web/src/api/*`
-- **Сделать:** раздел 5 плана: `providers/base.py` (контракт), `providers/fake.py`, `PaymentService` с единственным `settle()`, шесть стартовых пакетов в миграции, ручки админа для цены и доступности пакета, фоновая проверка зависших платежей в `lifespan`. Старт с `fake` и `COOKIE_SECURE=true` запрещён, на это тест.
+- **Сделать:** раздел 5 плана: `providers/base.py` (контракт), `providers/fake.py`, `PaymentService` с единственным `settle()`, шесть стартовых пакетов в миграции, ручки админа для цены и доступности пакета, фоновая проверка зависших платежей в `lifespan`. Старт с `PAYMENTS_FAKE=true` и `COOKIE_SECURE=true` запрещён, на это тест. Ручное начисление `POST /api/people/{id}/balance` получает необязательный `Idempotency-Key`: повтор с тем же ключом не начисляет второй раз.
 - **Готово, когда:** в `tests/test_payments.py` нет `xfail`
 - **Проверка:** `uv run pytest`; `cd web && npm run gen && npm run typecheck`
 - **Коммит:** `feat(payments): sell lesson packages through a provider contract`
@@ -248,15 +250,21 @@
 - **Исполнитель:** sonnet
 - **Зависит от:** C2, B2
 - **Файлы:** `web/src/features/account/*`, `web/src/features/teacher/*`, `web/src/core/account.ts`, `web/src/core/shared/ui-text.ts`, `web/tests/features/account/payments.test.tsx`
-- **Сделать:** тест первым коммитом. Выбор пакета, QR (рисует фронт из `copy_paste`), «Скопировать код», ожидание, «Оплачено», «Время вышло». Админ: список пакетов с правкой цены и доступности, список платежей, возврат с подтверждением.
+- **Сделать:** тест первым коммитом. Выбор пакета и способа. Pix: почта, QR (рисует фронт из `copy_paste`), «Скопировать код», ожидание, «Оплачено», «Время вышло». Карта и PayPal: переход на страницу провайдера и возврат в кабинет к тому же платежу. Диалог начисления в «Людях» шлёт `Idempotency-Key`. Админ: список пакетов с правкой цены и доступности, список платежей, возврат с подтверждением.
 - **Проверка:** команды нового фронта
 - **Коммит:** `feat(web): buy lesson packages with Pix`
 
-## Группа D. Mercado Pago 📝 детализировать
-- **Цель:** настоящая оплата Pix через Orders API
+## Группа D. Mercado Pago: Pix и карты 📝 детализировать
+- **Цель:** настоящая оплата Pix и картами через Orders API; карта — на странице Mercado Pago, номер карты к нам не попадает
 - **Границы:** `app/modules/payments/providers/mercadopago.py`, настройки, `docs/deploy.md`. Контракт не менять: если он не подходит, это вопрос Максиму
 - **Зависит от:** C; тестовый ключ Mercado Pago от Максима; раздел 6 плана — до боевого ключа
 - **Почему отложено:** три факта проверяются только в песочнице (раздел 5 плана)
+
+## Группа P. PayPal 📝 детализировать
+- **Цель:** оплата через PayPal: заказ, страница PayPal, списание (capture) внутри `fetch`, возврат
+- **Границы:** `app/modules/payments/providers/paypal.py`, настройки, `docs/deploy.md`. Контракт не менять
+- **Зависит от:** C; тестовое приложение PayPal от Максима; для боевых ключей — подтверждённый бизнес-аккаунт
+- **Почему отложено:** проверяется только в песочнице PayPal
 
 ## Группа E. Прогресс курса на сервере 📝 детализировать
 - **Цель:** прогресс виден на любом компьютере и в кабинете
