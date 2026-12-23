@@ -44,7 +44,7 @@
 - **Проверка:** `uv run pytest`
 - **Коммит:** `test(balance): cover the lesson balance (expected to fail)`
 
-### A2. Таблица журнала, вид группы и миграция
+### A2. Таблица журнала, вид группы и миграция ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** —
 - **Файлы:** `app/modules/balance/{__init__,models,repository}.py`, `app/modules/schedule/{models,schemas,service,repository}.py`, `app/core/db/models.py`, `app/core/{errors,exceptions,exception_handlers}.py` (только `individual_group_full`), `migrations/versions/<новая>.py`, `tests/test_groups.py`, `tests/test_init_db.py` и `tests/test_lessons.py` (только новая таблица и колонка в списках схемы), `app/modules/schedule/router.py` (только описание 409), `web/src/api/*`
