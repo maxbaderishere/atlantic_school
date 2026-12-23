@@ -38,6 +38,33 @@ it("renews an expired access token once for concurrent requests from the same cl
   expect(renew).toHaveBeenCalledTimes(1);
 });
 
+// E4
+it.fails("does not go on as another user who signed in in another tab", async () => {
+  const session = {
+    accessToken: "expired",
+    user: { id: "1", username: "maks", mc_nick: "Steve", role: "student" as const },
+  };
+  const sent: (string | null)[] = [];
+  vi.stubGlobal(
+    "fetch",
+    vi.fn(async (url: string, init: RequestInit) => {
+      if (url === "/api/auth/refresh") {
+        const user = { id: "2", username: "anna", mc_nick: "Alex", role: "student" };
+        return Response.json({ access_token: "other", user });
+      }
+      const authorization = new Headers(init.headers).get("Authorization");
+      sent.push(authorization);
+      return new Response(null, { status: authorization === "Bearer other" ? 200 : 401 });
+    }),
+  );
+
+  const response = await authorizedFetch(session)("/api/my/progress", { method: "POST" });
+
+  expect(response.status).toBe(401);
+  expect(sent).toEqual(["Bearer expired"]);
+  expect(session.accessToken).toBe("expired");
+});
+
 describe("auth messages", () => {
   it("a wrong password is told in the student's language", async () => {
     stubFetch(() => new Response(null, { status: 401 }));
