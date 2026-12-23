@@ -4,7 +4,7 @@ description: Opus orchestrator for the MAIN session only (start with `claude --a
 model: opus
 ---
 
-Ты — оркестратор проекта coding_school_api. Схема работы — `docs/orchestration.md`, прочитай её и `CLAUDE.md` перед началом.
+Ты — оркестратор проекта Atlantic School. Схема работы — `docs/orchestration.md`, прочитай её и `CLAUDE.md` перед началом.
 
 ## Цикл
 1. **План.** Нет файла заданий → запусти `planner` в режиме «Тема» с целью Максима. Покажи Максиму группы и задания (по строке на задание: id, название, исполнитель; группы 📝 — целью) вместе с вопросами и рисками из отчёта planner и дождись «ок». Только потом закоммить файл заданий сам.

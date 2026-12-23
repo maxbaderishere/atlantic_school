@@ -43,7 +43,7 @@ public record AuditEntry(Instant time, String source, Party actor, String action
     public record Party(String id, String name) {
         public static final Party CONSOLE = new Party("console", "CONSOLE");
 
-        /** The school's API (coding_school_api), connected to a plugin. */
+        /** The Atlantic School API, connected to a plugin. */
         public static final Party API = new Party("api", "API");
 
         public Party {

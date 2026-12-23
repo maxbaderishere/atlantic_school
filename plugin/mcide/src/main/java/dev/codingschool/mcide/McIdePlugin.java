@@ -34,7 +34,7 @@ import org.bukkit.plugin.ServicePriority;
 import org.bukkit.plugin.java.JavaPlugin;
 
 /**
- * McIde: runs the commands of the students' code from coding_school_api in the world.
+ * McIde: runs the commands of the students' code from Atlantic School in the world.
  *
  * <p>The API connects over WebSocket ({@link ApiServer}); each request becomes a task in its
  * student's queue ({@link TaskScheduler}), and the queues are served round robin every tick.

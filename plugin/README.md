@@ -1,10 +1,10 @@
-# McIde — плагин для coding_school_api
+# McIde — плагин для Atlantic School
 
 Плагин для Paper 1.21.4. Он поднимает WebSocket-сервер, принимает от API команды учеников в JSON,
 ставит их в очередь ученика, выполняет в мире через Bukkit API и возвращает результат тоже в JSON.
 
 ```
-IDE ученика ──HTTP + JWT──▶ coding_school_api ──WebSocket──▶ McIde ──очереди, round robin──▶ мир
+IDE ученика ──HTTP + JWT──▶ Atlantic School ──WebSocket──▶ McIde ──очереди, round robin──▶ мир
 ```
 
 Проект `plugin/` — Gradle multi-project из четырёх частей:
