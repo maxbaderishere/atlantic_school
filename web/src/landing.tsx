@@ -1,6 +1,7 @@
 // Entry of the landing page (landing.html, served at /): apart from the app (main.tsx), same theme.
 import "@fontsource-variable/inter";
 import "@fontsource-variable/jetbrains-mono";
+import "@fontsource-variable/unbounded";
 import "@astryxdesign/core/reset.css";
 import "@astryxdesign/core/astryx.css";
 

@@ -1,6 +1,7 @@
 // Entry of the React front end: mounts the app into #root inside the redesigned Astryx school theme.
 import "@fontsource-variable/inter";
 import "@fontsource-variable/jetbrains-mono";
+import "@fontsource-variable/unbounded";
 import "@astryxdesign/core/reset.css";
 import "@astryxdesign/core/astryx.css";
 

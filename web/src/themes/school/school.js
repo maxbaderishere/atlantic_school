@@ -229,6 +229,31 @@ export const schoolTheme = {
     "--school-bar-accent": "light-dark(#7be6d6, #7be6d6)",
     "--school-bar-hover": "light-dark(#ffffff1f, #ffffff1a)",
     "--school-wave": "light-dark(#cfeeef, #16293a)",
+    "--school-font-display": "\"Unbounded Variable\", \"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
+    "--school-sea": "light-dark(#0f6276, #0a2436)",
+    "--school-shallow-1": "light-dark(#58b5b8, #1d5866)",
+    "--school-shallow-2": "light-dark(#1f7f8f, #113b4e)",
+    "--school-on-sea": "light-dark(#ffffff, #edf5fc)",
+    "--school-on-sea-soft": "light-dark(#d9eff1, #adc6d3)",
+    "--school-sea-hover": "light-dark(#ffffff24, #ffffff1f)",
+    "--school-voxel-shade": "light-dark(#0d2b45, #04101d)",
+    "--school-voxel-grass": "light-dark(#8fc25b, #3f7354)",
+    "--school-voxel-dirt": "light-dark(#a5754f, #5a4744)",
+    "--school-voxel-sand": "light-dark(#f1dba4, #8a8577)",
+    "--school-voxel-stone": "light-dark(#a9b6bf, #566878)",
+    "--school-voxel-planks": "light-dark(#dba866, #8a6a4e)",
+    "--school-voxel-log": "light-dark(#7d5638, #4a3a36)",
+    "--school-voxel-leaves": "light-dark(#4f9a56, #285846)",
+    "--school-voxel-glass": "light-dark(#bfeaf2, #ffd98a)",
+    "--school-voxel-lamp": "light-dark(#ffd257, #ffe08a)",
+    "--school-voxel-white": "light-dark(#fbf6ea, #93a5b5)",
+    "--school-voxel-red": "light-dark(#dd5a48, #94424a)",
+    "--school-voxel-blue": "light-dark(#4a8fe0, #3464a8)",
+    "--school-voxel-yellow": "light-dark(#f6bf3a, #b98b34)",
+    "--school-voxel-green": "light-dark(#3fae74, #2b7a5c)",
+    "--school-voxel-purple": "light-dark(#9a72dd, #7a5bc0)",
+    "--school-voxel-pink": "light-dark(#f0a3a8, #a16b7c)",
+    "--school-voxel-dark": "light-dark(#33465a, #17283a)",
     "--school-run": "light-dark(#087e58, #08815a)",
     "--school-run-hover": "light-dark(#056848, #0a6f4f)"
   },
@@ -241,6 +266,31 @@ export const schoolTheme = {
     "--school-bar-accent": "school",
     "--school-bar-hover": "school",
     "--school-wave": "school",
+    "--school-font-display": "school",
+    "--school-sea": "school",
+    "--school-shallow-1": "school",
+    "--school-shallow-2": "school",
+    "--school-on-sea": "school",
+    "--school-on-sea-soft": "school",
+    "--school-sea-hover": "school",
+    "--school-voxel-shade": "school",
+    "--school-voxel-grass": "school",
+    "--school-voxel-dirt": "school",
+    "--school-voxel-sand": "school",
+    "--school-voxel-stone": "school",
+    "--school-voxel-planks": "school",
+    "--school-voxel-log": "school",
+    "--school-voxel-leaves": "school",
+    "--school-voxel-glass": "school",
+    "--school-voxel-lamp": "school",
+    "--school-voxel-white": "school",
+    "--school-voxel-red": "school",
+    "--school-voxel-blue": "school",
+    "--school-voxel-yellow": "school",
+    "--school-voxel-green": "school",
+    "--school-voxel-purple": "school",
+    "--school-voxel-pink": "school",
+    "--school-voxel-dark": "school",
     "--school-run": "school",
     "--school-run-hover": "school"
   },
@@ -423,39 +473,33 @@ export const schoolTheme = {
         }
       },
       "variant:trial": {
-        "backgroundColor": "var(--color-accent)",
-        "color": "var(--color-on-accent)",
-        "height": "calc(var(--spacing-10) + var(--spacing-4))",
-        "paddingInline": "clamp(var(--spacing-3), 2vw, var(--spacing-8))",
-        "borderRadius": "var(--radius-container)",
-        "fontSize": "clamp(0.9rem, 1.3vw, 1.125rem)",
+        "backgroundColor": "var(--school-on-sea)",
+        "color": "var(--color-text-primary)",
+        "height": "var(--spacing-12)",
+        "paddingInline": "var(--spacing-6)",
+        "fontSize": "var(--font-size-lg)",
         "fontWeight": "700",
-        "boxShadow": "0 var(--spacing-1) var(--color-text-accent)",
         ":hover": {
-          "backgroundColor": "var(--color-text-accent)"
-        },
-        ":active": {
-          "transform": "translateY(var(--spacing-1))",
-          "boxShadow": "none"
+          "backgroundColor": "var(--school-on-sea-soft)"
         }
       },
       "variant:landingNav": {
         "backgroundColor": "transparent",
-        "color": "var(--color-text-primary)",
-        "fontSize": "var(--font-size-lg)",
+        "color": "var(--school-on-sea)",
+        "fontSize": "1rem",
         ":hover": {
-          "color": "var(--color-text-accent)"
+          "backgroundColor": "var(--school-sea-hover)"
         }
       },
       "variant:landingLogin": {
         "backgroundColor": "transparent",
-        "color": "var(--color-text-primary)",
-        "border": "0.1rem solid var(--color-border-emphasized)",
+        "color": "var(--school-on-sea)",
+        "border": "0.1rem solid var(--school-on-sea-soft)",
         "height": "var(--spacing-10)",
         "paddingInline": "var(--spacing-4)",
-        "fontSize": "var(--font-size-lg)",
+        "fontSize": "1rem",
         ":hover": {
-          "backgroundColor": "var(--color-background-muted)"
+          "backgroundColor": "var(--school-sea-hover)"
         }
       }
     },
