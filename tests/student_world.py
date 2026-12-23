@@ -16,6 +16,7 @@ import types
 from collections.abc import Iterator, Sequence
 from pathlib import Path
 from typing import Any
+from unittest import mock
 
 MAX_COMMANDS = 300
 """Most commands of one run: every one is a request, and a child does not wait for minutes."""
@@ -45,6 +46,7 @@ class StudentWorld:
         level: Experience level of the player.
         inventory: Items of the player.
         positions: Where the player stands each time the program asks; the last place repeats.
+        typed: What the student types each time the program calls ``input``; the last answer repeats.
     """
 
     def __init__(
@@ -53,11 +55,14 @@ class StudentWorld:
         level: int = 0,
         inventory: dict[str, int] | None = None,
         positions: Sequence[tuple[float, float, float]] = ((0.5, 0.0, 0.5),),
+        typed: Sequence[str] = ("5",),
     ) -> None:
         self.blocks: dict[Cell, str] = dict(blocks or {})
         self.level = level
         self.inventory = dict(inventory or {})
         self._positions = itertools.chain(positions, itertools.repeat(positions[-1]))
+        self._typed = itertools.chain(typed, itertools.repeat(typed[-1]))
+        self.questions: list[str] = []
         self.commands: list[dict[str, Any]] = []
         self.messages: list[str] = []
         self.sounds: list[str] = []
@@ -76,6 +81,11 @@ class StudentWorld:
     def count(self, block: str) -> int:
         """How many blocks of this kind were built or put."""
         return sum(1 for found in self.blocks.values() if found == block)
+
+    def type_answer(self, prompt: object = "") -> str:
+        """Stands in for ``input`` of the IDE."""
+        self.questions.append(str(prompt))
+        return next(self._typed)
 
     def answer(self, command: dict[str, Any]) -> dict[str, Any]:
         """Carry out one command and return its data.
@@ -239,7 +249,11 @@ def run_program(
     random.seed(seed)
     output = io.StringIO()
     others = {name: code for name, code in files.items() if name != "main.py"}
-    with _importable(others), contextlib.redirect_stdout(output):
+    with (
+        _importable(others),
+        contextlib.redirect_stdout(output),
+        mock.patch("builtins.input", world.type_answer),
+    ):
         exec(compile(files["main.py"], "main.py", "exec"), {"__name__": "__main__", "mc": package})
     assert sum(package.waits) <= WAIT_LIMIT_MS, "the program waits for too long"
     world.printed = output.getvalue()

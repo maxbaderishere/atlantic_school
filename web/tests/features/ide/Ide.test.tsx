@@ -120,6 +120,57 @@ describe("Ide", () => {
     expect(await screen.findByRole("button", { name: "Старт" })).toBeTruthy();
   });
 
+  describe("a program that calls input()", () => {
+    /** Starts a program, which then asks a question. */
+    async function asked(prompt: string) {
+      const { runner } = setup();
+      await screen.findByRole("button", { name: "Старт" });
+      act(() => runner.ready());
+      await waitFor(() =>
+        expect(screen.getByRole("button", { name: "Старт" })).not.toHaveAttribute("aria-disabled"),
+      );
+      fireEvent.click(screen.getByRole("button", { name: "Старт" }));
+      await runStarted(runner);
+      act(() => runner.ask(prompt));
+      return runner;
+    }
+
+    it.fails("the student types the answer in the console and presses Enter", async () => {
+      const runner = await asked("Как тебя зовут? ");
+      const field = screen.getByRole("textbox", { name: "Как тебя зовут?" });
+      expect(field).toHaveFocus();
+      fireEvent.change(field, { target: { value: "Макс" } });
+      fireEvent.keyDown(field, { key: "Enter" });
+      expect(runner.answers).toEqual(["Макс"]);
+      expect(screen.queryByRole("textbox", { name: "Как тебя зовут?" })).toBeNull();
+      await waitFor(() => expect(screen.getByRole("log")).toHaveTextContent("Как тебя зовут? Макс"));
+    });
+
+    it.fails("an empty answer is an answer too, and a question without words has a name", async () => {
+      const runner = await asked("");
+      expect(screen.getByRole("textbox", { name: "Ответ программе" })).toBeInTheDocument();
+      fireEvent.click(screen.getByRole("button", { name: "Ответить" }));
+      expect(runner.answers).toEqual([""]);
+    });
+
+    it.fails("Stop takes the question away", async () => {
+      const runner = await asked("Высота: ");
+      expect(screen.getByRole("textbox", { name: "Высота:" })).toBeInTheDocument();
+      fireEvent.click(screen.getByRole("button", { name: "Стоп" }));
+      expect(runner.stops).toBe(1);
+      expect(screen.queryByRole("textbox", { name: "Высота:" })).toBeNull();
+    });
+
+    it.fails("a closed console opens for the question", async () => {
+      const runner = await asked("Первый: ");
+      fireEvent.click(screen.getByRole("button", { name: "Ответить" }));
+      fireEvent.click(screen.getByRole("button", { name: "Консоль" }));
+      expect(screen.queryByRole("log")).toBeNull();
+      act(() => runner.ask("Второй: "));
+      expect(screen.getByRole("textbox", { name: "Второй:" })).toBeInTheDocument();
+    });
+  });
+
   it("the IDE header holds the project, Start and Clear plot; the account is in the main header", async () => {
     setup();
     const header = await screen.findByRole("toolbar", { name: "Программа и проект" });

@@ -114,6 +114,14 @@ def test_types_level_is_glued_into_a_message(mc: types.ModuleType) -> None:
     assert "-2.5" in here.messages[0]
 
 
+@pytest.mark.xfail(strict=True, reason="input() in the IDE")
+@pytest.mark.parametrize("typed", ["4", "9"])
+def test_types_tower_is_as_high_as_the_student_types(mc: types.ModuleType, typed: str) -> None:
+    world = after(mc, "py-types", "ask", typed=[typed])
+    assert len(world.questions) == 1
+    assert world.height(3, -4) == int(typed)
+
+
 def test_range_builds_lamps_a_countdown_and_a_pyramid(mc: types.ModuleType) -> None:
     lamps = after(mc, "py-range", "lamps")
     assert [x for x in range(14) if lamps.height(x, -4)] == [0, 3, 6, 9, 12]

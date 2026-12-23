@@ -21,7 +21,11 @@ export function fakeRunner(): RunnerLike & {
   runs: { files: Record<string, string>; entry: string | undefined }[];
   stops: number;
   disposed: number;
+  /** What the student answered to input(). */
+  answers: string[];
   startResult: boolean;
+  /** The program calls input(). */
+  ask(prompt: string): void;
   ready(): void;
   done(): void;
 } {
@@ -31,6 +35,7 @@ export function fakeRunner(): RunnerLike & {
     runs: [] as { files: Record<string, string>; entry: string | undefined }[],
     stops: 0,
     disposed: 0,
+    answers: [] as string[],
     startResult: true,
     start(handlers: RunnerCallbacks): boolean {
       fake.handlers = handlers;
@@ -49,6 +54,13 @@ export function fakeRunner(): RunnerLike & {
     dispose(): void {
       fake.disposed++;
       running = false;
+    },
+    answer(text: string): boolean {
+      fake.answers.push(text);
+      return running;
+    },
+    ask(prompt: string): void {
+      (fake.handlers as { onInput?: (prompt: string) => void }).onInput?.(prompt);
     },
     ready(): void {
       fake.handlers.onReady?.();
