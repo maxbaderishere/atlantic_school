@@ -56,6 +56,16 @@ const STARTER_PASSES: Readonly<Record<string, string>> = {
   "premiere/change": "a change of the code without a new building",
 };
 
+/** The only tasks a run without errors does, each because its starter already is the wanted program. */
+const RUN_OK: Readonly<Record<string, string>> = {
+  "beacon/once": "the student runs the ready lantern and watches it",
+  "bridge/deck": "the student runs the ready loop and reads it",
+  "gates/wall": "the student runs the ready wall with stone",
+  "golden-key/setup": "the student runs the ready blank and compares the addresses",
+  "rest/define": "moving the notes into a function changes no command",
+  "rest/listen": "the student listens to the ready chain",
+};
+
 interface Task {
   id: string;
   lesson: Lesson;
@@ -129,6 +139,17 @@ const passes = (task: Task, run: ProgramRun): boolean =>
   run.error === null && firstMissing(task.needs, run.commands) === null;
 
 const TASKS = checkedTasks();
+
+describe("tasks done by any run without errors", () => {
+  it("are these six and no others", () => {
+    const found = LESSONS.flatMap((lesson) =>
+      lesson.steps
+        .filter((step) => step.kind === "task" && step.check.type === "run-ok")
+        .map((step) => `${lesson.id}/${step.id}`),
+    );
+    expect(found.sort()).toEqual(Object.keys(RUN_OK).sort());
+  });
+});
 
 describe.skipIf(SKIP)(`the checks of the lessons${SKIP ? ` (${SKIP})` : ""}`, () => {
   interface Runs {

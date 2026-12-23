@@ -103,6 +103,8 @@ Vite собирает `web/src/core/worker/py-worker.ts` в отдельный �
 5. `runPythonAsync(code, { globals, filename: entry })` (открытый файл): номера строк в ошибках совпадают с редактором.
 6. `KeyboardInterrupt` → `stopped`, другая ошибка → `err` (traceback без кадров Pyodide), в конце всегда `done`.
 
+Список команд ведёт `atlantic_school/_journal.py`: `_client.execute` записывает команду после успешного ответа API (отказанные, `mc.wait`, `print` и опрос событий не входят). Воркер очищает журнал перед программой и читает после неё своими скоупами; если прочитать не вышло, `done` уходит с пустым списком. Журнал ограничен весом 50 000 (`place_many` весит столько, сколько в нём блоков), лишнее выбрасывается с начала. По этому списку проверяются задания уроков (`src/core/lessons/needs.ts`).
+
 ### Подсказки в редакторе (`ide/`, `worker/lang-worker.ts`)
 
 Подсказки работают в два слоя (план и решения — `docs/PLAN_ide_hints.md`):
@@ -138,7 +140,7 @@ Vite собирает `web/src/core/worker/py-worker.ts` в отдельный �
 | ← воркер | `input` | `prompt`: программа вызвала `input()` и ждёт ответа |
 | ← воркер | `err` | `error` (трейсбек), `details` (`ErrorDetails` из `atlantic_school._report.describe(sys.last_exc)` или `null`) |
 | ← воркер | `stopped` | — |
-| ← воркер | `done` | — |
+| ← воркер | `done` | `commands`: команды, которые сервер выполнил за этот запуск (`SentCommand[]` — `type`, `name`, `args`) |
 
 ## «Стоп» и `wait()`: один SharedArrayBuffer
 
