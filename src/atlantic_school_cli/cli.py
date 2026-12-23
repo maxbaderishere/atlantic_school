@@ -18,6 +18,7 @@ def _dev(args: argparse.Namespace) -> int:
     return subprocess.run(
         [sys.executable, "-m", "uvicorn", "main:app", "--reload", "--port", str(args.port)],
         cwd=PROJECT_ROOT,
+        check=False,
     ).returncode
 
 
@@ -27,9 +28,9 @@ def _validate(args: argparse.Namespace) -> int:
     if not node or not (web / "node_modules/vitest/vitest.mjs").is_file():
         raise ValueError("install Node.js and run npm install in web/ before validating lessons")
     python = subprocess.run(
-        [sys.executable, "-m", "pytest", "tests/test_python_lessons.py"], cwd=PROJECT_ROOT
+        [sys.executable, "-m", "pytest", "tests/test_python_lessons.py"], cwd=PROJECT_ROOT, check=False
     )
-    lessons = subprocess.run([node, "scripts/vitest.mjs", "run", "tests/lessons"], cwd=web)
+    lessons = subprocess.run([node, "scripts/vitest.mjs", "run", "tests/lessons"], cwd=web, check=False)
     return python.returncode or lessons.returncode
 
 

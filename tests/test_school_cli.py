@@ -7,7 +7,7 @@ from atlantic_school_cli import cli, doctor
 
 
 def test_school_help():
-    result = subprocess.run(["atlantic-school", "--help"], capture_output=True, text=True)
+    result = subprocess.run(["atlantic-school", "--help"], capture_output=True, text=True, check=False)
     assert result.returncode == 0
     for command in ("doctor", "dev", "lessons", "create-user", "set-role", "sync-whitelist"):
         assert command in result.stdout

@@ -37,21 +37,22 @@ async def minecraft() -> None:
         await client.close()
 
 
-async def _probe(name: str, action: Callable[[], Awaitable[None]]) -> bool:
-    try:
-        async with asyncio.timeout(10):
-            await action()
-    except Exception as error:
-        # Driver messages can include credentials. Keep only the exception type.
-        print(f"{name}: FAIL ({type(error).__name__})")
-        return False
-    print(f"{name}: OK")
-    return True
+async def _probe(action: Callable[[], Awaitable[None]]) -> None:
+    async with asyncio.timeout(10):
+        await action()
 
 
 async def check() -> int:
     """Report every service, even when one fails."""
-    results = await asyncio.gather(
-        _probe("Database", database), _probe("Redis", redis), _probe("Minecraft (McIde)", minecraft)
-    )
-    return 0 if all(results) else 1
+    services = {"Database": database, "Redis": redis, "Minecraft (McIde)": minecraft}
+    tasks = [asyncio.create_task(_probe(action), name=name) for name, action in services.items()]
+    status = 0
+    async for task in asyncio.as_completed(tasks):
+        error = task.exception()
+        if error is None:
+            print(f"{task.get_name()}: OK")
+        else:
+            # Driver messages can include credentials. Keep only the exception type.
+            print(f"{task.get_name()}: FAIL ({type(error).__name__})")
+            status = 1
+    return status
