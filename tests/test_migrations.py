@@ -92,3 +92,41 @@ def test_eight_packages_are_on_sale_after_the_migration(alembic_config: tuple[Co
         engine.dispose()
 
     assert [tuple(row) for row in packages] == STARTING_PACKAGES
+
+
+@pytest.mark.xfail(strict=True, reason="CF1")
+def test_the_payments_migration_can_be_undone_and_done_again_after_a_purchase(
+    alembic_config: tuple[Config, str],
+) -> None:
+    config, sync_url = alembic_config
+    command.upgrade(config, "d4b8e62f9c31")
+    engine = create_engine(sync_url)
+    try:
+        with engine.begin() as connection:
+            for statement in (
+                (
+                    "INSERT INTO users (id, username, password_hash, mc_nick, is_active, public_id)"
+                    " VALUES (1, 'bob', 'x', 'Bob', 1, '1d6f0a527c3e4b8a9f215e0c4d3b2a19')"
+                ),
+                (
+                    "INSERT INTO payments (id, public_id, student_id, package_id, lesson_kind, lessons, label,"
+                    " amount_cents, currency, method, provider, idempotency_key, status, created_at)"
+                    " VALUES (7, '2d6f0a527c3e4b8a9f215e0c4d3b2a19', 1, 1, 'group', 1, 'lessons', 6000, 'BRL',"
+                    " 'pix', 'fake', 'a-key-of-bob', 'paid', '2026-12-23')"
+                ),
+                (
+                    "INSERT INTO lesson_ledger (student_id, lesson_kind, amount, kind, payment_id)"
+                    " VALUES (1, 'group', 1, 'purchase', 7)"
+                ),
+            ):
+                connection.execute(text(statement))
+
+        command.downgrade(config, "c3a7d51e8b20")
+        command.upgrade(config, "head")
+
+        with engine.connect() as connection:
+            rows = connection.execute(text("SELECT amount, kind, payment_id FROM lesson_ledger")).all()
+    finally:
+        engine.dispose()
+
+    assert [tuple(row) for row in rows] == [(1, "purchase", None)]

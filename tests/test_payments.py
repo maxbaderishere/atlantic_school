@@ -20,7 +20,13 @@ from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 from app.core.db.base import Base
 from app.modules.payments.dependencies import get_payment_providers
 from app.modules.payments.models import LessonPackageModel, PaymentModel
-from app.modules.payments.providers.base import Money, PaymentMethod, PaymentStatus
+from app.modules.payments.providers.base import (
+    Money,
+    PaymentMethod,
+    PaymentStatus,
+    ProviderPayment,
+    ProviderUnavailableError,
+)
 from app.modules.payments.watch import PaymentWatch
 from app.modules.users.models import UserModel
 from tests.fake_payments import SIGNATURE_HEADER, FakeProvider, notification, sign
@@ -1309,6 +1315,67 @@ async def test_only_payments_of_the_last_day_that_wait_are_checked(shop: Shop, w
     await watch.check()
 
     assert shop.provider.fetched == [shop.external_id(recent)]
+
+
+@pytest.mark.xfail(strict=True, reason="CF1")
+@pytest.mark.parametrize("error", [ProviderUnavailableError("down"), RuntimeError("a bug")])
+async def test_a_payment_that_always_fails_does_not_stop_the_check_of_older_ones(
+    shop: Shop, watch: PaymentWatch, monkeypatch: pytest.MonkeyPatch, error: Exception
+) -> None:
+    older = [await shop.buy() for _ in range(2)]
+    broken = shop.external_id(await shop.buy())  # the newest is checked first
+    fetch = shop.provider.fetch
+
+    async def fail_for_one(external_id: str) -> ProviderPayment:
+        if external_id == broken:
+            raise error
+        return await fetch(external_id)
+
+    monkeypatch.setattr(shop.provider, "fetch", fail_for_one)
+    for payment in older:
+        shop.provider.become(shop.external_id(payment), "paid")
+
+    await watch.check()
+    await watch.check()
+
+    assert [(await shop.show(payment))["status"] for payment in older] == ["paid", "paid"]
+
+
+async def test_a_provider_that_is_down_is_asked_once_a_pass_and_then_about_everything(
+    shop: Shop, watch: PaymentWatch
+) -> None:
+    payments = [await shop.buy() for _ in range(3)]
+    shop.provider.break_down("fetch", times=None)
+    for passed in range(1, 6):
+        await watch.check()
+        assert len(shop.provider.fetched) == passed
+    shop.provider.recover()
+    for payment in payments:
+        shop.provider.become(shop.external_id(payment), "paid")
+
+    await watch.check()
+
+    assert {(await shop.show(payment))["status"] for payment in payments} == {"paid"}
+
+
+@pytest.mark.xfail(strict=True, reason="CF1")
+async def test_a_payment_the_provider_never_answered_about_is_over_in_an_hour(
+    shop: Shop, watch: PaymentWatch
+) -> None:
+    body, key = await shop.body(), new_key()
+    shop.provider.break_down("create", times=None)
+    assert (await shop.send(body, key)).status_code == 503
+    await watch.check()
+    [waiting] = await shop.get(shop.bob, MINE)
+    assert waiting["status"] == "pending"
+    await shop.age(waiting, timedelta(minutes=61))
+
+    await watch.check()
+
+    assert [p["status"] for p in await shop.get(shop.bob, MINE)] == ["expired"]
+    shop.provider.recover()
+    again = await shop.send(body, key)
+    assert (again.json()["status"], again.json()["checkout"]) == ("expired", None)
 
 
 async def test_a_silent_provider_does_not_stop_the_check_of_another(shop: Shop, watch: PaymentWatch) -> None:
