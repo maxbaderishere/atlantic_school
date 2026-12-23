@@ -14,11 +14,23 @@
 
 ## Группа A. Баланс на сервере
 
+### Контракт API группы A
+
+Уточнён перед началом группы (2026-12-23), тесты A1 пишутся по нему.
+
+- `GET /api/my/balance` → `Balance`: `{"tracked": bool, "group": {"left": int, "low": bool, "used": bool}, "individual": {...}}`. `used` — по этому виду есть хотя бы одна запись; `low` — `used` и `left <= 2`. Без записей: `tracked: false`, нули и `false`.
+- `GET /api/my/balance/history?before=<id>&limit=<1..100, по умолчанию 50>` → список от новых к старым: `{"id", "lesson_kind", "amount", "kind", "lesson_starts_at": str | null, "comment", "created_at"}`. `before` — `id` последней полученной строки. Кто сделал запись, ученику не показываем.
+- `GET /api/people/{id}/balance` (админ) → `Balance`.
+- `POST /api/people/{id}/balance` (админ), тело `{"lesson_kind", "amount", "comment"}` → 200 и новый `Balance`. `amount` — целое от -200 до 200, не ноль; `comment` — 1–200 символов без пробелов по краям; иначе 422. Нет такого человека — 404 `person_not_found`, это не ученик — 409 `wrong_role`.
+- `kind` группы (`group` | `individual`) — поле `Group`, необязательное в `POST /api/groups` (по умолчанию `group`) и `PATCH /api/groups/{id}`. Больше одного ученика в `individual` — 409 `individual_group_full`, в том числе при смене вида.
+- `PUT /api/lessons/{id}/attendance`, тело `{"absent_ids": [id, ...]}` — полный список тех, кто не пришёл, остальные были → `Lesson`, у каждого `participants[]` поле `attended`. Урок не проведён — 409 `lesson_not_conducted`, id не из участников — 404 `person_not_found`, чужой урок — 404 `lesson_not_found`.
+- Отметка «был» списывает урок снова, только если его раньше списали и вернули, и на том же балансе. Урок, который прошёл до начала учёта, от отметок не списывается.
+
 ### A1. Тесты на сценарии баланса
 - **Исполнитель:** sonnet
 - **Зависит от:** —
 - **Файлы:** `tests/test_balance.py`
-- **Сделать:** через API на фикстурах `tests/panel.py`, все с `xfail(strict=True, reason="A3")` или `"A4"`; вид группы и отметка появляются в A2 и A4:
+- **Сделать:** через API на фикстурах `tests/panel.py`, все с `xfail(strict=True, reason="A3")` или `"A4"`; вид группы и отметка появляются в A2 и A4. Каждый пункт — один или несколько отдельных тестов: метку снимают с теста целиком. `A3` — то, что пройдёт сразу после ручек баланса: 1, 4, 5, ручное снятие из 7 и 9; остальное — `A4`. Пока идёт A2, падения в других файлах тестов не чинить:
   1. админ начислил 8 групповых с комментарием → ученик видит 8 групповых и 0 индивидуальных, в истории одна строка;
   2. групповой урок проведён → у каждого участника с балансом на 1 групповой меньше, индивидуальные не тронуты, в истории дата урока; урок группы `individual` списывает индивидуальный;
   3. урок проведён дважды (панель и `/internal/classroom/lessons/{id}/end`) → списан один раз;
@@ -35,8 +47,8 @@
 ### A2. Таблица журнала, вид группы и миграция
 - **Исполнитель:** sonnet
 - **Зависит от:** —
-- **Файлы:** `app/modules/balance/{__init__,models,repository}.py`, `app/modules/schedule/{models,schemas,service,repository}.py`, `app/core/db/models.py`, `migrations/versions/<новая>.py`, `tests/test_groups.py`, `web/src/api/*`
-- **Сделать:** `LessonLedgerModel` по разделу 4 плана. `student_id` — `RESTRICT`, `lesson_id` — `SET NULL`, `payment_id` пока без внешнего ключа (таблицы ещё нет, ключ добавит C2). `CHECK amount <> 0`, обе уникальности, индекс `(student_id, created_at)`. Репозиторий: `add`, `total`, `totals(ids)` по видам, `history(student_id, before, limit)`. Поля `groups.kind` (у существующих групп — `group`) и `lesson_participants.attended` (по умолчанию `true`). Вид группы меняет только админ; в `individual` второго ученика добавить нельзя. На оба правила — тесты в `tests/test_groups.py`.
+- **Файлы:** `app/modules/balance/{__init__,models,repository}.py`, `app/modules/schedule/{models,schemas,service,repository}.py`, `app/core/db/models.py`, `app/core/{errors,exceptions,exception_handlers}.py` (только `individual_group_full`), `migrations/versions/<новая>.py`, `tests/test_groups.py`, `web/src/api/*`
+- **Сделать:** тип `LessonKind = Literal["group", "individual"]` живёт в `balance/models.py`. `LessonLedgerModel` по разделу 4 плана. `student_id` — `RESTRICT`, `lesson_id` — `SET NULL`, `payment_id` пока без внешнего ключа (таблицы ещё нет, ключ добавит C2). `CHECK amount <> 0`, обе уникальности, индекс `(student_id, created_at)`. Репозиторий: `add`, `total`, `totals(ids)` по видам, `history(student_id, before, limit)`. Поля `groups.kind` (у существующих групп — `group`) и `lesson_participants.attended` (по умолчанию `true`). Вид группы меняет только админ; в `individual` второго ученика добавить нельзя. На оба правила — тесты в `tests/test_groups.py`.
 - **Готово, когда:** `tests/test_migrations.py` и `tests/test_groups.py` зелёные
 - **Проверка:** `uv run pytest`; `cd web && npm run gen && npm run typecheck`
 - **Коммит:** `feat(balance): add the ledger of lessons and the kind of a group`
@@ -45,15 +57,15 @@
 - **Исполнитель:** sonnet
 - **Зависит от:** A1, A2
 - **Файлы:** `app/modules/balance/{service,schemas,dependencies,router}.py`, `app/core/errors.py`, `app/core/exceptions.py`, `app/core/exception_handlers.py`, `main.py`, `web/src/api/*` (генерируется), `tests/test_balance.py`, `tests/test_panel_security.py`
-- **Сделать:** `of(student_id)`, `history`, `adjust(actor, student_id, lesson_kind, amount, comment)`, `charge_lesson(lesson, lesson_kind, student_ids)`, `return_lesson(...)` (возвращает на тот баланс, с которого списали). `charge_lesson` пропускает учеников без записей. Ручки из раздела 4 плана. Порог `low` — 2, константа с docstring.
-- **Готово, когда:** сценарии 1, 5 (часть про ручку) и 9 без метки
+- **Сделать:** `of(student_id)`, `history`, `adjust(actor, student_id, lesson_kind, amount, comment)`, `charge_lesson(lesson, lesson_kind, student_ids, actor)`, `return_lesson(...)` (возвращает на тот баланс, с которого списали), `charge_again(...)` (для снятой отметки: только тем, кому урок списали и вернули, на том же балансе, `round` + 1). Повторный вызов любого из трёх ничего не меняет. Урок передаётся своим типом модуля `balance` (id и начало), не `LessonModel`. `charge_lesson` пропускает учеников без записей. Ручки из раздела 4 плана. Порог `low` — 2, константа с docstring.
+- **Готово, когда:** в `tests/test_balance.py` нет меток `A3`; `charge_lesson`, `return_lesson` и `charge_again` проверены тестами сервиса в том же файле
 - **Проверка:** `uv run pytest`; `cd web && npm run gen && npm run typecheck`
 - **Коммит:** `feat(balance): let admins credit lessons and students see their balance`
 
 ### A4. Списание за проведённый урок
 - **Исполнитель:** opus — меняется главная точка расписания
 - **Зависит от:** A3
-- **Файлы:** `app/modules/schedule/lesson_service.py`, `app/modules/schedule/dependencies.py`, `app/modules/schedule/lessons_router.py`, `tests/test_balance.py`, `web/src/api/*`
+- **Файлы:** `app/modules/schedule/lesson_service.py`, `app/modules/schedule/dependencies.py`, `app/modules/schedule/lessons_router.py`, `app/modules/schedule/{lesson_schemas,lesson_views,lesson_repository}.py`, `tests/test_balance.py`, `tests/test_panel_security.py`, `web/src/api/*`, `web/tests/features/teacher/fake-schedule-server.ts` (только новое поле)
 - **Сделать:** `charge_lesson` в `_mark_conducted` до `commit`; возврат в `delete` для проведённых уроков; `PUT /api/lessons/{id}/attendance` (под `ScheduleLock`, только проведённый урок) возвращает и списывает по отметке.
 - **Готово, когда:** в `tests/test_balance.py` нет `xfail`; старые тесты расписания не менялись
 - **Проверка:** `uv run pytest`; одновременные `/end` и `conduct` на Postgres списывают один раз
@@ -66,6 +78,15 @@
 - **Сделать:** раздел 4а плана. Сначала тесты (`xfail`, отдельный коммит): ученик видит общий и свой отзыв; отзыв об однокласснике не приходит; отзыв, записанный до миграции, не виден; после пересохранения виден. Обновить docstring `MyLesson`: там сказано, что отзывов ученик не видит.
 - **Проверка:** `uv run pytest`; `cd web && npm run gen && npm run typecheck`
 - **Коммит:** `feat(schedule): show students the feedback of their lessons`
+
+### A6. Баланс в списках панели
+- **Исполнитель:** sonnet
+- **Зависит от:** A4, A5
+- **Файлы:** `app/modules/people/{schemas,service,router}.py`, `app/modules/users/schemas.py`, `app/modules/schedule/{lesson_schemas,lesson_views}.py`, `app/modules/balance/{service,repository}.py`, `tests/test_balance.py`, `web/src/api/*`, `web/tests/features/teacher/{fake-panel-server,fake-schedule-server}.ts` (только новые поля)
+- **Сделать:** раздел 4 плана, без этого группе B нечего показывать. Сначала тесты (`xfail`, отдельный коммит). `GET /api/people` и `PATCH /api/people/{id}`: `balance_tracked` — есть ли у человека записи. Участник в `Lesson`: `out_of_lessons` — баланс ведётся, а остаток по виду этой группы 0 или меньше. Учитель не получает ни чисел, ни платежей. Остатки читаются одним запросом на список, а не по запросу на человека.
+- **Готово, когда:** новые тесты без метки; в ответах учителю нет чисел баланса
+- **Проверка:** `uv run pytest`; `cd web && npm run gen && npm run typecheck && npm test`
+- **Коммит:** `feat(balance): tell the panel whose lessons are not counted or have run out`
 
 ## Группа B. Баланс на экране
 
