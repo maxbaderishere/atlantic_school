@@ -110,6 +110,15 @@
 - **Проверка:** `uv run pytest`; `cd web && npm run gen && npm run typecheck`
 - **Коммит:** `fix(balance): close the small findings of the audit of group A`
 
+### A9. Подсказка об остатке и тест миграции ✅
+- **Исполнитель:** opus (оркестратор, несколько строк)
+- **Зависит от:** A7
+- **Файлы:** `app/modules/schedule/{lesson_views,schemas}.py`, `tests/test_balance.py`, `tests/test_lesson_members.py`, `web/src/api/*`
+- **Сделать:** находки 1 и 2 из `docs/audits/school-account-A-fix.md`: `out_of_lessons` прошедшего, но не отмеченного урока считается по виду, с которого он спишется; тест миграции проверяет `lessons.kind`
+- **Коммит:** `fix(balance): warn about the balance a past lesson will be charged to`
+
+**Группа A закрыта 2026-12-23:** повторный аудит без `important`.
+
 ## Группа B. Баланс на экране
 
 **Не выкатывать на сервер A5 без B2:** после A5 новый отзыв сразу открыт ученику, а предупреждение учителю в форме появляется только в B2.

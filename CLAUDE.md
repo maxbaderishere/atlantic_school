@@ -47,6 +47,8 @@ app/
     people/             /api/people (админ): имена и роли; PeopleService — правила смены роли, его же зовёт CLI set-role
     schedule/           /api/groups, /api/lessons: группы, уроки, участники и отзывы; overlap.py — пересечения, series.py — серии,
                         lock.py — общая блокировка записи (только Postgres)
+    balance/            /api/my/balance, /api/people/{id}/balance: журнал уроков lesson_ledger (только пополняется), остаток = сумма;
+                        не знает о расписании и оплате: LessonService списывает урок сам, в своей транзакции
     projects/           /api/projects: таблица, сервис, schemas.py (конверт данных)
     gallery/            /api/gallery: отправка проекта (копия данных, фото), проверка админом, опубликованные проекты
     plots/              /api/plot: таблица, PlotService (клетка по спирали, PlotLookup), assignment (player.join → плот →
