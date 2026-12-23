@@ -352,7 +352,7 @@ describe("a refund", () => {
 });
 
 describe("a refund the provider has not finished", () => {
-  it.fails.each([
+  it.each([
     ["ru", "Вернуть деньги", /Возврат принят, деньги ещё возвращаются/, /Уроки снимутся/, "Закрыть"],
     ["pt-br", "Devolver o dinheiro", /Devolução aceita/, /As aulas serão retiradas/, "Fechar"],
   ] as const)("says so (%s)", async (locale, offer, accepted, later, closing) => {

@@ -39,7 +39,7 @@ type Api = ReturnType<typeof createAccountApi>;
 
 type OpenDialog =
   | { step: "buy"; pkg: ShopPackage; method: PaymentMethod }
-  | { step: "payment"; publicId: string; known: Payment | undefined };
+  | { step: "payment"; publicId: string; known: Payment | undefined; priceWas?: string };
 
 export interface ShopSectionProps {
   /** Keep it stable. */
@@ -90,7 +90,8 @@ function Purchases({
   const [busy, setBusy] = useState(false);
   // A second click may arrive before the button is drawn as busy
   const sending = useRef(false);
-  // The last attempt without a payment on the screen: the same choice again goes with its key
+  // The last attempt without a payment on the screen: the same choice again goes with its key, until
+  // a payment is opened from the list or finishes
   const attempt = useRef<{ packageId: number; method: PaymentMethod; key: string } | null>(null);
 
   const close = (): void => {
@@ -127,15 +128,20 @@ function Purchases({
       return;
     }
     const last = attempt.current;
-    const key = last?.packageId === pkg.id && last.method === method ? last.key : newPaymentKey();
+    const repeated = last?.packageId === pkg.id && last.method === method;
+    let key = repeated ? last.key : newPaymentKey();
     attempt.current = { packageId: pkg.id, method, key };
     sending.current = true;
     setBusy(true);
     try {
-      const started = await api.startPayment(
-        { package_id: pkg.id, method, ...(method === "pix" ? { payer_email: address } : {}) },
-        key,
-      );
+      const body = { package_id: pkg.id, method, ...(method === "pix" ? { payer_email: address } : {}) };
+      let started = await api.startPayment(body, key);
+      // The key of the lost attempt brought back a payment that is already over: this is a new purchase
+      if (repeated && !("code" in started) && started.payment.status !== "pending") {
+        key = newPaymentKey();
+        attempt.current = { packageId: pkg.id, method, key };
+        started = await api.startPayment(body, key);
+      }
       if ("code" in started) {
         setError(refusalText(started.code, text));
         if (started.code === "payment_key_reused" || started.code === "package_not_found") {
@@ -150,9 +156,18 @@ function Purchases({
       } else {
         const { payment } = started;
         attempt.current = null;
-        setDialog({ step: "payment", publicId: payment.public_id, known: payment });
+        // Nobody is sent to pay a sum they have not seen: then the link is theirs to press
+        const changed = payment.amount_cents !== pkg.price_cents;
+        setDialog({
+          step: "payment",
+          publicId: payment.public_id,
+          known: payment,
+          ...(changed ? { priceWas: formatMoney(pkg.price_cents, pkg.currency) } : {}),
+        });
         void refreshHistory();
-        if (payment.checkout?.kind === "redirect") {
+        if (changed) {
+          void reloadShop();
+        } else if (payment.checkout?.kind === "redirect") {
           window.location.assign(payment.checkout.url);
         }
       }
@@ -165,6 +180,7 @@ function Purchases({
 
   const settled = useCallback(
     (status: Payment["status"]) => {
+      attempt.current = null;
       void refreshHistory();
       if (status === "paid") {
         onPaid();
@@ -191,6 +207,7 @@ function Purchases({
       return undefined;
     }
     return () => {
+      attempt.current = null;
       setDialog({ step: "payment", publicId: payment.public_id, known: payment });
       if (checkout.kind === "redirect") {
         window.location.assign(checkout.url);
@@ -270,6 +287,7 @@ function Purchases({
                 key={dialog.publicId}
                 publicId={dialog.publicId}
                 known={dialog.known}
+                priceWas={dialog.priceWas}
                 load={api.payment}
                 onSettled={settled}
                 retryFor={retryFor}

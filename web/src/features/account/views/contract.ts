@@ -58,6 +58,8 @@ export interface PurchaseViewProps {
 export interface PaymentStatusViewProps {
   /** Undefined until the server has told. */
   payment: Payment | undefined;
+  /** The price that was on the screen when the server asked another one; undefined otherwise. */
+  priceWas: string | undefined;
   /** There is no such payment. */
   missing: boolean;
   /** The last request did not get through; the page keeps asking. */

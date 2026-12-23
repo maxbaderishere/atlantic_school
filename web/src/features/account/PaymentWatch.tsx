@@ -10,6 +10,8 @@ import { PaymentStatusView } from "./views/PaymentStatusView.tsx";
 export interface PaymentWatchProps {
   publicId: string;
   known: Payment | undefined;
+  /** The price that was on the screen when the server asked another one. */
+  priceWas?: string | undefined;
   /** Keep it stable. */
   load: (publicId: string) => Promise<Payment | null>;
   /** The payment is no longer pending. Keep it stable. */
@@ -54,6 +56,7 @@ export function PaymentWatch(props: PaymentWatchProps): JSX.Element {
   return (
     <PaymentStatusView
       payment={payment}
+      priceWas={props.priceWas}
       missing={missing}
       offline={offline}
       codeOver={expiresAt !== null && timeUp === expiresAt}

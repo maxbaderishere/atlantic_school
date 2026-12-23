@@ -24,8 +24,8 @@ import { useRemote } from "./use-remote.ts";
 export interface RefundDialogProps {
   payment: AdminPayment;
   api: ReturnType<typeof createSalesApi>;
-  /** Closed by the admin; `failed` when a refund was tried, so the list may be out of date. */
-  onClose: (failed: boolean) => void;
+  /** Closed by the admin; `tried` when a refund was sent, so the list may be out of date. */
+  onClose: (tried: boolean) => void;
   onRefunded: (refunded: AdminPayment) => void;
   /** The server says the payment is not paid any more. */
   onNotPaid: (message: string) => void;
@@ -50,13 +50,15 @@ export function RefundDialog({
   const { state, reload } = useRemote(load);
   const [error, setError] = useState<{ message: string; repeat: boolean } | null>(null);
   const [busy, setBusy] = useState(false);
+  // The provider took the refund but has not finished it: the payment is still paid
+  const [pending, setPending] = useState(false);
   const sending = useRef(false);
 
   const amount = formatMoney(payment.amount_cents, payment.currency);
 
   const close = (): void => {
     if (!sending.current) {
-      onClose(error !== null);
+      onClose(pending || error !== null);
     }
   };
 
@@ -68,8 +70,12 @@ export function RefundDialog({
     setBusy(true);
     setError(null);
     try {
-      onRefunded(await api.refund(payment.public_id));
-      return;
+      const answer = await api.refund(payment.public_id);
+      if (answer.status !== "paid") {
+        onRefunded(answer);
+        return;
+      }
+      setPending(true);
     } catch (err) {
       if (err instanceof PanelApiError && err.code === "payment_not_paid") {
         onNotPaid(describePanelError(err, text));
@@ -104,35 +110,51 @@ export function RefundDialog({
             lessons: payment.lessons,
           })}
         </Text>
-        {state.status === "failed" ? (
-          <Banner
-            status="warning"
-            title={text.sellRefundNoBalance}
-            endContent={<Button label={text.tryAgain} onClick={reload} />}
-          />
+        {pending ? (
+          <>
+            <Banner
+              role="alert"
+              status="info"
+              title={text.sellRefundPending}
+              description={text.sellRefundPendingHint}
+            />
+            <HStack hAlign="end">
+              <Button label={text.close} onClick={close} />
+            </HStack>
+          </>
         ) : (
-          <RemoteView state={state} reload={reload}>
-            {after}
-          </RemoteView>
+          <>
+            {state.status === "failed" ? (
+              <Banner
+                status="warning"
+                title={text.sellRefundNoBalance}
+                endContent={<Button label={text.tryAgain} onClick={reload} />}
+              />
+            ) : (
+              <RemoteView state={state} reload={reload}>
+                {after}
+              </RemoteView>
+            )}
+            {error ? (
+              <Banner
+                role="alert"
+                status="error"
+                title={error.message}
+                description={error.repeat ? text.sellRefundRetry : undefined}
+              />
+            ) : null}
+            <HStack gap={2} hAlign="end" wrap="wrap">
+              <Button label={text.cancel} variant="ghost" isDisabled={busy} onClick={close} />
+              <Button
+                variant="destructive"
+                label={fillIn(text.sellRefundConfirm, { amount })}
+                isLoading={busy}
+                isDisabled={state.status === "loading"}
+                onClick={() => void refund()}
+              />
+            </HStack>
+          </>
         )}
-        {error ? (
-          <Banner
-            role="alert"
-            status="error"
-            title={error.message}
-            description={error.repeat ? text.sellRefundRetry : undefined}
-          />
-        ) : null}
-        <HStack gap={2} hAlign="end" wrap="wrap">
-          <Button label={text.cancel} variant="ghost" isDisabled={busy} onClick={close} />
-          <Button
-            variant="destructive"
-            label={fillIn(text.sellRefundConfirm, { amount })}
-            isLoading={busy}
-            isDisabled={state.status === "loading"}
-            onClick={() => void refund()}
-          />
-        </HStack>
       </VStack>
     </Dialog>
   );

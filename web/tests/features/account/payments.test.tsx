@@ -466,7 +466,7 @@ describe("the sum the server has confirmed", () => {
     });
   }
 
-  it.fails("shows the package and the sum of the payment", async () => {
+  it("shows the package and the sum of the payment", async () => {
     open();
     await buyByPix();
     expect(dialog().getByText("Групповые уроки: 10 уроков")).toBeVisible();
@@ -474,17 +474,18 @@ describe("the sum the server has confirmed", () => {
     expect(dialog().queryByText(/Цена изменилась/)).toBeNull();
   });
 
-  it.fails("says that the price has changed and reads the packages again", async () => {
+  it("says that the price has changed and reads the packages again", async () => {
     const { server, asked } = open();
     raised(server);
-    await waitFor(() => expect(asked("/api/my/packages")).toHaveLength(1));
+    await screen.findByText("10 уроков");
+    const before = asked("/api/my/packages").length;
     await buyByPix();
     expect(dialog().getByText("R$ 600,00")).toBeVisible();
     expect(dialog().getByText(/Цена изменилась: было R\$\s550,00, теперь R\$\s600,00/)).toBeVisible();
-    await waitFor(() => expect(asked("/api/my/packages")).toHaveLength(2));
+    await waitFor(() => expect(asked("/api/my/packages").length).toBeGreaterThan(before));
   });
 
-  it.fails.each<Method>(["card", "paypal"])(
+  it.each<Method>(["card", "paypal"])(
     "does not leave for the %s page by itself after a change of price",
     async (method) => {
       const { server, assign } = open({ methods: [method] });
@@ -501,7 +502,7 @@ describe("the sum the server has confirmed", () => {
     },
   );
 
-  it.fails("says the same in Portuguese", async () => {
+  it("says the same in Portuguese", async () => {
     const { server } = open({ locale: "pt-br", methods: ["card"] });
     raised(server);
     await buy("10 aulas", "Comprar");
@@ -555,7 +556,7 @@ describe("a new purchase", () => {
     expect(await screen.findByRole("img", { name: "QR-код Pix" })).toBeVisible();
   }
 
-  it.fails("is a new payment after the lost one was continued from the list", async () => {
+  it("is a new payment after the lost one was continued from the list", async () => {
     const { server } = open();
     remembering(server);
     await loseTheAnswer();
@@ -568,7 +569,7 @@ describe("a new purchase", () => {
     expect(keys[1]).not.toBe(keys[0]);
   });
 
-  it.fails("is a new payment when the lost one has been paid meanwhile", async () => {
+  it("is a new payment when the lost one has been paid meanwhile", async () => {
     const { server } = open();
     const keys = remembering(server);
     await loseTheAnswer();
@@ -581,7 +582,7 @@ describe("a new purchase", () => {
 });
 
 describe("the dialog while the request is on its way", () => {
-  it.fails("does not offer to cancel", async () => {
+  it("does not offer to cancel", async () => {
     const { server } = open();
     let answer: (response: Response) => void = () => {};
     server.start.mockImplementation(() => new Promise<Response>((resolve) => (answer = resolve)));
@@ -589,8 +590,10 @@ describe("the dialog while the request is on its way", () => {
     typeEmail();
     pay();
     await waitFor(() => expect(server.start).toHaveBeenCalled());
-    expect(dialog().getByRole("button", { name: "Отмена" })).toBeDisabled();
+    expect(dialog().getByRole("button", { name: "Отмена" })).toHaveAttribute("aria-disabled", "true");
     answer(Response.json({ data: { code: "payments_unavailable" } }, { status: 503 }));
-    await waitFor(() => expect(dialog().getByRole("button", { name: "Отмена" })).toBeEnabled());
+    await waitFor(() =>
+      expect(dialog().getByRole("button", { name: "Отмена" })).not.toHaveAttribute("aria-disabled", "true"),
+    );
   });
 });

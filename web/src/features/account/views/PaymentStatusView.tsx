@@ -10,13 +10,13 @@ import type { JSX } from "react";
 
 import { formatTime } from "../../../core/shared/schedule-dates.ts";
 import { fillIn } from "../../../core/shared/ui-text.ts";
-import { useText } from "../../../shared/i18n.tsx";
-import { statusText } from "../payment-text.ts";
+import { useLocale } from "../../../shared/i18n.tsx";
+import { formatMoney, fullPackageName, statusText } from "../payment-text.ts";
 import type { PaymentStatusViewProps } from "./contract.ts";
 import { QrCodeView } from "./QrCodeView.tsx";
 
 export function PaymentStatusView(props: PaymentStatusViewProps): JSX.Element {
-  const text = useText();
+  const { locale, text } = useLocale();
   const { payment } = props;
   const checkout = payment?.status === "pending" ? payment.checkout : null;
 
@@ -29,6 +29,20 @@ export function PaymentStatusView(props: PaymentStatusViewProps): JSX.Element {
     }
     return (
       <VStack gap={3}>
+        <HStack gap={3} hAlign="between" wrap="wrap">
+          <Text weight="semibold">{fullPackageName(payment, locale, text)}</Text>
+          <Text weight="semibold">{formatMoney(payment.amount_cents, payment.currency)}</Text>
+        </HStack>
+        {payment.status === "pending" && props.priceWas ? (
+          <Banner
+            role="alert"
+            status="warning"
+            title={fillIn(text.payPriceChanged, {
+              old: props.priceWas,
+              price: formatMoney(payment.amount_cents, payment.currency),
+            })}
+          />
+        ) : null}
         <Text weight="semibold" role="status">
           {payment.status === "pending" ? text.payWaiting : statusText(payment.status, text)}
         </Text>

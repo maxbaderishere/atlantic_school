@@ -143,9 +143,9 @@ export function PaymentList({ api }: { api: ReturnType<typeof createSalesApi> })
         <RefundDialog
           payment={refunding}
           api={api}
-          onClose={(failed) => {
+          onClose={(tried) => {
             setRefunding(null);
-            if (failed) {
+            if (tried) {
               void refresh();
             }
           }}

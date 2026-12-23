@@ -51,7 +51,7 @@ export function PurchaseView(props: PurchaseViewProps): JSX.Element {
         ) : null}
         {props.error ? <Banner role="alert" status="error" title={props.error} /> : null}
         <HStack gap={2} hAlign="end">
-          <Button label={text.cancel} variant="ghost" onClick={props.close} />
+          <Button label={text.cancel} variant="ghost" isDisabled={props.busy} onClick={props.close} />
           <Button type="submit" variant="primary" label={text.paySubmit} isLoading={props.busy} />
         </HStack>
       </VStack>
