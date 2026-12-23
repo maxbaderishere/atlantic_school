@@ -45,6 +45,7 @@ pylib/mcide_check.py             ошибки до запуска (compile + ast
   world.py                       place, fill, get_block, spawn_entity
   player.py                      get_player_pos, teleport, message (всегда свой игрок)
   utils.py                       wait() через Atomics.wait
+  _input.py                      input() через консоль страницы (только в браузере)
 web/
   src/routes.tsx                 маршруты React под /next/
   src/features/blocks/           редактор McConstructor на Blockly
@@ -130,10 +131,11 @@ Vite собирает `web/src/core/worker/py-worker.ts` в отдельный �
 
 | Направление | Сообщение | Поля |
 |---|---|---|
-| → воркер | `init` | `interruptBuffer`, `token` |
+| → воркер | `init` | `interruptBuffer`, `inputBuffer`, `token` |
 | → воркер | `run` | `files`, `entry` |
 | ← воркер | `ready` | — |
 | ← воркер | `stdout` / `stderr` | `text` |
+| ← воркер | `input` | `prompt`: программа вызвала `input()` и ждёт ответа |
 | ← воркер | `err` | `error` (трейсбек), `details` (`ErrorDetails` из `atlantic_school._report.describe(sys.last_exc)` или `null`) |
 | ← воркер | `stopped` | — |
 | ← воркер | `done` | — |
@@ -153,6 +155,17 @@ Atomics.notify(new Int32Array(sab), 0);   // будит спящий wait()
 - `wait(s)` спит на том же буфере: `Atomics.wait(interruptState, 0, 0, s * 1000)`.
   Нажатие «Стоп» меняет значение и будит его сразу, затем `checkInterrupt()` бросает `KeyboardInterrupt`.
   `time.sleep` в Pyodide не спит, поэтому нужен именно `Atomics.wait`; в воркере он разрешён.
+
+## `input()`: второй SharedArrayBuffer
+
+Пока ученик печатает ответ, воркер спит и сообщений не читает, поэтому ответ тоже идёт через общую
+память (`core/input-channel.ts`): слово состояния, длина и текст в UTF-8.
+
+1. `_input.py` заменяет встроенный `input` (`install_input()` один раз при загрузке воркера). Он выводит
+   недописанную строку и зовёт `self.askInput(prompt)`.
+2. Воркер ставит состояние `ASKING`, отправляет `input` и спит на `Atomics.wait`.
+3. Страница показывает вопрос в консоли и поле под ней. `runner.answer(text)` пишет ответ и будит воркер.
+4. «Стоп» сначала пишет `SIGINT`, потом снимает вопрос (`CANCELLED`): `input()` бросает `KeyboardInterrupt`.
 
 ## COOP/COEP и CDN
 

@@ -55,6 +55,17 @@
       }
     },
     {
+      "id": "ask",
+      "kind": "task",
+      "title": {
+        "ru": "Спроси высоту",
+        "pt-br": "Pergunte a altura"
+      },
+      "check": {
+        "type": "run-ok"
+      }
+    },
+    {
       "id": "outro",
       "kind": "theory",
       "title": {

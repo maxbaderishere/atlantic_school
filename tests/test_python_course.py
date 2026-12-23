@@ -114,7 +114,6 @@ def test_types_level_is_glued_into_a_message(mc: types.ModuleType) -> None:
     assert "-2.5" in here.messages[0]
 
 
-@pytest.mark.xfail(strict=True, reason="input() in the IDE")
 @pytest.mark.parametrize("typed", ["4", "9"])
 def test_types_tower_is_as_high_as_the_student_types(mc: types.ModuleType, typed: str) -> None:
     world = after(mc, "py-types", "ask", typed=[typed])
