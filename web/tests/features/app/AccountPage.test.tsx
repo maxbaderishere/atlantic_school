@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { fillIn, UI_TEXT } from "../../../src/core/shared/ui-text.ts";
 import { AccountPage } from "../../../src/features/app/AccountPage.tsx";
+import { RequireSession } from "../../../src/features/auth/session.tsx";
 import { routes } from "../../../src/routes.tsx";
 import { renderRoutes, testSession } from "../../render.tsx";
 
@@ -61,7 +62,7 @@ function submitPassword(): void {
 afterEach(() => vi.unstubAllGlobals());
 
 describe("personal account", () => {
-  it.fails("opens each editor from the studio without going through the home page", async () => {
+  it("opens each editor from the studio without going through the home page", async () => {
     for (const [locale, studio, editor, path] of [
       ["ru", "Студия", "McConstructor", "/blocks"],
       ["pt-br", "Estúdio", "Python Minecraft", "/ide"],
@@ -69,7 +70,7 @@ describe("personal account", () => {
       const { session } = mockAccount();
       const { unmount } = renderRoutes(
         [
-          { path: "/account", element: <AccountPage /> },
+          { element: <RequireSession />, children: [{ path: "/account", element: <AccountPage /> }] },
           { path, element: <p>Editor</p> },
         ],
         { path: "/account", locale, session },

@@ -6,6 +6,7 @@ import {
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
 } from "@astryxdesign/core/DropdownMenu";
+import { useMediaQuery } from "@astryxdesign/core/hooks";
 import { HStack, VStack } from "@astryxdesign/core/Layout";
 import { Text } from "@astryxdesign/core/Text";
 import { Token } from "@astryxdesign/core/Token";
@@ -26,6 +27,7 @@ const MENU_MAX_HEIGHT = 480;
 
 export function AccountMenu({ user, onSignOut }: { user: UserInfo; onSignOut: () => void }): JSX.Element {
   const avatar = avatars[user.avatar ?? "student"] ?? avatars.student;
+  const compact = useMediaQuery("(max-width: 30rem)");
   const context = useLocale();
   const { locale, text } = context;
 
@@ -33,14 +35,15 @@ export function AccountMenu({ user, onSignOut }: { user: UserInfo; onSignOut: ()
     <DropdownMenu
       button={{
         label: user.mc_nick,
-        variant: "ghost",
+        isIconOnly: compact,
+        variant: "nav",
         size: "lg",
         icon: (
           <img
             src={avatar.src}
             width={36}
             height={36}
-            style={{ transform: "scale(1.8)", marginInlineEnd: "var(--spacing-2)" }}
+            style={{ transform: "scale(1.8)", marginInlineEnd: compact ? 0 : "var(--spacing-2)" }}
             alt=""
           />
         ),

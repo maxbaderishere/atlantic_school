@@ -12,7 +12,7 @@ const PAGES = [
 ];
 
 describe("AppHeader", () => {
-  it.fails("switches between editors and offers the same staff destinations in the studio", async () => {
+  it("switches between editors and offers the same staff destinations in the studio", async () => {
     renderRoutes(
       [
         ...PAGES,

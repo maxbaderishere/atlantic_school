@@ -1,8 +1,7 @@
-// Main header of every page: school brand mark (leads to the modes), the gallery, the teacher panel,
-// quick theme toggle, language selector, and account menu.
+// Main header of every page, a floating dark bar: the school (leads to the modes), the studio menu with
+// both editors, the gallery and the teacher panel, the theme toggle and the account menu.
 import { Button } from "@astryxdesign/core/Button";
 import { Divider } from "@astryxdesign/core/Divider";
-import { Text } from "@astryxdesign/core/Text";
 import { useMediaQuery } from "@astryxdesign/core/hooks";
 import { HStack } from "@astryxdesign/core/HStack";
 import { Icon } from "@astryxdesign/core/Icon";
@@ -14,18 +13,27 @@ import { useLocation } from "react-router";
 
 import { AccountMenu } from "../../components/AccountMenu.tsx";
 import { LocaleSwitcher } from "../../components/LocaleSwitcher.tsx";
-import { SchoolLogo } from "../../components/SchoolLogo.tsx";
+import { SchoolLogo, SchoolMark } from "../../components/SchoolLogo.tsx";
 import { AppLink } from "../../shared/app-link.tsx";
 import { useText } from "../../shared/i18n.tsx";
 import { useThemeMode } from "../../shared/theme-mode.tsx";
 import { STAFF_ROLES, hasRole, useSession } from "../auth/session.tsx";
+import { StudioMenu, isEditorPath } from "./StudioMenu.tsx";
+
+const divider = (
+  <Divider
+    orientation="vertical"
+    style={{ height: "var(--spacing-6)", backgroundColor: "var(--school-bar-line)" }}
+  />
+);
 
 export function AppHeader(): JSX.Element {
   const { state, signOut } = useSession();
   const text = useText();
   const { pathname } = useLocation();
   const compact = useMediaQuery("(max-width: 48rem)");
-  const editor = pathname === "/blocks" ? "McConstructor" : pathname === "/ide" ? "Python MC" : null;
+  // An editor and a phone have no room for links: the studio menu holds them
+  const hasPlaces = compact || isEditorPath(pathname);
   const { resolvedMode, toggleMode } = useThemeMode();
 
   const themeToggle = (
@@ -33,7 +41,7 @@ export function AppHeader(): JSX.Element {
       label={resolvedMode === "dark" ? text.themeLight : text.themeDark}
       tooltip={resolvedMode === "dark" ? text.themeLight : text.themeDark}
       icon={<Icon icon={resolvedMode === "dark" ? SunIcon : MoonIcon} size="md" />}
-      variant="ghost"
+      variant="nav"
       size="lg"
       onClick={toggleMode}
     />
@@ -42,16 +50,21 @@ export function AppHeader(): JSX.Element {
   let navItems: ReactNode = null;
   let account: ReactNode = null;
   if (state.status === "signedIn") {
+    const isStaff = hasRole(state, STAFF_ROLES);
     navItems = (
-      <>
-        <TopNavItem
-          label={text.gallery}
-          href="/gallery"
-          as={AppLink}
-          isSelected={pathname.startsWith("/gallery")}
-        />
+      <HStack gap={2} align="center">
+        {compact ? null : divider}
+        <StudioMenu hasPlaces={hasPlaces} isStaff={isStaff} />
+        {hasPlaces ? null : (
+          <TopNavItem
+            label={text.gallery}
+            href="/gallery"
+            as={AppLink}
+            isSelected={pathname.startsWith("/gallery")}
+          />
+        )}
         {/* Only teachers and admins; the server enforces rights, this only hides the link */}
-        {hasRole(state, STAFF_ROLES) ? (
+        {!hasPlaces && isStaff ? (
           <TopNavItem
             label={text.teacherPanel}
             href="/teacher"
@@ -59,12 +72,11 @@ export function AppHeader(): JSX.Element {
             isSelected={pathname.startsWith("/teacher")}
           />
         ) : null}
-      </>
+      </HStack>
     );
     account = (
-      <HStack gap={3} align="center">
+      <HStack gap={1} align="center">
         {themeToggle}
-        <Divider orientation="vertical" />
         <AccountMenu user={state.session.user} onSignOut={() => void signOut()} />
       </HStack>
     );
@@ -81,17 +93,9 @@ export function AppHeader(): JSX.Element {
   return (
     <TopNav
       heading={
-        <HStack align="center" gap={5}>
-          <AppLink href="/" style={{ textDecoration: "none" }}>
-            <SchoolLogo compact={compact} />
-          </AppLink>
-          {editor && !compact && (
-            <>
-              <Divider orientation="vertical" />
-              <Text style={{ fontSize: "1.25rem", fontWeight: 750, letterSpacing: "-0.04em" }}>{editor}</Text>
-            </>
-          )}
-        </HStack>
+        <AppLink href="/" aria-label="Atlantic School" style={{ textDecoration: "none" }}>
+          {compact ? <SchoolMark width="1.9rem" /> : <SchoolLogo onDark />}
+        </AppLink>
       }
       startContent={navItems}
       endContent={account}

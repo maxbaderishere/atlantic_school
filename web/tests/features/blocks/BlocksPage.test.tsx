@@ -115,7 +115,7 @@ describe("BlocksPage", { timeout: 20_000 }, () => {
     const { runner } = setup();
     await pageLoaded("События");
     act(() => runner.ready());
-    expect(screen.getByText("McConstructor")).toBeVisible();
+    expect(screen.getByRole("button", { name: "McConstructor" })).toBeVisible();
     expect(screen.getByRole("button", { name: "Отменить" })).toBeVisible();
     const toolbar = within(screen.getByRole("toolbar", { name: "Программа и проект" }));
     fireEvent.click(toolbar.getByRole("button", { name: "Мои проекты" }));

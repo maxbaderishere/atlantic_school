@@ -1,4 +1,5 @@
-// Redesigned Atlantic School theme ("Emerald & Obsidian Studio"):
+// Atlantic School theme, the sea palette of the 2026-12-23 redesign (docs/design.md):
+// - One brand accent (sea teal) on calm navy-tinted surfaces; green stays for "run" and "done" only.
 // - Uses an OKLCH tonal palette generated in ./school.palette.ts (emerald, diamond, amethyst, gold, redstone).
 // - Keeps Inter Variable for UI copy (full Cyrillic + Portuguese Latin support) and JetBrains Mono Variable for code.
 // - Defines cohesive light & dark surfaces, vibrant semantic accents, and studio-styled Astryx components.
@@ -20,36 +21,36 @@ export const schoolTheme = defineTheme({
   },
   radius: {
     base: 4,
-    multiplier: 1.25,
+    multiplier: 1.5,
   },
   motion: {
     tempo: 0.9,
     character: "crisp",
   },
   tokens: {
-    // Crisp studio surfaces: cool alabaster in light mode, deep obsidian-slate in dark mode
-    "--color-background-body": ["#f3f6f9", "#0b1018"],
-    "--color-background-surface": [white, "#131b26"],
-    "--color-background-card": [white, "#16202d"],
-    "--color-background-popover": [white, "#192433"],
-    "--color-background-muted": ["#e8eef4", "#1b2636"],
+    // Surfaces: white sheets on a cool page in light mode, deep navy in dark mode
+    "--color-background-body": ["#f2f5f7", "#0e1b2a"],
+    "--color-background-surface": ["#ffffff", "#142234"],
+    "--color-background-card": ["#ffffff", "#142234"],
+    "--color-background-popover": ["#ffffff", "#1a2b40"],
+    "--color-background-muted": ["#ecf1f5", "#1d2f43"],
 
     // Text hierarchy
-    "--color-text-primary": ["#0f172a", "#f1f5f9"],
-    "--color-text-secondary": ["#475569", "#94a3b8"],
-    "--color-text-disabled": ["#94a3b8", "#475569"],
+    "--color-text-primary": ["#11253d", "#edf5fc"],
+    "--color-text-secondary": ["#546476", "#adbdca"],
+    "--color-text-disabled": ["#8b9aa9", "#647a90"],
 
     // Crisp structural borders
-    "--color-border": ["#dbe3ec", "#243245"],
-    "--color-border-emphasized": ["#c3d0de", "#364963"],
-    "--color-border-control": ["#8fa1b5", "#516581"],
+    "--color-border": ["#dce5ec", "#304256"],
+    "--color-border-emphasized": ["#c3d0db", "#41566d"],
+    "--color-border-control": ["#8094a6", "#647f98"],
 
-    // Emerald brand accent
-    "--color-accent": [palette.emerald.light["45"], palette.emerald.dark["60"]],
-    "--color-accent-muted": [palette.emerald.light["90"], palette.emerald.dark["20"]],
-    "--color-text-accent": [palette.emerald.light["35"], palette.emerald.dark["75"]],
-    "--color-icon-accent": [palette.emerald.light["40"], palette.emerald.dark["70"]],
-    "--color-on-accent": [white, "#031d12"],
+    // Sea teal, the one brand accent
+    "--color-accent": ["#00766d", "#65dfd0"],
+    "--color-accent-muted": ["#e1f4f1", "#1b423f"],
+    "--color-text-accent": ["#00665f", "#65dfd0"],
+    "--color-icon-accent": ["#00766d", "#65dfd0"],
+    "--color-on-accent": ["#ffffff", "#102639"],
 
     // Semantic statuses (Emerald, Diamond, Gold, Redstone)
     "--color-success": [palette.emerald.light["45"], palette.emerald.dark["55"]],
@@ -94,7 +95,7 @@ export const schoolTheme = defineTheme({
     "--color-text-cyan": [palette.diamond.light["25"], palette.diamond.dark["85"]],
 
     // CodeBlock syntax palette
-    "--color-syntax-background": ["#f8fafc", "#0d141f"],
+    "--color-syntax-background": ["#f7f9fb", "#111d2d"],
     "--color-syntax-keyword": [palette.amethyst.light["40"], palette.amethyst.dark["75"]],
     "--color-syntax-function": [palette.diamond.light["40"], palette.diamond.dark["70"]],
     "--color-syntax-string": [palette.emerald.light["40"], palette.emerald.dark["70"]],
@@ -102,18 +103,39 @@ export const schoolTheme = defineTheme({
     "--color-syntax-type": [palette.amethyst.light["35"], palette.amethyst.dark["80"]],
     "--color-syntax-comment": ["#64748b", "#7d8da3"],
   },
+  localTokens: {
+    // The main header is a dark bar in both modes, so what stands on it has colours of its own
+    "--school-bar": ["#213b53", "#0a1523"],
+    "--school-bar-sheen": ["#34586a", "#1c3346"],
+    "--school-bar-line": ["#4d6478", "#2d4157"],
+    "--school-bar-text": ["#ffffff", "#edf5fc"],
+    "--school-bar-accent": ["#7be6d6", "#7be6d6"],
+    "--school-bar-hover": ["#ffffff1f", "#ffffff1a"],
+    // The wave of light behind the header
+    "--school-wave": ["#cfeeef", "#16293a"],
+    "--school-run": ["#087e58", "#08815a"],
+    "--school-run-hover": ["#056848", "#0a6f4f"],
+  },
   components: {
     "top-nav": {
       base: {
-        backgroundColor: "var(--color-background-surface)",
+        backgroundColor: "var(--school-bar)",
+        backgroundImage: "linear-gradient(115deg, var(--school-bar-sheen), transparent 45%)",
+        color: "var(--school-bar-text)",
         minHeight: "4rem",
-        paddingInline: "clamp(var(--spacing-2), 2vw, var(--spacing-6))",
-        borderBottom: "1px solid var(--color-border)",
+        paddingInline: "clamp(var(--spacing-2), 1.4vw, var(--spacing-5))",
+        borderRadius: "var(--radius-container)",
+      },
+    },
+    "top-nav-item": {
+      base: {
+        color: "var(--school-bar-text)",
+        ":hover": { backgroundColor: "var(--school-bar-hover)" },
       },
     },
     toolbar: {
       base: {
-        paddingInline: "clamp(var(--spacing-2), 2vw, var(--spacing-6))",
+        paddingInline: "var(--spacing-1)",
       },
     },
     card: {
@@ -142,36 +164,44 @@ export const schoolTheme = defineTheme({
       base: {
         fontWeight: "600",
       },
+      // On the dark bar of the main header
+      "variant:nav": {
+        backgroundColor: "transparent",
+        color: "var(--school-bar-text)",
+        fontSize: "1rem",
+        ":hover": { backgroundColor: "var(--school-bar-hover)" },
+      },
+      // Quiet controls of the editor's command bar
       "variant:studio": {
         height: "var(--spacing-10)",
-        backgroundColor: "var(--color-background-surface)",
-        border: "thin solid var(--color-border-emphasized)",
+        backgroundColor: "transparent",
         color: "var(--color-text-primary)",
-        fontSize: "clamp(0.875rem, 1.1vw, 1rem)",
         ":hover": { backgroundColor: "var(--color-background-muted)" },
+      },
+      // A quiet control whose panel is open
+      "variant:studioOn": {
+        height: "var(--spacing-10)",
+        backgroundColor: "var(--color-accent-muted)",
+        color: "var(--color-text-accent)",
       },
       "variant:run": {
         height: "var(--spacing-10)",
-        fontSize: "1rem",
-        paddingInline: "var(--spacing-4)",
-        backgroundColor: "var(--color-success)",
-        color: "var(--color-on-success)",
+        paddingInline: "var(--spacing-5)",
+        backgroundColor: "var(--school-run)",
+        color: "var(--color-on-dark)",
+        ":hover": { backgroundColor: "var(--school-run-hover)" },
       },
       "variant:stop": {
         height: "var(--spacing-10)",
-        fontSize: "1rem",
-        paddingInline: "var(--spacing-4)",
-        backgroundColor: "var(--color-background-surface)",
-        border: "thin solid var(--color-error)",
+        paddingInline: "var(--spacing-3)",
+        backgroundColor: "transparent",
         color: "var(--color-text-error)",
         ":hover": { backgroundColor: "var(--color-error-muted)" },
       },
       "variant:hint": {
-        backgroundColor: "var(--color-warning-muted)",
+        backgroundColor: "var(--color-background-muted)",
         color: "var(--color-text-primary)",
-        ":hover": {
-          backgroundColor: "color-mix(in srgb, var(--color-warning) 25%, var(--color-warning-muted))",
-        },
+        ":hover": { backgroundColor: "var(--color-accent-muted)" },
       },
       "variant:reference": {
         backgroundColor: "var(--color-background-purple)",
@@ -186,7 +216,7 @@ export const schoolTheme = defineTheme({
         borderRadius: "var(--radius-container)",
         fontSize: "clamp(0.9rem, 1.3vw, 1.125rem)",
         fontWeight: "700",
-        boxShadow: "0 var(--spacing-1) var(--color-text-green)",
+        boxShadow: "0 var(--spacing-1) var(--color-text-accent)",
         ":hover": { backgroundColor: "var(--color-text-accent)" },
         ":active": { transform: "translateY(var(--spacing-1))", boxShadow: "none" },
       },

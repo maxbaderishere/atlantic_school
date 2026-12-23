@@ -108,30 +108,30 @@ export const schoolTheme = {
     "--color-syntax-attribute": "light-dark(#584400, #eec448)",
     "--color-syntax-property": "light-dark(#005348, #90d7c8)",
     "--color-syntax-punctuation": "light-dark(#525252, #b9b9b9)",
-    "--color-syntax-background": "light-dark(#f8fafc, #0d141f)",
+    "--color-syntax-background": "light-dark(#f7f9fb, #111d2d)",
     "--color-syntax-added": "color-mix(in srgb, var(--color-success-muted) 25%, transparent)",
     "--color-syntax-removed": "color-mix(in srgb, var(--color-error-muted) 25%, transparent)",
     "--color-syntax-diff-header": "transparent",
     "--color-syntax-added-marker": "var(--color-syntax-punctuation)",
     "--color-syntax-removed-marker": "var(--color-syntax-punctuation)",
-    "--color-background-surface": "light-dark(#ffffff, #131b26)",
-    "--color-background-body": "light-dark(#f3f6f9, #0b1018)",
-    "--color-background-card": "light-dark(#ffffff, #16202d)",
-    "--color-background-popover": "light-dark(#ffffff, #192433)",
-    "--color-background-muted": "light-dark(#e8eef4, #1b2636)",
-    "--color-accent": "light-dark(#007f56, #32a87a)",
-    "--color-accent-muted": "light-dark(#b9f2d5, #003b26)",
+    "--color-background-surface": "light-dark(#ffffff, #142234)",
+    "--color-background-body": "light-dark(#f2f5f7, #0e1b2a)",
+    "--color-background-card": "light-dark(#ffffff, #142234)",
+    "--color-background-popover": "light-dark(#ffffff, #1a2b40)",
+    "--color-background-muted": "light-dark(#ecf1f5, #1d2f43)",
+    "--color-accent": "light-dark(#00766d, #65dfd0)",
+    "--color-accent-muted": "light-dark(#e1f4f1, #1b423f)",
     "--color-neutral": "light-dark(#0000000F, #ffffff1A)",
     "--color-overlay": "light-dark(#00000080, #000000CC)",
     "--color-overlay-hover": "light-dark(#0000000D, #ffffff0D)",
     "--color-overlay-pressed": "light-dark(#0000001A, #ffffff1A)",
-    "--color-text-primary": "light-dark(#0f172a, #f1f5f9)",
-    "--color-text-secondary": "light-dark(#475569, #94a3b8)",
-    "--color-text-disabled": "light-dark(#94a3b8, #475569)",
-    "--color-text-accent": "light-dark(#006242, #7acda6)",
+    "--color-text-primary": "light-dark(#11253d, #edf5fc)",
+    "--color-text-secondary": "light-dark(#546476, #adbdca)",
+    "--color-text-disabled": "light-dark(#8b9aa9, #647a90)",
+    "--color-text-accent": "light-dark(#00665f, #65dfd0)",
     "--color-on-dark": "#ffffff",
     "--color-on-light": "#111111",
-    "--color-on-accent": "light-dark(#ffffff, #031d12)",
+    "--color-on-accent": "light-dark(#ffffff, #102639)",
     "--color-on-success": "light-dark(#ffffff, #031d12)",
     "--color-on-error": "light-dark(#ffffff, #ffffff)",
     "--color-on-warning": "light-dark(#1f1300, #1f1300)",
@@ -146,7 +146,7 @@ export const schoolTheme = {
     "--color-on-success-muted": "light-dark(#00490b, #90ca90)",
     "--color-on-warning-muted": "light-dark(#4b3900, #eec448)",
     "--color-on-error-muted": "light-dark(#76000c, #ffaea7)",
-    "--color-icon-accent": "light-dark(#00704c, #62c196)",
+    "--color-icon-accent": "light-dark(#00766d, #65dfd0)",
     "--color-icon-primary": "light-dark(#000000, #ffffff)",
     "--color-icon-secondary": "light-dark(#6a6a6a, #9e9e9e)",
     "--color-icon-disabled": "light-dark(#919191, #525252)",
@@ -156,9 +156,9 @@ export const schoolTheme = {
     "--color-success-muted": "light-dark(#b9f2d5, #003b26)",
     "--color-error-muted": "light-dark(#f5dcd9, #620007)",
     "--color-warning-muted": "light-dark(#f3dfc9, #472900)",
-    "--color-border": "light-dark(#dbe3ec, #243245)",
-    "--color-border-emphasized": "light-dark(#c3d0de, #364963)",
-    "--color-border-control": "light-dark(#8fa1b5, #516581)",
+    "--color-border": "light-dark(#dce5ec, #304256)",
+    "--color-border-emphasized": "light-dark(#c3d0db, #41566d)",
+    "--color-border-control": "light-dark(#8094a6, #647f98)",
     "--color-skeleton": "light-dark(#d4d4d4, #525252)",
     "--color-shadow": "light-dark(#0000001A, #0000004D)",
     "--color-tint-hover": "light-dark(#000000, #ffffff)",
@@ -203,10 +203,10 @@ export const schoolTheme = {
     "--color-icon-gray": "light-dark(#474747, #9e9e9e)",
     "--color-text-gray": "light-dark(#1b1b1b, #d4d4d4)",
     "--radius-none": "0px",
-    "--radius-inner": "5px",
-    "--radius-element": "10px",
-    "--radius-container": "15px",
-    "--radius-page": "35px",
+    "--radius-inner": "6px",
+    "--radius-element": "12px",
+    "--radius-container": "18px",
+    "--radius-page": "42px",
     "--radius-chat": "28px",
     "--radius-full": "9999px",
     "--shadow-low": "0 2px 4px light-dark(oklch(0 0 0 / 5%), oklch(0 0 0 / 25%)), 0 4px 8px light-dark(oklch(0 0 0 / 10%), oklch(0 0 0 / 40%)), inset 0 0 0 1px light-dark(transparent, oklch(1 0 0 / 8%))",
@@ -221,10 +221,28 @@ export const schoolTheme = {
     "--ease-move": "cubic-bezier(0, 0, 0.2, 1)"
   },
   localTokens: {
-    "--astryx-theme-neutral-color-status-fill-accent": "light-dark(#0074e2, #6d9cfe)"
+    "--astryx-theme-neutral-color-status-fill-accent": "light-dark(#0074e2, #6d9cfe)",
+    "--school-bar": "light-dark(#213b53, #0a1523)",
+    "--school-bar-sheen": "light-dark(#34586a, #1c3346)",
+    "--school-bar-line": "light-dark(#4d6478, #2d4157)",
+    "--school-bar-text": "light-dark(#ffffff, #edf5fc)",
+    "--school-bar-accent": "light-dark(#7be6d6, #7be6d6)",
+    "--school-bar-hover": "light-dark(#ffffff1f, #ffffff1a)",
+    "--school-wave": "light-dark(#cfeeef, #16293a)",
+    "--school-run": "light-dark(#087e58, #08815a)",
+    "--school-run-hover": "light-dark(#056848, #0a6f4f)"
   },
   __localTokenOwners: {
-    "--astryx-theme-neutral-color-status-fill-accent": "neutral"
+    "--astryx-theme-neutral-color-status-fill-accent": "neutral",
+    "--school-bar": "school",
+    "--school-bar-sheen": "school",
+    "--school-bar-line": "school",
+    "--school-bar-text": "school",
+    "--school-bar-accent": "school",
+    "--school-bar-hover": "school",
+    "--school-wave": "school",
+    "--school-run": "school",
+    "--school-run-hover": "school"
   },
   __localTokenLineage: ["neutral","school"],
   components: {
@@ -351,39 +369,50 @@ export const schoolTheme = {
       "base": {
         "fontWeight": "600"
       },
+      "variant:nav": {
+        "backgroundColor": "transparent",
+        "color": "var(--school-bar-text)",
+        "fontSize": "1rem",
+        ":hover": {
+          "backgroundColor": "var(--school-bar-hover)"
+        }
+      },
       "variant:studio": {
         "height": "var(--spacing-10)",
-        "backgroundColor": "var(--color-background-surface)",
-        "border": "thin solid var(--color-border-emphasized)",
+        "backgroundColor": "transparent",
         "color": "var(--color-text-primary)",
-        "fontSize": "clamp(0.875rem, 1.1vw, 1rem)",
         ":hover": {
           "backgroundColor": "var(--color-background-muted)"
         }
       },
+      "variant:studioOn": {
+        "height": "var(--spacing-10)",
+        "backgroundColor": "var(--color-accent-muted)",
+        "color": "var(--color-text-accent)"
+      },
       "variant:run": {
         "height": "var(--spacing-10)",
-        "fontSize": "1rem",
-        "paddingInline": "var(--spacing-4)",
-        "backgroundColor": "var(--color-success)",
-        "color": "var(--color-on-success)"
+        "paddingInline": "var(--spacing-5)",
+        "backgroundColor": "var(--school-run)",
+        "color": "var(--color-on-dark)",
+        ":hover": {
+          "backgroundColor": "var(--school-run-hover)"
+        }
       },
       "variant:stop": {
         "height": "var(--spacing-10)",
-        "fontSize": "1rem",
-        "paddingInline": "var(--spacing-4)",
-        "backgroundColor": "var(--color-background-surface)",
-        "border": "thin solid var(--color-error)",
+        "paddingInline": "var(--spacing-3)",
+        "backgroundColor": "transparent",
         "color": "var(--color-text-error)",
         ":hover": {
           "backgroundColor": "var(--color-error-muted)"
         }
       },
       "variant:hint": {
-        "backgroundColor": "var(--color-warning-muted)",
+        "backgroundColor": "var(--color-background-muted)",
         "color": "var(--color-text-primary)",
         ":hover": {
-          "backgroundColor": "color-mix(in srgb, var(--color-warning) 25%, var(--color-warning-muted))"
+          "backgroundColor": "var(--color-accent-muted)"
         }
       },
       "variant:reference": {
@@ -401,7 +430,7 @@ export const schoolTheme = {
         "borderRadius": "var(--radius-container)",
         "fontSize": "clamp(0.9rem, 1.3vw, 1.125rem)",
         "fontWeight": "700",
-        "boxShadow": "0 var(--spacing-1) var(--color-text-green)",
+        "boxShadow": "0 var(--spacing-1) var(--color-text-accent)",
         ":hover": {
           "backgroundColor": "var(--color-text-accent)"
         },
@@ -561,15 +590,25 @@ export const schoolTheme = {
     },
     "top-nav": {
       "base": {
-        "backgroundColor": "var(--color-background-surface)",
+        "backgroundColor": "var(--school-bar)",
+        "backgroundImage": "linear-gradient(115deg, var(--school-bar-sheen), transparent 45%)",
+        "color": "var(--school-bar-text)",
         "minHeight": "4rem",
-        "paddingInline": "clamp(var(--spacing-2), 2vw, var(--spacing-6))",
-        "borderBottom": "1px solid var(--color-border)"
+        "paddingInline": "clamp(var(--spacing-2), 1.4vw, var(--spacing-5))",
+        "borderRadius": "var(--radius-container)"
+      }
+    },
+    "top-nav-item": {
+      "base": {
+        "color": "var(--school-bar-text)",
+        ":hover": {
+          "backgroundColor": "var(--school-bar-hover)"
+        }
       }
     },
     "toolbar": {
       "base": {
-        "paddingInline": "clamp(var(--spacing-2), 2vw, var(--spacing-6))"
+        "paddingInline": "var(--spacing-1)"
       }
     },
     "clickable-card": {
@@ -658,7 +697,7 @@ export const schoolTheme = {
     },
     "radius": {
       "base": 4,
-      "multiplier": 1.25
+      "multiplier": 1.5
     },
     "motion": {
       "fast": 125,

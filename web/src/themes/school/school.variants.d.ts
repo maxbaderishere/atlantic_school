@@ -11,7 +11,9 @@ export {};
 
 declare module '@astryxdesign/core/Button' {
   interface ButtonVariantMap {
+    'nav': true;
     'studio': true;
+    'studioOn': true;
     'run': true;
     'stop': true;
     'hint': true;
