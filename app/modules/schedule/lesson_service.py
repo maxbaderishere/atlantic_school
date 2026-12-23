@@ -86,7 +86,7 @@ class LessonService:
     async def of_student(self, student_id: int, within: LessonRange) -> list[MyLesson]:
         """Return the lessons the user has as a student that overlap the range, by start."""
         lessons = await self._lessons.find_of_student(within.from_, within.to, student_id)
-        return await self._views.build_for_student(lessons, student_id)
+        return await self._views.build_for_student(lessons)
 
     async def create(self, actor: Actor, body: LessonCreate) -> list[Lesson]:
         """Create a lesson, or a series of them; one conflict refuses all.
@@ -264,8 +264,9 @@ class LessonService:
     async def save_feedback(self, actor: Actor, lesson_id: int, body: FeedbackBody) -> Lesson:
         """Save the feedback of a conducted lesson, replacing what was there.
 
-        The students read what is saved here. This is the one place feedback is written, so whatever
-        must follow a saved feedback (a message to the students, later) is added here.
+        The students read the text about the lesson, but not the notes about them. This is the one place
+        feedback is written, so whatever must follow a saved feedback (a message to the students, later)
+        is added here.
 
         Raises:
             LessonNotFoundError: No such lesson, or not the teacher's.

@@ -66,7 +66,7 @@ class LessonModel(Base):
         series_id: Shared by the lessons made in one go from a repeat rule; null for a single lesson.
         status: ``planned``, ``conducted`` or ``cancelled``.
         feedback: The teacher's text about the lesson; only a conducted lesson has one.
-        feedback_shared: Whether the students read the feedback of this lesson and about themselves; false
+        feedback_shared: Whether the students read the feedback of this lesson; false
             for texts written before they could, which the teachers did not write for them.
         participants_fixed: Whether the students of the lesson are the rows of ``lesson_participants``
             (true: it was conducted, cancelled, or ended while the group changed) or the group's

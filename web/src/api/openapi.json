@@ -1854,7 +1854,7 @@
         "type": "object"
       },
       "Lesson": {
-        "description": "A lesson as the panel shows it.\n\nAttributes:\n    id: The lesson's id.\n    group: Its group.\n    teacher: Who teaches it.\n    participants: The group's current members while the lesson is planned and has not ended; the\n        students the group had when it was conducted, cancelled or over afterwards.\n    starts_at: Start, UTC.\n    ends_at: End, UTC.\n    series_id: Shared by the lessons of one series; null for a single lesson.\n    status: ``planned``, ``conducted`` or ``cancelled``.\n    feedback: The teacher's text about the lesson.\n    feedback_shared: The students read the feedback of this lesson and about themselves; false until\n        it is saved on a conducted lesson.",
+        "description": "A lesson as the panel shows it.\n\nAttributes:\n    id: The lesson's id.\n    group: Its group.\n    teacher: Who teaches it.\n    participants: The group's current members while the lesson is planned and has not ended; the\n        students the group had when it was conducted, cancelled or over afterwards.\n    starts_at: Start, UTC.\n    ends_at: End, UTC.\n    series_id: Shared by the lessons of one series; null for a single lesson.\n    status: ``planned``, ``conducted`` or ``cancelled``.\n    feedback: The teacher's text about the lesson.\n    feedback_shared: The students read the feedback of this lesson; false until it is saved on a\n        conducted lesson.",
         "properties": {
           "ends_at": {
             "format": "date-time",
@@ -2096,7 +2096,7 @@
         "type": "object"
       },
       "MyLesson": {
-        "description": "A lesson as its student sees it.\n\nWithout classmates and without the texts about them.\n\nAttributes:\n    id: The lesson's id.\n    group: Name of the group.\n    teacher: Who teaches it.\n    starts_at: Start, UTC.\n    ends_at: End, UTC.\n    status: ``planned``, ``conducted`` or ``cancelled``.\n    feedback: The teacher's text about the lesson; empty if there is none or it is not open to students.\n    my_feedback: The teacher's text about this student; empty in the same cases.",
+        "description": "A lesson as its student sees it.\n\nWithout classmates and without the notes about students, also the one about themselves: only the\nlesson's teacher and the admin read those.\n\nAttributes:\n    id: The lesson's id.\n    group: Name of the group.\n    teacher: Who teaches it.\n    starts_at: Start, UTC.\n    ends_at: End, UTC.\n    status: ``planned``, ``conducted`` or ``cancelled``.\n    feedback: The teacher's text about the lesson; empty if there is none or it is not open to students.",
         "properties": {
           "ends_at": {
             "format": "date-time",
@@ -2114,10 +2114,6 @@
           "id": {
             "title": "Id",
             "type": "integer"
-          },
-          "my_feedback": {
-            "title": "My Feedback",
-            "type": "string"
           },
           "starts_at": {
             "format": "date-time",
@@ -2144,8 +2140,7 @@
           "starts_at",
           "ends_at",
           "status",
-          "feedback",
-          "my_feedback"
+          "feedback"
         ],
         "title": "MyLesson",
         "type": "object"

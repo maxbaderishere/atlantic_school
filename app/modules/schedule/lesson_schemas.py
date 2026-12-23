@@ -265,8 +265,8 @@ class Lesson(BaseModel):
         series_id: Shared by the lessons of one series; null for a single lesson.
         status: ``planned``, ``conducted`` or ``cancelled``.
         feedback: The teacher's text about the lesson.
-        feedback_shared: The students read the feedback of this lesson and about themselves; false until
-            it is saved on a conducted lesson.
+        feedback_shared: The students read the feedback of this lesson; false until it is saved on a
+            conducted lesson.
     """
 
     id: int
@@ -298,7 +298,8 @@ class MyTeacher(BaseModel):
 class MyLesson(BaseModel):
     """A lesson as its student sees it.
 
-    Without classmates and without the texts about them.
+    Without classmates and without the notes about students, also the one about themselves: only the
+    lesson's teacher and the admin read those.
 
     Attributes:
         id: The lesson's id.
@@ -308,7 +309,6 @@ class MyLesson(BaseModel):
         ends_at: End, UTC.
         status: ``planned``, ``conducted`` or ``cancelled``.
         feedback: The teacher's text about the lesson; empty if there is none or it is not open to students.
-        my_feedback: The teacher's text about this student; empty in the same cases.
     """
 
     id: int
@@ -318,4 +318,3 @@ class MyLesson(BaseModel):
     ends_at: datetime
     status: LessonStatus
     feedback: str
-    my_feedback: str

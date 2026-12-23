@@ -85,11 +85,10 @@ class LessonViews:
             for lesson in lessons
         ]
 
-    async def build_for_student(self, lessons: Sequence[LessonModel], student_id: int) -> list[MyLesson]:
+    async def build_for_student(self, lessons: Sequence[LessonModel]) -> list[MyLesson]:
         """Return the lessons as their student sees them, in the same order: no classmates.
 
-        The feedback of a conducted lesson is included once it is shared; of the texts about students
-        only the one about this student is read.
+        The feedback of a conducted lesson is included once it is shared; the notes about students never are.
         """
         groups = {
             group.id: group for group in await self._groups.get_many(lesson.group_id for lesson in lessons)
@@ -102,7 +101,6 @@ class LessonViews:
             for lesson in lessons
             if lesson.status == "conducted" and lesson.feedback_shared
         }
-        mine = await self._lessons.feedback_of_student(shared, student_id)
         return [
             MyLesson(
                 id=lesson.id,
@@ -112,7 +110,6 @@ class LessonViews:
                 ends_at=lesson.ends_at,
                 status=lesson.status,
                 feedback=shared.get(lesson.id, ""),
-                my_feedback=mine.get(lesson.id, ""),
             )
             for lesson in lessons
         ]
