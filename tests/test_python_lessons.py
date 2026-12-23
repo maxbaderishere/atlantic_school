@@ -11,7 +11,8 @@ from pathlib import Path
 from typing import Any
 
 from app.core.config import PROJECT_ROOT
-from tests.test_pylib_client import FakeXhr, mc, ok
+from tests.student_world import run_program
+from tests.test_pylib_client import mc
 
 __all__ = ["mc"]  # the fixture
 
@@ -21,6 +22,7 @@ PANEL_COLUMNS = 36
 """Characters of code in a line of a hint, at the default width of the lesson panel."""
 HINT = re.compile(r"^:::hint\n(.*?)^:::$", re.MULTILINE | re.DOTALL)
 CODE = re.compile(r"^```python\n(.*?)^```$", re.MULTILINE | re.DOTALL)
+FILE_COMMENT = re.compile(r"# (\w+\.py)\n")
 
 
 def python_lessons() -> list[tuple[Path, dict[str, Any]]]:
@@ -33,26 +35,34 @@ def python_lessons() -> list[tuple[Path, dict[str, Any]]]:
     return sorted(found, key=lambda item: item[1]["order"])
 
 
-def answer(folder: Path, step: str, locale: str) -> str:
-    """The program in the last hint of a task."""
+def programs_of(hint: str) -> dict[str, str]:
+    """The files in a hint: one program, or several that open with a comment such as ``# street.py``."""
+    programs = CODE.findall(hint)
+    if len(programs) == 1:
+        return {"main.py": programs[0]}
+    files = {}
+    for program in programs:
+        name = FILE_COMMENT.match(program)
+        assert name, "each of several programs in a hint must open with the name of its file"
+        files[name[1]] = program
+    return files
+
+
+def answer(folder: Path, step: str, locale: str = "ru") -> dict[str, str]:
+    """The project in the last hint of a task: file name -> code."""
     hints = HINT.findall((folder / f"{step}.{locale}.md").read_text(encoding="utf-8"))
     assert hints, f"{folder.name}/{step}.{locale}.md has no hints"
-    programs = CODE.findall(hints[-1])
-    assert len(programs) == 1, f"{folder.name}/{step}.{locale}.md: the last hint must hold one program"
-    return programs[0]
-
-
-def run(program: str, name: str, package: types.ModuleType) -> list[dict[str, Any]]:
-    """Run a program as the IDE does and return the commands it sent."""
-    FakeXhr.sent = []
-    FakeXhr.script = [("/api/execute", 200, ok({}), {})] * 200
-    exec(compile(program, name, "exec"), {"__name__": "__main__", "mc": package})
-    return [json.loads(request["body"]) for request in FakeXhr.sent]
+    files = programs_of(hints[-1])
+    assert "main.py" in files, f"{folder.name}/{step}.{locale}.md: the last hint must hold the whole program"
+    return files
 
 
 def without_texts(commands: list[dict[str, Any]]) -> list[dict[str, Any]]:
-    """The commands without the chat texts: those are translated."""
-    return [{**command, "args": {}} if command["name"] == "message" else command for command in commands]
+    """The commands without the texts and names: those are translated."""
+    return [
+        {**command, "args": {k: v for k, v in command["args"].items() if k not in ("text", "name")}}
+        for command in commands
+    ]
 
 
 def test_course_starts_with_four_lessons() -> None:
@@ -62,10 +72,12 @@ def test_course_starts_with_four_lessons() -> None:
 def test_every_answer_runs_and_builds_the_same_in_both_languages(mc: types.ModuleType) -> None:
     for folder, lesson in python_lessons():
         for step in lesson["steps"]:
-            if step["kind"] != "task":
+            if step["kind"] != "task" or step["check"]["type"] == "none":
                 continue
             name = f"{folder.name}/{step['id']}"
-            russian, portuguese = (run(answer(folder, step["id"], locale), name, mc) for locale in LOCALES)
+            russian, portuguese = (
+                run_program(answer(folder, step["id"], locale), mc).commands for locale in LOCALES
+            )
             assert russian, f"{name}: the answer sends no command"
             assert without_texts(russian) == without_texts(portuguese), name
 
@@ -75,7 +87,7 @@ def test_every_starter_runs(mc: types.ModuleType) -> None:
         starter = folder / "starter.json"
         if starter.exists():
             files = json.loads(starter.read_text(encoding="utf-8"))["files"]
-            assert run(files["main.py"], folder.name, mc), f"{folder.name}: the starter sends no command"
+            assert run_program(files, mc).commands, f"{folder.name}: the starter sends no command"
 
 
 def test_code_fits_the_lesson_panel() -> None:
