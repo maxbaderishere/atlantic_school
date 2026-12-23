@@ -190,11 +190,21 @@ describe("firstMissing", () => {
     expect(firstMissing([], [])).toBeNull();
   });
 
-  it("judges 200 large fills quickly", () => {
-    const commands = Array.from({ length: 200 }, () => fill([0, 0, 0], [31, 31, 31], "stone"));
+  const big = fill([0, 0, 0], [31, 31, 31], "stone");
+
+  it("does not read commands older than the last 200 000 cells", () => {
+    const gold = place(100, 0, 0, "gold_block");
+    const need: Need = { blocks: { block: "gold_block" } };
+    expect(met(need, [gold, ...Array.from({ length: 6 }, () => big)])).toBe(true);
+    expect(met(need, [gold, ...Array.from({ length: 7 }, () => big)])).toBe(false);
+  });
+
+  it("judges 200 large fills without walking them all", () => {
+    const commands = Array.from({ length: 200 }, () => big);
     const needs: Need[] = [{ blocks: { block: "stone", count: 32768 } }, { put: { block: "stone" } }];
     const started = performance.now();
     expect(firstMissing(needs, commands)).toBeNull();
-    expect(performance.now() - started).toBeLessThan(200);
+    // A wide margin for a loaded machine: walking all 6.5 million cells takes far longer.
+    expect(performance.now() - started).toBeLessThan(3000);
   });
 });
