@@ -26,6 +26,7 @@ EXPECTED_ROLES = {
     ("POST", "/api/lessons/{lesson_id}/cancel"): "staff",
     ("POST", "/api/lessons/{lesson_id}/conduct"): "staff",
     ("PUT", "/api/lessons/{lesson_id}/feedback"): "staff",
+    ("PUT", "/api/lessons/{lesson_id}/attendance"): "staff",
     ("DELETE", "/api/lessons/{lesson_id}"): "admin",
     ("GET", "/api/gallery/moderation"): "admin",
     ("POST", "/api/gallery/moderation/{entry_id}"): "admin",

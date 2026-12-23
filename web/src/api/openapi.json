@@ -43,6 +43,27 @@
         "title": "AddXpArgs",
         "type": "object"
       },
+      "AttendanceBody": {
+        "additionalProperties": false,
+        "description": "Who missed a lesson; it replaces what was marked before.\n\nAttributes:\n    absent_ids: The participants who did not come; everyone else was there.",
+        "properties": {
+          "absent_ids": {
+            "items": {
+              "maximum": 2147483647.0,
+              "minimum": 1.0,
+              "type": "integer"
+            },
+            "maxItems": 200,
+            "title": "Absent Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "absent_ids"
+        ],
+        "title": "AttendanceBody",
+        "type": "object"
+      },
       "AvatarChoice": {
         "additionalProperties": false,
         "description": "One of the school's built-in profile pictures.",
@@ -2140,8 +2161,12 @@
         "type": "object"
       },
       "Participant": {
-        "description": "A student of a lesson.\n\nAttributes:\n    feedback: The teacher's text about the student; empty until the lesson is conducted.",
+        "description": "A student of a lesson.\n\nAttributes:\n    feedback: The teacher's text about the student; empty until the lesson is conducted.\n    attended: False once the student is marked absent from a conducted lesson.",
         "properties": {
+          "attended": {
+            "title": "Attended",
+            "type": "boolean"
+          },
           "feedback": {
             "title": "Feedback",
             "type": "string"
@@ -2175,7 +2200,8 @@
           "name",
           "mc_nick",
           "username",
-          "feedback"
+          "feedback",
+          "attended"
         ],
         "title": "Participant",
         "type": "object"
@@ -5865,6 +5891,82 @@
           }
         ],
         "summary": "Update Lesson",
+        "tags": [
+          "lessons"
+        ]
+      }
+    },
+    "/api/lessons/{lesson_id}/attendance": {
+      "put": {
+        "description": "Say who missed a conducted lesson: they get it back on their balance; everyone else was there.",
+        "operationId": "mark_attendance_api_lessons__lesson_id__attendance_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "lesson_id",
+            "required": true,
+            "schema": {
+              "maximum": 2147483647,
+              "minimum": 1,
+              "title": "Lesson Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AttendanceBody"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Lesson"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "404": {
+            "description": "`data.code` = `lesson_not_found`: no such lesson, or it is another teacher's (the same answer)"
+          },
+          "409": {
+            "description": "`data.code` = `schedule_conflict` (`data.conflicts` say who is busy and when), `lesson_closed`, `lesson_not_started` or `lesson_not_conducted`"
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "The request cannot be carried out; `data.code` says why"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "The server or the Minecraft server failed"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Mark Attendance",
         "tags": [
           "lessons"
         ]

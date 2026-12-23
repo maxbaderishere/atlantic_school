@@ -17,10 +17,12 @@ from app.core.exceptions import (
     PersonNotFoundError,
     WrongRoleError,
 )
+from app.modules.balance.service import BalanceService, ChargedLesson
 from app.modules.schedule.classroom_schemas import ClassroomSlot
 from app.modules.schedule.lesson_members import LessonMembers
 from app.modules.schedule.lesson_repository import LessonRepository
 from app.modules.schedule.lesson_schemas import (
+    AttendanceBody,
     CancelBody,
     FeedbackBody,
     Lesson,
@@ -64,6 +66,7 @@ class LessonService:
         self._overlap = OverlapChecker(session)
         self._views = LessonViews(session)
         self._members = LessonMembers(session)
+        self._balance = BalanceService(session)
 
     async def calendar(self, actor: Actor, query: LessonQuery) -> list[Lesson]:
         """Return the lessons that overlap the range, by start: a teacher's own, or an admin's all (or one teacher's).
@@ -248,8 +251,12 @@ class LessonService:
         await self._mark_conducted(lesson, me)
 
     async def _mark_conducted(self, lesson: LessonModel, actor: Actor) -> None:
+        """Conduct the lesson and charge its students in one transaction: the only place a lesson is charged."""
         await self._members.fix([lesson])  # the students of the day it ended, if the group changed since
         lesson.status = "conducted"
+        [group] = await self._groups.get_many([lesson.group_id])
+        students = await self._members.students_of(lesson)
+        await self._balance.charge_lesson(self._charged(lesson), group.kind, students, actor)
         await self._session.commit()
         logger.info("Lesson %s conducted, marked by user %s", lesson.id, actor.id)
 
@@ -279,19 +286,49 @@ class LessonService:
         logger.info("Feedback of lesson %s saved by user %s", lesson.id, actor.id)
         return (await self._views.build([lesson]))[0]
 
+    async def mark_attendance(self, actor: Actor, lesson_id: int, body: AttendanceBody) -> Lesson:
+        """Say who missed a conducted lesson, replacing what was marked before.
+
+        An absent student gets the lesson back; one no longer marked absent is charged for it again.
+
+        Raises:
+            LessonNotFoundError: No such lesson, or not the teacher's.
+            LessonNotConductedError: The lesson is not conducted.
+            PersonNotFoundError: A listed student did not take part in the lesson.
+        """
+        me = await self._begin(actor)
+        lesson = await self._owned(me, lesson_id)
+        if lesson.status != "conducted":
+            raise LessonNotConductedError("Attendance is marked on a conducted lesson")
+        students = set(await self._members.students_of(lesson))
+        absent = set(body.absent_ids)
+        if not absent <= students:
+            raise PersonNotFoundError("No such person")
+        await self._lessons.write_attendance(lesson.id, absent)
+        await self._balance.return_lesson(self._charged(lesson), absent, me)
+        await self._balance.charge_again(self._charged(lesson), students - absent, me)
+        await self._session.commit()
+        logger.info("Attendance of lesson %s marked by user %s", lesson.id, actor.id)
+        return (await self._views.build([lesson]))[0]
+
     async def delete(self, actor: Actor, lesson_id: int, scope: Scope) -> None:
         """Delete a lesson, or it and the later lessons of its series that are not conducted (admin only).
+
+        A conducted lesson is given back to the students charged for it.
 
         Raises:
             LessonNotFoundError: No such lesson.
         """
-        await self._begin(actor, {"admin"})
+        me = await self._begin(actor, {"admin"})
         lesson = await self._lessons.get(lesson_id)
         if lesson is None:
             raise LessonNotFoundError("No such lesson")
         doomed = [lesson]
         if scope == "following":
             doomed += await self._lessons.following_in_series(lesson, {"planned", "cancelled"}, None)
+        if lesson.status == "conducted":  # the others in ``doomed`` never are
+            students = await self._members.students_of(lesson)
+            await self._balance.return_lesson(self._charged(lesson), students, me)
         ids = [each.id for each in doomed]
         await self._lessons.delete(ids)
         await self._session.commit()
@@ -316,6 +353,10 @@ class LessonService:
         if lesson is None:
             raise LessonNotFoundError("No such lesson")
         return lesson
+
+    @staticmethod
+    def _charged(lesson: LessonModel) -> ChargedLesson:
+        return ChargedLesson(id=lesson.id, starts_at=lesson.starts_at)
 
     @staticmethod
     def _require_planned(lesson: LessonModel) -> None:

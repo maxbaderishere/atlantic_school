@@ -1,12 +1,26 @@
 """Lessons and their participants in the database."""
 
 from collections.abc import Collection, Iterable
+from dataclasses import dataclass
 from datetime import datetime
 
 from sqlalchemy import and_, delete, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.schedule.models import GroupMemberModel, LessonModel, LessonParticipantModel, LessonStatus
+
+
+@dataclass(frozen=True, slots=True)
+class RecordedStudent:
+    """What is written about one student of a lesson.
+
+    Attributes:
+        feedback: The teacher's text about the student.
+        attended: Whether the student was there.
+    """
+
+    feedback: str
+    attended: bool
 
 
 class LessonRepository:
@@ -179,9 +193,9 @@ class LessonRepository:
         )
         return (await self._session.execute(query)).scalar_one()
 
-    async def participants_of(self, lesson_ids: Iterable[int]) -> dict[int, dict[int, str]]:
-        """Return, for each lesson, the recorded participants and their feedback."""
-        found: dict[int, dict[int, str]] = {}
+    async def participants_of(self, lesson_ids: Iterable[int]) -> dict[int, dict[int, RecordedStudent]]:
+        """Return, for each lesson, the recorded participants by id."""
+        found: dict[int, dict[int, RecordedStudent]] = {}
         ids = set(lesson_ids)
         if ids:
             rows = await self._session.execute(
@@ -189,12 +203,13 @@ class LessonRepository:
                     LessonParticipantModel.lesson_id,
                     LessonParticipantModel.student_id,
                     LessonParticipantModel.feedback,
+                    LessonParticipantModel.attended,
                 )
                 .where(LessonParticipantModel.lesson_id.in_(ids))
                 .execution_options(populate_existing=True),
             )
-            for lesson_id, student_id, feedback in rows.all():
-                found.setdefault(lesson_id, {})[student_id] = feedback
+            for lesson_id, student_id, feedback, attended in rows.all():
+                found.setdefault(lesson_id, {})[student_id] = RecordedStudent(feedback, attended)
         return found
 
     async def record_participants(self, lesson_id: int, student_ids: Iterable[int]) -> None:
@@ -217,4 +232,13 @@ class LessonRepository:
         )
         for row in rows:
             row.feedback = feedback.get(row.student_id, "")
+        await self._session.flush()
+
+    async def write_attendance(self, lesson_id: int, absent_ids: Collection[int]) -> None:
+        """Mark these participants of the lesson absent and all the others present."""
+        rows = await self._session.execute(
+            select(LessonParticipantModel).where(LessonParticipantModel.lesson_id == lesson_id)
+        )
+        for row in rows.scalars():
+            row.attended = row.student_id not in absent_ids
         await self._session.flush()

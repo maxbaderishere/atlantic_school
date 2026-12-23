@@ -8,6 +8,7 @@ from app.core.schemas import PathId
 from app.modules.auth.dependencies import AdminDep, StaffDep
 from app.modules.schedule.dependencies import LessonServiceDep
 from app.modules.schedule.lesson_schemas import (
+    AttendanceBody,
     CancelBody,
     FeedbackBody,
     Lesson,
@@ -90,6 +91,14 @@ async def save_feedback(
 ) -> Lesson:
     """Save the feedback of a conducted lesson and of its students; it replaces what was saved."""
     return await lessons.save_feedback(actor, lesson_id, body)
+
+
+@lessons_router.put("/{lesson_id}/attendance", responses=_NOT_FOUND | _CONFLICT)
+async def mark_attendance(
+    actor: StaffDep, lesson_id: LessonId, body: AttendanceBody, lessons: LessonServiceDep
+) -> Lesson:
+    """Say who missed a conducted lesson: they get it back on their balance; everyone else was there."""
+    return await lessons.mark_attendance(actor, lesson_id, body)
 
 
 @lessons_router.delete("/{lesson_id}", status_code=status.HTTP_204_NO_CONTENT, responses=_NOT_FOUND)

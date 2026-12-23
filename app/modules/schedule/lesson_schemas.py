@@ -213,6 +213,18 @@ class FeedbackBody(BaseModel):
         return self
 
 
+class AttendanceBody(BaseModel):
+    """Who missed a lesson; it replaces what was marked before.
+
+    Attributes:
+        absent_ids: The participants who did not come; everyone else was there.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    absent_ids: Annotated[list[EntityId], Field(max_length=200)]
+
+
 class GroupRef(BaseModel):
     """The group of a lesson.
 
@@ -230,9 +242,11 @@ class Participant(PersonRef):
 
     Attributes:
         feedback: The teacher's text about the student; empty until the lesson is conducted.
+        attended: False once the student is marked absent from a conducted lesson.
     """
 
     feedback: str
+    attended: bool
 
 
 class Lesson(BaseModel):

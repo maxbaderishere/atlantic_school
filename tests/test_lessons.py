@@ -51,7 +51,10 @@ async def test_a_teacher_creates_a_lesson_in_own_group(world: World, school: Sch
     assert lesson["group"] == {"id": world.alpha["id"], "name": "Alpha"}
     assert lesson["teacher"] == {"id": world.anna.id, "name": None, "mc_nick": "Annie", "username": "anna"}
     assert [p["username"] for p in lesson["participants"]] == ["bob", "cat"]
-    assert all(set(p) == PERSON_REF | {"feedback"} and p["feedback"] == "" for p in lesson["participants"])
+    assert all(
+        set(p) == PERSON_REF | {"feedback", "attended"} and p["feedback"] == ""
+        for p in lesson["participants"]
+    )
     assert (lesson["status"], lesson["feedback"], lesson["series_id"]) == ("planned", "", None)
     assert (lesson["starts_at"], lesson["ends_at"]) == ("2040-03-05T10:00:00Z", "2040-03-05T11:00:00Z")
     assert "public_id" not in response.text

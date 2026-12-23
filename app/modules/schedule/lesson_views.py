@@ -4,7 +4,7 @@ from collections.abc import Sequence
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.modules.schedule.lesson_repository import LessonRepository
+from app.modules.schedule.lesson_repository import LessonRepository, RecordedStudent
 from app.modules.schedule.lesson_schemas import GroupRef, Lesson, MyLesson, MyTeacher, Participant
 from app.modules.schedule.models import LessonModel
 from app.modules.schedule.repository import GroupRepository
@@ -47,13 +47,17 @@ class LessonViews:
         people = {user.id: user for user in await self._users.get_many(wanted)}
 
         def participants(lesson: LessonModel) -> list[Participant]:
-            feedback = recorded.get(lesson.id, {}) if lesson.participants_fixed else {}
-            ids = feedback.keys() if lesson.participants_fixed else members[lesson.group_id]
+            if lesson.participants_fixed:
+                students = recorded.get(lesson.id, {})
+            else:
+                students = dict.fromkeys(members[lesson.group_id], RecordedStudent("", attended=True))
             return [
                 Participant(
-                    **PersonRef.model_validate(student).model_dump(), feedback=feedback.get(student.id, "")
+                    **PersonRef.model_validate(student).model_dump(),
+                    feedback=students[student.id].feedback,
+                    attended=students[student.id].attended,
                 )
-                for student in sort_people(people[student_id] for student_id in ids)
+                for student in sort_people(people[student_id] for student_id in students)
             ]
 
         return [

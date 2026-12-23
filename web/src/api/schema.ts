@@ -481,6 +481,26 @@ export interface paths {
         patch: operations["update_lesson_api_lessons__lesson_id__patch"];
         trace?: never;
     };
+    "/api/lessons/{lesson_id}/attendance": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Mark Attendance
+         * @description Say who missed a conducted lesson: they get it back on their balance; everyone else was there.
+         */
+        put: operations["mark_attendance_api_lessons__lesson_id__attendance_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/lessons/{lesson_id}/cancel": {
         parameters: {
             query?: never;
@@ -816,6 +836,17 @@ export interface components {
         AddXpArgs: {
             /** Levels */
             levels: number;
+        };
+        /**
+         * AttendanceBody
+         * @description Who missed a lesson; it replaces what was marked before.
+         *
+         *     Attributes:
+         *         absent_ids: The participants who did not come; everyone else was there.
+         */
+        AttendanceBody: {
+            /** Absent Ids */
+            absent_ids: number[];
         };
         /**
          * AvatarChoice
@@ -2036,8 +2067,11 @@ export interface components {
          *
          *     Attributes:
          *         feedback: The teacher's text about the student; empty until the lesson is conducted.
+         *         attended: False once the student is marked absent from a conducted lesson.
          */
         Participant: {
+            /** Attended */
+            attended: boolean;
             /** Feedback */
             feedback: string;
             /** Id */
@@ -4105,6 +4139,64 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["LessonUpdate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Lesson"];
+                };
+            };
+            /** @description `data.code` = `lesson_not_found`: no such lesson, or it is another teacher's (the same answer) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description `data.code` = `schedule_conflict` (`data.conflicts` say who is busy and when), `lesson_closed`, `lesson_not_started` or `lesson_not_conducted` */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description The request cannot be carried out; `data.code` says why */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResult"];
+                };
+            };
+            /** @description The server or the Minecraft server failed */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResult"];
+                };
+            };
+        };
+    };
+    mark_attendance_api_lessons__lesson_id__attendance_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                lesson_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AttendanceBody"];
             };
         };
         responses: {

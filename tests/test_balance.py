@@ -103,7 +103,6 @@ async def test_the_student_sees_the_group_lessons_the_admin_credited(world: Worl
 # --- Conducting ---
 
 
-@pytest.mark.xfail(strict=True, reason="A4")
 async def test_a_conducted_group_lesson_costs_every_participant_one_group_lesson(
     world: World, school: School
 ) -> None:
@@ -121,7 +120,6 @@ async def test_a_conducted_group_lesson_costs_every_participant_one_group_lesson
         assert moment(row["lesson_starts_at"]) == moment(lesson["starts_at"])
 
 
-@pytest.mark.xfail(strict=True, reason="A4")
 async def test_a_lesson_of_an_individual_group_costs_an_individual_lesson(
     world: World, school: School
 ) -> None:
@@ -142,7 +140,6 @@ async def test_a_lesson_of_an_individual_group_costs_an_individual_lesson(
     assert (row["lesson_kind"], row["amount"], row["kind"]) == ("individual", -1, "lesson")
 
 
-@pytest.mark.xfail(strict=True, reason="A4")
 async def test_a_lesson_conducted_in_the_panel_and_ended_in_game_is_charged_once(
     world: World, school: School
 ) -> None:
@@ -156,7 +153,6 @@ async def test_a_lesson_conducted_in_the_panel_and_ended_in_game_is_charged_once
     assert [row["kind"] for row in await read(school, world.bob, HISTORY)] == ["lesson", "manual"]
 
 
-@pytest.mark.xfail(strict=True, reason="A4")
 async def test_a_lesson_ended_in_game_twice_and_then_conducted_in_the_panel_is_charged_once(
     world: World, school: School
 ) -> None:
@@ -193,7 +189,6 @@ async def test_a_student_who_was_never_credited_is_not_counted(world: World, sch
     assert await read(school, world.bob, HISTORY) == []
 
 
-@pytest.mark.xfail(strict=True, reason="A4")
 async def test_a_lesson_with_nothing_left_goes_into_debt_and_the_code_still_runs(
     world: World, school: School
 ) -> None:
@@ -216,7 +211,6 @@ async def test_a_lesson_with_nothing_left_goes_into_debt_and_the_code_still_runs
 # --- Attendance ---
 
 
-@pytest.mark.xfail(strict=True, reason="A4")
 async def test_marking_a_student_absent_returns_the_lesson_and_taking_the_mark_off_charges_it_again(
     world: World, school: School
 ) -> None:
@@ -249,7 +243,6 @@ async def test_marking_a_student_absent_returns_the_lesson_and_taking_the_mark_o
     ]
 
 
-@pytest.mark.xfail(strict=True, reason="A4")
 async def test_a_teacher_cannot_mark_attendance_on_another_teachers_lesson(
     world: World, school: School
 ) -> None:
@@ -268,6 +261,104 @@ async def test_a_teacher_cannot_mark_attendance_on_another_teachers_lesson(
     assert await left(school, world.bob) == (7, 0)
 
 
+async def test_a_lesson_from_before_the_first_credit_is_never_charged_by_the_marks(
+    world: World, school: School
+) -> None:
+    lesson = await school.lesson(world.anna, world.alpha["id"], when(PAST))
+    await school.conduct(world.anna, lesson)
+    await credit(school, world.admin, world.bob, 8)
+
+    await mark_absent(school, world.anna, lesson, [world.bob])
+    await mark_absent(school, world.anna, lesson, [])
+
+    assert await left(school, world.bob) == (8, 0)
+    assert [row["kind"] for row in await read(school, world.bob, HISTORY)] == ["manual"]
+
+
+async def test_the_marks_of_a_charged_lesson_keep_to_its_balance_when_the_group_changes_its_kind(
+    world: World, school: School
+) -> None:
+    await credit(school, world.admin, world.dan, 8)
+    await credit(school, world.admin, world.dan, 4, "individual")
+    lesson = await school.lesson(world.olga, world.beta["id"], when(PAST))
+    await school.conduct(world.olga, lesson)
+    changed = await school.patch(world.admin, f"/api/groups/{world.beta['id']}", {"kind": "individual"})
+    assert changed.status_code == 200, changed.text
+
+    await mark_absent(school, world.olga, lesson, [world.dan])
+    assert await left(school, world.dan) == (8, 4)
+
+    await mark_absent(school, world.olga, lesson, [])
+    assert await left(school, world.dan) == (7, 4)
+
+
+async def test_attendance_is_marked_only_on_a_conducted_lesson(world: World, school: School) -> None:
+    await credit(school, world.admin, world.bob, 8)
+    planned = await school.lesson(world.anna, world.alpha["id"], when(PAST))
+    cancelled = await school.lesson(world.anna, world.alpha["id"], when(PAST, 1))
+    await school.cancel(world.anna, cancelled)
+
+    for lesson in (planned, cancelled):
+        response = await school.client.put(
+            f"/api/lessons/{lesson['id']}/attendance",
+            json={"absent_ids": [world.bob.id]},
+            headers=school.headers(world.anna),
+        )
+
+        assert response.status_code == 409, response.text
+        assert response.json()["data"] == {"code": "lesson_not_conducted"}
+    assert await left(school, world.bob) == (8, 0)
+
+
+async def test_attendance_names_only_participants_and_a_refusal_changes_nothing(
+    world: World, school: School
+) -> None:
+    await credit(school, world.admin, world.bob, 8)
+    lesson = await school.lesson(world.anna, world.alpha["id"], when(PAST))
+    await school.conduct(world.anna, lesson)
+
+    for stranger in (world.dan.id, 999999):
+        response = await school.client.put(
+            f"/api/lessons/{lesson['id']}/attendance",
+            json={"absent_ids": [world.bob.id, stranger]},
+            headers=school.headers(world.anna),
+        )
+
+        assert response.status_code == 404, response.text
+        assert response.json()["data"] == {"code": "person_not_found"}
+    assert await left(school, world.bob) == (7, 0)
+    [listed] = await school.calendar(world.anna)
+    assert all(p["attended"] for p in listed["participants"])
+
+
+async def test_a_mark_does_not_erase_the_feedback_and_saving_feedback_keeps_the_mark(
+    world: World, school: School
+) -> None:
+    lesson = await school.lesson(world.anna, world.alpha["id"], when(PAST))
+    await school.conduct(world.anna, lesson)
+
+    async def give(text: str) -> dict[str, Any]:
+        response = await school.client.put(
+            f"/api/lessons/{lesson['id']}/feedback",
+            json={"feedback": "", "participants": [{"student_id": world.bob.id, "feedback": text}]},
+            headers=school.headers(world.anna),
+        )
+        assert response.status_code == 200, response.text
+        return response.json()
+
+    await give("See you next time")
+    marked = await mark_absent(school, world.anna, lesson, [world.bob])
+    saved = await give("Get well soon")
+
+    of_bob = [
+        next(p for p in answer["participants"] if p["id"] == world.bob.id) for answer in (marked, saved)
+    ]
+    assert [(p["feedback"], p["attended"]) for p in of_bob] == [
+        ("See you next time", False),
+        ("Get well soon", False),
+    ]
+
+
 async def test_the_admin_takes_a_lesson_away_by_hand_with_a_comment(world: World, school: School) -> None:
     await credit(school, world.admin, world.bob, 8)
 
@@ -282,7 +373,6 @@ async def test_the_admin_takes_a_lesson_away_by_hand_with_a_comment(world: World
 # --- Deleting ---
 
 
-@pytest.mark.xfail(strict=True, reason="A4")
 async def test_deleting_a_conducted_lesson_returns_it_and_keeps_its_date_in_the_history(
     world: World, school: School
 ) -> None:

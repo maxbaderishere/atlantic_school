@@ -73,6 +73,7 @@ export function fakeScheduleServer({ actor, lessons: seeds = [], ...panelOptions
       participants: group[3].map((id) => ({
         ...ref(id),
         feedback: status === "conducted" ? (seed.notes?.[id] ?? "") : "",
+        attended: true,
       })),
       starts_at: seed.start.toISOString(),
       ends_at: end.toISOString(),
