@@ -135,7 +135,6 @@ def test_a_signed_out_browser_gets_a_clear_error(mc: types.ModuleType) -> None:
         mc.place(0, 64, 0, "stone")
 
 
-@pytest.mark.xfail(strict=True, reason="E8")
 @pytest.mark.parametrize(
     "answered",
     [access_token("8"), "not a token"],

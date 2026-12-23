@@ -4,6 +4,7 @@ Runs in the Pyodide worker, so a synchronous XHR is allowed: the student's code
 gets the result right away, without ``await``.
 """
 
+import base64
 import json
 from typing import Any
 
@@ -118,9 +119,11 @@ def _renew_token() -> bool:
     """Get a new access token with the refresh cookie and keep it for the next requests.
 
     The worker's requests are same-origin, so the browser sends the HttpOnly cookie itself.
+    The cookie belongs to whoever signed in last, maybe in another tab: a token of another
+    student is not taken, or the program's commands would go to that student's plot.
 
     Returns:
-        True when a new token was stored.
+        True when a new token of the same student was stored.
     """
     xhr = XMLHttpRequest.new()
     xhr.open("POST", _REFRESH_URL, False)
@@ -135,8 +138,25 @@ def _renew_token() -> bool:
         token = json.loads(xhr.responseText)["access_token"]
     except (ValueError, KeyError, TypeError):
         return False
+    student = _student(_token())
+    if student is None or _student(token) != student:
+        return False
     setattr(js, _TOKEN_GLOBAL, token)
     return True
+
+
+def _student(token: Any) -> str | None:
+    """Return whom the access token names (its ``sub`` claim), or None when it cannot be read.
+
+    Only compares two tokens the server gave this browser; the server checks them itself.
+    """
+    try:
+        payload = token.split(".")[1]
+        claims = json.loads(base64.urlsafe_b64decode(payload + "=" * (-len(payload) % 4)))
+        student = claims["sub"]
+    except (AttributeError, IndexError, KeyError, TypeError, ValueError):
+        return None
+    return student if isinstance(student, str) else None
 
 
 def _token() -> str | None:
