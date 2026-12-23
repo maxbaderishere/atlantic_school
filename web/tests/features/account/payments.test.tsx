@@ -5,6 +5,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { components } from "../../../src/api/schema.ts";
 import type { Locale } from "../../../src/core/shared/locale.ts";
+import { uiText } from "../../../src/core/shared/ui-text.ts";
+import { packageName } from "../../../src/features/account/payment-text.ts";
 import { routes } from "../../../src/routes.tsx";
 import { renderRoutes, testSession } from "../../render.tsx";
 
@@ -199,6 +201,12 @@ describe("the packages in the account", () => {
     expect(screen.getByText("Групповые уроки")).toBeVisible();
     expect(screen.getByText("Индивидуальные уроки")).toBeVisible();
     expect(screen.getAllByRole("button", { name: "Купить" })).toHaveLength(3);
+  });
+
+  it.fails("names the package of the Python course", () => {
+    const course = { lessons: 36, label: "python_course" as string as Package["label"] };
+    expect(packageName(course, "ru", uiText("ru"))).toBe("Курс Python, 36 уроков");
+    expect(packageName(course, "pt-br", uiText("pt-br"))).toBe("Curso de Python, 36 aulas");
   });
 
   it("says in the dialog which lessons are bought", async () => {

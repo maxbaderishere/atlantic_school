@@ -76,6 +76,30 @@ def test_users_from_before_public_ids_get_their_own(alembic_config: tuple[Config
     assert public_ids[0] != public_ids[1]
 
 
+@pytest.mark.xfail(strict=True, reason="the package of the Python course")
+def test_python_course_is_on_sale_after_the_full_course_of_each_kind(
+    alembic_config: tuple[Config, str],
+) -> None:
+    config, url = alembic_config
+    command.upgrade(config, "head")
+
+    engine = create_engine(url)
+    try:
+        with engine.connect() as connection:
+            packages = connection.execute(
+                text(
+                    "SELECT lesson_kind, lessons, label, price_cents, is_active FROM lesson_packages"
+                    " ORDER BY position"
+                )
+            ).all()
+    finally:
+        engine.dispose()
+
+    assert len(packages) == 8
+    assert tuple(packages[3]) == ("group", 36, "python_course", 180_000, True)
+    assert tuple(packages[7]) == ("individual", 36, "python_course", 324_000, True)
+
+
 def test_six_packages_are_on_sale_after_the_migration(alembic_config: tuple[Config, str]) -> None:
     config, sync_url = alembic_config
     command.upgrade(config, "head")
