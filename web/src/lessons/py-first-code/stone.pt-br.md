@@ -8,7 +8,7 @@ A ordem entre parênteses é sempre a mesma: X, Y, Z e, no fim, o material.
 
 :::hint
 ```python
-mc.message("Oi, estou aprendendo Python!")
+mc.message("Oi, eu programo!")
 mc.place(3, 0, -4, "stone")
 ```
 :::

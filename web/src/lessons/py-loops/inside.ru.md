@@ -12,7 +12,7 @@ for i in range(6):
     mc.place(0, i, -4, "stone")
 
 for i in range(6):
-    mc.place(i + 1, i, -4, "oak_planks")
+    mc.place(i + 1, i, -4, "bricks")
 mc.message("Готово!")
 ```
 :::

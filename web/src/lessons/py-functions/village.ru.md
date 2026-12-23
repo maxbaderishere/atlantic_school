@@ -9,8 +9,16 @@
 :::hint
 ```python
 def house(x, wall):
-    mc.fill(x, 0, -12, x + 4, 3, -8, wall, mode="hollow")
-    mc.fill(x + 2, 0, -8, x + 2, 1, -8, "air")
+    mc.fill(
+        x, 0, -12,
+        x + 4, 3, -8,
+        wall, mode="hollow",
+    )
+    mc.fill(
+        x + 2, 0, -8,
+        x + 2, 1, -8,
+        "air",
+    )
 
 
 house(0, "oak_planks")

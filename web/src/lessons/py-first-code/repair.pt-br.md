@@ -8,7 +8,7 @@ O ouro fica um cubo acima da pedra. Só o Y muda.
 
 :::hint
 ```python
-mc.message("Oi, estou aprendendo Python!")
+mc.message("Oi, eu programo!")
 mc.place(3, 0, -4, "stone")
 mc.place(3, 1, -4, "gold_block")
 ```

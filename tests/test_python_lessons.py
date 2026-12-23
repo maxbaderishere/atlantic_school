@@ -17,6 +17,8 @@ __all__ = ["mc"]  # the fixture
 
 LESSONS_DIR = PROJECT_ROOT / "web" / "src" / "lessons"
 LOCALES = ("ru", "pt-br")
+PANEL_COLUMNS = 36
+"""Characters of code in a line of a hint, at the default width of the lesson panel."""
 HINT = re.compile(r"^:::hint\n(.*?)^:::$", re.MULTILINE | re.DOTALL)
 CODE = re.compile(r"^```python\n(.*?)^```$", re.MULTILINE | re.DOTALL)
 
@@ -74,3 +76,12 @@ def test_every_starter_runs(mc: types.ModuleType) -> None:
         if starter.exists():
             files = json.loads(starter.read_text(encoding="utf-8"))["files"]
             assert run(files["main.py"], folder.name, mc), f"{folder.name}: the starter sends no command"
+
+
+def test_code_fits_the_lesson_panel() -> None:
+    """A wrapped line loses its indentation on the screen, and in Python the indentation matters."""
+    for folder, _ in python_lessons():
+        for path in folder.glob("*.md"):
+            for program in CODE.findall(path.read_text(encoding="utf-8")):
+                for line in program.splitlines():
+                    assert len(line) <= PANEL_COLUMNS, f"{folder.name}/{path.name}: {line}"

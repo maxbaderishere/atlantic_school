@@ -8,6 +8,6 @@ Comece com `mc.` e o editor vai mostrar a lista de comandos. Você precisa de `m
 
 :::hint
 ```python
-mc.message("Oi, estou aprendendo Python!")
+mc.message("Oi, eu programo!")
 ```
 :::
