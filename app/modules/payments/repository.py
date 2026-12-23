@@ -134,9 +134,7 @@ class PaymentRepository:
         )
         return list((await self._session.execute(query)).scalars())
 
-    async def to_check(
-        self, statuses: Collection[PaymentStatus], since: datetime, limit: int
-    ) -> list[tuple[str, str]]:
+    async def to_check(self, statuses: Collection[PaymentStatus], since: datetime) -> list[tuple[str, str]]:
         """Return ``(provider, external_id)`` of the payments started after this moment, newest first.
 
         Those the provider has not given an id yet are left out: there is nothing to ask about.
@@ -149,7 +147,6 @@ class PaymentRepository:
                 PaymentModel.external_id.is_not(None),
             )
             .order_by(PaymentModel.id.desc())
-            .limit(limit)
         )
         return [
             (provider, external_id) for provider, external_id in (await self._session.execute(query)).all()

@@ -51,24 +51,30 @@ export interface ShopSectionProps {
 export function ShopSection({ api, onPaid }: ShopSectionProps): JSX.Element | null {
   const { text } = useLocale();
   const shop = useRemote(api.shop);
+  // Reading the packages again may fail, and then a payment on the screen must stay there
+  const [last, setLast] = useState<Shop | null>(null);
+  const read = shop.state.status === "ready" ? shop.state.data : null;
+  if (read && read !== last) {
+    setLast(read);
+  }
+  const shown = read ?? last;
 
+  if (shown) {
+    return shown.methods.length === 0 ? null : (
+      <Purchases api={api} shop={shown} reloadShop={shop.refresh} onPaid={onPaid} />
+    );
+  }
   if (shop.state.status === "loading") {
     return null;
   }
-  if (shop.state.status === "failed") {
-    return (
-      <Banner
-        role="alert"
-        status="error"
-        title={text.shopLoadFailed}
-        endContent={<Button label={text.shopReload} clickAction={shop.refresh} />}
-      />
-    );
-  }
-  if (shop.state.data.methods.length === 0) {
-    return null;
-  }
-  return <Purchases api={api} shop={shop.state.data} reloadShop={shop.refresh} onPaid={onPaid} />;
+  return (
+    <Banner
+      role="alert"
+      status="error"
+      title={text.shopLoadFailed}
+      endContent={<Button label={text.shopReload} clickAction={shop.refresh} />}
+    />
+  );
 }
 
 function Purchases({

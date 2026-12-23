@@ -36,10 +36,16 @@ def _create_paypal(settings: PaymentSettings, *, https: bool) -> PayPalProvider 
     webhook_id = settings.paypal_webhook_id
     if client_id is None and secret is None and webhook_id is None:
         return None
-    if client_id is None or secret is None or webhook_id is None:
-        keys = {"PAYPAL_CLIENT_ID": client_id, "PAYPAL_SECRET": secret, "PAYPAL_WEBHOOK_ID": webhook_id}
-        missing = ", ".join(name for name, value in keys.items() if value is None)
+    needed = {"PAYPAL_CLIENT_ID": client_id, "PAYPAL_SECRET": secret}
+    if not settings.paypal_sandbox:
+        needed["PAYPAL_WEBHOOK_ID"] = webhook_id
+    missing = ", ".join(name for name, value in needed.items() if value is None)
+    if client_id is None or secret is None or missing:
         raise ValueError(f"PayPal is set up only in part: set {missing} too, or remove the rest")
+    if webhook_id is None:
+        logger.warning("PayPal sends no notifications without PAYPAL_WEBHOOK_ID: payments are only polled")
+    if https and "//localhost" in settings.site_url:
+        logger.warning("SITE_URL is %s: payers come back from PayPal to it", settings.site_url)
     if https and settings.paypal_sandbox:
         logger.warning(
             "PayPal works in its sandbox, where money is not real: anyone can get lessons for free. "
@@ -48,6 +54,6 @@ def _create_paypal(settings: PaymentSettings, *, https: bool) -> PayPalProvider 
     return PayPalProvider(
         client_id=client_id.get_secret_value(),
         secret=secret.get_secret_value(),
-        webhook_id=webhook_id.get_secret_value(),
+        webhook_id=webhook_id and webhook_id.get_secret_value(),
         sandbox=settings.paypal_sandbox,
     )

@@ -507,7 +507,7 @@ describe("the sum the server has confirmed", () => {
     },
   );
 
-  it.fails("keeps the payment on the screen when the packages cannot be read again", async () => {
+  it("keeps the payment on the screen when the packages cannot be read again", async () => {
     const { server, asked } = open();
     raised(server);
     await screen.findByText("10 уроков");

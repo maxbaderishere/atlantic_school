@@ -34,6 +34,9 @@ from app.modules.payments.schemas import (
 my_payments_router = APIRouter(tags=["payments"], prefix="/api/my")
 payments_router = APIRouter(tags=["payments"], prefix="/api/payments")
 
+MAX_NOTIFICATION = 256 * 1024
+"""Longest notification that is read, in bytes: a real one is a few kilobytes."""
+
 _NOT_A_STUDENT = {
     status.HTTP_409_CONFLICT: {"description": "`data.code` = `wrong_role`: only students buy lessons"}
 }
@@ -123,9 +126,12 @@ async def take_notification(
     provider = next((p for p in providers.values() if p.name == provider_name), None)
     if provider is None:
         raise PaymentProviderNotFoundError("No such payment provider")
-    webhook = RawWebhook(
-        headers=dict(request.headers), query=dict(request.query_params), body=await request.body()
-    )
+    body = bytearray()
+    async for part in request.stream():
+        body += part
+        if len(body) > MAX_NOTIFICATION:
+            raise WebhookSignatureError("The notification is too long to be the provider's")
+    webhook = RawWebhook(headers=dict(request.headers), query=dict(request.query_params), body=bytes(body))
     try:
         external_id = await provider.read_webhook(webhook)
     except BadSignatureError:

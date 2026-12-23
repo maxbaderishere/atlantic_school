@@ -774,7 +774,6 @@ async def test_a_payment_the_school_does_not_know_is_taken_and_logged(
     assert any(r.levelno == logging.WARNING and r.name.startswith("app") for r in caplog.records)
 
 
-@pytest.mark.xfail(strict=True, reason="P4")
 async def test_a_huge_notification_is_refused_unread(shop: Shop) -> None:
     """Anybody can send to the address, and a provider's notification is a few kilobytes."""
     _, body = notification(None)
@@ -1352,7 +1351,6 @@ async def test_a_payment_that_always_fails_does_not_stop_the_check_of_older_ones
     assert [(await shop.show(payment))["status"] for payment in older] == ["paid", "paid"]
 
 
-@pytest.mark.xfail(strict=True, reason="P4")
 async def test_every_payment_gets_its_turn_however_many_wait(
     shop: Shop, watch: PaymentWatch, monkeypatch: pytest.MonkeyPatch
 ) -> None:

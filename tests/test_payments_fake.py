@@ -71,7 +71,6 @@ def test_paypal_is_offered_when_all_its_settings_are_there() -> None:
     assert {method: provider.name for method, provider in offered.items()} == {"paypal": "paypal"}
 
 
-@pytest.mark.xfail(strict=True, reason="P4")
 def test_the_sandbox_works_without_a_webhook(caplog: pytest.LogCaptureFixture) -> None:
     """A developer's site has no public address for notifications: the regular check is enough."""
     keys = {name: value for name, value in PAYPAL.items() if name != "paypal_webhook_id"}
@@ -106,7 +105,6 @@ def test_a_real_site_with_the_sandbox_is_told_so(
     assert ("PAYPAL_SANDBOX" in caplog.text) == warned
 
 
-@pytest.mark.xfail(strict=True, reason="P4")
 def test_a_real_site_that_sends_payers_to_localhost_is_told_so(caplog: pytest.LogCaptureFixture) -> None:
     assert create_providers(settings(**PAYPAL, paypal_sandbox=False), https=True)
 

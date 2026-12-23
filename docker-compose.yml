@@ -83,7 +83,7 @@ services:
       SITE_URL: ${SITE_URL:-http://localhost:8080}
       # true: buying lessons without money, for development only
       PAYMENTS_FAKE: ${PAYMENTS_FAKE:-false}
-      # PayPal is on when all three are set; sandbox: money is not real
+      # PayPal is on with these set; sandbox: money is not real, and it works without the webhook
       PAYPAL_CLIENT_ID: ${PAYPAL_CLIENT_ID:-}
       PAYPAL_SECRET: ${PAYPAL_SECRET:-}
       PAYPAL_WEBHOOK_ID: ${PAYPAL_WEBHOOK_ID:-}

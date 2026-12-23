@@ -136,6 +136,11 @@ class _Event(BaseModel):
     resource: dict[str, Any]
 
 
+class _Refund(BaseModel):
+    id: PayPalId
+    status: Literal["COMPLETED", "PENDING", "FAILED", "CANCELLED"]
+
+
 class _Verification(BaseModel):
     verification_status: Literal["SUCCESS", "FAILURE"]
 
@@ -173,7 +178,7 @@ class PayPalProvider:
         *,
         client_id: str,
         secret: str,
-        webhook_id: str,
+        webhook_id: str | None,
         sandbox: bool = True,
         transport: httpx.AsyncBaseTransport | None = None,
     ) -> None:
@@ -183,6 +188,7 @@ class PayPalProvider:
             client_id: The id of the school's application at PayPal.
             secret: Its secret.
             webhook_id: The id of the webhook set up in the application: signatures are made for it.
+                None when there is none: every notification is then refused.
             sandbox: Use PayPal's sandbox, where money is not real.
             transport: What carries the requests, for tests.
         """
@@ -249,7 +255,10 @@ class PayPalProvider:
             "POST", f"/v2/payments/captures/{capture.id}/refund", request_id=key, content={}
         )
         if response.status_code != 422 or "CAPTURE_FULLY_REFUNDED" not in _issues(response):
-            _read(_Identified, response)
+            refund = _read(_Refund, response)
+            if refund.status in ("FAILED", "CANCELLED"):
+                logger.warning("PayPal did not refund order %s: %s", order.id, refund.status)
+                raise ProviderError("PayPal did not make the refund")
         return _payment(await self._order(order.id))
 
     async def read_webhook(self, webhook: RawWebhook) -> str | None:
@@ -267,10 +276,12 @@ class PayPalProvider:
         if "supplementary_data" in event.resource:
             about = _part(_AboutOrder, event.resource)
             return about and about.supplementary_data.related_ids.order_id
-        return await self._order_of_refund(event.resource)
+        return await self._order_of_capture(event)
 
     async def _verify(self, webhook: RawWebhook) -> None:
         """Raise BadSignatureError unless PayPal says that it sent this very body."""
+        if self._webhook_id is None:
+            raise BadSignatureError("There is no webhook to check the signature for")
         headers = {
             name: webhook.headers.get(f"paypal-{name.replace('_', '-')}") for name in SIGNATURE_HEADERS
         }
@@ -291,14 +302,23 @@ class PayPalProvider:
         if response.status_code in (400, 422):
             raise BadSignatureError("PayPal cannot read the signature")
         if _read(_Verification, response).verification_status != "SUCCESS":
+            # a stranger's, or the settings are wrong: then PayPal's own are refused too
+            logger.warning("A notification is not signed for the webhook in PAYPAL_WEBHOOK_ID")
             raise BadSignatureError("The notification is not signed by PayPal")
 
-    async def _order_of_refund(self, refund: dict[str, Any]) -> str | None:
-        """Return the order of a refund: it names only its capture, and the capture names the order."""
-        linked = _part(_Linked, refund)
+    async def _order_of_capture(self, event: _Event) -> str | None:
+        """Return the order of an event that does not name it: the capture does.
+
+        The event is about the capture itself or about its refund, which has a link up to the capture.
+        """
+        linked = _part(_Linked, event.resource)
         ups = [_CAPTURE_LINK.search(link.href) for link in linked.links if link.rel == "up"] if linked else []
         capture_id = next((found[1] for found in ups if found), None)
+        if capture_id is None and not event.event_type.endswith((".REFUNDED", ".REVERSED")):
+            capture = _part(_Identified, event.resource)
+            capture_id = capture and capture.id
         if capture_id is None:
+            logger.warning("PayPal's event %s does not say what it is about", event.event_type)
             return None
         response = await self._call("GET", f"/v2/payments/captures/{capture_id}")
         if _is_missing(response):
@@ -370,6 +390,7 @@ class PayPalProvider:
                     "POST", "/v1/oauth2/token", data={"grant_type": "client_credentials"}, auth=self._auth
                 )
                 if response.status_code == 401:
+                    logger.warning("PayPal does not know PAYPAL_CLIENT_ID and PAYPAL_SECRET")
                     raise ProviderUnavailableError("PayPal does not know the keys of the school")
                 token = _read(_Token, response)
                 self._token = token.access_token
@@ -385,17 +406,8 @@ class PayPalProvider:
                 response = await client.request(method, self._url + path, **request)
         except httpx.HTTPError as exc:
             raise ProviderUnavailableError(f"PayPal did not answer: {type(exc).__name__}") from None
-        if not response.is_success:
-            # the number lets PayPal's support find the request; the body may repeat what was sent
-            logger.info(
-                "PayPal answered %s to %s %s, debug id %s",
-                response.status_code,
-                method,
-                path,
-                response.headers.get("paypal-debug-id"),
-            )
         if response.status_code == 429 or response.is_server_error:
-            raise ProviderUnavailableError(f"PayPal answered {response.status_code}")
+            raise _refused(response)
         return response
 
 
@@ -437,6 +449,16 @@ def _is_missing(response: httpx.Response) -> bool:
 
 
 def _refused(response: httpx.Response) -> ProviderUnavailableError:
+    """Log the refusal without its text, which may repeat what was sent; the number lets PayPal's
+    support find the request."""
+    logger.warning(
+        "PayPal answered %s to %s %s: %s, debug id %s",
+        response.status_code,
+        response.request.method,
+        response.request.url.path,
+        ", ".join(sorted(_issues(response))) or "no reason",
+        response.headers.get("paypal-debug-id"),
+    )
     return ProviderUnavailableError(f"PayPal answered {response.status_code}")
 
 

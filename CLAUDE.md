@@ -52,7 +52,7 @@ app/
     payments/           /api/my/packages, /api/my/payments, /api/payments: пакеты уроков, платежи, возврат, уведомления провайдеров;
                         providers/ (base.py — контракт провайдера, registry.py — кто включён по .env, fake.py — без денег, PAYMENTS_FAKE;
                         paypal.py — PayPal, списывает деньги внутри fetch),
-                        PaymentService._settle — единственное место, где платёж меняет статус и начисляет уроки, верит только fetch;
+                        PaymentService._settle — единственное место, где начисляются и снимаются уроки, верит только fetch;
                         watch.py — фоновая проверка ждущих платежей; почта плательщика не хранится и не пишется в лог
     projects/           /api/projects: таблица, сервис, schemas.py (конверт данных)
     gallery/            /api/gallery: отправка проекта (копия данных, фото), проверка админом, опубликованные проекты
