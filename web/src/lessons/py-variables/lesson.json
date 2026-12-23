@@ -29,7 +29,20 @@
         "pt-br": "Mova a lanterna"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [
+          {
+            "blocks": {
+              "in": [[6, 0, -4, 6, 1, -4]]
+            }
+          },
+          {
+            "blocks": {
+              "block": "glowstone",
+              "in": [[6, 2, -4]]
+            }
+          }
+        ]
       }
     },
     {
@@ -40,7 +53,28 @@
         "pt-br": "Uma variável para o material"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [
+          {
+            "blocks": {
+              "block": [
+                "birch_log",
+                "spruce_log",
+                "jungle_log",
+                "acacia_log",
+                "dark_oak_log",
+                "cherry_log",
+                "mangrove_log",
+                "pale_oak_log"
+              ],
+              "count": 2
+            },
+            "text": {
+              "ru": "Поставь хотя бы два бревна другой породы, не дубовых.",
+              "pt-br": "Coloque pelo menos dois troncos de outra madeira, não de carvalho."
+            }
+          }
+        ]
       }
     },
     {
@@ -51,7 +85,20 @@
         "pt-br": "A segunda lanterna"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [
+          {
+            "blocks": {
+              "block": "glowstone",
+              "count": 2
+            }
+          },
+          {
+            "blocks": {
+              "count": 6
+            }
+          }
+        ]
       }
     },
     {

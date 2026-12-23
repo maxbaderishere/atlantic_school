@@ -29,7 +29,19 @@
         "pt-br": "Quanto vale o minério"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [
+          {
+            "sent": {
+              "command": "world.get_block"
+            }
+          },
+          {
+            "chat": {
+              "contains": [["3", "10"]]
+            }
+          }
+        ]
       }
     },
     {
@@ -40,7 +52,21 @@
         "pt-br": "Coluna de pontos"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [
+          {
+            "sent": {
+              "command": "world.get_block"
+            }
+          },
+          {
+            "blocks": {
+              "block": "gold_block",
+              "in": [[6, 0, -4, 6, 9, -4]],
+              "count": 1
+            }
+          }
+        ]
       }
     },
     {
@@ -51,7 +77,26 @@
         "pt-br": "Condição dentro de condição"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [
+          {
+            "sent": {
+              "command": "world.get_block"
+            }
+          },
+          {
+            "blocks": {
+              "block": "gold_block",
+              "in": [[6, 0, -4, 6, 9, -4]],
+              "count": 1
+            }
+          },
+          {
+            "chat": {
+              "max": 1
+            }
+          }
+        ]
       }
     },
     {

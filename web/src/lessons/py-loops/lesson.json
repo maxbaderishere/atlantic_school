@@ -29,7 +29,15 @@
         "pt-br": "Uma torre em duas linhas"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [
+          {
+            "blocks": {
+              "block": "stone",
+              "in": [[0, 0, -4, 0, 5, -4]]
+            }
+          }
+        ]
       }
     },
     {
@@ -40,7 +48,22 @@
         "pt-br": "Degraus"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [
+          {
+            "blocks": {
+              "block": "bricks",
+              "in": [
+                [1, 0, -4],
+                [2, 1, -4],
+                [3, 2, -4],
+                [4, 3, -4],
+                [5, 4, -4],
+                [6, 5, -4]
+              ]
+            }
+          }
+        ]
       }
     },
     {
@@ -51,7 +74,20 @@
         "pt-br": "Dentro ou fora?"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [
+          {
+            "blocks": {
+              "block": "bricks",
+              "count": 6
+            }
+          },
+          {
+            "chat": {
+              "max": 1
+            }
+          }
+        ]
       }
     },
     {

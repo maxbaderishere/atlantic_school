@@ -29,7 +29,40 @@
         "pt-br": "Qual é a cor da lã?"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [
+          {
+            "sent": {
+              "command": "world.get_block"
+            }
+          },
+          {
+            "chat": {
+              "without": ["_wool"],
+              "contains": [
+                [
+                  "white",
+                  "orange",
+                  "magenta",
+                  "light_blue",
+                  "yellow",
+                  "lime",
+                  "pink",
+                  "gray",
+                  "light_gray",
+                  "cyan",
+                  "purple",
+                  "blue",
+                  "brown",
+                  "green",
+                  "red",
+                  "black"
+                ]
+              ],
+              "max": 1
+            }
+          }
+        ]
       }
     },
     {
@@ -40,7 +73,41 @@
         "pt-br": "De lã para concreto"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [
+          {
+            "sent": {
+              "command": "world.get_block"
+            }
+          },
+          {
+            "blocks": {
+              "block": [
+                "white_concrete",
+                "orange_concrete",
+                "magenta_concrete",
+                "light_blue_concrete",
+                "yellow_concrete",
+                "lime_concrete",
+                "pink_concrete",
+                "gray_concrete",
+                "light_gray_concrete",
+                "cyan_concrete",
+                "purple_concrete",
+                "blue_concrete",
+                "brown_concrete",
+                "green_concrete",
+                "red_concrete",
+                "black_concrete"
+              ],
+              "in": [[5, 0, -4]]
+            },
+            "text": {
+              "ru": "На клетке (5, 0, -4) должен стоять цветной бетон.",
+              "pt-br": "Na posição (5, 0, -4) deve ficar um concreto colorido."
+            }
+          }
+        ]
       }
     },
     {
@@ -51,7 +118,15 @@
         "pt-br": "Palavra-espelho"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [
+          {
+            "blocks": {
+              "block": "emerald_block",
+              "in": [[0, 0, -8]]
+            }
+          }
+        ]
       }
     },
     {

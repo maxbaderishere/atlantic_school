@@ -29,7 +29,15 @@
         "pt-br": "Dois defeitos"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [
+          {
+            "blocks": {
+              "block": "stone",
+              "in": [[0, 0, -4, 0, 3, -4]]
+            }
+          }
+        ]
       }
     },
     {
@@ -40,7 +48,32 @@
         "pt-br": "Espie os números"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [
+          {
+            "blocks": {
+              "block": "bricks",
+              "in": [[0, -1, -4, 9, -1, -4]]
+            }
+          },
+          {
+            "blocks": {
+              "block": "glowstone",
+              "in": [
+                [0, 0, -4],
+                [3, 0, -4],
+                [6, 0, -4],
+                [9, 0, -4]
+              ]
+            }
+          },
+          {
+            "blocks": {
+              "block": "glowstone",
+              "max": 4
+            }
+          }
+        ]
       }
     },
     {
@@ -51,7 +84,32 @@
         "pt-br": "Arrume o código"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [
+          {
+            "blocks": {
+              "block": "bricks",
+              "in": [[0, -1, -4, 9, -1, -4]]
+            }
+          },
+          {
+            "blocks": {
+              "block": "glowstone",
+              "in": [
+                [0, 0, -4],
+                [3, 0, -4],
+                [6, 0, -4],
+                [9, 0, -4]
+              ]
+            }
+          },
+          {
+            "blocks": {
+              "block": "glowstone",
+              "max": 4
+            }
+          }
+        ]
       }
     },
     {

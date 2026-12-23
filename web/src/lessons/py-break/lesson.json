@@ -29,7 +29,23 @@
         "pt-br": "Daqui não passa"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [
+          {
+            "blocks": {
+              "block": "torch",
+              "in": [[0, 0, -4, 8, 0, -4]]
+            }
+          },
+          {
+            "blocks": {
+              "block": "torch",
+              "in": [[9, 0, -4, 14, 0, -4]],
+              "count": 0,
+              "max": 0
+            }
+          }
+        ]
       }
     },
     {
@@ -40,7 +56,31 @@
         "pt-br": "Pule o vidro"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [
+          {
+            "blocks": {
+              "block": "torch",
+              "in": [
+                [0, 0, -4, 2, 0, -4],
+                [4, 0, -4, 5, 0, -4],
+                [7, 0, -4, 8, 0, -4]
+              ]
+            }
+          },
+          {
+            "blocks": {
+              "block": "torch",
+              "in": [
+                [3, 0, -4],
+                [6, 0, -4],
+                [9, 0, -4, 14, 0, -4]
+              ],
+              "count": 0,
+              "max": 0
+            }
+          }
+        ]
       }
     },
     {
@@ -51,7 +91,20 @@
         "pt-br": "Chegamos ou não?"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [
+          {
+            "blocks": {
+              "block": "torch",
+              "count": 7
+            }
+          },
+          {
+            "chat": {
+              "max": 1
+            }
+          }
+        ]
       }
     },
     {

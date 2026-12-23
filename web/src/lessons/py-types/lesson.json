@@ -29,7 +29,19 @@
         "pt-br": "Cole a mensagem"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [
+          {
+            "sent": {
+              "command": "player.get_xp"
+            }
+          },
+          {
+            "chat": {
+              "contains": [["а", "е", "и", "о", "у", "ы", "э", "ю", "я", "a", "e", "i", "o", "u"]]
+            }
+          }
+        ]
       }
     },
     {
@@ -40,7 +52,22 @@
         "pt-br": "Onde eu estou?"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [
+          {
+            "sent": {
+              "command": "player.position"
+            }
+          },
+          {
+            "chat": {}
+          },
+          {
+            "blocks": {
+              "block": "gold_block"
+            }
+          }
+        ]
       }
     },
     {
@@ -51,7 +78,20 @@
         "pt-br": "O sinal do bilhete"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [
+          {
+            "put": {
+              "block": "glowstone"
+            }
+          },
+          {
+            "blocks": {
+              "block": "blue_wool",
+              "in": [[0, 1, -4]]
+            }
+          }
+        ]
       }
     },
     {
@@ -62,7 +102,15 @@
         "pt-br": "Pergunte a altura"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [
+          {
+            "blocks": {
+              "block": "bricks",
+              "in": [[3, 0, -4]]
+            }
+          }
+        ]
       }
     },
     {

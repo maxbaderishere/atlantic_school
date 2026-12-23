@@ -29,7 +29,15 @@
         "pt-br": "O piso"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [
+          {
+            "blocks": {
+              "block": "white_concrete",
+              "in": [[0, -1, -12, 5, -1, -7]]
+            }
+          }
+        ]
       }
     },
     {
@@ -40,7 +48,21 @@
         "pt-br": "Preto e branco"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [
+          {
+            "blocks": {
+              "block": "white_concrete",
+              "count": 32
+            }
+          },
+          {
+            "blocks": {
+              "block": "black_concrete",
+              "count": 32
+            }
+          }
+        ]
       }
     },
     {
@@ -51,7 +73,15 @@
         "pt-br": "Montanhas da tabuada"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [
+          {
+            "blocks": {
+              "block": "prismarine",
+              "count": 225
+            }
+          }
+        ]
       }
     },
     {

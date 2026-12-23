@@ -29,7 +29,27 @@
         "pt-br": "A sala secreta"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [
+          {
+            "blocks": {
+              "block": "deepslate_bricks",
+              "count": 60
+            }
+          },
+          {
+            "blocks": {
+              "block": "iron_block",
+              "in": [[-9, 0, -10, -9, 1, -10]]
+            }
+          },
+          {
+            "blocks": {
+              "block": "diamond_block",
+              "in": [[-9, 0, -13]]
+            }
+          }
+        ]
       }
     },
     {
@@ -40,7 +60,26 @@
         "pt-br": "Duas chaves"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [
+          {
+            "blocks": {
+              "block": "deepslate_bricks",
+              "count": 60
+            }
+          },
+          {
+            "sent": {
+              "command": "world.get_block",
+              "count": 2
+            }
+          },
+          {
+            "chat": {
+              "max": 1
+            }
+          }
+        ]
       }
     },
     {
@@ -51,7 +90,23 @@
         "pt-br": "Prêmio e alarme"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [
+          {
+            "sent": {
+              "command": "world.get_block",
+              "count": 2
+            }
+          },
+          {
+            "chat": {}
+          },
+          {
+            "sent": {
+              "command": ["player.play_sound", "world.play_sound"]
+            }
+          }
+        ]
       }
     },
     {

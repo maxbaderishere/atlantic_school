@@ -29,7 +29,15 @@
         "pt-br": "O piso"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [
+          {
+            "blocks": {
+              "block": "oak_planks",
+              "count": 49
+            }
+          }
+        ]
       }
     },
     {
@@ -40,7 +48,27 @@
         "pt-br": "Paredes e entrada"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [
+          {
+            "blocks": {
+              "block": "oak_planks",
+              "count": 49
+            }
+          },
+          {
+            "blocks": {
+              "block": "spruce_planks",
+              "count": 100
+            }
+          },
+          {
+            "blocks": {
+              "block": "air",
+              "in": [[-7, 0, -8, -7, 1, -8]]
+            }
+          }
+        ]
       }
     },
     {
@@ -51,7 +79,20 @@
         "pt-br": "Fogueira e mudança"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [
+          {
+            "blocks": {
+              "block": "spruce_planks",
+              "count": 60
+            }
+          },
+          {
+            "blocks": {
+              "block": "campfire"
+            }
+          }
+        ]
       }
     },
     {

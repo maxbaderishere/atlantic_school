@@ -29,7 +29,20 @@
         "pt-br": "Só a partir do nível 5"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [
+          {
+            "sent": {
+              "command": "player.get_xp"
+            }
+          },
+          {
+            "blocks": {
+              "block": "air",
+              "in": [[3, 0, -8, 3, 1, -8]]
+            }
+          }
+        ]
       }
     },
     {
@@ -40,7 +53,25 @@
         "pt-br": "Nível e chave"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [
+          {
+            "sent": {
+              "command": "player.get_xp"
+            }
+          },
+          {
+            "sent": {
+              "command": "world.get_block"
+            }
+          },
+          {
+            "blocks": {
+              "block": "air",
+              "in": [[3, 0, -8, 3, 1, -8]]
+            }
+          }
+        ]
       }
     },
     {
@@ -51,7 +82,25 @@
         "pt-br": "Duas chaves possíveis"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [
+          {
+            "sent": {
+              "command": "player.get_xp"
+            }
+          },
+          {
+            "sent": {
+              "command": "world.get_block"
+            }
+          },
+          {
+            "blocks": {
+              "block": "air",
+              "in": [[3, 0, -8, 3, 1, -8]]
+            }
+          }
+        ]
       }
     },
     {

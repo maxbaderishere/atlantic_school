@@ -29,7 +29,18 @@
         "pt-br": "Um caminho do tamanho da palavra"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [
+          {
+            "blocks": {
+              "block": "lime_wool",
+              "count": 2
+            }
+          },
+          {
+            "chat": {}
+          }
+        ]
       }
     },
     {
@@ -40,7 +51,23 @@
         "pt-br": "Vogais de ouro"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [
+          {
+            "blocks": {
+              "block": "gold_block",
+              "count": 3,
+              "max": 3
+            }
+          },
+          {
+            "blocks": {
+              "block": "stone",
+              "count": 6,
+              "max": 6
+            }
+          }
+        ]
       }
     },
     {
@@ -51,7 +78,15 @@
         "pt-br": "A planta da muralha"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [
+          {
+            "blocks": {
+              "block": "stone_bricks",
+              "count": 10
+            }
+          }
+        ]
       }
     },
     {

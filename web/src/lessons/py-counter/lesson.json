@@ -29,7 +29,21 @@
         "pt-br": "Quanto ouro?"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [
+          {
+            "sent": {
+              "command": "world.get_block",
+              "count": 10
+            }
+          },
+          {
+            "chat": {
+              "contains": ["3"],
+              "max": 1
+            }
+          }
+        ]
       }
     },
     {
@@ -40,7 +54,21 @@
         "pt-br": "Soma dos pontos"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [
+          {
+            "sent": {
+              "command": "world.get_block",
+              "count": 10
+            }
+          },
+          {
+            "chat": {
+              "contains": ["25"],
+              "max": 1
+            }
+          }
+        ]
       }
     },
     {
@@ -51,7 +79,27 @@
         "pt-br": "Lembre do último"
       },
       "check": {
-        "type": "run-ok"
+        "type": "commands",
+        "needs": [
+          {
+            "sent": {
+              "command": "world.get_block",
+              "count": 10
+            }
+          },
+          {
+            "blocks": {
+              "block": "glowstone",
+              "in": [[8, 1, -4]]
+            }
+          },
+          {
+            "blocks": {
+              "block": "glowstone",
+              "max": 1
+            }
+          }
+        ]
       }
     },
     {
