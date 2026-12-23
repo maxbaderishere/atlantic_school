@@ -260,6 +260,22 @@ describe("paying by Pix", () => {
     expect(JSON.stringify({ ...localStorage })).not.toContain("mae@");
   });
 
+  it.fails("asks for the address for a card too, but not for PayPal", async () => {
+    const { server } = open();
+    await buy("10 уроков");
+    fireEvent.click(dialog().getByRole("radio", { name: "PayPal" }));
+    expect(dialog().queryByRole("textbox", { name: /Почта плательщика/ })).toBeNull();
+    fireEvent.click(dialog().getByRole("radio", { name: "Карта" }));
+    typeEmail();
+    pay();
+    await waitFor(() => expect(server.start).toHaveBeenCalled());
+    expect(server.start.mock.calls[0]![0].body).toEqual({
+      package_id: 2,
+      method: "card",
+      payer_email: "mae@example.com",
+    });
+  });
+
   it("sends one request however often the button is pressed", async () => {
     const { server } = open();
     let answer: (response: Response) => void = () => {};

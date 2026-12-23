@@ -47,6 +47,13 @@ def test_the_settings_of_paypal_in_env_reach_the_api(line: str):
     assert f"      {line}\n" in _service("api")
 
 
+@pytest.mark.xfail(strict=True, reason="D1")
+@pytest.mark.parametrize("name", ["MERCADOPAGO_ACCESS_TOKEN", "MERCADOPAGO_WEBHOOK_SECRET"])
+def test_the_settings_of_mercado_pago_in_env_reach_the_api(name: str):
+    """The admin copies the keys from Mercado Pago into .env, and the site takes Pix and cards."""
+    assert f"      {name}: ${{{name}:-}}\n" in _service("api")
+
+
 def test_players_join_minecraft_by_the_server_address():
     """A player enters the server's own address without a port and gets into the game."""
     assert re.search(r'^      - "25565:25565"$', _service("mc"), re.MULTILINE)

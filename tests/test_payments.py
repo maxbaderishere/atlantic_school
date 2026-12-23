@@ -359,9 +359,12 @@ async def test_a_method_that_is_not_on_cannot_be_paid_with(
     assert (shop.provider.created, shop.paypal.created) == ([], [])
 
 
+@pytest.mark.parametrize(
+    "method", ["pix", pytest.param("card", marks=pytest.mark.xfail(strict=True, reason="D1"))]
+)
 @pytest.mark.parametrize("without", ["missing", "null"])
-async def test_pix_needs_the_payers_address(shop: Shop, without: str) -> None:
-    body = await shop.body(method="pix")
+async def test_pix_and_cards_need_the_payers_address(shop: Shop, method: PaymentMethod, without: str) -> None:
+    body = await shop.body(method=method)
     if without == "missing":
         del body["payer_email"]
     else:
@@ -373,10 +376,9 @@ async def test_pix_needs_the_payers_address(shop: Shop, without: str) -> None:
     assert shop.provider.created == []
 
 
-@pytest.mark.parametrize("method", ["card", "paypal"])
 @pytest.mark.parametrize("without", ["missing", "null"])
-async def test_cards_and_paypal_need_no_address(shop: Shop, method: PaymentMethod, without: str) -> None:
-    body = await shop.body(method=method)
+async def test_paypal_needs_no_address(shop: Shop, without: str) -> None:
+    body = await shop.body(method="paypal")
     if without == "missing":
         del body["payer_email"]
     else:
@@ -1349,6 +1351,18 @@ async def test_a_payment_that_always_fails_does_not_stop_the_check_of_older_ones
     await watch.check()
 
     assert [(await shop.show(payment))["status"] for payment in older] == ["paid", "paid"]
+
+
+@pytest.mark.xfail(strict=True, reason="D1")
+async def test_a_card_refused_at_first_may_still_be_paid(shop: Shop, watch: PaymentWatch) -> None:
+    """The payer tries another card on the provider's page, and the notification is lost."""
+    payment = await shop.buy()
+    await shop.happens(payment, "failed")
+    shop.provider.become(shop.external_id(payment), "paid")
+
+    await watch.check()
+
+    assert (await shop.show(payment))["status"] == "paid"
 
 
 async def test_every_payment_gets_its_turn_however_many_wait(

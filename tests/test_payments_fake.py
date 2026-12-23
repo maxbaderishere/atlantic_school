@@ -26,10 +26,12 @@ PAYPAL = {
     "paypal_webhook_id": "hook-of-ours",
 }
 
+MERCADOPAGO = {"mercadopago_access_token": "token-of-ours", "mercadopago_webhook_secret": "mark-of-ours"}
+
 
 @pytest.fixture(autouse=True)
 def _no_settings_of_the_developer(monkeypatch: pytest.MonkeyPatch) -> None:
-    for name in ("PAYMENTS_FAKE", *(name.upper() for name in PAYPAL), "PAYPAL_SANDBOX"):
+    for name in ("PAYMENTS_FAKE", *(name.upper() for name in PAYPAL | MERCADOPAGO), "PAYPAL_SANDBOX"):
         monkeypatch.delenv(name, raising=False)
 
 
@@ -69,6 +71,35 @@ def test_paypal_is_offered_when_all_its_settings_are_there() -> None:
     offered = create_providers(settings(**PAYPAL), https=True)
 
     assert {method: provider.name for method, provider in offered.items()} == {"paypal": "paypal"}
+
+
+@pytest.mark.xfail(strict=True, reason="D1")
+def test_every_method_has_its_real_provider() -> None:
+    offered = create_providers(settings(**PAYPAL, **MERCADOPAGO), https=True)
+
+    assert [(method, provider.name) for method, provider in offered.items()] == [
+        ("pix", "mercadopago"),
+        ("card", "mercadopago"),
+        ("paypal", "paypal"),
+    ]
+    assert offered["pix"] is offered["card"]
+
+
+@pytest.mark.xfail(strict=True, reason="D1")
+def test_mercado_pago_works_without_a_webhook(caplog: pytest.LogCaptureFixture) -> None:
+    token = {"mercadopago_access_token": "token-of-ours"}
+
+    assert list(create_providers(settings(**token), https=False)) == ["pix", "card"]
+
+    assert "MERCADOPAGO_WEBHOOK_SECRET" in caplog.text
+
+
+@pytest.mark.xfail(strict=True, reason="D1")
+def test_a_school_with_only_the_secret_of_mercado_pago_does_not_start() -> None:
+    with pytest.raises(ValueError, match="MERCADOPAGO_ACCESS_TOKEN") as caught:
+        create_providers(settings(mercadopago_webhook_secret="mark-of-ours"), https=True)
+
+    assert "mark-of-ours" not in str(caught.value)
 
 
 def test_the_sandbox_works_without_a_webhook(caplog: pytest.LogCaptureFixture) -> None:
