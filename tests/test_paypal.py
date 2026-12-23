@@ -6,6 +6,7 @@ are collected before it is written.
 
 import asyncio
 import base64
+import dataclasses
 import importlib
 import json
 import logging
@@ -169,6 +170,16 @@ async def test_the_payer_goes_to_a_page_in_portuguese_without_delivery(
     assert context["locale"] == "pt-BR"
     assert context["return_url"] == RETURN_URL
     assert context["cancel_url"] == RETURN_URL
+    assert context["user_action"] == "PAY_NOW"
+
+
+async def test_a_long_description_is_cut_to_what_paypal_takes(
+    provider: PaymentProvider, paypal: FakePayPal
+) -> None:
+    await provider.create(dataclasses.replace(wanted(), description="a" * 200))
+
+    [sent] = paypal.calls("create")
+    assert json.loads(sent.content)["purchase_units"][0]["description"] == "a" * 127
 
 
 async def test_the_payers_address_is_not_given_to_paypal(
@@ -356,7 +367,19 @@ async def test_an_order_paypal_does_not_have(provider: PaymentProvider, paypal: 
         await provider.fetch(order_id)
 
 
-@pytest.mark.parametrize("issue", ["INSTRUMENT_DECLINED", "ORDER_NOT_APPROVED"])
+@pytest.mark.parametrize("broken", ["token", "order"])
+async def test_a_404_of_something_else_does_not_say_the_order_is_gone(
+    make: Make, paypal: FakePayPal, broken: Operation
+) -> None:
+    """A payment is given up only when PayPal itself says that it has no such order."""
+    order_id = await start(make())
+    paypal.fail(broken, 404)
+
+    with pytest.raises(ProviderUnavailableError):
+        await make().fetch(order_id)
+
+
+@pytest.mark.parametrize("issue", ["INSTRUMENT_DECLINED", "ORDER_NOT_APPROVED", "TRANSACTION_REFUSED"])
 async def test_a_refused_capture_leaves_the_payment_waiting(
     provider: PaymentProvider, paypal: FakePayPal, issue: str
 ) -> None:
@@ -508,6 +531,26 @@ async def test_a_payment_refunded_meanwhile(provider: PaymentProvider, paypal: F
 
     assert answer.status == "refunded"
     assert len(paypal.refunds) == 1
+
+
+async def test_a_refund_on_its_way_is_not_called_refunded(
+    provider: PaymentProvider, paypal: FakePayPal
+) -> None:
+    order_id = await paid(provider, paypal)
+    paypal.refunds_wait = True
+
+    assert (await provider.refund(order_id, key="refund-1")).status == "paid"
+
+
+async def test_nothing_is_refunded_before_the_money_came(
+    provider: PaymentProvider, paypal: FakePayPal
+) -> None:
+    order_id = await start(provider)
+
+    with pytest.raises(ProviderError):
+        await provider.refund(order_id, key="refund-1")
+
+    assert paypal.calls("refund") == []
 
 
 # Webhooks

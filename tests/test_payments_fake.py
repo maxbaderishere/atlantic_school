@@ -1,7 +1,9 @@
-"""The provider that takes no money: where it may be on, and what a developer sees with it."""
+"""Which providers are on, and what a developer sees with the one that takes no money."""
 
+import logging
 import uuid
 from datetime import timedelta
+from typing import Any
 
 import pytest
 
@@ -18,6 +20,23 @@ from app.modules.payments.providers.base import (
 )
 from app.modules.payments.providers.registry import create_providers
 
+PAYPAL = {
+    "paypal_client_id": "id-of-ours",
+    "paypal_secret": "key-of-ours",
+    "paypal_webhook_id": "hook-of-ours",
+}
+
+
+@pytest.fixture(autouse=True)
+def _no_settings_of_the_developer(monkeypatch: pytest.MonkeyPatch) -> None:
+    for name in ("PAYMENTS_FAKE", *(name.upper() for name in PAYPAL), "PAYPAL_SANDBOX"):
+        monkeypatch.delenv(name, raising=False)
+
+
+def settings(**values: Any) -> PaymentSettings:
+    """Return the settings without what the developer has in .env."""
+    return PaymentSettings(_env_file=None, **values)
+
 
 def request(method: PaymentMethod = "pix") -> PaymentRequest:
     return PaymentRequest(
@@ -32,18 +51,52 @@ def request(method: PaymentMethod = "pix") -> PaymentRequest:
 
 
 def test_a_school_without_settings_takes_no_payments() -> None:
-    assert create_providers(PaymentSettings(payments_fake=False), https=True) == {}
+    assert create_providers(settings(), https=True) == {}
 
 
 def test_the_fake_provider_offers_every_method() -> None:
-    offered = create_providers(PaymentSettings(payments_fake=True), https=False)
+    offered = create_providers(settings(payments_fake=True, **PAYPAL), https=False)
 
     assert list(offered) == ["pix", "card", "paypal"]
 
 
 def test_a_real_site_does_not_start_with_the_fake_provider() -> None:
     with pytest.raises(ValueError, match="PAYMENTS_FAKE"):
-        create_providers(PaymentSettings(payments_fake=True), https=True)
+        create_providers(settings(payments_fake=True), https=True)
+
+
+@pytest.mark.xfail(strict=True, reason="P3")
+def test_paypal_is_offered_when_all_its_settings_are_there() -> None:
+    offered = create_providers(settings(**PAYPAL), https=True)
+
+    assert {method: provider.name for method, provider in offered.items()} == {"paypal": "paypal"}
+
+
+@pytest.mark.xfail(strict=True, reason="P3")
+@pytest.mark.parametrize("missing", PAYPAL)
+def test_a_school_with_half_of_paypal_does_not_start(missing: str) -> None:
+    half = {name: value for name, value in PAYPAL.items() if name != missing}
+
+    with pytest.raises(ValueError, match=missing.upper()) as caught:
+        create_providers(settings(**half), https=True)
+
+    assert not any(value in str(caught.value) for value in half.values())
+
+
+@pytest.mark.xfail(strict=True, reason="P3")
+@pytest.mark.parametrize(
+    ("values", "https", "warned"),
+    [({}, True, True), ({"paypal_sandbox": False}, True, False), ({}, False, False)],
+)
+def test_a_real_site_with_the_sandbox_is_told_so(
+    caplog: pytest.LogCaptureFixture, values: dict[str, Any], https: bool, warned: bool
+) -> None:
+    """Money of the sandbox is not real: anybody could buy lessons with it."""
+    caplog.set_level(logging.WARNING)
+
+    assert create_providers(settings(**PAYPAL, **values), https=https)
+
+    assert ("PAYPAL_SANDBOX" in caplog.text) == warned
 
 
 @pytest.mark.parametrize(("method", "kind"), [("pix", PixCheckout), ("card", RedirectCheckout)])

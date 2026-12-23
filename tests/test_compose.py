@@ -33,6 +33,21 @@ def test_the_settings_of_payments_in_env_reach_the_api(line: str):
     assert f"      {line}\n" in _service("api")
 
 
+@pytest.mark.xfail(strict=True, reason="P3")
+@pytest.mark.parametrize(
+    "line",
+    [
+        "PAYPAL_CLIENT_ID: ${PAYPAL_CLIENT_ID:-}",
+        "PAYPAL_SECRET: ${PAYPAL_SECRET:-}",
+        "PAYPAL_WEBHOOK_ID: ${PAYPAL_WEBHOOK_ID:-}",
+        "PAYPAL_SANDBOX: ${PAYPAL_SANDBOX:-true}",
+    ],
+)
+def test_the_settings_of_paypal_in_env_reach_the_api(line: str):
+    """The admin copies the keys from PayPal into .env, and the site takes PayPal."""
+    assert f"      {line}\n" in _service("api")
+
+
 def test_players_join_minecraft_by_the_server_address():
     """A player enters the server's own address without a port and gets into the game."""
     assert re.search(r'^      - "25565:25565"$', _service("mc"), re.MULTILINE)
