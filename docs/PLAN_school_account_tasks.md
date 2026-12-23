@@ -723,7 +723,7 @@ export interface AvatarPickerViewProps {
 - **Проверка:** команды нового фронта
 - **Коммит:** `feat(web): say which lessons were charged`
 
-### F5. Баланс: история
+### F5. Баланс: история ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** F3
 - **Файлы:** `web/src/features/account/PaymentsPage.tsx`, `web/src/features/account/history-rows.ts` (новый), `web/src/features/account/views/{HistoryView,PaymentsView}.tsx`, `web/tests/features/account/{account-history.test.tsx,history-rows.test.ts}`
@@ -732,7 +732,7 @@ export interface AvatarPickerViewProps {
 - **Проверка:** команды нового фронта
 - **Коммит:** `feat(web): show the history of the balance`
 
-### F6. Профиль: вид отдельно от логики
+### F6. Профиль: вид отдельно от логики ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** F3
 - **Файлы:** `web/src/features/account/{SettingsPage,AvatarPicker,ChangePasswordForm}.tsx` (два последних переезжают из `features/app/`), `web/src/features/account/views/{SettingsView,PasswordView,AvatarPickerView}.tsx`, `web/tests/features/account/account-settings.test.tsx`
@@ -741,7 +741,7 @@ export interface AvatarPickerViewProps {
 - **Проверка:** команды нового фронта
 - **Коммит:** `refactor(web): keep the look of the profile apart from its logic`
 
-### F7. Курсы
+### F7. Курсы ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** F3, E6
 - **Файлы:** `web/src/features/lessons/course-index.ts`, `web/src/features/account/{ProgressPage.tsx,course-progress.ts}`, `web/src/features/account/views/ProgressView.tsx` (новые), `web/src/core/lessons/progress.ts` (только тип параметра `lessonProgress`), `web/src/features/account/AccountLayout.tsx` (раздел «Курсы»), `web/src/routes.tsx`, `web/tests/lessons/course-index.test.ts` (новый), `web/tests/features/account/{account-progress.test.tsx,course-progress.test.ts,account-frame.test.tsx}`
@@ -754,7 +754,7 @@ export interface AvatarPickerViewProps {
 - **Проверка:** команды нового фронта
 - **Коммит:** `feat(web): show the progress of both courses`
 
-### F8. Обзор
+### F8. Обзор ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** F7
 - **Файлы:** `web/src/features/account/{OverviewPage.tsx,recent-projects.ts}`, `web/src/features/account/views/OverviewView.tsx`, `web/tests/features/account/{account-overview.test.tsx,recent-projects.test.ts}`
@@ -763,7 +763,7 @@ export interface AvatarPickerViewProps {
 - **Проверка:** команды нового фронта
 - **Коммит:** `feat(web): open the account with what comes next`
 
-### F9. Данные состояний и страница `/next/design`
+### F9. Данные состояний и страница `/next/design` ✅
 - **Исполнитель:** sonnet
 - **Зависит от:** F4, F5, F6, F8
 - **Файлы:** `web/src/features/account/views/fixtures.ts`, `web/src/features/design/DesignPage.tsx` (новые), `web/src/routes.tsx`, `web/tests/features/design/design-page.test.tsx` (новый), `docs/design-brief.md` (как открыть страницу; курсы: Python — 36 уроков)
@@ -772,7 +772,7 @@ export interface AvatarPickerViewProps {
 - **Проверка:** команды нового фронта
 - **Коммит:** `feat(web): show every state of the account without a server`
 
-### F10. Проверка на телефоне и документация
+### F10. Проверка на телефоне и документация ✅
 - **Исполнитель:** opus — ручная проверка в браузере
 - **Зависит от:** F9
 - **Файлы:** `docs/architecture.md` (пункт «Личный кабинет»); правки найденного — в `web/src/features/account/**`
