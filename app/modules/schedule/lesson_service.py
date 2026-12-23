@@ -263,8 +263,8 @@ class LessonService:
     async def save_feedback(self, actor: Actor, lesson_id: int, body: FeedbackBody) -> Lesson:
         """Save the feedback of a conducted lesson, replacing what was there.
 
-        The students read what is saved here. This is the one place feedback is written, so whatever must follow a saved feedback
-        (a message to the students, later) is added here.
+        The students read what is saved here. This is the one place feedback is written, so whatever
+        must follow a saved feedback (a message to the students, later) is added here.
 
         Raises:
             LessonNotFoundError: No such lesson, or not the teacher's.
