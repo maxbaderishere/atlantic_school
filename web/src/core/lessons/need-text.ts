@@ -10,7 +10,8 @@ const RU = {
   blockIn:
     "Блок «{block}» стоит не на всех нужных местах: {found} из {count}. Проверь координаты. Считаются только блоки этого запуска.",
   airIn: "Освободи нужные клетки командой с воздухом: сделано {found} из {count}.",
-  anyIn: "Блоков на нужных местах: {found} из {count}. Сверь координаты с заданием.",
+  anyIn:
+    "Блоков на нужных местах: {found} из {count}. Проверь координаты. Считаются только блоки этого запуска.",
   block: "Поставь «{block}»: нужно {count}, сейчас {found}.",
   blockMin: "Поставь «{block}»: нужно хотя бы {count}, сейчас {found}.",
   any: "Поставь блоки: нужно {count}, сейчас {found}.",
@@ -19,6 +20,7 @@ const RU = {
   anyOver: "Блоков слишком много: {found}, а нужно не больше {max}.",
   overIn: "Часть блоков стоит там, где их быть не должно. Сверь координаты с заданием.",
   put: "«{block}» нужно поставить столько раз: {count}. Сейчас: {found}.",
+  putMin: "«{block}» нужно поставить хотя бы столько раз: {count}. Сейчас: {found}.",
   chatEmpty: "Программа пока ничего не написала в чат.",
   chatFew: "Сообщений в чате: {found} из {count}.",
   chatOver: "Сообщений в чате слишком много: {found}, а нужно не больше {max}.",
@@ -35,7 +37,8 @@ const TEXTS: Readonly<Record<Locale, Texts>> = {
     blockIn:
       "O bloco «{block}» não está em todos os lugares certos: {found} de {count}. Confira as coordenadas. Só contam os blocos desta execução.",
     airIn: "Esvazie os lugares certos com um comando de ar: feito {found} de {count}.",
-    anyIn: "Blocos nos lugares certos: {found} de {count}. Confira as coordenadas da tarefa.",
+    anyIn:
+      "Blocos nos lugares certos: {found} de {count}. Confira as coordenadas. Só contam os blocos desta execução.",
     block: "Coloque «{block}»: precisa de {count}, agora há {found}.",
     blockMin: "Coloque «{block}»: precisa de pelo menos {count}, agora há {found}.",
     any: "Coloque blocos: precisa de {count}, agora há {found}.",
@@ -44,6 +47,7 @@ const TEXTS: Readonly<Record<Locale, Texts>> = {
     anyOver: "Blocos demais: há {found}, e o máximo é {max}.",
     overIn: "Alguns blocos estão onde não deveriam. Confira as coordenadas da tarefa.",
     put: "«{block}» precisa ser colocado este número de vezes: {count}. Agora: {found}.",
+    putMin: "«{block}» precisa ser colocado pelo menos este número de vezes: {count}. Agora: {found}.",
     chatEmpty: "O programa ainda não escreveu nada no chat.",
     chatFew: "Mensagens no chat: {found} de {count}.",
     chatOver: "Mensagens demais no chat: {found}, e o máximo é {max}.",
@@ -138,7 +142,10 @@ export function needText({ need, found, count, max }: Missing, locale: Locale): 
     const isAir = list(block).every((id) => id === "air");
     return fill(isAir ? texts.airIn : texts.blockIn, block);
   }
-  if ("put" in need) return fill(over ? texts.blockOver : texts.put, need.put.block);
+  if ("put" in need) {
+    if (over) return fill(texts.blockOver, need.put.block);
+    return fill(max === count ? texts.put : texts.putMin, need.put.block);
+  }
   if ("chat" in need) {
     if (over) return fill(texts.chatOver);
     if (found >= count) return texts.chatText;

@@ -29,8 +29,8 @@ describe("needText", () => {
     [
       "any block in its places",
       missing({ blocks: { in: AT } }, 1, 2),
-      "Блоков на нужных местах: 1 из 2. Сверь координаты с заданием.",
-      "Blocos nos lugares certos: 1 de 2. Confira as coordenadas da tarefa.",
+      "Блоков на нужных местах: 1 из 2. Проверь координаты. Считаются только блоки этого запуска.",
+      "Blocos nos lugares certos: 1 de 2. Confira as coordenadas. Só contam os blocos desta execução.",
     ],
     [
       "a block anywhere",
@@ -77,6 +77,12 @@ describe("needText", () => {
     [
       "too few placings",
       missing({ put: { block: "glowstone" } }, 1, 3),
+      "«светокамень» нужно поставить хотя бы столько раз: 3. Сейчас: 1.",
+      "«pedra luminosa» precisa ser colocado pelo menos este número de vezes: 3. Agora: 1.",
+    ],
+    [
+      "an exact number of placings",
+      missing({ put: { block: "glowstone", count: 3, max: 3 } }, 1, 3, 3),
       "«светокамень» нужно поставить столько раз: 3. Сейчас: 1.",
       "«pedra luminosa» precisa ser colocado este número de vezes: 3. Agora: 1.",
     ],

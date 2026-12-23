@@ -832,14 +832,15 @@ export interface AvatarPickerViewProps {
 |---|---|---|
 | блок, есть `in` | Блок «{block}» стоит не на всех нужных местах: {found} из {count}. Проверь координаты. Считаются только блоки этого запуска. | O bloco «{block}» não está em todos os lugares certos: {found} de {count}. Confira as coordenadas. Só contam os blocos desta execução. |
 | воздух, есть `in` | Освободи нужные клетки командой с воздухом: сделано {found} из {count}. | Esvazie os lugares certos com um comando de ar: feito {found} de {count}. |
-| любой блок, есть `in` | Блоков на нужных местах: {found} из {count}. Сверь координаты с заданием. | Blocos nos lugares certos: {found} de {count}. Confira as coordenadas da tarefa. |
+| любой блок, есть `in` | Блоков на нужных местах: {found} из {count}. Проверь координаты. Считаются только блоки этого запуска. | Blocos nos lugares certos: {found} de {count}. Confira as coordenadas. Só contam os blocos desta execução. |
 | блок без `in`, `max` равен `count` | Поставь «{block}»: нужно {count}, сейчас {found}. | Coloque «{block}»: precisa de {count}, agora há {found}. |
 | блок без `in`, иначе | Поставь «{block}»: нужно хотя бы {count}, сейчас {found}. | Coloque «{block}»: precisa de pelo menos {count}, agora há {found}. |
 | любой блок без `in`, `max` равен `count` | Поставь блоки: нужно {count}, сейчас {found}. | Coloque blocos: precisa de {count}, agora há {found}. |
 | любой блок без `in`, иначе | Поставь блоки: нужно хотя бы {count}, сейчас {found}. | Coloque blocos: precisa de pelo menos {count}, agora há {found}. |
 | блоков больше `max`, без `in` | «{block}» слишком много: {found}, а нужно не больше {max}. | «{block}» demais: há {found}, e o máximo é {max}. |
 | блоков больше `max`, есть `in` | Часть блоков стоит там, где их быть не должно. Сверь координаты с заданием. | Alguns blocos estão onde não deveriam. Confira as coordenadas da tarefa. |
-| `put` | «{block}» нужно поставить столько раз: {count}. Сейчас: {found}. | «{block}» precisa ser colocado este número de vezes: {count}. Agora: {found}. |
+| `put`, `max` равен `count` | «{block}» нужно поставить столько раз: {count}. Сейчас: {found}. | «{block}» precisa ser colocado este número de vezes: {count}. Agora: {found}. |
+| `put`, иначе | «{block}» нужно поставить хотя бы столько раз: {count}. Сейчас: {found}. | «{block}» precisa ser colocado pelo menos este número de vezes: {count}. Agora: {found}. |
 | чат пуст | Программа пока ничего не написала в чат. | O programa ainda não escreveu nada no chat. |
 | сообщений мало | Сообщений в чате: {found} из {count}. | Mensagens no chat: {found} de {count}. |
 | сообщений больше `max` | Сообщений в чате слишком много: {found}, а нужно не больше {max}. | Mensagens demais no chat: {found}, e o máximo é {max}. |
@@ -1206,6 +1207,12 @@ py-premiere/prize | C n=3
 - **Зависит от:** H11
 - **Сделать:** по таблице `docs/audits/school-account-H.md`: тест «другие верные решения», затем данные уроков (№1–5, 7–10, 14), тексты о недостающем (№11–13), очистка журнала в своём `try` (№15), название теста (№16). №6 — сам список других решений.
 - **Коммит:** `test(lessons): other right answers must pass too (expected to fail)`, `fix(lessons): accept every right answer of a task`, `fix(lessons): say plainly what is missing`, `fix(web): run programs even when the journal is missing`
+
+### H13. Находки повторного аудита H ✅
+- **Исполнитель:** sonnet
+- **Зависит от:** H12
+- **Сделать:** по таблице `docs/audits/school-account-H-fix.md`: сначала другие верные решения, затем данные уроков. Заодно пройти все задания обоих курсов: координата, число или слово проверяются, только если названы в тексте урока или в стартовой программе. Тексты `put` и `anyIn`.
+- **Коммит:** `test(lessons): more right answers must pass (expected to fail)`, `fix(lessons): do not ask for what a task does not name`, `fix(lessons): say that a count of placings is the least`
 
 ## Группа I. Python-курс ✅ (2026-12-23)
 - 36 уроков, программа — `docs/python-course.md`; проверка — `tests/test_python_lessons.py`, `tests/test_python_course.py` и `web/tests/lessons`.
