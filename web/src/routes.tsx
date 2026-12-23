@@ -3,9 +3,14 @@
 // editors /blocks and /ide stand here under RequireSession (lazy: Blockly and Monaco are chunks of
 // their own).
 import { Suspense, lazy } from "react";
+import { Navigate } from "react-router";
 import type { RouteObject } from "react-router";
 
-import { AccountPage } from "./features/app/AccountPage.tsx";
+import { AccountLayout } from "./features/account/AccountLayout.tsx";
+import { LessonsPage } from "./features/account/LessonsPage.tsx";
+import { OverviewPage } from "./features/account/OverviewPage.tsx";
+import { PaymentsPage } from "./features/account/PaymentsPage.tsx";
+import { SettingsPage } from "./features/account/SettingsPage.tsx";
 import { AppLayout } from "./features/app/AppLayout.tsx";
 import { LoginPage } from "./features/auth/LoginPage.tsx";
 import { RequireRole, RequireSession, STAFF_ROLES, SessionProvider } from "./features/auth/session.tsx";
@@ -46,7 +51,17 @@ export const routes: RouteObject[] = [
       {
         element: <RequireSession />,
         children: [
-          { path: "/account", element: <AccountPage /> },
+          {
+            path: "/account",
+            element: <AccountLayout />,
+            children: [
+              { index: true, element: <OverviewPage /> },
+              { path: "lessons", element: <LessonsPage /> },
+              { path: "payments", element: <PaymentsPage /> },
+              { path: "settings", element: <SettingsPage /> },
+              { path: "*", element: <Navigate to="/account" replace /> },
+            ],
+          },
           { path: "/gallery", element: <GalleryPage /> },
           { path: "/gallery/:entryId", element: <GalleryEntryPage /> },
           {

@@ -24,8 +24,7 @@ const student = () => ({
 afterEach(() => vi.unstubAllGlobals());
 
 describe("the sections of the account", () => {
-  // F3
-  it.fails("gives a student links to the sections and opens each", async () => {
+  it("gives a student links to the sections and opens each", async () => {
     const { router } = openAccount("/account", student());
     expect(await screen.findByRole("link", { name: "Обзор" })).toHaveAttribute("aria-current", "true");
     for (const [name, path] of [
@@ -55,15 +54,13 @@ describe("the sections of the account", () => {
     await follow("Курсы", "/account/progress", () => screen.findByText("Пройдено уроков: 0 из 36"), router);
   });
 
-  // F3
-  it.fails("marks the section of the address as the current one", async () => {
+  it("marks the section of the address as the current one", async () => {
     openAccount("/account/lessons", student());
     expect(await screen.findByRole("link", { name: "Уроки" })).toHaveAttribute("aria-current", "true");
     expect(link("Обзор")).not.toHaveAttribute("aria-current", "true");
   });
 
-  // F3
-  it.fails("gives a teacher no balance, and takes them from its address to the overview", async () => {
+  it("gives a teacher no balance, and takes them from its address to the overview", async () => {
     const { router, asked } = openAccount("/account/payments", { role: "teacher" });
     await waitFor(() => expect(router.state.location.pathname).toBe("/account"));
     for (const name of ["Обзор", "Уроки", "Профиль"]) {
@@ -82,8 +79,7 @@ describe("the sections of the account", () => {
     expect(screen.queryByRole("link", { name: "Баланс" })).toBeNull();
   });
 
-  // F3
-  it.fails("opens the payment a provider page came back with in the balance", async () => {
+  it("opens the payment a provider page came back with in the balance", async () => {
     const { router } = openAccount(`/account?payment=${PAYMENT_ID}`, {
       ...student(),
       payments: [pixPayment()],
@@ -94,15 +90,13 @@ describe("the sections of the account", () => {
     expect(router.state.location.search).toBe(`?payment=${PAYMENT_ID}`);
   });
 
-  // F3
-  it.fails("asks a guest to sign in and remembers the section", async () => {
+  it("asks a guest to sign in and remembers the section", async () => {
     const { router } = openAccount("/account/lessons", { guest: true });
     await waitFor(() => expect(router.state.location.pathname).toBe("/login"));
     expect(router.state.location.search).toBe("?next=%2Faccount%2Flessons");
   });
 
-  // F3
-  it.fails("keeps the section on the screen when the profile cannot be loaded", async () => {
+  it("keeps the section on the screen when the profile cannot be loaded", async () => {
     openAccount("/account/lessons", { ...student(), down: ["/api/auth/me"] });
     expect(await screen.findByText("Alpha")).toBeVisible();
     expect(await screen.findByRole("button", { name: "Попробовать ещё раз" })).toBeVisible();

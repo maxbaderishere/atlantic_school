@@ -52,6 +52,7 @@ function open({
   left = {},
   lessons = [lesson(21, "Alpha", 3)],
   balanceFails = false,
+  path = "/account",
 }: {
   role?: Role;
   locale?: Locale;
@@ -59,25 +60,30 @@ function open({
   lessons?: MyLesson[];
   /** The balance answers 503 until the test changes `balanceAnswer`. */
   balanceFails?: boolean;
+  path?: string;
 } = {}) {
   const session = testSession(role);
   const balanceAnswer = vi.fn(() =>
     balanceFails ? Response.json({}, { status: 503 }) : Response.json(balance(left)),
   );
-  const fetch = vi.fn<(path: string, init?: RequestInit) => Promise<Response>>(async (path) => {
-    switch (new URL(path, "http://test.local").pathname) {
+  const fetch = vi.fn<(path: string, init?: RequestInit) => Promise<Response>>(async (url) => {
+    switch (new URL(url, "http://test.local").pathname) {
       case "/api/auth/me":
         return Response.json({ ...session.user, name: "Максим Петров" });
       case "/api/my/lessons":
         return Response.json(lessons);
       case "/api/my/balance":
         return balanceAnswer();
+      case "/api/my/balance/history":
+      case "/api/my/progress":
+      case "/api/projects":
+        return Response.json([]);
       default:
-        throw new Error(`Unexpected request: ${path}`);
+        throw new Error(`Unexpected request: ${url}`);
     }
   });
   vi.stubGlobal("fetch", fetch);
-  const view = renderRoutes(accountRoutes, { path: "/account", session, locale });
+  const view = renderRoutes(accountRoutes, { path, session, locale });
   return { ...view, balanceAnswer, fetch };
 }
 
@@ -203,12 +209,13 @@ describe("the balance in words", () => {
 });
 
 describe("past lessons in the account", () => {
+  const LESSONS = "/account/lessons";
   const older = () => lesson(1, "Older", -10);
   const newer = () => lesson(2, "Newer", -2);
   const upcoming = () => lesson(3, "Upcoming", 3);
 
   it("asks for 60 days back and 30 ahead at once and lists past lessons apart, newest first", async () => {
-    const { fetch } = open({ lessons: [older(), newer(), upcoming()] });
+    const { fetch } = open({ path: LESSONS, lessons: [older(), newer(), upcoming()] });
     const heading = await screen.findByText("Прошедшие уроки");
     const [first, second, next] = ["Newer", "Older", "Upcoming"].map((name) => screen.getByText(name));
     expect(follows(heading, first!)).toBe(true);
@@ -226,13 +233,14 @@ describe("past lessons in the account", () => {
   });
 
   it("has no heading of past lessons while there are none", async () => {
-    open({ lessons: [upcoming()] });
+    open({ path: LESSONS, lessons: [upcoming()] });
     expect(await screen.findByText("Upcoming")).toBeVisible();
     expect(screen.queryByText("Прошедшие уроки")).toBeNull();
   });
 
   it("shows under a past lesson what was done at it, as plain text", async () => {
     open({
+      path: LESSONS,
       lessons: [older(), lesson(2, "Newer", -2, { feedback: "<b>Строили дом</b>" })],
     });
     expect(await screen.findByText(/<b>Строили дом<\/b>/)).toBeVisible();
@@ -243,7 +251,7 @@ describe("past lessons in the account", () => {
   });
 
   it("names the past lessons and their text in Portuguese", async () => {
-    open({ locale: "pt-br", lessons: [lesson(2, "Newer", -2, { feedback: "Casa pronta" })] });
+    open({ path: LESSONS, locale: "pt-br", lessons: [lesson(2, "Newer", -2, { feedback: "Casa pronta" })] });
     expect(await screen.findByText("Aulas anteriores")).toBeVisible();
     expect(screen.getByText(/O que fizemos na aula/)).toBeVisible();
     expect(screen.getByText(/Casa pronta/)).toBeVisible();

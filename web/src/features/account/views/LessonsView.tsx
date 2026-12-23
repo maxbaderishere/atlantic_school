@@ -1,4 +1,5 @@
 // The student's lessons in the account: the coming ones, then the past ones with what was done.
+import { Card } from "@astryxdesign/core/Card";
 import { Heading } from "@astryxdesign/core/Heading";
 import { List, ListItem } from "@astryxdesign/core/List";
 import { Text } from "@astryxdesign/core/Text";
@@ -6,7 +7,7 @@ import { VStack } from "@astryxdesign/core/VStack";
 import { CalendarDaysIcon } from "@heroicons/react/24/outline";
 import { HStack } from "@astryxdesign/core/HStack";
 import { useMemo } from "react";
-import type { JSX } from "react";
+import type { JSX, ReactNode } from "react";
 
 import type { MyLesson } from "../../../core/account.ts";
 import { formatSpan, formatTime, localDateKey } from "../../../core/shared/schedule-dates.ts";
@@ -21,6 +22,24 @@ function lessonTime(lesson: MyLesson, day: Intl.DateTimeFormat): string {
     return `${day.format(start)} · ${formatSpan(start, end)}`;
   }
   return `${day.format(start)}, ${formatTime(start)} – ${day.format(end)}, ${formatTime(end)}`;
+}
+
+/** The block the lessons are shown in, whether they are loaded or not. */
+export function LessonsFrame({ children }: { children: ReactNode }): JSX.Element {
+  const { text } = useLocale();
+  return (
+    <Card padding={4} elevation="low">
+      <VStack gap={4}>
+        <VStack gap={1}>
+          <Heading level={2}>{text.accountLessons}</Heading>
+          <Text type="supporting" color="secondary">
+            {text.accountLessonsPeriod}
+          </Text>
+        </VStack>
+        {children}
+      </VStack>
+    </Card>
+  );
 }
 
 export function LessonsView({ upcoming, past }: LessonsViewProps): JSX.Element {

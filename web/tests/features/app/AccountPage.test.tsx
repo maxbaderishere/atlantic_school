@@ -2,13 +2,19 @@ import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { fillIn, UI_TEXT } from "../../../src/core/shared/ui-text.ts";
-import { AccountPage } from "../../../src/features/app/AccountPage.tsx";
-import { RequireSession } from "../../../src/features/auth/session.tsx";
 import { routes } from "../../../src/routes.tsx";
 import { renderRoutes, testSession } from "../../render.tsx";
 
 const text = UI_TEXT.ru;
 const accountRoutes = routes[0]!.children!;
+
+/** The app's routes with a line in place of the editor at `path`. */
+function withStubEditor(list: typeof accountRoutes, path: string): typeof accountRoutes {
+  return list.map((route) => {
+    if (route.path === path) return { path, element: <p>Editor</p> };
+    return route.children ? { ...route, children: withStubEditor(route.children, path) } : route;
+  });
+}
 
 function mockAccount(role: "student" | "teacher" | "admin" = "student") {
   const session = testSession(role);
@@ -44,6 +50,10 @@ function mockAccount(role: "student" | "teacher" | "admin" = "student") {
         return change();
       case "/api/auth/avatar":
         return avatar();
+      case "/api/my/balance/history":
+      case "/api/my/progress":
+      case "/api/projects":
+        return Response.json([]);
       default:
         throw new Error(`Unexpected request: ${path}`);
     }
@@ -73,13 +83,11 @@ describe("personal account", () => {
       ["pt-br", "Estúdio", "Python Minecraft", "/ide"],
     ] as const) {
       const { session } = mockAccount();
-      const { unmount } = renderRoutes(
-        [
-          { element: <RequireSession />, children: [{ path: "/account", element: <AccountPage /> }] },
-          { path, element: <p>Editor</p> },
-        ],
-        { path: "/account", locale, session },
-      );
+      const { unmount } = renderRoutes(withStubEditor(accountRoutes, path), {
+        path: "/account",
+        locale,
+        session,
+      });
       await screen.findByText("Максим Петров");
       fireEvent.click(screen.getByRole("button", { name: studio }));
       fireEvent.click(await screen.findByRole("menuitem", { name: editor }));
@@ -90,7 +98,7 @@ describe("personal account", () => {
 
   it("previews an avatar, cancels or saves it for the account and header", async () => {
     const { avatar, fetch, session } = mockAccount();
-    renderRoutes(accountRoutes, { path: "/account", session });
+    renderRoutes(accountRoutes, { path: "/account/settings", session });
     const edit = await screen.findByRole("button", { name: "Сменить аватарку" });
     const header = screen.getByRole("button", { name: "Steve" });
     const previous = header.querySelector("img")!.src;
@@ -121,7 +129,7 @@ describe("personal account", () => {
   it("a failed avatar save keeps the old picture and lets the student retry", async () => {
     const { avatar, session } = mockAccount();
     avatar.mockImplementationOnce(() => Response.json({}, { status: 503 }));
-    renderRoutes(accountRoutes, { path: "/account", session });
+    renderRoutes(accountRoutes, { path: "/account/settings", session });
     fireEvent.click(await screen.findByRole("button", { name: "Сменить аватарку" }));
     const dialog = within(await screen.findByRole("dialog"));
     fireEvent.click(dialog.getByRole("button", { name: "Лисёнок" }));
@@ -141,10 +149,11 @@ describe("personal account", () => {
     fireEvent.click(screen.getByRole("menuitem", { name: text.accountTitle }));
 
     expect(await screen.findByText("Максим Петров")).toBeVisible();
+    expect(router.state.location.pathname).toBe("/account");
+    fireEvent.click(screen.getByRole("link", { name: text.sectionLessons }));
     expect(await screen.findByText("Alpha")).toBeVisible();
     expect(screen.getByText(`Annie · ${text.lessonStatusCancelled}`)).toBeVisible();
-    expect(router.state.location.pathname).toBe("/account");
-    const [path, init] = fetch.mock.calls.find(([request]) => request.startsWith("/api/my/lessons?"))!;
+    const [path, init] = fetch.mock.calls.findLast(([request]) => request.startsWith("/api/my/lessons?"))!;
     const params = new URL(path, "http://test.local").searchParams;
     expect(new Date(params.get("to")!).getTime()).toBeGreaterThan(new Date(params.get("from")!).getTime());
     expect(init?.headers).toMatchObject({ Authorization: "Bearer token-1" });
@@ -160,7 +169,7 @@ describe("personal account", () => {
     const { lessons, session } = mockAccount("teacher");
     lessons.mockImplementation(() => Response.json({}, { status: 503 }));
     const local = UI_TEXT["pt-br"];
-    renderRoutes(accountRoutes, { path: "/account", session, locale: "pt-br" });
+    renderRoutes(accountRoutes, { path: "/account/lessons", session, locale: "pt-br" });
 
     expect(await screen.findByText(local.panelLoadFailed)).toBeVisible();
     lessons.mockImplementation(() => Response.json([]));
@@ -171,7 +180,7 @@ describe("personal account", () => {
 
   it("validates the confirmation and keeps the current browser signed in after a change", async () => {
     const { change, fetch, session } = mockAccount();
-    const { refresh } = renderRoutes(accountRoutes, { path: "/account", session });
+    const { refresh } = renderRoutes(accountRoutes, { path: "/account/settings", session });
     await screen.findByRole("heading", { name: text.accountTitle });
     fillPassword("different");
     submitPassword();
@@ -198,7 +207,7 @@ describe("personal account", () => {
     change
       .mockImplementationOnce(() => Response.json({ data: { code: "wrong_password" } }, { status: 400 }))
       .mockImplementationOnce(() => Response.json({}, { status: 429, headers: { "Retry-After": "120" } }));
-    renderRoutes(accountRoutes, { path: "/account", session });
+    renderRoutes(accountRoutes, { path: "/account/settings", session });
     await screen.findByRole("heading", { name: text.accountTitle });
     fillPassword();
     submitPassword();

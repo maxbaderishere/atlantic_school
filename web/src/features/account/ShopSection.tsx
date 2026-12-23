@@ -2,12 +2,8 @@
 // payments. Nothing at all while the school takes no payments.
 import { Banner } from "@astryxdesign/core/Banner";
 import { Button } from "@astryxdesign/core/Button";
-import { Card } from "@astryxdesign/core/Card";
-import { Dialog, DialogHeader } from "@astryxdesign/core/Dialog";
-import { Heading } from "@astryxdesign/core/Heading";
-import { VStack } from "@astryxdesign/core/VStack";
 import { useCallback, useRef, useState } from "react";
-import type { JSX } from "react";
+import type { JSX, RefObject } from "react";
 import { useSearchParams } from "react-router";
 
 import { needsEmail, newPaymentKey } from "../../core/account.ts";
@@ -27,6 +23,7 @@ import { PaymentWatch } from "./PaymentWatch.tsx";
 import type { PaymentRow, ShopViewProps } from "./views/contract.ts";
 import { MyPaymentsView } from "./views/MyPaymentsView.tsx";
 import { PurchaseView } from "./views/PurchaseView.tsx";
+import { ShopFrameView } from "./views/ShopFrameView.tsx";
 import { ShopView } from "./views/ShopView.tsx";
 
 /** The address the provider's page comes back to names the payment here. */
@@ -37,6 +34,13 @@ const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
 type Api = ReturnType<typeof createAccountApi>;
 
+/** What was last tried to buy, and with which key. */
+export interface Attempt {
+  packageId: number;
+  method: PaymentMethod;
+  key: string;
+}
+
 type OpenDialog =
   | { step: "buy"; pkg: ShopPackage; method: PaymentMethod }
   | { step: "payment"; publicId: string; known: Payment | undefined; priceWas?: string };
@@ -46,9 +50,11 @@ export interface ShopSectionProps {
   api: Api;
   /** A payment turned out paid: the balance has changed. Keep it stable. */
   onPaid: () => void;
+  /** Kept by the caller, so that it outlives this block. */
+  attemptRef: RefObject<Attempt | null>;
 }
 
-export function ShopSection({ api, onPaid }: ShopSectionProps): JSX.Element | null {
+export function ShopSection({ api, onPaid, attemptRef }: ShopSectionProps): JSX.Element | null {
   const { text } = useLocale();
   const shop = useRemote(api.shop);
   // Reading the packages again may fail, and then a payment on the screen must stay there
@@ -61,7 +67,7 @@ export function ShopSection({ api, onPaid }: ShopSectionProps): JSX.Element | nu
 
   if (shown) {
     return shown.methods.length === 0 ? null : (
-      <Purchases api={api} shop={shown} reloadShop={shop.refresh} onPaid={onPaid} />
+      <Purchases api={api} shop={shown} reloadShop={shop.refresh} onPaid={onPaid} attemptRef={attemptRef} />
     );
   }
   if (shop.state.status === "loading") {
@@ -82,6 +88,7 @@ function Purchases({
   shop,
   reloadShop,
   onPaid,
+  attemptRef,
 }: ShopSectionProps & { shop: Shop; reloadShop: () => Promise<void> }): JSX.Element {
   const { locale, text } = useLocale();
   const history = useRemote(api.payments);
@@ -96,9 +103,8 @@ function Purchases({
   const [busy, setBusy] = useState(false);
   // A second click may arrive before the button is drawn as busy
   const sending = useRef(false);
-  // The last attempt without a payment on the screen: the same choice again goes with its key, until
-  // a payment is opened from the list or finishes
-  const attempt = useRef<{ packageId: number; method: PaymentMethod; key: string } | null>(null);
+  // `attemptRef` is the last attempt without a payment on the screen: the same choice again goes with
+  // its key, until a payment is opened from the list or finishes
 
   const close = (): void => {
     // The answer on its way decides what comes next
@@ -133,10 +139,10 @@ function Purchases({
       setError(text.payEmailInvalid);
       return;
     }
-    const last = attempt.current;
+    const last = attemptRef.current;
     const repeated = last?.packageId === pkg.id && last.method === method;
     let key = repeated ? last.key : newPaymentKey();
-    attempt.current = { packageId: pkg.id, method, key };
+    attemptRef.current = { packageId: pkg.id, method, key };
     sending.current = true;
     setBusy(true);
     try {
@@ -145,13 +151,13 @@ function Purchases({
       // The key of the lost attempt brought back a payment that is already over: this is a new purchase
       if (repeated && !("code" in started) && started.payment.status !== "pending") {
         key = newPaymentKey();
-        attempt.current = { packageId: pkg.id, method, key };
+        attemptRef.current = { packageId: pkg.id, method, key };
         started = await api.startPayment(body, key);
       }
       if ("code" in started) {
         setError(refusalText(started.code, text));
         if (started.code === "payment_key_reused" || started.code === "package_not_found") {
-          attempt.current = null;
+          attemptRef.current = null;
         }
         if (started.code === "package_not_found") {
           void reloadShop();
@@ -161,7 +167,7 @@ function Purchases({
         setError(text.payUnavailable);
       } else {
         const { payment } = started;
-        attempt.current = null;
+        attemptRef.current = null;
         // Nobody is sent to pay a sum they have not seen: then the link is theirs to press
         const changed = payment.amount_cents !== pkg.price_cents;
         setDialog({
@@ -186,13 +192,13 @@ function Purchases({
 
   const settled = useCallback(
     (status: Payment["status"]) => {
-      attempt.current = null;
+      attemptRef.current = null;
       void refreshHistory();
       if (status === "paid") {
         onPaid();
       }
     },
-    [refreshHistory, onPaid],
+    [refreshHistory, onPaid, attemptRef],
   );
 
   // A payment does not name its package: the same kind and number of lessons is the same offer
@@ -213,7 +219,7 @@ function Purchases({
       return undefined;
     }
     return () => {
-      attempt.current = null;
+      attemptRef.current = null;
       setDialog({ step: "payment", publicId: payment.public_id, known: payment });
       if (checkout.kind === "redirect") {
         window.location.assign(checkout.url);
@@ -251,57 +257,51 @@ function Purchases({
   });
 
   return (
-    <Card padding={4} elevation="low">
-      <VStack gap={4}>
-        <Heading level={2}>{text.shopTitle}</Heading>
-        <ShopView
-          groups={groups}
-          buy={(packageId) => {
-            const pkg = shop.packages.find((item) => item.id === packageId)!;
-            choose(pkg, shop.methods[0]!);
-          }}
-        />
-        {history.state.status === "ready" ? (
-          <MyPaymentsView status="ready" rows={history.state.data.map(row)} />
-        ) : history.state.status === "failed" ? (
-          <MyPaymentsView status="failed" retry={history.refresh} />
-        ) : null}
-      </VStack>
-      {dialog ? (
-        <Dialog isOpen onOpenChange={(open) => (open ? undefined : close())} purpose="form" width={420}>
-          <DialogHeader title={text.payTitle} onOpenChange={(open) => (open ? undefined : close())} />
-          <VStack padding={4}>
-            {dialog.step === "buy" ? (
-              <PurchaseView
-                name={fullPackageName(dialog.pkg, locale, text)}
-                price={formatMoney(dialog.pkg.price_cents, dialog.pkg.currency)}
-                methods={shop.methods}
-                method={dialog.method}
-                chooseMethod={(method) => choose(dialog.pkg, method)}
-                email={email}
-                changeEmail={(value) => {
-                  setEmail(value);
-                  setError("");
-                }}
-                error={error}
-                busy={busy}
-                submit={() => void buy(dialog.pkg, dialog.method)}
-                close={close}
-              />
-            ) : (
-              <PaymentWatch
-                key={dialog.publicId}
-                publicId={dialog.publicId}
-                known={dialog.known}
-                priceWas={dialog.priceWas}
-                load={api.payment}
-                onSettled={settled}
-                retryFor={retryFor}
-              />
-            )}
-          </VStack>
-        </Dialog>
+    <ShopFrameView
+      closeDialog={close}
+      dialog={
+        !dialog ? null : dialog.step === "buy" ? (
+          <PurchaseView
+            name={fullPackageName(dialog.pkg, locale, text)}
+            price={formatMoney(dialog.pkg.price_cents, dialog.pkg.currency)}
+            methods={shop.methods}
+            method={dialog.method}
+            chooseMethod={(method) => choose(dialog.pkg, method)}
+            email={email}
+            changeEmail={(value) => {
+              setEmail(value);
+              setError("");
+            }}
+            error={error}
+            busy={busy}
+            submit={() => void buy(dialog.pkg, dialog.method)}
+            close={close}
+          />
+        ) : (
+          <PaymentWatch
+            key={dialog.publicId}
+            publicId={dialog.publicId}
+            known={dialog.known}
+            priceWas={dialog.priceWas}
+            load={api.payment}
+            onSettled={settled}
+            retryFor={retryFor}
+          />
+        )
+      }
+    >
+      <ShopView
+        groups={groups}
+        buy={(packageId) => {
+          const pkg = shop.packages.find((item) => item.id === packageId)!;
+          choose(pkg, shop.methods[0]!);
+        }}
+      />
+      {history.state.status === "ready" ? (
+        <MyPaymentsView status="ready" rows={history.state.data.map(row)} />
+      ) : history.state.status === "failed" ? (
+        <MyPaymentsView status="failed" retry={history.refresh} />
       ) : null}
-    </Card>
+    </ShopFrameView>
   );
 }

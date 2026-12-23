@@ -79,7 +79,7 @@ function open({
   methods = ["pix", "card", "paypal"],
   mine = [],
   locale = "ru",
-  path = "/account",
+  path = "/account/payments",
   role = "student",
 }: {
   methods?: Method[];
@@ -133,6 +133,10 @@ function open({
           key: new Headers(init?.headers).get("Idempotency-Key"),
           body: JSON.parse(init?.body as string) as Sent["body"],
         });
+      case "/api/my/balance/history":
+      case "/api/my/progress":
+      case "/api/projects":
+        return Response.json([]);
       default:
         if (pathname.startsWith("/api/payments/")) {
           return server.show();
