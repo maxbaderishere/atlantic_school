@@ -15,6 +15,7 @@ import { CheckCircleIcon, LightBulbIcon } from "@heroicons/react/24/outline";
 import type { CSSProperties, JSX } from "react";
 
 import type { LessonStep as Step } from "../../core/lessons/format.ts";
+import { needText } from "../../core/lessons/need-text.ts";
 import { fillIn } from "../../core/shared/ui-text.ts";
 import { useLocale } from "../../shared/i18n.tsx";
 import type { TaskStatus } from "./use-lesson-mode.ts";
@@ -46,12 +47,20 @@ export function LessonStep({
   const hints = step.kind === "task" ? step.hints[locale] : [];
   const opened = Math.min(hintsShown, hints.length);
 
-  const taskBannerStatus = isDone ? "success" : status === "failed" ? "error" : "info";
+  const missing = typeof status === "object" ? status.missing : null;
+  const isFailed = status === "failed" || missing !== null;
+  const taskBannerStatus = isDone ? "success" : isFailed ? "error" : "info";
+  const taskDescription =
+    isDone || step.kind !== "task" || step.check.type === "none"
+      ? undefined
+      : missing !== null
+        ? needText(missing, locale)
+        : text.taskRunToCheck;
   const taskLabel = isDone
     ? text.taskDone
     : status === "checking"
       ? text.taskChecking
-      : status === "failed"
+      : isFailed
         ? text.taskFailed
         : text.taskTodo;
 
@@ -76,11 +85,7 @@ export function LessonStep({
         <>
           <Divider variant="subtle" />
           <VStack gap={3}>
-            <Banner
-              status={taskBannerStatus}
-              title={taskLabel}
-              description={!isDone && step.check.type === "run-ok" ? text.taskRunToCheck : undefined}
-            />
+            <Banner status={taskBannerStatus} title={taskLabel} description={taskDescription} />
             {!isDone && step.check.type === "none" ? (
               <Button
                 label={text.markDone}

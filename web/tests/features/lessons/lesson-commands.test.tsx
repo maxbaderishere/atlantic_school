@@ -56,8 +56,7 @@ async function openTask(needs?: readonly object[]) {
 }
 
 describe("a task checked by the commands of the program", () => {
-  // H4
-  it.fails("says how many of the blocks stand where they should", async () => {
+  it("says how many of the blocks stand where they should", async () => {
     const { runner, panel } = await openTask();
 
     await runProgram(runner, "ok", [stone(0), chat]);
@@ -67,8 +66,7 @@ describe("a task checked by the commands of the program", () => {
     expect(within(panel).queryByText("Сделано")).toBeNull();
   });
 
-  // H4
-  it.fails("is done by one fill and a message", async () => {
+  it("is done by one fill and a message", async () => {
     const { runner, panel } = await openTask();
 
     await runProgram(runner, "ok", [bothStones, chat]);
@@ -78,8 +76,7 @@ describe("a task checked by the commands of the program", () => {
     expect(within(panel).queryByText(NO_CHAT)).toBeNull();
   });
 
-  // H4
-  it.fails("says that nothing was written to the chat", async () => {
+  it("says that nothing was written to the chat", async () => {
     const { runner, panel } = await openTask();
 
     await runProgram(runner, "ok", [bothStones]);
@@ -88,8 +85,7 @@ describe("a task checked by the commands of the program", () => {
     expect(within(panel).queryByText("Сделано")).toBeNull();
   });
 
-  // H4
-  it.fails("tells what is missing in Portuguese", async () => {
+  it("tells what is missing in Portuguese", async () => {
     const { runner } = setupLessons({
       path: "/ide?lesson=first-steps",
       lessons: lessonsWith(),
@@ -116,8 +112,7 @@ describe("a task checked by the commands of the program", () => {
     expect(within(panel).queryByText(STONES)).toBeNull();
   });
 
-  // H4
-  it.fails("shows the requirement's own text instead of the ready one", async () => {
+  it("shows the requirement's own text instead of the ready one", async () => {
     const own = { ru: "Поставь камни друг на друга.", "pt-br": "Empilhe as pedras." };
     const { runner, panel } = await openTask([{ ...NEEDS[0], text: own }]);
 
@@ -127,8 +122,7 @@ describe("a task checked by the commands of the program", () => {
     expect(within(panel).queryByText(STONES)).toBeNull();
   });
 
-  // H4
-  it.fails("gives no details when the run ended with an error", async () => {
+  it("gives no details when the run ended with an error", async () => {
     const { runner, panel } = await openTask();
 
     await runProgram(runner, "error", [bothStones, chat]);
@@ -138,8 +132,7 @@ describe("a task checked by the commands of the program", () => {
     expect(within(panel).queryByText("Сделано")).toBeNull();
   });
 
-  // H4
-  it.fails("stays done after a run that did nothing", async () => {
+  it("stays done after a run that did nothing", async () => {
     const { runner, panel } = await openTask();
     await runProgram(runner, "ok", [bothStones, chat]);
     await within(panel).findByText("Сделано");
@@ -150,8 +143,7 @@ describe("a task checked by the commands of the program", () => {
     expect(within(panel).queryByText(FAILED)).toBeNull();
   });
 
-  // H4
-  it.fails("is done by a right run after a failed one", async () => {
+  it("is done by a right run after a failed one", async () => {
     const { runner, panel } = await openTask();
     await runProgram(runner, "ok", [stone(0), chat]);
     await within(panel).findByText(FAILED);

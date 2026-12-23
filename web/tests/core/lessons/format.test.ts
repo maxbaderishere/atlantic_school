@@ -132,3 +132,57 @@ describe("readLesson", () => {
     );
   });
 });
+
+describe("a task checked by commands", () => {
+  const withNeeds = (needs: unknown, extra: object = {}) =>
+    folder((_f, raw) => (steps(raw)[1]!["check"] = { type: "commands", needs, ...extra }));
+  const own = text("Сделай.", "Faça.");
+
+  it("reads every kind of requirement", () => {
+    const needs = [
+      {
+        blocks: {
+          block: "stone",
+          in: [
+            [0, 0, 0],
+            [1, 0, 0, 1, 2, 0],
+          ],
+        },
+      },
+      { blocks: { in: [[0, 0, 0]], count: 0, max: 0 } },
+      { put: { block: ["a", "b", "c", "d"], count: 2 }, text: own },
+      { chat: { contains: ["1", ["2", "3"]], without: ["x"], max: 1 } },
+      { sent: { command: ["world.play_sound", "player.play_sound"], count: 2 } },
+      { sent: { command: "world.fill", args: { block: "air" } }, text: own },
+    ];
+    const task = readLesson(withNeeds(needs)).steps[1];
+    expect(task).toMatchObject({ check: { type: "commands", needs } });
+  });
+
+  it.each<[string, unknown, RegExp]>([
+    ["no needs", undefined, /needs must be a non-empty array/],
+    ["empty needs", [], /needs must be a non-empty array/],
+    ["no kind", [{ text: own }], /exactly one of/],
+    ["two kinds", [{ chat: {}, put: { block: "stone" } }], /exactly one of/],
+    ["unknown need field", [{ chat: {}, txt: own }], /unknown field "txt"/],
+    ["unknown kind field", [{ chat: { conut: 1 } }], /unknown field "conut"/],
+    ["cell of two numbers", [{ blocks: { in: [[0, 0]] } }], /blocks\.in/],
+    ["cell of fractions", [{ blocks: { in: [[0, 0.5, 0]] } }], /blocks\.in/],
+    ["max below count", [{ chat: { count: 2, max: 1 } }], /max is less than count/],
+    ["max below the cells of in", [{ blocks: { in: [[0, 0, 0, 1, 0, 0]], max: 1 } }], /max is less than/],
+    ["negative count", [{ chat: { count: -1 } }], /count must be an integer/],
+    ["put without a block", [{ put: {} }], /put\.block/],
+    ["four blocks without a text", [{ put: { block: ["a", "b", "c", "d"] } }], /needs a text/],
+    ["args without a text", [{ sent: { command: "player.give", args: {} } }], /needs a text/],
+    ["command without a phrase", [{ sent: { command: "world.fill" } }], /no ready phrase/],
+    ["text in one language", [{ chat: {}, text: { ru: "x" } }], /text\.pt-br/],
+    ["contains as a string", [{ chat: { contains: "1" } }], /chat\.contains/],
+  ])("refuses %s, naming the lesson and the step", (_name, needs, problem) => {
+    expect(() => readLesson(withNeeds(needs))).toThrow(problem);
+    expect(() => readLesson(withNeeds(needs))).toThrow(/first-blocks.*steps\[1\]\.check/);
+  });
+
+  it("refuses an unknown field of the check", () => {
+    expect(() => readLesson(withNeeds([{ chat: {} }], { need: 1 }))).toThrow(/unknown field "need"/);
+  });
+});

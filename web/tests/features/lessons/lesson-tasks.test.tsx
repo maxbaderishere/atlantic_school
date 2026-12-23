@@ -101,7 +101,10 @@ describe("lesson tasks", () => {
   it("while the check runs the task says so", async () => {
     const { runner } = setupLessons({
       path: "/ide?lesson=first-steps",
-      taskChecks: { "run-ok": { check: () => new Promise(() => {}) } },
+      taskChecks: {
+        "run-ok": { check: () => new Promise(() => {}) },
+        commands: { check: () => new Promise(() => {}) },
+      },
     });
     const panel = await lessonPanel();
     await readyToRun(runner);

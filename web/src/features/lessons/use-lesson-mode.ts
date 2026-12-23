@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "react-router";
 
 import { DEFAULT_CHECKS } from "../../core/lessons/check.ts";
-import type { TaskChecks } from "../../core/lessons/check.ts";
+import type { CheckResult, TaskChecks } from "../../core/lessons/check.ts";
 import type { Lesson } from "../../core/lessons/format.ts";
 import { createLocalProgressStore, EMPTY_PROGRESS, lessonProjectName } from "../../core/lessons/progress.ts";
 import type { LessonProgress } from "../../core/lessons/progress.ts";
@@ -14,8 +14,8 @@ import { describeProjectError } from "../../components/project-errors.ts";
 import { useLocale } from "../../shared/i18n.tsx";
 import type { FinishedRun } from "../ide/run-session.ts";
 
-/** The check of a task that is not done: running, or the last result was a failure. */
-export type TaskStatus = "checking" | "failed";
+/** The check of a task that is not done: running, or the last result that did not pass. */
+export type TaskStatus = "checking" | Exclude<CheckResult, "passed">;
 
 export interface LessonMode {
   lesson: Lesson | null;
@@ -151,7 +151,7 @@ export function useLessonMode({
     const type = step.check.type;
     setStatuses((current) => ({ ...current, [key]: "checking" }));
     void (async () => {
-      let result: "passed" | "failed";
+      let result: CheckResult;
       try {
         result = await given[type].check(step, { outcome: runOutcome, commands: runCommands });
       } catch {
@@ -162,7 +162,7 @@ export function useLessonMode({
       if (result === "passed") setDone(open.id, step.id);
       setStatuses((current) => {
         const rest = Object.fromEntries(Object.entries(current).filter(([other]) => other !== key));
-        return result === "failed" && isSame ? { ...rest, [key]: "failed" } : rest;
+        return result !== "passed" && isSame ? { ...rest, [key]: result } : rest;
       });
     })();
     // setDone only reads refs and stable setters: a new run is the only trigger.

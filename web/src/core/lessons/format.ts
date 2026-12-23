@@ -3,11 +3,13 @@
 
 import { LOCALES, type Locale } from "../shared/locale.ts";
 import { assertPlainImages, imagePaths, resolveImages, splitHints } from "./markdown.ts";
+import { hasSentPhrase } from "./need-text.ts";
+import { areaCells, type Need, type NeedText } from "./needs.ts";
 
 export const LESSON_FORMAT = "lesson";
 export const LESSON_VERSION = 1;
 export const LESSON_LANGUAGES = ["blocks", "python"] as const;
-export const CHECK_TYPES = ["run-ok", "none"] as const;
+export const CHECK_TYPES = ["run-ok", "none", "commands"] as const;
 
 export type LessonLanguage = (typeof LESSON_LANGUAGES)[number];
 export type CheckType = (typeof CHECK_TYPES)[number];
@@ -33,8 +35,12 @@ export interface TaskStep {
   title: LocalizedText;
   body: LocalizedText;
   hints: Readonly<Record<Locale, readonly string[]>>;
-  check: { type: CheckType };
+  check: TaskRule;
 }
+
+/** How a task is judged; "commands" by what the program sent (needs.ts). */
+export type TaskRule =
+  { type: Exclude<CheckType, "commands"> } | { type: "commands"; needs: readonly Need[] };
 
 export type LessonStep = TheoryStep | TaskStep;
 
@@ -106,6 +112,87 @@ function readId(value: unknown, what: string, fail: Fail, file: string): string 
   if (typeof value !== "string" || !ID.test(value))
     return fail(file, `${what} must be lowercase words joined by "-"`);
   return value;
+}
+
+const NEED_KINDS = ["blocks", "put", "chat", "sent"] as const;
+type NeedKind = (typeof NEED_KINDS)[number];
+const NEED_FIELDS: Readonly<Record<NeedKind, readonly string[]>> = {
+  blocks: ["block", "in", "count", "max"],
+  put: ["block", "count", "max"],
+  chat: ["contains", "without", "count", "max"],
+  sent: ["command", "args", "count", "max"],
+};
+/** More block variants than this have no ready text. */
+const MAX_NAMED_BLOCKS = 3;
+
+function isName(value: unknown): value is string {
+  return typeof value === "string" && value.trim() !== "";
+}
+
+function isNames(value: unknown): value is string | string[] {
+  return isName(value) || (Array.isArray(value) && value.length > 0 && value.every(isName));
+}
+
+function isArea(value: unknown): value is number[] {
+  return Array.isArray(value) && (value.length === 3 || value.length === 6) && value.every(Number.isInteger);
+}
+
+function readNeed(raw: unknown, where: string, fail: Fail, file: string): Need {
+  if (!isRecord(raw)) return fail(file, `${where} must be an object`);
+  onlyKeys(raw, [...NEED_KINDS, "text"], where, fail, file);
+  const kinds = NEED_KINDS.filter((kind) => raw[kind] !== undefined);
+  const [kind] = kinds;
+  if (kind === undefined || kinds.length > 1)
+    return fail(file, `${where} must have exactly one of ${NEED_KINDS.join(", ")}`);
+  const value = raw[kind];
+  const at = `${where}.${kind}`;
+  if (!isRecord(value)) return fail(file, `${at} must be an object`);
+  onlyKeys(value, NEED_FIELDS[kind], at, fail, file);
+  const text: NeedText | undefined =
+    raw["text"] === undefined ? undefined : readText(raw["text"], `${where}.text`, fail, file);
+
+  const { block, command, args, contains, without, count, max } = value;
+  const areas = value["in"];
+  for (const [name, number] of Object.entries({ count, max })) {
+    if (number !== undefined && !(Number.isInteger(number) && (number as number) >= 0))
+      fail(file, `${at}.${name} must be an integer >= 0`);
+  }
+  if (areas !== undefined && !(Array.isArray(areas) && areas.length > 0 && areas.every(isArea)))
+    fail(file, `${at}.in must be an array of cells [x,y,z] and boxes [x1,y1,z1,x2,y2,z2]`);
+  const needed = (count as number | undefined) ?? (areas === undefined ? 1 : areaCells(areas).size);
+  if (max !== undefined && (max as number) < needed) fail(file, `${at}.max is less than count (${needed})`);
+
+  if (kind === "put" || block !== undefined) {
+    if (!isNames(block)) fail(file, `${at}.block must be a name or an array of names`);
+    if (text === undefined && Array.isArray(block) && block.length > MAX_NAMED_BLOCKS)
+      fail(file, `${where} needs a text: it has more than ${MAX_NAMED_BLOCKS} blocks`);
+  }
+  if (kind === "sent") {
+    if (!isNames(command)) return fail(file, `${at}.command must be a name or an array of names`);
+    if (args !== undefined && !isRecord(args)) fail(file, `${at}.args must be an object`);
+    if (text === undefined && args !== undefined) fail(file, `${where} needs a text: it has args`);
+    if (text === undefined && !hasSentPhrase(command))
+      fail(file, `${where} needs a text: there is no ready phrase for its command`);
+  }
+  if (contains !== undefined && !(Array.isArray(contains) && contains.length > 0 && contains.every(isNames)))
+    fail(file, `${at}.contains must be an array of texts or arrays of texts`);
+  if (without !== undefined && !(Array.isArray(without) && without.length > 0 && without.every(isName)))
+    fail(file, `${at}.without must be an array of texts`);
+  // Checked field by field above.
+  return raw as Need;
+}
+
+function readCheck(check: unknown, where: string, fail: Fail, file: string): TaskRule {
+  if (!isRecord(check)) return fail(file, `${where} must be an object`);
+  const type = check["type"];
+  onlyKeys(check, type === "commands" ? ["type", "needs"] : ["type"], where, fail, file);
+  if (!(CHECK_TYPES as readonly unknown[]).includes(type))
+    return fail(file, `${where}.type must be one of ${CHECK_TYPES.join(", ")}`);
+  if (type !== "commands") return { type: type as Exclude<CheckType, "commands"> };
+  const needs = check["needs"];
+  if (!Array.isArray(needs) || needs.length === 0)
+    return fail(file, `${where}.needs must be a non-empty array`);
+  return { type, needs: needs.map((need, i) => readNeed(need, `${where}.needs[${i}]`, fail, file)) };
 }
 
 type Reader = (folder: LessonFolder, fail: Fail) => Lesson;
@@ -216,20 +303,14 @@ function readVersion1(folder: LessonFolder, fail: Fail): Lesson {
         `has a different number of hints in each language (${counts.join(", ")})`,
       );
     }
-    const check = raw["check"];
-    if (!isRecord(check)) return fail(file, `${where}.check must be an object`);
-    onlyKeys(check, ["type"], `${where}.check`, fail, file);
-    const type = check["type"];
-    if (!(CHECK_TYPES as readonly unknown[]).includes(type)) {
-      return fail(file, `${where}.check.type must be one of ${CHECK_TYPES.join(", ")}`);
-    }
+    const check = readCheck(raw["check"], `${where}.check`, fail, file);
     return {
       kind,
       id: stepId,
       title: stepTitle,
       body: bodies as LocalizedText,
       hints: hints as Readonly<Record<Locale, readonly string[]>>,
-      check: { type: type as CheckType },
+      check,
     };
   });
 
