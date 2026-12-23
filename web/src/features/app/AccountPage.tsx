@@ -19,6 +19,7 @@ import { avatars } from "../../components/avatars.ts";
 import { createAccountApi, splitLessons } from "../../core/account.ts";
 import { useLocale } from "../../shared/i18n.tsx";
 import { BalanceSection } from "../account/BalanceSection.tsx";
+import { ShopSection } from "../account/ShopSection.tsx";
 import { LessonsView } from "../account/views/LessonsView.tsx";
 import { useSession, useSignedIn } from "../auth/session.tsx";
 import { RemoteView } from "../teacher/RemoteView.tsx";
@@ -46,6 +47,9 @@ export function AccountPage(): JSX.Element {
     return api.lessons(start, end);
   }, [api]);
   const lessons = useRemote(loadLessons);
+  // Grows with every payment that turns out paid: the balance is then asked for again
+  const [paid, setPaid] = useState(0);
+  const countPaid = useCallback(() => setPaid((count) => count + 1), []);
 
   useEffect(() => {
     document.title = `${text.accountTitle} — Atlantic School`;
@@ -172,7 +176,12 @@ export function AccountPage(): JSX.Element {
               )}
             </RemoteView>
           </VStack>
-          {session.user.role === "student" ? <BalanceSection load={api.balance} /> : null}
+          {session.user.role === "student" ? (
+            <>
+              <BalanceSection load={api.balance} version={paid} />
+              <ShopSection api={api} onPaid={countPaid} />
+            </>
+          ) : null}
           <Grid columns={compact ? 1 : 2} width="100%" gap={5} align="stretch">
             <Card padding={compact ? 4 : 6} elevation="low">
               <VStack gap={4} height="100%">

@@ -1,0 +1,63 @@
+// Packages and payments in words: money, the name of a package, the status and the refusals.
+import type { Payment, PaymentMethod, ShopPackage } from "../../core/account.ts";
+import type { Locale } from "../../core/shared/locale.ts";
+import { fillIn } from "../../core/shared/ui-text.ts";
+import type { UiText } from "../../core/shared/ui-text.ts";
+
+/**
+ * Whole cents as money, written the Brazilian way in every language: the prices are local ones.
+ * The number is written out as a decimal text: money is never a float here.
+ */
+export function formatMoney(cents: number, currency: string): string {
+  const amount = `${Math.floor(cents / 100)}.${String(cents % 100).padStart(2, "0")}`;
+  return new Intl.NumberFormat("pt-BR", { style: "currency", currency }).format(
+    amount as Intl.StringNumericLiteral,
+  );
+}
+
+/** "10 уроков", or "Полный курс, 24 урока". */
+export function packageName(
+  { lessons, label }: Pick<ShopPackage, "lessons" | "label">,
+  locale: Locale,
+  text: UiText,
+): string {
+  const form = new Intl.PluralRules(locale).select(lessons);
+  const template =
+    form === "one" ? text.shopLessonsOne : form === "few" ? text.shopLessonsFew : text.shopLessonsMany;
+  const counted = fillIn(template, { count: lessons });
+  return label === "full_course" ? fillIn(text.shopFullCourse, { lessons: counted }) : counted;
+}
+
+export function statusText(status: Payment["status"], text: UiText): string {
+  return {
+    pending: text.payPending,
+    paid: text.payPaid,
+    failed: text.payFailed,
+    expired: text.payExpired,
+    cancelled: text.payCancelled,
+    refunded: text.payRefunded,
+    charged_back: text.payChargedBack,
+  }[status];
+}
+
+export function methodName(method: PaymentMethod, text: UiText): string {
+  return { pix: text.payPix, card: text.payCard, paypal: text.payPaypal }[method];
+}
+
+/** Why a payment was not started, by `data.code` of the refusal. */
+export function refusalText(code: string | null, text: UiText): string {
+  switch (code) {
+    case "too_many_payments":
+      return text.payTooMany;
+    case "payments_unavailable":
+      return text.payUnavailable;
+    case "package_not_found":
+      return text.payPackageGone;
+    case "payment_key_reused":
+      return text.payKeyReused;
+    case "invalid":
+      return text.payEmailInvalid;
+    default:
+      return text.payRefused;
+  }
+}

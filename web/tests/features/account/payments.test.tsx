@@ -178,7 +178,7 @@ afterEach(() => {
 });
 
 describe("the packages in the account", () => {
-  it.fails("shows nothing about buying while the school takes no payments", async () => {
+  it("shows nothing about buying while the school takes no payments", async () => {
     const { asked } = open({ methods: [] });
     await waitFor(() => expect(asked("/api/my/packages")).not.toHaveLength(0));
     expect(await screen.findByText("Групповые уроки: остался 1")).toBeVisible();
@@ -187,7 +187,7 @@ describe("the packages in the account", () => {
     expect(asked("/api/my/payments")).toHaveLength(0);
   });
 
-  it.fails("lists the packages of both kinds with the price and the price of a lesson", async () => {
+  it("lists the packages of both kinds with the price and the price of a lesson", async () => {
     open();
     expect(await screen.findByText("Купить уроки")).toBeVisible();
     const ten = screen.getByText("10 уроков").closest("li")!;
@@ -201,7 +201,7 @@ describe("the packages in the account", () => {
     expect(screen.getAllByRole("button", { name: "Купить" })).toHaveLength(3);
   });
 
-  it.fails("speaks Portuguese", async () => {
+  it("speaks Portuguese", async () => {
     open({ locale: "pt-br" });
     expect(await screen.findByText("Comprar aulas")).toBeVisible();
     await buy("10 aulas", "Comprar");
@@ -211,7 +211,7 @@ describe("the packages in the account", () => {
 });
 
 describe("paying by Pix", () => {
-  it.fails("asks for the address, then shows the code, its QR and until when to pay", async () => {
+  it("asks for the address, then shows the code, its QR and until when to pay", async () => {
     const writeText = vi.fn(async () => {});
     const { server } = open();
     vi.stubGlobal("navigator", { clipboard: { writeText } });
@@ -241,7 +241,7 @@ describe("paying by Pix", () => {
     expect(JSON.stringify({ ...localStorage })).not.toContain("mae@");
   });
 
-  it.fails("sends one request however often the button is pressed", async () => {
+  it("sends one request however often the button is pressed", async () => {
     const { server } = open();
     let answer: (response: Response) => void = () => {};
     server.start.mockImplementation(() => new Promise<Response>((resolve) => (answer = resolve)));
@@ -255,7 +255,7 @@ describe("paying by Pix", () => {
     expect(server.start).toHaveBeenCalledTimes(1);
   });
 
-  it.fails("repeats a failed attempt with the same key and takes a new one for another method", async () => {
+  it("repeats a failed attempt with the same key and takes a new one for another method", async () => {
     const { server } = open();
     server.start
       .mockImplementationOnce(() =>
@@ -282,7 +282,7 @@ describe("paying by Pix", () => {
     expect(keys[3]).not.toBe(keys[2]);
   });
 
-  it.fails.each([
+  it.each([
     ["too_many_payments", 409, /Слишком много неоплаченных платежей/],
     ["package_not_found", 404, /Этот пакет больше не продаётся/],
     ["payment_key_reused", 409, /Нажмите «Оплатить» ещё раз/],
@@ -297,7 +297,7 @@ describe("paying by Pix", () => {
 });
 
 describe("waiting for the money", () => {
-  it.fails("asks every three seconds, then says it is paid and renews the balance", async () => {
+  it("asks every three seconds, then says it is paid and renews the balance", async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     const { server, asked } = open();
     await buyByPix();
@@ -319,7 +319,7 @@ describe("waiting for the money", () => {
     expect(server.show).not.toHaveBeenCalled();
   });
 
-  it.fails("waits on through a lost connection and does not ask from a hidden tab", async () => {
+  it("waits on through a lost connection and does not ask from a hidden tab", async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     const { server } = open();
     await buyByPix();
@@ -340,7 +340,7 @@ describe("waiting for the money", () => {
     expect(server.show).toHaveBeenCalled();
   });
 
-  it.fails("stops asking once the dialog is closed", async () => {
+  it("stops asking once the dialog is closed", async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     const { server } = open();
     await buyByPix();
@@ -350,7 +350,7 @@ describe("waiting for the money", () => {
     expect(server.show).not.toHaveBeenCalled();
   });
 
-  it.fails("hides an outdated code, keeps asking, and offers a new attempt once expired", async () => {
+  it("hides an outdated code, keeps asking, and offers a new attempt once expired", async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     const { server } = open();
     server.start.mockImplementationOnce(() => {
@@ -379,7 +379,7 @@ describe("waiting for the money", () => {
 });
 
 describe("paying on the provider's page", () => {
-  it.fails("sends the whole tab to the page", async () => {
+  it("sends the whole tab to the page", async () => {
     const { assign, server } = open({ methods: ["paypal"] });
     await buy("10 уроков");
     expect(dialog().queryByRole("textbox")).toBeNull();
@@ -388,7 +388,7 @@ describe("paying on the provider's page", () => {
     expect(server.start.mock.calls[0]![0].body).toEqual({ package_id: 2, method: "paypal" });
   });
 
-  it.fails("opens the payment the page came back with and believes only its status", async () => {
+  it("opens the payment the page came back with and believes only its status", async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     const waiting = payment({ method: "card", checkout: { kind: "redirect", url: PAY_URL } });
     const { server, router, assign } = open({
@@ -408,14 +408,14 @@ describe("paying on the provider's page", () => {
     await waitFor(() => expect(router.state.location.search).toBe(""));
   });
 
-  it.fails("says when there is no such payment", async () => {
+  it("says when there is no such payment", async () => {
     open({ path: "/account?payment=22222222-2222-4222-8222-222222222222" });
     expect(await screen.findByText("Платёж не найден.")).toBeVisible();
   });
 });
 
 describe("the student's own payments", () => {
-  it.fails("continues an unpaid Pix payment without a new one", async () => {
+  it("continues an unpaid Pix payment without a new one", async () => {
     const { server } = open({ mine: [payment()] });
     expect(await screen.findByText("Мои платежи")).toBeVisible();
     fireEvent.click(screen.getByRole("button", { name: "Продолжить" }));
@@ -423,7 +423,7 @@ describe("the student's own payments", () => {
     expect(server.start).not.toHaveBeenCalled();
   });
 
-  it.fails("continues on the provider's page and offers nothing for a paid payment", async () => {
+  it("continues on the provider's page and offers nothing for a paid payment", async () => {
     const { assign, server } = open({
       mine: [
         payment({ method: "card", checkout: { kind: "redirect", url: PAY_URL } }),

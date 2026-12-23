@@ -10,6 +10,21 @@ export type AvatarId = components["schemas"]["AvatarChoice"]["avatar"];
 export type MyLesson = components["schemas"]["MyLesson"];
 export type Balance = components["schemas"]["Balance"];
 export type LessonKind = components["schemas"]["BalanceAdjustment"]["lesson_kind"];
+export type Shop = components["schemas"]["Shop"];
+export type ShopPackage = components["schemas"]["Package"];
+export type Payment = components["schemas"]["Payment"];
+export type PaymentMethod = Payment["method"];
+export type PaymentRequestBody = components["schemas"]["PaymentCreate"];
+
+/** A started payment, or why it was not: `data.code` of the refusal, null when it has none. */
+export type StartedPayment = { payment: Payment } | { code: string | null };
+
+/** A new `Idempotency-Key`; not randomUUID, which a site without HTTPS does not have. */
+export function newPaymentKey(): string {
+  return Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) =>
+    byte.toString(16).padStart(2, "0"),
+  ).join("");
+}
 
 /** Lessons that are not over, as they came; lessons that are over, the newest first. */
 export function splitLessons(lessons: MyLesson[], now: Date): { upcoming: MyLesson[]; past: MyLesson[] } {
@@ -36,6 +51,28 @@ export function createAccountApi(session: Session) {
     lessons: async (from: Date, to: Date) =>
       read(await client.GET("/api/my/lessons", { params: { query: rangeQuery(from, to) } })),
     balance: async () => read(await client.GET("/api/my/balance")),
+    shop: async () => read(await client.GET("/api/my/packages")),
+    payments: async () => read(await client.GET("/api/my/payments")),
+    /** Null when the student has no such payment; rejects when it cannot be asked now. */
+    payment: async (publicId: string): Promise<Payment | null> => {
+      const answer = await client.GET("/api/payments/{public_id}", {
+        params: { path: { public_id: publicId } },
+      });
+      // 422: the address holds something that is no payment id at all
+      return answer.response.status === 404 || answer.response.status === 422 ? null : read(answer);
+    },
+    /** Rejects when no answer came: the payment may be there, so send the same key again. */
+    startPayment: async (body: PaymentRequestBody, key: string): Promise<StartedPayment> => {
+      const { data, error, response } = await client.POST("/api/payments", {
+        params: { header: { "Idempotency-Key": key } },
+        body,
+      });
+      if (response.ok && data) {
+        return { payment: data };
+      }
+      const refusal = error as { data?: { code?: string } | null } | undefined;
+      return { code: refusal?.data?.code ?? (response.status === 422 ? "invalid" : null) };
+    },
     changePassword: async (current: string, password: string, text: UiText): Promise<string | null> => {
       const { data, error, response } = await client.POST("/api/auth/password", {
         body: { current_password: current, new_password: password },
