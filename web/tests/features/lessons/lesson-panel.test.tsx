@@ -5,6 +5,21 @@ import { describe, expect, it } from "vitest";
 import { lessonPanel, openPicker, setupLessons, toolbar } from "./lesson-setup.tsx";
 
 describe("lesson panel", () => {
+  it.fails("opens a numbered step directly without marking the skipped tasks as done", async () => {
+    setupLessons({ path: "/ide?lesson=first-steps" });
+    const panel = within(await lessonPanel());
+    fireEvent.click(panel.getByText("Что такое программа"));
+
+    fireEvent.click(panel.getByRole("button", { name: /Шаг 3 из 3.*Своя программа/ }));
+    expect(panel.getByRole("heading", { name: "Своя программа" })).toBeVisible();
+    expect(panel.getByRole("button", { current: "step" })).toHaveAccessibleName(/Шаг 3 из 3/);
+    expect(panel.getByRole("progressbar")).toHaveAttribute("aria-valuenow", "1");
+
+    fireEvent.click(panel.getByRole("button", { name: /Шаг 2 из 3.*Скажи привет/ }));
+    expect(panel.getByRole("heading", { name: "Скажи привет" })).toBeVisible();
+    expect(panel.getByText("Ещё не сделано")).toBeVisible();
+  });
+
   it("shows the current step and advances to the next task without returning to the list", async () => {
     setupLessons({ path: "/ide?lesson=first-steps" });
     const panel = within(await lessonPanel());
