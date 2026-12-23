@@ -144,7 +144,9 @@ export function useLessonMode({
 
   const saveProgress = (forLessonId: string, change: (current: LessonProgress) => LessonProgress): void => {
     const current = heldRef.current.userId === userId ? heldRef.current.byLesson : {};
-    const next = change(current[forLessonId] ?? store.load(forLessonId));
+    const known = current[forLessonId] ?? store.load(forLessonId);
+    const next = change(known);
+    if (next === known) return;
     store.save(forLessonId, next);
     const updated = { userId, byLesson: { ...current, [forLessonId]: next } };
     heldRef.current = updated;
@@ -265,12 +267,24 @@ export function useLessonMode({
         await create();
         return;
       }
-      try {
-        await projects.open(wanted);
-      } catch (err) {
-        if ((err as { status?: unknown } | null)?.status === 404) await create();
-        else throw err;
-      }
+      /** False when the project is deleted. */
+      const open = async (id: number): Promise<boolean> => {
+        try {
+          await projects.open(id);
+          return true;
+        } catch (err) {
+          if ((err as { status?: unknown } | null)?.status === 404) return false;
+          throw err;
+        }
+      };
+      if (await open(wanted)) return;
+      // Another computer may have made a new one since: this one still remembers the deleted.
+      await owned.firstSync;
+      if (entered.current !== current.id) return;
+      const theirs = owned.serverProject(source.id);
+      if (theirs !== null && theirs !== wanted && (await open(theirs))) {
+        saveProgress(source.id, (progressNow) => ({ ...progressNow, projectId: theirs }));
+      } else await create();
     };
     queue.current = queue.current
       .then(run)

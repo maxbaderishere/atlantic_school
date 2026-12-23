@@ -107,7 +107,7 @@ describe("progress on two computers", () => {
     expect(editor.text).toBe("# from the other computer");
   });
 
-  it.fails("a project deleted here gives way to the one another computer made", async () => {
+  it("a project deleted here gives way to the one another computer made", async () => {
     const server = fakeProgressServer();
     server.keep(TOKEN, { lesson_id: "loops", project_id: 101 });
     const { api, editor } = setupLessons({
@@ -125,17 +125,22 @@ describe("progress on two computers", () => {
     );
   });
 
-  it.fails("theory read again is not sent again", async () => {
+  it("theory read again is not sent again", async () => {
     const server = fakeProgressServer();
     setupLessons({ path: "/ide?lesson=first-steps" });
     const panel = await lessonPanel();
     await readTheory(panel);
-    await waitFor(() => expect(server.uploads).toHaveLength(1));
+    await waitFor(() => {
+      expect(server.record(TOKEN, "first-steps")?.done).toEqual(["intro"]);
+      expect(server.record(TOKEN, "first-steps")?.project_id).not.toBeNull();
+    });
+    await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
+    const sent = server.uploads.length;
 
     await readTheory(panel);
     await act(() => new Promise((resolve) => setTimeout(resolve, 50)));
 
-    expect(server.uploads).toHaveLength(1);
+    expect(server.uploads).toHaveLength(sent);
   });
 
   it("a silent server does not keep the lesson and its project waiting", async () => {

@@ -25,6 +25,8 @@ export interface SyncedProgressStore extends LessonProgressStore {
   start(): () => void;
   /** Settles after the first attempt, successful or not, and no later than 5 s after `start`. */
   readonly firstSync: Promise<void>;
+  /** The project of the lesson the server knew at the first sync; `load` prefers this computer's own. */
+  serverProject(lessonId: string): number | null;
   /** Calls `listener` when progress from the server changed what `load` answers. */
   subscribe(listener: () => void): () => void;
 }
@@ -152,6 +154,19 @@ export function createSyncedProgressStore(api: ProgressApi, local: LessonProgres
     },
   };
 
+  /** Read before anything of this computer is sent: that would replace the projects there. */
+  const serverProjects = new Map<string, number>();
+  const watched: ProgressApi = {
+    ...api,
+    async all() {
+      const records = await api.all();
+      for (const { lesson_id, project_id } of records) {
+        if (project_id !== null) serverProjects.set(lesson_id, project_id);
+      }
+      return records;
+    },
+  };
+
   const listeners = new Set<() => void>();
   const announce = (): void => {
     if (!changed) return;
@@ -180,7 +195,7 @@ export function createSyncedProgressStore(api: ProgressApi, local: LessonProgres
       const covered = [...unsent];
       unsent.clear();
       try {
-        await syncProgress(api, incoming);
+        await syncProgress(watched, incoming);
       } catch (err) {
         covered.forEach((id) => unsent.add(id));
         throw err;
@@ -245,6 +260,7 @@ export function createSyncedProgressStore(api: ProgressApi, local: LessonProgres
       return () => window.removeEventListener("online", push);
     },
     firstSync,
+    serverProject: (lessonId) => serverProjects.get(lessonId) ?? null,
     subscribe(listener) {
       listeners.add(listener);
       return () => listeners.delete(listener);
