@@ -15,7 +15,7 @@ export function formatMoney(cents: number, currency: string): string {
   );
 }
 
-/** "10 уроков", "Полный курс, 24 урока" or "Курс Python, 36 уроков". */
+/** "10 уроков", "Курс McConstructor, 24 урока" or "Курс Python, 36 уроков". */
 export function packageName(
   { lessons, label }: Pick<ShopPackage, "lessons" | "label">,
   locale: Locale,

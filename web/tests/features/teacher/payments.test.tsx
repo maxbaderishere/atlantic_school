@@ -184,7 +184,7 @@ describe("packages", () => {
     const ten = await packageForm();
     expect(priceOf(ten)).toHaveValue("550,00");
     expect(within(ten).getByRole("switch", { name: "В продаже" })).toBeChecked();
-    const course = await packageForm("Индивидуальные уроки: Полный курс, 24 урока");
+    const course = await packageForm("Индивидуальные уроки: Курс McConstructor, 24 урока");
     expect(priceOf(course)).toHaveValue("2160,00");
     expect(within(course).getByRole("switch", { name: "В продаже" })).not.toBeChecked();
   });

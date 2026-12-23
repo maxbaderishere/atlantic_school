@@ -196,7 +196,7 @@ describe("the packages in the account", () => {
     expect(within(ten).getByText("R$ 550,00")).toBeVisible();
     expect(within(ten).getByText("R$ 55,00 за урок")).toBeVisible();
     expect(screen.getByText("1 урок")).toBeVisible();
-    const course = screen.getByText("Полный курс, 24 урока").closest("li")!;
+    const course = screen.getByText("Курс McConstructor, 24 урока").closest("li")!;
     expect(within(course).getByText("R$ 90,00 за урок")).toBeVisible();
     expect(screen.getByText("Групповые уроки")).toBeVisible();
     expect(screen.getByText("Индивидуальные уроки")).toBeVisible();
