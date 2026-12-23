@@ -82,7 +82,12 @@
           {
             "chat": {
               "contains": ["06:00", "08:00", "22:00"],
+              "without": ["24:", "26:", "28:"],
               "count": 12
+            },
+            "text": {
+              "ru": "Покажи в чате все часы суток через два: 06:00, 08:00… После 23 часы начинают с нуля.",
+              "pt-br": "Mostre no chat as horas do dia, de duas em duas: 06:00, 08:00… Depois das 23, o relógio volta ao zero."
             }
           }
         ]

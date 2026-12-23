@@ -357,6 +357,21 @@ for _ in range(2):
       code: 'for step in range(10):\n    mc.message("[" + "#" * step + "." * (10 - step) + f"] {step * 10}%")\n    mc.wait(0.5)\n',
     },
   ],
+  "py-planet/ring": [
+    {
+      why: "the planet stands since the run before, the program makes the ring alone",
+      code: `
+import math
+
+blocks = []
+for dx in range(-10, 11):
+    for dz in range(-10, 11):
+        if 8 <= math.sqrt(dx * dx + dz * dz) <= 10:
+            blocks.append([dx, 12, -30 + dz, "gold_block"])
+mc.place_many(blocks)
+`,
+    },
+  ],
   "py-fstrings/clock": [
     {
       why: "the clock hours go from 0 to 22",

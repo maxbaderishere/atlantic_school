@@ -1033,7 +1033,7 @@ Python, уроки 19–36 (H9):
 ```
 py-fstrings/place | S player.position + C has=[["x","х"],"z"]
 py-fstrings/bar | C n=10 has=["10%","50%","90%"]
-py-fstrings/clock | S player.set_time n=12 + C n=12 has=["06:00","08:00","22:00"]
+py-fstrings/clock | S player.set_time n=12 + C n=12 has=["06:00","08:00","22:00"] without=["24:","26:","28:"], свой текст
 py-cipher/shift | C has=["KHOOR"]
 py-cipher/circle | C has=["CRPELH"]
 py-cipher/crack | C has=["CREEPER"]
@@ -1081,7 +1081,7 @@ py-guess/once | S player.position + C
 py-guess/game | S player.position + C
 py-planet/disk | S world.place_many + B smooth_stone n=105
 py-planet/ball | S world.place_many + B blue_concrete n=300 + C
-py-planet/ring | S world.place_many + B blue_concrete n=300 + B gold_block n=80
+py-planet/ring | S world.place_many + B gold_block n=80
 py-premiere/arena | B * n=9 + C n=2
 py-premiere/rule | C
 py-premiere/prize | C n=3
