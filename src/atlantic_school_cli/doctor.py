@@ -45,14 +45,16 @@ async def _probe(action: Callable[[], Awaitable[None]]) -> None:
 async def check() -> int:
     """Report every service, even when one fails."""
     services = {"Database": database, "Redis": redis, "Minecraft (McIde)": minecraft}
-    tasks = [asyncio.create_task(_probe(action), name=name) for name, action in services.items()]
+    tasks: dict[asyncio.Future[None], str] = {
+        asyncio.create_task(_probe(action)): name for name, action in services.items()
+    }
     status = 0
     async for task in asyncio.as_completed(tasks):
         error = task.exception()
         if error is None:
-            print(f"{task.get_name()}: OK")
+            print(f"{tasks[task]}: OK")
         else:
             # Driver messages can include credentials. Keep only the exception type.
-            print(f"{task.get_name()}: FAIL ({type(error).__name__})")
+            print(f"{tasks[task]}: FAIL ({type(error).__name__})")
             status = 1
     return status

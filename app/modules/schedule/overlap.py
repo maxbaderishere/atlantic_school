@@ -119,7 +119,7 @@ class OverlapChecker:
         people: list[tuple[Literal["teacher", "student"], int]] = []
         if check.teacher_id is not None:
             people.append(("teacher", check.teacher_id))
-        people += [("student", student_id) for student_id in check.student_ids]
+        people.extend(("student", student_id) for student_id in check.student_ids)
         if check.among_themselves:
             for i, (start, end) in enumerate(check.windows):
                 if any(

@@ -5,6 +5,7 @@ from datetime import datetime
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.modules.balance.models import LessonKind
 from app.modules.schedule.lesson_repository import LessonRepository
 from app.modules.schedule.models import LessonModel
 from app.modules.schedule.repository import GroupRepository
@@ -34,7 +35,9 @@ class LessonMembers:
         loose = [lesson for lesson in lessons if not lesson.participants_fixed]
         group_ids = list({lesson.group_id for lesson in loose})
         members = await self._groups.members_of(group_ids)
-        kinds = {group.id: group.kind for group in await self._groups.get_many(group_ids)}
+        kinds: dict[int, LessonKind] = {
+            group.id: group.kind for group in await self._groups.get_many(group_ids)
+        }
         for lesson in loose:
             lesson.kind = kinds[lesson.group_id]
             await self._lessons.record_participants(lesson.id, members[lesson.group_id])

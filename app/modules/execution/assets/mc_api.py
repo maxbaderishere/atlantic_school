@@ -138,8 +138,9 @@ def parse_docstring(node: ast.AST) -> Docstring:
         indent = len(line) - len(line.lstrip())
         entry = ENTRY.match(line.strip())
         if indent <= 4 and entry:
-            current = entry.group(1).lstrip("*")
-            section[current] = entry.group(2)
+            name = entry.group(1).lstrip("*")
+            section[name] = entry.group(2)
+            current = name
         elif current is not None:
             section[current] += " " + line.strip()
     doc.args = {name: markdown(value) for name, value in doc.args.items()}
@@ -171,10 +172,10 @@ class Aliases:
         aliases = self._nodes
 
         class Expander(ast.NodeTransformer):
-            def visit_Name(self, name: ast.Name) -> ast.expr:
-                if name.id in aliases:
-                    return self.visit(ast.parse(ast.unparse(aliases[name.id]), mode="eval").body)
-                return name
+            def visit_Name(self, node: ast.Name) -> ast.expr:
+                if node.id in aliases:
+                    return self.visit(ast.parse(ast.unparse(aliases[node.id]), mode="eval").body)
+                return node
 
         return Expander().visit(ast.parse(ast.unparse(node), mode="eval").body)
 
@@ -195,20 +196,20 @@ class Aliases:
                 and sub.value.id == "Literal"
             ):
                 items = sub.slice.elts if isinstance(sub.slice, ast.Tuple) else [sub.slice]
-                return [item.value for item in items if isinstance(item, ast.Constant)]
+                return [
+                    item.value
+                    for item in items
+                    if isinstance(item, ast.Constant) and isinstance(item.value, str)
+                ]
         return None
 
 
 def module_all(tree: ast.Module) -> list[str]:
     """The names in a module's ``__all__``, which every ``mc`` submodule defines."""
     for node in tree.body:
-        target = (
-            node.targets[0]
-            if isinstance(node, ast.Assign)
-            else node.target
-            if isinstance(node, ast.AnnAssign)
-            else None
-        )
+        if not isinstance(node, (ast.Assign, ast.AnnAssign)):
+            continue
+        target = node.targets[0] if isinstance(node, ast.Assign) else node.target
         if isinstance(target, ast.Name) and target.id == "__all__":
             if node.value is None:
                 break

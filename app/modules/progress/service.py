@@ -48,7 +48,8 @@ class ProgressService:
         now = datetime.now(UTC)
         for lesson in lessons:
             row = rows.get(lesson.lesson_id)
-            done = list(dict.fromkeys([*(row.done if row else []), *lesson.done]))
+            steps = row.done + lesson.done if row else lesson.done
+            done = list(dict.fromkeys(steps))
             hints = dict(row.hints) if row else {}
             for step, count in lesson.hints.items():
                 hints[step] = max(count, hints.get(step, 0))

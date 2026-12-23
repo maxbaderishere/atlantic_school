@@ -103,13 +103,9 @@ def service_params() -> dict[str, frozenset[str]]:
 def _module_all(path: Path) -> frozenset[str] | None:
     """The module's ``__all__``, or None when it has none."""
     for node in ast.parse(path.read_text(encoding="utf-8")).body:
-        target = (
-            node.targets[0]
-            if isinstance(node, ast.Assign)
-            else node.target
-            if isinstance(node, ast.AnnAssign)
-            else None
-        )
+        if not isinstance(node, (ast.Assign, ast.AnnAssign)):
+            continue
+        target = node.targets[0] if isinstance(node, ast.Assign) else node.target
         if isinstance(target, ast.Name) and target.id == "__all__" and node.value is not None:
             return frozenset(ast.literal_eval(node.value))
     return None
@@ -164,11 +160,10 @@ def _syntax(error: SyntaxError, lines: list[str]) -> Json:
     line = min(max(error.lineno or 1, 1), len(lines))
     text = lines[line - 1]
     column = min(max(error.offset or 1, 1), len(text) + 1)
-    end_line = error.end_lineno if error.end_lineno == line else line
     end_column = error.end_offset if error.end_lineno == line and error.end_offset else 0
     if end_column <= column:
         end_column = len(text) + 1 if column <= len(text) else column + 1
-    return _mistake("syntax", line, column, end_line, end_column, message=error.msg)
+    return _mistake("syntax", line, column, line, end_column, message=error.msg)
 
 
 def _definitions(tree: ast.Module, public: dict[str, frozenset[str]]) -> tuple[set[str], bool]:
@@ -200,11 +195,12 @@ def _definitions(tree: ast.Module, public: dict[str, frozenset[str]]) -> tuple[s
                     continue  # `import atlantic_school as mc`: the same
                 defined.add(alias.asname or alias.name.split(".")[0])
         elif isinstance(node, ast.ImportFrom):
+            module = _as_mc(node.module)
             for alias in node.names:
                 if alias.name != "*":
                     defined.add(alias.asname or alias.name)
-                elif node.level == 0 and _as_mc(node.module) in public:
-                    defined.update(public[_as_mc(node.module)])
+                elif node.level == 0 and module is not None and module in public:
+                    defined.update(public[module])
                 else:
                     stars = True
     return defined, stars

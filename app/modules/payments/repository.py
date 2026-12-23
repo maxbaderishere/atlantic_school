@@ -4,7 +4,7 @@ import uuid
 from collections.abc import Collection
 from datetime import datetime
 
-from sqlalchemy import func, select, update
+from sqlalchemy import NotNullable, func, select, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.payments.models import LessonPackageModel, PaymentModel
@@ -140,7 +140,7 @@ class PaymentRepository:
         Those the provider has not given an id yet are left out: there is nothing to ask about.
         """
         query = (
-            select(PaymentModel.provider, PaymentModel.external_id)
+            select(PaymentModel.provider, NotNullable(PaymentModel.external_id))
             .where(
                 PaymentModel.status.in_(statuses),
                 PaymentModel.created_at > since,

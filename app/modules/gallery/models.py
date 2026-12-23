@@ -1,7 +1,8 @@
 """Table of the projects sent to the gallery."""
 
 from datetime import datetime
-from typing import Any, ClassVar, Literal
+from types import MappingProxyType
+from typing import Any, Literal
 
 from sqlalchemy import JSON, ForeignKey, LargeBinary, String, Text
 from sqlalchemy.dialects.postgresql import JSONB
@@ -57,4 +58,4 @@ class GalleryEntryModel(Base):
     reviewed_by: Mapped[int | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"), default=None)
     revision: Mapped[int] = mapped_column(server_default="1")
 
-    __mapper_args__: ClassVar[dict[str, Any]] = {"version_id_col": revision}
+    __mapper_args__ = MappingProxyType({"version_id_col": revision})
