@@ -35,10 +35,10 @@ def answers() -> dict[str, str]:
 
 def main() -> None:
     root = Path(sys.argv[1])
-    sys.path[:0] = [str(root), str(root / "pylib"), str(root / "web" / "tests" / "core" / "constructor")]
+    sys.path[:0] = [str(root), str(root / "pylib")]
     job = json.loads(sys.stdin.buffer.read())
 
-    from run_program import FakeClock, fake_browser
+    from web.tests.core.constructor.run_program import FakeClock, fake_browser
 
     fake_browser()
 
