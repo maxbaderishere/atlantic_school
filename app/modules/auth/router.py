@@ -6,7 +6,7 @@ other requests. After a page reload the IDE calls ``/refresh`` and is signed in 
 """
 
 from datetime import timedelta
-from typing import Annotated
+from typing import Annotated, Any
 
 from fastapi import APIRouter, BackgroundTasks, Cookie, Depends, Response, status
 from fastapi.responses import JSONResponse
@@ -26,16 +26,20 @@ from app.modules.auth.dependencies import (
 )
 from app.modules.auth.schemas import (
     AvatarChoice,
+    EmailChange,
     PasswordChange,
     Profile,
+    ProfileUpdate,
     RegisterRequest,
     RegistrationInfo,
     RunTokenResponse,
     TokenResponse,
     UserInfo,
+    UsernameChange,
 )
 from app.modules.auth.service import TokenPair
 from app.modules.users.dependencies import WhitelistSyncDep
+from app.modules.users.models import UserModel
 from app.modules.users.service import UserService
 
 REFRESH_COOKIE = "mcide_refresh"
@@ -44,6 +48,28 @@ COOKIE_PATH = "/api/auth"
 auth_router = APIRouter(tags=["auth"], prefix="/api/auth")
 
 RefreshCookie = Annotated[str | None, Cookie(alias=REFRESH_COOKIE, include_in_schema=False)]
+
+_PASSWORD_ERRORS: dict[int | str, dict[str, Any]] = {
+    status.HTTP_400_BAD_REQUEST: {
+        "model": ErrorResult,
+        "description": "`data.code` = `wrong_password`: the current one is wrong",
+    },
+}
+
+
+def _profile(user: UserModel) -> Profile:
+    """Return the user as the own profile page shows them."""
+    return Profile(
+        id=str(user.id),
+        username=user.username,
+        mc_nick=user.mc_nick,
+        role=user.role,
+        avatar=user.avatar,
+        name=user.name,
+        birth_date=user.birth_date,
+        gender=user.gender,
+        email=user.email,
+    )
 
 
 def _token_response(
@@ -187,12 +213,7 @@ async def logout(
 @auth_router.post(
     "/password",
     response_model=TokenResponse,
-    responses={
-        status.HTTP_400_BAD_REQUEST: {
-            "model": ErrorResult,
-            "description": "`data.code` = `wrong_password`: the current one is wrong",
-        },
-    },
+    responses=_PASSWORD_ERRORS,
 )
 async def change_password(
     body: PasswordChange,
@@ -214,7 +235,7 @@ async def change_password(
 
 @auth_router.get("/me")
 async def me(user: CurrentUserDep, session: DbDep) -> Profile:
-    """Return the signed-in user, with the name an admin gave.
+    """Return the signed-in user's own profile.
 
     Raises:
         AuthenticationError: The user no longer exists.
@@ -222,14 +243,41 @@ async def me(user: CurrentUserDep, session: DbDep) -> Profile:
     stored = await UserService(session).get(int(user.id))
     if stored is None or not stored.is_active:
         raise AuthenticationError("User is disabled")
-    return Profile(
-        id=str(stored.id),
-        username=stored.username,
-        mc_nick=stored.mc_nick,
-        role=stored.role,
-        name=stored.name,
-        avatar=stored.avatar,
-    )
+    return _profile(stored)
+
+
+@auth_router.patch("/me")
+async def change_profile(body: ProfileUpdate, user: CurrentUserDep, session: DbDep) -> Profile:
+    """Change what the signed-in user's own profile tells: name, date of birth, gender."""
+    stored = await UserService(session).update_profile(int(user.id), body.model_dump(exclude_unset=True))
+    return _profile(stored)
+
+
+@auth_router.put(
+    "/username",
+    responses=_PASSWORD_ERRORS
+    | {
+        status.HTTP_409_CONFLICT: {
+            "model": ErrorResult,
+            "description": "`data.code` = `username_taken`: somebody else has this login",
+        },
+    },
+)
+async def change_username(body: UsernameChange, user: CurrentUserDep, auth: AuthServiceDep) -> Profile:
+    """Change the signed-in user's own login; every device stays signed in.
+
+    Wrong current passwords count as failed sign-ins (429).
+    """
+    return _profile(await auth.change_username(int(user.id), body.current_password, body.username))
+
+
+@auth_router.put("/email", responses=_PASSWORD_ERRORS)
+async def change_email(body: EmailChange, user: CurrentUserDep, auth: AuthServiceDep) -> Profile:
+    """Change the email of the signed-in user's own account. No letter is sent to confirm it.
+
+    Wrong current passwords count as failed sign-ins (429).
+    """
+    return _profile(await auth.change_email(int(user.id), body.current_password, body.email))
 
 
 @auth_router.put("/avatar")

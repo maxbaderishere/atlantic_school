@@ -74,6 +74,9 @@ async def test_me_names_the_signed_in_user(client: AsyncClient, maks: UserModel)
         "mc_nick": "Steve",
         "role": "student",
         "name": None,
+        "birth_date": None,
+        "gender": None,
+        "email": None,
     }
 
 

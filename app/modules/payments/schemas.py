@@ -4,9 +4,9 @@ import uuid
 from datetime import datetime
 from typing import Annotated, Literal, Self
 
-from pydantic import BaseModel, ConfigDict, Field, StringConstraints, TypeAdapter, model_validator
+from pydantic import BaseModel, ConfigDict, Field, TypeAdapter, model_validator
 
-from app.core.schemas import EntityId
+from app.core.schemas import EmailAddress, EntityId
 from app.modules.balance.models import LessonKind
 from app.modules.payments.models import PackageLabel
 from app.modules.payments.providers.base import Currency, PaymentMethod, PaymentStatus
@@ -19,14 +19,6 @@ PAYMENTS_PAGE = 50
 """How many payments the admin gets when the page does not say."""
 
 MAX_PAYMENTS_PAGE = 100
-
-PayerEmail = Annotated[
-    str,
-    StringConstraints(
-        max_length=254, pattern=r"^[^@\s\x00-\x1f\x7f]+@[^@\s\x00-\x1f\x7f]+\.[^@\s\x00-\x1f\x7f]+$"
-    ),
-]
-"""An address by its shape only: the provider is the one who writes to it."""
 
 
 class Package(BaseModel):
@@ -106,7 +98,7 @@ class PaymentCreate(BaseModel):
 
     package_id: EntityId
     method: PaymentMethod
-    payer_email: PayerEmail | None = Field(default=None, repr=False)
+    payer_email: EmailAddress | None = Field(default=None, repr=False)
 
     @model_validator(mode="after")
     def _needs_an_address(self) -> Self:

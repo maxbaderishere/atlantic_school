@@ -1,10 +1,10 @@
 """Body of the people endpoint."""
 
-from typing import Annotated, Literal, Self
+from typing import Literal, Self
 
-from pydantic import BaseModel, ConfigDict, StringConstraints, model_validator
+from pydantic import BaseModel, ConfigDict, model_validator
 
-PersonName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=64)]
+from app.modules.users.schemas import PersonName
 
 
 class PersonUpdate(BaseModel):

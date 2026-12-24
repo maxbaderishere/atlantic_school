@@ -13,8 +13,6 @@ from tests.panel import FUTURE, PASSWORD, School, World, school, when, world  # 
 ABOUT = {"name": "Макс Петров", "birth_date": "2015-03-14", "gender": "boy"}
 PROFILE, LOGIN, EMAIL = "/api/auth/me", "/api/auth/username", "/api/auth/email"
 
-profile_api = pytest.mark.xfail(strict=True, reason="profile page: the server part")
-
 
 async def profile(school: School, who: UserModel) -> dict[str, Any]:
     response = await school.client.get(PROFILE, headers=school.headers(who))
@@ -41,7 +39,6 @@ async def sign_in(client: AsyncClient, username: str) -> Response:
 # --- About me ---
 
 
-@profile_api
 async def test_a_family_fills_in_who_the_student_is(school: School) -> None:
     bob = await school.person("bob")
     before = await profile(school, bob)
@@ -54,7 +51,6 @@ async def test_a_family_fills_in_who_the_student_is(school: School) -> None:
     assert await profile(school, bob) == before | ABOUT
 
 
-@profile_api
 async def test_what_is_not_sent_stays_and_null_clears(school: School) -> None:
     bob = await school.person("bob")
     await school.patch(bob, PROFILE, ABOUT)
@@ -68,7 +64,6 @@ async def test_what_is_not_sent_stays_and_null_clears(school: School) -> None:
     }
 
 
-@profile_api
 @pytest.mark.parametrize(
     "body",
     [
@@ -91,7 +86,6 @@ async def test_a_wrong_profile_changes_nothing(school: School, body: dict[str, A
     assert (await profile(school, bob))["name"] == "Боб"
 
 
-@profile_api
 async def test_the_teacher_sees_the_name_but_no_birthday_or_email(world: World, school: School) -> None:
     await school.patch(world.bob, PROFILE, ABOUT)
     await change_email(school, world.bob, "mother@example.com")
@@ -106,7 +100,6 @@ async def test_the_teacher_sees_the_name_but_no_birthday_or_email(world: World, 
 # --- The login ---
 
 
-@profile_api
 async def test_the_new_login_opens_the_account_and_the_old_one_does_not(school: School) -> None:
     bob = await school.person("bob")
 
@@ -118,7 +111,6 @@ async def test_the_new_login_opens_the_account_and_the_old_one_does_not(school: 
     assert (await sign_in(school.client, "bob.builder")).status_code == 200
 
 
-@profile_api
 async def test_a_new_login_keeps_this_device_signed_in(school: School) -> None:
     bob = await school.person("bob")
     await sign_in(school.client, "bob")
@@ -130,7 +122,6 @@ async def test_a_new_login_keeps_this_device_signed_in(school: School) -> None:
     assert renewed.json()["user"]["username"] == "builder"
 
 
-@profile_api
 async def test_a_login_of_somebody_else_is_refused(school: School) -> None:
     bob = await school.person("bob")
     await school.person("anna")
@@ -142,14 +133,12 @@ async def test_a_login_of_somebody_else_is_refused(school: School) -> None:
     assert (await sign_in(school.client, "bob")).status_code == 200
 
 
-@profile_api
 async def test_the_own_login_again_is_no_conflict(school: School) -> None:
     bob = await school.person("bob")
 
     assert (await change_login(school, bob, "Bob")).status_code == 200
 
 
-@profile_api
 @pytest.mark.parametrize("username", ["ab", "x" * 33, "боб", "bob builder"])
 async def test_the_login_follows_the_rules_of_registration(school: School, username: str) -> None:
     bob = await school.person("bob")
@@ -160,7 +149,6 @@ async def test_the_login_follows_the_rules_of_registration(school: School, usern
 # --- The email ---
 
 
-@profile_api
 async def test_the_email_is_kept_and_can_be_changed(school: School) -> None:
     bob = await school.person("bob")
     assert (await profile(school, bob))["email"] is None
@@ -172,14 +160,12 @@ async def test_the_email_is_kept_and_can_be_changed(school: School) -> None:
         assert (await profile(school, bob))["email"] == email
 
 
-@profile_api
 async def test_brothers_may_have_one_email(school: School) -> None:
     for name in ("bob", "dan"):
         student = await school.person(name)
         assert (await change_email(school, student, "mother@example.com")).status_code == 200
 
 
-@profile_api
 @pytest.mark.parametrize("email", ["", "mother", "mother@example", "a b@example.com", "x" * 250 + "@a.bc"])
 async def test_an_email_must_look_like_one(school: School, email: str) -> None:
     bob = await school.person("bob")
@@ -190,7 +176,6 @@ async def test_an_email_must_look_like_one(school: School, email: str) -> None:
 # --- The current password guards both ---
 
 
-@profile_api
 @pytest.mark.parametrize(("url", "field"), [(LOGIN, "username"), (EMAIL, "email")])
 async def test_a_wrong_password_changes_nothing_and_guessing_is_locked(
     school: School, url: str, field: str
@@ -209,7 +194,6 @@ async def test_a_wrong_password_changes_nothing_and_guessing_is_locked(
     assert await profile(school, bob) == before
 
 
-@profile_api
 @pytest.mark.parametrize(
     ("method", "url", "body"),
     [

@@ -1,8 +1,9 @@
 """Managing users: creating them and changing passwords."""
 
 import re
-from collections.abc import Collection, Iterable
+from collections.abc import Collection, Iterable, Mapping
 from datetime import UTC, datetime
+from typing import Any
 
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -17,6 +18,9 @@ from app.modules.users.roles import Actor, Role
 
 USERNAME_PATTERN = re.compile(r"[a-z0-9_.-]{3,32}")
 """A login: 3 to 32 lower-case letters, digits, ``_``, ``.`` or ``-``."""
+
+PROFILE_FIELDS = frozenset({"name", "birth_date", "gender"})
+"""What a user changes in the own profile without the password."""
 
 
 def normalize_username(username: str) -> str:
@@ -83,6 +87,27 @@ class UserService:
             raise AuthenticationError("User is disabled")
         user.avatar = avatar
         await self._session.commit()
+
+    async def update_profile(self, user_id: int, changes: Mapping[str, Any]) -> UserModel:
+        """Save what an active user tells about himself: some of ``PROFILE_FIELDS``.
+
+        Args:
+            user_id: The user.
+            changes: New values by column, already checked; None clears one.
+
+        Returns:
+            The user as saved.
+
+        Raises:
+            AuthenticationError: The user is gone or disabled.
+        """
+        user = await self._users.get_for_update(user_id)
+        if user is None or not user.is_active:
+            raise AuthenticationError("User is disabled")
+        for field in PROFILE_FIELDS & changes.keys():
+            setattr(user, field, changes[field])
+        await self._session.commit()
+        return user
 
     async def set_password(self, username: str, password: str) -> None:
         """Change a user's password and end all their sign-ins.

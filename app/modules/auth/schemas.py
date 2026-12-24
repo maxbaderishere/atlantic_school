@@ -1,14 +1,43 @@
 """Bodies of the sign-in endpoints."""
 
-from typing import Annotated, Literal
+from datetime import UTC, date, datetime
+from typing import Annotated, Literal, Self
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import (
+    AfterValidator,
+    BaseModel,
+    BeforeValidator,
+    ConfigDict,
+    Field,
+    field_validator,
+    model_validator,
+)
 
+from app.core.schemas import EmailAddress
 from app.modules.auth.passwords import MAX_PASSWORD_LENGTH, MIN_PASSWORD_LENGTH
 from app.modules.auth.tokens import NICK_PATTERN
-from app.modules.users.models import Avatar
+from app.modules.users.models import Avatar, Gender
 from app.modules.users.roles import Role
+from app.modules.users.schemas import PersonName
 from app.modules.users.service import USERNAME_PATTERN, normalize_username
+
+MIN_BIRTH_DATE = date(1900, 1, 1)
+
+
+def _normalized(value: object) -> object:
+    return normalize_username(value) if isinstance(value, str) else value
+
+
+def _birth_date(value: date) -> date:
+    if not MIN_BIRTH_DATE <= value <= datetime.now(UTC).date():
+        raise ValueError("the date of birth must be between 1900-01-01 and today")
+    return value
+
+
+Username = Annotated[str, BeforeValidator(_normalized), Field(pattern=f"^{USERNAME_PATTERN.pattern}$")]
+"""A login as typed in a form; read in lower case and without spaces around it."""
+
+BirthDate = Annotated[date, AfterValidator(_birth_date)]
 
 
 class RegisterRequest(BaseModel):
@@ -36,15 +65,10 @@ class RegisterRequest(BaseModel):
         },
     )
 
-    username: Annotated[str, Field(pattern=f"^{USERNAME_PATTERN.pattern}$")]
+    username: Username
     password: Annotated[str, Field(min_length=MIN_PASSWORD_LENGTH, max_length=MAX_PASSWORD_LENGTH)]
     mc_nick: Annotated[str, Field(pattern=f"^{NICK_PATTERN.pattern}$")]
     invite_code: Annotated[str | None, Field(max_length=32)] = None
-
-    @field_validator("username", mode="before")
-    @classmethod
-    def _normalize(cls, value: object) -> object:
-        return normalize_username(value) if isinstance(value, str) else value
 
     @field_validator("mc_nick", mode="before")
     @classmethod
@@ -92,10 +116,66 @@ class Profile(UserInfo):
     """The signed-in user as the personal account shows them.
 
     Attributes:
-        name: Real name, set only by an admin; null until then.
+        name: Real name; null until an admin or the user gives it.
+        birth_date: Date of birth; null until given.
+        gender: ``boy`` or ``girl``; null until given.
+        email: Address of the family; null until given.
     """
 
     name: str | None
+    birth_date: date | None
+    gender: Gender | None
+    email: str | None
+
+
+class ProfileUpdate(BaseModel):
+    """What changes in the own profile; what is absent stays, null clears.
+
+    Attributes:
+        name: The real name, 1-64 characters, trimmed.
+        birth_date: Date of birth, not in the future.
+        gender: ``boy`` or ``girl``.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    name: PersonName | None = None
+    birth_date: BirthDate | None = None
+    gender: Gender | None = None
+
+    @model_validator(mode="after")
+    def _not_empty(self) -> Self:
+        if not self.model_fields_set:
+            raise ValueError("change at least one of name, birth_date, gender")
+        return self
+
+
+class UsernameChange(BaseModel):
+    """A new login for the signed-in user.
+
+    Attributes:
+        current_password: The password of the account.
+        username: The new login, by the rules of registration.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    current_password: Annotated[str, Field(max_length=MAX_PASSWORD_LENGTH)]
+    username: Username
+
+
+class EmailChange(BaseModel):
+    """A new email of the signed-in user.
+
+    Attributes:
+        current_password: The password of the account.
+        email: The new address; no letter is sent to confirm it.
+    """
+
+    model_config = ConfigDict(extra="forbid")
+
+    current_password: Annotated[str, Field(max_length=MAX_PASSWORD_LENGTH)]
+    email: EmailAddress
 
 
 class PasswordChange(BaseModel):

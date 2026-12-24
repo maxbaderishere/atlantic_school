@@ -24,6 +24,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/auth/email": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Change Email
+         * @description Change the email of the signed-in user's own account. No letter is sent to confirm it.
+         *
+         *     Wrong current passwords count as failed sign-ins (429).
+         */
+        put: operations["change_email_api_auth_email_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/auth/login": {
         parameters: {
             query?: never;
@@ -76,7 +98,7 @@ export interface paths {
         };
         /**
          * Me
-         * @description Return the signed-in user, with the name an admin gave.
+         * @description Return the signed-in user's own profile.
          *
          *     Raises:
          *         AuthenticationError: The user no longer exists.
@@ -87,7 +109,11 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        patch?: never;
+        /**
+         * Change Profile
+         * @description Change what the signed-in user's own profile tells: name, date of birth, gender.
+         */
+        patch: operations["change_profile_api_auth_me_patch"];
         trace?: never;
     };
     "/api/auth/password": {
@@ -198,6 +224,28 @@ export interface paths {
          *     somebody else's. The page asks for a new one when the program's token has expired.
          */
         post: operations["run_token_api_auth_run_token_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/auth/username": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Change Username
+         * @description Change the signed-in user's own login; every device stays signed in.
+         *
+         *     Wrong current passwords count as failed sign-ins (429).
+         */
+        put: operations["change_username_api_auth_username_put"];
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1429,6 +1477,20 @@ export interface components {
             seconds: number;
         };
         /**
+         * EmailChange
+         * @description A new email of the signed-in user.
+         *
+         *     Attributes:
+         *         current_password: The password of the account.
+         *         email: The new address; no letter is sent to confirm it.
+         */
+        EmailChange: {
+            /** Current Password */
+            current_password: string;
+            /** Email */
+            email: string;
+        };
+        /**
          * EntityFreeze
          * @description Stop one of the caller's entities from moving, or let it move again.
          */
@@ -2639,7 +2701,7 @@ export interface components {
          *
          *     Attributes:
          *         id: The user's id.
-         *         name: Real name, set by an admin; the UI shows the nick while it is null.
+         *         name: Real name, from an admin or the person; the UI shows the nick while it is null.
          *         mc_nick: Minecraft nick.
          *         username: Login.
          */
@@ -2853,11 +2915,20 @@ export interface components {
          * @description The signed-in user as the personal account shows them.
          *
          *     Attributes:
-         *         name: Real name, set only by an admin; null until then.
+         *         name: Real name; null until an admin or the user gives it.
+         *         birth_date: Date of birth; null until given.
+         *         gender: ``boy`` or ``girl``; null until given.
+         *         email: Address of the family; null until given.
          */
         Profile: {
             /** Avatar */
             avatar?: ("student" | "freckles" | "headphones" | "ribbons" | "fox" | "panda" | "axolotl" | "robot" | "dragon" | "bee") | null;
+            /** Birth Date */
+            birth_date: string | null;
+            /** Email */
+            email: string | null;
+            /** Gender */
+            gender: ("boy" | "girl") | null;
             /** Id */
             id: string;
             /** Mc Nick */
@@ -2871,6 +2942,23 @@ export interface components {
             role: "student" | "teacher" | "admin";
             /** Username */
             username: string;
+        };
+        /**
+         * ProfileUpdate
+         * @description What changes in the own profile; what is absent stays, null clears.
+         *
+         *     Attributes:
+         *         name: The real name, 1-64 characters, trimmed.
+         *         birth_date: Date of birth, not in the future.
+         *         gender: ``boy`` or ``girl``.
+         */
+        ProfileUpdate: {
+            /** Birth Date */
+            birth_date?: string | null;
+            /** Gender */
+            gender?: ("boy" | "girl") | null;
+            /** Name */
+            name?: string | null;
         };
         /**
          * Project
@@ -3511,6 +3599,20 @@ export interface components {
             username: string;
         };
         /**
+         * UsernameChange
+         * @description A new login for the signed-in user.
+         *
+         *     Attributes:
+         *         current_password: The password of the account.
+         *         username: The new login, by the rules of registration.
+         */
+        UsernameChange: {
+            /** Current Password */
+            current_password: string;
+            /** Username */
+            username: string;
+        };
+        /**
          * ValidationIssue
          * @description One wrong field of a request (422).
          *
@@ -3553,6 +3655,57 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AvatarChoice"];
+                };
+            };
+            /** @description The request cannot be carried out; `data.code` says why */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResult"];
+                };
+            };
+            /** @description The server or the Minecraft server failed */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResult"];
+                };
+            };
+        };
+    };
+    change_email_api_auth_email_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EmailChange"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Profile"];
+                };
+            };
+            /** @description `data.code` = `wrong_password`: the current one is wrong */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResult"];
                 };
             };
             /** @description The request cannot be carried out; `data.code` says why */
@@ -3661,6 +3814,48 @@ export interface operations {
             cookie?: never;
         };
         requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Profile"];
+                };
+            };
+            /** @description The request cannot be carried out; `data.code` says why */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResult"];
+                };
+            };
+            /** @description The server or the Minecraft server failed */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResult"];
+                };
+            };
+        };
+    };
+    change_profile_api_auth_me_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProfileUpdate"];
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {
@@ -3890,6 +4085,66 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RunTokenResponse"];
+                };
+            };
+            /** @description The request cannot be carried out; `data.code` says why */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResult"];
+                };
+            };
+            /** @description The server or the Minecraft server failed */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResult"];
+                };
+            };
+        };
+    };
+    change_username_api_auth_username_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UsernameChange"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Profile"];
+                };
+            };
+            /** @description `data.code` = `wrong_password`: the current one is wrong */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResult"];
+                };
+            };
+            /** @description `data.code` = `username_taken`: somebody else has this login */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResult"];
                 };
             };
             /** @description The request cannot be carried out; `data.code` says why */

@@ -21,6 +21,14 @@ PathId = Annotated[int, Path(ge=1, le=MAX_ID)]
 IdempotencyKey = Annotated[str, StringConstraints(min_length=8, max_length=64, pattern=r"^[A-Za-z0-9_-]+$")]
 """The ``Idempotency-Key`` header: a request sent again with the same key is carried out once."""
 
+EmailAddress = Annotated[
+    str,
+    StringConstraints(
+        max_length=254, pattern=r"^[^@\s\x00-\x1f\x7f]+@[^@\s\x00-\x1f\x7f]+\.[^@\s\x00-\x1f\x7f]+$"
+    ),
+]
+"""An address by its shape only: whether it exists shows when somebody writes to it."""
+
 MIN_DATE = date(2000, 1, 1)
 MAX_DATE = date(2100, 1, 1)
 """The calendar of the school: dates outside it are refused before any arithmetic on them."""

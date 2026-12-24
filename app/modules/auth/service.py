@@ -18,10 +18,16 @@ import uuid
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import AuthSettings
-from app.core.exceptions import AuthenticationError, InvalidInviteError, WrongPasswordError
+from app.core.exceptions import (
+    AuthenticationError,
+    InvalidInviteError,
+    UserExistsError,
+    WrongPasswordError,
+)
 from app.modules.auth.invite_repository import InviteRepository
 from app.modules.auth.invites import hash_invite
 from app.modules.auth.login_guard import LoginGuard
@@ -171,21 +177,61 @@ class AuthService:
             LoginThrottledError: Too many wrong passwords; counted together with failed sign-ins.
             WrongPasswordError: The current password is wrong.
         """
-        user = await self._users.get_for_update(user_id)
-        if user is None or not user.is_active:
-            raise AuthenticationError("User is disabled")
-        await self._guard.check(user.username)
-        if not verify_password(user.password_hash, current):
-            await self._guard.failed(user.username)
-            raise WrongPasswordError("The current password is wrong")
-        await self._guard.succeeded(user.username)
-
+        user = await self._confirmed(user_id, current)
         user.password_hash = hash_password(new)
         await self._refresh_tokens.revoke_user(user.id, datetime.now(UTC))
         pair = await self._issue(user, family=uuid.uuid4().hex)
         await self._session.commit()
         logger.info("User %s changed the password", user.username)
         return pair
+
+    async def change_username(self, user_id: int, current: str, username: str) -> UserModel:
+        """Change the login. Sign-ins go on: they know the user by id.
+
+        Args:
+            user_id: The signed-in user.
+            current: The password of the account, as typed.
+            username: The new login, already checked against the rules and in lower case.
+
+        Raises:
+            AuthenticationError: The user is gone or disabled.
+            LoginThrottledError: Too many wrong passwords; counted together with failed sign-ins.
+            WrongPasswordError: The password is wrong.
+            UserExistsError: Somebody else has this login.
+        """
+        user = await self._confirmed(user_id, current)
+        if username == user.username:
+            return user
+        if await self._users.username_taken(username):
+            raise UserExistsError("This login is already taken", code="username_taken")
+        user.username = username
+        try:
+            await self._session.commit()
+        except IntegrityError as err:
+            # Someone took the login between the check and the commit
+            await self._session.rollback()
+            raise UserExistsError("This login is already taken", code="username_taken") from err
+        logger.info("User %s changed the login", user.id)
+        return user
+
+    async def change_email(self, user_id: int, current: str, email: str) -> UserModel:
+        """Change the email of the account.
+
+        Args:
+            user_id: The signed-in user.
+            current: The password of the account, as typed.
+            email: The new address.
+
+        Raises:
+            AuthenticationError: The user is gone or disabled.
+            LoginThrottledError: Too many wrong passwords; counted together with failed sign-ins.
+            WrongPasswordError: The password is wrong.
+        """
+        user = await self._confirmed(user_id, current)
+        user.email = email
+        await self._session.commit()
+        logger.info("User %s changed the email", user.id)
+        return user
 
     async def refresh(self, refresh_token: str | None) -> TokenPair:
         """Replace a refresh token with a new pair of tokens.
@@ -233,6 +279,24 @@ class AuthService:
         if stored is not None:
             await self._refresh_tokens.revoke_family(stored.family, datetime.now(UTC))
             await self._session.commit()
+
+    async def _confirmed(self, user_id: int, current: str) -> UserModel:
+        """Return the signed-in user, locked, once the current password proves it is them.
+
+        Raises:
+            AuthenticationError: The user is gone or disabled.
+            LoginThrottledError: Too many wrong passwords; counted together with failed sign-ins.
+            WrongPasswordError: The password is wrong.
+        """
+        user = await self._users.get_for_update(user_id)
+        if user is None or not user.is_active:
+            raise AuthenticationError("User is disabled")
+        await self._guard.check(user.username)
+        if not verify_password(user.password_hash, current):
+            await self._guard.failed(user.username)
+            raise WrongPasswordError("The current password is wrong")
+        await self._guard.succeeded(user.username)
+        return user
 
     async def _issue(self, user: UserModel, family: str) -> TokenPair:
         """Create an access token and store a new refresh token of the family."""

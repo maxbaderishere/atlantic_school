@@ -49,6 +49,9 @@ async def test_the_profile_has_the_name_the_admin_gave(school: School) -> None:
         "mc_nick": "Bob",
         "role": "student",
         "name": "Боб Строитель",
+        "birth_date": None,
+        "gender": None,
+        "email": None,
     }
 
 

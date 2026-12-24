@@ -678,6 +678,29 @@
         "title": "EffectArgs",
         "type": "object"
       },
+      "EmailChange": {
+        "additionalProperties": false,
+        "description": "A new email of the signed-in user.\n\nAttributes:\n    current_password: The password of the account.\n    email: The new address; no letter is sent to confirm it.",
+        "properties": {
+          "current_password": {
+            "maxLength": 128,
+            "title": "Current Password",
+            "type": "string"
+          },
+          "email": {
+            "maxLength": 254,
+            "pattern": "^[^@\\s\\x00-\\x1f\\x7f]+@[^@\\s\\x00-\\x1f\\x7f]+\\.[^@\\s\\x00-\\x1f\\x7f]+$",
+            "title": "Email",
+            "type": "string"
+          }
+        },
+        "required": [
+          "current_password",
+          "email"
+        ],
+        "title": "EmailChange",
+        "type": "object"
+      },
       "EntityFreeze": {
         "description": "Stop one of the caller's entities from moving, or let it move again.",
         "properties": {
@@ -2843,7 +2866,7 @@
         "type": "object"
       },
       "PersonRef": {
-        "description": "A person as groups and lessons name them: no role, no secrets.\n\nAttributes:\n    id: The user's id.\n    name: Real name, set by an admin; the UI shows the nick while it is null.\n    mc_nick: Minecraft nick.\n    username: Login.",
+        "description": "A person as groups and lessons name them: no role, no secrets.\n\nAttributes:\n    id: The user's id.\n    name: Real name, from an admin or the person; the UI shows the nick while it is null.\n    mc_nick: Minecraft nick.\n    username: Login.",
         "properties": {
           "id": {
             "title": "Id",
@@ -3223,7 +3246,7 @@
         "type": "object"
       },
       "Profile": {
-        "description": "The signed-in user as the personal account shows them.\n\nAttributes:\n    name: Real name, set only by an admin; null until then.",
+        "description": "The signed-in user as the personal account shows them.\n\nAttributes:\n    name: Real name; null until an admin or the user gives it.\n    birth_date: Date of birth; null until given.\n    gender: ``boy`` or ``girl``; null until given.\n    email: Address of the family; null until given.",
         "properties": {
           "avatar": {
             "anyOf": [
@@ -3247,6 +3270,44 @@
               }
             ],
             "title": "Avatar"
+          },
+          "birth_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Birth Date"
+          },
+          "email": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Email"
+          },
+          "gender": {
+            "anyOf": [
+              {
+                "enum": [
+                  "boy",
+                  "girl"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gender"
           },
           "id": {
             "title": "Id",
@@ -3286,9 +3347,60 @@
           "username",
           "mc_nick",
           "role",
-          "name"
+          "name",
+          "birth_date",
+          "gender",
+          "email"
         ],
         "title": "Profile",
+        "type": "object"
+      },
+      "ProfileUpdate": {
+        "additionalProperties": false,
+        "description": "What changes in the own profile; what is absent stays, null clears.\n\nAttributes:\n    name: The real name, 1-64 characters, trimmed.\n    birth_date: Date of birth, not in the future.\n    gender: ``boy`` or ``girl``.",
+        "properties": {
+          "birth_date": {
+            "anyOf": [
+              {
+                "format": "date",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Birth Date"
+          },
+          "gender": {
+            "anyOf": [
+              {
+                "enum": [
+                  "boy",
+                  "girl"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Gender"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "maxLength": 64,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          }
+        },
+        "title": "ProfileUpdate",
         "type": "object"
       },
       "Project": {
@@ -3637,7 +3749,6 @@
             "type": "string"
           },
           "username": {
-            "pattern": "^[a-z0-9_.-]{3,32}$",
             "title": "Username",
             "type": "string"
           }
@@ -4286,6 +4397,27 @@
         "title": "UserInfo",
         "type": "object"
       },
+      "UsernameChange": {
+        "additionalProperties": false,
+        "description": "A new login for the signed-in user.\n\nAttributes:\n    current_password: The password of the account.\n    username: The new login, by the rules of registration.",
+        "properties": {
+          "current_password": {
+            "maxLength": 128,
+            "title": "Current Password",
+            "type": "string"
+          },
+          "username": {
+            "title": "Username",
+            "type": "string"
+          }
+        },
+        "required": [
+          "current_password",
+          "username"
+        ],
+        "title": "UsernameChange",
+        "type": "object"
+      },
       "ValidationIssue": {
         "description": "One wrong field of a request (422).\n\nAttributes:\n    loc: Where it is, such as ``[\"body\", \"args\", \"x\"]``.\n    msg: What is wrong with it.",
         "properties": {
@@ -4392,6 +4524,73 @@
         ]
       }
     },
+    "/api/auth/email": {
+      "put": {
+        "description": "Change the email of the signed-in user's own account. No letter is sent to confirm it.\n\nWrong current passwords count as failed sign-ins (429).",
+        "operationId": "change_email_api_auth_email_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/EmailChange"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Profile"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "`data.code` = `wrong_password`: the current one is wrong"
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "The request cannot be carried out; `data.code` says why"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "The server or the Minecraft server failed"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Change Email",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
     "/api/auth/login": {
       "post": {
         "description": "Sign in with login and password.\n\nForm fields ``username`` and ``password`` (OAuth2 password flow, as Swagger's\nAuthorize dialog sends them). Answers with an access token and sets the refresh cookie.",
@@ -4481,7 +4680,7 @@
     },
     "/api/auth/me": {
       "get": {
-        "description": "Return the signed-in user, with the name an admin gave.\n\nRaises:\n    AuthenticationError: The user no longer exists.",
+        "description": "Return the signed-in user's own profile.\n\nRaises:\n    AuthenticationError: The user no longer exists.",
         "operationId": "me_api_auth_me_get",
         "responses": {
           "200": {
@@ -4521,6 +4720,61 @@
           }
         ],
         "summary": "Me",
+        "tags": [
+          "auth"
+        ]
+      },
+      "patch": {
+        "description": "Change what the signed-in user's own profile tells: name, date of birth, gender.",
+        "operationId": "change_profile_api_auth_me_patch",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ProfileUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Profile"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "The request cannot be carried out; `data.code` says why"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "The server or the Minecraft server failed"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Change Profile",
         "tags": [
           "auth"
         ]
@@ -4777,6 +5031,83 @@
           }
         ],
         "summary": "Run Token",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/auth/username": {
+      "put": {
+        "description": "Change the signed-in user's own login; every device stays signed in.\n\nWrong current passwords count as failed sign-ins (429).",
+        "operationId": "change_username_api_auth_username_put",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UsernameChange"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Profile"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "`data.code` = `wrong_password`: the current one is wrong"
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "`data.code` = `username_taken`: somebody else has this login"
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "The request cannot be carried out; `data.code` says why"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "The server or the Minecraft server failed"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Change Username",
         "tags": [
           "auth"
         ]

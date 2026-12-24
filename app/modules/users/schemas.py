@@ -1,8 +1,12 @@
 """How a person is shown to other people."""
 
-from pydantic import BaseModel, ConfigDict
+from typing import Annotated
+
+from pydantic import BaseModel, ConfigDict, StringConstraints
 
 from app.modules.users.roles import Role
+
+PersonName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=64)]
 
 
 class PersonRef(BaseModel):
@@ -10,7 +14,7 @@ class PersonRef(BaseModel):
 
     Attributes:
         id: The user's id.
-        name: Real name, set by an admin; the UI shows the nick while it is null.
+        name: Real name, from an admin or the person; the UI shows the nick while it is null.
         mc_nick: Minecraft nick.
         username: Login.
     """
