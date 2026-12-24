@@ -5,6 +5,7 @@ from datetime import UTC, datetime
 
 import pytest
 from httpx import AsyncClient, Response
+from pydantic import SecretStr
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
@@ -24,7 +25,7 @@ NEW_USER = {"username": "alex", "password": "correct-horse", "mc_nick": "Alex_2"
 def auth_settings() -> AuthSettings:
     """Like the shared fixture, but registration needs an invite code."""
     return AuthSettings(
-        jwt_secret=SECRET,
+        jwt_secret=SecretStr(SECRET),
         login_max_failures=LOGIN_MAX_FAILURES,
         login_lock_seconds=60,
         refresh_reuse_grace_seconds=30,

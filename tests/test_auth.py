@@ -166,7 +166,7 @@ async def test_a_replaced_token_reused_at_once_is_only_refused(client: AsyncClie
     """Two tabs refreshing at the same moment: the slower one is refused, the sign-in lives on."""
     old = refresh_cookie(await login(client))
     await client.post("/api/auth/refresh")
-    current = client.cookies.get(REFRESH_COOKIE)
+    current = client.cookies[REFRESH_COOKIE]
 
     client.cookies.set(REFRESH_COOKIE, old, path="/api/auth")
     assert (await client.post("/api/auth/refresh")).status_code == 401
@@ -183,7 +183,7 @@ async def test_a_replaced_token_reused_later_revokes_the_sign_in(
     """A copy of an old token shows up: someone else has it, so the whole sign-in ends."""
     old = refresh_cookie(await login(client))
     await client.post("/api/auth/refresh")
-    current = client.cookies.get(REFRESH_COOKIE)
+    current = client.cookies[REFRESH_COOKIE]
     await session.execute(
         update(RefreshTokenModel)
         .where(RefreshTokenModel.token_hash == hash_token(old))

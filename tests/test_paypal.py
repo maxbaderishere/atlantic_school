@@ -24,6 +24,7 @@ from app.modules.payments.providers.base import (
     NoSuchPaymentError,
     PaymentProvider,
     PaymentRequest,
+    PaymentStatus,
     ProviderError,
     ProviderPayment,
     ProviderUnavailableError,
@@ -324,7 +325,7 @@ async def test_a_captured_order_is_paid_and_not_captured_again(
     ],
 )
 async def test_a_capture_gives_the_status(
-    provider: PaymentProvider, paypal: FakePayPal, capture: str, status: str
+    provider: PaymentProvider, paypal: FakePayPal, capture: str, status: PaymentStatus
 ) -> None:
     order_id = await start(provider)
     paypal.take_money(order_id, capture)
@@ -337,7 +338,7 @@ async def test_a_capture_gives_the_status(
 
 @pytest.mark.parametrize(("capture", "status"), [("PENDING", "pending"), ("DECLINED", "failed")])
 async def test_a_capture_that_did_not_complete_is_not_paid(
-    provider: PaymentProvider, paypal: FakePayPal, capture: str, status: str
+    provider: PaymentProvider, paypal: FakePayPal, capture: str, status: PaymentStatus
 ) -> None:
     request = wanted()
     order_id = (await provider.create(request)).external_id

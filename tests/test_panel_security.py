@@ -53,12 +53,14 @@ def _calls(dependant: object) -> Iterator[object]:
 def _endpoints(routes: Iterable[object]) -> Iterator[tuple[str, set[str], object]]:
     """Yield ``(path, methods, dependant)`` of every endpoint, also of routers FastAPI includes lazily."""
     for route in routes:
-        if hasattr(route, "effective_candidates"):
-            yield from _endpoints(route.effective_candidates())
-        elif hasattr(route, "original_route") and hasattr(route.original_route, "dependant"):
-            yield route.path, route.methods, route.original_route.dependant
-        elif isinstance(route, APIRoute):
-            yield route.path, route.methods, route.dependant
+        match route:
+            case object(effective_candidates=candidates):
+                yield from _endpoints(candidates())
+            case object(original_route=object(dependant=dependant), path=path, methods=methods):
+                yield path, methods, dependant
+            case APIRoute():
+                assert route.methods is not None
+                yield route.path, route.methods, route.dependant
 
 
 def _panel_routes() -> list[tuple[str, str, str | None]]:

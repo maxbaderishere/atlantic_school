@@ -24,6 +24,7 @@ from app.modules.payments.providers.base import (
     Money,
     PaymentMethod,
     PaymentStatus,
+    PixCheckout,
     ProviderPayment,
     ProviderUnavailableError,
 )
@@ -300,6 +301,7 @@ async def test_buying_a_package_gives_a_pending_payment_with_a_pix_code(shop: Sh
     assert request.description
     assert request.expires_in > timedelta(0)
     made = shop.provider.checkouts[shop.external_id(payment)]
+    assert isinstance(made, PixCheckout)
     checkout = payment["checkout"]
     assert set(checkout) == {"kind", "copy_paste", "expires_at"}
     assert (checkout["kind"], checkout["copy_paste"]) == ("pix", made.copy_paste)

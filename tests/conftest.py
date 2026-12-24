@@ -8,6 +8,7 @@ import pytest
 from fakeredis.aioredis import FakeRedis
 from fastapi import FastAPI
 from httpx import ASGITransport, AsyncClient
+from pydantic import SecretStr
 from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.pool import StaticPool
 
@@ -137,7 +138,7 @@ def limiter(redis: FakeRedis) -> RedisQueueLimiter:
 @pytest.fixture
 def auth_settings() -> AuthSettings:
     return AuthSettings(
-        jwt_secret=SECRET,
+        jwt_secret=SecretStr(SECRET),
         login_max_failures=LOGIN_MAX_FAILURES,
         login_lock_seconds=60,
         refresh_reuse_grace_seconds=30,

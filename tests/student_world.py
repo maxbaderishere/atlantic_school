@@ -120,7 +120,7 @@ class StudentWorld:
     ) -> None:
         sides = [range(min(pair), max(pair) + 1) for pair in ((x1, x2), (y1, y2), (z1, z2))]
         assert len(sides[0]) * len(sides[1]) * len(sides[2]) <= MAX_FILL_BLOCKS
-        for cell in itertools.product(*sides):
+        for cell in itertools.product(sides[0], sides[1], sides[2]):
             is_wall = any(value in (side[0], side[-1]) for value, side in zip(cell, sides, strict=True))
             if mode == "replace" or is_wall:
                 self._put(*cell, block)

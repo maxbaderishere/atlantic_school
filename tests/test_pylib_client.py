@@ -489,8 +489,8 @@ def test_spawn_entity_returns_the_uuid_of_the_mob(mc: types.ModuleType) -> None:
 
     pig = mc.world.spawn_entity(0, 64, 0, "pig")
 
-    assert pig == uuid
     assert pig.uuid == uuid
+    assert pig == uuid
     assert isinstance(pig, mc.Entity)
     assert isinstance(pig, mc.Model)
     assert repr(pig) == f"Entity(uuid='{uuid}')"

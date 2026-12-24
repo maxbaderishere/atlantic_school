@@ -19,12 +19,13 @@ from app.core.exception_handlers import register_exception_handlers
 from app.modules.auth.dependencies import get_token_service
 from app.modules.auth.tokens import TokenService, User
 from app.modules.users.models import UserModel
+from app.modules.users.roles import Role
 from app.modules.users.service import UserService
 
 PASSWORD = "correct-horse"
 
 
-async def make_user(session: AsyncSession, username: str, role: str, nick: str) -> UserModel:
+async def make_user(session: AsyncSession, username: str, role: Role, nick: str) -> UserModel:
     """Create a user and give them the role straight in the table."""
     user = await UserService(session).create_user(username, PASSWORD, nick)
     user.role = role
@@ -85,7 +86,7 @@ async def test_routes_let_in_by_role(
     guarded: AsyncClient,
     session: AsyncSession,
     tokens: TokenService,
-    role: str,
+    role: Role,
     staff_status: int,
     admin_status: int,
 ) -> None:
@@ -150,7 +151,7 @@ async def test_a_dismissed_teacher_loses_access_with_the_same_token(
 
 
 @pytest.mark.parametrize("role", ["student", "teacher", "admin"])
-async def test_login_and_me_tell_the_role(client: AsyncClient, session: AsyncSession, role: str) -> None:
+async def test_login_and_me_tell_the_role(client: AsyncClient, session: AsyncSession, role: Role) -> None:
     await make_user(session, "maks", role, "Steve")
 
     login = await client.post("/api/auth/login", data={"username": "maks", "password": PASSWORD})
@@ -210,7 +211,7 @@ def stored_role(db: Path, username: str) -> str:
 
 
 @pytest.mark.parametrize("role", ["teacher", "admin", "student"])
-def test_cli_sets_a_role(database: Path, capsys: pytest.CaptureFixture[str], role: str) -> None:
+def test_cli_sets_a_role(database: Path, capsys: pytest.CaptureFixture[str], role: Role) -> None:
     assert main(["create-user", "--username", "maks", "--nick", "Steve", "--password", "secret1"]) == 0
 
     assert main(["set-role", "--username", "Maks", "--role", role]) == 0

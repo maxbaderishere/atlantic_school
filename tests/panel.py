@@ -1,16 +1,19 @@
 """Helpers of the teacher panel tests: people with roles, their tokens and groups made through the API."""
 
+from collections.abc import Mapping
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
-from typing import Any
+from typing import Any, Literal, overload
 
 import pytest
-from httpx import AsyncClient
+from httpx import AsyncClient, Response
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.modules.auth.passwords import hash_password
 from app.modules.auth.tokens import TokenService, User
 from app.modules.users.models import UserModel
+
+type JsonObject = dict[str, Any]
 
 PASSWORD = "correct-horse"
 PASSWORD_HASH = hash_password(PASSWORD)
@@ -83,6 +86,30 @@ class School:
         assert response.status_code == 201, response.text
         return response.json()
 
+    @overload
+    async def lessons(
+        self,
+        who: UserModel,
+        group_id: int,
+        starts: datetime,
+        minutes: int = 60,
+        *,
+        expect: Literal[201] = 201,
+        **extra: object,
+    ) -> list[JsonObject]: ...
+
+    @overload
+    async def lessons(
+        self,
+        who: UserModel,
+        group_id: int,
+        starts: datetime,
+        minutes: int = 60,
+        *,
+        expect: Literal[403, 404, 409],
+        **extra: object,
+    ) -> JsonObject: ...
+
     async def lessons(
         self,
         who: UserModel,
@@ -90,8 +117,8 @@ class School:
         starts: datetime,
         minutes: int = 60,
         expect: int = 201,
-        **extra: Any,
-    ) -> list[dict[str, Any]]:
+        **extra: object,
+    ) -> list[JsonObject] | JsonObject:
         """Create lessons through the API as ``who`` and return their JSON (``expect`` is the status)."""
         body = {
             "group_id": group_id,
@@ -109,12 +136,14 @@ class School:
         group_id: int,
         starts: datetime,
         minutes: int = 60,
-        **extra: Any,
-    ) -> dict[str, Any]:
+        **extra: object,
+    ) -> JsonObject:
         """Create one lesson through the API and return its JSON."""
-        return (await self.lessons(who, group_id, starts, minutes, **extra))[0]
+        return (await self.lessons(who, group_id, starts, minutes, expect=201, **extra))[0]
 
-    async def post(self, who: UserModel, url: str, body: dict[str, Any] | None = None) -> Any:
+    async def post(
+        self, who: UserModel, url: str, body: Mapping[str, object] | list[dict[str, object]] | None = None
+    ) -> Response:
         """POST as ``who``."""
         return await self.client.post(url, json=body, headers=self.headers(who))
 

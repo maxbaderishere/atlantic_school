@@ -20,7 +20,7 @@ async def _user(session: AsyncSession) -> str:
 
 async def _rows(session: AsyncSession) -> list[tuple[str, int, int]]:
     result = await session.execute(select(PlotModel.world, PlotModel.gx, PlotModel.gz))
-    return [tuple(row) for row in result.all()]
+    return [(world, gx, gz) for world, gx, gz in result.all()]
 
 
 def _join(nick: str, uuid: str = "u-1") -> tuple[str, dict[str, str]]:

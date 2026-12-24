@@ -31,13 +31,14 @@ MERCADOPAGO = {"mercadopago_access_token": "token-of-ours", "mercadopago_webhook
 
 @pytest.fixture(autouse=True)
 def _no_settings_of_the_developer(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setitem(PaymentSettings.model_config, "env_file", None)
     for name in ("PAYMENTS_FAKE", *(name.upper() for name in PAYPAL | MERCADOPAGO), "PAYPAL_SANDBOX"):
         monkeypatch.delenv(name, raising=False)
 
 
 def settings(**values: Any) -> PaymentSettings:
     """Return the settings without what the developer has in .env."""
-    return PaymentSettings(_env_file=None, **values)
+    return PaymentSettings(**values)
 
 
 def request(method: PaymentMethod = "pix") -> PaymentRequest:

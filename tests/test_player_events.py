@@ -20,7 +20,7 @@ async def test_event_poll(app: FastAPI, client: AsyncClient, auth: dict[str, str
         response = await client.post("/api/events", json={"cursor": cursor}, headers=auth)
         batch = response.json()["data"]
         assert batch["events"] == [action]
-    assert events.poll("Steve", batch["cursor"])["events"] == []
+        assert events.poll("Steve", batch["cursor"])["events"] == []
     assert events.poll("Steve", None)["events"] == []
 
 

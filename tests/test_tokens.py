@@ -4,6 +4,7 @@ from datetime import UTC, datetime, timedelta
 
 import jwt
 import pytest
+from jwt.utils import base64url_encode
 
 from app.core.exceptions import AuthenticationError
 from app.modules.auth.tokens import ALGORITHM, TokenService, User
@@ -32,7 +33,7 @@ def test_an_expired_token_is_refused(tokens: TokenService) -> None:
 def test_a_changed_token_is_refused(tokens: TokenService) -> None:
     token = tokens.issue(User(id="1", nick="Steve", public_id=PUBLIC_ID), timedelta(minutes=5))
     header, _payload, signature = token.split(".")
-    forged_payload = jwt.utils.base64url_encode(b'{"sub":"1","nick":"Admin","exp":9999999999}').decode()
+    forged_payload = base64url_encode(b'{"sub":"1","nick":"Admin","exp":9999999999}').decode()
 
     with pytest.raises(AuthenticationError):
         tokens.verify(f"{header}.{forged_payload}.{signature}")
