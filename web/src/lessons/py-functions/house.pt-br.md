@@ -1,19 +1,13 @@
-O comando `fill` enche uma caixa de um canto ao outro. O modo `mode="hollow"` deixa a caixa vazia por dentro:
+**Dados**
 
-```python
-mc.fill(
-    x, 0, -12,
-    x + 4, 3, -8,
-    "oak_planks", mode="hollow",
-)
-```
+`house(x)` constrói uma casa oca de `"oak_planks"` de (x, 0, −12) a (x + 4, 3, −8). Abra uma entrada de um bloco de largura e dois de altura na parede Z = −8 entre os cantos.
 
-Dentro dos parênteses, um comando longo pode ocupar várias linhas. Aqui temos o primeiro canto, o segundo canto e o material.
+**Resultado**
 
-Escreva a função `house(x)`: primeiro a caixa da casa, depois a entrada. A entrada é ar, `"air"`, em dois cubos da parede mais próxima das lanternas. Chame `house(0)`.
+A chamada `house(0)` cria uma casa com entrada a partir do chão ou do piso da casa.
 
 :::hint
-A parede mais próxima fica em Z = −8, e o meio da casa, em X = `x + 2`. A porta ocupa as alturas 0 e 1.
+Chame `mc.fill` duas vezes. Primeiro com `mode="hollow"`, depois com `"air"`. Pode usar X = `x + 2`.
 :::
 
 :::hint

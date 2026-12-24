@@ -1,13 +1,14 @@
-Alguém escreveu os comandos `place` e `message` antes de você. Para criar o seu, use a palavra `def`:
+Para colocar blocos parecidos em lugares diferentes, descreva a ação uma vez e passe os valores em cada chamada.
 
 ```python
-def lamp(x):
-    mc.place(x, 0, -4, "oak_log")
-    mc.place(x, 1, -4, "glowstone")
+def mark(x, block):
+    mc.place(x, 0, 3, block)
+
+
+mark(2, "glass")
+mark(6, "bricks")
 ```
 
-Isso é uma **função**. `lamp` é o nome dela, e `x` é o que ela pergunta ao ser chamada. Sozinha, ela não constrói nada: é uma receita. Só começamos a cozinhar quando **chamamos** a função:
+`x` e `block` no cabeçalho são **parâmetros**. Os valores passados na chamada são **argumentos**. Na primeira chamada, `x` recebe 2 e `block` recebe a string `"glass"`. Na segunda os dois valores mudam.
 
-```python
-lamp(0)
-```
+Passe tantos valores quantos parâmetros foram definidos. A ordem importa. Use aspas para o nome do bloco e escreva a variável sem aspas.

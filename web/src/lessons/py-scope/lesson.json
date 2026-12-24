@@ -2,42 +2,189 @@
   "format": "lesson",
   "version": 1,
   "id": "py-scope",
-  "order": 27,
+  "order": 34,
   "language": "python",
   "title": {
     "ru": "Чья это переменная?",
     "pt-br": "De quem é esta variável?"
   },
   "summary": {
-    "ru": "27. Пойми, что функция помнит и что забывает.",
-    "pt-br": "27. Entenda o que a função lembra e o que esquece."
+    "ru": "34. Область видимости, локальные переменные и значения по умолчанию.",
+    "pt-br": "34. Escopo, variáveis locais e valores padrão."
   },
   "steps": [
     {
       "id": "intro",
       "kind": "theory",
       "title": {
-        "ru": "Что было в функции, остаётся в функции",
-        "pt-br": "O que nasce na função fica na função"
+        "ru": "Одно имя, два значения",
+        "pt-br": "Um nome, dois valores"
       }
     },
     {
-      "id": "inside",
+      "id": "color",
       "kind": "task",
       "title": {
-        "ru": "Спроси снаружи",
-        "pt-br": "Pergunte de fora"
+        "ru": "Чья краска?",
+        "pt-br": "De quem é a tinta?"
       },
       "check": {
         "type": "commands",
         "needs": [
           {
             "blocks": {
-              "block": "glowstone"
+              "block": "red_wool",
+              "in": [[2, 0, 4]]
             }
           },
           {
-            "chat": {}
+            "blocks": {
+              "block": "blue_wool",
+              "in": [[3, 0, 4]]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "steps",
+      "kind": "task",
+      "title": {
+        "ru": "Независимые шаги",
+        "pt-br": "Passos independentes"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "chat": {
+              "contains": ["9", "9", "8"],
+              "count": 3,
+              "max": 3
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "prefix",
+      "kind": "task",
+      "title": {
+        "ru": "Коды станций",
+        "pt-br": "Códigos das estações"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "chat": {
+              "contains": ["MC4", "MC11"],
+              "count": 2,
+              "max": 2
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "outro",
+      "kind": "theory",
+      "title": {
+        "ru": "Как передать ответ наружу",
+        "pt-br": "Como devolver um valor"
+      }
+    },
+    {
+      "id": "inside",
+      "kind": "task",
+      "title": {
+        "ru": "Узнай высоту фонаря",
+        "pt-br": "Descubra a altura da lanterna"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "blocks": {
+              "block": "oak_log",
+              "in": [[0, 0, -4, 0, 2, -4]]
+            }
+          },
+          {
+            "blocks": {
+              "block": "glowstone",
+              "in": [[0, 3, -4]]
+            }
+          },
+          {
+            "sent": {
+              "command": "player.message",
+              "args": {
+                "text": "3"
+              }
+            },
+            "text": {
+              "ru": "Сверь расчёт и отправь в чат только полученное число.",
+              "pt-br": "Confira o cálculo e envie apenas o número obtido no chat."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "score",
+      "kind": "task",
+      "title": {
+        "ru": "Счёт игры",
+        "pt-br": "Placar do jogo"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "chat": {
+              "contains": ["15"]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "cost",
+      "kind": "task",
+      "title": {
+        "ru": "Скидка на билеты",
+        "pt-br": "Desconto nas passagens"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "chat": {
+              "contains": ["18", "8", "6"],
+              "count": 3,
+              "max": 3
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "stamp",
+      "kind": "task",
+      "title": {
+        "ru": "Подпись груза",
+        "pt-br": "Rótulo da carga"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "chat": {
+              "contains": ["C-1-ore", "A-5-logs"],
+              "count": 2,
+              "max": 2
+            }
           }
         ]
       }
@@ -46,12 +193,22 @@
       "id": "defaults",
       "kind": "task",
       "title": {
-        "ru": "Значения на всякий случай",
-        "pt-br": "Valores de reserva"
+        "ru": "Три заказа на свет",
+        "pt-br": "Três pedidos de iluminação"
       },
       "check": {
         "type": "commands",
         "needs": [
+          {
+            "blocks": {
+              "block": "oak_log",
+              "in": [
+                [0, 0, -4, 0, 2, -4],
+                [4, 0, -4, 4, 5, -4],
+                [8, 0, -4, 8, 2, -4]
+              ]
+            }
+          },
           {
             "blocks": {
               "block": "glowstone",
@@ -71,29 +228,14 @@
       }
     },
     {
-      "id": "score",
+      "id": "quiz",
       "kind": "task",
       "title": {
-        "ru": "Счёт игры",
-        "pt-br": "O placar do jogo"
+        "ru": "Проверь себя",
+        "pt-br": "Teste seus conhecimentos"
       },
       "check": {
-        "type": "commands",
-        "needs": [
-          {
-            "chat": {
-              "contains": ["15"]
-            }
-          }
-        ]
-      }
-    },
-    {
-      "id": "outro",
-      "kind": "theory",
-      "title": {
-        "ru": "Дверь только через return",
-        "pt-br": "A saída é o return"
+        "type": "none"
       }
     }
   ]

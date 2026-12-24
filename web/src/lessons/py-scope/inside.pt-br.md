@@ -1,9 +1,13 @@
-No programa da lição, `height` mora dentro de `lamp`. Escreva `mc.message(height)` no fim e execute. Leia o erro.
+**Dados**
 
-Conserte fazendo a função **contar** a altura: ela devolve `height`, e você guarda a resposta em uma variável e manda para o chat.
+Dentro de `lamp(x)` defina `height = 3` e faça um poste de `"oak_log"` dessa altura em Z = −4 a partir do chão. Coloque `"glowstone"` no topo.
+
+**Resultado**
+
+Chame `lamp(0)` e envie ao chat a altura `3` fora da função.
 
 :::hint
-A última linha da função é `return height`. Na chamada: `size = lamp(0)`.
+Termine a função com `return height`. Guarde o resultado da chamada com um novo nome.
 :::
 
 :::hint

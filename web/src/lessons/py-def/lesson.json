@@ -1,0 +1,223 @@
+{
+  "format": "lesson",
+  "version": 1,
+  "id": "py-def",
+  "order": 32,
+  "language": "python",
+  "title": {
+    "ru": "Команды для диспетчера",
+    "pt-br": "Comandos para a central"
+  },
+  "summary": {
+    "ru": "32. Функции без параметров. Определение, отступы и вызов.",
+    "pt-br": "32. Funções sem parâmetros. Definição, recuo e chamada."
+  },
+  "steps": [
+    {
+      "id": "intro",
+      "kind": "theory",
+      "title": {
+        "ru": "Сначала опиши, потом вызови",
+        "pt-br": "Defina antes de chamar"
+      }
+    },
+    {
+      "id": "echo",
+      "kind": "task",
+      "title": {
+        "ru": "Эхо в пещере",
+        "pt-br": "Eco na caverna"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "chat": {
+              "contains": ["Ping", "Ping", "Ping"],
+              "count": 3,
+              "max": 3
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "border",
+      "kind": "task",
+      "title": {
+        "ru": "Рамка табло",
+        "pt-br": "Moldura do painel"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "chat": {
+              "contains": ["===", "BASE", "==="],
+              "count": 3,
+              "max": 3
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "indent",
+      "kind": "task",
+      "title": {
+        "ru": "Лишняя тревога",
+        "pt-br": "Alarme a mais"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "chat": {
+              "contains": ["SOS", "SOS", "END"],
+              "count": 3,
+              "max": 3
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "signal",
+      "kind": "task",
+      "title": {
+        "ru": "Сигнал у входа",
+        "pt-br": "Sinal na entrada"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "blocks": {
+              "block": "stone",
+              "in": [[2, 0, 6]]
+            }
+          },
+          {
+            "blocks": {
+              "block": "glowstone",
+              "in": [[2, 1, 6]]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "countdown",
+      "kind": "task",
+      "title": {
+        "ru": "Два старта",
+        "pt-br": "Duas largadas"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "chat": {
+              "contains": ["3", "2", "1", "GO", "3", "2", "1", "GO"],
+              "count": 8,
+              "max": 8
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "pulse",
+      "kind": "task",
+      "title": {
+        "ru": "Пульс маяка",
+        "pt-br": "Pulso do farol"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "put": {
+              "block": "glowstone",
+              "count": 3,
+              "max": 3
+            }
+          },
+          {
+            "put": {
+              "block": "blue_wool",
+              "count": 3
+            }
+          },
+          {
+            "blocks": {
+              "block": "blue_wool",
+              "in": [[5, 2, -4]]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "switch",
+      "kind": "task",
+      "title": {
+        "ru": "Стрелка путей",
+        "pt-br": "Desvio de trilhos"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "chat": {
+              "contains": ["L", "R", "R", "L"],
+              "count": 4,
+              "max": 4
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "launch",
+      "kind": "task",
+      "title": {
+        "ru": "Запуск станции",
+        "pt-br": "Ativação da estação"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "blocks": {
+              "block": "iron_block",
+              "in": [[1, 0, 1, 3, 0, 3]]
+            }
+          },
+          {
+            "blocks": {
+              "block": "diamond_block",
+              "in": [[2, 1, 2]]
+            }
+          },
+          {
+            "chat": {
+              "contains": ["ONLINE"]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "quiz",
+      "kind": "task",
+      "title": {
+        "ru": "Проверь себя",
+        "pt-br": "Teste seus conhecimentos"
+      },
+      "check": {
+        "type": "none"
+      }
+    }
+  ]
+}

@@ -1,5 +1,14 @@
-Mostre onde a casa é **descrita** e onde é **construída**. O que acontece se você apagar as duas últimas linhas?
+Uma função pode receber uma lista inteira. Quais blocos vão ficar lado a lado?
 
-Mude uma linha da função, por exemplo a altura da casa. Quantas casas mudam ao executar?
+```python
+def row(z, blocks):
+    for i in range(len(blocks)):
+        mc.place(i, 0, z, blocks[i])
 
-★ Coloque janelas de vidro `"glass"` na casa. Escreva só uma vez, dentro da função.
+
+row(2, ["stone", "glass"])
+```
+
+Qualquer que seja o tamanho da lista, o índice `i` também serve como coordenada X. A função `row` recebe dois argumentos mesmo que a lista tenha dez itens.
+
+Para peças grandes use `mc.fill` com as coordenadas de dois cantos e o material. No fim da chamada, `mode="hollow"` deixa apenas a casca. O material `"air"` abre uma passagem.

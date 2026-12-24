@@ -1,22 +1,13 @@
-Um amigo escreveu um contador de pontos, mas o Python reclama: `UnboundLocalError`.
+**Dados**
 
-```python
-score = 0
+O placar começa em zero. Dentro de `add(points)`, usar `score += points` causa `UnboundLocalError`. Reescreva como `add(score, points)`. Some 5 e depois 10.
 
+**Resultado**
 
-def add(points):
-    score += points
-
-
-add(5)
-```
-
-Dentro da função, `score` é outra variável, local, e ainda está vazia. Faça a função receber o placar antigo e **devolver** o novo: `add(score, points)`.
-
-Some 5, depois 10, e mande o placar para o chat.
+O placar final no chat é 15.
 
 :::hint
-Guarde a resposta da função: `score = add(score, 5)`. Se você só chamar `add(score, 5)`, o placar novo se perde.
+A variável local precisa de valor inicial. Receba pelo parâmetro, devolva a soma e atualize o placar externo após cada chamada.
 :::
 
 :::hint

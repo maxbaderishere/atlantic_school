@@ -2,23 +2,43 @@
   "format": "lesson",
   "version": 1,
   "id": "py-functions",
-  "order": 25,
+  "order": 33,
   "language": "python",
   "title": {
     "ru": "Дом одной командой",
     "pt-br": "Uma casa com um comando"
   },
   "summary": {
-    "ru": "25. Придумай свою команду и построй улицу.",
-    "pt-br": "25. Crie o seu comando e construa uma rua."
+    "ru": "33. Параметры функции. Передай адрес, размер и материал.",
+    "pt-br": "33. Parâmetros de função. Passe posição, tamanho e material."
   },
   "steps": [
     {
       "id": "intro",
       "kind": "theory",
       "title": {
-        "ru": "Своя команда",
-        "pt-br": "Um comando só seu"
+        "ru": "Что меняется при вызове?",
+        "pt-br": "O que muda em cada chamada?"
+      }
+    },
+    {
+      "id": "badge",
+      "kind": "task",
+      "title": {
+        "ru": "Пропуска",
+        "pt-br": "Crachás"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "chat": {
+              "contains": ["@Sky", "@Rio"],
+              "count": 2,
+              "max": 2
+            }
+          }
+        ]
       }
     },
     {
@@ -26,11 +46,22 @@
       "kind": "task",
       "title": {
         "ru": "Аллея фонарей",
-        "pt-br": "Uma alameda de lanternas"
+        "pt-br": "Alameda de lanternas"
       },
       "check": {
         "type": "commands",
         "needs": [
+          {
+            "blocks": {
+              "block": "oak_log",
+              "in": [
+                [0, 0, -4],
+                [3, 0, -4],
+                [6, 0, -4],
+                [9, 0, -4]
+              ]
+            }
+          },
           {
             "blocks": {
               "block": "glowstone",
@@ -46,11 +77,122 @@
       }
     },
     {
+      "id": "axis",
+      "kind": "task",
+      "title": {
+        "ru": "Координаты кладов",
+        "pt-br": "Coordenadas dos tesouros"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "blocks": {
+              "block": "gold_block",
+              "in": [
+                [2, 0, -6],
+                [-6, 0, 2]
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "gauge",
+      "kind": "task",
+      "title": {
+        "ru": "Шкала глубины",
+        "pt-br": "Escala de profundidade"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "blocks": {
+              "block": "blue_wool",
+              "in": [
+                [1, 0, 4, 1, 1, 4],
+                [3, 0, 4, 3, 4, 4],
+                [5, 0, 4, 5, 2, 4]
+              ]
+            }
+          },
+          {
+            "blocks": {
+              "block": "blue_wool",
+              "count": 10,
+              "max": 10
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "palette",
+      "kind": "task",
+      "title": {
+        "ru": "Образцы красок",
+        "pt-br": "Amostras de cor"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "blocks": {
+              "block": "red_wool",
+              "in": [[0, 0, 7]]
+            }
+          },
+          {
+            "blocks": {
+              "block": "lime_wool",
+              "in": [[1, 0, 7]]
+            }
+          },
+          {
+            "blocks": {
+              "block": "blue_wool",
+              "in": [[2, 0, 7]]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "outro",
+      "kind": "theory",
+      "title": {
+        "ru": "Список как аргумент",
+        "pt-br": "Uma lista como argumento"
+      }
+    },
+    {
+      "id": "manifest",
+      "kind": "task",
+      "title": {
+        "ru": "Опись склада",
+        "pt-br": "Inventário do depósito"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "chat": {
+              "contains": ["A=11", "B=13"],
+              "count": 2,
+              "max": 2
+            }
+          }
+        ]
+      }
+    },
+    {
       "id": "house",
       "kind": "task",
       "title": {
         "ru": "Рецепт дома",
-        "pt-br": "A receita da casa"
+        "pt-br": "Receita da casa"
       },
       "check": {
         "type": "commands",
@@ -75,8 +217,8 @@
       "id": "village",
       "kind": "task",
       "title": {
-        "ru": "Разноцветная улица",
-        "pt-br": "Uma rua colorida"
+        "ru": "Посёлок мастеров",
+        "pt-br": "Vila dos artesãos"
       },
       "check": {
         "type": "commands",
@@ -111,11 +253,14 @@
       }
     },
     {
-      "id": "outro",
-      "kind": "theory",
+      "id": "quiz",
+      "kind": "task",
       "title": {
-        "ru": "Объясни рецепт",
-        "pt-br": "Explique a receita"
+        "ru": "Проверь себя",
+        "pt-br": "Teste seus conhecimentos"
+      },
+      "check": {
+        "type": "none"
       }
     }
   ]

@@ -1,20 +1,18 @@
-O que o programa mostra? Pense antes de executar.
+Qual número vai aparecer primeiro no chat? Tente adivinhar e execute.
 
 ```python
-height = 10
+size = 10
 
 
-def lamp():
-    height = 3
-    print(height)
+def check():
+    size = 3
+    mc.message(size)
 
 
-lamp()
-print(height)
+check()
+mc.message(size)
 ```
 
-Uma variável criada **dentro** da função é **local**. Ela nasce na chamada e desaparece no fim. De fora não dá para ver, mesmo com nome igual.
+Dentro de `check` a atribuição cria uma variável **local** chamada `size`. Ela só está disponível nessa chamada. Fora da função a variável original continua valendo 10. A saída será 3 e depois 10.
 
-As variáveis criadas fora são **globais**. A função pode ler, mas não pode mudar assim, sem mais nem menos.
-
-Isso ajuda: você pode usar `x` e `y` em todas as funções sem medo de confusão.
+O conjunto de lugares em que um nome está disponível é seu **escopo**. Parâmetros também são locais. Se uma função apenas lê um nome que não foi definido nela, o Python procura fora.

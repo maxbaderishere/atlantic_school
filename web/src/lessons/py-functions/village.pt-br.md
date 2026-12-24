@@ -1,9 +1,13 @@
-Uma função pode perguntar várias coisas. Acrescente um segundo parâmetro, o material das paredes: `house(x, wall)`.
+**Dados**
 
-Construa duas casas de materiais diferentes: uma em X = 0 e outra em X = 7.
+`house(x, wall)` faz uma caixa oca de (x, 0, −12) a (x + 4, 3, −8) com o material `wall`. Entre os cantos em Z = −8 abra uma porta de dois blocos de altura com `"air"`.
+
+**Resultado**
+
+Duas casas com entradas. Uma de `"oak_planks"` em X = 0 e uma de `"bricks"` em X = 7.
 
 :::hint
-Escreva `wall` entre os parênteses, depois de `x`, e use esse nome no lugar de `"oak_planks"`. Na chamada, passe o lugar e o material.
+Passe o nome `wall` sem aspas a `mc.fill`. Use `mode="hollow"` para a caixa e então abra a porta.
 :::
 
 :::hint

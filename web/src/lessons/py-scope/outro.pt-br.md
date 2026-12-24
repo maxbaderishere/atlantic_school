@@ -1,5 +1,15 @@
-Existe a palavra `global`, que deixa a função mudar uma variável de fora. Mas aí qualquer um muda o placar, e fica difícil achar o erro. Por isso é melhor assim: entra pelos parâmetros, sai pelo `return`.
+Ao chegar a `return`, a função termina e entrega o valor ao ponto da chamada. Um parâmetro pode ter um **valor padrão**. Assim você pode omitir esse argumento.
 
-Olhe as suas funções. Que dado ainda precisa virar parâmetro?
+```python
+def price(n, cost=2):
+    total = n * cost
+    return total
 
-★ Dê à lanterna um parâmetro `z` com valor padrão −4. As chamadas antigas devem continuar funcionando.
+
+print(price(4))
+print(price(4, cost=5))
+```
+
+No console aparecem 8 e 20. Na primeira chamada `cost` vale 2 e na segunda recebe 5. O nome `total` fica dentro da função. Fora dela você pode guardar o resultado com `coins = price(3)`.
+
+Escreva os parâmetros obrigatórios antes dos opcionais. Se pular um argumento no meio, passe o seguinte pelo nome.
