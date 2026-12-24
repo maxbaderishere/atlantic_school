@@ -123,3 +123,39 @@ describe("input() of the program", () => {
     expect(answer("7")).toBe(false);
   });
 });
+
+describe("the token of the program", () => {
+  type Handlers = Parameters<typeof start>[0];
+
+  /** The worker asks for a token; `react` is what happens while it sleeps. */
+  function askForToken(handlers: Record<string, unknown>, react: () => void = () => {}) {
+    stubBrowser();
+    start(handlers as Handlers);
+    const worker = workerAt(0);
+    worker.onmessage!({ data: { type: FromWorker.READY } });
+    run({ "main.py": "" });
+    const init = worker.posted[0] as Record<string, unknown>;
+    const { tokenBuffer } = init as { tokenBuffer: SharedArrayBuffer };
+    const header = new Int32Array(tokenBuffer, 0, 1);
+    Atomics.store(header, 0, 1); // asking, as waitForAnswer does before it sleeps
+    worker.onmessage!({ data: { type: "token" } });
+    react();
+    return { init, state: () => Atomics.load(header, 0) };
+  }
+
+  it.fails("the page gives the worker a token when it asks, and none at the start", async () => {
+    const { init, state } = askForToken({ getToken: async () => "run-1" });
+    expect(init).not.toHaveProperty("token");
+    await vi.waitFor(() => expect(state()).toBe(2));
+  });
+
+  it.fails("without a session the worker wakes up as well", async () => {
+    const { state } = askForToken({ getToken: () => Promise.reject(new Error("signed out")) });
+    await vi.waitFor(() => expect(state()).toBe(2));
+  });
+
+  it.fails("Stop wakes the worker that waits for a token", () => {
+    const { state } = askForToken({ getToken: () => new Promise(() => {}) }, () => stop());
+    expect(state()).toBe(3);
+  });
+});
