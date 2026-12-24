@@ -114,6 +114,18 @@ export function authorizedFetch(session: Session): (url: string, init?: RequestI
 }
 
 /**
+ * Gets a run token: what the student's program sends with its commands instead of the access token.
+ * @param send authorizedFetch of the session.
+ */
+export async function fetchRunToken(send: ReturnType<typeof authorizedFetch>): Promise<string> {
+  const response = await send("/api/auth/run-token", { method: "POST" });
+  if (!response.ok) {
+    throw new Error(`No run token: HTTP ${response.status}`);
+  }
+  return ((await response.json()) as Schemas["RunTokenResponse"]).run_token;
+}
+
+/**
  * Signs in with login and password; on success the refresh cookie is set.
  * @param username
  * @param password

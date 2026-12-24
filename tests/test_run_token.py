@@ -22,14 +22,12 @@ async def run_token(client: AsyncClient, auth: dict[str, str]) -> dict[str, str]
     return {"Authorization": f"Bearer {response.json()['run_token']}"}
 
 
-@pytest.mark.xfail(strict=True, reason="run token")
 async def test_a_program_runs_game_commands(client: AsyncClient, school: School) -> None:
     program = await run_token(client, school.headers(await school.person("maks")))
 
     assert (await client.post("/api/execute", json=PLACE, headers=program)).status_code == 200
 
 
-@pytest.mark.xfail(strict=True, reason="run token")
 @pytest.mark.parametrize(
     ("method", "url"),
     [
@@ -49,6 +47,5 @@ async def test_a_program_of_an_admin_opens_nothing_else(
     assert (await client.request(method, url, headers=program)).status_code == 401
 
 
-@pytest.mark.xfail(strict=True, reason="run token")
 async def test_a_stranger_gets_no_run_token(client: AsyncClient) -> None:
     assert (await client.post("/api/auth/run-token")).status_code == 401

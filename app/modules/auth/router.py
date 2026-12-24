@@ -5,6 +5,7 @@ limited to ``/api/auth``, so page scripts cannot read it and it is not sent with
 other requests. After a page reload the IDE calls ``/refresh`` and is signed in again.
 """
 
+from datetime import timedelta
 from typing import Annotated
 
 from fastapi import APIRouter, BackgroundTasks, Cookie, Depends, Response, status
@@ -17,9 +18,11 @@ from app.core.errors import ErrorResult
 from app.core.exceptions import AuthenticationError
 from app.core.schemas import CommandResult
 from app.modules.auth.dependencies import (
+    ActorDep,
     AuthServiceDep,
     AuthSettingsDep,
     CurrentUserDep,
+    TokenServiceDep,
 )
 from app.modules.auth.schemas import (
     AvatarChoice,
@@ -27,6 +30,7 @@ from app.modules.auth.schemas import (
     Profile,
     RegisterRequest,
     RegistrationInfo,
+    RunTokenResponse,
     TokenResponse,
     UserInfo,
 )
@@ -143,6 +147,26 @@ async def refresh(
     except AuthenticationError as error:
         return _signed_out(error, settings)
     return _token_response(pair, settings)
+
+
+@auth_router.post("/run-token")
+async def run_token(
+    user: CurrentUserDep,
+    _active: ActorDep,
+    tokens: TokenServiceDep,
+    settings: AuthSettingsDep,
+    response: Response,
+) -> RunTokenResponse:
+    """Get a token for the student's program.
+
+    It opens only ``/api/execute`` and ``/api/events``: the program can read it, and the code may be
+    somebody else's. The page asks for a new one when the program's token has expired.
+    """
+    lifetime = timedelta(minutes=settings.access_token_minutes)
+    response.headers["Cache-Control"] = "no-store"
+    return RunTokenResponse(
+        run_token=tokens.issue(user, lifetime, kind="run"), expires_in=int(lifetime.total_seconds())
+    )
 
 
 @auth_router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)

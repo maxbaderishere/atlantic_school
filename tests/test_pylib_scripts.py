@@ -32,7 +32,7 @@ def scripts(monkeypatch: pytest.MonkeyPatch) -> Iterator[types.ModuleType]:
     js = types.ModuleType("js")
     js.Atomics = types.SimpleNamespace(wait=lambda *args: None)  # type: ignore[attr-defined]
     js.interruptState = object()  # type: ignore[attr-defined]
-    js.mcToken = None  # type: ignore[attr-defined]
+    js.mcToken = "run-1"  # type: ignore[attr-defined]
     js.XMLHttpRequest = object  # type: ignore[attr-defined]
     pyodide_js = types.ModuleType("pyodide_js")
     pyodide_js.checkInterrupt = lambda: None  # type: ignore[attr-defined]

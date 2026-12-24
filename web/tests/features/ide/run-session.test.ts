@@ -35,7 +35,7 @@ const details: ErrorDetails = {
 describe("run session", () => {
   it("Run is possible once Python and the editor are both ready", () => {
     const { runner, session } = setup();
-    session.start("t");
+    session.start(async () => "t");
     runner.ready();
     expect(session.getSnapshot().canRun).toBe(false);
     session.editorLoaded();
@@ -44,7 +44,7 @@ describe("run session", () => {
 
   it("the console stays empty until the program writes: starting Python is not its business", () => {
     const { runner, lines, session } = setup();
-    session.start("t");
+    session.start(async () => "t");
     runner.ready();
     session.editorLoaded();
     expect(lines).toEqual([]);
@@ -52,7 +52,7 @@ describe("run session", () => {
 
   it("run clears the console and runs the entry file of the page", async () => {
     const { runner, lines, session } = setup({ getEntry: () => "house.py" });
-    session.start("t");
+    session.start(async () => "t");
     runner.ready();
     session.editorLoaded();
     const before = lines.length;
@@ -64,7 +64,7 @@ describe("run session", () => {
 
   it("Stop waits for the end of the program", async () => {
     const { runner, lines, session } = setup();
-    session.start("t");
+    session.start(async () => "t");
     runner.ready();
     session.editorLoaded();
     await session.run();
@@ -78,7 +78,7 @@ describe("run session", () => {
 
   it("a question and its answer stay in the console, as in a terminal", async () => {
     const { runner, lines, session } = setup();
-    session.start("t");
+    session.start(async () => "t");
     runner.ready();
     session.editorLoaded();
     await session.run();
@@ -96,7 +96,7 @@ describe("run session", () => {
 
   it("a program that asks again after Stop can be stopped again", async () => {
     const { runner, session } = setup();
-    session.start("t");
+    session.start(async () => "t");
     runner.ready();
     session.editorLoaded();
     await session.run();
@@ -111,7 +111,7 @@ describe("run session", () => {
     const { runner, lines, session } = setup({
       explainError: () => ({ message: "Нет такого блока", technical: "ValueError: x" }),
     });
-    session.start("t");
+    session.start(async () => "t");
     runner.handlers.onError!("Traceback…", details);
     expect(lines).toContainEqual(["error", "Нет такого блока\n"]);
     expect(lines).toContainEqual(["system", "Python: ValueError: x\n"]);
@@ -119,14 +119,14 @@ describe("run session", () => {
 
   it("no explanation shows the traceback", () => {
     const { runner, lines, session } = setup();
-    session.start("t");
+    session.start(async () => "t");
     runner.handlers.onError!("Traceback…", details);
     expect(lines).toContainEqual(["error", "Traceback…\n"]);
   });
 
   it("Python failing to start turns the dot red and disables Run", () => {
     const { runner, session } = setup();
-    session.start("t");
+    session.start(async () => "t");
     runner.ready();
     session.editorLoaded();
     runner.handlers.onError!("boom", null);
@@ -139,7 +139,7 @@ describe("run session", () => {
   it("a page that is not isolated says Run is unavailable", () => {
     const { runner, lines, session } = setup();
     runner.startResult = false;
-    expect(session.start("t")).toBe(false);
+    expect(session.start(async () => "t")).toBe(false);
     expect(lines).toContainEqual([
       "system",
       "Запуск программ недоступен: обнови страницу или сообщи учителю.\n",
@@ -156,7 +156,7 @@ describe("run session", () => {
 
   it("messages follow the language switched meanwhile", async () => {
     const { runner, lines, session, state } = setup();
-    session.start("t");
+    session.start(async () => "t");
     state.text = uiText("pt-br");
     runner.ready();
     session.editorLoaded();
@@ -167,7 +167,7 @@ describe("run session", () => {
 
   it("reports how each run ended", async () => {
     const { runner, session } = setup();
-    session.start("t");
+    session.start(async () => "t");
     runner.ready();
     session.editorLoaded();
     expect(session.getSnapshot().lastRun).toBeNull();
@@ -187,7 +187,7 @@ describe("run session", () => {
 
   it("the last run carries the commands the server carried out", async () => {
     const { runner, session } = setup();
-    session.start("t");
+    session.start(async () => "t");
     runner.ready();
     session.editorLoaded();
     await session.run();
@@ -198,7 +198,7 @@ describe("run session", () => {
 
   it("a stop outweighs an error of the same run", async () => {
     const { runner, session } = setup();
-    session.start("t");
+    session.start(async () => "t");
     runner.ready();
     session.editorLoaded();
     await session.run();
@@ -211,7 +211,7 @@ describe("run session", () => {
   it("a refused run leaves the console and the last run as they were", async () => {
     const reason = new Error("offline");
     const { runner, lines, session, onRefused } = setup({}, () => Promise.reject(reason));
-    session.start("t");
+    session.start(async () => "t");
     runner.ready();
     session.editorLoaded();
     await session.run();
@@ -224,7 +224,7 @@ describe("run session", () => {
   it.each(["stop", "dispose"] as const)("%s while the player is checked: nothing runs", async (end) => {
     let inGame = (): void => {};
     const { runner, session } = setup({}, () => new Promise((resolve) => (inGame = resolve)));
-    session.start("t");
+    session.start(async () => "t");
     runner.ready();
     session.editorLoaded();
     const run = session.run();

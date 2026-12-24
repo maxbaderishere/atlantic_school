@@ -181,6 +181,29 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/auth/run-token": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Run Token
+         * @description Get a token for the student's program.
+         *
+         *     It opens only ``/api/execute`` and ``/api/events``: the program can read it, and the code may be
+         *     somebody else's. The page asks for a new one when the program's token has expired.
+         */
+        post: operations["run_token_api_auth_run_token_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/events": {
         parameters: {
             query?: never;
@@ -3178,6 +3201,20 @@ export interface components {
             title: string;
         };
         /**
+         * RunTokenResponse
+         * @description A token for the student's program.
+         *
+         *     Attributes:
+         *         run_token: JWT for ``Authorization: Bearer`` of ``/api/execute`` and ``/api/events`` only.
+         *         expires_in: Seconds it is valid.
+         */
+        RunTokenResponse: {
+            /** Expires In */
+            expires_in: number;
+            /** Run Token */
+            run_token: string;
+        };
+        /**
          * ScheduleConflictItem
          * @description One busy person and the time of the existing lesson that makes them busy.
          *
@@ -3815,6 +3852,44 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RegistrationInfo"];
+                };
+            };
+            /** @description The request cannot be carried out; `data.code` says why */
+            "4XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResult"];
+                };
+            };
+            /** @description The server or the Minecraft server failed */
+            "5XX": {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResult"];
+                };
+            };
+        };
+    };
+    run_token_api_auth_run_token_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RunTokenResponse"];
                 };
             };
             /** @description The request cannot be carried out; `data.code` says why */

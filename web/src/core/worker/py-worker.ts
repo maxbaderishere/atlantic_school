@@ -1,13 +1,15 @@
 // Module worker: runs ALL of the student's code in Pyodide.
 // Only calls into the `mc` package leave the browser, as synchronous XHR to /api/execute.
 //
-// Startup (once per worker), on ToWorker.INIT { interruptBuffer, inputBuffer, token }:
+// Startup (once per worker), on ToWorker.INIT { interruptBuffer, inputBuffer, tokenBuffer }:
 //   1. loadPyodide({ indexURL: PYODIDE_URL }) with stdout/stderr batched into STDOUT / STDERR.
 //   2. pyodide.setInterruptBuffer(new Uint8Array(interruptBuffer)).
 //      self.interruptState = new Int32Array(interruptBuffer): atlantic_school.utils.wait sleeps on it.
 //      self.askInput: input() of the student posts INPUT and sleeps on the inputBuffer (input-channel.ts).
-//      self.mcToken = token: atlantic_school._client sends it as "Authorization: Bearer" and replaces it
-//      when it expires (POST /api/auth/refresh with the cookie).
+//      self.askToken: atlantic_school._client gets a run token from the page the same way, keeps it in
+//      self.mcToken and sends it as "Authorization: Bearer". It opens only the game commands. The
+//      browser itself keeps the worker away from the rest of the API (Content-Security-Policy of this
+//      script: web/Caddyfile, app/modules/pages/web_router.py, vite.config.ts).
 //   3. fetch(MC_ZIP_URL) -> pyodide.unpackArchive(buf, "zip"): atlantic_school/ lands in the cwd, on sys.path;
 //      then alias_mc() makes every module also importable as mc (old projects with `import mc`),
 //      and install_input() replaces Python's input, which has no keyboard to read here.
@@ -36,8 +38,10 @@ import type { Pyodide } from "./pyodide.ts";
 
 declare global {
   interface Window {
-    /** The IDE access token, read and replaced by atlantic_school._client. */
+    /** The run token, kept here by atlantic_school._client; null before the first command. */
     mcToken: string | null;
+    /** Asks the page for a run token and blocks until it answers; undefined after Stop. */
+    askToken: () => string | undefined;
     /** The interrupt buffer, which mc.utils.wait sleeps on. */
     interruptState: Int32Array;
     /** Asks the student and blocks until the answer, for atlantic_school._input; undefined after Stop. */
@@ -50,7 +54,7 @@ type ToWorkerMessage =
       type: typeof ToWorker.INIT;
       interruptBuffer: SharedArrayBuffer;
       inputBuffer: SharedArrayBuffer;
-      token: string | null;
+      tokenBuffer: SharedArrayBuffer;
     }
   | { type: typeof ToWorker.RUN; files: Record<string, string>; entry?: string };
 
@@ -114,7 +118,7 @@ let projectFiles: ReturnType<typeof createProjectFiles> | null = null;
 self.onmessage = async ({ data }: MessageEvent<ToWorkerMessage>) => {
   switch (data.type) {
     case ToWorker.INIT:
-      await init(data.interruptBuffer, data.inputBuffer, data.token);
+      await init(data.interruptBuffer, data.inputBuffer, data.tokenBuffer);
       break;
     case ToWorker.RUN:
       await run(data.files, data.entry ?? ENTRY_FILE);
@@ -127,14 +131,14 @@ self.onmessage = async ({ data }: MessageEvent<ToWorkerMessage>) => {
  * A failure is reported as ERR: the page stays without a working Run button.
  * @param interruptBuffer Shared with the main thread for Stop and wait().
  * @param inputBuffer Shared with the main thread for the answers to input().
- * @param token IDE access token, read by the `mc` package.
+ * @param tokenBuffer Shared with the main thread for the run tokens.
  */
 async function init(
   interruptBuffer: SharedArrayBuffer,
   inputBuffer: SharedArrayBuffer,
-  token: string | null,
+  tokenBuffer: SharedArrayBuffer,
 ) {
-  self.mcToken = token ?? null;
+  self.mcToken = null;
   try {
     pyodide = await loadPyodideFrom(PYODIDE_URL, {
       stdout: (text) => post(FromWorker.STDOUT, { text: `${text}\n` }),
@@ -145,12 +149,10 @@ async function init(
     pyodide.setInterruptBuffer(interruptView);
     const interruptState = new Int32Array(interruptBuffer);
     self.interruptState = interruptState;
+    const isStopped = () => Atomics.load(interruptState, 0) !== 0;
     self.askInput = (prompt) =>
-      waitForAnswer(
-        inputBuffer,
-        () => post(FromWorker.INPUT, { prompt }),
-        () => Atomics.load(interruptState, 0) !== 0,
-      );
+      waitForAnswer(inputBuffer, () => post(FromWorker.INPUT, { prompt }), isStopped);
+    self.askToken = () => waitForAnswer(tokenBuffer, () => post(FromWorker.TOKEN), isStopped);
 
     const response = await fetch(MC_ZIP_URL);
     if (!response.ok) {

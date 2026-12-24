@@ -1,10 +1,9 @@
 """The student's ``mc`` module outside the browser: ``js`` and ``pyodide`` are faked.
 
-Checks the transport: the bearer token, renewing it with the refresh cookie on 401,
+Checks the transport: the bearer token, asking the page for a new one on 401,
 waiting on 429, and the error the student sees.
 """
 
-import base64
 import dataclasses
 import json
 import sys
@@ -15,15 +14,9 @@ from typing import Any, ClassVar
 import pytest
 
 
-def access_token(student: str, issue: int = 1) -> str:
-    """A token shaped like the API's JWT: ``sub`` names the student; the signature is not checked here."""
-    claims = json.dumps({"sub": student, "iat": issue}).encode()
-    return f"header.{base64.urlsafe_b64encode(claims).decode().rstrip('=')}.signature"
-
-
-OLD_TOKEN = access_token("7")
-NEW_TOKEN = access_token("7", issue=2)
-"""The same student's next token."""
+OLD_TOKEN = "run-1"
+NEW_TOKEN = "run-2"
+"""The run tokens the page gives, one after another."""
 
 
 class FakeXhr:
@@ -70,6 +63,7 @@ def mc(monkeypatch: pytest.MonkeyPatch) -> Iterator[types.ModuleType]:
     js.Atomics = types.SimpleNamespace(wait=lambda state, index, value, ms: waits.append(ms))  # type: ignore[attr-defined]
     js.interruptState = object()  # type: ignore[attr-defined]
     js.mcToken = OLD_TOKEN  # type: ignore[attr-defined]
+    js.askToken = lambda: NEW_TOKEN  # type: ignore[attr-defined]
     pyodide_js = types.ModuleType("pyodide_js")
     pyodide_js.checkInterrupt = lambda: None  # type: ignore[attr-defined]
     pyodide = types.ModuleType("pyodide")
@@ -115,51 +109,52 @@ def test_sends_the_command_with_the_access_token(mc: types.ModuleType) -> None:
 def test_renews_an_expired_token_and_repeats_the_command(mc: types.ModuleType) -> None:
     FakeXhr.script = [
         ("/api/execute", 401, {"ok": False, "data": None, "error": "Access token has expired"}, {}),
-        ("/api/auth/refresh", 200, {"access_token": NEW_TOKEN, "token_type": "bearer"}, {}),
         ("/api/execute", 200, ok({"changed": True}), {}),
     ]
 
     mc.place(0, 64, 0, "stone")
 
-    assert FakeXhr.sent[2]["headers"]["Authorization"] == f"Bearer {NEW_TOKEN}"
+    assert FakeXhr.sent[1]["headers"]["Authorization"] == f"Bearer {NEW_TOKEN}"
     assert mc.js.mcToken == NEW_TOKEN
 
 
 def test_a_signed_out_browser_gets_a_clear_error(mc: types.ModuleType) -> None:
     FakeXhr.script = [
         ("/api/execute", 401, {"ok": False, "data": None, "error": "Access token has expired"}, {}),
-        ("/api/auth/refresh", 401, {"ok": False, "data": None, "error": "Signed out"}, {}),
     ]
+    mc.js.askToken = lambda: ""
 
     with pytest.raises(mc.errors.SignedOutError, match="sign in again"):
         mc.place(0, 64, 0, "stone")
 
 
-@pytest.mark.parametrize(
-    "answered",
-    [access_token("8"), "not a token"],
-    ids=["another student", "a token that names nobody"],
-)
-def test_a_program_never_goes_on_under_another_students_session(mc: types.ModuleType, answered: str) -> None:
-    # another student signed in in a neighbouring tab: the refresh cookie is theirs now
-    FakeXhr.script = [
-        ("/api/execute", 401, {"ok": False, "data": None, "error": "Access token has expired"}, {}),
-        ("/api/auth/refresh", 200, {"access_token": answered}, {}),
-        ("/api/execute", 200, ok({"changed": True}), {}),
-    ]
+def test_the_first_command_asks_the_page_for_a_token(mc: types.ModuleType) -> None:
+    mc.js.mcToken = None
+    FakeXhr.script = [("/api/execute", 200, ok({"changed": True}), {})]
 
-    with pytest.raises(mc.errors.SignedOutError, match="sign in again"):
+    mc.place(0, 64, 0, "stone")
+
+    assert [sent["headers"]["Authorization"] for sent in FakeXhr.sent] == [f"Bearer {NEW_TOKEN}"]
+
+
+def test_stop_ends_the_program_that_waits_for_a_token(
+    mc: types.ModuleType, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def interrupted() -> None:
+        raise KeyboardInterrupt
+
+    mc.js.mcToken = None
+    mc.js.askToken = lambda: None
+    monkeypatch.setattr(sys.modules["pyodide_js"], "checkInterrupt", interrupted)
+
+    with pytest.raises(KeyboardInterrupt):
         mc.place(0, 64, 0, "stone")
-
-    assert [request["url"] for request in FakeXhr.sent] == ["/api/execute", "/api/auth/refresh"]
-    assert mc.js.mcToken == OLD_TOKEN
 
 
 def test_renews_only_once_per_call(mc: types.ModuleType) -> None:
     unauthorized = ("/api/execute", 401, {"ok": False, "data": None, "error": "Invalid access token"}, {})
     FakeXhr.script = [
         unauthorized,
-        ("/api/auth/refresh", 200, {"access_token": NEW_TOKEN}, {}),
         unauthorized,
     ]
 
@@ -869,8 +864,8 @@ def test_wrong_types_are_also_type_errors(mc: types.ModuleType) -> None:
 def test_a_signed_out_browser_gets_the_signed_out_code(mc: types.ModuleType) -> None:
     FakeXhr.script = [
         ("/api/execute", 401, {"ok": False, "data": None, "error": "Access token has expired"}, {}),
-        ("/api/auth/refresh", 401, {"ok": False, "data": None, "error": "Signed out"}, {}),
     ]
+    mc.js.askToken = lambda: ""
 
     with pytest.raises(mc.errors.SignedOutError) as caught:
         mc.teleport(0, 64, 0)

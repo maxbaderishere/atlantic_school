@@ -9,7 +9,7 @@ import { useCallback, useEffect, useEffectEvent, useRef, useState, useSyncExtern
 
 import { NO_CONSOLE, createConsoleLog } from "../../components/console-log.ts";
 import type { ConsoleStore } from "../../components/console-log.ts";
-import { authorizedFetch } from "../../core/auth.ts";
+import { authorizedFetch, fetchRunToken } from "../../core/auth.ts";
 import type { Session } from "../../core/auth.ts";
 import * as coreRunner from "../../core/runner.ts";
 import { PlotApiError, createPlotApi } from "../../core/shared/plot-api.ts";
@@ -124,7 +124,7 @@ export function useIdeSession({
       onRefused: (reason) => showToast({ body: describeRefusal(reason, textRef.current), type: "error" }),
     });
     setRun(runSession);
-    runSession.start(session.accessToken);
+    runSession.start(() => fetchRunToken(authorizedFetch(session)));
     page
       .load({ onRun: () => void runSession.run() })
       .then(async () => {

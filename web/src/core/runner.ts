@@ -4,11 +4,12 @@
 //   start()     -> if (!crossOriginIsolated) report it: Stop and wait() cannot work without it.
 //                  sab = new SharedArrayBuffer(4)
 //                  start the Pyodide module worker
-//                  post ToWorker.INIT { interruptBuffer: sab, inputBuffer, token }
+//                  post ToWorker.INIT { interruptBuffer: sab, inputBuffer, tokenBuffer }
 //   run(files)  -> post ToWorker.RUN; Run disabled, Stop enabled until DONE.
 //   stop()      -> new Uint8Array(sab)[0] = SIGINT
 //                  Atomics.notify(new Int32Array(sab), 0)   wakes a sleeping wait()
 //                  cancelQuestion(inputBuffer)              wakes a waiting input()
+//                  cancelQuestion(tokenBuffer)              wakes a command waiting for a token
 //                  The loop gets KeyboardInterrupt at the next bytecode, or once the current
 //                  XHR returns; the worker and Pyodide stay alive.
 //   answer(text) -> the answer to input(): giveAnswer(inputBuffer) wakes the worker.
@@ -20,8 +21,8 @@ import { ToWorker, FromWorker, SIGINT, ENTRY_FILE } from "./protocol.ts";
 import type { ErrorDetails, SentCommand } from "./protocol.ts";
 
 export interface RunnerCallbacks {
-  /** Access token; the `mc` module sends it and renews it itself. */
-  token?: string | null;
+  /** Gets a run token for the commands of the program; rejects when the student is signed out. */
+  getToken?: () => Promise<string>;
   /** Python is loaded: Run may be enabled. */
   onReady?: () => void;
   onStdout?: (text: string) => void;
@@ -37,7 +38,7 @@ export interface RunnerCallbacks {
 }
 
 type FromWorkerMessage =
-  | { type: typeof FromWorker.READY | typeof FromWorker.STOPPED }
+  | { type: typeof FromWorker.READY | typeof FromWorker.STOPPED | typeof FromWorker.TOKEN }
   | { type: typeof FromWorker.DONE; commands: SentCommand[] }
   | { type: typeof FromWorker.STDOUT | typeof FromWorker.STDERR; text: string }
   | { type: typeof FromWorker.INPUT; prompt: string }
@@ -51,6 +52,8 @@ let interruptBytes: Uint8Array | null = null;
 let interruptWord: Int32Array | null = null;
 /** The answers to input(). */
 let inputBuffer: SharedArrayBuffer | null = null;
+/** The run tokens the worker asks for. */
+let tokenBuffer: SharedArrayBuffer | null = null;
 let ready = false;
 let running = false;
 
@@ -74,6 +77,7 @@ export function start(handlers: RunnerCallbacks): boolean {
   interruptBytes = new Uint8Array(sab);
   interruptWord = new Int32Array(sab);
   inputBuffer = createInputBuffer();
+  tokenBuffer = createInputBuffer();
 
   worker = new Worker(new URL("./worker/py-worker.ts", import.meta.url), { type: "module" });
   worker.onmessage = ({ data }: MessageEvent<FromWorkerMessage>) => route(data);
@@ -86,7 +90,7 @@ export function start(handlers: RunnerCallbacks): boolean {
     type: ToWorker.INIT,
     interruptBuffer: sab,
     inputBuffer,
-    token: handlers.token ?? null,
+    tokenBuffer,
   });
   return true;
 }
@@ -114,6 +118,7 @@ export function stop() {
   Atomics.store(interruptBytes!, 0, SIGINT); // before the wake-ups: the worker looks at it first
   Atomics.notify(interruptWord!, 0); // wakes a wait() at once
   cancelQuestion(inputBuffer!);
+  cancelQuestion(tokenBuffer!);
 }
 
 /**
@@ -141,8 +146,16 @@ export function dispose(): void {
   interruptBytes = null;
   interruptWord = null;
   inputBuffer = null;
+  tokenBuffer = null;
   ready = false;
   running = false;
+}
+
+/** Answers the worker that sleeps until it gets a run token; an empty answer when there is none. */
+async function sendToken(): Promise<void> {
+  const buffer = tokenBuffer; // dispose() may replace it while the server answers
+  const token = await callbacks.getToken?.().catch(() => "");
+  if (buffer) giveAnswer(buffer, token ?? "");
 }
 
 /**
@@ -164,6 +177,9 @@ function route(message: FromWorkerMessage) {
     case FromWorker.INPUT:
       // Stop may have taken the question back while its message was on the way
       if (inputBuffer && isAsking(inputBuffer)) callbacks.onInput?.(message.prompt);
+      break;
+    case FromWorker.TOKEN:
+      void sendToken();
       break;
     case FromWorker.ERR:
       callbacks.onError?.(message.error, message.details ?? null);

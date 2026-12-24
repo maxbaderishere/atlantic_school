@@ -80,7 +80,7 @@ export interface RunSession {
   subscribe(listener: () => void): () => void;
   getSnapshot(): RunSnapshot;
   /** runner.start; false: log.system(runUnavailable). */
-  start(token: string): boolean;
+  start(getToken: () => Promise<string>): boolean;
   editorLoaded(): void;
   editorFailed(error: unknown): void;
   /** Checks the player, then starts the program; resolves once it has started or was refused. */
@@ -173,9 +173,9 @@ export function createRunSession(options: {
       };
     },
     getSnapshot: () => snapshot,
-    start(token) {
+    start(getToken) {
       const started = runner.start({
-        token,
+        getToken,
         onReady() {
           pythonReady = true;
           python = { state: "ready" };

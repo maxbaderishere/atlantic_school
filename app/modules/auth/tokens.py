@@ -4,11 +4,15 @@ The user gets one by signing in (``app/modules/auth/service.py``) and a new one 
 refresh token. The IDE is bound to one user. Every command runs on behalf of that user: player
 commands act on the user's own player, and the plugin queues the command under
 the user's public id.
+
+The student's program gets a token of its own, a **run token**: it is accepted only where game
+commands run. The program can read it, so it must not open the account of whoever runs the code.
 """
 
 import re
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
+from typing import Literal
 
 import jwt
 
@@ -23,7 +27,9 @@ NICK_PATTERN = re.compile(r"[A-Za-z0-9_]{3,16}")
 _NICK_CLAIM = "nick"
 _PUBLIC_ID_CLAIM = "pid"
 _TYPE_CLAIM = "type"
-_ACCESS = "access"
+
+type TokenKind = Literal["access", "run"]
+"""``access`` opens the whole API for the user, ``run`` only the game commands."""
 
 
 @dataclass(frozen=True, slots=True)
@@ -67,13 +73,16 @@ class TokenService:
         """
         self._secret = secret
 
-    def issue(self, user: User, lifetime: timedelta, now: datetime | None = None) -> str:
+    def issue(
+        self, user: User, lifetime: timedelta, now: datetime | None = None, kind: TokenKind = "access"
+    ) -> str:
         """Create a token for the user.
 
         Args:
             user: Whom the token names.
             lifetime: How long the token is valid.
             now: Issue time; the current time if None.
+            kind: What the token opens.
 
         Returns:
             The encoded token.
@@ -83,24 +92,25 @@ class TokenService:
             "sub": user.id,
             _NICK_CLAIM: user.nick,
             _PUBLIC_ID_CLAIM: user.public_id,
-            _TYPE_CLAIM: _ACCESS,
+            _TYPE_CLAIM: kind,
             "iat": issued,
             "exp": issued + lifetime,
         }
         return jwt.encode(claims, self._secret, algorithm=ALGORITHM)
 
-    def verify(self, token: str) -> User:
+    def verify(self, token: str, kinds: tuple[TokenKind, ...] = ("access",)) -> User:
         """Check the token and return the user it names.
 
         Args:
             token: The encoded token from the ``Authorization`` header.
+            kinds: The kinds accepted here; only access tokens by default.
 
         Returns:
             The user.
 
         Raises:
             AuthenticationError: The token is malformed, forged, expired or
-                does not name a valid user.
+                is of another kind or does not name a valid user.
         """
         try:
             claims = jwt.decode(
@@ -116,7 +126,7 @@ class TokenService:
         except jwt.InvalidTokenError as err:
             raise AuthenticationError("Invalid access token") from err
 
-        if claims[_TYPE_CLAIM] != _ACCESS:
+        if claims[_TYPE_CLAIM] not in kinds:
             raise AuthenticationError("Invalid access token")
         try:
             return User(

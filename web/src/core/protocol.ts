@@ -5,10 +5,9 @@ import type { ErrorCode } from "../api/types.ts";
 
 /** Main thread -> worker. */
 export const ToWorker = Object.freeze({
-  // { type, interruptBuffer: SharedArrayBuffer(4), inputBuffer: SharedArrayBuffer, token: string | null }
+  // { type, interruptBuffer: SharedArrayBuffer(4), inputBuffer: SharedArrayBuffer, tokenBuffer: SharedArrayBuffer }
   // Sent once, right after the worker is created. inputBuffer: the answers to input()
-  // (input-channel.ts). token: the access token (auth.js); the `mc`
-  // module renews it with the refresh cookie when it expires.
+  // (input-channel.ts). tokenBuffer: the same for the answers to TOKEN.
   INIT: "init",
   // { type, files: { "main.py": "..." }, entry: "main.py" }
   RUN: "run",
@@ -25,6 +24,10 @@ export const FromWorker = Object.freeze({
   // { type, prompt }  The program called input() and sleeps until the page answers through the
   // inputBuffer. prompt: the question, may be empty.
   INPUT: "input",
+  // { type }  The `mc` module needs a run token (the first command, or the last one expired) and sleeps
+  // until the page answers through the tokenBuffer; an empty answer: signed out. The worker never
+  // gets the access token: the student's code could read it.
+  TOKEN: "token",
   // { type, error, details }  The student's code raised, or Python could not start.
   //   error: traceback trimmed to the student's frames (or why Python did not start).
   //   details: ErrorDetails below, or null when there are none (Python did not start).

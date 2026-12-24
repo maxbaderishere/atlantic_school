@@ -3811,6 +3811,25 @@
         "title": "ReviewedEntry",
         "type": "object"
       },
+      "RunTokenResponse": {
+        "description": "A token for the student's program.\n\nAttributes:\n    run_token: JWT for ``Authorization: Bearer`` of ``/api/execute`` and ``/api/events`` only.\n    expires_in: Seconds it is valid.",
+        "properties": {
+          "expires_in": {
+            "title": "Expires In",
+            "type": "integer"
+          },
+          "run_token": {
+            "title": "Run Token",
+            "type": "string"
+          }
+        },
+        "required": [
+          "run_token",
+          "expires_in"
+        ],
+        "title": "RunTokenResponse",
+        "type": "object"
+      },
       "ScheduleConflictItem": {
         "description": "One busy person and the time of the existing lesson that makes them busy.\n\nNever says whose lesson or which group it is.\n\nAttributes:\n    who: Whether the busy person is the lesson's teacher or one of its students.\n    person: The busy person.\n    starts_at: Start of the existing lesson.\n    ends_at: End of the existing lesson.",
         "properties": {
@@ -4710,6 +4729,53 @@
           }
         },
         "summary": "Registration",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/api/auth/run-token": {
+      "post": {
+        "description": "Get a token for the student's program.\n\nIt opens only ``/api/execute`` and ``/api/events``: the program can read it, and the code may be\nsomebody else's. The page asks for a new one when the program's token has expired.",
+        "operationId": "run_token_api_auth_run_token_post",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RunTokenResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "4XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "The request cannot be carried out; `data.code` says why"
+          },
+          "5XX": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResult"
+                }
+              }
+            },
+            "description": "The server or the Minecraft server failed"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Run Token",
         "tags": [
           "auth"
         ]

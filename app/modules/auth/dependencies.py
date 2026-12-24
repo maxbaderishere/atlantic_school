@@ -87,6 +87,25 @@ async def get_current_user(
 CurrentUserDep = Annotated[User, Depends(get_current_user)]
 
 
+async def get_program_user(
+    token: Annotated[str | None, Depends(_oauth2)],
+    tokens: TokenServiceDep,
+) -> User:
+    """Return the user whose program sends the request: a run token is accepted as well.
+
+    Only for game commands: a program must not reach the rest of the API.
+
+    Raises:
+        AuthenticationError: There is no bearer token, or it is invalid or expired.
+    """
+    if not token:
+        raise AuthenticationError("Missing access token")
+    return tokens.verify(token, kinds=("access", "run"))
+
+
+ProgramUserDep = Annotated[User, Depends(get_program_user)]
+
+
 async def get_actor(user: CurrentUserDep, session: DbDep) -> Actor:
     """Return the signed-in user with the role the database has now.
 

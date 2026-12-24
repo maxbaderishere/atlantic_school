@@ -6,7 +6,7 @@ from fastapi import APIRouter, Body, Request
 
 from app.core.exceptions import NoPlotError
 from app.core.schemas import CommandResult
-from app.modules.auth.dependencies import CurrentUserDep
+from app.modules.auth.dependencies import ProgramUserDep
 from app.modules.execution.dependencies import DispatcherDep, QueueLimiterDep
 from app.modules.execution.events import EventPoll
 from app.modules.execution.schemas.commands import AnyCommand
@@ -19,7 +19,7 @@ commands_router = APIRouter(tags=["commands"], prefix="/api")
 @commands_router.post("/execute")
 async def execute(
     cmd: Annotated[AnyCommand, Body(openapi_examples=load_command_examples())],
-    user: CurrentUserDep,
+    user: ProgramUserDep,
     dispatcher: DispatcherDep,
     queue: QueueLimiterDep,
     plots: PlotLookupDep,
@@ -49,6 +49,6 @@ async def execute(
 
 
 @commands_router.post("/events")
-async def poll_events(body: EventPoll, user: CurrentUserDep, request: Request) -> CommandResult:
+async def poll_events(body: EventPoll, user: ProgramUserDep, request: Request) -> CommandResult:
     """Read the signed-in player's recent actions since this program's last poll."""
     return CommandResult(ok=True, data=request.app.state.player_events.poll(user.nick, body.cursor))

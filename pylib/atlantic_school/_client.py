@@ -4,11 +4,11 @@ Runs in the Pyodide worker, so a synchronous XHR is allowed: the student's code
 gets the result right away, without ``await``.
 """
 
-import base64
 import json
 from typing import Any
 
 import js
+import pyodide_js
 from js import XMLHttpRequest
 from pyodide.ffi import JsException  # type: ignore
 
@@ -19,7 +19,6 @@ from atlantic_school.utils import wait
 __all__: list[str] = []
 
 _URL = "/api/execute"
-_REFRESH_URL = "/api/auth/refresh"
 _TIMEOUT_MS = 15_000
 """Longer than the API's own wait for the plugin (connect + response), so the API answers first."""
 _MAX_ATTEMPTS = 10
@@ -32,7 +31,7 @@ _SERVICE_UNAVAILABLE = 503
 _STATUS_CODES = {_UNPROCESSABLE: "invalid_argument", _SERVICE_UNAVAILABLE: "unavailable"}
 """Error code for a failed result whose body names none, by HTTP status."""
 _TOKEN_GLOBAL = "mcToken"
-"""Name of the worker global with the access token; py-worker.js sets it from the page."""
+"""Name of the worker global with the run token, which opens only the game commands."""
 
 
 def execute(type_: str, name: str, args: dict[str, Any]) -> Any:
@@ -72,19 +71,25 @@ def _post(url: str, payload: dict[str, Any]) -> Any:
 
 
 def _request(url: str, body: str) -> Any:
-    renewed = False
+    renewed = _token() is None  # the first command of the worker
+    if renewed and not _renew_token():
+        raise _signed_out()
     for _ in range(_MAX_ATTEMPTS):
         xhr = _send(url, body)
         if xhr.status == _UNAUTHORIZED:
-            # The access token lives minutes; the refresh cookie gives a new one once per call
+            # The run token lives minutes; the page gives a new one once per call
             if renewed or not _renew_token():
-                raise MCError("Signed out: sign in again and run the program once more", code="signed_out")
+                raise _signed_out()
             renewed = True
             continue
         if xhr.status != _TOO_MANY_REQUESTS:
             return _result(xhr)
         wait(_retry_after(xhr))
     raise MCError("Too many commands at once: add mc.wait() to your loop", code="queue_full")
+
+
+def _signed_out() -> MCError:
+    return MCError("Signed out: sign in again and run the program once more", code="signed_out")
 
 
 def _send(url: str, body: str) -> Any:
@@ -116,51 +121,27 @@ def _send(url: str, body: str) -> Any:
 
 
 def _renew_token() -> bool:
-    """Get a new access token with the refresh cookie and keep it for the next requests.
+    """Ask the page for a run token and keep it for the next requests.
 
-    The worker's requests are same-origin, so the browser sends the HttpOnly cookie itself.
-    The cookie belongs to whoever signed in last, maybe in another tab: a token of another
-    student is not taken, or the program's commands would go to that student's plot.
+    The browser does not let the worker reach the sign-in itself (Content-Security-Policy). The page
+    answers only while the same student is signed in.
 
     Returns:
-        True when a new token of the same student was stored.
+        True when a token was stored.
+
+    Raises:
+        KeyboardInterrupt: Stop was pressed while the page was asked.
     """
-    xhr = XMLHttpRequest.new()
-    xhr.open("POST", _REFRESH_URL, False)
-    xhr.timeout = _TIMEOUT_MS
-    try:
-        xhr.send()
-    except JsException:
-        return False
-    if xhr.status != 200:
-        return False
-    try:
-        token = json.loads(xhr.responseText)["access_token"]
-    except (ValueError, KeyError, TypeError):
-        return False
-    student = _student(_token())
-    if student is None or _student(token) != student:
+    token = js.askToken()
+    pyodide_js.checkInterrupt()
+    if not isinstance(token, str) or not token:
         return False
     setattr(js, _TOKEN_GLOBAL, token)
     return True
 
 
-def _student(token: Any) -> str | None:
-    """Return whom the access token names (its ``sub`` claim), or None when it cannot be read.
-
-    Only compares two tokens the server gave this browser; the server checks them itself.
-    """
-    try:
-        payload = token.split(".")[1]
-        claims = json.loads(base64.urlsafe_b64decode(payload + "=" * (-len(payload) % 4)))
-        student = claims["sub"]
-    except (AttributeError, IndexError, KeyError, TypeError, ValueError):
-        return None
-    return student if isinstance(student, str) else None
-
-
 def _token() -> str | None:
-    """Return the access token the page gave the worker, or None when there is none."""
+    """Return the run token the page gave the worker, or None when there is none."""
     token = getattr(js, _TOKEN_GLOBAL, None)
     return token if isinstance(token, str) else None
 

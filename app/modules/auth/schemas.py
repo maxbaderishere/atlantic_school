@@ -112,6 +112,18 @@ class PasswordChange(BaseModel):
     new_password: Annotated[str, Field(min_length=MIN_PASSWORD_LENGTH, max_length=MAX_PASSWORD_LENGTH)]
 
 
+class RunTokenResponse(BaseModel):
+    """A token for the student's program.
+
+    Attributes:
+        run_token: JWT for ``Authorization: Bearer`` of ``/api/execute`` and ``/api/events`` only.
+        expires_in: Seconds it is valid.
+    """
+
+    run_token: str
+    expires_in: int
+
+
 class TokenResponse(BaseModel):
     """An access token, in the OAuth2 shape Swagger expects.
 
