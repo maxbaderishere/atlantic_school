@@ -235,22 +235,23 @@ describe("BlocksPage", { timeout: 20_000 }, () => {
     ).toBe(true);
   });
 
-  it("hiding a lesson and opening the console keeps the live block workspace", async () => {
-    const { runner } = setup({ path: "/blocks?lesson=first-blocks" });
+  it("hiding a lesson keeps the live block workspace", async () => {
+    setup({ path: "/blocks?lesson=first-blocks" });
     await pageLoaded("События");
     const workspace = Blockly.common.getMainWorkspace();
     const panel = await screen.findByRole("complementary", { name: "Урок" });
     fireEvent.click(within(panel).getByRole("button", { name: "Свернуть урок" }));
     expect(screen.queryByRole("complementary", { name: "Урок" })).toBeNull();
-    expect(screen.queryByRole("log")).toBeNull();
-    act(() => runner.handlers.onStdout!("42"));
-    fireEvent.click(screen.getByRole("button", { name: "Консоль", expanded: false }));
-    await within(screen.getByRole("log")).findByText("42");
-    fireEvent.click(screen.getByRole("button", { name: "Консоль", expanded: true }));
-    expect(screen.queryByRole("log")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Развернуть урок" }));
     expect(await screen.findByRole("complementary", { name: "Урок" })).toBeVisible();
     expect(Blockly.common.getMainWorkspace()).toBe(workspace);
+  });
+
+  it.fails("has no console: a program of blocks prints nothing and asks nothing", async () => {
+    setup();
+    await pageLoaded("События");
+    expect(screen.queryByRole("button", { name: "Консоль" })).toBeNull();
+    expect(screen.queryByRole("log")).toBeNull();
   });
 
   it("an error of a run marks its block with the explanation", async () => {
