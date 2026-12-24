@@ -16,6 +16,8 @@ services:
   mc:
     image: itzg/minecraft-server
     container_name: mc
+    # Time to save the world: after the usual 10 s Docker would kill the server
+    stop_grace_period: 2m
     ports:
       # Players join by the server's own address. Docker bypasses ufw, so from outside the port
       # is closed only by the hosting firewall; the whitelist decides who gets in.

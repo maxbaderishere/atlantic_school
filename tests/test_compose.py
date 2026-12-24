@@ -82,7 +82,6 @@ def test_rcon_and_the_plugin_socket_stay_on_localhost(port: int):
     assert published == [f"127.0.0.1:{port}:{port}"]
 
 
-@pytest.mark.xfail(strict=True, reason="stop grace period")
 def test_the_world_is_saved_before_minecraft_is_killed():
     """The admin stops the containers: Docker waits for the world to be saved, not its usual 10 s."""
     assert re.search(r"^    stop_grace_period: 2m$", _service("mc"), re.MULTILINE)
