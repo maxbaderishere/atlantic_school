@@ -105,6 +105,9 @@ export interface LocalProgress {
   projectId: number | null;
 }
 
+/** The password of the signed-in user. */
+export const CURRENT_PASSWORD = "old password";
+
 /** What the server says about the signed-in user. */
 export const PROFILE = { name: "Максим Петров", username: "maksim.petrov", mc_nick: "BuilderSteve" };
 
@@ -122,6 +125,10 @@ export interface AccountOptions {
   local?: Record<string, LocalProgress>;
   projects?: ProjectSummary[];
   payments?: Payment[];
+  /** What the family told about the student; nothing by default. */
+  profile?: Partial<Schemas["Profile"]>;
+  /** A login somebody else has. */
+  takenLogin?: string;
   /** Paths that answer 503 while they are in the set. */
   down?: string[];
 }
@@ -172,12 +179,21 @@ export function openAccount(
     local,
     projects = [],
     payments = [],
+    profile: told = {},
+    takenLogin,
     down = [],
   }: AccountOptions = {},
 ) {
   const session = testSession(role);
   // Not the names of the session, which the header shows: the account's own are then the only ones
-  const profile = { ...session.user, ...PROFILE };
+  const profile: Schemas["Profile"] = {
+    ...session.user,
+    ...PROFILE,
+    birth_date: null,
+    gender: null,
+    email: null,
+    ...told,
+  };
   const server = {
     lessons,
     left,
@@ -186,6 +202,8 @@ export function openAccount(
     projects,
     payments,
     down: new Set(down),
+    /** Too many wrong passwords. */
+    locked: false,
   };
 
   const balance = (): Schemas["Balance"] => {
@@ -199,6 +217,20 @@ export function openAccount(
     return { tracked: group.used || individual.used, group, individual };
   };
 
+  /** Saves `changes` of the profile once the current password is right, as the server does. */
+  const withPassword = (init: RequestInit, change: (body: Record<string, string>) => Response): Response => {
+    const body = JSON.parse(init.body as string) as Record<string, string>;
+    if (server.locked) {
+      return Response.json(
+        { data: { code: "too_many_attempts" } },
+        { status: 429, headers: { "Retry-After": "120" } },
+      );
+    }
+    return body.current_password === CURRENT_PASSWORD
+      ? change(body)
+      : Response.json({ data: { code: "wrong_password" } }, { status: 400 });
+  };
+
   const answer = (url: URL, init: RequestInit | undefined): Response => {
     const { pathname, searchParams } = url;
     if (server.down.has(pathname)) {
@@ -206,7 +238,24 @@ export function openAccount(
     }
     switch (pathname) {
       case "/api/auth/me":
+        if (init?.method === "PATCH") {
+          Object.assign(profile, JSON.parse(init.body as string));
+        }
         return Response.json(profile);
+      case "/api/auth/avatar":
+        Object.assign(profile, JSON.parse(init!.body as string));
+        return Response.json({ avatar: profile.avatar });
+      case "/api/auth/username":
+        return withPassword(init!, ({ username }) => {
+          if (username === takenLogin) {
+            return Response.json({ data: { code: "username_taken" } }, { status: 409 });
+          }
+          return Response.json(Object.assign(profile, { username }));
+        });
+      case "/api/auth/email":
+        return withPassword(init!, ({ email }) => Response.json(Object.assign(profile, { email })));
+      case "/api/auth/password":
+        return withPassword(init!, () => Response.json({ access_token: "token-2", user: session.user }));
       case "/api/auth/registration":
         return Response.json({ invite_required: false });
       case "/api/my/lessons":
@@ -278,5 +327,5 @@ export function openAccount(
   });
   /** The requests to addresses that start so. */
   const asked = (start: string) => fetch.mock.calls.filter(([url]) => url.startsWith(start));
-  return { ...view, server, fetch, asked };
+  return { ...view, session, server, fetch, asked };
 }
