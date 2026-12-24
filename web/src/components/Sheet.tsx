@@ -1,4 +1,4 @@
-// A white sheet of the home page and the parts its blocks share.
+// The white sheet of the home page and the profile, and the parts the blocks of the home page share.
 import { Card } from "@astryxdesign/core/Card";
 import { HStack } from "@astryxdesign/core/HStack";
 import { Icon } from "@astryxdesign/core/Icon";
