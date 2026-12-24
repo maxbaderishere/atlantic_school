@@ -139,7 +139,7 @@ describe("PythonPage", { timeout: 20_000 }, () => {
     await waitFor(() => expect(monaco.model("main.py")!.getValue()).toContain("x = 2"));
   });
 
-  it.fails("keeps a bookmarked Python workshop accessible outside the beginner course", async () => {
+  it("keeps a bookmarked Python workshop accessible outside the beginner course", async () => {
     setup({ path: "/ide?lesson=py-modules" });
     await pageLoaded();
     const panel = await screen.findByRole("complementary", { name: "Урок" });

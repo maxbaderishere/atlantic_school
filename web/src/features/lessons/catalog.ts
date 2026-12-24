@@ -28,6 +28,24 @@ export const LESSONS: readonly Lesson[] = buildCatalog({
   }),
 });
 
+/** Former workshops keep their URLs and projects, outside the current course and its progress. */
+export const ARCHIVED_PYTHON: readonly Lesson[] = buildCatalog({
+  lessons: import.meta.glob<unknown>("../../lessons/archive/*/lesson.json", {
+    eager: true,
+    import: "default",
+  }),
+  texts: import.meta.glob<string>("../../lessons/archive/*/*.md", {
+    eager: true,
+    query: "?raw",
+    import: "default",
+  }),
+  images: {},
+  starters: import.meta.glob<unknown>("../../lessons/archive/*/starter.json", {
+    eager: true,
+    import: "default",
+  }),
+});
+
 /** The lessons of one language, in the order of the list. */
 export function lessonsOf(language: LessonLanguage): readonly Lesson[] {
   return LESSONS.filter((lesson) => lesson.language === language);

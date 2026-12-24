@@ -25,10 +25,13 @@ CODE = re.compile(r"^```python\n(.*?)^```$", re.MULTILINE | re.DOTALL)
 FILE_COMMENT = re.compile(r"# (\w+\.py)\n")
 
 
-def python_lessons() -> list[tuple[Path, dict[str, Any]]]:
+def python_lessons(*, include_archive: bool = True) -> list[tuple[Path, dict[str, Any]]]:
     """The folders of the Python course with their ``lesson.json``, in the order of the course."""
     found = []
-    for path in LESSONS_DIR.glob("*/lesson.json"):
+    paths = list(LESSONS_DIR.glob("*/lesson.json"))
+    if include_archive:
+        paths.extend(LESSONS_DIR.glob("archive/*/lesson.json"))
+    for path in paths:
         lesson = json.loads(path.read_text(encoding="utf-8"))
         if lesson["language"] == "python" and path.parent.name != "_template":
             found.append((path.parent, lesson))

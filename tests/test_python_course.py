@@ -24,7 +24,10 @@ KEY = (3, 0, -4)
 
 def after(package: types.ModuleType, lesson: str, task: str, seed: int = 1, **before: Any) -> StudentWorld:
     """The world after the answer of a task; ``before`` describes it before the run."""
-    return run_program(answer(LESSONS_DIR / lesson, task), package, StudentWorld(**before), seed)
+    folder = LESSONS_DIR / lesson
+    if not folder.is_dir():
+        folder = LESSONS_DIR / "archive" / lesson
+    return run_program(answer(folder, task), package, StudentWorld(**before), seed)
 
 
 def heights(world: StudentWorld, xs: range, z: int) -> list[int]:
@@ -32,7 +35,7 @@ def heights(world: StudentWorld, xs: range, z: int) -> list[int]:
 
 
 def test_the_course_is_complete_and_the_programme_lists_it_in_order() -> None:
-    lessons = [(lesson["order"], lesson["id"]) for _, lesson in python_lessons()]
+    lessons = [(lesson["order"], lesson["id"]) for _, lesson in python_lessons(include_archive=False)]
     assert [order for order, _ in lessons] == list(range(1, COURSE_LESSONS + 1))
     programme = (PROJECT_ROOT / "docs" / "python-course.md").read_text(encoding="utf-8")
     rows = re.findall(r"^\| (\d+) \|.*?`(py-[a-z-]+)`", programme, re.MULTILINE)
@@ -243,7 +246,7 @@ def test_shop_sells_a_diamond_for_three_emeralds(mc: types.ModuleType, emeralds:
 
 
 def test_modules_build_from_a_file_of_the_student(mc: types.ModuleType) -> None:
-    files = answer(LESSONS_DIR / "py-modules", "palette")
+    files = answer(LESSONS_DIR / "archive" / "py-modules", "palette")
     assert set(files) == {"main.py", "builder.py", "palette.py"}
     assert after(mc, "py-modules", "palette").count("glowstone") == 3
 

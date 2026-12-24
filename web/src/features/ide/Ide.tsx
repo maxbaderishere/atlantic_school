@@ -73,6 +73,8 @@ export interface IdeProps {
   // The lesson mode: docs/PLAN_lessons_tasks.md, C9.
   /** The lessons of this page's language; without them there is no lesson mode. */
   lessons?: readonly Lesson[];
+  /** Old bookmarks still open, but these lessons are absent from the picker. */
+  archivedLessons?: readonly Lesson[];
   /** DEFAULT_CHECKS by default; tests give their own. */
   taskChecks?: TaskChecks;
 }
@@ -89,13 +91,14 @@ export function Ide({
   createPlotApi,
   reloadPage = () => location.reload(),
   lessons,
+  archivedLessons,
   taskChecks,
 }: IdeProps): JSX.Element {
   const text = useText();
   const session = useSignedIn();
   const ide = useIdeSession({ page, hasConsole, runner, createApi, createPlotApi });
   const lessonMode = useLessonMode({
-    lessons,
+    lessons: archivedLessons && lessons ? [...lessons, ...archivedLessons] : lessons,
     session,
     lastRun: ide.run.lastRun,
     running: ide.run.running,
@@ -161,7 +164,7 @@ export function Ide({
     (lessonMode.lesson && !isLessonHidden ? (
       <LessonPanel
         lesson={lessonMode.lesson}
-        lessonCount={lessons?.length}
+        lessonCount={lessons?.includes(lessonMode.lesson) ? lessons.length : undefined}
         openStepId={lessonMode.openStepId}
         onOpenStep={lessonMode.openStep}
         onCloseStep={lessonMode.closeStep}

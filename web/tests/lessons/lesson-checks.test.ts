@@ -10,7 +10,7 @@ import { firstMissing, type Need } from "../../src/core/lessons/needs.ts";
 import { ENTRY_FILE } from "../../src/core/protocol.ts";
 import { readPythonProject } from "../../src/core/python-project.ts";
 import { LOCALES } from "../../src/core/shared/locale.ts";
-import { LESSONS } from "../../src/features/lessons/catalog.ts";
+import { ARCHIVED_PYTHON, LESSONS } from "../../src/features/lessons/catalog.ts";
 import { openWorkspace } from "../core/constructor/harness.ts";
 import { runLessons, SKIP, type Program, type ProgramRun, type World } from "./run-lessons.ts";
 
@@ -432,7 +432,7 @@ function needsOf(step: TaskStep): readonly Need[] | null {
 }
 
 function checkedTasks(): Task[] {
-  return LESSONS.flatMap((lesson) => {
+  return [...LESSONS, ...ARCHIVED_PYTHON].flatMap((lesson) => {
     let previous: Task | null = null;
     return lesson.steps.flatMap((step) => {
       const needs = step.kind === "task" ? needsOf(step) : null;
@@ -495,7 +495,7 @@ const TASKS = checkedTasks();
 
 describe("tasks done by any run without errors", () => {
   it("are these six and no others", () => {
-    const found = LESSONS.flatMap((lesson) =>
+    const found = [...LESSONS, ...ARCHIVED_PYTHON].flatMap((lesson) =>
       lesson.steps
         .filter((step) => step.kind === "task" && step.check.type === "run-ok")
         .map((step) => `${lesson.id}/${step.id}`),

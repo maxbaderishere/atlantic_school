@@ -12,7 +12,7 @@ import { useLocale } from "../../shared/i18n.tsx";
 import { useThemeMode } from "../../shared/theme-mode.tsx";
 import { Ide } from "../ide/Ide.tsx";
 import type { RunnerLike } from "../ide/run-session.ts";
-import { lessonsOf } from "../lessons/catalog.ts";
+import { ARCHIVED_PYTHON, lessonsOf } from "../lessons/catalog.ts";
 import { DocsPanel } from "./DocsPanel.tsx";
 import { FileTabs } from "./FileTabs.tsx";
 import { createPythonEditor } from "./python-editor.ts";
@@ -89,6 +89,7 @@ export function PythonPage({
       createApi={createApi}
       createPlotApi={createPlotApi}
       lessons={lessonsOf("python")}
+      archivedLessons={ARCHIVED_PYTHON}
     >
       <Layout
         height="fill"
