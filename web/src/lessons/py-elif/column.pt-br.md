@@ -1,9 +1,9 @@
-Mostre os pontos com uma construção: uma coluna de ouro em X = 6, Z = −4, com `points` blocos de altura.
+**Dados** Leia o bloco em (3, 0, −4) com `mc.get_block`. `coal_ore` vale 1 ponto, `iron_ore` vale 3, `diamond_ore` vale 10 e outros blocos valem 0. Para a verificação, ponha minério de ferro à mão.
 
-Sem pontos, não há coluna. Teste com terra e com diamante.
+**Resultado** Limpe a coluna de (6, 0, −4) a (6, 9, −4) com `air`. A partir do chão, ponha um `gold_block` por ponto. Para ferro são três. Com zero, deixe vazio.
 
 :::hint
-Faça uma condição **separada** embaixo: `if points > 0`. O bloco de cima fica em `points - 1`.
+O primeiro bloco fica na altura 0 e o último em `points - 1`. Monte a escala só se houver pontos.
 :::
 
 :::hint
@@ -18,11 +18,9 @@ elif ore == "diamond_ore":
     points = 10
 else:
     points = 0
-mc.message(points)
 if points > 0:
     mc.fill(
-        6, 0, -4,
-        6, points - 1, -4,
+        6, 0, -4, 6, points - 1, -4,
         "gold_block",
     )
 ```

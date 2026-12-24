@@ -2,15 +2,15 @@
   "format": "lesson",
   "version": 1,
   "id": "py-if",
-  "order": 5,
+  "order": 9,
   "language": "python",
   "title": {
     "ru": "Страж ворот",
     "pt-br": "O guardião do portão"
   },
   "summary": {
-    "ru": "5. Программа сама решает: открыть или нет.",
-    "pt-br": "5. O programa decide sozinho: abrir ou não."
+    "ru": "9. Оператор if и ветка else выбирают одно действие из двух.",
+    "pt-br": "9. Use if e else para escolher uma ação entre duas."
   },
   "steps": [
     {
@@ -22,11 +22,92 @@
       }
     },
     {
+      "id": "torch",
+      "kind": "task",
+      "title": {
+        "ru": "На смене",
+        "pt-br": "No turno"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "chat": {
+              "contains": ["SOS"]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "frost",
+      "kind": "task",
+      "title": {
+        "ru": "Лёд на озере",
+        "pt-br": "Gelo no lago"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "blocks": {
+              "block": "ice",
+              "in": [[2, 0, -6]]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "odd",
+      "kind": "task",
+      "title": {
+        "ru": "Вагонетка на развилке",
+        "pt-br": "Carrinho no desvio"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "chat": {
+              "contains": ["RIGHT"]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "fee",
+      "kind": "task",
+      "title": {
+        "ru": "Цена переправы",
+        "pt-br": "Preço da travessia"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "chat": {
+              "contains": ["3"]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "outro",
+      "kind": "theory",
+      "title": {
+        "ru": "Как узнать блок",
+        "pt-br": "Como identificar um bloco"
+      }
+    },
+    {
       "id": "look",
       "kind": "task",
       "title": {
-        "ru": "Что на камне?",
-        "pt-br": "O que há ali?"
+        "ru": "Проба грунта",
+        "pt-br": "Amostra de solo"
       },
       "check": {
         "type": "commands",
@@ -47,7 +128,7 @@
       "kind": "task",
       "title": {
         "ru": "Золотой ключ",
-        "pt-br": "A chave de ouro"
+        "pt-br": "Chave de ouro"
       },
       "check": {
         "type": "commands",
@@ -67,11 +148,29 @@
       }
     },
     {
+      "id": "record",
+      "kind": "task",
+      "title": {
+        "ru": "Личный рекорд",
+        "pt-br": "Recorde pessoal"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "chat": {
+              "contains": ["6"]
+            }
+          }
+        ]
+      }
+    },
+    {
       "id": "answer",
       "kind": "task",
       "title": {
         "ru": "Страж отвечает",
-        "pt-br": "O guardião responde"
+        "pt-br": "Resposta do guardião"
       },
       "check": {
         "type": "commands",
@@ -90,11 +189,14 @@
       }
     },
     {
-      "id": "outro",
-      "kind": "theory",
+      "id": "quiz",
+      "kind": "task",
       "title": {
-        "ru": "Проверь обе дороги",
-        "pt-br": "Teste os dois caminhos"
+        "ru": "Проверь себя",
+        "pt-br": "Teste seus conhecimentos"
+      },
+      "check": {
+        "type": "none"
       }
     }
   ]

@@ -1,8 +1,13 @@
-Construa uma sala do tesouro que abre com duas chaves ao mesmo tempo. Aqui está o mapa:
+Uma pessoa pagou e ficou sem moedas. Ela deve perder o ingresso? Guarde a resposta para “havia dinheiro suficiente?” antes do pagamento.
 
-- Sala: de (−12, 0, −16) até (−6, 3, −10), vazia por dentro.
-- Porta: X = −9, Z = −10, alturas 0 e 1.
-- Chave da esquerda: (−12, 0, −4). Precisa ser **ouro**.
-- Chave da direita: (−6, 0, −4). Precisa ser **esmeralda** `"emerald_block"`.
+```python
+coins = 7
+fee = 6
+can_pay = coins >= fee
+coins = 0
+mc.message(can_pay)
+```
 
-Diga em palavras o que deve acontecer com as duas chaves certas. E com uma só? E com nenhuma? Cada resposta vira um caminho do programa.
+`can_pay` continua `True`. O Python comparou os números uma vez na atribuição. Para saber se dá para pagar de novo, compare de novo.
+
+Dê nomes curtos aos testes, como `has_key` ou `is_open`. Assim, até uma regra complexa fica fácil de ler.

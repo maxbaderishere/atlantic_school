@@ -1,21 +1,13 @@
-Execute o programa: surge um portão fechado. Agora coloque **com a mão** um bloco qualquer no ponto (3, 0, −4), em frente ao portão.
+**Dados** Coloque qualquer bloco em (3, 0, −4) com a mão. Leia o bloco com `mc.get_block`.
 
-No fim do programa, leia esse bloco na variável `key` e mande a variável para o chat. Troque o bloco e execute de novo.
+**Resultado** O chat mostra o nome do bloco. Para pedra, `stone`. Se a posição estiver vazia, `air`.
 
 :::hint
-Não sabe onde fica o ponto? Use `mc.place(3, 0, -4, "stone")`, encontre a pedra e apague o comando.
+Guarde o resultado numa variável e passe a variável sem aspas para `mc.message`.
 :::
 
 :::hint
 ```python
-mc.fill(
-    0, 0, -8,
-    6, 3, -8, "stone_bricks",
-)
-mc.fill(
-    3, 0, -8,
-    3, 1, -8, "oak_planks",
-)
 key = mc.get_block(3, 0, -4)
 mc.message(key)
 ```

@@ -1,5 +1,9 @@
-Por que um programa com `if` precisa ser executado pelo menos duas vezes? O que você deixa de ver se testar só a chave certa?
+`mc.get_block(x, y, z)` devolve o nome do bloco na posição. Uma posição vazia tem nome `"air"`.
 
-O portão fecha a cada execução, mesmo depois de abrir. Qual linha faz isso?
+```python
+tile = mc.get_block(1, 0, -5)
+if tile == "stone":
+    mc.message("STONE")
+```
 
-★ Invente uma chave difícil de adivinhar. Peça a um amigo para tentar abrir o portão sem olhar o código.
+O programa lê a posição no mundo. Coloque o bloco ali antes de executar. Para testar o outro resultado, troque o bloco e execute de novo.

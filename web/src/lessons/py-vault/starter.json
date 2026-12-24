@@ -2,6 +2,6 @@
   "format": "python",
   "version": 1,
   "files": {
-    "main.py": "left = mc.get_block(-12, 0, -4)\nright = mc.get_block(-6, 0, -4)\nmc.message(left)\nmc.message(right)\n"
+    "main.py": "coins = 7\nfee = 6\ncan_pay = coins >= fee\ncoins = 0\nmc.message(can_pay)\n"
   }
 }

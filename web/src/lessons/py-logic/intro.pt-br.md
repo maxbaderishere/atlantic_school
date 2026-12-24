@@ -1,16 +1,13 @@
-Para comparar números: `>` maior, `<` menor, `>=` maior ou igual, `<=` menor ou igual, `!=` diferente.
-
-As condições podem ser combinadas:
-
-- `and` é verdade quando **as duas** são verdade.
-- `or` é verdade quando **pelo menos uma** é verdade.
-- `not` inverte a resposta.
-
-A resposta de qualquer condição é `True` (sim) ou `False` (não). Dá para ver:
+O museu aceita ingresso ou cartão de visitante. Até os visitantes precisam esperar a abertura.
 
 ```python
-print(3 > 5)
-print(3 > 5 or 2 == 2)
+paid = False
+vip = True
+open_now = False
+ok = (paid or vip) and open_now
+mc.message(ok)
 ```
 
-O comando `mc.get_xp()` devolve o seu nível de experiência, o número verde acima da barra no jogo.
+Sem parênteses, a ordem é `not`, depois `and`, depois `or`. Agrupe as alternativas com parênteses. Aqui, tanto quem tem ingresso quanto quem tem cartão precisa de `open_now`.
+
+Tire os parênteses e mude `paid` para `True`. Por que o ingresso agora libera o museu fechado?

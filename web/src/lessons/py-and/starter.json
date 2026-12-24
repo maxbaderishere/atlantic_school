@@ -1,0 +1,7 @@
+{
+  "format": "python",
+  "version": 1,
+  "files": {
+    "main.py": "ore = 4\ncoal = 1\nif ore > 0 and coal > 0:\n    mc.message(\"SMELT\")\nelse:\n    mc.message(\"STOP\")\n"
+  }
+}

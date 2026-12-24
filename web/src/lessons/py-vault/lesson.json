@@ -2,23 +2,77 @@
   "format": "lesson",
   "version": 1,
   "id": "py-vault",
-  "order": 8,
+  "order": 15,
   "language": "python",
   "title": {
     "ru": "Сокровищница",
     "pt-br": "A sala do tesouro"
   },
   "summary": {
-    "ru": "8. Проект: два ключа, один приз и хитрый страж.",
-    "pt-br": "8. Projeto: duas chaves, um prêmio e um guardião esperto."
+    "ru": "15. Логические переменные хранят результаты проверок для игры.",
+    "pt-br": "15. Variáveis lógicas guardam resultados para decidir as regras do jogo."
   },
   "steps": [
     {
       "id": "plan",
       "kind": "theory",
       "title": {
-        "ru": "Правила игры",
-        "pt-br": "As regras do jogo"
+        "ru": "Запомни результат",
+        "pt-br": "Guarde o resultado"
+      }
+    },
+    {
+      "id": "stamp",
+      "kind": "task",
+      "title": {
+        "ru": "Вход по печати",
+        "pt-br": "Entrada com selo"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "chat": {
+              "contains": ["CHECK"]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "before",
+      "kind": "task",
+      "title": {
+        "ru": "После покупки",
+        "pt-br": "Após a compra"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "chat": {
+              "contains": ["True", "False"]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "digits",
+      "kind": "task",
+      "title": {
+        "ru": "Две приметы",
+        "pt-br": "Duas pistas"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "chat": {
+              "contains": ["ONE"]
+            }
+          }
+        ]
       }
     },
     {
@@ -26,7 +80,7 @@
       "kind": "task",
       "title": {
         "ru": "Комната с секретом",
-        "pt-br": "A sala secreta"
+        "pt-br": "Sala secreta"
       },
       "check": {
         "type": "commands",
@@ -50,6 +104,33 @@
             }
           }
         ]
+      }
+    },
+    {
+      "id": "signal",
+      "kind": "task",
+      "title": {
+        "ru": "Одна нажимная плита",
+        "pt-br": "Uma placa ativada"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "blocks": {
+              "block": "glowstone",
+              "in": [[0, 0, -7]]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "outro",
+      "kind": "theory",
+      "title": {
+        "ru": "Как проверить все варианты",
+        "pt-br": "Como testar todos os casos"
       }
     },
     {
@@ -143,11 +224,40 @@
       }
     },
     {
+      "id": "alarm",
+      "kind": "task",
+      "title": {
+        "ru": "Скрытая тревога",
+        "pt-br": "Alarme secreto"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "sent": {
+              "command": "world.get_block"
+            }
+          },
+          {
+            "blocks": {
+              "block": "red_wool",
+              "in": [[1, 0, -3]]
+            }
+          },
+          {
+            "chat": {
+              "contains": ["ALARM"]
+            }
+          }
+        ]
+      }
+    },
+    {
       "id": "prize",
       "kind": "task",
       "title": {
-        "ru": "Приз и тревога",
-        "pt-br": "Prêmio e alarme"
+        "ru": "Награда или гром",
+        "pt-br": "Prêmio ou trovão"
       },
       "check": {
         "type": "commands",
@@ -170,11 +280,14 @@
       }
     },
     {
-      "id": "outro",
-      "kind": "theory",
+      "id": "quiz",
+      "kind": "task",
       "title": {
-        "ru": "Испытание другом",
-        "pt-br": "O teste do amigo"
+        "ru": "Проверь себя",
+        "pt-br": "Teste seus conhecimentos"
+      },
+      "check": {
+        "type": "none"
       }
     }
   ]

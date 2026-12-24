@@ -1,9 +1,9 @@
-O guardião não pode ficar calado. Quando o portão abre, ele escreve “Pode passar!”. Se a chave for outra: “Pare! Não é essa chave”.
+**Dados** Monte um muro de `stone_bricks` de (0, 0, −8) a (6, 3, −8) com porta de `oak_planks` de (3, 0, −8) a (3, 1, −8). Leia a chave em (3, 0, −4). Só `gold_block` abre a entrada trocando tábuas por `air`.
 
-Cada execução deve mandar exatamente uma mensagem.
+**Resultado** Uma única mensagem no chat por execução. Permita a passagem com ouro. Recuse outros blocos ou a posição vazia.
 
 :::hint
-A primeira mensagem fica no `if`, a segunda no `else`. Sem o recuo, a mensagem chegaria sempre.
+O `if` leva dois comandos com o mesmo recuo. O `else` leva um.
 :::
 
 :::hint
@@ -22,8 +22,8 @@ if key == "gold_block":
         3, 0, -8,
         3, 1, -8, "air",
     )
-    mc.message("Pode passar!")
+    mc.message("GO")
 else:
-    mc.message("Pare! Chave errada")
+    mc.message("STOP")
 ```
 :::

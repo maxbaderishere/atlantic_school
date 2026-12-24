@@ -1,30 +1,17 @@
-Добавь игре характер. За победу выдай алмаз: `mc.give("diamond")`. Для каждого ответа выбери звук:
+**Дано** Прочитай через `mc.get_block` левый ключ в (−12, 0, −4) и правый в (−6, 0, −4). Слева нужен `gold_block`, справа `emerald_block`. Создай дверь `iron_block` от (−9, 0, −10) до (−9, 1, −10).
 
-- победа — `"entity.player.levelup"`;
-- тревога — `"entity.lightning_bolt.thunder"`.
-
-Звук включает команда `mc.play_sound(x, y, z, звук)`. Играй его там, где стоит игрок.
+**Результат** Только при двух верных ключах замени дверь на `air`, выдай алмаз через `mc.give("diamond")` и включи `entity.player.levelup`. Иначе нужен гром `entity.lightning_bolt.thunder`. В чат сообщи, открыто ли, верен один ключ или ни одного. Без ключей жди гром и закрытую дверь.
 
 :::hint
-Название звука зависит от ветки, а место одно. Положи название в переменную `sound`, а команду `play_sound` напиши один раз, после всех веток.
+Выбери гром заранее. При победе замени название звука. После всех веток вызови `mc.play_sound(-9, 0, -4, sound)`, чтобы проиграть звук между ключами.
 :::
 
 :::hint
 ```python
 mc.fill(
-    -12, 0, -16,
-    -6, 3, -10,
-    "deepslate_bricks",
-    mode="hollow",
-)
-mc.fill(
     -9, 0, -10,
     -9, 1, -10, "iron_block",
 )
-mc.place(
-    -9, 0, -13, "diamond_block",
-)
-
 left = mc.get_block(-12, 0, -4)
 right = mc.get_block(-6, 0, -4)
 left_ok = left == "gold_block"
@@ -37,13 +24,13 @@ if left_ok and right_ok:
         -9, 0, -10,
         -9, 1, -10, "air",
     )
-    mc.message("Открыто!")
+    mc.message("OPEN")
     mc.give("diamond")
     sound = "entity.player.levelup"
 elif left_ok or right_ok:
-    mc.message("Один ключ подходит")
+    mc.message("ONE")
 else:
-    mc.message("Закрыто")
+    mc.message("CLOSED")
 mc.play_sound(-9, 0, -4, sound)
 ```
 :::

@@ -1,16 +1,13 @@
-O comando `get_block` olha qual bloco está no endereço e **devolve** o nome dele. Dá para guardar o nome em uma variável e conferir depois:
+Na caminhada, só dividimos o pão quando sobra. A condição depois de `if` dá `True` ou `False`.
 
 ```python
-key = mc.get_block(3, 0, -4)
-
-if key == "gold_block":
-    mc.message("Certo!")
+bread = 3
+if bread > 1:
+    mc.message("SHARE")
 else:
-    mc.message("Não serve")
+    mc.message("KEEP")
 ```
 
-- Um sinal `=` guarda o valor na variável.
-- Dois sinais `==` perguntam: “São iguais?”
-- Depois da condição e do `else` há dois-pontos, e os comandos de dentro têm quatro espaços.
+Só um ramo será executado. Se houver mais de um pão, o chat mostrará `SHARE`. Caso contrário, o `else` mostrará `KEEP`. Após cada linha com dois-pontos, recue os comandos quatro espaços. Se não houver ação para `False`, pode omitir o `else`.
 
-Só um dos caminhos acontece. Qual deles, se não houver nada no lugar da chave?
+Cada tarefa é independente. O exemplo inicial mostra um muro com uma porta de tábuas.

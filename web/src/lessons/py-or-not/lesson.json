@@ -1,0 +1,189 @@
+{
+  "format": "lesson",
+  "version": 1,
+  "id": "py-or-not",
+  "order": 13,
+  "language": "python",
+  "title": {
+    "ru": "Запасной путь",
+    "pt-br": "Rota alternativa"
+  },
+  "summary": {
+    "ru": "13. Операторы or и not помогают выбирать и исключать варианты.",
+    "pt-br": "13. Use or e not para aceitar alternativas e excluir casos."
+  },
+  "steps": [
+    {
+      "id": "intro",
+      "kind": "theory",
+      "title": {
+        "ru": "Или, не",
+        "pt-br": "Ou, não"
+      }
+    },
+    {
+      "id": "shelter",
+      "kind": "task",
+      "title": {
+        "ru": "Прогноз погоды",
+        "pt-br": "Previsão do tempo"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "chat": {
+              "contains": ["ROOF"]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "switch",
+      "kind": "task",
+      "title": {
+        "ru": "Переключатель",
+        "pt-br": "Interruptor"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "chat": {
+              "contains": ["True"]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "outside",
+      "kind": "task",
+      "title": {
+        "ru": "За границами карты",
+        "pt-br": "Fora do mapa"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "chat": {
+              "contains": ["OUT"]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "belt",
+      "kind": "task",
+      "title": {
+        "ru": "Лента сортировки",
+        "pt-br": "Esteira de triagem"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "blocks": {
+              "block": "lime_wool",
+              "in": [[1, 0, -6]]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "rare",
+      "kind": "task",
+      "title": {
+        "ru": "Счастливый номер",
+        "pt-br": "Número da sorte"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "chat": {
+              "contains": ["WIN"],
+              "max": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "guards",
+      "kind": "task",
+      "title": {
+        "ru": "Нет дежурных",
+        "pt-br": "Sem vigias"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "chat": {
+              "contains": ["False", "True"]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "sensor",
+      "kind": "task",
+      "title": {
+        "ru": "Датчик занятости",
+        "pt-br": "Sensor de ocupação"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "sent": {
+              "command": "world.get_block",
+              "count": 2
+            }
+          },
+          {
+            "blocks": {
+              "block": "glass",
+              "in": [[0, 0, -4]]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "bypass",
+      "kind": "task",
+      "title": {
+        "ru": "Ошибка в проверке",
+        "pt-br": "Erro na condição"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "chat": {
+              "contains": ["DENIED"]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "quiz",
+      "kind": "task",
+      "title": {
+        "ru": "Проверь себя",
+        "pt-br": "Teste seus conhecimentos"
+      },
+      "check": {
+        "type": "none"
+      }
+    }
+  ]
+}

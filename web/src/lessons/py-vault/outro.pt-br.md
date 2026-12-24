@@ -1,5 +1,14 @@
-Chame um amigo e não mostre o código. Dê uma dica, mas não a resposta. Quantas tentativas foram necessárias?
+Com dois interruptores, teste as quatro combinações. Mude os dois valores e tente prever a mensagem.
 
-Teste você mesmo os quatro casos: as duas chaves, só a esquerda, só a direita, nenhuma.
+```python
+a = False
+b = True
+if a and b:
+    mc.message("2")
+elif a or b:
+    mc.message("1")
+else:
+    mc.message("0")
+```
 
-★ Crie uma armadilha: se houver dinamite `"tnt"` no lugar da chave esquerda, faça anoitecer com `mc.set_time("night")`. Para voltar ao normal, use `mc.reset_time()`.
+O `or` também aceita dois interruptores ligados. Aqui ele só aparece depois que o par falhou. Por isso o segundo ramo detecta exatamente um interruptor ligado.

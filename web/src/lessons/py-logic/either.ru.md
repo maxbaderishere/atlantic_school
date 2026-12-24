@@ -1,18 +1,9 @@
-Пусть подходит и золото, и алмазный блок `"diamond_block"`. Уровень по-прежнему нужен.
+**Дано** Построй стену `stone_bricks` от (0, 0, −8) до (6, 3, −8) с дверью `oak_planks` от (3, 0, −8) до (3, 1, −8). Прочитай уровень `mc.get_xp()` и ключ `mc.get_block(3, 0, -4)`.
 
-Друг написал так, и ворота открываются **от любого блока**:
-
-```python
-good_key = (
-    key == "gold_block"
-    or "diamond_block"
-)
-```
-
-Найди, что он забыл, и напиши правильно.
+**Результат** Открой дверь, заменив доски на `air`, только с уровня 5 при `gold_block` или `diamond_block`. Для зачёта возьми алмазный блок и уровень от 5. При 4 оба ключа бесполезны.
 
 :::hint
-Справа от `or` нет проверки, там просто текст. А непустой текст Python считает за «да». Допиши `key ==`.
+Собери варианты ключа вместе, потом проверь уровень. Если нужно, запусти `mc.add_xp(5)` отдельно один раз.
 :::
 
 :::hint
@@ -27,17 +18,15 @@ mc.fill(
 )
 level = mc.get_xp()
 key = mc.get_block(3, 0, -4)
-good_key = (
-    key == "gold_block"
-    or key == "diamond_block"
-)
-if level >= 5 and good_key:
+gold = key == "gold_block"
+gem = key == "diamond_block"
+if level >= 5 and (gold or gem):
     mc.fill(
         3, 0, -8,
         3, 1, -8, "air",
     )
-    mc.message("Проходи!")
+    mc.message("OPEN")
 else:
-    mc.message("Закрыто")
+    mc.message("STOP")
 ```
 :::

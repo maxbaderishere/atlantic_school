@@ -2,102 +2,74 @@
   "format": "lesson",
   "version": 1,
   "id": "py-logic",
-  "order": 6,
+  "order": 14,
   "language": "python",
   "title": {
     "ru": "Замок с двумя условиями",
     "pt-br": "Fechadura com duas condições"
   },
   "summary": {
-    "ru": "6. Соединяй проверки словами and, or и not.",
-    "pt-br": "6. Junte condições com and, or e not."
+    "ru": "14. Скобки и порядок not, and, or меняют решение программы.",
+    "pt-br": "14. Parênteses e a ordem de not, and e or mudam a decisão."
   },
   "steps": [
     {
       "id": "intro",
       "kind": "theory",
       "title": {
-        "ru": "И, или, не",
-        "pt-br": "E, ou, não"
+        "ru": "Кому нужен билет?",
+        "pt-br": "Quem precisa de ingresso?"
       }
     },
     {
-      "id": "level",
+      "id": "ride",
       "kind": "task",
       "title": {
-        "ru": "Только с пятого уровня",
-        "pt-br": "Só a partir do nível 5"
+        "ru": "Аттракцион",
+        "pt-br": "Brinquedo do parque"
       },
       "check": {
         "type": "commands",
         "needs": [
           {
-            "sent": {
-              "command": "player.get_xp"
-            }
-          },
-          {
-            "blocks": {
-              "block": "air",
-              "in": [[3, 0, -8, 3, 1, -8]]
+            "chat": {
+              "contains": ["NO"]
             }
           }
         ]
       }
     },
     {
-      "id": "both",
+      "id": "rescue",
       "kind": "task",
       "title": {
-        "ru": "Уровень и ключ",
-        "pt-br": "Nível e chave"
+        "ru": "Спасательный рейс",
+        "pt-br": "Missão de resgate"
       },
       "check": {
         "type": "commands",
         "needs": [
           {
-            "sent": {
-              "command": "player.get_xp"
-            }
-          },
-          {
-            "sent": {
-              "command": "world.get_block"
-            }
-          },
-          {
-            "blocks": {
-              "block": "air",
-              "in": [[3, 0, -8, 3, 1, -8]]
+            "chat": {
+              "contains": ["FLY"]
             }
           }
         ]
       }
     },
     {
-      "id": "either",
+      "id": "proof",
       "kind": "task",
       "title": {
-        "ru": "Два ключа на выбор",
-        "pt-br": "Duas chaves possíveis"
+        "ru": "Потерянные скобки",
+        "pt-br": "Parênteses perdidos"
       },
       "check": {
         "type": "commands",
         "needs": [
           {
-            "sent": {
-              "command": "player.get_xp"
-            }
-          },
-          {
-            "sent": {
-              "command": "world.get_block"
-            }
-          },
-          {
-            "blocks": {
-              "block": "air",
-              "in": [[3, 0, -8, 3, 1, -8]]
+            "chat": {
+              "contains": ["True", "False"]
             }
           }
         ]
@@ -107,8 +79,138 @@
       "id": "outro",
       "kind": "theory",
       "title": {
-        "ru": "Да или нет?",
-        "pt-br": "Sim ou não?"
+        "ru": "Уровень и ключи",
+        "pt-br": "Nível e chaves"
+      }
+    },
+    {
+      "id": "level",
+      "kind": "task",
+      "title": {
+        "ru": "Порог опыта",
+        "pt-br": "Limite de experiência"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "sent": {
+              "command": "player.get_xp"
+            }
+          },
+          {
+            "blocks": {
+              "block": "air",
+              "in": [[3, 0, -8, 3, 1, -8]]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "night",
+      "kind": "task",
+      "title": {
+        "ru": "Ночной патруль",
+        "pt-br": "Patrulha noturna"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "blocks": {
+              "block": "stone",
+              "in": [[2, 0, -9]]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "both",
+      "kind": "task",
+      "title": {
+        "ru": "Двойная проверка",
+        "pt-br": "Dupla verificação"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "sent": {
+              "command": "player.get_xp"
+            }
+          },
+          {
+            "sent": {
+              "command": "world.get_block"
+            }
+          },
+          {
+            "blocks": {
+              "block": "air",
+              "in": [[3, 0, -8, 3, 1, -8]]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "bridge",
+      "kind": "task",
+      "title": {
+        "ru": "Маршрут по мосту",
+        "pt-br": "Travessia da ponte"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "chat": {
+              "contains": ["DANGER"]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "either",
+      "kind": "task",
+      "title": {
+        "ru": "Замок с запасным ключом",
+        "pt-br": "Chave reserva"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "sent": {
+              "command": "player.get_xp"
+            }
+          },
+          {
+            "sent": {
+              "command": "world.get_block"
+            }
+          },
+          {
+            "blocks": {
+              "block": "air",
+              "in": [[3, 0, -8, 3, 1, -8]]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "quiz",
+      "kind": "task",
+      "title": {
+        "ru": "Проверь себя",
+        "pt-br": "Teste seus conhecimentos"
+      },
+      "check": {
+        "type": "none"
       }
     }
   ]

@@ -1,15 +1,13 @@
-Quando há mais de duas respostas, usamos `elif` entre o `if` e o `else`. É uma abreviação de “senão, se”:
+Na liga há três categorias. Sete ou mais vitórias valem A, de quatro a seis valem B e as demais valem C.
 
 ```python
-level = mc.get_xp()
-if level >= 10:
-    mc.message("Mestre")
-elif level >= 5:
-    mc.message("Construtor")
+wins = 8
+if wins >= 7:
+    mc.message("A")
+elif wins >= 4:
+    mc.message("B")
 else:
-    mc.message("Iniciante")
+    mc.message("C")
 ```
 
-O Python vai de cima para baixo e para na **primeira** condição verdadeira. As outras ele nem olha.
-
-Seu nível é 12. A primeira e a segunda condição são verdadeiras. Quantas mensagens chegam? E se trocarmos as duas de lugar?
+Leia `elif` como “senão, se”. Com oito vitórias, as duas condições são verdadeiras, mas só a primeira vale. Alinhe `elif` com `if`. Você pode usar vários `elif`. O `else` cobre o restante.

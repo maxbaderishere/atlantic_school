@@ -1,9 +1,9 @@
-Construa a sala de `"deepslate_bricks"` no modo `"hollow"`. Faça a porta de `"iron_block"`. Dentro, no ponto (−9, 0, −13), coloque um bloco de diamante.
+**Dados** Monte uma sala oca de `deepslate_bricks` de (−12, 0, −16) a (−6, 3, −10) com `mode="hollow"`. Use dois blocos de `iron_block` para a porta e `diamond_block` como tesouro.
 
-Por que o diamante vem depois da sala, e não antes?
+**Resultado** Porta de (−9, 0, −10) a (−9, 1, −10). Tesouro em (−9, 0, −13). Confira se o tesouro ficou no lugar.
 
 :::hint
-São três comandos: `fill` para a sala, `fill` para a porta e `place` para o tesouro. Os cantos estão no mapa.
+Com `mode="hollow"`, as faces são preenchidas e o interior fica vazio. Monte a sala antes da porta e do tesouro.
 :::
 
 :::hint

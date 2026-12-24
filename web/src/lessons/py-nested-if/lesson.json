@@ -1,0 +1,186 @@
+{
+  "format": "lesson",
+  "version": 1,
+  "id": "py-nested-if",
+  "order": 11,
+  "language": "python",
+  "title": {
+    "ru": "Решение в два шага",
+    "pt-br": "Decisão em duas etapas"
+  },
+  "summary": {
+    "ru": "11. Вложенный if задаёт второй вопрос только в нужной ветке.",
+    "pt-br": "11. Um if aninhado faz a segunda pergunta só no ramo certo."
+  },
+  "steps": [
+    {
+      "id": "intro",
+      "kind": "theory",
+      "title": {
+        "ru": "Вопрос внутри ответа",
+        "pt-br": "Pergunta dentro da resposta"
+      }
+    },
+    {
+      "id": "boat",
+      "kind": "task",
+      "title": {
+        "ru": "Две лодки",
+        "pt-br": "Dois barcos"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "chat": {
+              "contains": ["GO"]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "pet",
+      "kind": "task",
+      "title": {
+        "ru": "Приручение",
+        "pt-br": "Domesticação"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "chat": {
+              "contains": ["BONE?"]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "split",
+      "kind": "task",
+      "title": {
+        "ru": "Честный делёж",
+        "pt-br": "Divisão justa"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "chat": {
+              "contains": ["2"]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "rocket",
+      "kind": "task",
+      "title": {
+        "ru": "Космодром",
+        "pt-br": "Base de lançamento"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "blocks": {
+              "block": "yellow_wool",
+              "in": [[2, 0, -3]]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "parcel",
+      "kind": "task",
+      "title": {
+        "ru": "Сортировка почты",
+        "pt-br": "Triagem do correio"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "chat": {
+              "contains": ["TRAIN"]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "gem",
+      "kind": "task",
+      "title": {
+        "ru": "Проверка находки",
+        "pt-br": "Inspeção da descoberta"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "sent": {
+              "command": "world.get_block"
+            }
+          },
+          {
+            "chat": {
+              "contains": ["AIR"]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "race-tie",
+      "kind": "task",
+      "title": {
+        "ru": "Фотофиниш",
+        "pt-br": "Desempate na corrida"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "chat": {
+              "contains": ["WIN-B"]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "map",
+      "kind": "task",
+      "title": {
+        "ru": "Четыре острова",
+        "pt-br": "Quatro ilhas"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "chat": {
+              "contains": ["SW"]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "quiz",
+      "kind": "task",
+      "title": {
+        "ru": "Проверь себя",
+        "pt-br": "Teste seus conhecimentos"
+      },
+      "check": {
+        "type": "none"
+      }
+    }
+  ]
+}

@@ -1,9 +1,9 @@
-O programa já lê o seu nível. Abra a passagem se o nível for 5 ou mais. Se não, avise que falta nível.
+**Dados** Monte um muro de `stone_bricks` de (0, 0, −8) a (6, 3, −8) com porta de `oak_planks` de (3, 0, −8) a (3, 1, −8). Leia seu nível com `mc.get_xp()`. Para concluir, use nível 5 ou mais.
 
-Para testar, mude o nível: `mc.add_xp(5)` soma cinco e `mc.add_xp(-5)` tira. Teste exatamente com 5: abriu?
+**Resultado** A partir do nível 5, troque as duas tábuas por `air`. Abaixo disso, mantenha a porta e avise no chat. No nível 5 a entrada fica aberta.
 
 :::hint
-“Cinco ou mais” é `level >= 5`. Com o sinal `>`, quem tem nível 5 não passa.
+Inclua o próprio 5 no teste. Se faltar experiência, some 5 níveis em separado com `mc.add_xp(5)` e tire esse comando do programa.
 :::
 
 :::hint
@@ -22,8 +22,8 @@ if level >= 5:
         3, 0, -8,
         3, 1, -8, "air",
     )
-    mc.message("Pode passar!")
+    mc.message("OPEN")
 else:
-    mc.message("Precisa do nível 5")
+    mc.message("STOP")
 ```
 :::

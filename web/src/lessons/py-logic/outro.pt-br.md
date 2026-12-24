@@ -1,5 +1,9 @@
-Responda sem executar, com nível 7: `level > 7`? `level >= 7`? `level != 7`? `level > 3 and level < 10`?
+`mc.get_xp()` devolve seu nível de experiência. `mc.get_block` lê um bloco do mundo. Compare os valores como números e textos comuns.
 
-Como você lê a última condição em palavras? No Python também existe uma forma curta: `3 < level < 10`.
+```python
+level = mc.get_xp()
+tile = mc.get_block(0, 0, -5)
+print(level, tile)
+```
 
-★ Faça uma entrada noturna: use `not` para deixar passar quem tem uma chave que **não** é terra `"dirt"`.
+Se faltar nível para testar, execute `mc.add_xp(5)` uma vez em separado. Você ganhará cinco níveis. Para desfazer o ajuste, execute `mc.add_xp(-5)` uma vez em separado depois do teste. Retire esses comandos da solução.

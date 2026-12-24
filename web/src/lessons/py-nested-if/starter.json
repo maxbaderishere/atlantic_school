@@ -1,0 +1,7 @@
+{
+  "format": "python",
+  "version": 1,
+  "files": {
+    "main.py": "ticket = True\nseat = 7\nif ticket:\n    if seat <= 5:\n        mc.message(\"FRONT\")\n    else:\n        mc.message(\"BACK\")\nelse:\n    mc.message(\"TICKET?\")\n"
+  }
+}

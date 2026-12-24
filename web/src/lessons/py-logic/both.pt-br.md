@@ -1,9 +1,9 @@
-Agora a fechadura é mais exigente: nível 5 ou mais **e** um bloco de ouro no ponto (3, 0, −4).
+**Dados** Monte um muro de `stone_bricks` de (0, 0, −8) a (6, 3, −8) com porta de `oak_planks` de (3, 0, −8) a (3, 1, −8). Leia `mc.get_xp()` e o bloco em (3, 0, −4) com `mc.get_block`.
 
-Faça uma tabela com quatro casos: com ou sem nível, com ou sem chave. Em quantos o portão abre? Confira.
+**Resultado** Troque as duas tábuas por `air` só com nível a partir de 5 e `gold_block`. Para concluir, ponha ouro e tenha nível 5 ou mais. No nível 4 a porta fica fechada.
 
 :::hint
-Junte as duas condições com `and`. Cada uma é escrita inteira, com o próprio sinal de comparação.
+As duas condições são obrigatórias, então use `and`. Para ganhar cinco níveis uma vez, execute `mc.add_xp(5)` em separado.
 :::
 
 :::hint
@@ -18,14 +18,14 @@ mc.fill(
 )
 level = mc.get_xp()
 key = mc.get_block(3, 0, -4)
-good_key = key == "gold_block"
-if level >= 5 and good_key:
+gold = key == "gold_block"
+if level >= 5 and gold:
     mc.fill(
         3, 0, -8,
         3, 1, -8, "air",
     )
-    mc.message("Pode passar!")
+    mc.message("OPEN")
 else:
-    mc.message("Fechado")
+    mc.message("STOP")
 ```
 :::

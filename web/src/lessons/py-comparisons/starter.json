@@ -1,0 +1,7 @@
+{
+  "format": "python",
+  "version": 1,
+  "files": {
+    "main.py": "fuel = 8\nready = fuel >= 10\nprint(ready)\nmc.place(0, 0, -4, \"stone\")\n"
+  }
+}

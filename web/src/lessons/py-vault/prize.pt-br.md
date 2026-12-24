@@ -1,30 +1,17 @@
-Dê personalidade ao jogo. Na vitória, entregue um diamante: `mc.give("diamond")`. Escolha um som para cada resposta:
+**Dados** Use `mc.get_block` para ler a chave esquerda em (−12, 0, −4) e a direita em (−6, 0, −4). A esquerda exige `gold_block` e a direita `emerald_block`. Crie uma porta de `iron_block` de (−9, 0, −10) a (−9, 1, −10).
 
-- vitória: `"entity.player.levelup"`;
-- alarme: `"entity.lightning_bolt.thunder"`.
-
-O comando do som é `mc.play_sound(x, y, z, som)`. Toque o som perto do jogador.
+**Resultado** Só com duas chaves certas, troque a porta por `air`, dê um diamante com `mc.give("diamond")` e toque `entity.player.levelup`. Nos outros casos toque `entity.lightning_bolt.thunder`. Avise no chat se abriu, se uma chave serve ou se nenhuma serve. Sem chaves espere trovão e porta fechada.
 
 :::hint
-O nome do som depende do caminho, mas o lugar é o mesmo. Guarde o nome na variável `sound` e escreva `play_sound` uma vez só, depois de todos os caminhos.
+Escolha o trovão de início. Se vencer, troque o nome do som. Fora dos ramos, chame `mc.play_sound(-9, 0, -4, sound)` para tocar o som entre as chaves.
 :::
 
 :::hint
 ```python
 mc.fill(
-    -12, 0, -16,
-    -6, 3, -10,
-    "deepslate_bricks",
-    mode="hollow",
-)
-mc.fill(
     -9, 0, -10,
     -9, 1, -10, "iron_block",
 )
-mc.place(
-    -9, 0, -13, "diamond_block",
-)
-
 left = mc.get_block(-12, 0, -4)
 right = mc.get_block(-6, 0, -4)
 left_ok = left == "gold_block"
@@ -37,13 +24,13 @@ if left_ok and right_ok:
         -9, 0, -10,
         -9, 1, -10, "air",
     )
-    mc.message("Aberto!")
+    mc.message("OPEN")
     mc.give("diamond")
     sound = "entity.player.levelup"
 elif left_ok or right_ok:
-    mc.message("Uma serve")
+    mc.message("ONE")
 else:
-    mc.message("Fechado")
+    mc.message("CLOSED")
 mc.play_sound(-9, 0, -4, sound)
 ```
 :::

@@ -1,9 +1,9 @@
-Leia as duas chaves. A resposta de uma condição pode ficar em uma variável: `left_ok = left == "gold_block"`.
+**Dados** Monte uma sala oca de `deepslate_bricks` de (−12, 0, −16) a (−6, 3, −10) com `mode="hollow"`. Use `mc.get_block` para ler a chave esquerda em (−12, 0, −4) e a direita em (−6, 0, −4). A esquerda exige `gold_block` e a direita `emerald_block`.
 
-Faça três caminhos: as duas certas abrem a porta; só uma, “Uma chave serve”; nenhuma, “Fechado”.
+**Resultado** Com duas chaves certas, abra passagem com ar de (−9, 0, −10) a (−9, 1, −10). Diga no chat por extenso se abriu, se uma chave serve ou se ambas falharam. Posições vazias devem dar recusa.
 
 :::hint
-Teste primeiro `left_ok and right_ok` e depois `left_ok or right_ok`. Na ordem contrária, a porta nunca abre.
+Guarde as duas comparações. Teste as duas juntas e só depois pelo menos uma.
 :::
 
 :::hint
@@ -14,14 +14,6 @@ mc.fill(
     "deepslate_bricks",
     mode="hollow",
 )
-mc.fill(
-    -9, 0, -10,
-    -9, 1, -10, "iron_block",
-)
-mc.place(
-    -9, 0, -13, "diamond_block",
-)
-
 left = mc.get_block(-12, 0, -4)
 right = mc.get_block(-6, 0, -4)
 left_ok = left == "gold_block"
@@ -31,10 +23,10 @@ if left_ok and right_ok:
         -9, 0, -10,
         -9, 1, -10, "air",
     )
-    mc.message("Aberto!")
+    mc.message("OPEN")
 elif left_ok or right_ok:
-    mc.message("Uma serve")
+    mc.message("ONE")
 else:
-    mc.message("Fechado")
+    mc.message("CLOSED")
 ```
 :::

@@ -1,5 +1,13 @@
-Pegue o exemplo dos níveis do começo da lição. Coloque a condição `level >= 5` em primeiro. Por que agora ninguém vira “Mestre”?
+Este elevador deveria mandar cargas acima de 20 kg para H. Por que ele erra?
 
-Qual é a diferença entre dois `if` separados e um `if` com `elif`?
+```python
+mass = 25
+if mass > 10:
+    mc.message("M")
+elif mass > 20:
+    mc.message("H")
+else:
+    mc.message("L")
+```
 
-★ Reescreva a última tarefa sem `if` dentro do `else`, só com `elif`. Qual versão é mais fácil de ler?
+A primeira condição também aceita 25 kg. Inverta os dois testes com suas mensagens e experimente 10, 20 e 21 kg.

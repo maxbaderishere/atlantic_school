@@ -1,0 +1,194 @@
+{
+  "format": "lesson",
+  "version": 1,
+  "id": "py-and",
+  "order": 12,
+  "language": "python",
+  "title": {
+    "ru": "Между двумя границами",
+    "pt-br": "Entre dois limites"
+  },
+  "summary": {
+    "ru": "12. Оператор and объединяет требования. Интервалы и границы.",
+    "pt-br": "12. Use and para combinar requisitos e testar intervalos."
+  },
+  "steps": [
+    {
+      "id": "intro",
+      "kind": "theory",
+      "title": {
+        "ru": "Оба условия сразу",
+        "pt-br": "Duas condições juntas"
+      }
+    },
+    {
+      "id": "kit",
+      "kind": "task",
+      "title": {
+        "ru": "Набор лучника",
+        "pt-br": "Kit de arqueiro"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "chat": {
+              "contains": ["False"]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "zone",
+      "kind": "task",
+      "title": {
+        "ru": "Коридор света",
+        "pt-br": "Corredor de luz"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "blocks": {
+              "block": "glowstone",
+              "in": [[5, 0, -5]]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "hours",
+      "kind": "task",
+      "title": {
+        "ru": "Часы библиотеки",
+        "pt-br": "Horário da biblioteca"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "chat": {
+              "contains": ["CLOSED"]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "teams",
+      "kind": "task",
+      "title": {
+        "ru": "Спортивная лига",
+        "pt-br": "Liga esportiva"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "chat": {
+              "contains": ["True"]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "mine",
+      "kind": "task",
+      "title": {
+        "ru": "Рабочий участок",
+        "pt-br": "Área de trabalho"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "blocks": {
+              "block": "emerald_block",
+              "in": [[3, 0, -8]]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "duo",
+      "kind": "task",
+      "title": {
+        "ru": "Одновременный сигнал",
+        "pt-br": "Sinal simultâneo"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "sent": {
+              "command": "world.get_block",
+              "count": 2
+            }
+          },
+          {
+            "chat": {
+              "contains": ["WAIT"]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "safe",
+      "kind": "task",
+      "title": {
+        "ru": "Безопасная доля",
+        "pt-br": "Divisão segura"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "chat": {
+              "contains": ["False"]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "space",
+      "kind": "task",
+      "title": {
+        "ru": "Место для башни",
+        "pt-br": "Espaço para uma torre"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "sent": {
+              "command": "world.get_block"
+            }
+          },
+          {
+            "blocks": {
+              "block": "bricks",
+              "in": [[2, 0, -8, 2, 5, -8]]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "quiz",
+      "kind": "task",
+      "title": {
+        "ru": "Проверь себя",
+        "pt-br": "Teste seus conhecimentos"
+      },
+      "check": {
+        "type": "none"
+      }
+    }
+  ]
+}

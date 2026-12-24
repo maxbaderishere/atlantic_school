@@ -1,0 +1,7 @@
+{
+  "format": "python",
+  "version": 1,
+  "files": {
+    "main.py": "lantern = False\ntorch = True\ndark = not (lantern or torch)\nmc.message(dark)\n"
+  }
+}

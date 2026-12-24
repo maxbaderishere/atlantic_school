@@ -2,31 +2,86 @@
   "format": "lesson",
   "version": 1,
   "id": "py-elif",
-  "order": 7,
+  "order": 10,
   "language": "python",
   "title": {
     "ru": "Сканер руды",
     "pt-br": "Detector de minérios"
   },
   "summary": {
-    "ru": "7. Выбирай один ответ из многих с elif.",
-    "pt-br": "7. Escolha uma resposta entre muitas com elif."
+    "ru": "10. Цепочка if, elif и else выбирает первую подходящую ветку.",
+    "pt-br": "10. A sequência if, elif e else escolhe o primeiro caso válido."
   },
   "steps": [
     {
       "id": "intro",
       "kind": "theory",
       "title": {
-        "ru": "А если ещё?",
-        "pt-br": "E se for outra coisa?"
+        "ru": "Кто успел первым?",
+        "pt-br": "Quem chegou primeiro?"
+      }
+    },
+    {
+      "id": "sign",
+      "kind": "task",
+      "title": {
+        "ru": "Выше моря",
+        "pt-br": "Acima do mar"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "chat": {
+              "contains": ["UP"]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "ticket",
+      "kind": "task",
+      "title": {
+        "ru": "Билеты в парк",
+        "pt-br": "Ingressos do parque"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "chat": {
+              "contains": ["4"]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "podium",
+      "kind": "task",
+      "title": {
+        "ru": "Олимпиада",
+        "pt-br": "Olimpíada"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "blocks": {
+              "block": "iron_block",
+              "in": [[4, 0, -2]]
+            }
+          }
+        ]
       }
     },
     {
       "id": "scan",
       "kind": "task",
       "title": {
-        "ru": "Сколько стоит руда",
-        "pt-br": "Quanto vale o minério"
+        "ru": "Оценка образца",
+        "pt-br": "Avaliação da amostra"
       },
       "check": {
         "type": "commands",
@@ -45,11 +100,38 @@
       }
     },
     {
+      "id": "outro",
+      "kind": "theory",
+      "title": {
+        "ru": "Порядок порогов",
+        "pt-br": "Ordem dos limites"
+      }
+    },
+    {
+      "id": "storm",
+      "kind": "task",
+      "title": {
+        "ru": "Шкала ветра",
+        "pt-br": "Escala do vento"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "chat": {
+              "contains": ["HOUSE"],
+              "max": 1
+            }
+          }
+        ]
+      }
+    },
+    {
       "id": "column",
       "kind": "task",
       "title": {
-        "ru": "Столбик очков",
-        "pt-br": "Coluna de pontos"
+        "ru": "Золотая шкала",
+        "pt-br": "Escala de ouro"
       },
       "check": {
         "type": "commands",
@@ -65,6 +147,30 @@
               "in": [[6, 0, -4, 6, 9, -4]],
               "count": 1
             }
+          },
+          {
+            "blocks": {
+              "block": "gold_block",
+              "in": [[6, 0, -4, 6, 2, -4]]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "orders",
+      "kind": "task",
+      "title": {
+        "ru": "Склад заказов",
+        "pt-br": "Depósito de pedidos"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "chat": {
+              "contains": ["5"]
+            }
           }
         ]
       }
@@ -73,8 +179,8 @@
       "id": "nested",
       "kind": "task",
       "title": {
-        "ru": "Условие внутри условия",
-        "pt-br": "Condição dentro de condição"
+        "ru": "Отчёт геолога",
+        "pt-br": "Relatório geológico"
       },
       "check": {
         "type": "commands",
@@ -95,16 +201,30 @@
             "chat": {
               "max": 1
             }
+          },
+          {
+            "blocks": {
+              "block": "gold_block",
+              "in": [[6, 0, -4, 6, 2, -4]]
+            }
+          },
+          {
+            "chat": {
+              "contains": ["3"]
+            }
           }
         ]
       }
     },
     {
-      "id": "outro",
-      "kind": "theory",
+      "id": "quiz",
+      "kind": "task",
       "title": {
-        "ru": "Порядок важен",
-        "pt-br": "A ordem importa"
+        "ru": "Проверь себя",
+        "pt-br": "Teste seus conhecimentos"
+      },
+      "check": {
+        "type": "none"
       }
     }
   ]

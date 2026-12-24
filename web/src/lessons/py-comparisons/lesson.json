@@ -1,0 +1,182 @@
+{
+  "format": "lesson",
+  "version": 1,
+  "id": "py-comparisons",
+  "order": 8,
+  "language": "python",
+  "title": {
+    "ru": "Табло сравнений",
+    "pt-br": "Placar de comparações"
+  },
+  "summary": {
+    "ru": "8. Сравнения чисел и строк дают True или False.",
+    "pt-br": "8. Comparações entre números ou textos dão True ou False."
+  },
+  "steps": [
+    {
+      "id": "intro",
+      "kind": "theory",
+      "title": {
+        "ru": "Вопрос с ответом «да» или «нет»",
+        "pt-br": "Perguntas de sim ou não"
+      }
+    },
+    {
+      "id": "race",
+      "kind": "task",
+      "title": {
+        "ru": "Гонка на льду",
+        "pt-br": "Corrida no gelo"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "chat": {
+              "contains": ["True"]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "pair",
+      "kind": "task",
+      "title": {
+        "ru": "Пара порталов",
+        "pt-br": "Par de portais"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "chat": {
+              "contains": ["False"]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "cargo",
+      "kind": "task",
+      "title": {
+        "ru": "Перегруз у причала",
+        "pt-br": "Carga no cais"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "chat": {
+              "contains": ["False", "True"]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "coins",
+      "kind": "task",
+      "title": {
+        "ru": "Точная сдача",
+        "pt-br": "Troco exato"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "chat": {
+              "contains": ["True"],
+              "max": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "banner",
+      "kind": "task",
+      "title": {
+        "ru": "Цвет флага",
+        "pt-br": "Cor da bandeira"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "chat": {
+              "contains": ["False"]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "lift",
+      "kind": "task",
+      "title": {
+        "ru": "Лифт шахтёра",
+        "pt-br": "Elevador da mina"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "chat": {
+              "contains": ["True", "False"]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "teams",
+      "kind": "task",
+      "title": {
+        "ru": "Лишний игрок",
+        "pt-br": "Jogador de fora"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "chat": {
+              "contains": ["True"],
+              "max": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "calibrate",
+      "kind": "task",
+      "title": {
+        "ru": "Калибровка весов",
+        "pt-br": "Balança de precisão"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "chat": {
+              "contains": ["False", "True", "False"]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "quiz",
+      "kind": "task",
+      "title": {
+        "ru": "Проверь себя",
+        "pt-br": "Teste seus conhecimentos"
+      },
+      "check": {
+        "type": "none"
+      }
+    }
+  ]
+}

@@ -1,18 +1,9 @@
-Agora servem tanto o ouro quanto o bloco de diamante `"diamond_block"`. O nível continua sendo necessário.
+**Dados** Monte um muro de `stone_bricks` de (0, 0, −8) a (6, 3, −8) com porta de `oak_planks` de (3, 0, −8) a (3, 1, −8). Leia o nível `mc.get_xp()` e a chave `mc.get_block(3, 0, -4)`.
 
-Um amigo escreveu assim, e o portão abre com **qualquer bloco**:
-
-```python
-good_key = (
-    key == "gold_block"
-    or "diamond_block"
-)
-```
-
-Descubra o que faltou e escreva do jeito certo.
+**Resultado** Abra a porta com `air` só a partir do nível 5 com `gold_block` ou `diamond_block`. Para concluir, use bloco de diamante e nível 5 ou mais. No nível 4 nenhuma chave serve.
 
 :::hint
-À direita do `or` não há condição, só um texto. E o Python trata um texto não vazio como “sim”. Acrescente `key ==`.
+Agrupe as opções de chave e depois confira o nível. Se precisar, execute `mc.add_xp(5)` uma vez em separado.
 :::
 
 :::hint
@@ -27,17 +18,15 @@ mc.fill(
 )
 level = mc.get_xp()
 key = mc.get_block(3, 0, -4)
-good_key = (
-    key == "gold_block"
-    or key == "diamond_block"
-)
-if level >= 5 and good_key:
+gold = key == "gold_block"
+gem = key == "diamond_block"
+if level >= 5 and (gold or gem):
     mc.fill(
         3, 0, -8,
         3, 1, -8, "air",
     )
-    mc.message("Pode passar!")
+    mc.message("OPEN")
 else:
-    mc.message("Fechado")
+    mc.message("STOP")
 ```
 :::
