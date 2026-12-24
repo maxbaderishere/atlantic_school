@@ -42,7 +42,6 @@ def expected(host: str) -> str:
     )
 
 
-@pytest.mark.xfail(strict=True, reason="worker CSP")
 async def test_a_program_reaches_only_game_commands(client: AsyncClient, dist: Path) -> None:
     response = await client.get("/next/assets/py-worker-abc.js")
 
@@ -57,14 +56,12 @@ async def test_other_files_have_no_policy_of_the_worker(client: AsyncClient, dis
     assert "Content-Security-Policy" not in response.headers
 
 
-@pytest.mark.xfail(strict=True, reason="worker CSP")
 def test_caddy_sends_the_same_policy() -> None:
     caddyfile = (WEB / "Caddyfile").read_text(encoding="utf-8")
 
     assert f'header @pyworker Content-Security-Policy "{expected("{http.request.hostport}")}"' in caddyfile
 
 
-@pytest.mark.xfail(strict=True, reason="worker CSP")
 def test_vite_sends_the_same_policy() -> None:
     config = (WEB / "vite.config.ts").read_text(encoding="utf-8")
 
