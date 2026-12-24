@@ -1,9 +1,13 @@
-Coloque sobre o piso uma cabana de tábuas de pinheiro `"spruce_planks"` com 4 blocos de altura. Para ficar vazia por dentro, termine o `fill` com o modo `mode="hollow"`.
+**Dados**
 
-Depois abra a entrada na parede de `z + last`: dois blocos de ar `"air"`, bem no meio.
+Em Y = −1 faça um piso 7 × 7 de `"oak_planks"` a partir de X = −10, Z = −14 com coordenadas crescentes. Sobre ele faça uma caixa oca de `"spruce_planks"` da mesma largura e profundidade, de Y = 0 a 3.
+
+**Resultado**
+
+Abra uma entrada de dois blocos de ar na vertical no meio da parede em Z = −8 e X = −7, a partir do chão ou do piso da caixa.
 
 :::hint
-Quatro blocos de altura vão de Y = 0 a Y = 3. O meio da parede é `x + size // 2`. Guarde esse valor na variável `door`.
+Para o X da entrada some metade da largura ao início usando `//`. Coloque `"air"` só depois das paredes.
 :::
 
 :::hint

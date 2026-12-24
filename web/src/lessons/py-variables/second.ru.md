@@ -1,24 +1,26 @@
-Значение переменной можно изменить по ходу программы:
+**Дано**
 
-- `x = x + 3` — возьми x, прибавь 3 и положи обратно.
+Поставь два фонаря на X = 2 и 5 при Z = −4. У каждого снизу два блока `"birch_log"` и сверху `"glowstone"`.
 
-Поставь второй фонарь на три кубика дальше. Команды для него — те же самые, ниже первых.
+**Результат**
+
+Две одинаковые башенки по три блока, между ними две свободные позиции. Обе используют одни и те же имена материалов.
 
 :::hint
-Сначала поменяй x, потом повтори три команды `place`.
+Сохрани два адреса в `left` и `right`, материалы в `wood` и `lamp`.
 :::
 
 :::hint
 ```python
-x = 2
+left = 2
+right = 5
 wood = "birch_log"
-mc.place(x, 0, -4, wood)
-mc.place(x, 1, -4, wood)
-mc.place(x, 2, -4, "glowstone")
-
-x = x + 3
-mc.place(x, 0, -4, wood)
-mc.place(x, 1, -4, wood)
-mc.place(x, 2, -4, "glowstone")
+lamp = "glowstone"
+mc.place(left, 0, -4, wood)
+mc.place(left, 1, -4, wood)
+mc.place(left, 2, -4, lamp)
+mc.place(right, 0, -4, wood)
+mc.place(right, 1, -4, wood)
+mc.place(right, 2, -4, lamp)
 ```
 :::

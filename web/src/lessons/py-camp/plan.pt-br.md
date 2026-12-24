@@ -1,11 +1,15 @@
-Esta lição é um projeto. Não há comandos novos, mas a construção é toda sua.
+`mc.fill` preenche a região entre cantos opostos. Passe dois endereços X, Y, Z e um material. Os cantos entram na conta. Dentro dos parênteses você pode dividir um comando em várias linhas.
 
-O programa já tem quatro variáveis:
+```python
+x = 3
+z = -5
+width = 4
+mc.fill(
+    x, 0, z,
+    x + width - 1, 0, z, "glass"
+)
+```
 
-- `x` e `z` são o canto do acampamento.
-- `size` é o tamanho da parede.
-- `last` diz quantos passos vão de um canto ao outro.
+A fileira vai de X = 3 a X = 6. Para mudar a profundidade, desloque Z do segundo canto. Para mudar a altura, desloque Y. A grama fica em Y = −1 e construímos sobre ela a partir de Y = 0.
 
-A regra principal: os comandos **não têm endereços prontos**, só `x`, `z` e `last`. Assim o acampamento inteiro muda de lugar com uma única alteração.
-
-Desenhe um quadrado 7 × 7 em papel quadriculado. Marque os cantos: onde fica `x` e onde fica `x + last`?
+Use variáveis para as medidas. Assim você pode deslocar uma construção mudando as coordenadas de um canto.

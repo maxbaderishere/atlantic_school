@@ -1,16 +1,11 @@
-O comando `print` não escreve no chat, e sim no **console**, embaixo do editor. É o seu rascunho: os amigos no servidor não veem.
+Há 19 tochas numa caixa. Cada pacote leva 4. Quantos pacotes completos dá para montar e quantas tochas sobram?
 
 ```python
-print(7 + 2)
-print(7 - 2)
-print(7 * 2)
-print(7 // 2)
-print(7 % 2)
+n = 19
+print(n // 4)
+print(n % 4)
 ```
 
-As três primeiras respostas você adivinha. As duas últimas são divisão em blocos:
+`//` dá o quociente arredondado para baixo, aqui 4. `%` dá o resto, aqui 3. Confira no papel. A conta `4 * 4 + 3` devolve 19.
 
-- `7 // 2` diz quantas vezes **inteiras** o 2 cabe no 7. Resposta: 3.
-- `7 % 2` diz quanto **sobrou**. Resposta: 1.
-
-Sete tábuas para duas pessoas: três para cada uma e uma sobrando.
+Com divisor positivo, o resto vai de zero até uma unidade abaixo do divisor. O resto da divisão de um número par por 2 é zero.

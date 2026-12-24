@@ -1,19 +1,18 @@
-Um número sozinho no chat não explica nada. Queremos: “Meu nível: 7”. Tente assim:
+**Dados**
 
-```python
-mc.message("Meu nível: " + level)
-```
+`mc.get_xp()` devolve o seu nível no jogo como número.
 
-Leia o erro no console. Quais são os dois tipos que o Python não quis somar? Transforme o número em texto com `str(level)`.
+**Resultado**
+
+Envie ao chat um rótulo e o nível. Por exemplo, no nível 7 sai `XP 7`.
 
 :::hint
-`TypeError` quer dizer “tipo errado”. Coloque só o número dentro de `str(...)`: o texto já é texto.
+Aplique `str` ao número antes de juntar com o texto. Deixe o espaço dentro das aspas.
 :::
 
 :::hint
 ```python
 level = mc.get_xp()
-text = "Meu nível: "
-mc.message(text + str(level))
+mc.message("XP " + str(level))
 ```
 :::

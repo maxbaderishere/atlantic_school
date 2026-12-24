@@ -1,16 +1,13 @@
-Agora quem está no teclado escolhe a altura da torre. O comando `input` escreve a pergunta no console e espera você digitar a resposta e apertar Enter:
+**Dados**
 
-```python
-answer = input("Altura: ")
-print(answer * 2)
-```
+Peça uma altura de 1 a 10 com `input()`. Digite `5`. A base da torre de `"bricks"` fica em (3, 0, −4).
 
-Execute e responda `4`. Por que deu 44, e não 8? A resposta do `input` é sempre texto, mesmo quando só tem algarismos.
+**Resultado**
 
-Transforme a resposta em número e construa com `"bricks"` uma torre dessa altura no ponto (3, 0, −4).
+Construa a coluna com essa altura. Para 5 o topo fica em Y = 4 e para 8 em Y = 7.
 
 :::hint
-O número sai assim: `int(answer)`. O tijolo de cima fica um abaixo: a contagem começa do zero.
+Converta a entrada em `int`. Subtraia um para a ponta superior de `mc.fill`, pois o primeiro bloco fica no zero.
 :::
 
 :::hint

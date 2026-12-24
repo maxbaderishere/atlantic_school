@@ -1,13 +1,17 @@
-Escreva em `main.py` um comando que cumprimente o servidor com as suas palavras. Digite o ponto, os parênteses e as aspas.
+**Dados**
 
-Clique em **Executar** e olhe o chat do Minecraft.
+Invente uma saudação para um minerador.
+
+**Resultado**
+
+Sua saudação aparece no chat do jogo.
 
 :::hint
-Comece com `mc.` e o editor vai mostrar a lista de comandos. Você precisa de `message`.
+Digite `mc.` e procure `message` nas sugestões. Escreva a frase entre aspas dentro dos parênteses.
 :::
 
 :::hint
 ```python
-mc.message("Oi, eu programo!")
+mc.message("Oi, minerador!")
 ```
 :::

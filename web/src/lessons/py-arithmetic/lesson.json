@@ -1,0 +1,236 @@
+{
+  "format": "lesson",
+  "version": 1,
+  "id": "py-arithmetic",
+  "order": 5,
+  "language": "python",
+  "title": {
+    "ru": "Смета для шахты",
+    "pt-br": "Orçamento da mina"
+  },
+  "summary": {
+    "ru": "5. Арифметика, степени и порядок действий в расчётах.",
+    "pt-br": "5. Aritmética, potências e ordem das operações."
+  },
+  "steps": [
+    {
+      "id": "intro",
+      "kind": "theory",
+      "title": {
+        "ru": "Что считать первым?",
+        "pt-br": "O que calcular primeiro?"
+      }
+    },
+    {
+      "id": "order",
+      "kind": "task",
+      "title": {
+        "ru": "Партия кирок",
+        "pt-br": "Lote de picaretas"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "sent": {
+              "command": "player.message",
+              "args": {
+                "text": "19"
+              }
+            },
+            "text": {
+              "ru": "Сверь расчёт и отправь в чат только полученное число.",
+              "pt-br": "Confira o cálculo e envie apenas o número obtido no chat."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "fence",
+      "kind": "task",
+      "title": {
+        "ru": "Длина ограды",
+        "pt-br": "Comprimento da cerca"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "sent": {
+              "command": "player.message",
+              "args": {
+                "text": "26"
+              }
+            },
+            "text": {
+              "ru": "Сверь расчёт и отправь в чат только полученное число.",
+              "pt-br": "Confira o cálculo e envie apenas o número obtido no chat."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "speed",
+      "kind": "task",
+      "title": {
+        "ru": "Скорость тележки",
+        "pt-br": "Velocidade do carrinho"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "sent": {
+              "command": "player.message",
+              "args": {
+                "text": "8.75"
+              }
+            },
+            "text": {
+              "ru": "Сверь расчёт и отправь в чат только полученное число.",
+              "pt-br": "Confira o cálculo e envie apenas o número obtido no chat."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "cube",
+      "kind": "task",
+      "title": {
+        "ru": "Куб руды",
+        "pt-br": "Cubo de minério"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "sent": {
+              "command": "player.message",
+              "args": {
+                "text": "64"
+              }
+            },
+            "text": {
+              "ru": "Сверь расчёт и отправь в чат только полученное число.",
+              "pt-br": "Confira o cálculo e envie apenas o número obtido no chat."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "rail",
+      "kind": "task",
+      "title": {
+        "ru": "Поезд и вагоны",
+        "pt-br": "Trem e vagões"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "sent": {
+              "command": "player.message",
+              "args": {
+                "text": "29"
+              }
+            },
+            "text": {
+              "ru": "Сверь расчёт и отправь в чат только полученное число.",
+              "pt-br": "Confira o cálculo e envie apenas o número obtido no chat."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "average",
+      "kind": "task",
+      "title": {
+        "ru": "Две смены",
+        "pt-br": "Dois turnos"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "sent": {
+              "command": "player.message",
+              "args": {
+                "text": "17.5"
+              }
+            },
+            "text": {
+              "ru": "Сверь расчёт и отправь в чат только полученное число.",
+              "pt-br": "Confira o cálculo e envie apenas o número obtido no chat."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "survey",
+      "kind": "task",
+      "title": {
+        "ru": "Разметка тоннеля",
+        "pt-br": "Marcação do túnel"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "blocks": {
+              "block": "stone",
+              "in": [[-7, 0, -8]]
+            }
+          },
+          {
+            "blocks": {
+              "block": "gold_block",
+              "in": [[5, 0, -8]]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "shell",
+      "kind": "task",
+      "title": {
+        "ru": "Каменная оболочка",
+        "pt-br": "Casca de pedra"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "sent": {
+              "command": "player.message",
+              "args": {
+                "text": "98"
+              }
+            },
+            "text": {
+              "ru": "Сверь расчёт и отправь в чат только полученное число.",
+              "pt-br": "Confira o cálculo e envie apenas o número obtido no chat."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "quiz",
+      "kind": "task",
+      "title": {
+        "ru": "Проверь себя",
+        "pt-br": "Teste seus conhecimentos"
+      },
+      "check": {
+        "type": "none"
+      }
+    }
+  ]
+}

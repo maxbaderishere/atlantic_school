@@ -1,9 +1,13 @@
-Execute o programa e ache a lanterna. Agora leve a lanterna para X = 6 mudando **só um número**.
+**Dados**
 
-Antes de executar, tente adivinhar: a lanterna antiga some ou continua lá?
+Uma lanterna tem `x = 2`. Dois blocos de `"oak_log"` ficam em Y = 0 e 1 e `"glowstone"` em Y = 2. Z sempre vale −4. Use uma variável para o X dos três blocos e mude seu valor para 6.
+
+**Resultado**
+
+A nova lanterna fica inteira em X = 6. O programa não remove os blocos antigos.
 
 :::hint
-O endereço está na primeira linha. Não precisa mexer nos comandos de baixo.
+O primeiro argumento dos três comandos é `x`. Escreva o número 6 uma vez só.
 :::
 
 :::hint

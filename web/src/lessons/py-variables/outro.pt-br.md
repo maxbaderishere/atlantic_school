@@ -1,5 +1,9 @@
-Passe o dedo pelo programa e diga em voz alta, em cada linha, quanto vale `x`.
+Encontrou um nome misterioso no código? Depois da atribuição, mostre o valor no console.
 
-Você escreveu os mesmos três comandos duas vezes. E se fossem dez lanternas? Logo o Python vai repetir por nós.
+```python
+height = 2
+top = height
+print("Y", top, sep="=")
+```
 
-★ Crie uma variável `z` e coloque uma lanterna mais perto de você e outra mais longe.
+Aqui `top` recebe o valor de `height`, ou seja, 2. O parâmetro `sep` de `print` define o separador. Por isso a linha aparece como `Y=2`. Passe um valor por vez para `mc.message`.

@@ -1,0 +1,223 @@
+{
+  "format": "lesson",
+  "version": 1,
+  "id": "py-reassign",
+  "order": 3,
+  "language": "python",
+  "title": {
+    "ru": "Куда делся груз?",
+    "pt-br": "Onde foi parar a carga?"
+  },
+  "summary": {
+    "ru": "3. Переприсваивание и обмен значений. Проследи за грузом шахтёра.",
+    "pt-br": "3. Reatribuição e troca de valores. Acompanhe a carga do minerador."
+  },
+  "steps": [
+    {
+      "id": "intro",
+      "kind": "theory",
+      "title": {
+        "ru": "Что изменится?",
+        "pt-br": "O que muda?"
+      }
+    },
+    {
+      "id": "delivery",
+      "kind": "task",
+      "title": {
+        "ru": "Доставка угля",
+        "pt-br": "Entrega de carvão"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "sent": {
+              "command": "player.message",
+              "args": {
+                "text": "23"
+              }
+            },
+            "text": {
+              "ru": "Сверь расчёт и отправь в чат только полученное число.",
+              "pt-br": "Confira o cálculo e envie apenas o número obtido no chat."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "ledger",
+      "kind": "task",
+      "title": {
+        "ru": "Журнал шахтёра",
+        "pt-br": "Diário da mina"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "chat": {
+              "contains": ["7", "9"],
+              "count": 2,
+              "max": 2
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "receipt",
+      "kind": "task",
+      "title": {
+        "ru": "Квитанция",
+        "pt-br": "Recibo"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "chat": {
+              "contains": ["22", "30"],
+              "count": 2,
+              "max": 2
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "transfer",
+      "kind": "task",
+      "title": {
+        "ru": "Два сундука",
+        "pt-br": "Dois baús"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "chat": {
+              "contains": ["4", "7", "11"],
+              "count": 3,
+              "max": 3
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "track",
+      "kind": "task",
+      "title": {
+        "ru": "След вагонетки",
+        "pt-br": "Rastro do carrinho"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "blocks": {
+              "block": "iron_block",
+              "in": [
+                [-2, 0, -3],
+                [1, 0, -3],
+                [4, 0, -3]
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "exchange",
+      "kind": "theory",
+      "title": {
+        "ru": "Обмен значениями",
+        "pt-br": "Troca de valores"
+      }
+    },
+    {
+      "id": "swap",
+      "kind": "task",
+      "title": {
+        "ru": "Сигналы перепутались",
+        "pt-br": "Sinais trocados"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "blocks": {
+              "block": "blue_wool",
+              "in": [[-2, 0, -6]]
+            }
+          },
+          {
+            "blocks": {
+              "block": "red_wool",
+              "in": [[2, 0, -6]]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "map",
+      "kind": "task",
+      "title": {
+        "ru": "Карта боком",
+        "pt-br": "Mapa virado"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "blocks": {
+              "block": "diamond_block",
+              "in": [[-3, 0, 7]]
+            }
+          },
+          {
+            "chat": {
+              "contains": ["-3", "7"],
+              "count": 2,
+              "max": 2
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "carousel",
+      "kind": "task",
+      "title": {
+        "ru": "Три вагонетки",
+        "pt-br": "Três carrinhos"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "chat": {
+              "contains": ["34", "12", "23"],
+              "count": 3,
+              "max": 3
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "quiz",
+      "kind": "task",
+      "title": {
+        "ru": "Проверь себя",
+        "pt-br": "Teste seus conhecimentos"
+      },
+      "check": {
+        "type": "none"
+      }
+    }
+  ]
+}

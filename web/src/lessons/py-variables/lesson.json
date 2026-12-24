@@ -9,16 +9,53 @@
     "pt-br": "Lanterna no endereço certo"
   },
   "summary": {
-    "ru": "2. Поменяй одно число и передвинь всю постройку.",
-    "pt-br": "2. Mude um número e mova a construção inteira."
+    "ru": "2. Переменные хранят координаты, числа и названия материалов.",
+    "pt-br": "2. Variáveis guardam coordenadas, números e nomes de materiais."
   },
   "steps": [
     {
       "id": "intro",
       "kind": "theory",
       "title": {
-        "ru": "Коробка с именем",
-        "pt-br": "Uma caixa com nome"
+        "ru": "Значение с именем",
+        "pt-br": "Um nome para um valor"
+      }
+    },
+    {
+      "id": "badge",
+      "kind": "task",
+      "title": {
+        "ru": "Позывной",
+        "pt-br": "Codinome"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "chat": {
+              "contains": ["Lynx"]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "marker",
+      "kind": "task",
+      "title": {
+        "ru": "Обозначь причал",
+        "pt-br": "Marque o cais"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "blocks": {
+              "block": "oak_planks",
+              "in": [[-5, 0, 3]]
+            }
+          }
+        ]
       }
     },
     {
@@ -33,6 +70,7 @@
         "needs": [
           {
             "blocks": {
+              "block": "oak_log",
               "in": [[6, 0, -4, 6, 1, -4]]
             }
           },
@@ -49,8 +87,8 @@
       "id": "material",
       "kind": "task",
       "title": {
-        "ru": "Переменная для материала",
-        "pt-br": "Uma variável para o material"
+        "ru": "Выбери дерево",
+        "pt-br": "Escolha a madeira"
       },
       "check": {
         "type": "commands",
@@ -88,32 +126,8 @@
               "count": 2
             },
             "text": {
-              "ru": "Поставь хотя бы два бревна другой породы, не дубовых.",
-              "pt-br": "Coloque pelo menos dois troncos de outra madeira, não de carvalho."
-            }
-          }
-        ]
-      }
-    },
-    {
-      "id": "second",
-      "kind": "task",
-      "title": {
-        "ru": "Второй фонарь",
-        "pt-br": "A segunda lanterna"
-      },
-      "check": {
-        "type": "commands",
-        "needs": [
-          {
-            "blocks": {
-              "block": "glowstone",
-              "count": 2
-            }
-          },
-          {
-            "blocks": {
-              "count": 6
+              "ru": "Поставь два деревянных блока из берёзы или ели.",
+              "pt-br": "Coloque dois blocos de madeira de bétula ou pinheiro."
             }
           }
         ]
@@ -123,8 +137,133 @@
       "id": "outro",
       "kind": "theory",
       "title": {
-        "ru": "Что лежит в x?",
-        "pt-br": "O que está guardado em x?"
+        "ru": "Проверь значение",
+        "pt-br": "Confira o valor"
+      }
+    },
+    {
+      "id": "cargo",
+      "kind": "task",
+      "title": {
+        "ru": "Багажная бирка",
+        "pt-br": "Etiqueta da bagagem"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "sent": {
+              "command": "player.message",
+              "args": {
+                "text": "14"
+              }
+            },
+            "text": {
+              "ru": "Сверь расчёт и отправь в чат только полученное число.",
+              "pt-br": "Confira o cálculo e envie apenas o número obtido no chat."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "typo",
+      "kind": "task",
+      "title": {
+        "ru": "Опечатка в шахте",
+        "pt-br": "Erro na mina"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "blocks": {
+              "block": "iron_ore",
+              "in": [[1, 0, -8]]
+            }
+          },
+          {
+            "chat": {
+              "contains": ["iron_ore"]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "flags",
+      "kind": "task",
+      "title": {
+        "ru": "Флаги команд",
+        "pt-br": "Bandeiras dos times"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "blocks": {
+              "block": "oak_log",
+              "in": [
+                [-4, 0, 2],
+                [4, 0, 2]
+              ]
+            }
+          },
+          {
+            "blocks": {
+              "block": "red_wool",
+              "in": [[-4, 1, 2]]
+            }
+          },
+          {
+            "blocks": {
+              "block": "blue_wool",
+              "in": [[4, 1, 2]]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "second",
+      "kind": "task",
+      "title": {
+        "ru": "Два огня у ворот",
+        "pt-br": "Duas luzes no portão"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "blocks": {
+              "block": "birch_log",
+              "in": [
+                [2, 0, -4, 2, 1, -4],
+                [5, 0, -4, 5, 1, -4]
+              ]
+            }
+          },
+          {
+            "blocks": {
+              "block": "glowstone",
+              "in": [
+                [2, 2, -4],
+                [5, 2, -4]
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "quiz",
+      "kind": "task",
+      "title": {
+        "ru": "Проверь себя",
+        "pt-br": "Teste seus conhecimentos"
+      },
+      "check": {
+        "type": "none"
       }
     }
   ]

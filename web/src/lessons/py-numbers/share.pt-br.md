@@ -1,9 +1,13 @@
-Há 20 tijolos para 3 torres iguais. Descubra a altura `height` e a sobra `left`.
+**Dados**
 
-Pode apagar o programa antigo. Construa as torres de `"bricks"` em X = 0, 3 e 6, Z = −8. Coloque a sobra ao lado, em ouro, a partir de X = 9.
+Divida 20 tijolos igualmente entre três torres de `"bricks"`. Elas começam no chão em X = 0, 3 e 6 com Z = −8. Mostre o resto com `"gold_block"` a partir de X = 9 na mesma fileira.
+
+**Resultado**
+
+Três torres de altura 6 e dois blocos de ouro.
 
 :::hint
-A altura é `bricks // 3` e a sobra é `bricks % 3`. O tijolo de cima fica em `height - 1`: contamos do zero outra vez.
+Use `//` para a altura e `%` para a sobra. O Y no topo de cada torre é a altura menos um.
 :::
 
 :::hint

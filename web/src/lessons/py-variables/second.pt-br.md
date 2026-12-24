@@ -1,24 +1,26 @@
-O valor de uma variável pode mudar durante o programa:
+**Dados**
 
-- `x = x + 3` — pegue x, some 3 e guarde de volta.
+Coloque duas lanternas em X = 2 e 5 com Z = −4. Cada uma tem dois blocos de `"birch_log"` e `"glowstone"` no topo.
 
-Coloque uma segunda lanterna três cubos adiante. Os comandos dela são os mesmos, logo abaixo dos primeiros.
+**Resultado**
+
+Duas torres iguais de três blocos, separadas por duas casas. Use as mesmas variáveis de material para as duas.
 
 :::hint
-Primeiro mude o x. Depois repita os três comandos `place`.
+Guarde os endereços em `left` e `right` e os materiais em `wood` e `lamp`.
 :::
 
 :::hint
 ```python
-x = 2
+left = 2
+right = 5
 wood = "birch_log"
-mc.place(x, 0, -4, wood)
-mc.place(x, 1, -4, wood)
-mc.place(x, 2, -4, "glowstone")
-
-x = x + 3
-mc.place(x, 0, -4, wood)
-mc.place(x, 1, -4, wood)
-mc.place(x, 2, -4, "glowstone")
+lamp = "glowstone"
+mc.place(left, 0, -4, wood)
+mc.place(left, 1, -4, wood)
+mc.place(left, 2, -4, lamp)
+mc.place(right, 0, -4, wood)
+mc.place(right, 1, -4, wood)
+mc.place(right, 2, -4, lamp)
 ```
 :::

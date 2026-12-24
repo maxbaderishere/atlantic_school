@@ -1,9 +1,12 @@
-Uma **variável** é um nome que guarda um valor:
+Uma **variável** associa um nome a um valor. Leia `x = 4` como “atribua o número 4 à variável x”. Você pode usar o nome várias vezes.
 
 ```python
-x = 2
+x = 4
+tile = "glass"
+mc.place(x, 0, -3, tile)
+mc.message(tile)
 ```
 
-Leia assim: “guarde 2 em x”. Depois, escreva `x` no lugar do número. O Python usa o valor guardado.
+O chat mostra `glass`. Se você escrever `mc.message("tile")`, vai aparecer a própria palavra `tile`. Escreva os números do endereço X, Y, Z sem aspas. Y = 0 é o nível do chão.
 
-Olhe o programa da lição. Ele constrói uma lanterna. Quantas vezes aparece `x`? E quantas vezes o número 2 está no lugar do X?
+Escolha nomes claros com letras, números e `_`. Não comece com um número. `wall` e `Wall` são nomes diferentes. Atribua um valor antes de ler a variável.

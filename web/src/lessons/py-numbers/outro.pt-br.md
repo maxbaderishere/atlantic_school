@@ -1,5 +1,7 @@
-Responda primeiro e confira com `print` depois: quanto é `17 // 5`? E `17 % 5`? E `10 % 2`?
+`mc.fill` recebe X, Y, Z de cada ponta e o material. Ele preenche todo o intervalo, incluindo as pontas.
 
-Como o resto mostra se um número é par? Guarde a resposta: ela vai servir para o tabuleiro de xadrez.
+```python
+mc.fill(2, 0, 1, 4, 0, 1, "stone")
+```
 
-★ Troque para 23 tijolos. Preveja a altura e a sobra antes de executar.
+Há três pedras em X = 2, 3, 4. Para uma fileira de tamanho `n` a partir de `start`, a última posição é `start + n - 1`. Para um bloco use `mc.place(x, y, z, material)`.

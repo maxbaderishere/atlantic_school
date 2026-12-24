@@ -1,5 +1,11 @@
-Mostre o acampamento ao professor ou a um amigo. A pessoa escolhe `x` e `z`, e você prevê onde a fogueira vai aparecer.
+O modo `mode="hollow"` deixa a casca externa e põe ar no interior. A caixa tem piso e teto.
 
-O que você já sabe: chamar comandos, guardar números e textos, calcular endereços.
+```python
+mc.fill(
+    0, 0, 2, 4, 4, 6,
+    "glass", mode="hollow"
+)
+mc.place(2, 1, 6, "air")
+```
 
-★ Faça um segundo acampamento de outro tamanho. Quantas linhas precisou copiar? No módulo das funções vamos resolver isso.
+O último comando abre uma janela. Para uma abertura maior use `mc.fill` com o material `"air"`. Abra a passagem depois de construir a parede.

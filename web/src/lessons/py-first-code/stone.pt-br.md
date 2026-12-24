@@ -1,14 +1,17 @@
-O comando `place` coloca um cubo. Ele precisa de quatro coisas: X, Y, Z e o material, separados por vírgulas. Números ficam sem aspas; o material, entre aspas.
+**Dados**
 
-Em uma linha nova, coloque uma pedra `"stone"` em X = 3, Y = 0, Z = −4. Execute e encontre a pedra no terreno.
+Material `"stone"`, posição (3, 0, −4).
+
+**Resultado**
+
+Uma pedra aparece no lugar indicado.
 
 :::hint
-A ordem entre parênteses é sempre a mesma: X, Y, Z e, no fim, o material.
+Antes do material em `mc.place`, escreva três números separados por vírgulas. Mantenha o sinal de menos antes do 4.
 :::
 
 :::hint
 ```python
-mc.message("Oi, eu programo!")
 mc.place(3, 0, -4, "stone")
 ```
 :::

@@ -9,16 +9,16 @@
     "pt-br": "A primeira linha de código"
   },
   "summary": {
-    "ru": "1. Напиши команды сам, без блоков.",
-    "pt-br": "1. Escreva os comandos sem usar blocos."
+    "ru": "1. Вывод в консоль и чат, порядок команд и координаты блоков.",
+    "pt-br": "1. Saída no console e no chat, ordem dos comandos e coordenadas dos blocos."
   },
   "steps": [
     {
       "id": "intro",
       "kind": "theory",
       "title": {
-        "ru": "Блок превращается в строчку",
-        "pt-br": "O bloco vira uma linha"
+        "ru": "Консоль или чат?",
+        "pt-br": "Console ou chat?"
       }
     },
     {
@@ -28,29 +28,52 @@
         "ru": "Поздоровайся",
         "pt-br": "Diga oi"
       },
-      "check": { "type": "commands", "needs": [{ "chat": {} }] }
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "chat": {}
+          }
+        ]
+      }
     },
     {
-      "id": "stone",
+      "id": "countdown",
       "kind": "task",
       "title": {
-        "ru": "Поставь камень",
-        "pt-br": "Coloque uma pedra"
-      },
-      "check": { "type": "commands", "needs": [{ "blocks": { "block": "stone", "in": [[3, 0, -4]] } }] }
-    },
-    {
-      "id": "repair",
-      "kind": "task",
-      "title": {
-        "ru": "Сломай и почини",
-        "pt-br": "Quebre e conserte"
+        "ru": "Старт гонки",
+        "pt-br": "Largada da corrida"
       },
       "check": {
         "type": "commands",
         "needs": [
-          { "blocks": { "block": "stone", "in": [[3, 0, -4]] } },
-          { "blocks": { "block": "gold_block", "in": [[3, 1, -4]] } }
+          {
+            "chat": {
+              "contains": ["3", "2", "1"],
+              "count": 3,
+              "max": 3
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "radio",
+      "kind": "task",
+      "title": {
+        "ru": "Запись радиста",
+        "pt-br": "Diário do rádio"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "chat": {
+              "contains": ["SOS"],
+              "without": ["TEST"],
+              "max": 1
+            }
+          }
         ]
       }
     },
@@ -58,8 +81,146 @@
       "id": "outro",
       "kind": "theory",
       "title": {
-        "ru": "Прочитай вслух",
-        "pt-br": "Leia em voz alta"
+        "ru": "Как найти клетку",
+        "pt-br": "Como encontrar uma posição"
+      }
+    },
+    {
+      "id": "stone",
+      "kind": "task",
+      "title": {
+        "ru": "Метка геолога",
+        "pt-br": "Marca do geólogo"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "blocks": {
+              "block": "stone",
+              "in": [[3, 0, -4]]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "repair",
+      "kind": "task",
+      "title": {
+        "ru": "Почини пьедестал",
+        "pt-br": "Conserte o pedestal"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "blocks": {
+              "block": "stone",
+              "in": [[3, 0, -4]]
+            }
+          },
+          {
+            "blocks": {
+              "block": "gold_block",
+              "in": [[3, 1, -4]]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "lights",
+      "kind": "task",
+      "title": {
+        "ru": "Смена сигнала",
+        "pt-br": "Troca de sinal"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "put": {
+              "block": "red_wool"
+            }
+          },
+          {
+            "blocks": {
+              "block": "lime_wool",
+              "in": [[0, 0, -5]]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "path",
+      "kind": "task",
+      "title": {
+        "ru": "Поворот тропы",
+        "pt-br": "Curva na trilha"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "blocks": {
+              "block": "bricks",
+              "in": [
+                [-3, 0, -2],
+                [-2, 0, -2],
+                [-2, 0, -3]
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "beacon",
+      "kind": "task",
+      "title": {
+        "ru": "Маяк для лодки",
+        "pt-br": "Farol para o barco"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "blocks": {
+              "block": "stone",
+              "in": [[4, 0, -6]]
+            }
+          },
+          {
+            "blocks": {
+              "block": "glass",
+              "in": [[4, 1, -6]]
+            }
+          },
+          {
+            "blocks": {
+              "block": "glowstone",
+              "in": [[4, 2, -6]]
+            }
+          },
+          {
+            "chat": {
+              "contains": ["X=4 Z=-6"]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "quiz",
+      "kind": "task",
+      "title": {
+        "ru": "Проверь себя",
+        "pt-br": "Teste seus conhecimentos"
+      },
+      "check": {
+        "type": "none"
       }
     }
   ]

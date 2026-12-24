@@ -1,9 +1,13 @@
-Coloque uma pedra luminosa `"glowstone"` no meio da ponte, na altura Y = 1. Deixe o Python calcular onde fica o meio.
+**Dados**
 
-Depois mude o tamanho para 15 e execute de novo. A lanterna mudou de lugar sozinha?
+Faça uma fileira de nove `"oak_planks"` a partir de (0, 0, −4) ao longo de X. Ache o meio com divisão inteira e ponha `"glowstone"` sobre ele.
+
+**Resultado**
+
+A luz fica em (4, 1, −4). Experimente comprimento 15 e o X da luz passa a 7.
 
 :::hint
-Divida o tamanho por dois sem quebrar blocos: `length // 2`. A barra simples `/` não serve aqui.
+Se `length` é ímpar e a fileira começa no zero, o meio fica em `length // 2`.
 :::
 
 :::hint

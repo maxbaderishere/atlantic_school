@@ -1,9 +1,13 @@
-A ponte deve ter exatamente 9 tábuas. Execute e conte. De onde veio a décima?
+**Dados**
 
-A contagem começa em X = 0. Crie a variável `last`, o lugar da última tábua, e calcule esse valor a partir de `length`. Mostre `last` no console.
+Faça uma ponte de `length = 9` blocos de `"oak_planks"` desde (0, 0, −4) ao longo de X. Terminar em X = 9 daria dez tábuas. Calcule a ponta correta.
+
+**Resultado**
+
+O programa coloca nove tábuas e mostra o último X, `8`, no console.
 
 :::hint
-As tábuas ficam em X = 0, 1, 2… Com duas tábuas, a última está em X = 1. E com nove?
+Começando do zero, o último X vale o comprimento menos um. Só conta a execução atual.
 :::
 
 :::hint

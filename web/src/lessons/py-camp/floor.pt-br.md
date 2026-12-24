@@ -1,9 +1,13 @@
-Troque a grama do acampamento por tábuas de carvalho `"oak_planks"`. A grama fica em Y = −1.
+**Dados**
 
-Um canto do piso é `x, -1, z`. Qual é o canto oposto?
+Troque a grama por `"oak_planks"` num quadrado de 7 × 7. Parta de (−10, −1, −14) aumentando X e Z.
+
+**Resultado**
+
+49 tábuas na mesma altura. O canto oposto fica em (−4, −1, −8).
 
 :::hint
-Some `last` aos dois números do canto: `x + last` e `z + last`. A altura não muda.
+Some `size - 1` tanto a X quanto a Z.
 :::
 
 :::hint
@@ -12,11 +16,10 @@ x = -10
 z = -14
 size = 7
 last = size - 1
-mc.message("Camp!")
 mc.fill(
     x, -1, z,
     x + last, -1, z + last,
-    "oak_planks",
+    "oak_planks"
 )
 ```
 :::

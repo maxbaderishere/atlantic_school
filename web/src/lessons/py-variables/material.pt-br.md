@@ -1,9 +1,13 @@
-Uma variável também guarda texto. Crie a variável `wood` com o nome da madeira e use essa variável nos dois comandos que montam o poste.
+**Dados**
 
-Experimente a bétula `"birch_log"`. Uma única mudança deve bastar para trocar a madeira.
+Um poste de dois blocos de madeira com `"glowstone"` no topo. Guarde em `wood` o material, por exemplo `"birch_log"` ou `"spruce_planks"`. Escolha bétula ou pinheiro.
+
+**Resultado**
+
+Os dois blocos do poste são da madeira escolhida. Uma alteração troca o material dos dois.
 
 :::hint
-Use aspas ao guardar o texto na variável. No comando, escreva o nome `wood` sem aspas.
+Passe `wood` sem aspas como último argumento nos dois comandos do poste.
 :::
 
 :::hint

@@ -1,16 +1,15 @@
-Todo valor tem um **tipo**. Por enquanto, três bastam:
-
-- `int`: número inteiro, como `5` e `-12`.
-- `float`: número quebrado, com ponto, como `2.5`.
-- `str`: texto, sempre entre aspas, como `"5"`.
-
-O mesmo sinal funciona de um jeito diferente com cada tipo. Preveja as quatro respostas e execute:
+`input()` espera uma resposta no console. Digite 4 e pressione Enter. Tente prever as duas linhas de saída.
 
 ```python
-print(3 + 4)
-print("3" + "4")
-print("3" * 4)
-print(7 / 2)
+answer = input()
+print(answer + "1")
+print(int(answer) + 1)
 ```
 
-Números são somados, textos são colados. E a divisão `/` sempre dá um número com ponto: até `4 / 2` é `2.0`.
+Você verá 41 e depois 5. A resposta de `input` sempre é texto (`str`). Com duas strings, `+` une os textos. Com números, faz uma soma.
+
+- `int("4")` dá o inteiro 4.
+- `float("4.5")` dá um número decimal. Use ponto na entrada.
+- `str(4)` dá a string `"4"`, que você pode juntar a um rótulo.
+
+`mc.message` manda a resposta ao chat do jogo. Depois da verificação, mude a entrada e confira se a resposta muda também.

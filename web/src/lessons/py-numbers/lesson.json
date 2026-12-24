@@ -2,23 +2,152 @@
   "format": "lesson",
   "version": 1,
   "id": "py-numbers",
-  "order": 3,
+  "order": 6,
   "language": "python",
   "title": {
     "ru": "Мост по расчёту",
     "pt-br": "Uma ponte bem calculada"
   },
   "summary": {
-    "ru": "3. Пусть длину и середину считает Python.",
-    "pt-br": "3. Deixe o Python calcular o tamanho e o meio."
+    "ru": "6. Деление нацело и остаток в задачах о запасах и мостах.",
+    "pt-br": "6. Divisão inteira e resto em problemas de estoques e pontes."
   },
   "steps": [
     {
       "id": "intro",
       "kind": "theory",
       "title": {
-        "ru": "Python-калькулятор",
-        "pt-br": "Python, a calculadora"
+        "ru": "Полные пачки и остаток",
+        "pt-br": "Pacotes completos e sobra"
+      }
+    },
+    {
+      "id": "stacks",
+      "kind": "task",
+      "title": {
+        "ru": "Полные стопки",
+        "pt-br": "Pilhas completas"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "sent": {
+              "command": "player.message",
+              "args": {
+                "text": "3"
+              }
+            },
+            "text": {
+              "ru": "Сверь расчёт и отправь в чат только полученное число.",
+              "pt-br": "Confira o cálculo e envie apenas o número obtido no chat."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "boats",
+      "kind": "task",
+      "title": {
+        "ru": "Кто останется на берегу?",
+        "pt-br": "Quem fica na margem?"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "sent": {
+              "command": "player.message",
+              "args": {
+                "text": "3"
+              }
+            },
+            "text": {
+              "ru": "Сверь расчёт и отправь в чат только полученное число.",
+              "pt-br": "Confira o cálculo e envie apenas o número obtido no chat."
+            }
+          },
+          {
+            "blocks": {
+              "block": "red_wool",
+              "in": [[2, 0, 2]]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "clock",
+      "kind": "task",
+      "title": {
+        "ru": "Таймер печи",
+        "pt-br": "Relógio da fornalha"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "chat": {
+              "contains": ["2", "17"],
+              "count": 2,
+              "max": 2
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "cart",
+      "kind": "task",
+      "title": {
+        "ru": "Сколько поездок?",
+        "pt-br": "Quantas viagens?"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "sent": {
+              "command": "player.message",
+              "args": {
+                "text": "6"
+              }
+            },
+            "text": {
+              "ru": "Сверь расчёт и отправь в чат только полученное число.",
+              "pt-br": "Confira o cálculo e envie apenas o número obtido no chat."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "slot",
+      "kind": "task",
+      "title": {
+        "ru": "Номер ячейки",
+        "pt-br": "Número da casa"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "chat": {
+              "contains": ["3", "5"],
+              "count": 2,
+              "max": 2
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "outro",
+      "kind": "theory",
+      "title": {
+        "ru": "Оба конца входят",
+        "pt-br": "As duas pontas contam"
       }
     },
     {
@@ -31,6 +160,13 @@
       "check": {
         "type": "commands",
         "needs": [
+          {
+            "blocks": {
+              "block": "oak_planks",
+              "in": [[0, 0, -4, 8, 0, -4]],
+              "max": 9
+            }
+          },
           {
             "blocks": {
               "block": "oak_planks",
@@ -54,12 +190,13 @@
           {
             "blocks": {
               "block": "oak_planks",
-              "count": 9
+              "in": [[0, 0, -4, 8, 0, -4]]
             }
           },
           {
             "blocks": {
-              "block": "glowstone"
+              "block": "glowstone",
+              "in": [[4, 1, -4]]
             }
           }
         ]
@@ -96,11 +233,14 @@
       }
     },
     {
-      "id": "outro",
-      "kind": "theory",
+      "id": "quiz",
+      "kind": "task",
       "title": {
-        "ru": "Посчитай в уме",
-        "pt-br": "Conta de cabeça"
+        "ru": "Проверь себя",
+        "pt-br": "Teste seus conhecimentos"
+      },
+      "check": {
+        "type": "none"
       }
     }
   ]

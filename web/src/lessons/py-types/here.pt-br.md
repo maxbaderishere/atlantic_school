@@ -1,14 +1,13 @@
-O jogador não fica exatamente no meio do bloco, por isso as coordenadas têm ponto. O comando devolve cinco números de uma vez, e dá para separar todos em cinco variáveis:
+**Dados**
 
-```python
-pos = mc.get_player_pos()
-x, y, z, yaw, pitch = pos
-```
+Fique sobre a grama. Use `pos = mc.get_player_pos()` e `x, y, z, yaw, pitch = pos`. Os dois últimos números indicam a direção do olhar.
 
-Escreva no chat o seu X com uma casa depois do ponto: `round(x, 1)`. E coloque um bloco de ouro embaixo dos seus pés: `place` já escolhe o cubo inteiro.
+**Resultado**
+
+Envie X ao chat com uma casa decimal. Coloque `"gold_block"` sob os pés. Para X = −2.53, o chat mostra −2.5 e o bloco fica em X = −3.
 
 :::hint
-Os pés estão na altura `y`, então o bloco de baixo fica em `y - 1`. O número que sai do `round` também precisa de `str`.
+`round(x, 1)` arredonda para a mensagem. Para o bloco, use X e Z originais e subtraia 1 de Y.
 :::
 
 :::hint

@@ -1,5 +1,10 @@
-Leia o seu programa de cima para baixo, como uma história: “escreva no chat…, coloque uma pedra…”. O Python segue essa mesma ordem.
+`mc.place` coloca um bloco em uma posição. Passe primeiro três números X, Y, Z e depois o nome do material entre aspas. Separe os valores com vírgulas.
 
-Mostre onde estão os números e onde está o texto. Como você sabe a diferença?
+```python
+mc.place(1, 0, -2, "glass")
+mc.place(1, 1, -2, "bricks")
+```
 
-★ Troque a pedra por `"diamond_block"`. Quanto do código precisou mudar?
+X e Z marcam o lugar no terreno. O sinal de menos leva para o lado das coordenadas negativas. Y define a altura. Em Y = 0 o bloco fica sobre a grama. Em Y = 1 fica um bloco acima.
+
+Aqui o vidro fica embaixo e os tijolos em cima. Ao escrever duas vezes na mesma posição, fica o último material.

@@ -2,31 +2,117 @@
   "format": "lesson",
   "version": 1,
   "id": "py-types",
-  "order": 9,
+  "order": 4,
   "language": "python",
   "title": {
     "ru": "Число или текст?",
     "pt-br": "Número ou texto?"
   },
   "summary": {
-    "ru": "9. Узнай, почему \"3\" и 3 — разные вещи.",
-    "pt-br": "9. Descubra por que \"3\" e 3 são coisas diferentes."
+    "ru": "4. Ввод с клавиатуры и преобразования между str, int и float.",
+    "pt-br": "4. Entrada pelo teclado e conversões entre str, int e float."
   },
   "steps": [
     {
       "id": "intro",
       "kind": "theory",
       "title": {
-        "ru": "Три типа",
-        "pt-br": "Três tipos"
+        "ru": "Что возвращает input?",
+        "pt-br": "O que input devolve?"
+      }
+    },
+    {
+      "id": "callsign",
+      "kind": "task",
+      "title": {
+        "ru": "Имя на рации",
+        "pt-br": "Nome no rádio"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "chat": {
+              "contains": ["MC-Fox"]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "ticket",
+      "kind": "task",
+      "title": {
+        "ru": "Ноль на билете",
+        "pt-br": "Zero no bilhete"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "chat": {
+              "contains": ["#07"]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "next",
+      "kind": "task",
+      "title": {
+        "ru": "Следующий этаж",
+        "pt-br": "Próximo andar"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "sent": {
+              "command": "player.message",
+              "args": {
+                "text": "6"
+              }
+            },
+            "text": {
+              "ru": "Сверь расчёт и отправь в чат только полученное число.",
+              "pt-br": "Confira o cálculo e envie apenas o número obtido no chat."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "depth",
+      "kind": "task",
+      "title": {
+        "ru": "Глубина озера",
+        "pt-br": "Profundidade do lago"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "sent": {
+              "command": "player.message",
+              "args": {
+                "text": "3.25"
+              }
+            },
+            "text": {
+              "ru": "Сверь расчёт и отправь в чат только полученное число.",
+              "pt-br": "Confira o cálculo e envie apenas o número obtido no chat."
+            }
+          }
+        ]
       }
     },
     {
       "id": "glue",
       "kind": "task",
       "title": {
-        "ru": "Склей сообщение",
-        "pt-br": "Cole a mensagem"
+        "ru": "Подпиши уровень",
+        "pt-br": "Identifique o nível"
       },
       "check": {
         "type": "commands",
@@ -107,11 +193,43 @@
       }
     },
     {
+      "id": "outro",
+      "kind": "theory",
+      "title": {
+        "ru": "Числа в мире",
+        "pt-br": "Números no mundo"
+      }
+    },
+    {
+      "id": "signal",
+      "kind": "task",
+      "title": {
+        "ru": "Сигнал из записки",
+        "pt-br": "Sinal do bilhete"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "put": {
+              "block": "glowstone"
+            }
+          },
+          {
+            "blocks": {
+              "block": "blue_wool",
+              "in": [[0, 1, -4]]
+            }
+          }
+        ]
+      }
+    },
+    {
       "id": "here",
       "kind": "task",
       "title": {
         "ru": "Где я стою?",
-        "pt-br": "Onde eu estou?"
+        "pt-br": "Onde estou?"
       },
       "check": {
         "type": "commands",
@@ -133,35 +251,11 @@
       }
     },
     {
-      "id": "signal",
-      "kind": "task",
-      "title": {
-        "ru": "Сигнал из записки",
-        "pt-br": "O sinal do bilhete"
-      },
-      "check": {
-        "type": "commands",
-        "needs": [
-          {
-            "put": {
-              "block": "glowstone"
-            }
-          },
-          {
-            "blocks": {
-              "block": "blue_wool",
-              "in": [[0, 1, -4]]
-            }
-          }
-        ]
-      }
-    },
-    {
       "id": "ask",
       "kind": "task",
       "title": {
-        "ru": "Спроси высоту",
-        "pt-br": "Pergunte a altura"
+        "ru": "Башня на заказ",
+        "pt-br": "Torre sob encomenda"
       },
       "check": {
         "type": "commands",
@@ -169,18 +263,28 @@
           {
             "blocks": {
               "block": "bricks",
-              "in": [[3, 0, -4]]
+              "in": [[3, 0, -4, 3, 4, -4]]
+            }
+          },
+          {
+            "blocks": {
+              "block": "bricks",
+              "count": 5,
+              "max": 5
             }
           }
         ]
       }
     },
     {
-      "id": "outro",
-      "kind": "theory",
+      "id": "quiz",
+      "kind": "task",
       "title": {
-        "ru": "Угадай тип",
-        "pt-br": "Adivinhe o tipo"
+        "ru": "Проверь себя",
+        "pt-br": "Teste seus conhecimentos"
+      },
+      "check": {
+        "type": "none"
       }
     }
   ]

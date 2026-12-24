@@ -1,14 +1,17 @@
-Apague uma das aspas de fechamento do seu programa. O que mudou no editor? Veja qual linha ele aponta.
+**Dados**
 
-Coloque as aspas de volta. Ponha um bloco de ouro `"gold_block"` em cima da pedra e execute o programa.
+Alguém deixou a linha `mc.place(3, 0, -4, "stone)`. Encontre o sinal que falta. Coloque `"gold_block"` logo acima da pedra.
+
+**Resultado**
+
+Há uma pedra em (3, 0, −4) com ouro em cima.
 
 :::hint
-O ouro fica um cubo acima da pedra. Só o Y muda.
+Feche as aspas antes do parêntese. No comando do ouro, altere a altura Y.
 :::
 
 :::hint
 ```python
-mc.message("Oi, eu programo!")
 mc.place(3, 0, -4, "stone")
 mc.place(3, 1, -4, "gold_block")
 ```

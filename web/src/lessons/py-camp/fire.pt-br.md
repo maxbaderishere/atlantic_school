@@ -1,19 +1,22 @@
-Acenda uma fogueira `"campfire"` a três passos da entrada.
+**Dados**
 
-Agora o teste do projeto: troque `x` por 6 e execute. Tudo mudou de lugar? Depois tente `size = 9`. Se algo ficou para trás, procure um comando com número pronto.
+Escolha um canto, por exemplo X = 6, Z = −14, e tamanho 7 ou 9. Em X e Z crescentes faça um quadrado de `"oak_planks"` em Y = −1. Sobre ele faça uma caixa oca de `"spruce_planks"` entre Y = 0 e 3, de mesmo comprimento e largura.
+
+**Resultado**
+
+No centro da parede de maior Z, abra uma entrada com `"air"` em Y = 0 e 1. Coloque `"campfire"` no chão três passos à frente da entrada em Z crescente. Ao mudar o canto e o tamanho, mantenha a fogueira alinhada com a entrada.
 
 :::hint
-A fogueira fica em frente à entrada, então o X dela também é `door`. Só o Z muda.
+Use `size` para o tamanho e `size - 1` para o último deslocamento. Entrada e fogueira ficam no mesmo X. Calcule cada posição a partir do canto.
 :::
 
 :::hint
 ```python
-x = -10
+x = 6
 z = -14
 size = 7
 last = size - 1
 door = x + size // 2
-mc.message("Camp!")
 mc.fill(
     x, -1, z,
     x + last, -1, z + last,
