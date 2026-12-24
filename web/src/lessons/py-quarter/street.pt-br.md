@@ -1,9 +1,13 @@
-Escreva `street(walls)`. Ela recebe a lista de materiais e constrói uma casa para cada um. O passo entre as casas é 8, e cada casa tem uma lanterna. Calcule também o tamanho da rua a partir da lista.
+**Dados** A cidade quer uma rua inteira com a chamada `street(walls)`. Reserve 8 posições em X por material da lista. A primeira casa começa em X = 0.
 
-Faça uma rua com tijolo, carvalho e arenito. Depois acrescente duas casas à lista.
+- `house(x, wall)` constrói uma casa oca de `wall` de (x, 0, −27) a (x + 4, 3, −22). O telhado de 5 por 6 usa `dark_oak_planks` em Y = 4. Abra uma entrada de dois blocos acima do piso no centro da parede em Z = −22.
+- `lamp(x + 6)` coloca em Z = −21 três blocos de `oak_fence` a partir do chão e `glowstone` em Y = 3.
+- `road(length)` faz uma rua de `gravel` a partir de X = 0, com comprimento de 8 blocos por casa, em Y = −1, de Z = −20 a −18.
+
+**Resultado** Passe a lista `["bricks", "oak_planks", "sandstone"]`. Espere três casas em X = 0, 8 e 16, três luminárias e uma rua de 24 blocos. Passeie pela rua. Para criar a sua versão, inclua um quarto material só na lista e veja se nasce outra casa.
 
 :::hint
-A casa de número `i` fica em `i * 8`. A lanterna, em `x + 6`. A rua: `road(len(walls) * 8)`.
+O comprimento da rua depende de `len(walls)`. A casa de índice `i` começa em `i * 8`. Defina as funções antes da primeira chamada e teste cada uma separadamente.
 :::
 
 :::hint
@@ -11,7 +15,8 @@ A casa de número `i` fica em `i * 8`. A lanterna, em `x + 6`. A rua: `road(len(
 def road(length):
     mc.fill(
         0, -1, -20,
-        length, -1, -18, "gravel",
+        length - 1, -1, -18,
+        "gravel",
     )
 
 
@@ -27,15 +32,15 @@ def house(x, wall):
         "dark_oak_planks",
     )
     mc.fill(
-        x + 2, 0, -22,
-        x + 2, 1, -22, "air",
+        x + 2, 1, -22,
+        x + 2, 2, -22, "air",
     )
 
 
 def lamp(x):
     mc.fill(
-        x, 0, -21,
-        x, 2, -21, "oak_fence",
+        x, 0, -21, x, 2, -21,
+        "oak_fence",
     )
     mc.place(x, 3, -21, "glowstone")
 

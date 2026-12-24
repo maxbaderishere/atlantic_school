@@ -1,47 +1,26 @@
-Escreva `lamp(x)`: um poste de `"oak_fence"` em Z = −21, com altura 3 e uma pedra luminosa no topo.
+**Dados** A rua precisa de uma luminária. Escreva `lamp(x)`. Em Z = −21 coloque três blocos de `oak_fence` desde o chão com `glowstone` no topo. Separe a montagem do poste da colocação da luz.
 
-Coloque a lanterna ao lado da casa, em X = 6. As funções ficam em cima; as chamadas, embaixo.
+**Resultado** Chame `lamp(6)`. Em X = 6, o poste ocupa Y de 0 a 2 e a luz fica em Y = 3.
 
 :::hint
-O poste ocupa Y de 0 a 2, então a luz fica em Y = 3.
+Faça `pole(x)` construir o suporte e devolver a altura livre para a luz.
 :::
 
 :::hint
 ```python
-def road(length):
+def pole(x):
     mc.fill(
-        0, -1, -20,
-        length, -1, -18, "gravel",
+        x, 0, -21, x, 2, -21,
+        "oak_fence",
     )
-
-
-def house(x, wall):
-    mc.fill(
-        x, 0, -27,
-        x + 4, 3, -22,
-        wall, mode="hollow",
-    )
-    mc.fill(
-        x, 4, -27,
-        x + 4, 4, -22,
-        "dark_oak_planks",
-    )
-    mc.fill(
-        x + 2, 0, -22,
-        x + 2, 1, -22, "air",
-    )
+    return 3
 
 
 def lamp(x):
-    mc.fill(
-        x, 0, -21,
-        x, 2, -21, "oak_fence",
-    )
-    mc.place(x, 3, -21, "glowstone")
+    y = pole(x)
+    mc.place(x, y, -21, "glowstone")
 
 
-road(24)
-house(0, "bricks")
 lamp(6)
 ```
 :::

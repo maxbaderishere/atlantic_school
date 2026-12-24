@@ -1,41 +1,31 @@
-Volte ao programa inicial, com as três torres. Escreva a função `top(x)`: ela sobe a partir do chão e devolve a altura do **primeiro lugar vazio** em Z = −4.
+**Dados** Em Z = −4 construa três torres de `bricks` a partir de Y = 0. Em X = 0, 3 e 6 as alturas são 5, 8 e 3. Antes de construir, limpe as colunas com ar até Y = 20. `top(x)` lê os blocos com `mc.get_block` e devolve o Y da primeira posição vazia a partir do chão.
 
-Use `top` para colocar uma lã vermelha em cima de cada torre.
+**Resultado** Ponha `red_wool` no topo encontrado de cada torre. As bandeiras ficarão em Y = 5, 8 e 3.
 
 :::hint
-Você já escreveu esse `while` na lição “Até chegar lá”. Agora ele mora dentro da função e termina com `return y`.
+Em `top` comece no zero e suba enquanto o bloco for diferente de `"air"`. Devolva a altura após o laço.
 :::
 
 :::hint
 ```python
-def tower(x, height):
-    mc.fill(
-        x, 0, -4,
-        x, 20, -4, "air",
-    )
-    mc.fill(
-        x, 0, -4,
-        x, height - 1, -4, "bricks",
-    )
-
-
 def top(x):
     y = 0
-    block = mc.get_block(x, y, -4)
-    while block != "air":
+    while mc.get_block(
+        x, y, -4
+    ) != "air":
         y += 1
-        block = mc.get_block(
-            x, y, -4,
-        )
     return y
 
 
-tower(0, 5)
-tower(3, 8)
-tower(6, 3)
-
-for x in range(0, 7, 3):
-    y = top(x)
-    mc.place(x, y, -4, "red_wool")
+heights = [5, 8, 3]
+for i in range(len(heights)):
+    x = i * 3
+    h = heights[i]
+    mc.fill(x, 0, -4, x, 20, -4,
+            "air")
+    mc.fill(x, 0, -4, x, h - 1, -4,
+            "bricks")
+    mc.place(x, top(x), -4,
+             "red_wool")
 ```
 :::

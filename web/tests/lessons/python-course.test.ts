@@ -6,7 +6,7 @@ import { lessonsOf } from "../../src/features/lessons/catalog.ts";
 
 const course = lessonsOf("python");
 
-it.fails("lets a student choose a topic from basic expressions through functions", () => {
+it("lets a student choose a topic from basic expressions through functions", () => {
   expect(course.map(({ id }) => id)).toEqual(
     [
       "first-code variables reassign types arithmetic numbers camp",
@@ -19,7 +19,7 @@ it.fails("lets a student choose a topic from basic expressions through functions
   );
 });
 
-it.fails("lets a student open any lesson and solve eight separate problems from their examples", () => {
+it("lets a student open any lesson and solve eight separate problems from their examples", () => {
   for (const lesson of course) {
     expect(lesson.projectLesson, lesson.id).toBeUndefined();
     expect(lesson.steps[0]?.kind, lesson.id).toBe("theory");

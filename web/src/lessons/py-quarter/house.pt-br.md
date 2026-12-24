@@ -1,24 +1,13 @@
-Escreva `house(x, wall)`:
+**Dados** Escreva `house(x, wall)`. Use `wall` em modo `hollow` de (x, 0, −27) até (x + 4, 3, −22). Faça o telhado do mesmo tamanho em Y = 4 com `dark_oak_planks`. Abra uma entrada de dois blocos de altura com ar no meio da parede em Z = −22.
 
-- paredes: de (x, 0, −27) até (x + 4, 3, −22), vazias por dentro;
-- telhado: uma camada de `"dark_oak_planks"` em Y = 4;
-- entrada: dois blocos de ar no meio da parede Z = −22.
-
-Construa uma casa em X = 0 e dê uma olhada lá dentro.
+**Resultado** A chamada `house(0, "bricks")` cria uma casa oca com telhado de 5 por 6 e entrada em X = 2. Teste se consegue entrar.
 
 :::hint
-São três comandos `fill`: paredes com `mode="hollow"`, telhado e entrada. O meio da casa é `x + 2`.
+Com `hollow`, a face de baixo vira o piso. Abra a entrada logo acima dele, em Y = 1 e 2.
 :::
 
 :::hint
 ```python
-def road(length):
-    mc.fill(
-        0, -1, -20,
-        length, -1, -18, "gravel",
-    )
-
-
 def house(x, wall):
     mc.fill(
         x, 0, -27,
@@ -31,12 +20,11 @@ def house(x, wall):
         "dark_oak_planks",
     )
     mc.fill(
-        x + 2, 0, -22,
-        x + 2, 1, -22, "air",
+        x + 2, 1, -22,
+        x + 2, 2, -22, "air",
     )
 
 
-road(24)
 house(0, "bricks")
 ```
 :::

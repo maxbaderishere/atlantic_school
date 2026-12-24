@@ -2,6 +2,6 @@
   "format": "python",
   "version": 1,
   "files": {
-    "main.py": "def road(length):\n    mc.fill(\n        0, -1, -20,\n        length, -1, -18, \"gravel\",\n    )\n\n\nroad(24)\n"
+    "main.py": "def post(x):\n    mc.place(x, 0, -3, \"oak_log\")\n\n\ndef line(n):\n    for i in range(n):\n        post(2 * i)\n\n\nline(4)\n"
   }
 }

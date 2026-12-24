@@ -2,31 +2,49 @@
   "format": "lesson",
   "version": 1,
   "id": "py-return",
-  "order": 26,
+  "order": 35,
   "language": "python",
   "title": {
     "ru": "Функция отвечает",
     "pt-br": "A função responde"
   },
   "summary": {
-    "ru": "26. Пусть функция считает и возвращает результат.",
-    "pt-br": "26. Faça a função calcular e devolver o resultado."
+    "ru": "35. return возвращает значение, а функция-предикат отвечает True или False.",
+    "pt-br": "35. Use return para devolver valores e predicados para responder True ou False."
   },
   "steps": [
     {
       "id": "intro",
       "kind": "theory",
       "title": {
-        "ru": "Слово return",
-        "pt-br": "A palavra return"
+        "ru": "Кто получит ответ?",
+        "pt-br": "Quem recebe a resposta?"
+      }
+    },
+    {
+      "id": "tiles",
+      "kind": "task",
+      "title": {
+        "ru": "Две площадки",
+        "pt-br": "Dois pátios"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "chat": {
+              "contains": ["43"]
+            }
+          }
+        ]
       }
     },
     {
       "id": "middle",
       "kind": "task",
       "title": {
-        "ru": "Найди середину",
-        "pt-br": "Ache o meio"
+        "ru": "Золотая середина",
+        "pt-br": "O ponto do meio"
       },
       "check": {
         "type": "commands",
@@ -42,41 +60,57 @@
               "block": "stone",
               "count": 2
             }
+          },
+          {
+            "blocks": {
+              "block": "gold_block",
+              "in": [[7, 0, -8]]
+            }
+          },
+          {
+            "blocks": {
+              "block": "stone",
+              "in": [
+                [2, 0, -8],
+                [12, 0, -8]
+              ]
+            }
           }
         ]
       }
     },
     {
-      "id": "top",
+      "id": "spools",
       "kind": "task",
       "title": {
-        "ru": "Флаг на вершине",
-        "pt-br": "Bandeira no topo"
+        "ru": "Бухты каната",
+        "pt-br": "Rolos de corda"
       },
       "check": {
         "type": "commands",
         "needs": [
           {
-            "sent": {
-              "command": "world.get_block",
-              "count": 3
-            }
-          },
-          {
-            "blocks": {
-              "block": "red_wool",
-              "count": 3
+            "chat": {
+              "contains": ["2"]
             }
           }
         ]
+      }
+    },
+    {
+      "id": "outro",
+      "kind": "theory",
+      "title": {
+        "ru": "Вопрос к функции",
+        "pt-br": "Pergunte à função"
       }
     },
     {
       "id": "answer",
       "kind": "task",
       "title": {
-        "ru": "Да или нет",
-        "pt-br": "Sim ou não"
+        "ru": "Сокровище или камень?",
+        "pt-br": "Tesouro ou pedra?"
       },
       "check": {
         "type": "commands",
@@ -93,11 +127,124 @@
       }
     },
     {
-      "id": "outro",
-      "kind": "theory",
+      "id": "strong",
+      "kind": "task",
       "title": {
-        "ru": "print или return?",
-        "pt-br": "print ou return?"
+        "ru": "Целая опора",
+        "pt-br": "Pilar firme"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "blocks": {
+              "block": "lime_wool",
+              "in": [
+                [0, 0, -6],
+                [2, 0, -6],
+                [4, 0, -6]
+              ]
+            }
+          },
+          {
+            "blocks": {
+              "block": "red_wool",
+              "in": [
+                [1, 0, -6],
+                [3, 0, -6]
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "path",
+      "kind": "task",
+      "title": {
+        "ru": "Первая трещина",
+        "pt-br": "Primeira rachadura"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "chat": {
+              "contains": ["2", "-1"]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "top",
+      "kind": "task",
+      "title": {
+        "ru": "Флаги на вершинах",
+        "pt-br": "Bandeiras nos topos"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "sent": {
+              "command": "world.get_block",
+              "count": 3
+            }
+          },
+          {
+            "blocks": {
+              "block": "red_wool",
+              "count": 3
+            }
+          },
+          {
+            "blocks": {
+              "block": "red_wool",
+              "in": [
+                [0, 5, -4],
+                [3, 8, -4],
+                [6, 3, -4]
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "podium",
+      "kind": "task",
+      "title": {
+        "ru": "Кубок победителя",
+        "pt-br": "Taça de quem venceu"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "chat": {
+              "contains": ["1", "9"],
+              "count": 2
+            }
+          },
+          {
+            "blocks": {
+              "block": "gold_block",
+              "in": [[1, 0, -10]]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "quiz",
+      "kind": "task",
+      "title": {
+        "ru": "Проверь себя",
+        "pt-br": "Teste seus conhecimentos"
+      },
+      "check": {
+        "type": "none"
       }
     }
   ]

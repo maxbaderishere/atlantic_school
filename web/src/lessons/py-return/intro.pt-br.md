@@ -1,14 +1,14 @@
-Alguns comandos **fazem** algo, como `place`. Outros **respondem**, como `get_block`: o resultado pode ir para uma variável. As suas funções também podem responder:
+Uma torta custa três moedas. Vinte moedas bastam para quatro tortas? Veja para onde vai o resultado de `cost(4)`.
 
 ```python
-def double(n):
-    return n * 2
+def cost(n):
+    return n * 3
 
 
-print(double(5))
-print(double(5) + 1)
+price = cost(4)
+mc.message(20 - price)
 ```
 
-O `return` entrega o valor no lugar em que a função foi chamada e encerra a função na hora. As linhas depois dele não acontecem.
+`return` encerra a chamada e devolve um valor no lugar dela. Aqui, `price` recebe 12 e o chat mostra 8 de troco.
 
-Não confunda com `print`: ele mostra o número a uma pessoa; `return` entrega o número ao programa.
+`print` mostra a resposta no console. Se trocar `return n * 3` por `print(n * 3)`, a função vai devolver `None`, que indica ausência de resultado. Não dá para subtrair esse valor de 20.

@@ -1,5 +1,12 @@
-Na função `middle`, troque `return` por `print` e execute. Por que o ouro não foi para o lugar? O que há em `center` agora? É `None`, ou seja, “nada”.
+Uma função que devolve `True` ou `False` é um predicado. Dê a ela o nome de uma pergunta. Por exemplo, `is_even` significa “o número é par?”.
 
-Cite três comandos do `mc` que respondem e três que só fazem.
+```python
+def is_even(n):
+    return n % 2 == 0
 
-★ Escreva `highest()`, que devolve o X da torre mais alta. Chame `top` dentro dela.
+
+if is_even(14):
+    mc.message("OK")
+```
+
+A comparação já dá um resultado lógico. Você pode devolvê-lo diretamente. Antes de montar o `if`, teste `print(is_even(3))` e `print(is_even(4))` no console.

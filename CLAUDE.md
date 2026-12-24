@@ -83,6 +83,7 @@ web/                    React-фронт: src/api (openapi.json, schema.ts — �
                         python (/ide: PythonPage; python-editor.ts — редактор без React: модель на файл, подсказки, подчёркивания,
                         объяснение ошибки и переход к строке запущенного файла; monaco-kit.ts — единственный импорт Monaco и шрифта;
                         FileTabs — вкладки и файлы, DocsPanel — «Документация» из core/ide/reference.ts, python-errors.ts — тексты ошибок для Python), gallery (/gallery: проекты учеников; ProjectView — файлы Python или блоки только для чтения), status; src/themes/school — тема Astryx (schoolTheme.ts, остальное генерирует CLI);
+                        src/lessons/ — двуязычные уроки, archive/ — прежние уроки Python по прямым ссылкам вне текущего курса;
                         tests (Vitest), tests/core — тесты ядра, генераторов и выполнения Python;
                         scripts/vitest.mjs — запуск vitest (Windows: регистр буквы диска)
 plugin/                 Gradle multi-project, jar-ы в plugin/build/libs; тесты каждой части в <часть>/src/test:

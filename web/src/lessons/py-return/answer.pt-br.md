@@ -1,9 +1,9 @@
-Uma função pode responder `True` ou `False`. Escreva `is_treasure(block)`: tesouro é ouro, diamante ou esmeralda.
+**Dados** Leia o bloco em (3, 0, −8) com `mc.get_block`. Escreva `is_treasure(block)` para reconhecer como tesouro só `gold_block`, `diamond_block` e `emerald_block`.
 
-Teste com o bloco que você colocar com a mão no ponto (3, 0, −8). A condição vira uma frase: `if is_treasure(block):`.
+**Resultado** Use o resultado da função para dizer no chat se encontrou tesouro. Teste ouro e uma posição vazia. As respostas devem ser opostas.
 
 :::hint
-Ponha os nomes em uma lista e devolva a resposta da pergunta: `return block in treasures`. Não precisa de `if`.
+Monte uma lista de nomes e devolva o teste `block in treasures`.
 :::
 
 :::hint
@@ -19,8 +19,8 @@ def is_treasure(block):
 
 block = mc.get_block(3, 0, -8)
 if is_treasure(block):
-    mc.message("Tesouro!")
+    mc.message("YES")
 else:
-    mc.message("Bloco comum")
+    mc.message("NO")
 ```
 :::

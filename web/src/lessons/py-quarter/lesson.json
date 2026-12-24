@@ -2,52 +2,52 @@
   "format": "lesson",
   "version": 1,
   "id": "py-quarter",
-  "order": 28,
+  "order": 36,
   "language": "python",
   "title": {
     "ru": "Городской квартал",
     "pt-br": "O quarteirão"
   },
   "summary": {
-    "ru": "28. Проект: улица, которая строится по списку.",
-    "pt-br": "28. Projeto: uma rua construída a partir de uma lista."
+    "ru": "36. Декомпозиция. Собери программу из небольших функций, списков и циклов.",
+    "pt-br": "36. Decomposição. Combine funções pequenas, listas e laços em um programa."
   },
   "steps": [
     {
       "id": "plan",
       "kind": "theory",
       "title": {
-        "ru": "Разбей на части",
-        "pt-br": "Divida em partes"
+        "ru": "От замысла к функциям",
+        "pt-br": "Da ideia às funções"
       }
     },
     {
-      "id": "house",
+      "id": "paint",
       "kind": "task",
       "title": {
-        "ru": "Дом",
-        "pt-br": "A casa"
+        "ru": "Зебра у школы",
+        "pt-br": "Faixa de pedestres"
       },
       "check": {
         "type": "commands",
         "needs": [
           {
             "blocks": {
-              "in": [[0, 0, -27, 4, 3, -22]],
-              "count": 60
+              "block": "white_concrete",
+              "in": [
+                [0, -1, -6, 0, -1, -3],
+                [2, -1, -6, 2, -1, -3],
+                [4, -1, -6, 4, -1, -3]
+              ]
             }
           },
           {
             "blocks": {
-              "block": "dark_oak_planks",
-              "in": [[0, 4, -27, 4, 4, -22]]
-            }
-          },
-          {
-            "blocks": {
-              "block": "air",
-              "in": [[2, 0, -22, 2, 2, -22]],
-              "count": 2
+              "block": "black_concrete",
+              "in": [
+                [1, -1, -6, 1, -1, -3],
+                [3, -1, -6, 3, -1, -3]
+              ]
             }
           }
         ]
@@ -79,11 +79,194 @@
       }
     },
     {
+      "id": "bakery",
+      "kind": "task",
+      "title": {
+        "ru": "Утренняя пекарня",
+        "pt-br": "Padaria de manhã"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "chat": {
+              "contains": ["17", "3"]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "house",
+      "kind": "task",
+      "title": {
+        "ru": "Дом с открытым входом",
+        "pt-br": "Casa com entrada livre"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "blocks": {
+              "in": [[0, 0, -27, 4, 3, -22]],
+              "count": 60
+            }
+          },
+          {
+            "blocks": {
+              "block": "dark_oak_planks",
+              "in": [[0, 4, -27, 4, 4, -22]]
+            }
+          },
+          {
+            "blocks": {
+              "block": "air",
+              "in": [[2, 0, -22, 2, 2, -22]],
+              "count": 2
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "park",
+      "kind": "task",
+      "title": {
+        "ru": "Сквер из трёх деревьев",
+        "pt-br": "Praça com três árvores"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "blocks": {
+              "block": "oak_log",
+              "in": [
+                [0, 0, -9, 0, 1, -9],
+                [4, 0, -9, 4, 3, -9],
+                [8, 0, -9, 8, 2, -9]
+              ]
+            }
+          },
+          {
+            "blocks": {
+              "block": "lime_wool",
+              "in": [
+                [-1, 2, -10, 1, 2, -8],
+                [3, 4, -10, 5, 4, -8],
+                [7, 3, -10, 9, 3, -8]
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "metro",
+      "kind": "task",
+      "title": {
+        "ru": "Карта метро",
+        "pt-br": "Mapa do metrô"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "blocks": {
+              "block": "gold_block",
+              "in": [
+                [0, 0, -12],
+                [2, 0, -12],
+                [5, 0, -12],
+                [7, 0, -12]
+              ]
+            }
+          },
+          {
+            "blocks": {
+              "block": "iron_block",
+              "in": [
+                [1, 0, -12],
+                [3, 0, -12],
+                [4, 0, -12],
+                [6, 0, -12]
+              ]
+            }
+          },
+          {
+            "chat": {
+              "contains": ["4"]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "star",
+      "kind": "task",
+      "title": {
+        "ru": "Звезда над сценой",
+        "pt-br": "Estrela sobre o palco"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "blocks": {
+              "block": "glowstone",
+              "in": [
+                [2, 6, -15],
+                [1, 5, -15],
+                [2, 5, -15],
+                [3, 5, -15],
+                [0, 4, -15],
+                [1, 4, -15],
+                [2, 4, -15],
+                [3, 4, -15],
+                [4, 4, -15],
+                [1, 3, -15],
+                [3, 3, -15],
+                [0, 2, -15],
+                [4, 2, -15]
+              ]
+            }
+          },
+          {
+            "blocks": {
+              "block": "blue_wool",
+              "in": [
+                [0, 6, -15],
+                [1, 6, -15],
+                [3, 6, -15],
+                [4, 6, -15],
+                [0, 5, -15],
+                [4, 5, -15],
+                [0, 3, -15],
+                [2, 3, -15],
+                [4, 3, -15],
+                [1, 2, -15],
+                [2, 2, -15],
+                [3, 2, -15]
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "outro",
+      "kind": "theory",
+      "title": {
+        "ru": "Репетиция запуска",
+        "pt-br": "Ensaio da execução"
+      }
+    },
+    {
       "id": "street",
       "kind": "task",
       "title": {
-        "ru": "Улица по списку",
-        "pt-br": "A rua inteira"
+        "ru": "Открытие новой улицы",
+        "pt-br": "Inauguração da nova rua"
       },
       "check": {
         "type": "commands",
@@ -99,16 +282,63 @@
               "block": "glowstone",
               "count": 3
             }
+          },
+          {
+            "blocks": {
+              "block": "gravel",
+              "in": [[0, -1, -20, 23, -1, -18]]
+            }
+          },
+          {
+            "blocks": {
+              "block": "glowstone",
+              "in": [
+                [6, 3, -21],
+                [14, 3, -21],
+                [22, 3, -21]
+              ]
+            }
+          },
+          {
+            "blocks": {
+              "block": "bricks",
+              "in": [[0, 1, -27]]
+            }
+          },
+          {
+            "blocks": {
+              "block": "oak_planks",
+              "in": [[8, 1, -27]]
+            }
+          },
+          {
+            "blocks": {
+              "block": "sandstone",
+              "in": [[16, 1, -27]]
+            }
+          },
+          {
+            "blocks": {
+              "block": "air",
+              "in": [
+                [2, 1, -22, 2, 2, -22],
+                [10, 1, -22, 10, 2, -22],
+                [18, 1, -22, 18, 2, -22]
+              ]
+            }
           }
         ]
       }
     },
     {
-      "id": "outro",
-      "kind": "theory",
+      "id": "quiz",
+      "kind": "task",
       "title": {
-        "ru": "Экскурсия по коду",
-        "pt-br": "Um passeio pelo código"
+        "ru": "Проверь себя",
+        "pt-br": "Teste seus conhecimentos"
+      },
+      "check": {
+        "type": "none"
       }
     }
   ]
