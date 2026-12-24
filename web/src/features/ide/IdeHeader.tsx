@@ -54,7 +54,7 @@ export function IdeHeader({
         borderRadius: "var(--radius-container)",
       }}
       startContent={
-        <HStack gap={2} align="center">
+        <HStack gap={2} align="center" wrap="wrap">
           <RunButtons
             canRun={run.canRun}
             preparing={run.python.state === "loading" || run.checking}

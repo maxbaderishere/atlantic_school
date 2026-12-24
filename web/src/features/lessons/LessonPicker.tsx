@@ -3,6 +3,7 @@ import { BookOpenIcon, CheckCircleIcon, SparklesIcon } from "@heroicons/react/24
 import { Button } from "@astryxdesign/core/Button";
 import { Dialog, DialogHeader } from "@astryxdesign/core/Dialog";
 import { Divider } from "@astryxdesign/core/Divider";
+import { useMediaQuery } from "@astryxdesign/core/hooks";
 import { HStack } from "@astryxdesign/core/HStack";
 import { Icon } from "@astryxdesign/core/Icon";
 import { Layout, LayoutContent } from "@astryxdesign/core/Layout";
@@ -40,6 +41,9 @@ export function LessonPicker({
   progressOf,
 }: LessonPickerProps): JSX.Element {
   const { locale, text } = useLocale();
+  const phone = useMediaQuery("(max-width: 30rem)");
+  // Leave room for the panel toggle even beside a long project name.
+  const compact = phone && openLessonId !== null;
   const [open, setOpen] = useState(false);
 
   const choose = (id: string | null): void => {
@@ -53,6 +57,8 @@ export function LessonPicker({
         label={text.lessonButton}
         variant="studio"
         size="lg"
+        isIconOnly={compact}
+        tooltip={compact ? text.lessonsTitle : undefined}
         icon={<Icon icon={BookOpenIcon} size="md" />}
         onClick={() => setOpen(true)}
       />
