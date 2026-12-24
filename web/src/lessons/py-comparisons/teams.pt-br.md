@@ -1,6 +1,6 @@
 **Dados** Divida 17 jogadores igualmente entre 4 equipes. Compare o resto com zero.
 
-**Resultado** Diga em uma única mensagem no chat se alguém vai ficar sem equipe. Com 17, espere `True`. Com 16, o resultado será `False`.
+**Resultado** Envie em duas mensagens quantos jogadores sobraram e se há alguém sem equipe. Para 17 espere `1` e `True`, para 16, `0` e `False`.
 
 :::hint
 O operador `%` calcula o resto. `!=` verifica se ele é diferente de zero.
@@ -10,6 +10,7 @@ O operador `%` calcula o resto. `!=` verifica se ele é diferente de zero.
 ```python
 players = 17
 left = players % 4
+mc.message(left)
 mc.message(left != 0)
 ```
 :::

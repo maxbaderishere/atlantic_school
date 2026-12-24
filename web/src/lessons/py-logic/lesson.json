@@ -184,6 +184,11 @@
         "type": "commands",
         "needs": [
           {
+            "chat": {
+              "contains": ["diamond_block"]
+            }
+          },
+          {
             "sent": {
               "command": "player.get_xp"
             }

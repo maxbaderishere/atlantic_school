@@ -239,7 +239,7 @@ const OTHERS: Readonly<Record<string, readonly Other[]>> = {
   "py-def/echo": [
     {
       why: "call the function in a loop",
-      code: 'def beep():\n    mc.message("~Ping~")\nfor i in range(3):\n    beep()',
+      code: 'def beep():\n    mc.message("Ping")\nfor i in range(3):\n    beep()',
     },
   ],
   "py-guess/once": [{ why: "one of the three messages the task asks for, nothing more", code: guessOnce }],
@@ -618,7 +618,7 @@ describe.skipIf(SKIP)(`the checks of the lessons${SKIP ? ` (${SKIP})` : ""}`, ()
     expect(previous !== null && passes(task, previous)).toBe(task.id in PREVIOUS_PASSES);
   });
 
-  it.fails("a Python student cannot reuse the output of any earlier exercise in the lesson", () => {
+  it("a Python student cannot reuse the output of any earlier exercise in the lesson", () => {
     for (const task of TASKS) {
       if (task.lesson.language !== "python" || !LESSONS.includes(task.lesson)) continue;
       for (let earlier = task.previous; earlier !== null; earlier = earlier.previous) {

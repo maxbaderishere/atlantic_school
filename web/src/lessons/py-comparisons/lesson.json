@@ -86,8 +86,15 @@
         "type": "commands",
         "needs": [
           {
+            "blocks": {
+              "block": "gold_block",
+              "in": [[2, 0, -6]]
+            }
+          },
+          {
             "chat": {
               "contains": ["True"],
+              "count": 1,
               "max": 1
             }
           }
@@ -106,7 +113,9 @@
         "needs": [
           {
             "chat": {
-              "contains": ["False"]
+              "contains": ["Blue", "blue", "False"],
+              "count": 3,
+              "max": 3
             }
           }
         ]
@@ -142,8 +151,9 @@
         "needs": [
           {
             "chat": {
-              "contains": ["True"],
-              "max": 1
+              "contains": ["1", "True"],
+              "count": 2,
+              "max": 2
             }
           }
         ]

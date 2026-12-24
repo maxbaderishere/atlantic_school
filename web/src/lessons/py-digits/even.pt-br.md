@@ -1,6 +1,6 @@
-**Dados** Número `281406`. Separe os algarismos com `while`.
+**Dados** Número `281409`. Separe os algarismos com `while`.
 
-**Resultado** Envie ao chat a quantidade de algarismos pares em uma mensagem. Incluindo o zero, serão `5`.
+**Resultado** Conte os algarismos pares, incluindo o zero. Envie ao chat um número, `4`.
 
 :::hint
 Teste o resto da divisão do algarismo retirado por 2.
@@ -8,7 +8,7 @@ Teste o resto da divisão do algarismo retirado por 2.
 
 :::hint
 ```python
-n = 281406
+n = 281409
 count = 0
 while n > 0:
     d = n % 10

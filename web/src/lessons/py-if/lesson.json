@@ -176,6 +176,13 @@
         "type": "commands",
         "needs": [
           {
+            "blocks": {
+              "block": "stone_bricks",
+              "in": [[0, 0, -8, 6, 3, -8]],
+              "count": 26
+            }
+          },
+          {
             "sent": {
               "command": "world.get_block"
             }

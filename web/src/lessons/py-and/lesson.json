@@ -149,7 +149,9 @@
         "needs": [
           {
             "chat": {
-              "contains": ["False"]
+              "contains": ["False", "True"],
+              "count": 2,
+              "max": 2
             }
           }
         ]
