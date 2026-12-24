@@ -1,7 +1,7 @@
-// IDE file tab bar: Documentation toggle button, file tabs, and inline create/rename/delete file actions.
+// File tabs and their actions, with documentation at the far end of the strip.
 import { BookOpenIcon, CodeBracketIcon, PencilIcon, PlusIcon, TrashIcon } from "@heroicons/react/24/outline";
 import { Button } from "@astryxdesign/core/Button";
-import { Divider } from "@astryxdesign/core/Divider";
+import { useMediaQuery } from "@astryxdesign/core/hooks";
 import { HStack } from "@astryxdesign/core/Layout";
 import { Icon } from "@astryxdesign/core/Icon";
 import { IconButton } from "@astryxdesign/core/IconButton";
@@ -28,6 +28,7 @@ export interface FileTabsProps {
 
 export function FileTabs({ editor, isDocsOpen, onToggleDocs }: FileTabsProps): JSX.Element {
   const { text } = useLocale();
+  const compact = useMediaQuery("(max-width: 48rem)");
   const subscribe = useCallback((listener: () => void) => editor.subscribe(listener), [editor]);
   const getSnapshot = useCallback(() => editor.getSnapshot(), [editor]);
   const { files, open, maxFiles } = useSyncExternalStore(subscribe, getSnapshot);
@@ -80,38 +81,41 @@ export function FileTabs({ editor, isDocsOpen, onToggleDocs }: FileTabsProps): J
   };
 
   return (
-    <Section variant="section" paddingInline={5} paddingBlock={2} dividers={["bottom"]}>
-      <HStack gap={2} align="center" justify="between">
-        <HStack gap={2} align="center">
-          <Button
-            label={text.docs}
-            icon={<Icon icon={BookOpenIcon} size="sm" />}
-            variant={isDocsOpen ? "reference" : "secondary"}
-            size="md"
-            aria-expanded={isDocsOpen}
-            onClick={onToggleDocs}
-          />
-          <Divider orientation="vertical" />
-          <TabList
-            role="tablist"
-            size="md"
-            value={open}
-            onChange={(name) => {
-              editor.openFile(name);
-            }}
-          >
-            {files.map((name) => (
-              <Tab
-                key={name}
-                value={name}
-                label={name}
-                icon={<Icon icon={CodeBracketIcon} size="sm" color="purple" />}
-              />
-            ))}
-          </TabList>
-        </HStack>
-
-        <HStack gap={1} align="center">
+    <Section
+      paddingInline={2}
+      paddingBlock={2}
+      dividers={["bottom"]}
+      style={{ backgroundColor: "var(--color-background-muted)" }}
+    >
+      <HStack gap={1} align="center" wrap="wrap">
+        <TabList
+          role="tablist"
+          size="lg"
+          style={{ maxWidth: "100%" }}
+          value={open}
+          onChange={(name) => {
+            editor.openFile(name);
+          }}
+        >
+          {files.map((name) => (
+            <Tab
+              key={name}
+              value={name}
+              label={name}
+              icon={<Icon icon={CodeBracketIcon} size="sm" color={name === open ? "accent" : "secondary"} />}
+              style={
+                name === open
+                  ? {
+                      backgroundColor: "var(--color-background-surface)",
+                      color: "var(--color-text-accent)",
+                      borderRadius: "var(--radius-element)",
+                    }
+                  : undefined
+              }
+            />
+          ))}
+        </TabList>
+        <HStack gap={1} align="center" maxWidth="100%">
           {naming ? (
             <TextInput
               label={naming.kind === "new" ? text.newFile : text.renameFile}
@@ -172,6 +176,17 @@ export function FileTabs({ editor, isDocsOpen, onToggleDocs }: FileTabsProps): J
             </>
           )}
         </HStack>
+        <Button
+          label={text.docs}
+          icon={<Icon icon={BookOpenIcon} size="sm" />}
+          variant={isDocsOpen ? "reference" : "ghost"}
+          size="md"
+          isIconOnly={compact}
+          tooltip={compact ? text.docs : undefined}
+          aria-expanded={isDocsOpen}
+          onClick={onToggleDocs}
+          style={{ marginInlineStart: "auto" }}
+        />
       </HStack>
     </Section>
   );

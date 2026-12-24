@@ -138,7 +138,7 @@ describe("PythonPage", { timeout: 20_000 }, () => {
     await waitFor(() => expect(monaco.model("main.py")!.getValue()).toContain("x = 2"));
   });
 
-  it.fails("the keyboard reaches file actions after the tabs and before documentation", async () => {
+  it("the keyboard reaches file actions after the tabs and before documentation", async () => {
     setup();
     const main = await pageLoaded();
     const add = screen.getByRole("button", { name: "Новый файл" });
