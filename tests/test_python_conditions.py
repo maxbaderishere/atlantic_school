@@ -21,7 +21,16 @@ __all__ = ["mc"]
         (
             "py-logic",
             "bridge",
-            {0: "DANGER", 1: "SAFE", 4: "SAFE", 5: "DANGER", 6: "DANGER", 7: "SAFE", 10: "SAFE", 11: "DANGER"},
+            {
+                0: "DANGER",
+                1: "SAFE",
+                4: "SAFE",
+                5: "DANGER",
+                6: "DANGER",
+                7: "SAFE",
+                10: "SAFE",
+                11: "DANGER",
+            },
         ),
         ("py-vault", "digits", {2: "ONE", 3: "ZERO", 5: "ONE", 10: "BOTH"}),
     ],
@@ -64,3 +73,21 @@ def test_gem_search_distinguishes_empty_and_wrong_cells(
     mc: types.ModuleType, block: str, expected: str
 ) -> None:
     assert after(mc, "py-nested-if", "gem", blocks={(4, 0, -7): block}).messages == [expected]
+
+
+def test_tower_does_not_overwrite_an_occupied_base(mc: types.ModuleType) -> None:
+    world = after(mc, "py-and", "space", blocks={(2, 0, -8): "glass"})
+    assert world.messages == ["STOP"]
+    assert world.blocks == {(2, 0, -8): "glass"}
+
+
+@pytest.mark.parametrize("x", [-2, 2])
+def test_either_sensor_can_turn_the_light_red(mc: types.ModuleType, x: int) -> None:
+    world = after(mc, "py-or-not", "sensor", blocks={(x, 0, -4): "stone"})
+    assert world.block(0, 0, -4) == "red_wool"
+
+
+def test_a_present_valuable_silences_the_alarm(mc: types.ModuleType) -> None:
+    world = after(mc, "py-vault", "alarm", blocks={(0, 0, -3): "gold_block"})
+    assert world.block(1, 0, -3) == "lime_wool"
+    assert world.messages == ["OK"]
