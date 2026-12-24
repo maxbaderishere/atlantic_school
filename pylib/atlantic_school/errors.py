@@ -15,6 +15,7 @@ __all__ = [
     "EntityGoneError",
     "ForbiddenEffectError",
     "ForbiddenItemError",
+    "ForbiddenModuleError",
     "MinecraftError",
     "NoPathError",
     "NotFoundError",
@@ -104,6 +105,10 @@ class ForbiddenItemError(WrongValueError):
     """Code may not hand out this item: command blocks, portals, spawn eggs and the like.
     Code: ``"forbidden_item"``.
     """
+
+
+class ForbiddenModuleError(MinecraftError, ImportError):
+    """The IDE does not open this module, such as ``os`` or ``js``. Code: ``"forbidden_module"``."""
 
 
 class OutOfWorldError(MinecraftError):

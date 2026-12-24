@@ -95,8 +95,10 @@ ClientErrorCode = Literal[
     "signed_out",
     "unavailable",
     "entity_stuck",
+    "forbidden_module",
 ]
 """Codes the ``mc`` module gives errors itself: argument checks before a request (``_checks.py``),
+closed modules (``_imports.py``),
 and what it derives from an answer without a code (``_client.py``)."""
 
 ErrorCode = Literal[PluginErrorCode, ApiErrorCode, ClientErrorCode]

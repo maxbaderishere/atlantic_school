@@ -55,6 +55,7 @@ export const MC_DOCS: Readonly<Record<Locale, Record<string, NameDoc>>> = Object
       summary:
         "Существо не может туда пройти. Почему — в code: too_far, target_blocked, target_in_air, no_path, entity_stuck, entity_frozen, cannot_walk.",
     },
+    ForbiddenModuleError: { summary: "Этот модуль в IDE закрыт, например os или js." },
     OutOfWorldError: { summary: "Координаты за границей: выше или ниже мира или не на твоём участке." },
     NotFoundError: {
       summary:
@@ -305,6 +306,7 @@ export const MC_DOCS: Readonly<Record<Locale, Record<string, NameDoc>>> = Object
       summary:
         "A criatura não consegue ir até lá. O motivo está em code: too_far, target_blocked, target_in_air, no_path, entity_stuck, entity_frozen, cannot_walk.",
     },
+    ForbiddenModuleError: { summary: "Este módulo é bloqueado na IDE, como os ou js." },
     OutOfWorldError: {
       summary: "Coordenadas fora do limite: acima ou abaixo do mundo, ou fora do seu terreno.",
     },

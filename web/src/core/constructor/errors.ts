@@ -245,6 +245,15 @@ export const EXPLANATIONS: readonly Explanation[] = Object.freeze([
     },
   },
   {
+    id: "forbidden_module",
+    when: byCode("forbidden_module"),
+    text: {
+      ru: "Модуль {arg} в этой IDE закрыт. Для заданий хватит mc и обычных модулей, например random и math.",
+      "pt-br":
+        "O módulo {arg} é bloqueado nesta IDE. Para as tarefas bastam o mc e módulos comuns, como random e math.",
+    },
+  },
+  {
     id: "signed_out",
     when: byCode("signed_out"),
     text: {

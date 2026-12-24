@@ -70,13 +70,15 @@ import atlantic_school as mc
 
 /**
  * Old projects: `import mc` and `from mc.world import place` (atlantic_school/_legacy.py);
- * input() through the page (atlantic_school/_input.py).
+ * input() through the page (atlantic_school/_input.py); closed modules (atlantic_school/_imports.py).
  */
 const SET_UP_PACKAGE = `
+from atlantic_school._imports import guard_imports
 from atlantic_school._input import install_input
 from atlantic_school._legacy import alias_mc
 alias_mc()
 install_input()
+guard_imports("${PROJECT_DIR}")
 `;
 
 /** Pushes out a last line printed without "\n": batched output waits for a newline or fsync. */

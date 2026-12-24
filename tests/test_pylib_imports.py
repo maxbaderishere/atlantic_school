@@ -29,7 +29,6 @@ def run(mc: types.ModuleType, monkeypatch: pytest.MonkeyPatch) -> Callable[..., 
     return execute
 
 
-@pytest.mark.xfail(strict=True, reason="forbidden modules")
 @pytest.mark.parametrize(
     ("code", "module"),
     [
@@ -56,7 +55,6 @@ def test_the_student_is_told_the_module_is_closed(
     assert (caught.value.code, caught.value.field) == ("forbidden_module", module)
 
 
-@pytest.mark.xfail(strict=True, reason="forbidden modules")
 def test_another_file_of_the_project_may_not_import_them_either(
     mc: types.ModuleType, run: Callable[..., dict[str, Any]]
 ) -> None:
@@ -64,7 +62,6 @@ def test_another_file_of_the_project_may_not_import_them_either(
         run("import os", __name__="house", __file__=f"{PROJECT}/house.py")
 
 
-@pytest.mark.xfail(strict=True, reason="forbidden modules")
 def test_modules_for_lessons_still_work(run: Callable[..., dict[str, Any]]) -> None:
     # Python's own modules import os for themselves
     scope = run("import random, math, time, json, tempfile\nimport atlantic_school as mc\nn = math.floor(2.5)")

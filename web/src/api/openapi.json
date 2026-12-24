@@ -1206,7 +1206,8 @@
                   "invalid_argument",
                   "signed_out",
                   "unavailable",
-                  "entity_stuck"
+                  "entity_stuck",
+                  "forbidden_module"
                 ],
                 "type": "string"
               },

@@ -67,12 +67,12 @@ docs/architecture.md, docs/adding-a-block.md
   открытый файл, остальные подключаются через `import`. Правила имён файлов приходят из
   `GET /api/projects/python-rules`.
 - `runner.ts`: единственный модуль, который общается с воркером. Он создаёт `SharedArrayBuffer(4)`
-  (interrupt buffer) и передаёт его воркеру в `init` вместе с токеном.
+  (interrupt buffer) и передаёт его воркеру в `init`. Когда воркеру нужен токен запуска, отвечает ему через
+  `tokenBuffer` (см. «Безопасность кода ученика»).
 - `auth.ts`: IDE привязана к пользователю. При загрузке страница зовёт `POST /api/auth/refresh`: браузер
   сам отправляет HttpOnly-куку `mcide_refresh`, ответ — новый access-токен (15 минут) и новая кука.
   Нет сессии → `/next/login?next=%2Fide`. Скрипты страницы куку не видят, токены нигде не сохраняются,
-  поэтому обновление страницы не разлогинивает. Если access-токен истёк во время программы,
-  `pylib/atlantic_school/_client.py` на `401` один раз сам зовёт refresh из воркера и повторяет команду.
+  поэтому обновление страницы не разлогинивает. Access-токен остаётся на странице, воркер его не получает.
 
 ## Воркер
 
@@ -82,7 +82,7 @@ Vite собирает `web/src/core/worker/py-worker.ts` в отдельный �
 
 1. `loadPyodide({ indexURL: PYODIDE_URL })`, вывод пачками уходит в `stdout` / `stderr`.
 2. `pyodide.setInterruptBuffer(new Uint8Array(sab))`, `self.interruptState = new Int32Array(sab)`,
-   `self.mcToken = token`: его читает `atlantic_school._client`.
+   `self.askToken`: через него `atlantic_school._client` получает токен запуска и хранит его в `self.mcToken`.
 3. `fetch("/static/mc.zip")` → `pyodide.unpackArchive(buf, "zip")`: `atlantic_school/` в текущей директории, она есть в `sys.path`.
 4. Отправить `ready`.
 
@@ -104,6 +104,23 @@ Vite собирает `web/src/core/worker/py-worker.ts` в отдельный �
 6. `KeyboardInterrupt` → `stopped`, другая ошибка → `err` (traceback без кадров Pyodide), в конце всегда `done`.
 
 Список команд ведёт `atlantic_school/_journal.py`: `_client.execute` записывает команду после успешного ответа API (отказанные, `mc.wait`, `print` и опрос событий не входят). Воркер очищает журнал перед программой и читает после неё своими скоупами; если прочитать не вышло, `done` уходит с пустым списком. Журнал ограничен весом 50 000 (`place_many` весит столько, сколько в нём блоков), лишнее выбрасывается с начала. По этому списку проверяются задания уроков (`src/core/lessons/needs.ts`).
+
+### Безопасность кода ученика
+
+Python работает в браузере, а не на сервере: `os` видит только файлы в памяти вкладки. Опасен доступ к браузеру
+(модуль `js`): код мог бы обращаться к API от имени того, кто нажал «Старт», например админа. Защита:
+
+- **Токен запуска.** `POST /api/auth/run-token` даёт JWT с `type=run` на 15 минут. Его принимают только
+  `/api/execute` и `/api/events` (`ProgramUserDep`), остальные ручки отвечают `401`. На первой команде и на `401`
+  воркер шлёт странице `token` и спит на `tokenBuffer`; страница берёт новый токен своим access-токеном.
+- **Content-Security-Policy воркера.** Браузер пускает воркер только к `/api/execute`, `/api/events`,
+  `/static/mc.zip` и папке Pyodide на CDN. Поэтому из Python не вызвать `/api/auth/refresh` (куку браузер приложил
+  бы сам), не отправить данные на чужой сайт и не поставить пакет с PyPI. Заголовок стоит на файле `py-worker-*.js`,
+  его шлют `web/Caddyfile`, `web_router.py` и `vite.config.ts`; совпадение проверяет `tests/test_worker_csp.py`.
+  Меняешь `PYODIDE_URL` или даёшь воркеру новый адрес — меняй во всех трёх.
+- **Закрытые модули** (`atlantic_school/_imports.py`): `os`, `subprocess`, `socket`, `ctypes`, `importlib`, `js`,
+  `pyodide`, `pyodide_js`, `micropip` в файлах ученика дают `ForbiddenModuleError`. Это понятное объяснение, а не
+  защита: запрет внутри Python можно обойти, поэтому полагаться нужно на первые два пункта.
 
 ### Подсказки в редакторе (`ide/`, `worker/lang-worker.ts`)
 
@@ -190,7 +207,7 @@ Cross-Origin-Embedder-Policy: require-corp
 ## Пакет `atlantic_school` (`mc`)
 
 - Все функции — тонкие обёртки над `_client.execute()`: синхронный `XMLHttpRequest.open("POST", "/api/execute", False)`
-  с заголовком `Authorization: Bearer <token>`. На `401` — один refresh и повтор, потом `SignedOutError` «войди заново».
+  с заголовком `Authorization: Bearer <token>`. На `401` — один новый токен запуска от страницы и повтор, потом `SignedOutError` «войди заново».
 - Функции `player` не принимают ник: сервер берёт его из токена, и ученик управляет только своим игроком.
 - Тело читается при любом HTTP-статусе: ошибки приходят как `CommandResult {ok, data, error}`. При `ok=false` → служебный `MCError(error, code)`, наружу — ошибка `mc.errors` по коду (`_errors.to_student`).
 - `429` → `wait(Retry-After)` и повтор (до 10 раз): цикл ученика замедляется, а не падает.
@@ -319,7 +336,7 @@ blocks/index.ts ──▶ registry.ts ──installBlocks──▶ Blockly: оп
   `createSyncedProgressStore`) показывает копию из `localStorage`, а сервер догоняет в фоне: один запрос за раз,
   после неудачи — на следующем изменении, на событии `online` или при следующем открытии. Если номер проекта
   урока неизвестен, страница перед созданием проекта ждёт первый ответ сервера, не дольше 5 секунд.
-- `/api/execute` требует `Authorization: Bearer <JWT>` (HS256, ключ `JWT_SECRET`, `type=access`). В токене
+- `/api/execute` требует `Authorization: Bearer <JWT>` (HS256, ключ `JWT_SECRET`, `type=run` у программы или `type=access`). В токене
   `sub` — id пользователя, `nick` — ник в Minecraft. Без токена или с плохим токеном ответ `401`.
   Player-командам API само добавляет `player = nick`. Если клиент прислал лишний аргумент, ответ `422`.
 - **Лимит очереди.** Rate limit ограничивает размер очереди пользователя, а не частоту запросов.

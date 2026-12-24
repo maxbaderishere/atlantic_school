@@ -68,4 +68,13 @@ describe("python-errors", () => {
       explainPythonError(details({ type: "MinecraftError", message: "busy", code: "queue_full" }), "pt-br"),
     ).toBe("Comandos demais seguidos. Coloque mc.wait(1) no laço.");
   });
+
+  it("a closed module is named in the explanation", () => {
+    expect(
+      explainPythonError(
+        details({ type: "ForbiddenModuleError", message: "closed", code: "forbidden_module", field: "os" }),
+        "ru",
+      ),
+    ).toContain("Модуль os в этой IDE закрыт");
+  });
 });
