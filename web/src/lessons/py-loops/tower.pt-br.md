@@ -1,9 +1,9 @@
-O programa tem três comandos iguais; só o Y muda. Troque todos por um laço e use `i` como altura.
+**Dados** Uma torre em X = 0 e Z = −4. A primeira pedra `stone` fica em Y = 0.
 
-Construa uma torre de **seis** cubos.
+**Resultado** Com um laço, empilhe seis pedras. A última ficará em Y = 5.
 
 :::hint
-Dentro do laço basta um comando `place`. Coloque `i` no lugar do Y.
+O número da repetição vai de 0 a 5. Use esse valor como altura em `mc.place`.
 :::
 
 :::hint

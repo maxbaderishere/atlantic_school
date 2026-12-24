@@ -1,4 +1,4 @@
-Copie este programa **do jeito que está**, com os erros:
+**Dados** Código de uma torre com dois erros. Corrija um de cada vez.
 
 ```python
 higth = 4
@@ -6,10 +6,10 @@ for y in range(height)
     mc.place(0, y, -4, "stone")
 ```
 
-Execute. Conserte o que o Python apontar e execute de novo. O segundo erro só aparece depois do primeiro. Por quê?
+**Resultado** Obtenha quatro blocos de `stone` em X = 0, Z = −4 e Y de 0 a 3.
 
 :::hint
-O primeiro erro está no fim da linha do `for`. O segundo está no nome: compare letra por letra nas duas linhas.
+Confira os dois-pontos do `for` e depois compare as grafias do nome.
 :::
 
 :::hint

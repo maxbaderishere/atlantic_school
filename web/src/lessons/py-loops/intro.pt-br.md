@@ -1,13 +1,13 @@
-O bloco “repetir 5 vezes” fica assim no Python:
+No exemplo inicial, três comandos colocam pedras em alturas diferentes. De quantas linhas você precisaria para fazer um arranha-céu?
+
+Um **laço** repete comandos. Tente prever os números que vão aparecer no console.
 
 ```python
-for i in range(5):
-    mc.message(i)
+for i in range(3):
+    print(i)
+print("OK")
 ```
 
-- `range(5)` faz cinco repetições.
-- `i` é o número da repetição. Ele começa **em zero**: 0, 1, 2, 3, 4.
-- Os dois-pontos no fim da linha são obrigatórios.
-- Os quatro espaços à esquerda dizem: “isto está dentro do laço”.
+`range(3)` dá 0, 1 e 2. Antes de cada repetição, o `for` guarda o próximo número em `i`. Depois dos dois-pontos, use quatro espaços no início de cada linha que deve se repetir. Sem o recuo, o laço termina e `OK` aparece uma única vez.
 
-Qual é o último número que aparece no chat?
+Em `mc.place(x, y, z, block)`, você pode usar `i` em qualquer coordenada. Ao mudar X, você anda pela fila, com Y sobe e com Z atravessa a fila. Escolha uma tarefa e escreva um programa só para ela.

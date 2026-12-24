@@ -1,9 +1,1 @@
-Você aprendeu três truques. Encontre cada um nos seus programas:
-
-- o **contador** soma 1;
-- a **soma** acrescenta valores diferentes;
-- a **memória** troca o antigo pelo novo.
-
-Por que `last` começa em −1, e não em 0?
-
-★ Guarde o **primeiro** ouro, e não o último. Dica: só mude a variável enquanto ela valer −1.
+Para a soma, use 0. Para o produto, 1. Para marcar uma posição ainda desconhecida, escolha uma posição impossível. Se X vai de −5 a 5, o valor −1 pode aparecer. Use −6, por exemplo.

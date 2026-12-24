@@ -1,18 +1,18 @@
-A estrada deve ter **dez** peças, X de 0 a 9, e lâmpadas em X = 0, 3, 6, 9. Um amigo escreveu assim:
+**Dados** Estrada com dois erros de cálculo. Use `print(x, x // 3)` dentro do laço para investigar.
 
 ```python
 for x in range(1, 10):
     mc.place(x, -1, -4, "bricks")
     if x // 3 == 0:
         mc.place(
-            x, 0, -4, "glowstone",
+            x, 0, -4, "glowstone"
         )
 ```
 
-O Python não vê erro, mas a estrada está errada. Limpe os blocos antigos e descubra as **duas** causas. Coloque `print(x, x // 3)` no laço e veja o que a condição está testando de verdade.
+**Resultado** Em Z = −4, coloque `bricks` em Y = −1 de X = 0 a 9. Em Y = 0, coloque `glowstone` só em X = 0, 3, 6 e 9.
 
 :::hint
-`x // 3` diz quantas vezes o 3 cabe. Nós queremos “divide por 3 sem sobra”. Confira também em que número a estrada começa.
+Confira o início do intervalo. Para verificar os múltiplos, use o resto da divisão.
 :::
 
 :::hint

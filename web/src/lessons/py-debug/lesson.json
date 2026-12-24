@@ -2,23 +2,23 @@
   "format": "lesson",
   "version": 1,
   "id": "py-debug",
-  "order": 16,
+  "order": 23,
   "language": "python",
   "title": {
     "ru": "Охотник на ошибки",
     "pt-br": "Caçador de erros"
   },
   "summary": {
-    "ru": "16. Читай ошибки, следи за числами, наводи порядок.",
-    "pt-br": "16. Leia erros, siga os números e arrume o código."
+    "ru": "23. Отладка циклов и ревью кода. Проверь границы, имена и отступы.",
+    "pt-br": "23. Depuração de laços e revisão de código. Confira limites, nomes e recuos."
   },
   "steps": [
     {
       "id": "intro",
       "kind": "theory",
       "title": {
-        "ru": "Ошибки бывают трёх видов",
-        "pt-br": "Três tipos de erro"
+        "ru": "Как найти ошибку",
+        "pt-br": "Como encontrar um erro"
       }
     },
     {
@@ -41,11 +41,110 @@
       }
     },
     {
+      "id": "type",
+      "kind": "task",
+      "title": {
+        "ru": "Число в кавычках",
+        "pt-br": "Número entre aspas"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "chat": {
+              "contains": ["1", "2", "3", "4", "5"],
+              "count": 5,
+              "max": 5
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "indent",
+      "kind": "task",
+      "title": {
+        "ru": "Один итог",
+        "pt-br": "Um total"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "chat": {
+              "contains": ["10"],
+              "count": 1,
+              "max": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "back",
+      "kind": "task",
+      "title": {
+        "ru": "Лифт не едет",
+        "pt-br": "Elevador parado"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "chat": {
+              "contains": ["9", "7", "5", "3"],
+              "count": 4,
+              "max": 4
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "reset",
+      "kind": "task",
+      "title": {
+        "ru": "Обнуление",
+        "pt-br": "Contador zerado"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "chat": {
+              "contains": ["6"],
+              "count": 1,
+              "max": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "grid",
+      "kind": "task",
+      "title": {
+        "ru": "Потерянная ось",
+        "pt-br": "Eixo perdido"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "blocks": {
+              "block": "glass",
+              "in": [[0, 0, -8, 2, 1, -8]]
+            }
+          }
+        ]
+      }
+    },
+    {
       "id": "trace",
       "kind": "task",
       "title": {
-        "ru": "Подсмотри за числами",
-        "pt-br": "Espie os números"
+        "ru": "Следим за числами",
+        "pt-br": "Siga os números"
       },
       "check": {
         "type": "commands",
@@ -80,8 +179,8 @@
       "id": "review",
       "kind": "task",
       "title": {
-        "ru": "Наведи порядок",
-        "pt-br": "Arrume o código"
+        "ru": "Ревью освещения",
+        "pt-br": "Revisão da iluminação"
       },
       "check": {
         "type": "commands",
@@ -108,6 +207,13 @@
               "block": "glowstone",
               "max": 4
             }
+          },
+          {
+            "chat": {
+              "contains": ["4"],
+              "count": 1,
+              "max": 1
+            }
           }
         ]
       }
@@ -116,8 +222,19 @@
       "id": "outro",
       "kind": "theory",
       "title": {
-        "ru": "Обмен ошибками",
-        "pt-br": "Troca de erros"
+        "ru": "Как проверить исправление",
+        "pt-br": "Como testar uma correção"
+      }
+    },
+    {
+      "id": "quiz",
+      "kind": "task",
+      "title": {
+        "ru": "Проверь себя",
+        "pt-br": "Teste o que aprendeu"
+      },
+      "check": {
+        "type": "none"
       }
     }
   ]

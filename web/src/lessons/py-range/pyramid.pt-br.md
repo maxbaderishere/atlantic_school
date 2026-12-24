@@ -1,9 +1,9 @@
-Construa uma pirâmide de arenito `"sandstone"` com cinco camadas. A de baixo é um quadrado de (0, 0, −20) até (8, 0, −12). Cada camada seguinte perde um bloco **de cada lado**.
+**Dados** Um quadrado de `sandstone` vai de (0, 0, −20) a (8, 0, −12). Cada camada sobe um bloco e recua um de cada lado.
 
-Faça uma tabela para as camadas y = 0, 1, 2: qual é o X da esquerda? E o da direita?
+**Resultado** Use um laço com `mc.fill` para fazer cinco camadas. Na altura 4 sobra um bloco no centro.
 
 :::hint
-A borda esquerda anda para a direita: `y`. A direita anda para a esquerda: `8 - y`. Com Z é igual: `-20 + y` e `-12 - y`.
+Na altura `y`, a borda esquerda vale `y` e a direita vale `8 - y`. Ajuste também os limites de Z.
 :::
 
 :::hint

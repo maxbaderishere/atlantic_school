@@ -1,9 +1,9 @@
-O laço também pode ter um `else`. Ele acontece quando o laço chega ao fim **sem** `break`.
+**Dados** Estrada de `stone` em X de 0 a 14, Y = −1 e Z = −4. Troque a pedra por `glass` em X = 3 e 6 e por `magma_block` em X = 9.
 
-O programa deve escrever “Há magma!” se precisou parar e “Caminho seguro” se chegou ao fim. Teste os dois casos: apague a linha do magma e execute de novo.
+**Resultado** Crie a estrada e avance desde X = 0. Ponha `torch` sobre pedra em Y = 0 e pule o vidro. Ao achar magma, avise no chat e pare. Se chegar ao fim, avise em `else` que é seguro. Aqui haverá sete tochas e um aviso.
 
 :::hint
-O `else` fica alinhado com o `for`, e não com o `if`. A primeira mensagem vem logo antes do `break`.
+Avise do perigo antes do `break`. Para testar o outro caso, experimente tirar o magma do programa.
 :::
 
 :::hint

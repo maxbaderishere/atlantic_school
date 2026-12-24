@@ -1,9 +1,9 @@
-Aumente o piso para 8 × 8 (Z de −12 a −5) e pinte como um tabuleiro de xadrez: concreto branco e preto `"black_concrete"`.
+**Dados** Piso em X de 0 a 7, Z de −12 a −5 e Y = −1. Para soma par de X e Z, use `white_concrete`. Para ímpar, `black_concrete`.
 
-Desenhe o canto do tabuleiro no papel e escreva `x + z` em cada casa. O que as casas brancas têm em comum?
+**Resultado** Faça um tabuleiro de 8 × 8 com dois laços. Serão 32 casas de cada cor.
 
 :::hint
-Em casas vizinhas, a soma `x + z` muda em 1: par, ímpar, par… O resto mostra se é par: `(x + z) % 2 == 0`.
+Casas vizinhas têm valores diferentes de `(x + z) % 2`.
 :::
 
 :::hint

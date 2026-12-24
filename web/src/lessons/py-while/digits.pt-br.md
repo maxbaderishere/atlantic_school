@@ -1,12 +1,9 @@
-Pegue o número 2741 e construa uma coluna para cada algarismo: alturas 2, 7, 4, 1. O material é `"quartz_block"`, Z = −12.
+**Dados** O número `2741` indica alturas de torres de `quartz_block`. Para um número positivo, `n % 10` dá o último algarismo e `n // 10` o remove.
 
-- `number % 10` é o último algarismo.
-- `number // 10` é o número sem o último algarismo.
-
-Os algarismos saem do fim para o começo, então vá da direita para a esquerda: X = 6, 4, 2, 0.
+**Resultado** Enquanto o número for positivo, leia da direita para a esquerda. Construa a partir de Y = 0 em Z = −12. Em X = 0, 2, 4 e 6, obtenha alturas 2, 7, 4 e 1.
 
 :::hint
-O laço continua `while number > 0`. Se o algarismo for 0, não há coluna: confira `digit > 0`.
+O primeiro algarismo retirado está à direita. Comece em X = 6 e subtraia 2.
 :::
 
 :::hint

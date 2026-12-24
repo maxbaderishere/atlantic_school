@@ -1,18 +1,15 @@
-Adicione a mensagem “Pronto!” no fim do programa. Primeiro, deixe quatro espaços antes dela e execute. Quantas mensagens chegaram?
+**Dados** Seis blocos de `bricks` para um cais. A fila começa em (0, 0, −9) e avança em X.
 
-Tire os espaços para a mensagem aparecer **uma vez só**, com a escada já pronta.
+**Resultado** Coloque os tijolos com um laço. Quando a fila estiver pronta, envie uma única mensagem de entrega ao chat.
 
 :::hint
-Uma linha sem recuo fica depois do laço. O Python só chega nela quando termina todas as repetições.
+Se `mc.message` tiver o mesmo recuo que `mc.place`, você verá seis mensagens.
 :::
 
 :::hint
 ```python
 for i in range(6):
-    mc.place(0, i, -4, "stone")
-
-for i in range(6):
-    mc.place(i + 1, i, -4, "bricks")
-mc.message("Pronto!")
+    mc.place(i, 0, -9, "bricks")
+mc.message("OK")
 ```
 :::

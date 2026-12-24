@@ -1,9 +1,9 @@
-Troque a grama por um piso 6 × 6 de concreto branco `"white_concrete"`: X de 0 a 5, Z de −12 a −7, Y = −1.
+**Dados** Piso em Y = −1, X de 0 a 5 e Z de −12 a −7.
 
-Use dois laços e um só comando `place`. Observe no mundo a ordem em que os blocos aparecem.
+**Resultado** Com dois laços e `mc.place`, faça um quadrado de 6 × 6 de `white_concrete`.
 
 :::hint
-Para o Z, use `range(-12, -6)`: o fim não entra na contagem. O comando `place` tem oito espaços de recuo.
+Use `range(-12, -6)` em Z. O comando fica dentro dos dois laços.
 :::
 
 :::hint

@@ -1,9 +1,9 @@
-Lance um foguete: o chat mostra 5, 4, 3, 2, 1 com um segundo de pausa, depois “Fogo!” e chamas.
+**Dados** Conte de 5 a 1. `mc.wait(1)` faz uma pausa de um segundo. Para o clarão, chame `mc.spawn_particle(0, 1, -4, "flame", 50)`.
 
-As chamas são partículas: `mc.spawn_particle(0, 1, -4, "flame", 50)`. Pode apagar o programa antigo.
+**Resultado** Envie um número por segundo ao chat. Depois do 1, diga “Fogo!” e mostre o clarão.
 
 :::hint
-Contamos do 5 para trás até chegar ao 0: `range(5, 0, -1)`. O zero fica de fora.
+Diminua de 1 em 1 até o limite 0. Deixe o aviso de lançamento e as partículas fora do laço.
 :::
 
 :::hint

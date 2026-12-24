@@ -1,9 +1,9 @@
-Construa a tabuada com torres. Os números `a` e `b` vão de 1 a 5, e a altura da torre é `a * b`.
+**Dados** Os números `a` e `b` variam de 1 a 5 de forma independente. Para cada par, X vale `2 * a` e Z vale `-40 + 2 * b`.
 
-Cada torre fica em X = `a * 2`, Z = `-40 + b * 2`. O material é `"prismarine"`. Onde vai ficar a mais alta?
+**Resultado** Faça 25 torres de `prismarine` a partir de Y = 0 com altura `a * b`. Para 3 e 4, a altura é 12.
 
 :::hint
-Para não escrever comandos longos, calcule `x`, `z` e `top` antes. O bloco de cima é `a * b - 1`.
+O topo em `mc.fill` fica uma unidade abaixo da altura.
 :::
 
 :::hint

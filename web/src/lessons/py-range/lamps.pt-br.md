@@ -1,7 +1,9 @@
-Coloque pedras luminosas ao longo da estrada em X = 0, 3, 6, 9 e 12, Z = −4. Use só um laço, sem multiplicar.
+**Dados** Cinco blocos de `glowstone` ao longo da pista em Z = −4. Escolha a altura de 0 a 5.
+
+**Resultado** Distribua uma luz em cada X igual a 0, 3, 6, 9 e 12. Use o passo de `range`.
 
 :::hint
-O passo é 3. Para a lâmpada do 12 aparecer, o fim precisa ser **maior** que 12.
+O passo é a diferença entre dois valores vizinhos de X. Para incluir 12, pare depois dele.
 :::
 
 :::hint

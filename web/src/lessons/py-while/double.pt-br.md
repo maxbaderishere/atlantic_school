@@ -1,9 +1,9 @@
-Construa torres de cobre `"copper_block"`: a primeira tem altura 1 e cada nova tem **o dobro**. Pare quando a altura passar de 16. As torres ficam em X = 0, 2, 4…, Z = −8.
+**Dados** Torres de `copper_block` começam em Y = 0 e Z = −8. A primeira fica em X = 0 e tem altura 1. O passo em X é 2.
 
-Quantas torres serão? Escreva as alturas em uma fila antes.
+**Resultado** Dobre a altura em `while` sem passar de 16. As alturas serão 1, 2, 4, 8 e 16.
 
 :::hint
-O laço faz três coisas: constrói, dobra `height` e anda com `x`. Para dobrar: `height *= 2`.
+`height *= 2` dobra a altura. O topo fica em `height - 1`.
 :::
 
 :::hint

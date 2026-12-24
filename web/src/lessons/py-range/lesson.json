@@ -2,31 +2,51 @@
   "format": "lesson",
   "version": 1,
   "id": "py-range",
-  "order": 11,
+  "order": 17,
   "language": "python",
   "title": {
-    "ru": "Пирамида и шаги",
-    "pt-br": "Pirâmide e passos"
+    "ru": "Расписание запусков",
+    "pt-br": "Agenda de lançamentos"
   },
   "summary": {
-    "ru": "11. Начинай счёт с любого числа и шагай как хочешь.",
-    "pt-br": "11. Comece em qualquer número e escolha o tamanho do passo."
+    "ru": "17. Диапазоны range. Задай старт, границу и шаг для маршрута.",
+    "pt-br": "17. Intervalos com range. Escolha o início, o limite e o passo de um trajeto."
   },
   "steps": [
     {
       "id": "intro",
       "kind": "theory",
       "title": {
-        "ru": "Откуда, докуда, с каким шагом",
-        "pt-br": "De onde, até onde, de quanto em quanto"
+        "ru": "Граница остаётся за бортом",
+        "pt-br": "O limite fica de fora"
+      }
+    },
+    {
+      "id": "seats",
+      "kind": "task",
+      "title": {
+        "ru": "Места на трибуне",
+        "pt-br": "Lugares na arquibancada"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "chat": {
+              "contains": ["7", "8", "9", "10"],
+              "count": 4,
+              "max": 4
+            }
+          }
+        ]
       }
     },
     {
       "id": "lamps",
       "kind": "task",
       "title": {
-        "ru": "Фонари вдоль дороги",
-        "pt-br": "Lâmpadas na estrada"
+        "ru": "Посадочные огни",
+        "pt-br": "Luzes de pouso"
       },
       "check": {
         "type": "commands",
@@ -34,14 +54,89 @@
           {
             "blocks": {
               "block": "glowstone",
+              "count": 1,
+              "in": [[0, 0, -4, 0, 5, -4]]
+            }
+          },
+          {
+            "blocks": {
+              "block": "glowstone",
+              "count": 1,
+              "in": [[3, 0, -4, 3, 5, -4]]
+            }
+          },
+          {
+            "blocks": {
+              "block": "glowstone",
+              "count": 1,
+              "in": [[6, 0, -4, 6, 5, -4]]
+            }
+          },
+          {
+            "blocks": {
+              "block": "glowstone",
+              "count": 1,
+              "in": [[9, 0, -4, 9, 5, -4]]
+            }
+          },
+          {
+            "blocks": {
+              "block": "glowstone",
+              "count": 1,
+              "in": [[12, 0, -4, 12, 5, -4]]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "border",
+      "kind": "task",
+      "title": {
+        "ru": "По обе стороны нуля",
+        "pt-br": "Dos dois lados do zero"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "blocks": {
+              "block": "gold_block",
               "in": [
-                [0, 0, -4, 0, 5, -4],
-                [3, 0, -4, 3, 5, -4],
-                [6, 0, -4, 6, 5, -4],
-                [9, 0, -4, 9, 5, -4],
-                [12, 0, -4, 12, 5, -4]
-              ],
-              "count": 5
+                [-5, 0, -7],
+                [-3, 0, -7],
+                [-1, 0, -7],
+                [1, 0, -7],
+                [3, 0, -7],
+                [5, 0, -7]
+              ]
+            }
+          },
+          {
+            "blocks": {
+              "block": "gold_block",
+              "count": 6,
+              "max": 6
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "charge",
+      "kind": "task",
+      "title": {
+        "ru": "Остаток заряда",
+        "pt-br": "Carga restante"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "chat": {
+              "contains": ["18", "14", "10", "6", "2"],
+              "count": 5,
+              "max": 5
             }
           }
         ]
@@ -51,8 +146,8 @@
       "id": "countdown",
       "kind": "task",
       "title": {
-        "ru": "Обратный отсчёт",
-        "pt-br": "Contagem regressiva"
+        "ru": "Старт ракеты",
+        "pt-br": "Lançamento do foguete"
       },
       "check": {
         "type": "commands",
@@ -72,11 +167,60 @@
       }
     },
     {
+      "id": "input",
+      "kind": "task",
+      "title": {
+        "ru": "Парные ворота",
+        "pt-br": "Portões em pares"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "chat": {
+              "contains": ["2", "4", "6", "8", "10"],
+              "count": 5,
+              "max": 5
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "fins",
+      "kind": "task",
+      "title": {
+        "ru": "Крылья планера",
+        "pt-br": "Asas do planador"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "blocks": {
+              "block": "glass",
+              "in": [
+                [2, 1, -10, 5, 1, -10],
+                [-5, 1, -10, -2, 1, -10]
+              ]
+            }
+          },
+          {
+            "blocks": {
+              "block": "glass",
+              "count": 8,
+              "max": 8
+            }
+          }
+        ]
+      }
+    },
+    {
       "id": "pyramid",
       "kind": "task",
       "title": {
-        "ru": "Пирамида",
-        "pt-br": "A pirâmide"
+        "ru": "Пирамида из пяти слоёв",
+        "pt-br": "Pirâmide de cinco camadas"
       },
       "check": {
         "type": "commands",
@@ -100,8 +244,19 @@
       "id": "outro",
       "kind": "theory",
       "title": {
-        "ru": "Допиши range",
-        "pt-br": "Complete o range"
+        "ru": "Почему диапазон пустой?",
+        "pt-br": "Por que o intervalo está vazio?"
+      }
+    },
+    {
+      "id": "quiz",
+      "kind": "task",
+      "title": {
+        "ru": "Проверь себя",
+        "pt-br": "Teste o que aprendeu"
+      },
+      "check": {
+        "type": "none"
       }
     }
   ]

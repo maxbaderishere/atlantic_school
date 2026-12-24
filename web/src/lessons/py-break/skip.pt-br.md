@@ -1,9 +1,9 @@
-A estrada tem janelinhas de vidro `"glass"`. A tocha tapa a vista, então pule esses pontos, mas continue andando.
+**Dados** Estrada de `stone` em X de 0 a 14, Y = −1 e Z = −4. Troque a pedra por `glass` em X = 3 e 6 e por `magma_block` em X = 9.
 
-Em quais X haverá tochas? Preveja todos.
+**Resultado** Faça a estrada e leia a partir de X = 0. Ponha `torch` em Y = 0 sobre pedra, pulando o vidro. Pare no magma. As tochas ficam em X = 0, 1, 2, 4, 5, 7 e 8.
 
 :::hint
-Acrescente uma segunda condição com `continue`. Com `break`, o caminho acabaria no primeiro vidro.
+Use `break` para magma e `continue` para vidro.
 :::
 
 :::hint

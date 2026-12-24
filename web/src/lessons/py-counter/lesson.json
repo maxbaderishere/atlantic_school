@@ -2,23 +2,103 @@
   "format": "lesson",
   "version": 1,
   "id": "py-counter",
-  "order": 12,
+  "order": 18,
   "language": "python",
   "title": {
     "ru": "Счётчик сокровищ",
-    "pt-br": "O contador de tesouros"
+    "pt-br": "Contador de tesouros"
   },
   "summary": {
-    "ru": "12. Считай, складывай и запоминай внутри цикла.",
-    "pt-br": "12. Conte, some e guarde valores dentro do laço."
+    "ru": "18. Накопление и поиск в цикле. Сравни счётчик, сумму и последнюю находку.",
+    "pt-br": "18. Acumulação e busca em laços. Compare contagem, soma e última ocorrência."
   },
   "steps": [
     {
       "id": "intro",
       "kind": "theory",
       "title": {
-        "ru": "Переменная-копилка",
-        "pt-br": "A variável cofrinho"
+        "ru": "Что запомнит цикл?",
+        "pt-br": "O que o laço vai guardar?"
+      }
+    },
+    {
+      "id": "parcels",
+      "kind": "task",
+      "title": {
+        "ru": "Почта шахтёров",
+        "pt-br": "Correio da mina"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "chat": {
+              "contains": ["3"],
+              "count": 1,
+              "max": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "yield",
+      "kind": "task",
+      "title": {
+        "ru": "Пять дней добычи",
+        "pt-br": "Cinco dias de produção"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "chat": {
+              "contains": ["50"],
+              "count": 1,
+              "max": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "boxes",
+      "kind": "task",
+      "title": {
+        "ru": "Сколько способов?",
+        "pt-br": "Quantas combinações?"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "chat": {
+              "contains": ["24"],
+              "count": 1,
+              "max": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "loading",
+      "kind": "task",
+      "title": {
+        "ru": "Три разгрузки",
+        "pt-br": "Três descargas"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "chat": {
+              "contains": ["3", "9", "18"],
+              "count": 3,
+              "max": 3
+            }
+          }
+        ]
       }
     },
     {
@@ -50,8 +130,8 @@
       "id": "score",
       "kind": "task",
       "title": {
-        "ru": "Сумма очков",
-        "pt-br": "Soma dos pontos"
+        "ru": "Цена руды",
+        "pt-br": "Preço do minério"
       },
       "check": {
         "type": "commands",
@@ -71,11 +151,31 @@
       }
     },
     {
+      "id": "first",
+      "kind": "task",
+      "title": {
+        "ru": "Первая свободная ячейка",
+        "pt-br": "Primeira vaga"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "chat": {
+              "contains": ["6"],
+              "count": 1,
+              "max": 1
+            }
+          }
+        ]
+      }
+    },
+    {
       "id": "last",
       "kind": "task",
       "title": {
-        "ru": "Запомни последнее",
-        "pt-br": "Lembre do último"
+        "ru": "Свет над дальней жилой",
+        "pt-br": "Luz sobre o último veio"
       },
       "check": {
         "type": "commands",
@@ -105,8 +205,19 @@
       "id": "outro",
       "kind": "theory",
       "title": {
-        "ru": "Три привычки цикла",
-        "pt-br": "Três hábitos do laço"
+        "ru": "Как выбрать начальное значение",
+        "pt-br": "Como escolher o valor inicial"
+      }
+    },
+    {
+      "id": "quiz",
+      "kind": "task",
+      "title": {
+        "ru": "Проверь себя",
+        "pt-br": "Teste o que aprendeu"
+      },
+      "check": {
+        "type": "none"
       }
     }
   ]

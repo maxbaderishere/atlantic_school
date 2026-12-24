@@ -1,9 +1,9 @@
-O programa constrói uma torre. Imagine que você não sabe a altura: um amigo pode mudar.
+**Dados** Em X = 0 e Z = −4, preencha as alturas de 0 a 20 com `air`. Faça uma torre de `bricks` de Y = 0 até 6.
 
-Comece com `y = 0` e suba enquanto o bloco no ponto (0, y, −4) não for ar. Coloque ouro onde parar. Mude a altura da torre e teste de novo.
+**Resultado** De baixo para cima, busque o primeiro `air` com `mc.get_block` e `while`. Coloque `gold_block` ali. Para essa torre, será Y = 7.
 
 :::hint
-Leia o bloco na variável `block` antes do laço. Dentro dele, suba um passo e leia de novo; senão ela nunca muda.
+Leia o primeiro bloco antes do laço. Depois de subir, leia o novo bloco.
 :::
 
 :::hint

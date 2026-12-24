@@ -1,5 +1,1 @@
-Qual `range` dá os números 10, 20, 30? E 7, 6, 5? E só os pares de 2 a 10?
-
-Por que a pirâmide tem cinco camadas, e não nove? O que acontece com `range(6)`?
-
-★ Vire a pirâmide de ponta-cabeça.
+`range(2, 8, -1)` encerra o laço de imediato. O início é menor que o limite e o passo vai ainda mais para a esquerda. Para percorrer 2…7 de trás para frente, use `range(7, 1, -1)`.

@@ -1,7 +1,14 @@
-Todo programador erra. Os bons só descobrem mais rápido onde.
+Leia a última linha do erro e localize o número da linha indicada no editor.
 
-- **Fora das regras.** Faltou aspas, parêntese ou dois-pontos. O programa nem começa: `SyntaxError`.
-- **Quebrou no caminho.** Um nome digitado errado, ou um número somado com texto. Parte dos comandos já aconteceu: `NameError`, `TypeError`.
-- **Funciona, mas errado.** Não há erro, só que a torre está no lugar errado. É o tipo mais traiçoeiro: o Python está feliz, você não.
+- `SyntaxError` significa que o Python não conseguiu interpretar o código. Confira parênteses, aspas e dois-pontos, inclusive na linha anterior.
+- `NameError` indica um nome desconhecido. Compare a grafia com o nome da variável na atribuição.
+- `TypeError` pode surgir ao somar um número e um texto.
 
-Como procurar: leia a **última** linha do erro, ache o número da linha no arquivo e olhe essa linha e a de cima.
+E se o programa funciona, mas o resultado é outro? Use `print` dentro do laço para ver os valores.
+
+```python
+for x in range(3):
+    print(x, x % 2)
+```
+
+O console mostra os pares (0, 0), (1, 1), (2, 0). Procure o primeiro passo em que o resultado diverge da previsão. Cada tarefa traz um programa para revisar.

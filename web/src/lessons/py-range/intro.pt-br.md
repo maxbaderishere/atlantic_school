@@ -1,15 +1,10 @@
-Até agora o `range` começava em zero. Mas ele aceita até três números: **de onde**, **até onde** e **o passo**.
+Em `range(start, stop, step)`, o primeiro número entra no percurso e o limite `stop` fica de fora. Sem `step`, o passo vale 1. Sem `start`, a contagem começa em zero.
 
 ```python
-print(list(range(5)))
-print(list(range(2, 6)))
-print(list(range(0, 10, 3)))
-print(list(range(5, 0, -1)))
+for x in range(2, 9, 3):
+    print(x)
 ```
 
-A função `list` só mostra todos os números de uma vez.
+Aparecem 2, 5 e 8. O próximo número, 11, passaria de 9. Use um passo negativo para voltar. Por exemplo, `range(6, 2, -2)` dá 6 e 4. Um passo igual a zero causa erro.
 
-- O “até onde” **não entra** na contagem.
-- Um passo negativo conta para trás.
-
-O que `range(4, 20, 5)` mostra? Anote a resposta e confira.
+Cada tarefa tem seu percurso. Antes de executar, anote o primeiro e o último valor.

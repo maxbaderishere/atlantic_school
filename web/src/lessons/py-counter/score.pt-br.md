@@ -1,9 +1,9 @@
-Agora cada achado tem um valor: ouro, 5 pontos; diamante, 10. Calcule a soma `score`.
+**Dados** Faça uma fila de `stone` em X de 0 a 9, Y = 0 e Z = −4. Ponha `gold_block` em X = 2, 3 e 8 e `diamond_block` em X = 6. Ouro vale 5, diamante 10 e pedra 0.
 
-Faça a conta no papel antes: quanto deve dar?
+**Resultado** Leia as dez posições com `mc.get_block` e envie a soma dos pontos ao chat. O total esperado é 25.
 
 :::hint
-São dois caminhos: `if` para o ouro e `elif` para o diamante. Em cada um, `score` cresce com o próprio valor.
+Crie ramos diferentes com `if` e `elif` para os dois blocos valiosos.
 :::
 
 :::hint

@@ -1,0 +1,214 @@
+{
+  "format": "lesson",
+  "version": 1,
+  "id": "py-digits",
+  "order": 20,
+  "language": "python",
+  "title": {
+    "ru": "Тайна номера вагонетки",
+    "pt-br": "O mistério do número do vagonete"
+  },
+  "summary": {
+    "ru": "20. Обработка цифр числа в while. Считай, сравнивай и переворачивай цифры.",
+    "pt-br": "20. Algarismos no while. Conte, compare e inverta os algarismos."
+  },
+  "steps": [
+    {
+      "id": "intro",
+      "kind": "theory",
+      "title": {
+        "ru": "Снимаем по одной цифре",
+        "pt-br": "Um algarismo por vez"
+      }
+    },
+    {
+      "id": "reverse-order",
+      "kind": "task",
+      "title": {
+        "ru": "Обратная связь",
+        "pt-br": "Sinal de retorno"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "chat": {
+              "contains": ["7", "0", "3", "5"],
+              "count": 4,
+              "max": 4
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "length",
+      "kind": "task",
+      "title": {
+        "ru": "Длина номера",
+        "pt-br": "Tamanho do número"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "chat": {
+              "contains": ["5"],
+              "count": 1,
+              "max": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "digit-sum",
+      "kind": "task",
+      "title": {
+        "ru": "Контрольная сумма",
+        "pt-br": "Soma de verificação"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "chat": {
+              "contains": ["17"],
+              "count": 1,
+              "max": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "even",
+      "kind": "task",
+      "title": {
+        "ru": "Чётные вагоны",
+        "pt-br": "Vagões pares"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "chat": {
+              "contains": ["5"],
+              "count": 1,
+              "max": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "max",
+      "kind": "task",
+      "title": {
+        "ru": "Главный вагон",
+        "pt-br": "Vagão principal"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "chat": {
+              "contains": ["7"],
+              "count": 1,
+              "max": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "product",
+      "kind": "task",
+      "title": {
+        "ru": "Множители",
+        "pt-br": "Fatores"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "chat": {
+              "contains": ["120"],
+              "count": 1,
+              "max": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "reverse",
+      "kind": "task",
+      "title": {
+        "ru": "Смена направления",
+        "pt-br": "Mudança de direção"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "chat": {
+              "contains": ["2804"],
+              "count": 1,
+              "max": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "bars",
+      "kind": "task",
+      "title": {
+        "ru": "Пульт диспетчера",
+        "pt-br": "Painel de controle"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "blocks": {
+              "block": "lime_wool",
+              "in": [
+                [0, 0, -25, 0, 2, -25],
+                [2, 0, -25, 2, 8, -25],
+                [3, 0, -25, 3, 4, -25]
+              ]
+            }
+          },
+          {
+            "blocks": {
+              "block": "lime_wool",
+              "count": 17,
+              "max": 17
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "outro",
+      "kind": "theory",
+      "title": {
+        "ru": "Куда делся ноль?",
+        "pt-br": "Para onde foi o zero?"
+      }
+    },
+    {
+      "id": "quiz",
+      "kind": "task",
+      "title": {
+        "ru": "Проверь себя",
+        "pt-br": "Teste o que aprendeu"
+      },
+      "check": {
+        "type": "none"
+      }
+    }
+  ]
+}

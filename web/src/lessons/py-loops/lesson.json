@@ -2,31 +2,51 @@
   "format": "lesson",
   "version": 1,
   "id": "py-loops",
-  "order": 10,
+  "order": 16,
   "language": "python",
   "title": {
     "ru": "Лестница в небо",
     "pt-br": "Escada para o céu"
   },
   "summary": {
-    "ru": "10. Повторяй команды циклом for.",
-    "pt-br": "10. Repita comandos com o laço for."
+    "ru": "16. Цикл for и range(n). Управляй высотой, цветом и числом повторов.",
+    "pt-br": "16. Laço for e range(n). Controle a altura, a cor e o número de repetições."
   },
   "steps": [
     {
       "id": "intro",
       "kind": "theory",
       "title": {
-        "ru": "Повторить — это for",
-        "pt-br": "Repetir é usar for"
+        "ru": "Как работает for",
+        "pt-br": "Como o for funciona"
+      }
+    },
+    {
+      "id": "echo",
+      "kind": "task",
+      "title": {
+        "ru": "Эхо в пещере",
+        "pt-br": "Eco na caverna"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "chat": {
+              "contains": ["PING", "PING", "PING"],
+              "count": 3,
+              "max": 3
+            }
+          }
+        ]
       }
     },
     {
       "id": "tower",
       "kind": "task",
       "title": {
-        "ru": "Башня в две строчки",
-        "pt-br": "Uma torre em duas linhas"
+        "ru": "Каменный маяк",
+        "pt-br": "Farol de pedra"
       },
       "check": {
         "type": "commands",
@@ -41,11 +61,55 @@
       }
     },
     {
+      "id": "bibs",
+      "kind": "task",
+      "title": {
+        "ru": "Номера на старт",
+        "pt-br": "Números para a largada"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "chat": {
+              "contains": ["1", "2", "3", "4"],
+              "count": 4,
+              "max": 4
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "inside",
+      "kind": "task",
+      "title": {
+        "ru": "Груз доставлен",
+        "pt-br": "Entrega concluída"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "blocks": {
+              "block": "bricks",
+              "in": [[0, 0, -9, 5, 0, -9]]
+            }
+          },
+          {
+            "chat": {
+              "max": 1
+            }
+          }
+        ]
+      }
+    },
+    {
       "id": "stairs",
       "kind": "task",
       "title": {
-        "ru": "Ступеньки",
-        "pt-br": "Degraus"
+        "ru": "Паркур из кирпича",
+        "pt-br": "Parkour de tijolos"
       },
       "check": {
         "type": "commands",
@@ -68,24 +132,91 @@
       }
     },
     {
-      "id": "inside",
+      "id": "track",
       "kind": "task",
       "title": {
-        "ru": "Внутри или снаружи?",
-        "pt-br": "Dentro ou fora?"
+        "ru": "Две рельсовые нити",
+        "pt-br": "Dois trilhos"
       },
       "check": {
         "type": "commands",
         "needs": [
           {
             "blocks": {
-              "block": "bricks",
-              "count": 6
+              "block": "iron_block",
+              "in": [[0, 0, -13, 3, 0, -13]]
             }
           },
           {
-            "chat": {
-              "max": 1
+            "blocks": {
+              "block": "oak_planks",
+              "in": [[0, 0, -15, 3, 0, -15]]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "beads",
+      "kind": "task",
+      "title": {
+        "ru": "Пунктир на снегу",
+        "pt-br": "Linha pontilhada na neve"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "blocks": {
+              "block": "snow_block",
+              "in": [
+                [0, 0, -18],
+                [2, 0, -18],
+                [4, 0, -18],
+                [6, 0, -18],
+                [8, 0, -18]
+              ]
+            }
+          },
+          {
+            "blocks": {
+              "block": "snow_block",
+              "count": 5,
+              "max": 5
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "stripe",
+      "kind": "task",
+      "title": {
+        "ru": "Полоса для посадки",
+        "pt-br": "Pista de pouso"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "blocks": {
+              "block": "red_wool",
+              "in": [
+                [0, 0, -21],
+                [2, 0, -21],
+                [4, 0, -21],
+                [6, 0, -21]
+              ]
+            }
+          },
+          {
+            "blocks": {
+              "block": "white_wool",
+              "in": [
+                [1, 0, -21],
+                [3, 0, -21],
+                [5, 0, -21]
+              ]
             }
           }
         ]
@@ -95,8 +226,19 @@
       "id": "outro",
       "kind": "theory",
       "title": {
-        "ru": "Предскажи число",
-        "pt-br": "Preveja o número"
+        "ru": "Проверь границы",
+        "pt-br": "Confira os limites"
+      }
+    },
+    {
+      "id": "quiz",
+      "kind": "task",
+      "title": {
+        "ru": "Проверь себя",
+        "pt-br": "Teste o que aprendeu"
+      },
+      "check": {
+        "type": "none"
       }
     }
   ]

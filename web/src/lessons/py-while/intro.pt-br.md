@@ -1,12 +1,12 @@
-O laço `for` sabe de antemão quantas vezes vai repetir. O `while` não sabe: ele funciona **enquanto** a condição for verdade.
+O `while` repete comandos enquanto a condição for verdadeira. Um elevador suporta 10 blocos. Como muda a carga ao colocar três por vez?
 
 ```python
-steps = 0
-while steps < 3:
-    mc.message(steps)
-    steps += 1
+load = 0
+while load + 3 <= 10:
+    load += 3
+    print(load)
 ```
 
-Antes de cada repetição, o Python pergunta: “Ainda é `steps < 3`?” Quando a resposta é “não”, o laço termina.
+O console mostra 3, 6 e 9. O quarto lote não cabe. O teste vem **antes** de cada passo, por isso pode haver zero repetições.
 
-**Cuidado.** Se você esquecer `steps += 1`, a resposta será sempre “sim” e o programa nunca vai acabar. Sem pânico: clique no **Parar** vermelho.
+`load += 3` aumenta o número e `load -= 3` diminui. Sem mudança, a condição pode ficar verdadeira para sempre. Se travar, clique em **Parar** e veja o que leva o laço ao fim.

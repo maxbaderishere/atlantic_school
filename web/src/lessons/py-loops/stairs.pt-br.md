@@ -1,17 +1,14 @@
-A torre só cresce para cima. A escada sobe **e** anda para o lado. Crie um segundo laço que faça ao lado seis degraus de tijolos `"bricks"`, começando em X = 1.
+**Dados** Seis degraus de `bricks`. O primeiro fica em X = 1, Y = 0. Escolha um único Z para a escada.
 
-Desenhe os três primeiros degraus em papel quadriculado. Quais são o X e o Y de cada um?
+**Resultado** A cada repetição, avance um bloco em X e suba um em Y. O último degrau fica em X = 6, Y = 5.
 
 :::hint
-Em cada passo, o X é um a mais que o número da repetição: `i + 1`.
+Comece pelo par (1, 0). Para cada valor de `i`, a coordenada X vale uma unidade a mais que Y.
 :::
 
 :::hint
 ```python
 for i in range(6):
-    mc.place(0, i, -4, "stone")
-
-for i in range(6):
-    mc.place(i + 1, i, -4, "bricks")
+    mc.place(i + 1, i, -5, "bricks")
 ```
 :::

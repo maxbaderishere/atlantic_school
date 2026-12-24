@@ -1,22 +1,18 @@
-O programa faz uma estrada de X = 0 a X = 14. Em algum ponto há magma, `"magma_block"`.
+**Dados** Faça uma estrada de `stone` em X de 0 a 14, Y = −1 e Z = −4. Troque a pedra por `magma_block` em X = 9.
 
-Ande pela estrada e coloque tochas `"torch"` em Y = 0. Se encontrar magma no chão, saia do laço sem colocar a tocha.
+**Resultado** A partir de X = 0, leia o piso e coloque tochas `torch` sobre ele em Y = 0. Pare antes do magma com `break`. As tochas ficam em X de 0 a 8.
 
 :::hint
-A estrada fica em Y = −1. Olhe o bloco primeiro e decida depois. Se a tocha vier antes da condição, ela vai parar no magma.
+Confira o bloco uma posição abaixo da tocha.
 :::
 
 :::hint
 ```python
 mc.fill(0, 0, -4, 14, 0, -4, "air")
 mc.fill(
-    0, -1, -4,
-    14, -1, -4, "stone",
+    0, -1, -4, 14, -1, -4, "stone"
 )
-mc.place(3, -1, -4, "glass")
-mc.place(6, -1, -4, "glass")
 mc.place(9, -1, -4, "magma_block")
-
 for x in range(15):
     road = mc.get_block(x, -1, -4)
     if road == "magma_block":

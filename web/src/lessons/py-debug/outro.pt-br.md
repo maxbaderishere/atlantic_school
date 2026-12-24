@@ -1,5 +1,1 @@
-Jogue com um amigo: cada um esconde um erro no próprio programa e vocês trocam. Quem acha primeiro?
-
-Conte em voz alta como procurou. O que você leu primeiro?
-
-★ Esconda um erro do terceiro tipo, sem linhas vermelhas. É o mais difícil de achar.
+Em um laço com `range(n)`, teste 0, 1 e 2. Assim você verifica o caso vazio, o primeiro passo e a passagem para o segundo. Escolha também um valor maior para o qual consiga prever o resultado.

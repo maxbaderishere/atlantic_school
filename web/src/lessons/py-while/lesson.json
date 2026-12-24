@@ -2,23 +2,115 @@
   "format": "lesson",
   "version": 1,
   "id": "py-while",
-  "order": 13,
+  "order": 19,
   "language": "python",
   "title": {
     "ru": "Пока не доберёшься",
     "pt-br": "Até chegar lá"
   },
   "summary": {
-    "ru": "13. Повторяй, даже если не знаешь, сколько раз.",
-    "pt-br": "13. Repita mesmo sem saber quantas vezes."
+    "ru": "19. Цикл while. Меняй условие и находи момент остановки.",
+    "pt-br": "19. Laço while. Acompanhe a condição e descubra quando parar."
   },
   "steps": [
     {
       "id": "intro",
       "kind": "theory",
       "title": {
-        "ru": "Повторяй, пока верно",
-        "pt-br": "Repita enquanto for verdade"
+        "ru": "Условие до каждого шага",
+        "pt-br": "Uma condição antes de cada passo"
+      }
+    },
+    {
+      "id": "lift",
+      "kind": "task",
+      "title": {
+        "ru": "Этажи лифта",
+        "pt-br": "Andares do elevador"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "chat": {
+              "contains": ["6", "4", "2", "0"],
+              "count": 4,
+              "max": 4
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "bread",
+      "kind": "task",
+      "title": {
+        "ru": "Походный паёк",
+        "pt-br": "Lanche da trilha"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "chat": {
+              "contains": ["5"],
+              "count": 1,
+              "max": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "bamboo",
+      "kind": "task",
+      "title": {
+        "ru": "Бамбук на ферме",
+        "pt-br": "Bambu na fazenda"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "chat": {
+              "contains": ["14"],
+              "count": 1,
+              "max": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "ladder",
+      "kind": "task",
+      "title": {
+        "ru": "Лестница по заказу",
+        "pt-br": "Escada por encomenda"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "blocks": {
+              "block": "oak_planks",
+              "in": [
+                [0, 0, -16],
+                [1, 1, -16],
+                [2, 2, -16],
+                [3, 3, -16],
+                [4, 4, -16]
+              ]
+            }
+          },
+          {
+            "blocks": {
+              "block": "oak_planks",
+              "count": 5,
+              "max": 5
+            }
+          }
+        ]
       }
     },
     {
@@ -74,11 +166,39 @@
       }
     },
     {
+      "id": "bridge",
+      "kind": "task",
+      "title": {
+        "ru": "Навстречу друг другу",
+        "pt-br": "Um ao encontro do outro"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "blocks": {
+              "block": "stone",
+              "in": [
+                [0, 0, -20, 3, 0, -20],
+                [5, 0, -20, 8, 0, -20]
+              ]
+            }
+          },
+          {
+            "blocks": {
+              "block": "emerald_block",
+              "in": [[4, 0, -20]]
+            }
+          }
+        ]
+      }
+    },
+    {
       "id": "digits",
       "kind": "task",
       "title": {
-        "ru": "Разбери число на цифры",
-        "pt-br": "Separe os algarismos"
+        "ru": "Кварцевый код",
+        "pt-br": "Código de quartzo"
       },
       "check": {
         "type": "commands",
@@ -101,8 +221,19 @@
       "id": "outro",
       "kind": "theory",
       "title": {
-        "ru": "for или while?",
-        "pt-br": "for ou while?"
+        "ru": "Один шаг до выхода",
+        "pt-br": "A um passo da saída"
+      }
+    },
+    {
+      "id": "quiz",
+      "kind": "task",
+      "title": {
+        "ru": "Проверь себя",
+        "pt-br": "Teste o que aprendeu"
+      },
+      "check": {
+        "type": "none"
       }
     }
   ]

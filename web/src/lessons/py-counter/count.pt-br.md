@@ -1,25 +1,24 @@
-O programa inicial faz uma fila de dez blocos, X de 0 a 9. Há ouro escondido entre as pedras.
+**Dados** Preencha com `stone` uma fila em X de 0 a 9, Y = 0 e Z = −4. Troque a pedra por `gold_block` em X = 1, 4 e 7.
 
-Escreva um laço que percorre a fila, olha cada bloco e conta os de ouro. No fim, diga **uma única vez** quantos encontrou.
+**Resultado** Leia as dez posições com `mc.get_block`. Envie ao chat uma mensagem com a quantidade de blocos de ouro. O resultado é 3.
 
 :::hint
-Dentro do laço vai uma condição, e dentro dela, `gold += 1`. A mensagem fica sem recuo, depois do laço.
+Some 1 se o nome do bloco for `gold_block`. Mostre a resposta depois do laço.
 :::
 
 :::hint
 ```python
-mc.fill(0, 0, -4, 9, 1, -4, "air")
-mc.fill(0, 0, -4, 9, 0, -4, "stone")
-mc.place(2, 0, -4, "gold_block")
-mc.place(3, 0, -4, "gold_block")
-mc.place(6, 0, -4, "diamond_block")
-mc.place(8, 0, -4, "gold_block")
+mc.fill(
+    0, 0, -4, 9, 0, -4, "stone"
+)
+for x in range(1, 8, 3):
+    mc.place(x, 0, -4, "gold_block")
 
 gold = 0
 for x in range(10):
     block = mc.get_block(x, 0, -4)
     if block == "gold_block":
         gold += 1
-mc.message("Ouro: " + str(gold))
+mc.message(gold)
 ```
 :::

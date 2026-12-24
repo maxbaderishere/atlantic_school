@@ -1,30 +1,30 @@
-Coloque uma pedra luminosa em cima do ouro **mais distante**. Só pode haver uma.
+**Dados** Faça uma fila de `stone` em X de 0 a 9, Y = 0 e Z = −4. Troque a pedra por `gold_block` em X = 0, 5 e 8.
 
-Comece com `last = -1`, que significa “ainda não achei nada”. Toda vez que encontrar ouro, guarde o X. Se depois do laço ainda for −1, escreva “Não há ouro”.
+**Resultado** Leia dez posições com `mc.get_block`. Coloque um único `glowstone` sobre o ouro de maior X, em (8, 1, −4). Para experimentar, tire todo o ouro do programa. Nesse caso, avise no chat que não há ouro.
 
 :::hint
-Dentro do laço: `last = x`. O lugar novo substitui o antigo e, no fim, sobra o último. Coloque a luz só depois do laço.
+Comece com `last = -1` e atualize `last` a cada descoberta. Decida o que fazer depois do laço.
 :::
 
 :::hint
 ```python
 mc.fill(0, 0, -4, 9, 1, -4, "air")
 mc.fill(0, 0, -4, 9, 0, -4, "stone")
-mc.place(2, 0, -4, "gold_block")
-mc.place(3, 0, -4, "gold_block")
-mc.place(6, 0, -4, "diamond_block")
-mc.place(8, 0, -4, "gold_block")
+gold = "gold_block"
+mc.place(0, 0, -4, gold)
+mc.place(5, 0, -4, gold)
+mc.place(8, 0, -4, gold)
 
 last = -1
 for x in range(10):
     block = mc.get_block(x, 0, -4)
-    if block == "gold_block":
+    if block == gold:
         last = x
 if last == -1:
-    mc.message("Não há ouro")
+    mc.message("gold_block = 0")
 else:
     mc.place(
-        last, 1, -4, "glowstone",
+        last, 1, -4, "glowstone"
     )
 ```
 :::

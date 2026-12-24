@@ -1,5 +1,1 @@
-Sem executar, responda: em que altura fica o último degrau? Por que é 5, e não 6?
-
-Mostre as linhas de dentro do laço e a linha de fora. Como dá para perceber?
-
-★ Faça uma escada que desça de volta ao chão.
+Desenhe três colunas em uma folha e escreva `i`, X e Y. Para `range(4)`, complete a tabela com X = `4 - i` e Y = `i`. Onde a escada começa e termina?
