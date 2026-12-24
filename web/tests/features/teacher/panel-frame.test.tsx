@@ -7,12 +7,9 @@ import { warmUp, WARM_UP_TIMEOUT_MS } from "./warm-up.tsx";
 
 const server = () => fakePanelServer({ people: [ADMIN, BORIS] });
 
-// Two tests end on the home page, which a teacher is sent to: its first render is cold
+// Two tests end on the home page of the teacher, who is sent there: its first render is cold
 beforeAll(
-  () =>
-    warmUp("/", server(), (timeout) =>
-      screen.findByRole("heading", { name: /Где будем программировать/ }, { timeout }),
-    ),
+  () => warmUp("/", server(), (timeout) => screen.findByRole("heading", { name: /^Привет/ }, { timeout })),
   WARM_UP_TIMEOUT_MS,
 );
 
@@ -45,14 +42,14 @@ describe("the frame of the teacher panel", () => {
 
   it("a teacher who opens /teacher/people by address is sent away", async () => {
     const { router } = renderPanel("/teacher/people", server(), { role: "teacher" });
-    expect(await screen.findByRole("heading", { name: /Где будем программировать/ })).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: /^Привет/ })).toBeTruthy();
     expect(router.state.location.pathname).toBe("/");
   });
 
   it("a teacher at /teacher/people never sees the people list", async () => {
     const people = server();
     renderPanel("/teacher/people", people, { role: "teacher" });
-    await screen.findByRole("heading", { name: /Где будем программировать/ });
+    await screen.findByRole("heading", { name: /^Привет/ });
     expect(people.callsTo("GET", "/api/people")).toHaveLength(0);
   });
 });

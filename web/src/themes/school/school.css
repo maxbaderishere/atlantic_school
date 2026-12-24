@@ -314,6 +314,10 @@
     --school-bar-accent: light-dark(#7be6d6, #7be6d6);
     --school-bar-hover: light-dark(#ffffff1f, #ffffff1a);
     --school-wave: light-dark(#cfeeef, #16293a);
+    --school-swell-light: light-dark(#e3fffb6b, #e3fffb21);
+    --school-swell-mid: light-dark(#9ae6df6b, #9ae6df21);
+    --school-swell-deep: light-dark(#80cadc6b, #80cadc21);
+    --school-radius-sheet: 1.45rem;
     --school-font-display: "Unbounded Variable", "Inter Variable", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
     --school-sea: light-dark(#0f6276, #0a2436);
     --school-shallow-1: light-dark(#58b5b8, #1d5866);
@@ -755,6 +759,27 @@
     background-color: var(--school-bar-hover);
   }
 
+  .astryx-side-nav {
+    background-color: color-mix(in srgb, var(--color-background-surface) 80%, transparent);
+    border-radius: var(--school-radius-sheet);
+    padding-block: var(--spacing-2);
+    padding-inline: var(--spacing-1);
+  }
+
+  .astryx-side-nav-item {
+    min-height: 3.05rem;
+    min-width: 3rem;
+    gap: var(--spacing-3);
+    padding-inline: var(--spacing-4);
+    font-size: 1rem;
+    font-weight: 500;
+  }
+
+  .astryx-side-nav-item[data-selected="selected"] {
+    background-color: var(--color-background-muted);
+    font-weight: 650;
+  }
+
   .astryx-toolbar {
     padding-inline: var(--spacing-1);
   }
@@ -1041,6 +1066,9 @@
     --school-bar-accent: light-dark(#7be6d6, #7be6d6);
     --school-bar-hover: light-dark(#ffffff1f, #ffffff1a);
     --school-wave: light-dark(#cfeeef, #16293a);
+    --school-swell-light: light-dark(#e3fffb6b, #e3fffb21);
+    --school-swell-mid: light-dark(#9ae6df6b, #9ae6df21);
+    --school-swell-deep: light-dark(#80cadc6b, #80cadc21);
     --school-sea: light-dark(#0f6276, #0a2436);
     --school-shallow-1: light-dark(#58b5b8, #1d5866);
     --school-shallow-2: light-dark(#1f7f8f, #113b4e);
@@ -1194,6 +1222,9 @@
     --school-bar-accent: light-dark(#7be6d6, #7be6d6);
     --school-bar-hover: light-dark(#ffffff1f, #ffffff1a);
     --school-wave: light-dark(#cfeeef, #16293a);
+    --school-swell-light: light-dark(#e3fffb6b, #e3fffb21);
+    --school-swell-mid: light-dark(#9ae6df6b, #9ae6df21);
+    --school-swell-deep: light-dark(#80cadc6b, #80cadc21);
     --school-sea: light-dark(#0f6276, #0a2436);
     --school-shallow-1: light-dark(#58b5b8, #1d5866);
     --school-shallow-2: light-dark(#1f7f8f, #113b4e);
@@ -1347,6 +1378,9 @@
     --school-bar-accent: light-dark(#7be6d6, #7be6d6);
     --school-bar-hover: light-dark(#ffffff1f, #ffffff1a);
     --school-wave: light-dark(#cfeeef, #16293a);
+    --school-swell-light: light-dark(#e3fffb6b, #e3fffb21);
+    --school-swell-mid: light-dark(#9ae6df6b, #9ae6df21);
+    --school-swell-deep: light-dark(#80cadc6b, #80cadc21);
     --school-sea: light-dark(#0f6276, #0a2436);
     --school-shallow-1: light-dark(#58b5b8, #1d5866);
     --school-shallow-2: light-dark(#1f7f8f, #113b4e);
@@ -1501,6 +1535,9 @@
     --school-bar-accent: light-dark(#7be6d6, #7be6d6);
     --school-bar-hover: light-dark(#ffffff1f, #ffffff1a);
     --school-wave: light-dark(#cfeeef, #16293a);
+    --school-swell-light: light-dark(#e3fffb6b, #e3fffb21);
+    --school-swell-mid: light-dark(#9ae6df6b, #9ae6df21);
+    --school-swell-deep: light-dark(#80cadc6b, #80cadc21);
     --school-sea: light-dark(#0f6276, #0a2436);
     --school-shallow-1: light-dark(#58b5b8, #1d5866);
     --school-shallow-2: light-dark(#1f7f8f, #113b4e);

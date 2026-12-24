@@ -113,6 +113,12 @@ export const schoolTheme = defineTheme({
     "--school-bar-hover": ["#ffffff1f", "#ffffff1a"],
     // The wave of light behind the header
     "--school-wave": ["#cfeeef", "#16293a"],
+    // The water that swells behind the header of the student's home page
+    "--school-swell-light": ["#e3fffb6b", "#e3fffb21"],
+    "--school-swell-mid": ["#9ae6df6b", "#9ae6df21"],
+    "--school-swell-deep": ["#80cadc6b", "#80cadc21"],
+    // Large sheets of the home page: rounder than a card of a form
+    "--school-radius-sheet": "1.45rem",
     // Headings of the landing page, sign-in and the home page: wide letters, like stacked blocks
     "--school-font-display": `"Unbounded Variable", "Inter Variable", ${FALLBACKS}`,
     // The sea with the islands (components/island): dark in both modes, at night the lamps are lit
@@ -158,6 +164,30 @@ export const schoolTheme = defineTheme({
       base: {
         color: "var(--school-bar-text)",
         ":hover": { backgroundColor: "var(--school-bar-hover)" },
+      },
+    },
+    // The side menu of the home page: a sheet of its own on the page
+    "side-nav": {
+      base: {
+        backgroundColor: "color-mix(in srgb, var(--color-background-surface) 80%, transparent)",
+        borderRadius: "var(--school-radius-sheet)",
+        paddingBlock: "var(--spacing-2)",
+        paddingInline: "var(--spacing-1)",
+      },
+    },
+    "side-nav-item": {
+      base: {
+        minHeight: "3.05rem",
+        // Also the width of an item that is an icon alone
+        minWidth: "3rem",
+        gap: "var(--spacing-3)",
+        paddingInline: "var(--spacing-4)",
+        fontSize: "1rem",
+        fontWeight: "500",
+      },
+      selected: {
+        backgroundColor: "var(--color-background-muted)",
+        fontWeight: "650",
       },
     },
     toolbar: {

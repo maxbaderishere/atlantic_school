@@ -1,6 +1,6 @@
 // The first section of the account: what comes next. Each block loads on its own, so one that fails
 // leaves the others on the screen.
-import { useCallback, useEffect, useState } from "react";
+import { useCallback } from "react";
 import type { JSX } from "react";
 import { useNavigate } from "react-router";
 
@@ -16,12 +16,12 @@ import { courseStep, loadCourseData } from "./course-progress.ts";
 import { loadable } from "./loadable.ts";
 import { EDITORS, loadRecentProjects, rememberProject } from "./recent-projects.ts";
 import { useBalance } from "./use-balance.ts";
+import { useClock } from "./use-clock.ts";
 import type { NextLesson, OverviewViewProps } from "./views/contract.ts";
 import { OverviewView } from "./views/OverviewView.tsx";
 
 const DAYS_AHEAD = 30;
 const SOON_MS = 3_600_000;
-const CLOCK_MS = 60_000;
 
 function nextLesson(lessons: MyLesson[], now: Date, locale: string): NextLesson | null {
   const lesson = splitLessons(lessons, now).upcoming.find((item) => item.status === "planned");
@@ -37,16 +37,6 @@ function nextLesson(lessons: MyLesson[], now: Date, locale: string): NextLesson 
     when: `${day.format(start)} · ${formatSpan(start, new Date(lesson.ends_at))}`,
     state: left <= 0 ? "now" : left < SOON_MS ? "soon" : "later",
   };
-}
-
-/** The time, renewed every minute. */
-function useClock(): Date {
-  const [now, setNow] = useState(() => new Date());
-  useEffect(() => {
-    const timer = setInterval(() => setNow(new Date()), CLOCK_MS);
-    return () => clearInterval(timer);
-  }, []);
-  return now;
 }
 
 export function OverviewPage(): JSX.Element {

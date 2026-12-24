@@ -11,7 +11,7 @@ describe("the list of lessons for the account", () => {
         order,
         language,
         title,
-        steps: steps.map((step) => ({ id: step.id })),
+        steps: steps.map((step) => ({ id: step.id, title: step.title })),
       })),
     );
   });

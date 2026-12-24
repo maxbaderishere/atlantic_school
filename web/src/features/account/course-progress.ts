@@ -69,13 +69,19 @@ export function courseList({ lessons, records }: CourseData, locale: Locale): Co
   });
 }
 
+/** A lesson and its course, as `courseList` gives them. */
+export interface CurrentLesson {
+  course: Course;
+  lesson: CourseLesson;
+}
+
 /**
  * What to go on with: the started lesson that was changed last; else the next one not done after the
  * lesson changed last, in its course; without any progress the first lesson of McConstructor. A course
  * that is done gives way to the other.
  * @returns Null when every lesson of both courses is done.
  */
-export function courseStep(data: CourseData, locale: Locale): CourseStep | null {
+export function currentLesson(data: CourseData, locale: Locale): CurrentLesson | null {
   const courses = courseList(data, locale);
   const all = courses.flatMap((course) => course.lessons.map((lesson) => ({ course, lesson })));
   const changed = new Map(
@@ -98,7 +104,12 @@ export function courseStep(data: CourseData, locale: Locale): CourseStep | null 
     return lesson ? { course, lesson } : all.find((item) => item.lesson.state !== "done");
   };
 
-  const found = next();
+  return next() ?? null;
+}
+
+/** `currentLesson` in the words of the account's overview. */
+export function courseStep(data: CourseData, locale: Locale): CourseStep | null {
+  const found = currentLesson(data, locale);
   if (!found) {
     return null;
   }

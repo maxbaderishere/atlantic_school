@@ -4,8 +4,10 @@ import type { LessonRecord } from "../../../src/core/progress-api.ts";
 import { courseList, courseStep } from "../../../src/features/account/course-progress.ts";
 import type { CourseEntry } from "../../../src/features/lessons/course-index.ts";
 
+const named = (id: string) => ({ id, title: { ru: id, "pt-br": id } });
+
 function lesson(id: string, order: number, language: CourseEntry["language"]): CourseEntry {
-  return { id, order, language, title: { ru: id, "pt-br": id }, steps: [{ id: "one" }, { id: "two" }] };
+  return { id, order, language, title: { ru: id, "pt-br": id }, steps: [named("one"), named("two")] };
 }
 
 const lessons = [

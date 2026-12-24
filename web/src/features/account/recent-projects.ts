@@ -9,12 +9,15 @@ export const EDITORS: Readonly<Record<ProjectLanguage, { page: string; name: str
   mcconstructor: { page: "/blocks", name: "McConstructor" },
 };
 
+/** Every project of both languages, the latest changed first. */
+export async function loadAllProjects(api: ProjectsApi): Promise<ProjectSummary[]> {
+  const [python, blocks] = await Promise.all([api.list("python"), api.list("mcconstructor")]);
+  return [...python, ...blocks].sort((a, b) => Date.parse(b.updated_at) - Date.parse(a.updated_at));
+}
+
 /** The newest `SHOWN` projects of both languages, the latest changed first. */
 export async function loadRecentProjects(api: ProjectsApi): Promise<ProjectSummary[]> {
-  const [python, blocks] = await Promise.all([api.list("python"), api.list("mcconstructor")]);
-  return [...python, ...blocks]
-    .sort((a, b) => Date.parse(b.updated_at) - Date.parse(a.updated_at))
-    .slice(0, SHOWN);
+  return (await loadAllProjects(api)).slice(0, SHOWN);
 }
 
 /**

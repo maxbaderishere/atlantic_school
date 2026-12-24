@@ -229,6 +229,10 @@ export const schoolTheme = {
     "--school-bar-accent": "light-dark(#7be6d6, #7be6d6)",
     "--school-bar-hover": "light-dark(#ffffff1f, #ffffff1a)",
     "--school-wave": "light-dark(#cfeeef, #16293a)",
+    "--school-swell-light": "light-dark(#e3fffb6b, #e3fffb21)",
+    "--school-swell-mid": "light-dark(#9ae6df6b, #9ae6df21)",
+    "--school-swell-deep": "light-dark(#80cadc6b, #80cadc21)",
+    "--school-radius-sheet": "1.45rem",
     "--school-font-display": "\"Unbounded Variable\", \"Inter Variable\", -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, Helvetica, Arial, sans-serif",
     "--school-sea": "light-dark(#0f6276, #0a2436)",
     "--school-shallow-1": "light-dark(#58b5b8, #1d5866)",
@@ -266,6 +270,10 @@ export const schoolTheme = {
     "--school-bar-accent": "school",
     "--school-bar-hover": "school",
     "--school-wave": "school",
+    "--school-swell-light": "school",
+    "--school-swell-mid": "school",
+    "--school-swell-deep": "school",
+    "--school-radius-sheet": "school",
     "--school-font-display": "school",
     "--school-sea": "school",
     "--school-shallow-1": "school",
@@ -648,6 +656,28 @@ export const schoolTheme = {
         ":hover": {
           "backgroundColor": "var(--school-bar-hover)"
         }
+      }
+    },
+    "side-nav": {
+      "base": {
+        "backgroundColor": "color-mix(in srgb, var(--color-background-surface) 80%, transparent)",
+        "borderRadius": "var(--school-radius-sheet)",
+        "paddingBlock": "var(--spacing-2)",
+        "paddingInline": "var(--spacing-1)"
+      }
+    },
+    "side-nav-item": {
+      "base": {
+        "minHeight": "3.05rem",
+        "minWidth": "3rem",
+        "gap": "var(--spacing-3)",
+        "paddingInline": "var(--spacing-4)",
+        "fontSize": "1rem",
+        "fontWeight": "500"
+      },
+      "selected": {
+        "backgroundColor": "var(--color-background-muted)",
+        "fontWeight": "650"
       }
     },
     "toolbar": {

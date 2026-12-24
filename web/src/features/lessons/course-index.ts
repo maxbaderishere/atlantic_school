@@ -8,7 +8,7 @@ export interface CourseEntry {
   order: number;
   language: LessonLanguage;
   title: LocalizedText;
-  steps: readonly { id: string }[];
+  steps: readonly { id: string; title: LocalizedText }[];
 }
 
 const files = import.meta.glob<CourseEntry>(["../../lessons/*/lesson.json", "!../../lessons/_template/**"], {
@@ -23,6 +23,6 @@ export const COURSE_INDEX: readonly CourseEntry[] = Object.values(files)
     order,
     language,
     title,
-    steps: steps.map((step) => ({ id: step.id })),
+    steps: steps.map((step) => ({ id: step.id, title: step.title })),
   }))
   .sort((a, b) => a.order - b.order || (a.id < b.id ? -1 : 1));
