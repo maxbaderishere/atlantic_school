@@ -100,7 +100,7 @@ async function headerControls(): Promise<string[]> {
 describe("one frame on every page", () => {
   const FRAMED = [
     ...PAGES,
-    { path: "/account/settings", element: <p>Settings page</p> },
+    { path: "/account/profile", element: <p>Profile page</p> },
     { path: "/account/lessons", element: <p>Lessons page</p> },
     { path: "/gallery", element: <p>Gallery page</p> },
     { path: "/gallery/:id", element: <p>Gallery project</p> },
@@ -115,7 +115,7 @@ describe("one frame on every page", () => {
     for (const [link, page] of [
       ["Панель учителя", "Teacher page"],
       ["Галерея", "Gallery page"],
-      ["Настройки", "Settings page"],
+      ["Профиль", "Profile page"],
     ] as const) {
       fireEvent.click(await screen.findByRole("link", { name: link }));
       expect(await screen.findByText(page)).toBeVisible();
@@ -127,7 +127,7 @@ describe("one frame on every page", () => {
     for (const [path, name] of [
       ["/", "Главная"],
       ["/account/lessons", "Расписание"],
-      ["/account/settings", "Настройки"],
+      ["/account/profile", "Профиль"],
       ["/gallery/7", "Галерея"],
       ["/teacher/groups", "Панель учителя"],
     ] as const) {
@@ -147,6 +147,6 @@ describe("one frame on every page", () => {
     const editor = await headerControls();
     expect(editor).toEqual(expect.arrayContaining(home));
     expect(editor.filter((name) => !home.includes(name))).toEqual(["McConstructor"]);
-    expect(screen.queryByRole("link", { name: "Настройки" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Профиль" })).toBeNull();
   });
 });

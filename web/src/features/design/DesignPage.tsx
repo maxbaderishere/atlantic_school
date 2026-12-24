@@ -11,20 +11,20 @@ import type { JSX, ReactNode } from "react";
 import { useSearchParams } from "react-router";
 
 import { useLocale } from "../../shared/i18n.tsx";
+import { AboutFormView } from "../account/views/AboutFormView.tsx";
+import { AccessFormView } from "../account/views/AccessFormView.tsx";
 import { AccountFrameView } from "../account/views/AccountFrameView.tsx";
-import { AvatarPickerView } from "../account/views/AvatarPickerView.tsx";
 import { BalanceView } from "../account/views/BalanceView.tsx";
 import { accountFixtures, FIXTURES_MARK } from "../account/views/fixtures.ts";
 import { HistoryView } from "../account/views/HistoryView.tsx";
 import { LessonsFrame, LessonsView } from "../account/views/LessonsView.tsx";
 import { MyPaymentsView } from "../account/views/MyPaymentsView.tsx";
-import { OverviewView } from "../account/views/OverviewView.tsx";
 import { PaymentStatusView } from "../account/views/PaymentStatusView.tsx";
 import { PaymentsView } from "../account/views/PaymentsView.tsx";
+import { ProfileView } from "../account/views/ProfileView.tsx";
 import { ProgressView } from "../account/views/ProgressView.tsx";
 import { PurchaseView } from "../account/views/PurchaseView.tsx";
 import { RemoteBlock } from "../account/views/RemoteBlock.tsx";
-import { SettingsView } from "../account/views/SettingsView.tsx";
 import { ShopFrameView } from "../account/views/ShopFrameView.tsx";
 import { ShopView } from "../account/views/ShopView.tsx";
 
@@ -50,7 +50,6 @@ export function DesignPage(): JSX.Element {
 
   const screens = {
     frame: draw(fixtures.frame, (props) => <AccountFrameView {...props} />),
-    overview: draw(fixtures.overview, (props) => <OverviewView {...props} />),
     lessons: draw(fixtures.lessons, (data) => (
       <LessonsFrame>
         <RemoteBlock data={data}>{(props) => <LessonsView {...props} />}</RemoteBlock>
@@ -74,10 +73,11 @@ export function DesignPage(): JSX.Element {
     myPayments: draw(fixtures.myPayments, (props) => <MyPaymentsView {...props} />),
     purchase: draw(fixtures.purchase, (props) => <PurchaseView {...props} />),
     paymentStatus: draw(fixtures.paymentStatus, (props) => <PaymentStatusView {...props} />),
-    settings: draw(fixtures.settings, (props) => <SettingsView {...props} />),
-    avatarPicker: draw(fixtures.avatarPicker, (props, name) => (
-      <OnDemand label={`open ${name}`}>{(close) => <AvatarPickerView {...props} close={close} />}</OnDemand>
+    profile: draw(fixtures.profile, (data) => (
+      <RemoteBlock data={data}>{(props) => <ProfileView {...props} />}</RemoteBlock>
     )),
+    aboutForm: draw(fixtures.aboutForm, (props) => <AboutFormView {...props} />),
+    accessForm: draw(fixtures.accessForm, (props) => <AccessFormView {...props} />),
     shopDialog: draw(fixtures.purchase, (props, name) => (
       <OnDemand label={`open ${name}`}>
         {(close) => (

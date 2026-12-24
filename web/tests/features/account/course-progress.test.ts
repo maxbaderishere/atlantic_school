@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { LessonRecord } from "../../../src/core/progress-api.ts";
-import { courseList, courseStep } from "../../../src/features/account/course-progress.ts";
+import { courseList, currentLesson } from "../../../src/features/account/course-progress.ts";
 import type { CourseEntry } from "../../../src/features/lessons/course-index.ts";
 
 const named = (id: string) => ({ id, title: { ru: id, "pt-br": id } });
@@ -23,7 +23,7 @@ function record(id: string, done: string[], day = 1): LessonRecord {
 }
 
 const ALL = ["one", "two"];
-const step = (...records: LessonRecord[]) => courseStep({ lessons, records }, "ru")?.title;
+const step = (...records: LessonRecord[]) => currentLesson({ lessons, records }, "ru")?.lesson.title;
 
 describe("courseList", () => {
   it("tells done, started and new lessons apart and counts the done ones", () => {
@@ -38,9 +38,11 @@ describe("courseList", () => {
   });
 });
 
-describe("courseStep", () => {
+describe("currentLesson", () => {
   it("offers a newcomer the first lesson of McConstructor", () => {
-    expect(courseStep({ lessons, records: [] }, "ru")).toMatchObject({ title: "b1", isStarted: false });
+    expect(currentLesson({ lessons, records: [] }, "ru")).toMatchObject({
+      lesson: { title: "b1", state: "new" },
+    });
   });
 
   it("goes on with the started lesson that was changed last", () => {
@@ -57,7 +59,7 @@ describe("courseStep", () => {
     const blocks = [record("b1", ALL), record("b2", ALL), record("b3", ALL, 2)];
     expect(step(...blocks)).toBe("p1");
     expect(
-      courseStep({ lessons, records: [...blocks, record("p1", ALL), record("p2", ALL)] }, "ru"),
+      currentLesson({ lessons, records: [...blocks, record("p1", ALL), record("p2", ALL)] }, "ru"),
     ).toBeNull();
   });
 });

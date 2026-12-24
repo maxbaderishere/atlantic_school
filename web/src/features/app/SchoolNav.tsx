@@ -10,13 +10,13 @@ import { VStack } from "@astryxdesign/core/VStack";
 import {
   BookOpen,
   CalendarDays,
+  CircleUserRound,
   CodeXml,
   Folder,
   GraduationCap,
   House,
   Images,
   Menu,
-  Settings,
   Wallet,
 } from "lucide-react";
 import { useState } from "react";
@@ -87,12 +87,12 @@ function NavItems({ showProjects }: { showProjects: () => void }): JSX.Element {
   );
 }
 
-function SettingsItem(): JSX.Element {
+function ProfileItem(): JSX.Element {
   const text = useText();
   return (
     <VStack gap={2} width="100%">
       <Divider />
-      <PageItem label={text.homeSettings} glyph={Settings} href="/account/settings" />
+      <PageItem label={text.accountProfile} glyph={CircleUserRound} href="/account/profile" />
     </VStack>
   );
 }
@@ -104,7 +104,7 @@ export function SchoolSideNav({ isRail }: { isRail: boolean }): JSX.Element {
     <>
       <SideNav
         collapsible={isRail ? { isCollapsed: true, hasButton: false } : false}
-        footer={<SettingsItem />}
+        footer={<ProfileItem />}
         style={{ flexShrink: 0, width: isRail ? "4.5rem" : "15.75rem" }}
       >
         <NavItems showProjects={() => setProjects(true)} />
@@ -137,7 +137,7 @@ export function SchoolNavButton(): JSX.Element {
               setProjects(true);
             }}
           />
-          <SettingsItem />
+          <ProfileItem />
         </VStack>
       </MobileNav>
       {hasProjects ? <AllProjectsDialog close={() => setProjects(false)} /> : null}

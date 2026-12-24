@@ -40,13 +40,13 @@ describe("a student's home page", () => {
     expect(main).toHaveTextContent(started.title.ru);
   });
 
-  it("offers courses, settings and the gallery, with both editors in Studio", async () => {
+  it("offers courses, the profile and the gallery, with both editors in Studio", async () => {
     openAccount("/");
     expect(await screen.findByRole("link", { name: "Все курсы" })).toHaveAttribute(
       "href",
       "/account/progress",
     );
-    expect(screen.getByRole("link", { name: "Настройки" })).toHaveAttribute("href", "/account/settings");
+    expect(screen.getByRole("link", { name: "Профиль" })).toHaveAttribute("href", "/account/profile");
     expect(screen.getByRole("link", { name: "Галерея" })).toHaveAttribute("href", "/gallery");
     fireEvent.click(screen.getByRole("button", { name: "Студия" }));
     expect(await screen.findByRole("menuitem", { name: "McConstructor" })).toHaveAttribute("href", "/blocks");

@@ -1,32 +1,32 @@
 // Named states of every view of the account, for /design: how each screen looks without a server.
 // The words a real page would compose are composed here too, so both languages can be looked at.
-import type { Balance, MyLesson, Payment } from "../../../core/account.ts";
+import { avatars } from "../../../components/avatars.ts";
+import type { AvatarId, Balance, MyLesson, Payment } from "../../../core/account.ts";
 import type { Locale } from "../../../core/shared/locale.ts";
 import { fillIn, uiText } from "../../../core/shared/ui-text.ts";
 import { balanceLines } from "../balance-text.ts";
 import type {
+  AboutFormViewProps,
+  AccessFormViewProps,
   AccountFrameViewProps,
-  AvatarPickerViewProps,
   BalanceViewProps,
   Course,
-  CourseStep,
   HistoryRow,
   HistoryViewProps,
   LessonsViewProps,
   Loadable,
   MyPaymentsViewProps,
-  NextLesson,
-  OverviewViewProps,
-  PasswordViewProps,
   PaymentStatusViewProps,
+  ProfileViewProps,
   ProgressViewProps,
   PurchaseViewProps,
-  SettingsViewProps,
   ShopViewProps,
 } from "./contract.ts";
 
 /** Shown by the page; a search of the build for it proves these data are not shipped. */
 export const FIXTURES_MARK = "account-fixtures";
+
+const avatarIds = Object.keys(avatars) as AvatarId[];
 
 const noop = (): void => {};
 const done = async (): Promise<void> => {};
@@ -74,31 +74,6 @@ export function accountFixtures(locale: Locale) {
     ...extra,
   });
 
-  const next: NextLesson = {
-    group,
-    teacher: "Annie",
-    when: words("суббота, 20 декабря · 15:00–16:00", "sábado, 20 de dezembro · 15:00–16:00"),
-    state: "later",
-  };
-  const step: CourseStep = {
-    course: "McConstructor",
-    title: words("Дом по координатам", "Casa por coordenadas"),
-    done: 2,
-    total: 5,
-    isStarted: true,
-    href: "/blocks?lesson=first-blocks",
-  };
-  const cards = [
-    { id: 1, name: words("Замок", "Castelo"), details: `McConstructor · ${date}`, open: noop },
-    { id: 2, name: words("Змейка", "Cobrinha"), details: `Python · ${date}`, open: noop },
-  ];
-  const overview: OverviewViewProps = {
-    next: { status: "ready", data: next },
-    balance: balance({ group: 7 }),
-    course: { status: "ready", data: step },
-    projects: { status: "ready", data: cards },
-    panelHref: null,
-  };
   const failed = { status: "failed" as const, retry: noop };
   const loading = { status: "loading" as const };
   /** The states of a block that waits for the server: these, loading and failed. */
@@ -110,17 +85,8 @@ export function accountFixtures(locale: Locale) {
     failed,
   });
 
-  const sections = [
-    { id: "overview" as const, label: text.sectionOverview, href: "/design?screen=frame" },
-    { id: "lessons" as const, label: text.sectionLessons, href: "/design?screen=lessons" },
-    { id: "progress" as const, label: text.sectionProgress, href: "/design?screen=progress" },
-    { id: "payments" as const, label: text.sectionPayments, href: "/design?screen=payments" },
-    { id: "settings" as const, label: text.accountProfile, href: "/design?screen=settings" },
-  ];
   const frame: AccountFrameViewProps = {
-    person: { status: "ready", data: { name: words("Максим", "Miguel"), role: "student", avatar: "fox" } },
-    sections,
-    current: "overview",
+    title: text.accountProfile,
     children: null,
   };
 
@@ -227,85 +193,69 @@ export function accountFixtures(locale: Locale) {
     retry: undefined,
   };
 
-  const password: PasswordViewProps = {
-    current: "",
-    next: "",
-    confirmation: "",
+  const profile: ProfileViewProps = {
+    card: {
+      name: words("Макс Петров", "Miguel Souza"),
+      role: "student",
+      nick: "BuilderMax",
+      choices: avatarIds,
+      avatar: "fox",
+      chooseAvatar: noop,
+      hasFailed: false,
+    },
+    about: {
+      facts: [
+        { label: text.aboutName, value: words("Макс Петров", "Miguel Souza"), empty: text.notGivenName },
+        {
+          label: text.aboutBirth,
+          value: words("14 марта 2015, 11 лет", "14 de março de 2015, 11 anos"),
+          empty: text.notGivenBirth,
+        },
+        { label: text.aboutGender, value: text.genderBoy, empty: text.notGivenGender },
+      ],
+      isFilled: true,
+      isSaved: false,
+      open: noop,
+      form: null,
+    },
+    access: {
+      values: { email: "maks@example.com", username: "maks.petrov" },
+      saved: null,
+      open: noop,
+      openId: null,
+      form: null,
+    },
+  };
+  const aboutForm: AboutFormViewProps = {
+    values: { name: words("Макс Петров", "Miguel Souza"), birthDate: "2015-03-14", gender: "boy" },
     change: noop,
+    isStudent: true,
+    today: "2026-12-24",
     error: "",
-    isSaved: false,
     isBusy: false,
     submit: noop,
+    cancel: noop,
   };
-  const settings: SettingsViewProps = {
-    profile: {
-      status: "ready",
-      data: { name: longName, nick: "Steve", username: "maks", avatar: "panda" },
-    },
-    changeAvatar: noop,
-    locales: [
-      { id: "ru", name: "Русский" },
-      { id: "pt-br", name: "Português" },
-    ],
-    locale,
-    chooseLocale: noop,
-    password,
-  };
-
-  const picker: AvatarPickerViewProps = {
-    choices: ["student", "freckles", "headphones", "ribbons", "fox", "panda", "axolotl", "robot", "dragon"],
-    choice: "fox",
-    choose: noop,
-    canSave: true,
+  const accessForm: AccessFormViewProps = {
+    id: "password",
+    isFirst: false,
+    next: "",
+    current: "",
+    changeNext: noop,
+    changeCurrent: noop,
+    rule: "open",
+    nextError: "",
+    currentError: "",
+    error: "",
+    areShown: false,
+    flipShown: noop,
     isBusy: false,
-    hasFailed: false,
-    save: noop,
-    close: noop,
+    submit: noop,
+    cancel: noop,
   };
 
   return {
-    frame: {
-      student: frame,
-      teacher: {
-        ...frame,
-        person: { status: "ready", data: { name: "Annie", role: "teacher", avatar: "robot" } },
-        sections: sections.filter((section) => section.id !== "payments"),
-      },
-      "long-name": {
-        ...frame,
-        person: { status: "ready", data: { name: longName, role: "student", avatar: "bee" } },
-      },
-      loading: { ...frame, person: loading },
-      failed: { ...frame, person: failed },
-    } satisfies Record<string, AccountFrameViewProps>,
-    overview: {
-      usual: overview,
-      soon: { ...overview, next: { status: "ready", data: { ...next, state: "soon" } } },
-      now: { ...overview, next: { status: "ready", data: { ...next, state: "now" } } },
-      "few-lessons": { ...overview, balance: balance({ group: 1 }) },
-      "zero-lessons": { ...overview, balance: balance({ group: 0 }) },
-      debt: { ...overview, balance: balance({ group: -2 }) },
-      "both-kinds": { ...overview, balance: balance({ group: 5, individual: 2 }) },
-      newcomer: {
-        ...overview,
-        next: { status: "ready", data: null },
-        balance: null,
-        course: { status: "ready", data: { ...step, done: 0, isStarted: false } },
-        projects: { status: "ready", data: [] },
-      },
-      "courses-done": { ...overview, course: { status: "ready", data: null } },
-      teacher: { ...overview, balance: null, panelHref: "/teacher" },
-      "long-names": {
-        ...overview,
-        next: { status: "ready", data: { ...next, group: longGroup, teacher: longName } },
-        projects: {
-          status: "ready",
-          data: [{ id: 1, name: longName, details: `Python · ${date}`, open: noop }],
-        },
-      },
-      loading: { ...overview, next: loading, balance: null, course: loading, projects: loading },
-      failed: { ...overview, next: failed, balance: balanceFailed, course: failed, projects: failed },
-    } satisfies Record<string, OverviewViewProps>,
+    frame: { usual: frame } satisfies Record<string, AccountFrameViewProps>,
     lessons: remote({
       empty: { upcoming: [], past: [] },
       usual: {
@@ -416,18 +366,57 @@ export function accountFixtures(locale: Locale) {
       loading: { ...status, payment: undefined },
       missing: { ...status, payment: undefined, missing: true },
     } satisfies Record<string, PaymentStatusViewProps>,
-    settings: {
-      usual: settings,
-      "password-error": { ...settings, password: { ...password, error: text.passwordsDiffer } },
-      "password-saved": { ...settings, password: { ...password, isSaved: true } },
-      "password-sending": { ...settings, password: { ...password, isBusy: true } },
-      loading: { ...settings, profile: loading },
-      failed: { ...settings, profile: failed },
-    } satisfies Record<string, SettingsViewProps>,
-    avatarPicker: {
-      choosing: picker,
-      saving: { ...picker, isBusy: true },
-      failed: { ...picker, hasFailed: true },
-    } satisfies Record<string, AvatarPickerViewProps>,
+    profile: remote({
+      student: profile,
+      newcomer: {
+        card: { ...profile.card, name: "BuilderMax", avatar: "student" as const },
+        about: {
+          ...profile.about,
+          facts: profile.about.facts.map((fact) => ({ ...fact, value: null })),
+          isFilled: false,
+        },
+        access: { ...profile.access, values: { email: null, username: "maks" } },
+      },
+      teacher: {
+        ...profile,
+        card: { ...profile.card, name: "Annie", role: "teacher" as const, avatar: "robot" as const },
+        about: { ...profile.about, facts: profile.about.facts.slice(0, 1) },
+      },
+      "long-names": { ...profile, card: { ...profile.card, name: longName, avatar: "bee" as const } },
+      saved: {
+        card: { ...profile.card, hasFailed: true },
+        about: { ...profile.about, isSaved: true },
+        access: { ...profile.access, saved: "username" as const },
+      },
+    }),
+    aboutForm: {
+      student: aboutForm,
+      newcomer: { ...aboutForm, values: { name: "", birthDate: "", gender: "none" } },
+      teacher: { ...aboutForm, isStudent: false },
+      sending: { ...aboutForm, isBusy: true },
+      failed: { ...aboutForm, error: text.profileSaveFailed },
+    } satisfies Record<string, AboutFormViewProps>,
+    accessForm: {
+      password: accessForm,
+      "password-kept": { ...accessForm, next: "lisenok-7", rule: "kept", areShown: true },
+      "password-wrong": {
+        ...accessForm,
+        next: "lisenok-7",
+        current: "maks2015",
+        rule: "kept",
+        currentError: text.accountWrongPassword,
+      },
+      "login-broken": { ...accessForm, id: "username", next: "ma", rule: "broken" },
+      "login-taken": {
+        ...accessForm,
+        id: "username",
+        next: "anna",
+        rule: "kept",
+        nextError: text.usernameTaken,
+      },
+      "email-first": { ...accessForm, id: "email", isFirst: true },
+      sending: { ...accessForm, id: "email", next: "maks@example.com", current: "maks2015", isBusy: true },
+      failed: { ...accessForm, error: text.serverDown },
+    } satisfies Record<string, AccessFormViewProps>,
   };
 }

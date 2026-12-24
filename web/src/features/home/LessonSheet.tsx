@@ -14,7 +14,7 @@ import type { Loadable } from "../account/views/contract.ts";
 import { RemoteBlock } from "../account/views/RemoteBlock.tsx";
 import { lessonCard } from "./home-data.ts";
 import type { LessonCard } from "./home-data.ts";
-import { Note, Sheet } from "./Sheet.tsx";
+import { Note, Sheet } from "../../components/Sheet.tsx";
 
 export function LessonSheet({ courses }: { courses: Loadable<CourseData> }): JSX.Element {
   const { locale, text } = useLocale();

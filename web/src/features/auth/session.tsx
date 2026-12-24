@@ -6,7 +6,6 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import type { JSX, ReactNode } from "react";
 import { Navigate, Outlet, useLocation } from "react-router";
 
-import type { AvatarId } from "../../core/account.ts";
 import { refreshSession, signOut as signOutOfServer } from "../../core/auth.ts";
 import type { Session } from "../../core/auth.ts";
 import { fillIn } from "../../core/shared/ui-text.ts";
@@ -21,7 +20,7 @@ export type SessionState =
 export interface SessionContextValue {
   state: SessionState;
   /** Apply a confirmed profile change only to the session that submitted it. */
-  updateAvatar: (session: Session, avatar: AvatarId) => void;
+  updateUser: (session: Session, changes: Partial<Pick<Session["user"], "avatar" | "username">>) => void;
   /** Asks the server again (after signing in, or "try again"). */
   reload: () => Promise<void>;
   /** Ends the session and opens the login page of this app, reloading the document. */
@@ -74,17 +73,14 @@ export function SessionProvider({
 
   const signOut = useCallback(() => signOutProp(`${import.meta.env.BASE_URL}login`), [signOutProp]);
 
-  const updateAvatar = useCallback((session: Session, avatar: AvatarId) => {
+  const updateUser = useCallback<SessionContextValue["updateUser"]>((session, changes) => {
     setState((current) =>
-      current.status === "signedIn" && current.session === session && current.session.user.avatar !== avatar
-        ? { ...current, session: { ...session, user: { ...session.user, avatar } } }
+      current.status === "signedIn" && current.session === session
+        ? { ...current, session: { ...session, user: { ...session.user, ...changes } } }
         : current,
     );
   }, []);
-  const value = useMemo(
-    () => ({ state, reload, signOut, updateAvatar }),
-    [state, reload, signOut, updateAvatar],
-  );
+  const value = useMemo(() => ({ state, reload, signOut, updateUser }), [state, reload, signOut, updateUser]);
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;
 }
 

@@ -16,7 +16,7 @@ import type { Loadable } from "../account/views/contract.ts";
 import { RemoteBlock } from "../account/views/RemoteBlock.tsx";
 import { nextClass, thisWeek } from "./home-data.ts";
 import type { NextClass, WeekDay } from "./home-data.ts";
-import { Note, Sheet, SheetTitle } from "./Sheet.tsx";
+import { Note, Sheet, SheetTitle } from "../../components/Sheet.tsx";
 
 export function NextClassSheet({ lessons, now }: { lessons: Loadable<MyLesson[]>; now: Date }): JSX.Element {
   const { locale, text } = useLocale();

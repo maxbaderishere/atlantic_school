@@ -112,7 +112,7 @@ describe("schedule, the teacher", () => {
     expect(screen.queryByRole("button", { name: /Показать учителя/ })).toBeNull();
   });
 
-  it.fails("finds the place of the manager's comment on the student in the card of a lesson", async () => {
+  it("finds the place of the manager's comment on the student in the card of a lesson", async () => {
     open();
     const card = within(await openCard(1));
     expect(card.getByText("Комментарий менеджера")).toBeVisible();

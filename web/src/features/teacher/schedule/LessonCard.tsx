@@ -1,7 +1,7 @@
-// The card of a lesson: group, time, teacher, students and status, the actions that fit the status
-// (move, cancel, conducted, and for an admin substitution and delete) and, once the lesson is
-// conducted, who was there and the teacher's feedback as plain text. Unsaved feedback is not lost when
-// the card closes.
+// The card of a lesson: group, time, teacher, students and status, the place of the manager's comment,
+// the actions that fit the status (move, cancel, conducted, and for an admin substitution and delete)
+// and, once the lesson is conducted, who was there and the teacher's feedback as plain text. Unsaved
+// feedback is not lost when the card closes.
 import { AlertDialog } from "@astryxdesign/core/AlertDialog";
 import { Banner } from "@astryxdesign/core/Banner";
 import { Button } from "@astryxdesign/core/Button";
@@ -215,6 +215,13 @@ export function LessonCard({
               </HStack>
             </MetadataListItem>
           </MetadataList>
+          {/* A place only: there are no managers yet, so nobody writes these comments */}
+          <VStack gap={1}>
+            <Text type="label" color="secondary">
+              {text.managerComment}
+            </Text>
+            <Text color="secondary">{text.managerCommentSoon}</Text>
+          </VStack>
 
           {lesson.status === "conducted" ? (
             <VStack gap={3}>

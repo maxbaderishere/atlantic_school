@@ -24,6 +24,20 @@ export function validPasswordLength(password: string): boolean {
   return length >= MIN_PASSWORD && length <= MAX_PASSWORD;
 }
 
+const USERNAME = /^[a-z0-9_.-]{3,32}$/;
+
+/** Whether the login, already trimmed and in lower case, may be one. */
+export function validUsername(username: string): boolean {
+  return USERNAME.test(username);
+}
+
+const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
+
+/** Whether the trimmed address has the shape of one. */
+export function validEmail(email: string): boolean {
+  return EMAIL.test(email);
+}
+
 export function retryAfterMinutes(response: Response): number {
   return Math.ceil(Number(response.headers.get("Retry-After") || 60) / 60);
 }

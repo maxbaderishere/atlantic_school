@@ -7,7 +7,7 @@ import { createLocalProgressStore, lessonProgress } from "../../core/lessons/pro
 import { syncProgress } from "../../core/lessons/progress-sync.ts";
 import type { Locale } from "../../core/shared/locale.ts";
 import type { CourseEntry } from "../lessons/course-index.ts";
-import type { Course, CourseLesson, CourseStep } from "./views/contract.ts";
+import type { Course, CourseLesson } from "./views/contract.ts";
 
 const COURSES: readonly { id: Course["id"]; language: LessonLanguage; name: string; page: string }[] = [
   { id: "blocks", language: "blocks", name: "McConstructor", page: "/blocks" },
@@ -105,21 +105,4 @@ export function currentLesson(data: CourseData, locale: Locale): CurrentLesson |
   };
 
   return next() ?? null;
-}
-
-/** `currentLesson` in the words of the account's overview. */
-export function courseStep(data: CourseData, locale: Locale): CourseStep | null {
-  const found = currentLesson(data, locale);
-  if (!found) {
-    return null;
-  }
-  const { course, lesson } = found;
-  return {
-    course: course.name,
-    title: lesson.title,
-    done: lesson.done,
-    total: lesson.total,
-    isStarted: lesson.state === "started",
-    href: lesson.href,
-  };
 }

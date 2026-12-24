@@ -8,10 +8,9 @@ import type { RouteObject } from "react-router";
 
 import { AccountLayout } from "./features/account/AccountLayout.tsx";
 import { LessonsPage } from "./features/account/LessonsPage.tsx";
-import { OverviewPage } from "./features/account/OverviewPage.tsx";
 import { PaymentsPage } from "./features/account/PaymentsPage.tsx";
+import { ProfilePage } from "./features/account/ProfilePage.tsx";
 import { ProgressPage } from "./features/account/ProgressPage.tsx";
-import { SettingsPage } from "./features/account/SettingsPage.tsx";
 import { AppLayout } from "./features/app/AppLayout.tsx";
 import { LoginPage } from "./features/auth/LoginPage.tsx";
 import { RequireRole, RequireSession, STAFF_ROLES, SessionProvider } from "./features/auth/session.tsx";
@@ -73,12 +72,12 @@ export const routes: RouteObject[] = [
             path: "/account",
             element: <AccountLayout />,
             children: [
-              { index: true, element: <OverviewPage /> },
+              { path: "profile", element: <ProfilePage /> },
               { path: "lessons", element: <LessonsPage /> },
               { path: "progress", element: <ProgressPage /> },
               { path: "payments", element: <PaymentsPage /> },
-              { path: "settings", element: <SettingsPage /> },
-              { path: "*", element: <Navigate to="/account" replace /> },
+              { index: true, element: <Navigate to="/account/profile" replace /> },
+              { path: "*", element: <Navigate to="/account/profile" replace /> },
             ],
           },
           { path: "/gallery", element: <GalleryPage /> },

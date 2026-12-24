@@ -10,6 +10,7 @@ import { ArrowRight } from "lucide-react";
 import { useCallback, useMemo, useState } from "react";
 import type { JSX } from "react";
 
+import { PageTitle } from "../../components/PageTitle.tsx";
 import { createAccountApi } from "../../core/account.ts";
 import { authorizedFetch } from "../../core/auth.ts";
 import { createProjectsApi } from "../../core/shared/projects-api.ts";
@@ -27,7 +28,7 @@ import { BalanceSheet } from "./BalanceSheet.tsx";
 import { LessonSheet } from "./LessonSheet.tsx";
 import { NextClassSheet } from "./NextClassSheet.tsx";
 import { ProjectRows } from "./ProjectRows.tsx";
-import { Note } from "./Sheet.tsx";
+import { Note } from "../../components/Sheet.tsx";
 import { longDay, weekStart } from "./home-data.ts";
 
 const DAYS_AHEAD = 30;
@@ -82,18 +83,7 @@ export function StudentHome(): JSX.Element {
     >
       <VStack gap={5} width="100%" maxWidth="86rem" style={{ marginInline: "auto" }}>
         <HStack justify="between" align="center" gap={3} wrap="wrap">
-          <Heading
-            level={1}
-            style={{
-              fontSize: "clamp(1.8rem, 2.6vw, 2.25rem)",
-              lineHeight: 1.15,
-              minHeight: "1.15em",
-              fontWeight: 680,
-              letterSpacing: "-0.04em",
-            }}
-          >
-            {name === null ? null : fillIn(text.homeHello, { name })}
-          </Heading>
+          <PageTitle>{name === null ? null : fillIn(text.homeHello, { name })}</PageTitle>
           <Note>{longDay(now, locale)}</Note>
         </HStack>
         {phone ? (

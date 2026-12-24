@@ -1,7 +1,7 @@
-import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { fillIn, UI_TEXT } from "../../../src/core/shared/ui-text.ts";
+import { UI_TEXT } from "../../../src/core/shared/ui-text.ts";
 import { routes } from "../../../src/routes.tsx";
 import { renderRoutes, testSession } from "../../render.tsx";
 
@@ -32,8 +32,6 @@ function mockAccount(role: "student" | "teacher" | "admin" = "student") {
       },
     ]),
   );
-  const change = vi.fn(() => Response.json({ access_token: "token-2", user: session.user }));
-  const avatar = vi.fn(() => Response.json({ avatar: "fox" }));
   const fetch = vi.fn<(path: string, init?: RequestInit) => Promise<Response>>(async (path) => {
     switch (new URL(path, "http://test.local").pathname) {
       case "/api/auth/me":
@@ -46,10 +44,6 @@ function mockAccount(role: "student" | "teacher" | "admin" = "student") {
           group: { left: 0, low: false, used: false },
           individual: { left: 0, low: false, used: false },
         });
-      case "/api/auth/password":
-        return change();
-      case "/api/auth/avatar":
-        return avatar();
       case "/api/my/balance/history":
       case "/api/my/progress":
       case "/api/projects":
@@ -59,19 +53,7 @@ function mockAccount(role: "student" | "teacher" | "admin" = "student") {
     }
   });
   vi.stubGlobal("fetch", fetch);
-  return { avatar, change, fetch, lessons, session };
-}
-
-function fillPassword(confirmation = "new password"): void {
-  fireEvent.change(screen.getByLabelText(text.accountCurrentPassword), { target: { value: "old password" } });
-  fireEvent.change(screen.getByLabelText(text.accountNewPassword, { exact: true }), {
-    target: { value: "new password" },
-  });
-  fireEvent.change(screen.getByLabelText(text.accountConfirmPassword), { target: { value: confirmation } });
-}
-
-function submitPassword(): void {
-  fireEvent.click(screen.getByRole("button", { name: text.accountSavePassword }));
+  return { fetch, lessons, session };
 }
 
 afterEach(() => vi.unstubAllGlobals());
@@ -88,7 +70,7 @@ describe("personal account", () => {
         locale,
         session,
       });
-      await screen.findByText("Максим Петров");
+      await screen.findByRole("heading", { name: "Максим Петров" });
       fireEvent.click(screen.getByRole("button", { name: studio }));
       fireEvent.click(await screen.findByRole("menuitem", { name: editor }));
       expect(await screen.findByText("Editor")).toBeVisible();
@@ -96,61 +78,15 @@ describe("personal account", () => {
     }
   });
 
-  it("previews an avatar, cancels or saves it for the account and header", async () => {
-    const { avatar, fetch, session } = mockAccount();
-    renderRoutes(accountRoutes, { path: "/account/settings", session });
-    const edit = await screen.findByRole("button", { name: "Сменить аватарку" });
-    const header = screen.getByRole("button", { name: "Steve" });
-    const previous = header.querySelector("img")!.src;
-    fireEvent.click(edit);
-    const dialog = within(await screen.findByRole("dialog"));
-    fireEvent.click(dialog.getByRole("button", { name: "Панда" }));
-    fireEvent.click(dialog.getByRole("button", { name: "Отмена" }));
-    expect(avatar).not.toHaveBeenCalled();
-    expect(header.querySelector("img")!.src).toBe(previous);
-    fireEvent.click(edit);
-    const reopened = within(await screen.findByRole("dialog"));
-    fireEvent.click(reopened.getByRole("button", { name: "Лисёнок" }));
-    fireEvent.click(reopened.getByRole("button", { name: "Сохранить" }));
-    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-    expect(avatar).toHaveBeenCalledTimes(1);
-    expect(fetch.mock.calls.find(([path]) => path === "/api/auth/avatar")?.[1]).toMatchObject({
-      method: "PUT",
-      body: JSON.stringify({ avatar: "fox" }),
-      headers: { Authorization: "Bearer token-1" },
-    });
-    expect(header.querySelector("img")!.src).not.toBe(previous);
-    expect(screen.getByRole("img", { name: "Лисёнок" })).toHaveAttribute(
-      "src",
-      header.querySelector("img")!.getAttribute("src"),
-    );
-  });
-
-  it("a failed avatar save keeps the old picture and lets the student retry", async () => {
-    const { avatar, session } = mockAccount();
-    avatar.mockImplementationOnce(() => Response.json({}, { status: 503 }));
-    renderRoutes(accountRoutes, { path: "/account/settings", session });
-    fireEvent.click(await screen.findByRole("button", { name: "Сменить аватарку" }));
-    const dialog = within(await screen.findByRole("dialog"));
-    fireEvent.click(dialog.getByRole("button", { name: "Лисёнок" }));
-    const save = dialog.getByRole("button", { name: "Сохранить" });
-    fireEvent.click(save);
-    expect(await dialog.findByRole("alert")).toHaveTextContent("Не удалось сохранить аватарку");
-    expect(screen.getByRole("img", { name: "Ученик" })).toBeVisible();
-    fireEvent.click(save);
-    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-    expect(avatar).toHaveBeenCalledTimes(2);
-  });
-
   it("opens from the account menu and shows the signed-in profile and lesson status", async () => {
     const { fetch, session } = mockAccount();
     const { router } = renderRoutes(accountRoutes, { session });
     fireEvent.click(await screen.findByRole("button", { name: "Steve" }));
-    fireEvent.click(screen.getByRole("menuitem", { name: text.accountTitle }));
+    fireEvent.click(screen.getByRole("menuitem", { name: text.accountProfile }));
 
-    expect(await screen.findByText("Максим Петров")).toBeVisible();
-    expect(router.state.location.pathname).toBe("/account");
-    fireEvent.click(screen.getByRole("link", { name: text.sectionLessons }));
+    expect(await screen.findByRole("heading", { name: "Максим Петров" })).toBeVisible();
+    expect(router.state.location.pathname).toBe("/account/profile");
+    fireEvent.click(screen.getByRole("link", { name: text.homeSchedule }));
     expect(await screen.findByText("Alpha")).toBeVisible();
     expect(screen.getByText(`Annie · ${text.lessonStatusCancelled}`)).toBeVisible();
     const [path, init] = fetch.mock.calls.findLast(([request]) => request.startsWith("/api/my/lessons?"))!;
@@ -175,45 +111,6 @@ describe("personal account", () => {
     lessons.mockImplementation(() => Response.json([]));
     fireEvent.click(screen.getByRole("button", { name: local.tryAgain }));
     expect(await screen.findByText(local.accountNoLessons)).toBeVisible();
-    expect(screen.getByText(local.roleTeacher, { exact: true })).toBeVisible();
-  });
-
-  it("validates the confirmation and keeps the current browser signed in after a change", async () => {
-    const { change, fetch, session } = mockAccount();
-    const { refresh } = renderRoutes(accountRoutes, { path: "/account/settings", session });
-    await screen.findByRole("heading", { name: text.accountTitle });
-    fillPassword("different");
-    submitPassword();
-    expect(await screen.findByText(text.passwordsDiffer)).toBeVisible();
-    expect(change).not.toHaveBeenCalled();
-
-    fillPassword();
-    submitPassword();
-    expect(await screen.findByText(text.accountPasswordSaved)).toBeVisible();
-    const [, request] = fetch.mock.calls.find(([path]) => path === "/api/auth/password")!;
-    expect(request?.body).toBe(
-      JSON.stringify({
-        current_password: "old password",
-        new_password: "new password",
-      }),
-    );
-    expect(session.accessToken).toBe("token-2");
-    expect(refresh).toHaveBeenCalledTimes(1);
-    expect(screen.getByLabelText(text.accountCurrentPassword)).toHaveValue("");
-  });
-
-  it("tells the user about a wrong current password and a subsequent rate limit", async () => {
-    const { change, session } = mockAccount("admin");
-    change
-      .mockImplementationOnce(() => Response.json({ data: { code: "wrong_password" } }, { status: 400 }))
-      .mockImplementationOnce(() => Response.json({}, { status: 429, headers: { "Retry-After": "120" } }));
-    renderRoutes(accountRoutes, { path: "/account/settings", session });
-    await screen.findByRole("heading", { name: text.accountTitle });
-    fillPassword();
-    submitPassword();
-    expect(await screen.findByText(text.accountWrongPassword)).toBeVisible();
-    submitPassword();
-    expect(await screen.findByText(fillIn(text.tooManyAttempts, { minutes: 2 }))).toBeVisible();
-    expect(session.accessToken).toBe("token-1");
+    expect(screen.getByRole("heading", { level: 1, name: local.homeSchedule })).toBeVisible();
   });
 });

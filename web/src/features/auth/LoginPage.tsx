@@ -24,6 +24,7 @@ import {
   register as coreRegister,
   signIn as coreSignIn,
   validPasswordLength,
+  validUsername,
 } from "../../core/auth.ts";
 import { DisplayHeading } from "../../components/DisplayHeading.tsx";
 import type { UiText } from "../../core/shared/ui-text.ts";
@@ -31,7 +32,6 @@ import { AppLink } from "../../shared/app-link.tsx";
 import { useText } from "../../shared/i18n.tsx";
 import { useSession } from "./session.tsx";
 
-const USERNAME = /^[a-z0-9_.-]{3,32}$/;
 const NICK = /^[A-Za-z0-9_]{3,16}$/;
 
 interface FormError {
@@ -146,7 +146,7 @@ export function LoginPage({
     if (!registering) {
       return username.trim() && password ? null : text.loginEmpty;
     }
-    if (!USERNAME.test(username.trim().toLowerCase())) {
+    if (!validUsername(username.trim().toLowerCase())) {
       return text.badUsername;
     }
     if (!NICK.test(nick.trim())) {

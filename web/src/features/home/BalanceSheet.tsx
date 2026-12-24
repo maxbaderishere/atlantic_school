@@ -13,7 +13,7 @@ import type { Loadable } from "../account/views/contract.ts";
 import { RemoteBlock } from "../account/views/RemoteBlock.tsx";
 import { balanceCounts } from "./home-data.ts";
 import type { BalanceCount } from "./home-data.ts";
-import { Note, Sheet, SHEET_STYLE, SheetTitle } from "./Sheet.tsx";
+import { Note, Sheet, SHEET_STYLE, SheetTitle } from "../../components/Sheet.tsx";
 
 export function BalanceSheet({ balance }: { balance: Loadable<Balance | null> }): JSX.Element {
   const { locale, text } = useLocale();

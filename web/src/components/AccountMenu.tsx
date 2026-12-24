@@ -1,4 +1,4 @@
-// Account menu: identity, personal account, language switcher, and sign out.
+// Account menu: identity, profile, language switcher, and sign out.
 import {
   DropdownMenu,
   DropdownMenuDivider,
@@ -64,9 +64,9 @@ export function AccountMenu({ user, onSignOut }: { user: UserInfo; onSignOut: ()
       }
     >
       <DropdownMenuItem
-        label={text.accountTitle}
+        label={text.accountProfile}
         icon={<Icon icon={UserCircleIcon} size="sm" />}
-        href="/account"
+        href="/account/profile"
       />
       <DropdownMenuDivider />
       <DropdownMenuRadioGroup

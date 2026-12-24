@@ -52,7 +52,7 @@ function open({
   left = {},
   lessons = [lesson(21, "Alpha", 3)],
   balanceFails = false,
-  path = "/account",
+  path = "/account/payments",
 }: {
   role?: Role;
   locale?: Locale;
@@ -74,6 +74,21 @@ function open({
         return Response.json(lessons);
       case "/api/my/balance":
         return balanceAnswer();
+      case "/api/my/packages":
+        return Response.json({
+          methods: ["pix"],
+          packages: [
+            {
+              id: 2,
+              lesson_kind: "group",
+              lessons: 10,
+              label: "lessons",
+              price_cents: 55000,
+              currency: "BRL",
+            },
+          ],
+        });
+      case "/api/my/payments":
       case "/api/my/balance/history":
       case "/api/my/progress":
       case "/api/projects":
@@ -159,7 +174,7 @@ describe("lesson balance in the account", () => {
   it("shows no block at all to a student whose lessons are not counted", async () => {
     const { balanceAnswer } = open();
     await waitFor(() => expect(balanceAnswer).toHaveBeenCalled());
-    expect(await screen.findByText("Alpha")).toBeVisible();
+    expect(await screen.findByText("Купить уроки")).toBeVisible();
     expect(screen.queryByText("Баланс уроков")).toBeNull();
     expect(screen.queryByText(/уроки:/)).toBeNull();
     expect(screen.queryByRole("button", { name: "Попробовать ещё раз" })).toBeNull();
@@ -169,8 +184,7 @@ describe("lesson balance in the account", () => {
     const { balanceAnswer } = open({ balanceFails: true });
     const retry = await screen.findByRole("button", { name: "Попробовать ещё раз" });
     expect(screen.getAllByRole("button", { name: "Попробовать ещё раз" })).toHaveLength(1);
-    expect(await screen.findByText("Alpha")).toBeVisible();
-    expect(screen.getByText("Максим Петров")).toBeVisible();
+    expect(await screen.findByText("Купить уроки")).toBeVisible();
 
     balanceAnswer.mockImplementation(() => Response.json(balance({ group: 4 })));
     fireEvent.click(retry);
@@ -180,7 +194,7 @@ describe("lesson balance in the account", () => {
 
   it("does not ask a teacher or an admin for a balance", async () => {
     for (const role of ["teacher", "admin"] as const) {
-      const { balanceAnswer, unmount } = open({ role, left: { group: 5 } });
+      const { balanceAnswer, unmount } = open({ role, left: { group: 5 }, path: "/account/lessons" });
       expect(await screen.findByText("Alpha")).toBeVisible();
       expect(balanceAnswer).not.toHaveBeenCalled();
       expect(screen.queryByText("Баланс уроков")).toBeNull();

@@ -16,10 +16,17 @@ function StudentPayments(): JSX.Element {
   const countPaid = useCallback(() => setPaid((count) => count + 1), []);
   const balance = useBalance(api.balance, paid);
   const history = useHistory(api, paid);
+  // The history needs the balance too, so it failed with it: one retry is for the two
+  const retryBoth = (retryBalance: () => Promise<void>) => (): Promise<void> => {
+    if (history.status === "failed") {
+      history.retry();
+    }
+    return retryBalance();
+  };
 
   return (
     <PaymentsView
-      balance={balance}
+      balance={balance?.status === "failed" ? { ...balance, retry: retryBoth(balance.retry) } : balance}
       shop={<ShopSection api={api} onPaid={countPaid} attemptRef={attemptRef} />}
       // Only once lessons are known to be counted
       history={balance?.status === "ready" ? history : null}
@@ -30,5 +37,5 @@ function StudentPayments(): JSX.Element {
 export function PaymentsPage(): JSX.Element {
   const { session } = useAccount();
   // Teachers and admins have no balance
-  return session.user.role === "student" ? <StudentPayments /> : <Navigate to="/account" replace />;
+  return session.user.role === "student" ? <StudentPayments /> : <Navigate to="/account/profile" replace />;
 }

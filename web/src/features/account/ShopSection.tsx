@@ -8,6 +8,7 @@ import { useSearchParams } from "react-router";
 
 import { needsEmail, newPaymentKey } from "../../core/account.ts";
 import type { Payment, PaymentMethod, Shop, ShopPackage, createAccountApi } from "../../core/account.ts";
+import { validEmail } from "../../core/auth.ts";
 import { fillIn } from "../../core/shared/ui-text.ts";
 import { useLocale } from "../../shared/i18n.tsx";
 import { useRemote } from "../teacher/use-remote.ts";
@@ -30,7 +31,6 @@ import { ShopView } from "./views/ShopView.tsx";
 const RETURNED = "payment";
 
 /** The shape the server asks of an address; the provider is the one who writes to it. */
-const EMAIL = /^[^@\s]+@[^@\s]+\.[^@\s]+$/;
 
 type Api = ReturnType<typeof createAccountApi>;
 
@@ -143,7 +143,7 @@ function Purchases({
     }
     setError("");
     const address = email.trim();
-    if (needsEmail(method) && !EMAIL.test(address)) {
+    if (needsEmail(method) && !validEmail(address)) {
       setError(text.payEmailInvalid);
       return;
     }

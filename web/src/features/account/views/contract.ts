@@ -2,8 +2,7 @@
 // server for nothing; the requests and states live next to it, one level up.
 import type { ReactNode } from "react";
 
-import type { AvatarId, LessonKind, MyLesson, Payment, PaymentMethod } from "../../../core/account.ts";
-import type { Locale } from "../../../core/shared/locale.ts";
+import type { AvatarId, LessonKind, MyLesson, Payment, PaymentMethod, Role } from "../../../core/account.ts";
 
 /** One balance in words. */
 export interface BalanceLine {
@@ -92,52 +91,9 @@ export type MyPaymentsViewProps =
 export type Loadable<T> =
   { status: "loading" } | { status: "failed"; retry: () => void } | { status: "ready"; data: T };
 
-export type SectionId = "overview" | "lessons" | "progress" | "payments" | "settings";
-
 export interface AccountFrameViewProps {
-  person: Loadable<{ name: string; role: string; avatar: AvatarId }>;
-  /** Only the sections this person has. */
-  sections: { id: SectionId; label: string; href: string }[];
-  current: SectionId;
-  children: ReactNode;
-}
-
-export interface NextLesson {
-  group: string;
-  teacher: string;
-  /** Day and time, in words. */
-  when: string;
-  /** "soon": less than an hour is left. */
-  state: "later" | "soon" | "now";
-}
-
-export interface CourseStep {
-  /** The course and the lesson, in words. */
-  course: string;
   title: string;
-  done: number;
-  total: number;
-  isStarted: boolean;
-  href: string;
-}
-
-export interface ProjectCard {
-  id: number;
-  name: string;
-  /** The language and when it was changed. */
-  details: string;
-  open: () => void;
-}
-
-export interface OverviewViewProps {
-  next: Loadable<NextLesson | null>;
-  /** Null: lessons are not counted, or this is no student. */
-  balance: BalanceViewProps | null;
-  /** Null inside: every lesson of both courses is done. */
-  course: Loadable<CourseStep | null>;
-  projects: Loadable<ProjectCard[]>;
-  /** The panel, for teachers and admins. */
-  panelHref: string | null;
+  children: ReactNode;
 }
 
 /** A lesson that may be over; `charge` says what happened to the balance, absent when nothing did. */
@@ -200,34 +156,88 @@ export interface ShopFrameViewProps {
   closeDialog: () => void;
 }
 
-export interface SettingsViewProps {
-  profile: Loadable<{ name: string | null; nick: string; username: string; avatar: AvatarId }>;
-  changeAvatar: () => void;
-  locales: { id: Locale; name: string }[];
-  locale: Locale;
-  chooseLocale: (locale: Locale) => void;
-  password: PasswordViewProps;
+export interface ProfileCardViewProps {
+  /** The name, or the nick while there is none. */
+  name: string;
+  role: Role;
+  nick: string;
+  choices: AvatarId[];
+  avatar: AvatarId;
+  chooseAvatar: (avatar: AvatarId) => void;
+  /** The last choice was not saved. */
+  hasFailed: boolean;
 }
 
-export interface PasswordViewProps {
-  current: string;
-  next: string;
-  confirmation: string;
-  change: (field: "current" | "next" | "confirmation", value: string) => void;
-  /** Why it failed; empty when there is nothing to say. */
-  error: string;
+export interface AboutViewProps {
+  /** `empty` is said when there is no `value`. */
+  facts: { label: string; value: string | null; empty: string }[];
+  /** The family has told something. */
+  isFilled: boolean;
+  /** The form was saved a moment ago. */
   isSaved: boolean;
+  open: () => void;
+  /** The open form; null when closed. */
+  form: ReactNode | null;
+}
+
+export interface AboutValues {
+  name: string;
+  /** YYYY-MM-DD, empty when not told. */
+  birthDate: string;
+  gender: "boy" | "girl" | "none";
+}
+
+export interface AboutFormViewProps {
+  values: AboutValues;
+  change: (changes: Partial<AboutValues>) => void;
+  /** Only a student is asked for the date of birth and the gender. */
+  isStudent: boolean;
+  /** YYYY-MM-DD, the last date of birth there can be. */
+  today: string;
+  /** Why it was not saved; empty when there is nothing to say. */
+  error: string;
   isBusy: boolean;
   submit: () => void;
+  cancel: () => void;
 }
 
-export interface AvatarPickerViewProps {
-  choices: AvatarId[];
-  choice: AvatarId;
-  choose: (avatar: AvatarId) => void;
-  canSave: boolean;
+/** What a person signs in with. */
+export type AccessId = "email" | "username" | "password";
+
+export interface AccessViewProps {
+  values: { email: string | null; username: string };
+  /** What was changed a moment ago. */
+  saved: AccessId | null;
+  open: (id: AccessId) => void;
+  openId: AccessId | null;
+  /** The form of `openId`. */
+  form: ReactNode | null;
+}
+
+export interface AccessFormViewProps {
+  id: AccessId;
+  /** There is no email yet: the form adds one. */
+  isFirst: boolean;
+  next: string;
+  current: string;
+  changeNext: (next: string) => void;
+  changeCurrent: (current: string) => void;
+  /** The rule of the new value: "broken" once a wrong one was sent, "open" before. */
+  rule: "open" | "kept" | "broken";
+  /** Why the server refused the new value, the current password, or all of it; empty otherwise. */
+  nextError: string;
+  currentError: string;
+  error: string;
+  /** Both passwords are readable. */
+  areShown: boolean;
+  flipShown: () => void;
   isBusy: boolean;
-  hasFailed: boolean;
-  save: () => void;
-  close: () => void;
+  submit: () => void;
+  cancel: () => void;
+}
+
+export interface ProfileViewProps {
+  card: ProfileCardViewProps;
+  about: AboutViewProps;
+  access: AccessViewProps;
 }
