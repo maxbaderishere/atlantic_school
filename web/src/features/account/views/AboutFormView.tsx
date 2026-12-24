@@ -12,6 +12,7 @@ import type { JSX } from "react";
 
 import { useText } from "../../../shared/i18n.tsx";
 import type { AboutFormViewProps, AboutValues } from "./contract.ts";
+import { useIsPhone } from "./ProfileRow.tsx";
 
 const NAME_MAX = 64;
 type ISODateString = NonNullable<DateInputProps["value"]>;
@@ -29,6 +30,8 @@ export function AboutFormView({
   cancel,
 }: AboutFormViewProps): JSX.Element {
   const text = useText();
+  // Three words have to fit in the width of a small phone
+  const segment = useIsPhone() ? { paddingInline: "var(--spacing-1)" } : undefined;
   const genderId = useId();
   return (
     <form
@@ -67,13 +70,13 @@ export function AboutFormView({
                 id={genderId}
                 label={text.aboutGender}
                 size="lg"
-                layout="fill"
+                layout="hug"
                 value={values.gender}
                 onChange={(gender) => change({ gender: gender as AboutValues["gender"] })}
               >
-                <SegmentedControlItem value="boy" label={text.genderBoy} />
-                <SegmentedControlItem value="girl" label={text.genderGirl} />
-                <SegmentedControlItem value="none" label={text.genderNone} />
+                <SegmentedControlItem value="boy" style={segment} label={text.genderBoy} />
+                <SegmentedControlItem value="girl" style={segment} label={text.genderGirl} />
+                <SegmentedControlItem value="none" style={segment} label={text.genderNone} />
               </SegmentedControl>
             </Field>
           </>

@@ -138,16 +138,17 @@ describe("about me", () => {
     expect(sent(page, "/api/auth/me")).toEqual([
       ["PATCH", { name: "Саша Иванова", birth_date: "2017-02-03", gender: "girl" }],
     ]);
-    expect(button("Изменить «Обо мне»")).toHaveFocus();
+    await waitFor(() => expect(button("Изменить «Обо мне»")).toHaveFocus());
   });
 
   it("clears what the family does not want to tell any more", async () => {
     const page = await openProfile({ profile: ABOUT });
     await press("Изменить «Обо мне»");
     type("Дата рождения", "");
-    fireEvent.click(main().getByRole("radio", { name: "Не указывать" }));
+    fireEvent.click(main().getByRole("radio", { name: "Не указан" }));
     fireEvent.click(button("Сохранить"));
-    expect(await main().findByText("Не указан")).toBeVisible();
+    await waitFor(() => expect(main().queryByRole("radio")).toBeNull());
+    expect(main().getByText("Не указан")).toBeVisible();
     expect(sent(page, "/api/auth/me")).toEqual([
       ["PATCH", { name: PROFILE.name, birth_date: null, gender: null }],
     ]);
