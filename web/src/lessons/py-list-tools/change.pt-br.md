@@ -1,13 +1,9 @@
-O cliente mudou de ideia:
+**Dados** Pedido em texto `"stone glass tnt bricks"`.
 
-- tirar a dinamite `"tnt"`, se houver;
-- pôr um bloco de ouro em **primeiro**;
-- acrescentar vidro no fim.
-
-Mude a lista com comandos, sem mexer no texto. Construa a fila com a lista nova. Apague a fila antiga antes: a dinamite pode ter ficado lá.
+**Resultado** Mantenha o texto original. Na lista, retire `tnt`, insira `gold_block` no início e acrescente `glass` no fim. Coloque os cinco blocos nessa ordem ao longo de X em Y = 0 e Z = −4. Escolha o início.
 
 :::hint
-Se você tirar algo que não existe, `remove` para o programa. Por isso pergunte antes: `if "tnt" in blocks`.
+Combine `remove`, `insert` e `append`.
 :::
 
 :::hint
@@ -18,8 +14,6 @@ if "tnt" in blocks:
     blocks.remove("tnt")
 blocks.insert(0, "gold_block")
 blocks.append("glass")
-
-mc.fill(0, 0, -4, 9, 0, -4, "air")
 for x in range(len(blocks)):
     mc.place(x, 0, -4, blocks[x])
 ```

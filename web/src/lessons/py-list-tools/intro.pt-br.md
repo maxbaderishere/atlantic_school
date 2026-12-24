@@ -1,14 +1,11 @@
-O cliente mandou um texto só. O método `split` corta nos espaços e entrega uma lista. O método `join` faz o contrário: cola a lista em um texto.
-
 ```python
-line = "stone glass bricks"
-blocks = line.split()
-print(blocks)
-print(", ".join(blocks))
+line = "stone glass"
+items = line.split()
+items.insert(0, "sand")
+print(items.pop(0))
+print(" + ".join(items))
 ```
 
-A lista também sabe:
+`split()` divide o texto nos espaços. `insert(0, x)` coloca o valor no começo. `pop(0)` retira e devolve o primeiro item. Por isso, o console mostra `sand` e `stone + glass`. O método `join` junta textos com o separador indicado.
 
-- `insert(0, x)`: colocar no lugar de número 0;
-- `remove(x)`: tirar o primeiro valor igual;
-- `pop(0)`: retirar o valor de número 0 e **entregar** para você.
+`items.remove(x)` remove a primeira ocorrência do valor. Se não houver nenhuma, ocorrerá um erro. Confira `if x in items` antes de remover.

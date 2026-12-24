@@ -1,9 +1,9 @@
-Cada comando `place` é uma carta separada para o servidor. O `place_many` manda tudo **no mesmo envelope**. Ele recebe uma lista em que cada bloco também é uma lista: `[x, y, z, bloco]`.
+**Dados** Campo de 16 × 16 em Y = 0. X de 0 a 15, Z de −32 a −17.
 
-Cubra de neve `"snow_block"` um campo 16 × 16: X de 0 a 15, Z de −32 a −17, Y = 0. Monte a lista e mande uma vez só.
+**Resultado** Prepare 256 blocos de `snow_block` em uma compreensão. Coloque todos com uma chamada a `mc.place_many`.
 
 :::hint
-A compreensão aceita dois `for` seguidos: é um laço dentro do outro. Para o Z, use `range(-32, -16)`.
+Dois `for` seguidos na expressão funcionam como laços aninhados.
 :::
 
 :::hint

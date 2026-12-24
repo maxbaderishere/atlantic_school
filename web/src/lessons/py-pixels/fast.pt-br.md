@@ -1,22 +1,35 @@
-O retrato apareceu bloco por bloco: foram 64 comandos. Faça com que ele surja de uma vez.
+**Dados** O símbolo `#` indica `black_wool` e o ponto indica `lime_wool`. Canto inferior esquerdo em (0, 0, −12).
 
-Junte os blocos na lista `blocks` e mande com `place_many` bem no fim. Quebre o quadro antigo para ver a diferença.
+```python
+picture = [
+    "........",
+    "..####..",
+    ".##..##.",
+    ".##..##.",
+    "...##...",
+    "........",
+    "..####..",
+    "...##...",
+]
+```
+
+**Resultado** Prepare 64 blocos conforme o esquema. Chame `mc.place_many` uma vez para todo o desenho. Serão 20 blocos pretos e 44 verdes.
 
 :::hint
-No lugar de `mc.place(...)`, monte um pixel como lista: `pixel = [x, y, -12, block]`. Depois, `blocks.append(pixel)`.
+Guarde registros `[x, y, -12, block]` na lista usando `append`. Envie a lista depois dos dois laços.
 :::
 
 :::hint
 ```python
 picture = [
     "........",
-    "........",
+    "..####..",
     ".##..##.",
     ".##..##.",
     "...##...",
+    "........",
     "..####..",
-    "..####..",
-    "..#..#..",
+    "...##...",
 ]
 blocks = []
 for row in range(len(picture)):

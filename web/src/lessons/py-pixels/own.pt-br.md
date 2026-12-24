@@ -1,9 +1,9 @@
-Desenhe o seu: um coração, uma espada, a letra do nome, uma bandeira. Comece no papel quadriculado.
+**Dados** Crie um esquema com linhas de mesmo tamanho. Use três símbolos para o fundo, a figura colorida e um brilho branco. Pode ser um coração ou uma gota.
 
-Use pelo menos **três** símbolos. Deixe o espaço vazio sem bloco nenhum. Todas as linhas precisam ter o mesmo tamanho.
+**Resultado** Use `mc.place_many` para colocar pelo menos cinco blocos, incluindo pelo menos um brilho de `white_wool`. Pule o fundo. Escolha o local.
 
 :::hint
-O terceiro símbolo é mais um `elif`. Para o espaço vazio, use `continue`. Aqui está um coração como exemplo.
+Use `continue` para o fundo e `if` e `elif` para os dois tipos de lã.
 :::
 
 :::hint

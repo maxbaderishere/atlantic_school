@@ -1,27 +1,20 @@
-O programa inicial faz uma fila de montanhas. Atrás dela, em Z = −8, construa as mesmas montanhas **da mais baixa para a mais alta**.
+**Dados** Alturas `[5, 2, 7, 1, 4]`. Comece em (0, 0, −8) e avance em X.
 
-Escreva no chat a altura da maior.
+**Resultado** Use `sorted` e construa torres em ordem crescente 1, 2, 4, 5 e 7. Mostre o máximo `7` no chat. Escolha o material.
 
 :::hint
-Guarde a lista nova em uma variável: `ordered = sorted(heights)`. O laço é o mesmo, com `ordered` e outro Z.
+A altura do último bloco é uma unidade menor que a quantidade de blocos.
 :::
 
 :::hint
 ```python
 heights = [5, 2, 7, 1, 4]
-for x in range(len(heights)):
-    top = heights[x] - 1
-    mc.fill(
-        x, 0, -4,
-        x, top, -4, "stone",
-    )
-
 ordered = sorted(heights)
 for x in range(len(ordered)):
     top = ordered[x] - 1
     mc.fill(
         x, 0, -8,
-        x, top, -8, "bricks",
+        x, top, -8, "bricks"
     )
 mc.message(max(heights))
 ```

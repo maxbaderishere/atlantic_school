@@ -2,31 +2,91 @@
   "format": "lesson",
   "version": 1,
   "id": "py-comprehension",
-  "order": 23,
+  "order": 30,
   "language": "python",
   "title": {
     "ru": "Горы по росту",
     "pt-br": "Montanhas em ordem"
   },
   "summary": {
-    "ru": "23. Сортируй списки и создавай их одной строчкой.",
-    "pt-br": "23. Ordene listas e crie listas em uma linha."
+    "ru": "30. Сортировка и списочные выражения. Фильтруй числа и строй через place_many.",
+    "pt-br": "30. Ordenação e compreensão de listas. Filtre números e construa com place_many."
   },
   "steps": [
     {
       "id": "intro",
       "kind": "theory",
       "title": {
-        "ru": "Порядок и короткая запись",
-        "pt-br": "Ordem e escrita curta"
+        "ru": "Из одного списка в другой",
+        "pt-br": "De uma lista para outra"
+      }
+    },
+    {
+      "id": "stats",
+      "kind": "task",
+      "title": {
+        "ru": "Перепад высот",
+        "pt-br": "Desnível"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "chat": {
+              "contains": ["12"],
+              "count": 1,
+              "max": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "ranking",
+      "kind": "task",
+      "title": {
+        "ru": "Пьедестал",
+        "pt-br": "Pódio"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "chat": {
+              "contains": ["12", "9", "7"],
+              "count": 3,
+              "max": 3
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "cost",
+      "kind": "task",
+      "title": {
+        "ru": "Цена ремонта",
+        "pt-br": "Custo do reparo"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "chat": {
+              "contains": ["44"],
+              "count": 1,
+              "max": 1
+            }
+          }
+        ]
       }
     },
     {
       "id": "sort",
       "kind": "task",
       "title": {
-        "ru": "Построй по росту",
-        "pt-br": "Do menor para o maior"
+        "ru": "Кирпичный хребет",
+        "pt-br": "Serra de tijolos"
       },
       "check": {
         "type": "commands",
@@ -64,11 +124,31 @@
       }
     },
     {
+      "id": "filter",
+      "kind": "task",
+      "title": {
+        "ru": "Горные перевалы",
+        "pt-br": "Passagens na serra"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "chat": {
+              "contains": ["3", "19"],
+              "count": 2,
+              "max": 2
+            }
+          }
+        ]
+      }
+    },
+    {
       "id": "squares",
       "kind": "task",
       "title": {
-        "ru": "Одной строчкой",
-        "pt-br": "Em uma linha"
+        "ru": "Квадраты в меди",
+        "pt-br": "Quadrados de cobre"
       },
       "check": {
         "type": "commands",
@@ -89,11 +169,45 @@
       }
     },
     {
+      "id": "peaks",
+      "kind": "task",
+      "title": {
+        "ru": "Гребень волны",
+        "pt-br": "Crista da onda"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "sent": {
+              "command": "world.place_many",
+              "max": 1
+            }
+          },
+          {
+            "blocks": {
+              "block": "glass",
+              "in": [
+                [0, 0, -15],
+                [1, 1, -15],
+                [2, 2, -15],
+                [3, 0, -15],
+                [4, 1, -15],
+                [5, 2, -15],
+                [6, 0, -15],
+                [7, 1, -15]
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
       "id": "field",
       "kind": "task",
       "title": {
-        "ru": "256 блоков за раз",
-        "pt-br": "256 blocos de uma vez"
+        "ru": "Снегопад за один вызов",
+        "pt-br": "Neve de uma vez"
       },
       "check": {
         "type": "commands",
@@ -116,8 +230,19 @@
       "id": "outro",
       "kind": "theory",
       "title": {
-        "ru": "Прочитай с середины",
-        "pt-br": "Leia a partir do meio"
+        "ru": "Порядок важен",
+        "pt-br": "A ordem importa"
+      }
+    },
+    {
+      "id": "quiz",
+      "kind": "task",
+      "title": {
+        "ru": "Проверь себя",
+        "pt-br": "Teste o que aprendeu"
+      },
+      "check": {
+        "type": "none"
       }
     }
   ]

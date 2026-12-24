@@ -1,9 +1,22 @@
-Construa o quadro em Z = −12: o ponto `.` é lã verde `"lime_wool"` e o símbolo `#` é lã preta `"black_wool"`.
+**Dados** O símbolo `#` indica `black_wool` e o ponto indica `lime_wool`. Canto inferior esquerdo em (0, 0, −12).
 
-O laço de fora percorre as linhas; o de dentro, os símbolos. Calcule a altura de cada linha: a linha 0 fica em Y = 7 e a linha 7, em Y = 0.
+```python
+picture = [
+    "........",
+    "........",
+    ".##..##.",
+    ".##..##.",
+    "...##...",
+    "..####..",
+    "..####..",
+    "..#..#..",
+]
+```
+
+**Resultado** Faça um retrato de 8 × 8 com `mc.place` conforme o esquema. Duas linhas verdes no topo. São 20 posições pretas e 44 verdes.
 
 :::hint
-`y = len(picture) - 1 - row`. Confira com a linha 0: 8 − 1 − 0 = 7.
+A linha 0 fica na altura 7 e a linha 7 na altura 0. Escolha a cor de cada símbolo.
 :::
 
 :::hint

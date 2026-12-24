@@ -1,9 +1,9 @@
-Faça uma lista com quatro cores: vermelho `"red_wool"`, amarelo `"yellow_wool"`, verde `"lime_wool"` e azul `"blue_wool"`.
+**Dados** Lista de materiais na ordem `red_wool`, `yellow_wool`, `lime_wool`, `blue_wool`.
 
-Construa uma coluna em X = 0, Z = −4, com a primeira cor embaixo. Depois acrescente uma quinta cor à lista. O laço precisa mudar?
+**Resultado** Em X = 0 e Z = −4, empilhe os itens da lista a partir de Y = 0. O bloco azul ficará em Y = 3.
 
 :::hint
-O número da cor é a própria altura: `for y in range(len(colors))`, e o bloco é `colors[y]`.
+Use o índice da cor como altura.
 :::
 
 :::hint

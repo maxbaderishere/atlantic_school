@@ -1,9 +1,9 @@
-O pedido é `"stone glass tnt bricks"`. Transforme em lista e coloque os blocos em fila, Z = −4.
+**Dados** Pedido em texto `"stone glass tnt bricks"`.
 
-Escreva no chat quantos blocos há no pedido.
+**Resultado** Use `split` para obter a lista. Faça a fila na ordem do pedido ao longo de X em Y = 0 e Z = −4. Escolha o início. Envie ao chat a quantidade de blocos `4`.
 
 :::hint
-Depois do `split`, você tem uma lista comum. O tamanho vem de `len(blocks)`, e o lugar na fila é o número do bloco.
+Use o índice do item como X.
 :::
 
 :::hint

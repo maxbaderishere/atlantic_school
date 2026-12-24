@@ -2,31 +2,71 @@
   "format": "lesson",
   "version": 1,
   "id": "py-list-tools",
-  "order": 22,
+  "order": 29,
   "language": "python",
   "title": {
     "ru": "Очередь заказов",
-    "pt-br": "A fila de pedidos"
+    "pt-br": "Fila de pedidos"
   },
   "summary": {
-    "ru": "22. Превращай строку в список и меняй его.",
-    "pt-br": "22. Transforme um texto em lista e mude a lista."
+    "ru": "29. Методы строк и списков. Разбери заказ через split и собери отчёт через join.",
+    "pt-br": "29. Métodos de texto e listas. Leia pedidos com split e gere relatórios com join."
   },
   "steps": [
     {
       "id": "intro",
       "kind": "theory",
       "title": {
-        "ru": "Из строки в список и обратно",
-        "pt-br": "Do texto para a lista e de volta"
+        "ru": "От строки до очереди",
+        "pt-br": "Do texto à fila"
+      }
+    },
+    {
+      "id": "words",
+      "kind": "task",
+      "title": {
+        "ru": "Сколько позиций?",
+        "pt-br": "Quantos itens?"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "chat": {
+              "contains": ["3"],
+              "count": 1,
+              "max": 1
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "route",
+      "kind": "task",
+      "title": {
+        "ru": "Объявление маршрута",
+        "pt-br": "Anúncio do trajeto"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "chat": {
+              "contains": ["A-B-C"],
+              "count": 1,
+              "max": 1
+            }
+          }
+        ]
       }
     },
     {
       "id": "order",
       "kind": "task",
       "title": {
-        "ru": "Выполни заказ",
-        "pt-br": "Faça o pedido"
+        "ru": "Доставка на склад",
+        "pt-br": "Entrega no depósito"
       },
       "check": {
         "type": "commands",
@@ -68,11 +108,51 @@
       }
     },
     {
+      "id": "stack",
+      "kind": "task",
+      "title": {
+        "ru": "Стопка карт",
+        "pt-br": "Pilha de mapas"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "chat": {
+              "contains": ["E", "S"],
+              "count": 2,
+              "max": 2
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "remove",
+      "kind": "task",
+      "title": {
+        "ru": "Один лишний билет",
+        "pt-br": "Um bilhete extra"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "chat": {
+              "contains": ["B A C"],
+              "count": 1,
+              "max": 1
+            }
+          }
+        ]
+      }
+    },
+    {
       "id": "change",
       "kind": "task",
       "title": {
-        "ru": "Заказ изменился",
-        "pt-br": "O pedido mudou"
+        "ru": "Безопасный заказ",
+        "pt-br": "Pedido seguro"
       },
       "check": {
         "type": "commands",
@@ -117,24 +197,63 @@
       }
     },
     {
+      "id": "rotate",
+      "kind": "task",
+      "title": {
+        "ru": "Смена дежурного",
+        "pt-br": "Troca de turno"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "chat": {
+              "contains": ["Tom Leo Lia"],
+              "count": 1,
+              "max": 1
+            }
+          }
+        ]
+      }
+    },
+    {
       "id": "queue",
       "kind": "task",
       "title": {
-        "ru": "По одному!",
-        "pt-br": "Um de cada vez!"
+        "ru": "Башня из очереди",
+        "pt-br": "Torre da fila"
       },
       "check": {
         "type": "commands",
         "needs": [
           {
             "blocks": {
-              "in": [[0, 0, -8, 0, 20, -8]],
-              "count": 3
+              "block": "stone",
+              "in": [[0, 0, -8]]
+            }
+          },
+          {
+            "blocks": {
+              "block": "glass",
+              "in": [[0, 1, -8]]
+            }
+          },
+          {
+            "blocks": {
+              "block": "bricks",
+              "in": [[0, 2, -8]]
+            }
+          },
+          {
+            "blocks": {
+              "block": "sand",
+              "in": [[0, 3, -8]]
             }
           },
           {
             "chat": {
-              "count": 3
+              "count": 4,
+              "max": 4
             }
           }
         ]
@@ -146,6 +265,17 @@
       "title": {
         "ru": "Очередь или стопка?",
         "pt-br": "Fila ou pilha?"
+      }
+    },
+    {
+      "id": "quiz",
+      "kind": "task",
+      "title": {
+        "ru": "Проверь себя",
+        "pt-br": "Teste o que aprendeu"
+      },
+      "check": {
+        "type": "none"
       }
     }
   ]

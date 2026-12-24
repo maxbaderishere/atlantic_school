@@ -1,9 +1,9 @@
-Crie a lista de alturas 1, 4, 9, 16, 25, ou seja, 1·1, 2·2, 3·3 e assim por diante. Não digite os números: monte a lista em uma linha a partir de `range(1, 6)`.
+**Dados** Números de `range(1, 6)`. A altura de cada torre é o quadrado do número.
 
-Construa torres de `"copper_block"` com X de 1 a 5, Z = −12.
+**Resultado** Obtenha as alturas 1, 4, 9, 16 e 25 com uma compreensão. Construa torres de `copper_block` a partir de Y = 0, X de 1 a 5 e Z = −12.
 
 :::hint
-`[n * n for n in range(1, 6)]`. Os números da lista começam em zero, mas as torres começam em X = 1.
+O quadrado de `n` vale `n * n`. A primeira torre tem índice 0 e X igual a 1.
 :::
 
 :::hint

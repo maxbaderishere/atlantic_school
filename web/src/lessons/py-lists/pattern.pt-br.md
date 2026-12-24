@@ -1,9 +1,9 @@
-Faça uma fila de 12 blocos em Z = −12 com as cores da lista em círculo: vermelho, amarelo, verde, azul, vermelho de novo…
+**Dados** Lista de materiais na ordem `red_wool`, `yellow_wool`, `lime_wool`, `blue_wool`.
 
-Os números da lista acabam no 3. O que fazer com o 4 para ele virar zero?
+**Resultado** Faça uma fila de 12 blocos ao longo de X em Y = 0 e Z = −12. Escolha onde começar. Repita as cores na ordem três vezes.
 
 :::hint
-Use o resto da divisão pelo tamanho da lista: `x % len(colors)`. Foi assim que voltamos ao começo do alfabeto na cifra.
+O resto da divisão do passo pelo tamanho da lista dá o índice da próxima cor.
 :::
 
 :::hint

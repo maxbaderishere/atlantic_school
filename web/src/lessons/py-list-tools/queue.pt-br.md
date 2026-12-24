@@ -1,9 +1,9 @@
-Agora vamos fazer uma torre com a fila. Tire um bloco do começo da lista, coloque no topo e escreva no chat o que ainda falta. Pausa de um segundo. A torre fica em X = 0, Z = −8.
+**Dados** Pedido `"stone glass bricks sand"`. A torre fica em X = 0 e Z = −8.
 
-O laço continua até a lista ficar vazia. Para o Python, lista vazia quer dizer “não”, então basta `while blocks:`.
+**Resultado** Separe o pedido, retire o primeiro bloco e empilhe a partir de Y = 0. Após cada bloco, envie ao chat o restante com um título. Serão quatro mensagens. Na última, só o título.
 
 :::hint
-`block = blocks.pop(0)` retira e entrega ao mesmo tempo. O que falta aparece com `", ".join(blocks)`. Escreva uma palavra antes, para a mensagem não ficar vazia.
+`while blocks` repete enquanto houver itens. `pop(0)` encurta a lista. `mc.wait(1)` faz uma pausa de um segundo.
 :::
 
 :::hint

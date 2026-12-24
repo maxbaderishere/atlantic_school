@@ -1,5 +1,1 @@
-`pop(0)` pega o primeiro, como em uma fila de mercado. Já `pop()` sem número pega o **último**, como um prato da pilha. Como fica a torre se você apagar o zero?
-
-A lista tem dois vidros. Quantos sobram depois de `blocks.remove("glass")`?
-
-★ E se o pedido vier com vírgulas: `"stone,glass"`? Use `split(",")`.
+Escreva três nomes. Risque o primeiro e coloque esse nome no fim. Qual método devolve o nome nessa operação? `pop(0)` trabalha com o início da fila e `pop()` com o topo da pilha.

@@ -2,23 +2,94 @@
   "format": "lesson",
   "version": 1,
   "id": "py-lists",
-  "order": 21,
+  "order": 28,
   "language": "python",
   "title": {
     "ru": "Палитра строителя",
-    "pt-br": "A paleta do construtor"
+    "pt-br": "Paleta do construtor"
   },
   "summary": {
-    "ru": "21. Храни много значений в одной переменной.",
-    "pt-br": "21. Guarde muitos valores em uma só variável."
+    "ru": "28. Списки, индексы и append. Собирай образцы и повторяй узоры.",
+    "pt-br": "28. Listas, índices e append. Colete amostras e repita padrões."
   },
   "steps": [
     {
       "id": "intro",
       "kind": "theory",
       "title": {
-        "ru": "Список",
-        "pt-br": "A lista"
+        "ru": "Что хранит список?",
+        "pt-br": "O que uma lista guarda?"
+      }
+    },
+    {
+      "id": "edge",
+      "kind": "task",
+      "title": {
+        "ru": "Крайние сундуки",
+        "pt-br": "Baús das pontas"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "chat": {
+              "contains": ["12", "19"],
+              "count": 2,
+              "max": 2
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "swap",
+      "kind": "task",
+      "title": {
+        "ru": "Образец витрины",
+        "pt-br": "Amostra da vitrine"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "blocks": {
+              "block": "stone",
+              "in": [[0, 0, -7]]
+            }
+          },
+          {
+            "blocks": {
+              "block": "bricks",
+              "in": [[1, 0, -7]]
+            }
+          },
+          {
+            "blocks": {
+              "block": "glass",
+              "in": [[2, 0, -7]]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "slice",
+      "kind": "task",
+      "title": {
+        "ru": "Середина пути",
+        "pt-br": "Meio do percurso"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "chat": {
+              "contains": ["2", "6", "3"],
+              "count": 3,
+              "max": 3
+            }
+          }
+        ]
       }
     },
     {
@@ -26,7 +97,7 @@
       "kind": "task",
       "title": {
         "ru": "Радужный столб",
-        "pt-br": "A coluna arco-íris"
+        "pt-br": "Coluna arco-íris"
       },
       "check": {
         "type": "commands",
@@ -59,11 +130,31 @@
       }
     },
     {
+      "id": "samples",
+      "kind": "task",
+      "title": {
+        "ru": "Отбор проб",
+        "pt-br": "Seleção de amostras"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "chat": {
+              "contains": ["3", "9"],
+              "count": 2,
+              "max": 2
+            }
+          }
+        ]
+      }
+    },
+    {
       "id": "append",
       "kind": "task",
       "title": {
-        "ru": "Список растёт",
-        "pt-br": "A lista cresce"
+        "ru": "Сканер и копия",
+        "pt-br": "Leitor e cópia"
       },
       "check": {
         "type": "commands",
@@ -102,26 +193,81 @@
       }
     },
     {
-      "id": "pattern",
+      "id": "mirror",
       "kind": "task",
       "title": {
-        "ru": "Узор без конца",
-        "pt-br": "Um padrão sem fim"
+        "ru": "Зеркальный бордюр",
+        "pt-br": "Borda espelhada"
       },
       "check": {
         "type": "commands",
         "needs": [
           {
             "blocks": {
-              "in": [[-64, 0, -12, 63, 0, -12]],
-              "count": 12
+              "block": "stone",
+              "in": [
+                [0, 0, -18],
+                [5, 0, -18]
+              ]
             }
           },
           {
             "blocks": {
+              "block": "glass",
+              "in": [
+                [1, 0, -18],
+                [4, 0, -18]
+              ]
+            }
+          },
+          {
+            "blocks": {
+              "block": "bricks",
+              "in": [
+                [2, 0, -18],
+                [3, 0, -18]
+              ]
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "pattern",
+      "kind": "task",
+      "title": {
+        "ru": "Узор без конца",
+        "pt-br": "Padrão sem fim"
+      },
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "blocks": {
               "block": "red_wool",
-              "in": [[-64, 0, -12, 63, 0, -12]],
-              "count": 2
+              "count": 3,
+              "in": [[-64, 0, -12, 63, 0, -12]]
+            }
+          },
+          {
+            "blocks": {
+              "block": "yellow_wool",
+              "count": 3,
+              "in": [[-64, 0, -12, 63, 0, -12]]
+            }
+          },
+          {
+            "blocks": {
+              "block": "lime_wool",
+              "count": 3,
+              "in": [[-64, 0, -12, 63, 0, -12]]
+            }
+          },
+          {
+            "blocks": {
+              "block": "blue_wool",
+              "count": 3,
+              "in": [[-64, 0, -12, 63, 0, -12]]
             }
           }
         ]
@@ -131,8 +277,19 @@
       "id": "outro",
       "kind": "theory",
       "title": {
-        "ru": "Номер за краем",
-        "pt-br": "Um número fora da lista"
+        "ru": "Как не выйти за край",
+        "pt-br": "Como evitar um índice inválido"
+      }
+    },
+    {
+      "id": "quiz",
+      "kind": "task",
+      "title": {
+        "ru": "Проверь себя",
+        "pt-br": "Teste o que aprendeu"
+      },
+      "check": {
+        "type": "none"
       }
     }
   ]

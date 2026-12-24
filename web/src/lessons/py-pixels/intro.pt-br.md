@@ -1,14 +1,11 @@
-Olhe o programa da lição. Reconhece quem é? Cada texto é uma linha de pixels, e a lista mantém as linhas juntas.
+Escreva o desenho como uma lista de textos de mesmo tamanho, começando por cima. Cada símbolo representa uma posição.
 
 ```python
-picture = [
-    "#.#",
-    ".#.",
-]
+picture = ["..#", "##."]
 print(picture[0])
-print(picture[0][2])
+print(picture[1][2])
 ```
 
-O primeiro número escolhe a **linha**; o segundo, o **símbolo** dentro dela.
+O primeiro índice escolhe a linha e o segundo escolhe o símbolo. A saída será `..#` e um ponto.
 
-Há uma armadilha. A linha de número 0 é a **de cima**, mas no Minecraft Y = 0 é embaixo. Sem pensar nisso, o quadro fica de ponta-cabeça.
+As linhas vão de cima para baixo, mas a altura no Minecraft cresce de baixo para cima. Para um desenho começando no chão, use `y = len(picture) - 1 - row`. O índice do símbolo vira X e Z fica fixo. Para enviar o desenho de uma vez, passe uma lista de registros `[x, y, z, material]` a `mc.place_many`.
