@@ -2,15 +2,15 @@
   "format": "lesson",
   "version": 1,
   "id": "py-text-tools",
-  "order": 18,
+  "order": 26,
   "language": "python",
   "title": {
     "ru": "Мастерская текста",
     "pt-br": "Oficina de texto"
   },
   "summary": {
-    "ru": "18. Вырезай, заменяй и ищи внутри строк.",
-    "pt-br": "18. Corte, troque e procure dentro das strings."
+    "ru": "26. Методы строк. Очисти имя, найди метку и перекрась бетон.",
+    "pt-br": "26. Métodos de strings. Limpe nomes, ache marcas e transforme lã em concreto."
   },
   "steps": [
     {
@@ -19,6 +19,131 @@
       "title": {
         "ru": "Срезы и методы",
         "pt-br": "Fatias e métodos"
+      }
+    },
+    {
+      "id": "trim",
+      "title": {
+        "ru": "Лишние пробелы",
+        "pt-br": "Espaços extras"
+      },
+      "kind": "task",
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "sent": {
+              "command": "player.message",
+              "args": {
+                "text": "Sea Fox"
+              }
+            },
+            "text": {
+              "ru": "Сверь ответ в чате с образцом, включая пробелы и регистр.",
+              "pt-br": "Confira a resposta no chat, inclusive espaços e maiúsculas."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "shout",
+      "title": {
+        "ru": "Сигнал тревоги",
+        "pt-br": "Alerta"
+      },
+      "kind": "task",
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "sent": {
+              "command": "player.message",
+              "args": {
+                "text": "LAVA"
+              }
+            },
+            "text": {
+              "ru": "Сверь ответ в чате с образцом, включая пробелы и регистр.",
+              "pt-br": "Confira a resposta no chat, inclusive espaços e maiúsculas."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "tracks",
+      "title": {
+        "ru": "Пары рельсов",
+        "pt-br": "Pares de trilhos"
+      },
+      "kind": "task",
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "sent": {
+              "command": "player.message",
+              "args": {
+                "text": "3"
+              }
+            },
+            "text": {
+              "ru": "Сверь ответ в чате с образцом, включая пробелы и регистр.",
+              "pt-br": "Confira a resposta no chat, inclusive espaços e maiúsculas."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "marker",
+      "title": {
+        "ru": "Первая шахта",
+        "pt-br": "Primeira mina"
+      },
+      "kind": "task",
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "sent": {
+              "command": "player.message",
+              "args": {
+                "text": "5"
+              }
+            },
+            "text": {
+              "ru": "Сверь ответ в чате с образцом, включая пробелы и регистр.",
+              "pt-br": "Confira a resposta no chat, inclusive espaços e maiúsculas."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "ticket",
+      "title": {
+        "ru": "Билет на паром",
+        "pt-br": "Bilhete da balsa"
+      },
+      "kind": "task",
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "sent": {
+              "command": "player.message",
+              "args": {
+                "text": "True"
+              }
+            },
+            "text": {
+              "ru": "Сверь ответ в чате с образцом, включая пробелы и регистр.",
+              "pt-br": "Confira a resposta no chat, inclusive espaços e maiúsculas."
+            }
+          }
+        ]
       }
     },
     {
@@ -130,11 +255,14 @@
       }
     },
     {
-      "id": "outro",
-      "kind": "theory",
+      "id": "quiz",
       "title": {
-        "ru": "Отрежь нужное",
-        "pt-br": "Corte o pedaço certo"
+        "ru": "Проверь себя",
+        "pt-br": "Teste seus conhecimentos"
+      },
+      "kind": "task",
+      "check": {
+        "type": "none"
       }
     }
   ]

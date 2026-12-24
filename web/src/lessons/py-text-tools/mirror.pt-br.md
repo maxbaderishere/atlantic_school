@@ -1,6 +1,10 @@
-Um palíndromo é igual nos dois sentidos. Teste `word = "Arara"`: se for palíndromo, coloque um bloco de esmeralda no ponto (0, 0, −8); se não, lã vermelha.
+**Dados**
 
-Por que no começo a resposta é “não”? Repare na letra maiúscula.
+`word = "Arara"`
+
+**Resultado**
+
+Se a palavra for igual nos dois sentidos ignorando maiúsculas, coloque `emerald_block` em (0, 0, −8). Caso contrário, coloque `red_wool`.
 
 :::hint
 Deixe todas as letras minúsculas: `word = word.lower()`. Depois compare `word` com `word[::-1]`.

@@ -2,15 +2,15 @@
   "format": "lesson",
   "version": 1,
   "id": "py-fstrings",
-  "order": 19,
+  "order": 27,
   "language": "python",
   "title": {
-    "ru": "Табло",
-    "pt-br": "O placar"
+    "ru": "Табло и часы",
+    "pt-br": "Placar e relógio"
   },
   "summary": {
-    "ru": "19. Вставляй значения прямо внутрь текста.",
-    "pt-br": "19. Coloque valores direto dentro do texto."
+    "ru": "27. Форматирование. Покажи цену, таймер и координаты.",
+    "pt-br": "27. Formatação. Mostre preços, tempo e coordenadas."
   },
   "steps": [
     {
@@ -19,6 +19,131 @@
       "title": {
         "ru": "Буква f перед кавычкой",
         "pt-br": "A letra f antes das aspas"
+      }
+    },
+    {
+      "id": "badge",
+      "title": {
+        "ru": "Имя команды",
+        "pt-br": "Nome da equipe"
+      },
+      "kind": "task",
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "sent": {
+              "command": "player.message",
+              "args": {
+                "text": "[ Fox ]"
+              }
+            },
+            "text": {
+              "ru": "Сверь ответ в чате с образцом, включая пробелы и регистр.",
+              "pt-br": "Confira a resposta no chat, inclusive espaços e maiúsculas."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "trade",
+      "title": {
+        "ru": "Чек торговца",
+        "pt-br": "Recibo"
+      },
+      "kind": "task",
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "sent": {
+              "command": "player.message",
+              "args": {
+                "text": "28 XP"
+              }
+            },
+            "text": {
+              "ru": "Сверь ответ в чате с образцом, включая пробелы и регистр.",
+              "pt-br": "Confira a resposta no chat, inclusive espaços e maiúsculas."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "room",
+      "title": {
+        "ru": "Номер комнаты",
+        "pt-br": "Número do quarto"
+      },
+      "kind": "task",
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "sent": {
+              "command": "player.message",
+              "args": {
+                "text": "R009"
+              }
+            },
+            "text": {
+              "ru": "Сверь ответ в чате с образцом, включая пробелы и регистр.",
+              "pt-br": "Confira a resposta no chat, inclusive espaços e maiúsculas."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "fuel",
+      "title": {
+        "ru": "Запас топлива",
+        "pt-br": "Reserva de combustível"
+      },
+      "kind": "task",
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "sent": {
+              "command": "player.message",
+              "args": {
+                "text": "62.5%"
+              }
+            },
+            "text": {
+              "ru": "Сверь ответ в чате с образцом, включая пробелы и регистр.",
+              "pt-br": "Confira a resposta no chat, inclusive espaços e maiúsculas."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "timer",
+      "title": {
+        "ru": "Таймер шахты",
+        "pt-br": "Temporizador da mina"
+      },
+      "kind": "task",
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "sent": {
+              "command": "player.message",
+              "args": {
+                "text": "03:07"
+              }
+            },
+            "text": {
+              "ru": "Сверь ответ в чате с образцом, включая пробелы и регистр.",
+              "pt-br": "Confira a resposta no chat, inclusive espaços e maiúsculas."
+            }
+          }
+        ]
       }
     },
     {
@@ -94,11 +219,14 @@
       }
     },
     {
-      "id": "outro",
-      "kind": "theory",
+      "id": "quiz",
       "title": {
-        "ru": "Почини табло",
-        "pt-br": "Conserte o placar"
+        "ru": "Проверь себя",
+        "pt-br": "Teste seus conhecimentos"
+      },
+      "kind": "task",
+      "check": {
+        "type": "none"
       }
     }
   ]

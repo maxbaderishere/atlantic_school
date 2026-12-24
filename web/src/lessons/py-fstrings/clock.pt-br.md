@@ -1,6 +1,10 @@
-Faça um dia inteiro passar e mostre a hora no relógio: `06:00`, `08:00`…
+**Dados**
 
-No jogo, o dia começa às seis da manhã. `mc.set_time(0)` é 6:00, e cada hora soma 1000. Vá de 2 em 2 horas, de 0 até 22. No fim, volte ao normal com `mc.reset_time()`.
+O comando `mc.set_time(0)` marca 06:00. Cada hora vale 1000 ticks.
+
+**Resultado**
+
+Mude o horário e mostre as horas no chat a cada duas horas durante um dia. Exemplo `06:00`, `08:00`… Após 22:00 vem 00:00. Restaure com `mc.reset_time()`.
 
 :::hint
 A hora no relógio é `hour + 6`. Depois das 23, volta ao zero, então use o resto: `(hour + 6) % 24`. Dois algarismos: `:02`.

@@ -1,0 +1,236 @@
+{
+  "format": "lesson",
+  "version": 1,
+  "id": "py-slices",
+  "language": "python",
+  "steps": [
+    {
+      "id": "intro",
+      "kind": "theory",
+      "title": {
+        "ru": "Срезы на карте",
+        "pt-br": "Fatias no mapa"
+      }
+    },
+    {
+      "id": "port",
+      "title": {
+        "ru": "Порт отправления",
+        "pt-br": "Porto de partida"
+      },
+      "kind": "task",
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "sent": {
+              "command": "player.message",
+              "args": {
+                "text": "RIO"
+              }
+            },
+            "text": {
+              "ru": "Сверь ответ в чате с образцом, включая пробелы и регистр.",
+              "pt-br": "Confira a resposta no chat, inclusive espaços e maiúsculas."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "wagon",
+      "title": {
+        "ru": "Номер вагона",
+        "pt-br": "Número do vagão"
+      },
+      "kind": "task",
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "sent": {
+              "command": "player.message",
+              "args": {
+                "text": "042"
+              }
+            },
+            "text": {
+              "ru": "Сверь ответ в чате с образцом, включая пробелы и регистр.",
+              "pt-br": "Confira a resposta no chat, inclusive espaços e maiúsculas."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "frame",
+      "title": {
+        "ru": "Надпись в рамке",
+        "pt-br": "Texto emoldurado"
+      },
+      "kind": "task",
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "sent": {
+              "command": "player.message",
+              "args": {
+                "text": "BASE"
+              }
+            },
+            "text": {
+              "ru": "Сверь ответ в чате с образцом, включая пробелы и регистр.",
+              "pt-br": "Confira a resposta no chat, inclusive espaços e maiúsculas."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "axis",
+      "title": {
+        "ru": "Координата X",
+        "pt-br": "Coordenada X"
+      },
+      "kind": "task",
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "sent": {
+              "command": "player.message",
+              "args": {
+                "text": "-12"
+              }
+            },
+            "text": {
+              "ru": "Сверь ответ в чате с образцом, включая пробелы и регистр.",
+              "pt-br": "Confira a resposta no chat, inclusive espaços e maiúsculas."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "radio",
+      "title": {
+        "ru": "Помехи в эфире",
+        "pt-br": "Ruído no rádio"
+      },
+      "kind": "task",
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "sent": {
+              "command": "player.message",
+              "args": {
+                "text": "CAVE"
+              }
+            },
+            "text": {
+              "ru": "Сверь ответ в чате с образцом, включая пробелы и регистр.",
+              "pt-br": "Confira a resposta no chat, inclusive espaços e maiúsculas."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "back",
+      "title": {
+        "ru": "Обратный путь",
+        "pt-br": "Caminho de volta"
+      },
+      "kind": "task",
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "sent": {
+              "command": "player.message",
+              "args": {
+                "text": "GDCBA"
+              }
+            },
+            "text": {
+              "ru": "Сверь ответ в чате с образцом, включая пробелы и регистр.",
+              "pt-br": "Confira a resposta no chat, inclusive espaços e maiúsculas."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "rotate",
+      "title": {
+        "ru": "Смена караула",
+        "pt-br": "Troca da guarda"
+      },
+      "kind": "task",
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "sent": {
+              "command": "player.message",
+              "args": {
+                "text": "BCDA"
+              }
+            },
+            "text": {
+              "ru": "Сверь ответ в чате с образцом, включая пробелы и регистр.",
+              "pt-br": "Confira a resposta no chat, inclusive espaços e maiúsculas."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "halves",
+      "title": {
+        "ru": "Два острова",
+        "pt-br": "Duas ilhas"
+      },
+      "kind": "task",
+      "check": {
+        "type": "commands",
+        "needs": [
+          {
+            "sent": {
+              "command": "player.message",
+              "args": {
+                "text": "WESTEAST"
+              }
+            },
+            "text": {
+              "ru": "Сверь ответ в чате с образцом, включая пробелы и регистр.",
+              "pt-br": "Confira a resposta no chat, inclusive espaços e maiúsculas."
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "quiz",
+      "title": {
+        "ru": "Проверь себя",
+        "pt-br": "Teste seus conhecimentos"
+      },
+      "kind": "task",
+      "check": {
+        "type": "none"
+      }
+    }
+  ],
+  "title": {
+    "ru": "Срезы на карте",
+    "pt-br": "Fatias no mapa"
+  },
+  "order": 25,
+  "summary": {
+    "ru": "25. Срезы. Извлеки координаты, пропусти помехи и разверни маршрут.",
+    "pt-br": "25. Fatias. Extraia coordenadas, pule ruídos e inverta a rota."
+  }
+}

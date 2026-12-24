@@ -1,6 +1,10 @@
-Faça uma máquina: ela vê a lã e coloca no ponto (5, 0, −4) um **concreto da mesma cor**. O nome do concreto é igual, mas termina com `_concrete`.
+**Dados**
 
-Não precisa testar as 16 cores com `if`. Teste com três cores e com pedra.
+Coloque `red_wool` em (3, 0, −4). Leia o material do mundo.
+
+**Resultado**
+
+Em (5, 0, −4), coloque concreto da mesma cor, aqui `red_concrete`. Para um bloco sem o final `_wool`, deixe ar.
 
 :::hint
 `name.replace("_wool", "_concrete")` entrega o nome novo. Faça isso só dentro da condição da lã.

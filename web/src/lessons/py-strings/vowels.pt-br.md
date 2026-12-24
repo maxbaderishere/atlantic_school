@@ -1,6 +1,10 @@
-Percorra a palavra `"MINECRAFT"` letra por letra. Vogal vira bloco de ouro; consoante, pedra.
+**Dados**
 
-Para saber se a letra é uma vogal, use a palavra `in`: `letter in "AEIOU"`.
+`MINECRAFT` · `AEIOU`
+
+**Resultado**
+
+Monte uma fila por letra. Use `gold_block` para as vogais de AEIOU e `stone` para as demais.
 
 :::hint
 O laço `for letter in word` não traz o número, então conte o `x` você mesmo: crie antes do laço e some 1 no fim de cada repetição.

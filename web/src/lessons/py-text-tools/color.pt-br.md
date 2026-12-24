@@ -1,6 +1,10 @@
-Coloque com a mão uma lã de qualquer cor no ponto (3, 0, −4). O nome dela termina com `_wool`: `red_wool`, `light_blue_wool`.
+**Dados**
 
-Se for lã, escreva no chat **só a cor**. Se não for, “Isso não é lã”.
+Coloque `red_wool` em (3, 0, −4). Leia o bloco com `mc.get_block`.
+
+**Resultado**
+
+Para lã, envie só a cor ao chat, aqui `red`. Caso contrário, avise que não é lã.
 
 :::hint
 `"_wool"` tem cinco símbolos. Tudo menos os cinco últimos é `name[:-5]`.
