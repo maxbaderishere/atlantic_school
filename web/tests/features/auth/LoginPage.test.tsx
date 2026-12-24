@@ -11,7 +11,7 @@ const form = (name: string) => screen.getByRole("form", { name });
 /** Types into fields of a form by their label. */
 function fill(name: string, values: Record<string, string>): void {
   for (const [label, value] of Object.entries(values)) {
-    fireEvent.change(within(form(name)).getByLabelText(label), { target: { value } });
+    fireEvent.change(within(form(name)).getByLabelText(label, { selector: "input" }), { target: { value } });
   }
 }
 
@@ -29,14 +29,14 @@ function routesFor(signIn: NonNullable<LoginPageProps["signIn"]>) {
 describe("LoginPage", () => {
   it("reveals a password on request and masks it again after switching forms", async () => {
     renderRoutes(routesFor(signInFails()), { path: "/login" });
-    fireEvent.click(await screen.findByRole("button", { name: "Показать пароль" }));
-    expect(screen.getByLabelText("Пароль")).toHaveAttribute("type", "text");
+    fireEvent.click(await screen.findByRole("button", { name: "Показать пароли" }));
+    expect(screen.getByLabelText("Пароль", { selector: "input" })).toHaveAttribute("type", "text");
     fireEvent.click(screen.getByRole("link", { name: "Регистрация" }));
     expect(await screen.findByLabelText("Код приглашения")).toHaveFocus();
-    expect(await screen.findByLabelText("Пароль")).toHaveAttribute("type", "password");
+    expect(await screen.findByLabelText("Пароль", { selector: "input" })).toHaveAttribute("type", "password");
   });
 
-  it.fails("is only the window with the form on the water, without a picture beside it", async () => {
+  it("is only the window with the form on the water, without a picture beside it", async () => {
     renderRoutes(routesFor(signInFails()), { path: "/login" });
     await screen.findByRole("form", { name: "Вход" });
     expect(screen.getByRole("main").querySelector('path[fill*="voxel"]')).toBeNull();
@@ -45,7 +45,7 @@ describe("LoginPage", () => {
     expect(screen.getByRole("main").querySelector('path[fill*="voxel"]')).toBeNull();
   });
 
-  it.fails("says the rules of a new account before any mistake", async () => {
+  it("says the rules of a new account before any mistake", async () => {
     renderRoutes(routesFor(signInFails()), { path: "/login#register" });
     const registration = within(await screen.findByRole("form", { name: "Регистрация" }));
     for (const rule of [
@@ -58,12 +58,12 @@ describe("LoginPage", () => {
     }
   });
 
-  it.fails("one press shows both passwords of a new account", async () => {
+  it("one press shows both passwords of a new account", async () => {
     renderRoutes(routesFor(signInFails()), { path: "/login#register" });
     await screen.findByRole("form", { name: "Регистрация" });
     fireEvent.click(screen.getAllByRole("button", { name: "Показать пароли" })[0]!);
-    expect(screen.getByLabelText("Пароль")).toHaveAttribute("type", "text");
-    expect(screen.getByLabelText("Пароль ещё раз")).toHaveAttribute("type", "text");
+    expect(screen.getByLabelText("Пароль", { selector: "input" })).toHaveAttribute("type", "text");
+    expect(screen.getByLabelText("Пароль ещё раз", { selector: "input" })).toHaveAttribute("type", "text");
   });
 
   it("keeps both forms light and restores the student's dark theme on return", async () => {

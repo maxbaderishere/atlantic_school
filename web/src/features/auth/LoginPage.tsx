@@ -1,21 +1,12 @@
+// Sign-in, and registration under #register: one form at a time.
 import { Banner } from "@astryxdesign/core/Banner";
 import { Button } from "@astryxdesign/core/Button";
-import { IconButton } from "@astryxdesign/core/IconButton";
-import { Icon } from "@astryxdesign/core/Icon";
 import { HStack, VStack } from "@astryxdesign/core/Layout";
 import { Link } from "@astryxdesign/core/Link";
-import { Text } from "@astryxdesign/core/Text";
+import { Heading, Text } from "@astryxdesign/core/Text";
 import { TextInput } from "@astryxdesign/core/TextInput";
-import {
-  EyeIcon,
-  EyeSlashIcon,
-  CubeIcon,
-  KeyIcon,
-  LockClosedIcon,
-  UserIcon,
-} from "@heroicons/react/24/outline";
 import { useEffect, useRef, useState } from "react";
-import type { ComponentProps, FormEvent, JSX } from "react";
+import type { FormEvent, JSX } from "react";
 import { Navigate, useLocation } from "react-router";
 
 import {
@@ -26,7 +17,7 @@ import {
   validPasswordLength,
   validUsername,
 } from "../../core/auth.ts";
-import { DisplayHeading } from "../../components/DisplayHeading.tsx";
+import { SecretInput } from "../../components/SecretInput.tsx";
 import type { UiText } from "../../core/shared/ui-text.ts";
 import { AppLink } from "../../shared/app-link.tsx";
 import { useText } from "../../shared/i18n.tsx";
@@ -53,26 +44,6 @@ export interface LoginPageProps {
   ) => Promise<RegisterResult>;
   /** inviteRequired from core/auth.ts by default. */
   inviteRequired?: () => Promise<boolean>;
-}
-
-function PasswordField(props: ComponentProps<typeof TextInput>): JSX.Element {
-  const [visible, setVisible] = useState(false);
-  const text = useText();
-  return (
-    <HStack gap={1} vAlign="end">
-      <VStack style={{ flex: 1, minWidth: 0 }}>
-        <TextInput {...props} type={visible ? "text" : "password"} size="lg" />
-      </VStack>
-      <IconButton
-        type="button"
-        size="lg"
-        variant="ghost"
-        label={visible ? text.hidePassword : text.showPassword}
-        icon={<Icon icon={visible ? EyeSlashIcon : EyeIcon} size="md" />}
-        onClick={() => setVisible(!visible)}
-      />
-    </HStack>
-  );
 }
 
 export function LoginPage({
@@ -110,6 +81,8 @@ export function LoginPage({
   const failure = errors[formKey];
   const setFailure = (value: FormError | null) => setErrors((all) => ({ ...all, [formKey]: value }));
   const [sending, setSending] = useState(false);
+  // The form whose passwords are shown: the other one opens with its own masked
+  const [shownForm, setShownForm] = useState<typeof formKey | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
 
   useEffect(() => {
@@ -206,7 +179,26 @@ export function LoginPage({
     }
   };
 
-  const title = registering ? text.registerTitle : text.loginTitle;
+  const secret = {
+    isReadOnly: sending,
+    isShown: shownForm === formKey,
+    flipShown: () => setShownForm(shownForm === formKey ? null : formKey),
+  };
+  const plain = {
+    size: "lg",
+    statusVariant: "detached",
+    autoCapitalize: "none",
+    hasAutoCorrect: false,
+    hasSpellCheck: false,
+    isReadOnly: sending,
+  } as const;
+  /** The rule of a field; the error takes its place. */
+  const hint = (name: string, words: string) =>
+    fieldStatus(name) ? null : (
+      <Text type="supporting" color="secondary">
+        {words}
+      </Text>
+    );
 
   return (
     <form
@@ -216,73 +208,74 @@ export function LoginPage({
       noValidate
       onSubmit={(event) => void handleSubmit(event)}
     >
-      <VStack gap={registering ? 4 : 6} hAlign="stretch">
-        <VStack gap={2}>
-          <DisplayHeading level={1} size="clamp(1.4rem, 2.2vw, 1.75rem)">
-            {title}
-          </DisplayHeading>
-          {!registering && <Text color="secondary">{text.loginSubtitle}</Text>}
+      <VStack gap={5} hAlign="stretch">
+        <VStack gap={1}>
+          <Heading level={1} style={{ fontSize: "1.6rem", fontWeight: 680, letterSpacing: "-0.03em" }}>
+            {registering ? text.registerTitle : text.loginTitle}
+          </Heading>
+          {registering ? null : <Text color="secondary">{text.loginSubtitle}</Text>}
         </VStack>
 
-        <VStack gap={registering ? 3 : 5}>
+        <VStack gap={4}>
           {registering && needsInvite ? (
-            <TextInput
-              size="lg"
-              htmlName="invite_code"
-              autoComplete="off"
-              label={text.inviteCode}
-              placeholder={text.enterInvite}
-              labelTooltip={text.inviteCodeHint}
-              startIcon={<Icon icon={KeyIcon} size="md" color="secondary" />}
-              value={inviteCode}
-              onChange={edit(setInviteCode)}
-              status={fieldStatus("invite_code")}
-            />
+            <VStack gap={1}>
+              <TextInput
+                {...plain}
+                htmlName="invite_code"
+                autoComplete="off"
+                label={text.inviteCode}
+                value={inviteCode}
+                onChange={edit(setInviteCode)}
+                status={fieldStatus("invite_code")}
+              />
+              {hint("invite_code", text.inviteCodeHint)}
+            </VStack>
           ) : null}
-          <TextInput
-            size="lg"
-            htmlName="username"
-            autoComplete="username"
-            label={text.username}
-            labelTooltip={registering ? text.usernameHint : undefined}
-            placeholder={registering ? text.createUsername : text.enterUsername}
-            startIcon={<Icon icon={UserIcon} size="md" color="secondary" />}
-            hasAutoFocus={!registering}
-            value={username}
-            onChange={edit(setUsername)}
-            status={fieldStatus("username")}
-          />
-          {registering ? (
+          <VStack gap={1}>
             <TextInput
-              size="lg"
-              htmlName="mc_nick"
-              autoComplete="nickname"
-              label={text.mcNick}
-              placeholder={text.gameName}
-              labelTooltip={text.mcNickHint}
-              startIcon={<Icon icon={CubeIcon} size="md" color="secondary" />}
-              value={nick}
-              onChange={edit(setNick)}
-              status={fieldStatus("mc_nick")}
+              {...plain}
+              htmlName="username"
+              autoComplete="username"
+              label={text.username}
+              hasAutoFocus={!registering}
+              value={username}
+              onChange={edit(setUsername)}
+              status={fieldStatus("username")}
             />
-          ) : null}
-          <PasswordField
-            htmlName="password"
-            placeholder={registering ? text.passwordHint : text.enterPassword}
-            autoComplete={registering ? "new-password" : "current-password"}
-            label={text.password}
-            startIcon={<Icon icon={LockClosedIcon} size="md" color="secondary" />}
-            value={password}
-            onChange={edit(setPassword)}
-            status={fieldStatus("password")}
-          />
+            {registering ? hint("username", text.usernameHint) : null}
+          </VStack>
           {registering ? (
-            <PasswordField
+            <VStack gap={1}>
+              <TextInput
+                {...plain}
+                htmlName="mc_nick"
+                autoComplete="nickname"
+                label={text.mcNick}
+                value={nick}
+                onChange={edit(setNick)}
+                status={fieldStatus("mc_nick")}
+              />
+              {hint("mc_nick", text.mcNickHint)}
+            </VStack>
+          ) : null}
+          <VStack gap={1}>
+            <SecretInput
+              {...secret}
+              htmlName="password"
+              autoComplete={registering ? "new-password" : "current-password"}
+              label={text.password}
+              value={password}
+              onChange={edit(setPassword)}
+              status={fieldStatus("password")}
+            />
+            {registering ? hint("password", text.passwordHint) : null}
+          </VStack>
+          {registering ? (
+            <SecretInput
+              {...secret}
               htmlName="password2"
-              placeholder={text.repeatPassword}
               autoComplete="new-password"
               label={text.password2}
-              startIcon={<Icon icon={LockClosedIcon} size="md" color="secondary" />}
               value={password2}
               onChange={edit(setPassword2)}
               status={fieldStatus("password2")}
@@ -296,7 +289,6 @@ export function LoginPage({
           type="submit"
           variant="primary"
           size="lg"
-          style={{ height: "var(--spacing-12)", fontSize: "var(--font-size-lg)" }}
           label={registering ? text.signUp : text.signIn}
           width="100%"
           isLoading={sending}

@@ -1,11 +1,10 @@
-// The island with the lighthouse: sign-in and the end of the landing page.
+// The island with the lighthouse at the end of the landing page.
 // x grows to the lower left of the picture, z to the upper left, so the near corner is (max x, min z)
 // and the front of a house (min z) looks to the lower right.
 import { tree } from "./props.ts";
 import { fill } from "./voxels.ts";
 import type { IslandScene } from "./voxels.ts";
 
-/** The lighthouse of the sign-in page and of the end of the landing page. */
 export const LIGHTHOUSE_ISLAND: IslandScene = {
   ground: [
     "...oogg....",

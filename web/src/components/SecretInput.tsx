@@ -7,11 +7,11 @@ import type { TextInputProps } from "@astryxdesign/core/TextInput";
 import { Eye, EyeOff } from "lucide-react";
 import type { JSX } from "react";
 
-import { useText } from "../../../shared/i18n.tsx";
+import { useText } from "../shared/i18n.tsx";
 
 type Props = Pick<
   TextInputProps,
-  "label" | "value" | "onChange" | "status" | "autoComplete" | "hasAutoFocus" | "isReadOnly"
+  "label" | "value" | "onChange" | "status" | "autoComplete" | "hasAutoFocus" | "isReadOnly" | "htmlName"
 > & { isShown: boolean; flipShown: () => void };
 
 export function SecretInput({ label, status, isShown, flipShown, ...input }: Props): JSX.Element {

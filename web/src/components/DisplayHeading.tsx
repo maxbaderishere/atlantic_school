@@ -1,4 +1,4 @@
-// A big heading of the pages that greet people: the landing page, sign-in and the home page.
+// A big heading of the pages that greet people: the landing page and the home page of a guest.
 import { Heading } from "@astryxdesign/core/Heading";
 import type { ComponentProps, JSX } from "react";
 

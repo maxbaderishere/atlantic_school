@@ -6,10 +6,10 @@ import { Text } from "@astryxdesign/core/Text";
 import { TextInput } from "@astryxdesign/core/TextInput";
 import type { JSX } from "react";
 
+import { SecretInput } from "../../../components/SecretInput.tsx";
 import { useText } from "../../../shared/i18n.tsx";
 import { accessTexts } from "./access-texts.ts";
 import type { AccessFormViewProps } from "./contract.ts";
-import { SecretInput } from "./SecretInput.tsx";
 
 export function AccessFormView(props: AccessFormViewProps): JSX.Element {
   const { id, rule, nextError, currentError, error, areShown, flipShown, isBusy } = props;
