@@ -15,6 +15,7 @@ export const SKIP = probe.error || probe.stdout.trim() !== "True" ? "needs pytho
 
 /** What stands and what the player has before a run. */
 export interface World {
+  typed?: string[];
   blocks?: [number, number, number, string][];
   level?: number;
   inventory?: Record<string, number>;

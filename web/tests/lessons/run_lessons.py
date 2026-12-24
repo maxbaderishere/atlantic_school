@@ -5,7 +5,7 @@ Used by lesson-checks.test.ts: reads JSON from stdin and prints JSON to stdout.
 Input:
     programs: each with ``files`` (file name -> code, ``main.py`` runs) or ``answer``
         ("<lesson>/<task>", a program of answers/<lesson>.py), and optionally ``world``
-        ({"blocks": [[x, y, z, id]], "level", "inventory", "positions"}) and ``seed`` of ``random``.
+        ({"blocks": [[x, y, z, id]], "level", "inventory", "positions", "typed"}) and ``seed`` of ``random``.
 
 Output:
     results: for each program {"commands": [...], "error": null or str}; the commands are
@@ -66,6 +66,7 @@ def main() -> None:
                 blocks={(x, y, z): block for x, y, z, block in given.get("blocks", [])},
                 level=given.get("level", 0),
                 inventory=given.get("inventory"),
+                typed=given.get("typed", ["5"]),
                 **({"positions": given["positions"]} if "positions" in given else {}),
             )
             run_program(files, mc, world, program.get("seed", 1))

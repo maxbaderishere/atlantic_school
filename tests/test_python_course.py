@@ -124,6 +124,27 @@ def test_types_tower_is_as_high_as_the_student_types(mc: types.ModuleType, typed
     assert world.height(3, -4) == int(typed)
 
 
+@pytest.mark.parametrize(
+    ("lesson", "step", "typed", "expected"),
+    [
+        ("py-types", "callsign", "Sky", ["MC-Sky"]),
+        ("py-types", "ticket", "00", ["#00"]),
+        ("py-types", "next", "12", ["13"]),
+        ("py-types", "depth", "1.5", ["2.25"]),
+        ("py-arithmetic", "rail", "2", ["5"]),
+        ("py-numbers", "clock", "60", ["1", "0"]),
+    ],
+)
+def test_alternative_console_examples(
+    mc: types.ModuleType, lesson: str, step: str, typed: str, expected: list[str]
+) -> None:
+    for locale in ("ru", "pt-br"):
+        program = answer(LESSONS_DIR / lesson, step, locale)
+        world = run_program(program, mc, StudentWorld(typed=[typed]))
+        assert len(world.questions) == 1
+        assert world.messages == expected
+
+
 def test_range_builds_lamps_a_countdown_and_a_pyramid(mc: types.ModuleType) -> None:
     lamps = after(mc, "py-range", "lamps")
     assert [x for x in range(14) if lamps.height(x, -4)] == [0, 3, 6, 9, 12]

@@ -20,6 +20,11 @@ const at = (block: string): World => ({ blocks: [[3, 0, -4, block]] });
 
 /** What stands before the run; the other tasks start on an empty plot. */
 const WORLDS: Readonly<Record<string, World>> = {
+  "py-types/callsign": { typed: ["Fox"] },
+  "py-types/depth": { typed: ["2.5"] },
+  "py-types/ticket": { typed: ["07"] },
+  "py-arithmetic/rail": { typed: ["8"] },
+  "py-numbers/clock": { typed: ["137"] },
   "py-if/open": at("gold_block"),
   "py-logic/level": { level: 5 },
   "py-logic/both": { level: 5, ...at("gold_block") },
@@ -40,9 +45,6 @@ const PREVIOUS_PASSES: Readonly<Record<string, string>> = {
   "choice/try": "a try with a friend",
   "choice/three": "a condition inside a condition",
   "premiere/change": "a change of the code without a new building",
-  "py-elif/nested": "a condition inside a condition",
-  "py-debug/review": "a change of the code without a new building",
-  "py-pixels/own": "a change of the code without a new building",
   "py-dicts/worth": "a change of the code without a new building",
   "py-premiere/rule": "the move of the game may be anything",
   "py-forest/kinds": "a change of the code without a new building",
@@ -196,6 +198,50 @@ else:
 
 /** Right programs that are not the hint's: by task. */
 const OTHERS: Readonly<Record<string, readonly Other[]>> = {
+  "py-reassign/swap": [
+    {
+      why: "use a temporary variable to swap the flags",
+      code: 'a = "red_wool"\nb = "blue_wool"\ntmp = a\na = b\nb = tmp\nmc.place(-2, 0, -6, a)\nmc.place(2, 0, -6, b)',
+    },
+  ],
+  "py-arithmetic/fence": [{ why: "add the four sides", code: "mc.message(8 + 5 + 8 + 5)" }],
+  "py-comparisons/race": [{ why: "compare in reverse", code: "mc.message(15 > 12)" }],
+  "py-nested-if/boat": [
+    {
+      why: "three branches with elif",
+      code: 'n = int(input())\nif n <= 0:\n    mc.message("EMPTY")\nelif n <= 6:\n    mc.message("GO")\nelse:\n    mc.message("WAIT")',
+    },
+  ],
+  "py-and/zone": [
+    {
+      why: "chained comparison",
+      code: 'x = int(input())\nif 3 <= x <= 7:\n    mc.place(x, 0, -5, "glowstone")\nelse:\n    mc.place(0, 0, -5, "red_wool")',
+    },
+  ],
+  "py-or-not/shelter": [
+    {
+      why: "membership instead of or",
+      code: 'weather = "rain"\nmc.message("ROOF" if weather in ("rain", "snow") else "SKY")',
+    },
+  ],
+  "py-digits/digit-sum": [
+    {
+      why: "a fixed number of iterations for a four-digit input",
+      code: "n = 6038\ntotal = 0\nfor i in range(4):\n    total += n % 10\n    n //= 10\nmc.message(total)",
+    },
+  ],
+  "py-slices/back": [
+    {
+      why: "prepend each stop",
+      code: 'route = ""\nfor stop in "ABCDG":\n    route = stop + route\nmc.message(route)',
+    },
+  ],
+  "py-def/echo": [
+    {
+      why: "call the function in a loop",
+      code: 'def beep():\n    mc.message("~Ping~")\nfor i in range(3):\n    beep()',
+    },
+  ],
   "py-guess/once": [{ why: "one of the three messages the task asks for, nothing more", code: guessOnce }],
   "py-guess/game": [
     {
@@ -570,6 +616,17 @@ describe.skipIf(SKIP)(`the checks of the lessons${SKIP ? ` (${SKIP})` : ""}`, ()
   it.each(TASKS)("$id: the answer of the task before does not pass", (task) => {
     const { previous } = runs.get(task.id)!;
     expect(previous !== null && passes(task, previous)).toBe(task.id in PREVIOUS_PASSES);
+  });
+
+  it.fails("a Python student cannot reuse the output of any earlier exercise in the lesson", () => {
+    for (const task of TASKS) {
+      if (task.lesson.language !== "python" || !LESSONS.includes(task.lesson)) continue;
+      for (let earlier = task.previous; earlier !== null; earlier = earlier.previous) {
+        for (const run of runs.get(earlier.id)!.answers) {
+          expect(passes(task, run), `${earlier.id} also passes ${task.id}`).toBe(false);
+        }
+      }
+    }
   });
 
   const otherCases = Object.entries(OTHERS).flatMap(([id, others]) =>
