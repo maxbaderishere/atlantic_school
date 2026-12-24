@@ -36,6 +36,36 @@ describe("LoginPage", () => {
     expect(await screen.findByLabelText("Пароль")).toHaveAttribute("type", "password");
   });
 
+  it.fails("is only the window with the form on the water, without a picture beside it", async () => {
+    renderRoutes(routesFor(signInFails()), { path: "/login" });
+    await screen.findByRole("form", { name: "Вход" });
+    expect(screen.getByRole("main").querySelector('path[fill*="voxel"]')).toBeNull();
+    fireEvent.click(screen.getByRole("link", { name: "Регистрация" }));
+    await screen.findByRole("form", { name: "Регистрация" });
+    expect(screen.getByRole("main").querySelector('path[fill*="voxel"]')).toBeNull();
+  });
+
+  it.fails("says the rules of a new account before any mistake", async () => {
+    renderRoutes(routesFor(signInFails()), { path: "/login#register" });
+    const registration = within(await screen.findByRole("form", { name: "Регистрация" }));
+    for (const rule of [
+      "Спроси код у учителя",
+      "3–32 символа: латинские буквы, цифры, _ . -",
+      "Точно как в игре: 3–16 букв, цифр или _",
+      "Не меньше 6 символов",
+    ]) {
+      expect(registration.getByText(rule)).toBeVisible();
+    }
+  });
+
+  it.fails("one press shows both passwords of a new account", async () => {
+    renderRoutes(routesFor(signInFails()), { path: "/login#register" });
+    await screen.findByRole("form", { name: "Регистрация" });
+    fireEvent.click(screen.getAllByRole("button", { name: "Показать пароли" })[0]!);
+    expect(screen.getByLabelText("Пароль")).toHaveAttribute("type", "text");
+    expect(screen.getByLabelText("Пароль ещё раз")).toHaveAttribute("type", "text");
+  });
+
   it("keeps both forms light and restores the student's dark theme on return", async () => {
     renderRoutes(routesFor(signInFails()));
     fireEvent.click(await screen.findByRole("button", { name: "Тёмная тема" }));
