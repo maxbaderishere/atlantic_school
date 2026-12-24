@@ -7,6 +7,7 @@ import { FALLBACK_RULES } from "../../../src/core/python-project.ts";
 import type { PythonRules } from "../../../src/core/python-project.ts";
 import type { Locale } from "../../../src/core/shared/locale.ts";
 import { RequireSession } from "../../../src/features/auth/session.tsx";
+import { lessonsOf } from "../../../src/features/lessons/catalog.ts";
 import type { Monaco } from "../../../src/features/python/monaco-kit.ts";
 import { PythonPage } from "../../../src/features/python/PythonPage.tsx";
 import { fakeApi } from "../../components/fake-projects.ts";
@@ -136,6 +137,14 @@ describe("PythonPage", { timeout: 20_000 }, () => {
     const panel = await screen.findByRole("complementary", { name: "Урок" });
     expect(within(panel).getByText("Фонарь по адресу")).toBeTruthy();
     await waitFor(() => expect(monaco.model("main.py")!.getValue()).toContain("x = 2"));
+  });
+
+  it.fails("keeps a bookmarked Python workshop accessible outside the beginner course", async () => {
+    setup({ path: "/ide?lesson=py-modules" });
+    await pageLoaded();
+    const panel = await screen.findByRole("complementary", { name: "Урок" });
+    expect(within(panel).getByText("Своя библиотека")).toBeVisible();
+    expect(lessonsOf("python").some((lesson) => lesson.id === "py-modules")).toBe(false);
   });
 
   it("the keyboard reaches file actions after the tabs and before documentation", async () => {
