@@ -131,7 +131,7 @@ describe("BlocksPage", { timeout: 20_000 }, () => {
     expect(screen.getByRole("status", { name: "Загрузка" })).toBeTruthy();
   });
 
-  it.fails("the compact toolbox icons have a name and a tooltip in the student's language", async () => {
+  it("the compact toolbox icons have a name and a tooltip in the student's language", async () => {
     const { runner } = setup();
     await pageLoaded("События");
     act(() => runner.ready());

@@ -46,7 +46,7 @@ export function BlocksPage({ runner, createApi, createPlotApi }: BlocksPageProps
       createPlotApi={createPlotApi}
       lessons={lessonsOf("blocks")}
     >
-      <VStack height="100%" style={{ position: "relative" }}>
+      <VStack height="100%" style={{ position: "relative", container: "blocks / inline-size" }}>
         {/* Blockly needs a DOM element to fill; Astryx has no such component. */}
         <main
           ref={(element) => editor.setContainer(element)}
@@ -69,19 +69,18 @@ function WorkspaceControls({ workspace }: { workspace: WorkspaceSvg }): JSX.Elem
     [workspace],
   );
   const scale = useSyncExternalStore(subscribe, () => workspace.getScale());
-  const sidebar = useSyncExternalStore(subscribe, () => workspace.getToolbox()?.getWidth() ?? 0);
   return (
     <HStack
-      gap={3}
-      justify="between"
+      gap={2}
+      justify="end"
       align="center"
       style={{
         position: "absolute",
         bottom: "var(--spacing-5)",
-        left: sidebar,
+        // Reserve room for the icon rail and Blockly's trashcan even while the canvas resizes.
+        left: "3.5rem",
         right: "6rem",
         flexWrap: "wrap",
-        paddingInlineStart: "var(--spacing-4)",
         pointerEvents: "none",
       }}
     >

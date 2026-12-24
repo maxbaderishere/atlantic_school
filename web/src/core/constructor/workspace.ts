@@ -99,6 +99,12 @@ const CATEGORY_PATHS: Record<string, string> = {
 
 function iconCategory(Blockly: typeof BlocklyModule): typeof BlocklyModule.ToolboxCategory {
   return class IconCategory extends Blockly.ToolboxCategory {
+    protected override createContainer_(): HTMLDivElement {
+      const container = super.createContainer_();
+      container.title = this.getName();
+      return container;
+    }
+
     protected override createIconDom_(): Element {
       const icon = super.createIconDom_();
       const id = this.toolboxItemDef_.id;
@@ -173,6 +179,15 @@ function registerToolboxStyle(Blockly: typeof BlocklyModule): void {
   .blocklyToolboxCategory { padding-inline:var(--spacing-1); }
   .blocklyToolboxCategoryIcon { margin-right:var(--spacing-1); width:1.5rem; height:1.5rem; }
   .blocklyToolboxCategoryLabel { font-size:0.875rem; }
+}
+@container blocks (max-width: 32rem) {
+  .blocklyToolbox::before { content:none; }
+  .blocklyToolboxCategoryContainer { padding-inline:var(--spacing-1); }
+  .blocklyToolboxCategory { justify-content:center; min-width:var(--spacing-10); padding-inline:0; }
+  .blocklyTreeRowContentContainer { padding-inline-start:0; }
+  .blocklyToolboxCategoryIcon { margin-right:0; }
+  /* Blockly names each tree item with aria-labelledby. Keep that label in the accessibility tree. */
+  .blocklyToolboxCategoryLabel { position:absolute; width:0; overflow:hidden; white-space:nowrap; }
 }
 `);
   // Blockly hides its nested <svg> (a closed flyout's scrollbar, for one) with the display="none"
