@@ -76,7 +76,7 @@ describe("the profile", () => {
       "Ученик",
       PROFILE.mc_nick,
       "14 марта 2015, 11 лет",
-      "Мальчик",
+      "Мужской",
       "mother@example.com",
       PROFILE.username,
     ]) {
@@ -91,7 +91,7 @@ describe("the profile", () => {
   it("is in Portuguese too", async () => {
     await openProfile({ locale: "pt-br", profile: { ...ABOUT, gender: "girl" } });
     expect(await main().findByText("14 de março de 2015, 11 anos")).toBeVisible();
-    expect(main().getByText("Menina")).toBeVisible();
+    expect(main().getByText("Feminino")).toBeVisible();
     expect(main().getByRole("heading", { level: 2, name: "Dados de acesso" })).toBeVisible();
   });
 
@@ -129,12 +129,12 @@ describe("about me", () => {
     await press("Заполнить «Обо мне»");
     type("Имя и фамилия", " Саша Иванова ");
     type("Дата рождения", "2017-02-03");
-    fireEvent.click(main().getByRole("radio", { name: "Девочка" }));
+    fireEvent.click(main().getByRole("radio", { name: "Женский" }));
     fireEvent.click(button("Сохранить"));
 
     expect(await main().findByText("3 февраля 2017, 9 лет")).toBeVisible();
     expect(main().getByRole("heading", { level: 2, name: "Саша Иванова" })).toBeVisible();
-    expect(main().getByText("Девочка")).toBeVisible();
+    expect(main().getByText("Женский")).toBeVisible();
     expect(sent(page, "/api/auth/me")).toEqual([
       ["PATCH", { name: "Саша Иванова", birth_date: "2017-02-03", gender: "girl" }],
     ]);
