@@ -1,13 +1,13 @@
-// Main header of every page, a floating dark bar: the school (leads to the modes), the studio menu with
-// both editors, the gallery and the teacher panel, the theme toggle and the account menu. On the home
-// page of someone signed in these places are in the menu at its side, so the bar has the language instead.
+// Main header, one and the same floating dark bar on every page: the school, the language, the theme
+// toggle and the account menu. The places of the school are in the side menu (SchoolNav); a phone opens
+// it from here. An editor has no side menu, so there the bar also holds the studio with those places.
 import { Button } from "@astryxdesign/core/Button";
 import { Divider } from "@astryxdesign/core/Divider";
 import { useMediaQuery } from "@astryxdesign/core/hooks";
 import { HStack } from "@astryxdesign/core/HStack";
 import { Icon } from "@astryxdesign/core/Icon";
 import { IconButton } from "@astryxdesign/core/IconButton";
-import { TopNav, TopNavItem } from "@astryxdesign/core/TopNav";
+import { TopNav } from "@astryxdesign/core/TopNav";
 import { MoonIcon, SunIcon } from "@heroicons/react/24/outline";
 import type { JSX, ReactNode } from "react";
 import { useLocation } from "react-router";
@@ -20,7 +20,7 @@ import { AppLink } from "../../shared/app-link.tsx";
 import { useText } from "../../shared/i18n.tsx";
 import { useThemeMode } from "../../shared/theme-mode.tsx";
 import { STAFF_ROLES, hasRole, useSession } from "../auth/session.tsx";
-import { SchoolNavButton } from "../home/SchoolNav.tsx";
+import { SchoolNavButton } from "./SchoolNav.tsx";
 import { StudioMenu, isEditorPath } from "./StudioMenu.tsx";
 
 const divider = (
@@ -33,12 +33,10 @@ const divider = (
 export function AppHeader(): JSX.Element {
   const { state, signOut } = useSession();
   const text = useText();
-  const { pathname } = useLocation();
+  const isEditor = isEditorPath(useLocation().pathname);
   const compact = useMediaQuery("(max-width: 48rem)");
-  // An editor and a phone have no room for links: the studio menu holds them
-  const hasPlaces = compact || isEditorPath(pathname);
-  const isHome = pathname === "/" && state.status === "signedIn";
   const { resolvedMode, toggleMode } = useThemeMode();
+  const isSignedIn = state.status === "signedIn";
 
   const themeToggle = (
     <IconButton
@@ -49,43 +47,19 @@ export function AppHeader(): JSX.Element {
       size="lg"
       onClick={toggleMode}
       style={
-        isHome && !compact
-          ? { border: "1px solid var(--school-bar-line)", backgroundColor: "var(--school-bar-hover)" }
-          : undefined
+        compact
+          ? undefined
+          : { border: "1px solid var(--school-bar-line)", backgroundColor: "var(--school-bar-hover)" }
       }
     />
   );
 
-  let navItems: ReactNode = null;
   let account: ReactNode = null;
-  if (state.status === "signedIn") {
-    const isStaff = hasRole(state, STAFF_ROLES);
-    navItems = isHome ? null : (
-      <HStack gap={2} align="center">
-        {compact ? null : divider}
-        <StudioMenu hasPlaces={hasPlaces} isStaff={isStaff} />
-        {hasPlaces ? null : (
-          <TopNavItem
-            label={text.gallery}
-            href="/gallery"
-            as={AppLink}
-            isSelected={pathname.startsWith("/gallery")}
-          />
-        )}
-        {/* Only teachers and admins; the server enforces rights, this only hides the link */}
-        {!hasPlaces && isStaff ? (
-          <TopNavItem
-            label={text.teacherPanel}
-            href="/teacher"
-            as={AppLink}
-            isSelected={pathname.startsWith("/teacher")}
-          />
-        ) : null}
-      </HStack>
-    );
+  if (isSignedIn) {
     account = (
-      <HStack gap={isHome && !compact ? 3 : 1} align="center">
-        {isHome && !compact ? <LocaleMenu /> : null}
+      <HStack gap={compact ? 1 : 3} align="center">
+        {/* A phone has no room for it: the account menu holds the language too */}
+        {compact ? null : <LocaleMenu />}
         {themeToggle}
         <AccountMenu user={state.session.user} onSignOut={() => void signOut()} />
       </HStack>
@@ -104,19 +78,21 @@ export function AppHeader(): JSX.Element {
     <TopNav
       heading={
         <HStack gap={1} align="center">
-          {isHome && compact ? <SchoolNavButton /> : null}
+          {isSignedIn && compact && !isEditor ? <SchoolNavButton /> : null}
           <AppLink href="/" aria-label="Atlantic School" style={{ textDecoration: "none" }}>
             {compact ? <SchoolMark width="1.9rem" /> : <SchoolLogo onDark />}
           </AppLink>
         </HStack>
       }
-      startContent={navItems}
-      endContent={account}
-      style={
-        isHome && !compact
-          ? { minHeight: "4.375rem", borderRadius: "1.625rem", paddingInline: "var(--spacing-6)" }
-          : undefined
+      startContent={
+        isSignedIn && isEditor ? (
+          <HStack gap={2} align="center">
+            {compact ? null : divider}
+            <StudioMenu isStaff={hasRole(state, STAFF_ROLES)} />
+          </HStack>
+        ) : null
       }
+      endContent={account}
     />
   );
 }

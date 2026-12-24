@@ -27,7 +27,6 @@ import { BalanceSheet } from "./BalanceSheet.tsx";
 import { LessonSheet } from "./LessonSheet.tsx";
 import { NextClassSheet } from "./NextClassSheet.tsx";
 import { ProjectRows } from "./ProjectRows.tsx";
-import { SchoolSideNav } from "./SchoolNav.tsx";
 import { Note } from "./Sheet.tsx";
 import { longDay, weekStart } from "./home-data.ts";
 
@@ -40,7 +39,6 @@ export function StudentHome(): JSX.Element {
   const isStudent = session.user.role === "student";
   const now = useClock();
   const phone = useMediaQuery("(max-width: 48rem)");
-  const rail = useMediaQuery("(max-width: 64rem)");
   const [hasProjects, setProjects] = useState(false);
 
   const loadLessons = useCallback(() => {
@@ -75,78 +73,65 @@ export function StudentHome(): JSX.Element {
   const balanceSheet = hasBalance ? <BalanceSheet balance={balance} /> : null;
 
   return (
-    <LayoutContent padding={0} isScrollable={false}>
-      <HStack gap={phone ? 0 : 5} height="100%" style={{ paddingInline: phone ? 0 : "var(--spacing-6)" }}>
-        {phone ? null : (
-          <VStack style={{ flexShrink: 0, paddingBlock: "var(--spacing-6)" }}>
-            <SchoolSideNav isRail={rail} />
+    <LayoutContent
+      role="main"
+      padding={0}
+      style={{
+        padding: `var(--spacing-8) ${phone ? "var(--spacing-4)" : "var(--spacing-10)"} var(--spacing-6)`,
+      }}
+    >
+      <VStack gap={5} width="100%" maxWidth="86rem" style={{ marginInline: "auto" }}>
+        <HStack justify="between" align="center" gap={3} wrap="wrap">
+          <Heading
+            level={1}
+            style={{
+              fontSize: "clamp(1.8rem, 2.6vw, 2.25rem)",
+              lineHeight: 1.15,
+              minHeight: "1.15em",
+              fontWeight: 680,
+              letterSpacing: "-0.04em",
+            }}
+          >
+            {name === null ? null : fillIn(text.homeHello, { name })}
+          </Heading>
+          <Note>{longDay(now, locale)}</Note>
+        </HStack>
+        {phone ? (
+          <VStack gap={4}>
+            {nextClassSheet}
+            {lessonSheet}
+            {balanceSheet}
           </VStack>
+        ) : (
+          <Grid columns={3} gap={4}>
+            <GridSpan columns={balanceSheet ? 2 : 3} style={{ display: "grid" }}>
+              {nextClassSheet}
+            </GridSpan>
+            {balanceSheet}
+            <GridSpan columns={3} style={{ display: "grid" }}>
+              {lessonSheet}
+            </GridSpan>
+          </Grid>
         )}
-        <VStack
-          as="main"
-          style={{
-            flex: 1,
-            minWidth: 0,
-            overflowY: "auto",
-            paddingInline: phone ? "var(--spacing-4)" : "var(--spacing-5)",
-            paddingTop: "var(--spacing-8)",
-            paddingBottom: "var(--spacing-6)",
-          }}
-        >
-          <VStack gap={5} width="100%" maxWidth="86rem" style={{ marginInline: "auto" }}>
-            <HStack justify="between" align="center" gap={3} wrap="wrap">
-              <Heading
-                level={1}
-                style={{
-                  fontSize: "clamp(1.8rem, 2.6vw, 2.25rem)",
-                  lineHeight: 1.15,
-                  minHeight: "1.15em",
-                  fontWeight: 680,
-                  letterSpacing: "-0.04em",
-                }}
-              >
-                {name === null ? null : fillIn(text.homeHello, { name })}
-              </Heading>
-              <Note>{longDay(now, locale)}</Note>
-            </HStack>
-            {phone ? (
-              <VStack gap={4}>
-                {nextClassSheet}
-                {lessonSheet}
-                {balanceSheet}
-              </VStack>
-            ) : (
-              <Grid columns={3} gap={4}>
-                <GridSpan columns={balanceSheet ? 2 : 3} style={{ display: "grid" }}>
-                  {nextClassSheet}
-                </GridSpan>
-                {balanceSheet}
-                <GridSpan columns={3} style={{ display: "grid" }}>
-                  {lessonSheet}
-                </GridSpan>
-              </Grid>
-            )}
-            <VStack gap={2} paddingInline={1}>
-              <HStack justify="between" align="center" gap={2}>
-                <Heading level={2} style={{ fontSize: "1.4rem", fontWeight: 680, letterSpacing: "-0.04em" }}>
-                  {text.lastProjects}
-                </Heading>
-                <Button
-                  label={text.homeAllProjects}
-                  variant="ghost"
-                  isIconOnly={phone}
-                  icon={phone ? <Icon icon={ArrowRight} size="md" /> : undefined}
-                  endContent={phone ? undefined : <Icon icon={ArrowRight} size="sm" color="secondary" />}
-                  onClick={() => setProjects(true)}
-                />
-              </HStack>
-              <RemoteBlock data={projects}>
-                {(shown) => <ProjectRows projects={shown} now={now} isNarrow={phone} />}
-              </RemoteBlock>
-            </VStack>
-          </VStack>
+        <VStack gap={2} paddingInline={1}>
+          <HStack justify="between" align="center" gap={2}>
+            <Heading level={2} style={{ fontSize: "1.4rem", fontWeight: 680, letterSpacing: "-0.04em" }}>
+              {text.lastProjects}
+            </Heading>
+            <Button
+              label={text.homeAllProjects}
+              variant="ghost"
+              isIconOnly={phone}
+              icon={phone ? <Icon icon={ArrowRight} size="md" /> : undefined}
+              endContent={phone ? undefined : <Icon icon={ArrowRight} size="sm" color="secondary" />}
+              onClick={() => setProjects(true)}
+            />
+          </HStack>
+          <RemoteBlock data={projects}>
+            {(shown) => <ProjectRows projects={shown} now={now} isNarrow={phone} />}
+          </RemoteBlock>
         </VStack>
-      </HStack>
+      </VStack>
       {hasProjects ? <AllProjectsDialog close={() => setProjects(false)} /> : null}
     </LayoutContent>
   );

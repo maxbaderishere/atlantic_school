@@ -43,7 +43,7 @@ export function PanelFrame({ children }: { children: ReactNode }): JSX.Element {
           <VStack gap={3}>
             <Heading level={1}>{text.teacherPanel}</Heading>
             {/* The link of a tab navigates by itself: see views/AccountFrameView.tsx */}
-            <TabList value={tabOf(pathname)} onChange={() => {}} size="sm">
+            <TabList aria-label={text.teacherPanel} value={tabOf(pathname)} onChange={() => {}} size="sm">
               <Tab value={SCHEDULE} label={text.tabSchedule} href={SCHEDULE} />
               <Tab value={GROUPS} label={text.tabGroups} href={GROUPS} />
               {hasRole(state, ADMIN_ROLES) ? (

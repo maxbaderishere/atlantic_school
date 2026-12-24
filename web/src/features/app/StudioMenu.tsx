@@ -1,5 +1,5 @@
-// "Studio" in the main header: the way into both editors. In an editor it is named after it and also
-// holds the pages whose links the header has no room for.
+// "Studio" in the main header of an editor: named after the open one, it leads to the other and to the
+// pages that the side menu holds elsewhere.
 import { DropdownMenu, DropdownMenuDivider, DropdownMenuItem } from "@astryxdesign/core/DropdownMenu";
 import { Icon } from "@astryxdesign/core/Icon";
 import {
@@ -25,13 +25,11 @@ export function isEditorPath(pathname: string): boolean {
 }
 
 export interface StudioMenuProps {
-  /** Show the gallery and the panel here: the header does not show their links. */
-  hasPlaces: boolean;
   /** Teachers and admins have the panel. */
   isStaff: boolean;
 }
 
-export function StudioMenu({ hasPlaces, isStaff }: StudioMenuProps): JSX.Element {
+export function StudioMenu({ isStaff }: StudioMenuProps): JSX.Element {
   const text = useText();
   const { pathname, search } = useLocation();
   const current = EDITORS.find(({ path }) => path === pathname);
@@ -57,18 +55,14 @@ export function StudioMenu({ hasPlaces, isStaff }: StudioMenuProps): JSX.Element
           endContent={path === pathname ? <Icon icon={CheckIcon} size="sm" color="accent" /> : undefined}
         />
       ))}
-      {hasPlaces ? (
-        <>
-          <DropdownMenuDivider />
-          <DropdownMenuItem label={text.gallery} icon={<Icon icon={PhotoIcon} size="sm" />} href="/gallery" />
-          {isStaff ? (
-            <DropdownMenuItem
-              label={text.teacherPanel}
-              icon={<Icon icon={AcademicCapIcon} size="sm" />}
-              href="/teacher"
-            />
-          ) : null}
-        </>
+      <DropdownMenuDivider />
+      <DropdownMenuItem label={text.gallery} icon={<Icon icon={PhotoIcon} size="sm" />} href="/gallery" />
+      {isStaff ? (
+        <DropdownMenuItem
+          label={text.teacherPanel}
+          icon={<Icon icon={AcademicCapIcon} size="sm" />}
+          href="/teacher"
+        />
       ) : null}
     </DropdownMenu>
   );

@@ -1,4 +1,4 @@
-// The menu of the home page: a sheet at the side on a wide window, icons alone on a narrower one, and a
+// The menu of every page but the editors: a sheet at the side on a wide window, icons alone on a narrower one, and a
 // drawer that opens from the header on a phone.
 import { Divider } from "@astryxdesign/core/Divider";
 import { DropdownMenu, DropdownMenuItem } from "@astryxdesign/core/DropdownMenu";
@@ -21,13 +21,28 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import type { ComponentType, JSX, MouseEvent, SVGProps } from "react";
+import { useLocation } from "react-router";
 
 import { useText } from "../../shared/i18n.tsx";
 import { STAFF_ROLES, hasRole, useSession } from "../auth/session.tsx";
-import { AllProjectsDialog } from "./AllProjectsDialog.tsx";
-import { PROJECT_EDITORS } from "./project-editors.ts";
+import { AllProjectsDialog } from "../home/AllProjectsDialog.tsx";
+import { PROJECT_EDITORS } from "../home/project-editors.ts";
 
-const icon = (glyph: ComponentType<SVGProps<SVGSVGElement>>) => <Icon icon={glyph} size="md" />;
+type Glyph = ComponentType<SVGProps<SVGSVGElement>>;
+
+const icon = (glyph: Glyph) => <Icon icon={glyph} size="md" />;
+
+/** Whether the open page is `href` or lies below it. */
+function useIsOpen(): (href: string) => boolean {
+  const { pathname } = useLocation();
+  return (href) => pathname === href || (href !== "/" && pathname.startsWith(`${href}/`));
+}
+
+/** An item that leads to a page and is marked while that page is open. */
+function PageItem({ label, glyph, href }: { label: string; glyph: Glyph; href: string }): JSX.Element {
+  const isOpen = useIsOpen();
+  return <SideNavItem label={label} icon={icon(glyph)} href={href} isSelected={isOpen(href)} />;
+}
 
 /** @param showProjects Opens "My projects". */
 function NavItems({ showProjects }: { showProjects: () => void }): JSX.Element {
@@ -36,9 +51,9 @@ function NavItems({ showProjects }: { showProjects: () => void }): JSX.Element {
   const isStaff = hasRole(state, STAFF_ROLES);
   return (
     <VStack gap={1} width="100%">
-      <SideNavItem label={text.homeMain} icon={icon(House)} href="/" isSelected />
-      <SideNavItem label={text.homeCourses} icon={icon(BookOpen)} href="/account/progress" />
-      <SideNavItem label={text.homeSchedule} icon={icon(CalendarDays)} href="/account/lessons" />
+      <PageItem label={text.homeMain} glyph={House} href="/" />
+      <PageItem label={text.homeCourses} glyph={BookOpen} href="/account/progress" />
+      <PageItem label={text.homeSchedule} glyph={CalendarDays} href="/account/lessons" />
       <DropdownMenu
         menuWidth={220}
         renderTrigger={(trigger) => (
@@ -62,12 +77,12 @@ function NavItems({ showProjects }: { showProjects: () => void }): JSX.Element {
         />
       </DropdownMenu>
       <SideNavItem label={text.myProjects} icon={icon(Folder)} onClick={showProjects} />
-      <SideNavItem label={text.gallery} icon={icon(Images)} href="/gallery" />
+      <PageItem label={text.gallery} glyph={Images} href="/gallery" />
       {hasRole(state, ["student"]) ? (
-        <SideNavItem label={text.sectionPayments} icon={icon(Wallet)} href="/account/payments" />
+        <PageItem label={text.sectionPayments} glyph={Wallet} href="/account/payments" />
       ) : null}
       {/* Only teachers and admins; the server enforces rights, this only hides the link */}
-      {isStaff ? <SideNavItem label={text.teacherPanel} icon={icon(GraduationCap)} href="/teacher" /> : null}
+      {isStaff ? <PageItem label={text.teacherPanel} glyph={GraduationCap} href="/teacher" /> : null}
     </VStack>
   );
 }
@@ -77,7 +92,7 @@ function SettingsItem(): JSX.Element {
   return (
     <VStack gap={2} width="100%">
       <Divider />
-      <SideNavItem label={text.homeSettings} icon={icon(Settings)} href="/account/settings" />
+      <PageItem label={text.homeSettings} glyph={Settings} href="/account/settings" />
     </VStack>
   );
 }

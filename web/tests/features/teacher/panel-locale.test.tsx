@@ -19,8 +19,8 @@ const server = () =>
   });
 
 function expectNoMissingTexts(): void {
-  // The language switcher names the languages in their own words
-  const shown = (document.body.textContent ?? "").replace("Русский", "");
+  // The language menus name the languages in their own words
+  const shown = (document.body.textContent ?? "").replaceAll("Русский", "");
   expect(shown).not.toMatch(/[А-Яа-яЁё]/);
   expect(shown).not.toMatch(/\{\w+\}|undefined/);
 }
@@ -28,9 +28,10 @@ function expectNoMissingTexts(): void {
 describe("the panel in Portuguese", () => {
   it("the frame and the tabs", async () => {
     renderPanel("/teacher", server(), { locale: "pt-br" });
-    expect(await screen.findByRole("link", { name: "Agenda" })).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Grupos" })).toBeTruthy();
-    expect(screen.getByRole("link", { name: "Pessoas" })).toBeTruthy();
+    const tabs = within(await screen.findByRole("navigation", { name: "Painel do professor" }));
+    expect(tabs.getByRole("link", { name: "Agenda" })).toBeTruthy();
+    expect(tabs.getByRole("link", { name: "Grupos" })).toBeTruthy();
+    expect(tabs.getByRole("link", { name: "Pessoas" })).toBeTruthy();
     expectNoMissingTexts();
   });
 

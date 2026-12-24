@@ -1,10 +1,12 @@
 // The account is split into sections with their own addresses (F3, F7).
-import { act, fireEvent, screen, waitFor } from "@testing-library/react";
+import { act, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { lesson, openAccount, PAYMENT_ID, pixPayment } from "./account-server.ts";
 
-const link = (name: string) => screen.getByRole("link", { name });
+/** The tabs of the account; the side menu of the school has a "Баланс" of its own. */
+const tabs = () => within(screen.getByRole("navigation", { name: "Личный кабинет" }));
+const link = (name: string) => tabs().getByRole("link", { name });
 
 /** The text that only this section shows. */
 async function follow(name: string, path: string, content: () => Promise<HTMLElement>, router: Router) {
@@ -65,7 +67,7 @@ describe("the sections of the account", () => {
     for (const name of ["Обзор", "Уроки", "Профиль"]) {
       expect(await screen.findByRole("link", { name })).toBeVisible();
     }
-    expect(screen.queryByRole("link", { name: "Баланс" })).toBeNull();
+    expect(tabs().queryByRole("link", { name: "Баланс" })).toBeNull();
     expect(asked("/api/my/balance")).toHaveLength(0);
   });
 
@@ -74,7 +76,7 @@ describe("the sections of the account", () => {
     for (const name of ["Обзор", "Уроки", "Курсы", "Профиль"]) {
       expect(await screen.findByRole("link", { name })).toBeVisible();
     }
-    expect(screen.queryByRole("link", { name: "Баланс" })).toBeNull();
+    expect(tabs().queryByRole("link", { name: "Баланс" })).toBeNull();
   });
 
   it("opens the payment a provider page came back with in the balance", async () => {

@@ -228,7 +228,6 @@ export const schoolTheme = {
     "--school-bar-text": "light-dark(#ffffff, #edf5fc)",
     "--school-bar-accent": "light-dark(#7be6d6, #7be6d6)",
     "--school-bar-hover": "light-dark(#ffffff1f, #ffffff1a)",
-    "--school-wave": "light-dark(#cfeeef, #16293a)",
     "--school-swell-light": "light-dark(#e3fffb6b, #e3fffb21)",
     "--school-swell-mid": "light-dark(#9ae6df6b, #9ae6df21)",
     "--school-swell-deep": "light-dark(#80cadc6b, #80cadc21)",
@@ -269,7 +268,6 @@ export const schoolTheme = {
     "--school-bar-text": "school",
     "--school-bar-accent": "school",
     "--school-bar-hover": "school",
-    "--school-wave": "school",
     "--school-swell-light": "school",
     "--school-swell-mid": "school",
     "--school-swell-deep": "school",
@@ -645,9 +643,9 @@ export const schoolTheme = {
         "backgroundColor": "var(--school-bar)",
         "backgroundImage": "linear-gradient(115deg, var(--school-bar-sheen), transparent 45%)",
         "color": "var(--school-bar-text)",
-        "minHeight": "4rem",
-        "paddingInline": "clamp(var(--spacing-2), 1.4vw, var(--spacing-5))",
-        "borderRadius": "var(--radius-container)"
+        "minHeight": "4.375rem",
+        "paddingInline": "clamp(var(--spacing-2), 1.67vw, var(--spacing-6))",
+        "borderRadius": "1.625rem"
       }
     },
     "top-nav-item": {

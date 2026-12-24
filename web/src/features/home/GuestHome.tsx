@@ -13,7 +13,7 @@ import { BLOCKS_ISLAND, PYTHON_ISLAND } from "./islands.ts";
 import type { IslandScene } from "../../components/island/voxels.ts";
 import { AppLink } from "../../shared/app-link.tsx";
 import { useText } from "../../shared/i18n.tsx";
-import { FRAME } from "../app/AppLayout.tsx";
+import { EDGE, FRAME } from "../app/AppLayout.tsx";
 
 export function GuestHome(): JSX.Element {
   const text = useText();
@@ -21,7 +21,7 @@ export function GuestHome(): JSX.Element {
 
   return (
     <LayoutContent role="main" padding={0}>
-      <VStack minHeight="100%" gap={6} style={{ padding: FRAME }}>
+      <VStack minHeight="100%" gap={6} style={{ padding: `${FRAME} ${EDGE}` }}>
         <Sea
           align="center"
           gap={narrow ? 6 : 4}

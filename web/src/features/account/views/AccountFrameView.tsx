@@ -113,7 +113,7 @@ export function AccountFrameView({
           </VStack>
           {/* The link of a tab opens its section by itself: navigating here too would make two entries of
           history, and would move this page on a click that opens a new tab */}
-          <TabList value={current} onChange={() => {}}>
+          <TabList aria-label={text.accountTitle} value={current} onChange={() => {}}>
             {sections.map((section) => (
               <Tab key={section.id} value={section.id} label={section.label} href={section.href} />
             ))}

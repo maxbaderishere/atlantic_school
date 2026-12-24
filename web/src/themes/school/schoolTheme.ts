@@ -111,9 +111,7 @@ export const schoolTheme = defineTheme({
     "--school-bar-text": ["#ffffff", "#edf5fc"],
     "--school-bar-accent": ["#7be6d6", "#7be6d6"],
     "--school-bar-hover": ["#ffffff1f", "#ffffff1a"],
-    // The wave of light behind the header
-    "--school-wave": ["#cfeeef", "#16293a"],
-    // The water that swells behind the header of the student's home page
+    // The water that swells behind the header
     "--school-swell-light": ["#e3fffb6b", "#e3fffb21"],
     "--school-swell-mid": ["#9ae6df6b", "#9ae6df21"],
     "--school-swell-deep": ["#80cadc6b", "#80cadc21"],
@@ -155,9 +153,9 @@ export const schoolTheme = defineTheme({
         backgroundColor: "var(--school-bar)",
         backgroundImage: "linear-gradient(115deg, var(--school-bar-sheen), transparent 45%)",
         color: "var(--school-bar-text)",
-        minHeight: "4rem",
-        paddingInline: "clamp(var(--spacing-2), 1.4vw, var(--spacing-5))",
-        borderRadius: "var(--radius-container)",
+        minHeight: "4.375rem",
+        paddingInline: "clamp(var(--spacing-2), 1.67vw, var(--spacing-6))",
+        borderRadius: "1.625rem",
       },
     },
     "top-nav-item": {
@@ -166,7 +164,7 @@ export const schoolTheme = defineTheme({
         ":hover": { backgroundColor: "var(--school-bar-hover)" },
       },
     },
-    // The side menu of the home page: a sheet of its own on the page
+    // The side menu: a sheet of its own on the page
     "side-nav": {
       base: {
         backgroundColor: "color-mix(in srgb, var(--color-background-surface) 80%, transparent)",

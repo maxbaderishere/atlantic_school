@@ -93,7 +93,7 @@ async function headerControls(): Promise<string[]> {
   await screen.findByRole("button", { name: "Steve" });
   const header = screen.getByRole("link", { name: "Atlantic School" }).closest("nav")!;
   return [...within(header).getAllByRole("link"), ...within(header).getAllByRole("button")].map(
-    (control) => control.getAttribute("aria-label") ?? control.textContent!,
+    (control) => control.getAttribute("aria-label") ?? control.textContent,
   );
 }
 
@@ -108,7 +108,7 @@ describe("one frame on every page", () => {
     { path: "/blocks", element: <p>Blocks editor</p> },
   ];
 
-  it.fails("a teacher who goes from the home page to the panel keeps the same header", async () => {
+  it("a teacher who goes from the home page to the panel keeps the same header", async () => {
     renderRoutes(FRAMED, { path: "/", session: testSession("teacher") });
     const home = await headerControls();
     expect(home).toContain("Язык: Русский");
@@ -123,7 +123,7 @@ describe("one frame on every page", () => {
     }
   });
 
-  it.fails("the side menu stays on every page and marks the open one", async () => {
+  it("the side menu stays on every page and marks the open one", async () => {
     for (const [path, name] of [
       ["/", "Главная"],
       ["/account/lessons", "Расписание"],
@@ -139,7 +139,7 @@ describe("one frame on every page", () => {
     }
   });
 
-  it.fails("an editor keeps the header and adds the studio to it, without the side menu", async () => {
+  it("an editor keeps the header and adds the studio to it, without the side menu", async () => {
     const { unmount } = renderRoutes(FRAMED, { path: "/", session: testSession() });
     const home = await headerControls();
     unmount();

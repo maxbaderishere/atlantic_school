@@ -313,7 +313,6 @@
     --school-bar-text: light-dark(#ffffff, #edf5fc);
     --school-bar-accent: light-dark(#7be6d6, #7be6d6);
     --school-bar-hover: light-dark(#ffffff1f, #ffffff1a);
-    --school-wave: light-dark(#cfeeef, #16293a);
     --school-swell-light: light-dark(#e3fffb6b, #e3fffb21);
     --school-swell-mid: light-dark(#9ae6df6b, #9ae6df21);
     --school-swell-deep: light-dark(#80cadc6b, #80cadc21);
@@ -746,9 +745,9 @@
     background-color: var(--school-bar);
     background-image: linear-gradient(115deg, var(--school-bar-sheen), transparent 45%);
     color: var(--school-bar-text);
-    min-height: 4rem;
-    padding-inline: clamp(var(--spacing-2), 1.4vw, var(--spacing-5));
-    border-radius: var(--radius-container);
+    min-height: 4.375rem;
+    padding-inline: clamp(var(--spacing-2), 1.67vw, var(--spacing-6));
+    border-radius: 1.625rem;
   }
 
   .astryx-top-nav-item {
@@ -1065,7 +1064,6 @@
     --school-bar-text: light-dark(#ffffff, #edf5fc);
     --school-bar-accent: light-dark(#7be6d6, #7be6d6);
     --school-bar-hover: light-dark(#ffffff1f, #ffffff1a);
-    --school-wave: light-dark(#cfeeef, #16293a);
     --school-swell-light: light-dark(#e3fffb6b, #e3fffb21);
     --school-swell-mid: light-dark(#9ae6df6b, #9ae6df21);
     --school-swell-deep: light-dark(#80cadc6b, #80cadc21);
@@ -1221,7 +1219,6 @@
     --school-bar-text: light-dark(#ffffff, #edf5fc);
     --school-bar-accent: light-dark(#7be6d6, #7be6d6);
     --school-bar-hover: light-dark(#ffffff1f, #ffffff1a);
-    --school-wave: light-dark(#cfeeef, #16293a);
     --school-swell-light: light-dark(#e3fffb6b, #e3fffb21);
     --school-swell-mid: light-dark(#9ae6df6b, #9ae6df21);
     --school-swell-deep: light-dark(#80cadc6b, #80cadc21);
@@ -1377,7 +1374,6 @@
     --school-bar-text: light-dark(#ffffff, #edf5fc);
     --school-bar-accent: light-dark(#7be6d6, #7be6d6);
     --school-bar-hover: light-dark(#ffffff1f, #ffffff1a);
-    --school-wave: light-dark(#cfeeef, #16293a);
     --school-swell-light: light-dark(#e3fffb6b, #e3fffb21);
     --school-swell-mid: light-dark(#9ae6df6b, #9ae6df21);
     --school-swell-deep: light-dark(#80cadc6b, #80cadc21);
@@ -1534,7 +1530,6 @@
     --school-bar-text: light-dark(#ffffff, #edf5fc);
     --school-bar-accent: light-dark(#7be6d6, #7be6d6);
     --school-bar-hover: light-dark(#ffffff1f, #ffffff1a);
-    --school-wave: light-dark(#cfeeef, #16293a);
     --school-swell-light: light-dark(#e3fffb6b, #e3fffb21);
     --school-swell-mid: light-dark(#9ae6df6b, #9ae6df21);
     --school-swell-deep: light-dark(#80cadc6b, #80cadc21);

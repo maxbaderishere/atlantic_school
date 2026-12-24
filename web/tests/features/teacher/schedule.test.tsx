@@ -571,7 +571,7 @@ describe("feedback", () => {
 describe("the schedule in Portuguese", () => {
   it("has no Russian text left on the screen, the form and the card", async () => {
     const check = (): void => {
-      const text = (document.body.textContent ?? "").replace("Русский", "");
+      const text = (document.body.textContent ?? "").replaceAll("Русский", "");
       expect(text).not.toMatch(/[А-Яа-яЁё]/);
       expect(text).not.toMatch(/\{\w+\}|undefined/);
     };

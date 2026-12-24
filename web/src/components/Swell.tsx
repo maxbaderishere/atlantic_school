@@ -1,4 +1,4 @@
-// The water behind the header of the student's home page: two waves, one over the other.
+// The water behind the header: two waves, one over the other.
 import { useId } from "react";
 import type { JSX } from "react";
 

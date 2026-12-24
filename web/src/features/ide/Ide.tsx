@@ -23,7 +23,7 @@ import type { Lesson } from "../../core/lessons/format.ts";
 import type { PlotApi } from "../../core/shared/plot-api.ts";
 import type { ProjectsApi } from "../../core/shared/projects-api.ts";
 import { useText } from "../../shared/i18n.tsx";
-import { FRAME } from "../app/AppLayout.tsx";
+import { EDGE, FRAME } from "../app/AppLayout.tsx";
 import { useSignedIn } from "../auth/session.tsx";
 import { LessonPanel } from "../lessons/LessonPanel.tsx";
 import { LessonPicker } from "../lessons/LessonPicker.tsx";
@@ -188,7 +188,7 @@ export function Ide({
       <Layout
         height="fill"
         padding={0}
-        style={{ padding: FRAME, boxSizing: "border-box" }}
+        style={{ padding: `${FRAME} ${EDGE}`, boxSizing: "border-box" }}
         inert={ide.isBlocked}
         header={
           <IdeHeader
