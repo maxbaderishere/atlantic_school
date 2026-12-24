@@ -56,10 +56,8 @@ export interface IdeProps {
   page: EditorPage;
   /** document.title: the key of the page's title. */
   titleKey: "titleIde" | "titleBlocks";
-  /** Output of the program under the canvas. */
+  /** Output of the program under the canvas: the Python IDE. McConstructor has none. */
   hasConsole?: boolean;
-  /** The console starts open; true by default. */
-  isConsoleOpenAtStart?: boolean;
   /** The canvas: the page's editor (Blockly or Monaco). */
   children: ReactNode;
   /** The task card of an open lesson, on the right of the canvas; none outside lessons. */
@@ -83,7 +81,6 @@ export function Ide({
   page,
   titleKey,
   hasConsole = false,
-  isConsoleOpenAtStart = true,
   children,
   aside,
   runner,
@@ -113,7 +110,7 @@ export function Ide({
   if (hiddenLessonId !== null && hiddenLessonId !== lessonId) setHiddenLessonId(null);
   const isLessonHidden = lessonId !== null && hiddenLessonId === lessonId;
   const setIsLessonHidden = (hidden: boolean): void => setHiddenLessonId(hidden ? lessonId : null);
-  const [isConsoleOpen, setIsConsoleOpen] = useState(isConsoleOpenAtStart);
+  const [isConsoleOpen, setIsConsoleOpen] = useState(true);
   // A question opens a closed console: the program waits for an answer that has no other place
   const isAsked = ide.run.question !== null;
   const [wasAsked, setWasAsked] = useState(false);

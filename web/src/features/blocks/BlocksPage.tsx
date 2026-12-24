@@ -39,8 +39,6 @@ export function BlocksPage({ runner, createApi, createPlotApi }: BlocksPageProps
     <Ide
       page={editor}
       titleKey="titleBlocks"
-      hasConsole
-      isConsoleOpenAtStart={false}
       runner={runner}
       createApi={createApi}
       createPlotApi={createPlotApi}

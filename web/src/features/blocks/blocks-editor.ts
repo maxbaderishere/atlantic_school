@@ -3,8 +3,8 @@
 // The blocks become Python (registry.ts), which runs in the same worker and through the same
 // `mc` module as the Python IDE: the page sends it as main.py.
 //
-// The console of the page starts closed. When the program fails, the error is explained in the student's
-// language and shown by itself on the block it came from (errors.ts, error-marker.ts); an error
+// The page has no console. When the program fails, the error is explained in the student's language
+// and shown by itself on the block it came from (errors.ts, error-marker.ts); an error
 // that no block can be found for is shown on the "when run" block. The language changes without
 // a reload (setLocale), so there is no draft of the workspace.
 //
@@ -160,7 +160,7 @@ export function createBlocksEditor(options: BlocksEditorOptions): BlocksEditor {
       if (block) {
         marker.show(block.id, block.id === blockId ? input : null, message);
       }
-      // No `technical`: the console is on the page, and the student of McConstructor never sees Python
+      // No `technical`: the student of McConstructor never sees Python
       return { message };
     },
 

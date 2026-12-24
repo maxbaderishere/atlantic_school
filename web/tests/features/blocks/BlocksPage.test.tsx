@@ -247,7 +247,7 @@ describe("BlocksPage", { timeout: 20_000 }, () => {
     expect(Blockly.common.getMainWorkspace()).toBe(workspace);
   });
 
-  it.fails("has no console: a program of blocks prints nothing and asks nothing", async () => {
+  it("has no console: a program of blocks prints nothing and asks nothing", async () => {
     setup();
     await pageLoaded("События");
     expect(screen.queryByRole("button", { name: "Консоль" })).toBeNull();
