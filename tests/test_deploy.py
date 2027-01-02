@@ -14,12 +14,9 @@ import pytest
 
 SCRIPT = Path(__file__).parent.parent / "deploy" / "deploy.sh"
 
-pytestmark = [
-    pytest.mark.skipif(
-        sys.platform == "win32" or not shutil.which("flock"), reason="the script is for the Linux server"
-    ),
-    pytest.mark.xfail(strict=True, reason="auto deploy"),
-]
+pytestmark = pytest.mark.skipif(
+    sys.platform == "win32" or not shutil.which("flock"), reason="the script is for the Linux server"
+)
 
 DOCKER = """#!/bin/bash
 echo "$*" >>"$FAKE_DOCKER/calls"
@@ -112,7 +109,6 @@ class Server:
 
 @pytest.fixture
 def server(tmp_path: Path) -> Server:
-    assert SCRIPT.exists()
     return Server(tmp_path)
 
 
