@@ -86,6 +86,7 @@ web/                    React-фронт: src/api (openapi.json, schema.ts — �
                         src/lessons/ — двуязычные уроки, archive/ — прежние уроки Python по прямым ссылкам вне текущего курса;
                         tests (Vitest), tests/core — тесты ядра, генераторов и выполнения Python;
                         scripts/vitest.mjs — запуск vitest (Windows: регистр буквы диска)
+deploy/                 deploy.sh — автодеплой api и web на сервер: GitHub Actions запускает его по SSH после тестов main (docs/deploy.md)
 plugin/                 Gradle multi-project, jar-ы в plugin/build/libs; тесты каждой части в <часть>/src/test:
   api/                  общее для плагинов (dev.codingschool.api): сервисы, журнал аудита (audit/), Locales, plots/ (интерфейсы плотов); вшит в jar Core
   core/                 Core: мир школы — сетка и реестр плотов (plots/, сохраняется в plugins/Core/plots.yml),
